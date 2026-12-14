@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x1fcca30	c6::research::TechnologyCollection::At	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x1fcccc0	c6::research::Boost::GetUnit2Reference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved index with -1 for null.
-0x1fcec00	c6::research::Technology::GetTechnologyType	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	-
-0x200e200	c6::research::stream::WriteIndexToHash	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2016480	c6::research::stream::HashToIndex	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x20164b0	c6::research::GameTechs::FindTechnology	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	Resolves the auxiliary hash index by scanning definitions. Assumes unique type hashes.
-0x20165d0	c6::research::Technology::GetTypeHash	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x20166e0	c6::research::stream::IndexToHash	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2016730	c6::research::TechnologyCollection::GetCount	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x2016740	c6::research::TechnologyCollection::size	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
-0x2189530	c6::research::GameTechs::begin	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2189540	c6::research::GameTechs::end	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x23adfb0	c6::research_effects::GrantBoostWithGreatPerson::Initialize	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x23ae080	c6::research_effects::GrantBoostWithGreatPerson::Apply	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x23ae0b0	c6::research_effects::GrantBoostWithGreatPerson::Remove	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2431780	c6::research_effects::AdjustCivicBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
-0x2432a20	c6::research_effects::AdjustTechnologyBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
-0x264c060	c6::components::Game::GetComponentByIndex	tests/GameCore/Boost/Manager.cpp tech_component	implemented	-
-0x276a270	c6::research::TechNode::GetType	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x276a280	c6::research::TechNode::GetCost	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x276a2a0	c6::research::TechNode::GetPrereqs	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2c0c0	c6::research::stream::WriteNode	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c120	c6::research::stream::ReadNode	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c1b0	c6::research::stream::WriteTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c200	c6::research::stream::ReadTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2c290	c6::research::GameTechs::ValidateTechs	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2a2c3f0	c6::research::GameTechs::Get	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c410	c6::research::GameTechs::Edit	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c430	c6::research::GameTechs::RegisterComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c4b0	c6::research::GameTechs::CreateComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
-0x2a2c520	c6::research::TechNode::TechNode()	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2c550	c6::research::TechNode::TechNode(TechId,bool,int32_t)	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2c6c0	c6::research::GameTechs::GameTechs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
-0x2a2c8b0	c6::research::GameTechs::Initialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2c8c0	c6::research::GameTechs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2d120	c6::research::GameTechs::InitializePostLoad	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
-0x2a2d730	c6::research::detail::MatchesPrereq	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2d740	c6::research::detail::MatchesTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2d760	c6::research::detail::MatchesEditableTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2e040	c6::research::detail::InvalidTechNode	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2a2e100	c6::research::detail::InvalidIterationTech	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2a2e1c0	c6::research::detail::InvalidPrereq	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
-0x2a2e1e0	c6::research::stream::WriteNodes	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2e240	c6::research::stream::ReadNodes	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2a2e460	c6::research::TechNode::IsActive	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2e470	c6::research::Technology::GetCost	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e480	c6::research::GameTechs::TechCostPercentChangeAfterGameEra	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e490	c6::research::GameTechs::TechCostPercentChangeBeforeGameEra	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2a2e560	c6::research::Technology::GetTechnologyTypeHash	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2b13690	c6::great_people::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b136c0	c6::great_people::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b13920	c6::great_people::GreatPersonEarnedBoost::operator==	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
-0x2b8a400	c6::research::PlayerTechs::PlayerTechs	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8a8a0	c6::research::PlayerTechs::Initialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8a940	c6::research::PlayerTechs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8c830	c6::research::PlayerTechs::NumTechs	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	-
-0x2b8c840	c6::research::PlayerTechs::HasTechForUnit	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8c940	c6::research::PlayerTechs::HasTechForBuilding	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8ca40	c6::research::PlayerTechs::HasTechForImprovement	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8cb40	c6::research::PlayerTechs::HasTechForDistrict	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
-0x2b8cc40	c6::research::PlayerTechs::CanTriggerBoost	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	Resolved references, object prerequisites and available district count. An omitted name uses the resolved technology index.
-0x2b8dc70	c6::research::detail::UnitTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dc90	c6::research::detail::BuildingTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dcb0	c6::research::detail::ImprovementTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2b8dcd0	c6::research::detail::DistrictTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
-0x2b8e280	c6::research::PlayerTechs::GetPlayer	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8e6a0	c6::research::PlayerTechs::EditPlayer	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
-0x2b8e830	c6::research::Boost::GetTechnologyType	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	-
-0x2b8e8e0	c6::research::PlayerTechs::GetFreeTechBoostWonderEra	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Signed modifier read by the wonder event listener.
-0x2d4eef0	c6::research::stream::WriteTechnology	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
-0x2d4ef20	c6::research::stream::ReadTechnology	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x1fcca30	Simulation::Research::TechnologyCollection::At	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x1fcccc0	GameCore::Definition::Boost::GetUnit2Reference	tests/GameCore/Player/Techs.cpp CheckBoostDefinition	implemented	Resolved index with -1 for null.
+0x1fcec00	GameCore::Definition::Technology::GetTechnologyType	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	-
+0x200e200	Simulation::Research::Stream::WriteIndexToHash	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2016480	Simulation::Research::Stream::HashToIndex	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x20164b0	GameCore::Game::Techs::FindTechnology	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	Resolves the auxiliary hash index by scanning definitions. Assumes unique type hashes.
+0x20165d0	GameCore::Definition::Technology::GetTypeHash	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x20166e0	Simulation::Research::Stream::IndexToHash	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2016730	Simulation::Research::TechnologyCollection::GetCount	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x2016740	Simulation::Research::TechnologyCollection::size	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Borrows game definitions. Absent slots count toward size.
+0x2189530	GameCore::Game::Techs::begin	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x2189540	GameCore::Game::Techs::end	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x23adfb0	GameEffects::Effects::GrantBoostWithGreatPerson::Initialize	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae080	GameEffects::Effects::GrantBoostWithGreatPerson::Apply	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x23ae0b0	GameEffects::Effects::GrantBoostWithGreatPerson::Remove	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2431780	GameEffects::Effects::AdjustCivicBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
+0x2432a20	GameEffects::Effects::AdjustTechnologyBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
+0x264c060	Simulation::Components::Game::GetComponentByIndex	tests/GameCore/Boost/Manager.cpp tech_component	implemented	-
+0x276a270	GameCore::Game::TechNode::GetType	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x276a280	GameCore::Game::TechNode::GetCost	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x276a2a0	GameCore::Game::TechNode::GetPrereqs	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2c0c0	Simulation::Research::Stream::WriteNode	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c120	Simulation::Research::Stream::ReadNode	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c1b0	Simulation::Research::Stream::WriteTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c200	Simulation::Research::Stream::ReadTechs	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2c290	GameCore::Game::Techs::ValidateTechs	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x2a2c3f0	GameCore::Game::Techs::Get	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c410	GameCore::Game::Techs::Edit	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c430	GameCore::Game::Techs::RegisterComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c4b0	GameCore::Game::Techs::CreateComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
+0x2a2c520	GameCore::Game::TechNode::TechNode()	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2c550	GameCore::Game::TechNode::TechNode(TechId,bool,int32_t)	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2c6c0	GameCore::Game::Techs::Techs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
+0x2a2c8b0	GameCore::Game::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2c8c0	GameCore::Game::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2d120	GameCore::Game::Techs::InitializePostLoad	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
+0x2a2d730	Simulation::Research::Detail::MatchesPrereq	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2d740	Simulation::Research::Detail::MatchesTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2d760	Simulation::Research::Detail::MatchesEditableTech	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2e040	Simulation::Research::Detail::InvalidTechNode	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x2a2e100	Simulation::Research::Detail::InvalidIterationTech	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x2a2e1c0	Simulation::Research::Detail::InvalidPrereq	tests/GameCore/Boost/Manager.cpp validate_techs	implemented	-
+0x2a2e1e0	Simulation::Research::Stream::WriteNodes	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2e240	Simulation::Research::Stream::ReadNodes	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2a2e460	GameCore::Game::TechNode::IsActive	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2e470	GameCore::Definition::Technology::GetCost	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e480	GameCore::Game::Techs::TechCostPercentChangeAfterGameEra	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e490	GameCore::Game::Techs::TechCostPercentChangeBeforeGameEra	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2a2e560	GameCore::Definition::Technology::GetTechnologyTypeHash	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2b13690	GameCore::Player::GreatPeoplePoints::AddGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b136c0	GameCore::Player::GreatPeoplePoints::RemoveGreatPersonEarnedBoost	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b13920	Simulation::GreatPeople::GreatPersonEarnedBoost::operator==	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
+0x2b8a400	GameCore::Player::Techs::Techs	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8a8a0	GameCore::Player::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8a940	GameCore::Player::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8c830	GameCore::Player::Techs::NumTechs	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	-
+0x2b8c840	GameCore::Player::Techs::HasTechForUnit	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8c940	GameCore::Player::Techs::HasTechForBuilding	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8ca40	GameCore::Player::Techs::HasTechForImprovement	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8cb40	GameCore::Player::Techs::HasTechForDistrict	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	Nullable prerequisite names supplied in object collection order.
+0x2b8cc40	GameCore::Player::Techs::CanTriggerBoost	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	Resolved references, object prerequisites and available district count. An omitted name uses the resolved technology index.
+0x2b8dc70	Simulation::Research::Detail::UnitTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dc90	Simulation::Research::Detail::BuildingTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dcb0	Simulation::Research::Detail::ImprovementTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2b8dcd0	Simulation::Research::Detail::DistrictTechMatches	tests/GameCore/Player/Techs.cpp CheckObjectPrerequisites	implemented	-
+0x2b8e280	GameCore::Player::Techs::GetPlayer	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8e6a0	GameCore::Player::Techs::EditPlayer	tests/GameCore/Boost/Manager.cpp tech_owner	implemented	Borrowed player and archive identity. No engine sync machinery.
+0x2b8e830	GameCore::Definition::Boost::GetTechnologyType	tests/GameCore/Player/Techs.cpp CheckCanTriggerBoost	implemented	-
+0x2b8e8e0	GameCore::Player::Techs::GetFreeTechBoostWonderEra	tests/GameCore/Player/Techs.cpp CheckTechnologyCollection	implemented	Signed modifier read by the wonder event listener.
+0x2d4eef0	Simulation::Research::Stream::WriteTechnology	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.
+0x2d4ef20	Simulation::Research::Stream::ReadTechnology	tests/GameCore/Boost/Manager.cpp graph_stream, tests/research_init.py	implemented	Ordinary graph streams with definition hashes. Short reads and writing null definition slots raise local errors.

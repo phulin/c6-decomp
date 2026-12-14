@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x21ef140	c6::civics::Civic::SetAdvisorType	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
-0x21ef1a0	c6::civics::Civic::SetCivicType	tests/GameCore/Definition/ResearchCatalog.cpp builders	implemented	Null clears name and hash.
-0x21ef1e0	c6::civics::Civic::SetDescription	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
-0x21ef2c0	c6::civics::Civic::SetName	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
+0x21ef140	GameCore::Definition::Civic::SetAdvisorType	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
+0x21ef1a0	GameCore::Definition::Civic::SetCivicType	tests/GameCore/Definition/ResearchCatalog.cpp builders	implemented	Null clears name and hash.
+0x21ef1e0	GameCore::Definition::Civic::SetDescription	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
+0x21ef2c0	GameCore::Definition::Civic::SetName	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
 0x21ef2e0	GameCore::Definition::CivicCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	All pinned base columns. The SQLite adapter validates required fields and handles SQL nulls.
 0x21ef640	GameCore::Definition::CivicPrereqCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
 0x21ef740	GameCore::Definition::CivicRandomCostCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
 0x21ef850	GameCore::Definition::Civic_XP2CollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema, extension binding is local.
-0x22194c0	c6::research::Technology::SetAdvisorType	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
-0x2219520	c6::research::Technology::SetDescription	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
-0x2219580	c6::research::Technology::SetEmbarkUnitType	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
-0x2219600	c6::research::Technology::SetName	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
-0x2219620	c6::research::Technology::SetTechnologyType	tests/GameCore/Definition/ResearchCatalog.cpp builders	implemented	Null clears name and hash.
+0x22194c0	GameCore::Definition::Technology::SetAdvisorType	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
+0x2219520	GameCore::Definition::Technology::SetDescription	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
+0x2219580	GameCore::Definition::Technology::SetEmbarkUnitType	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
+0x2219600	GameCore::Definition::Technology::SetName	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
+0x2219620	GameCore::Definition::Technology::SetTechnologyType	tests/GameCore/Definition/ResearchCatalog.cpp builders	implemented	Null clears name and hash.
 0x2219660	GameCore::Definition::TechnologyCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	All pinned base columns. The SQLite adapter validates required fields and handles SQL nulls.
 0x2219920	GameCore::Definition::TechnologyPrereqCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
 0x2219a00	GameCore::Definition::TechnologyRandomCostCollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema. Reference resolution is local.
 0x2219b00	GameCore::Definition::Technology_XP2CollectionBuilder::BuildDefinition	tests/GameCore/Definition/ResearchCatalog.cpp builders, tests/research_init.py	implemented	Non-null XP2 schema, extension binding is local.
-0x2228540	c6::civics::Civic::Create	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Factory for zero-filled builder storage. References use indices. No property map before resolution.
-0x22286f0	c6::civics::Civic::SetUITreeRow	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
-0x22709c0	c6::research::Technology::Create	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Factory for zero-filled builder storage. References use indices. No property map before resolution.
-0x2270b30	c6::research::Technology::SetIsBarbarianFree	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
-0x2270b50	c6::research::Technology::SetIsCritical	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
-0x2270b60	c6::research::Technology::SetIsEmbarkAll	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
-0x2270b80	c6::research::Technology::SetUITreeRow	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.
+0x2228540	GameCore::Definition::Civic::Create	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Factory for zero-filled builder storage. References use indices. No property map before resolution.
+0x22286f0	GameCore::Definition::Civic::SetUITreeRow	tests/GameCore/Player/Culture.cpp CheckCivicConstruction	implemented	Retains definition data only.
+0x22709c0	GameCore::Definition::Technology::Create	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Factory for zero-filled builder storage. References use indices. No property map before resolution.
+0x2270b30	GameCore::Definition::Technology::SetIsBarbarianFree	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
+0x2270b50	GameCore::Definition::Technology::SetIsCritical	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
+0x2270b60	GameCore::Definition::Technology::SetIsEmbarkAll	tests/GameCore/Player/Techs.cpp CheckTechnologyDefinition	implemented	Independent flags and optional unit name.
+0x2270b80	GameCore::Definition::Technology::SetUITreeRow	tests/GameCore/Player/Techs.cpp CheckTechnologyConstruction	implemented	Retains definition data only.

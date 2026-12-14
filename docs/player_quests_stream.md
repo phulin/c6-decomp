@@ -1,15 +1,15 @@
 # Player quests and improvements
 
-Bind `PlayerRecords::quests_stream` to the same `quests::PlayerQuests`
-as upkeep. Supply the current game and the stable `influence::Player`
+Bind `PlayerRecords::quests_stream` to the same `GameCore::Player::Quests`
+as upkeep. Supply the current game and the stable `Simulation::Influence::Player`
 used by the eligibility queries. The version 1 writer saves the signed
 parent ID or -1. The reader consumes the version without branching,
-resolves the ID in the current game and calls `PlayerQuests::Initialize`.
+resolves the ID in the current game and calls `GameCore::Player::Quests::Initialize`.
 The player's participation flag selects the archive ID. The world quest
 manager owns the actual assignments and history independently.
 
 Bind `PlayerRecords::improvements_stream` to the initialized
-`builder::World::players` entry for this player. When using the activation
+`GameCore::Map::Improvement::Builder::players` entry for this player. When using the activation
 roster, point `ImprovementCapture::improvements` at that entry as well.
 The player lifecycle then initializes, resets and uninitializes that
 entry. Capture and occupation queries use its live list. Without the

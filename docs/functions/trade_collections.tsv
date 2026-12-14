@@ -1,37 +1,37 @@
 rva	implementation	test	status	limits
-0x239a320	c6::modifiers::collections::AllianceTradeRoutes::GetTypeName	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x239a340	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239a620	c6::modifiers::collections::AllianceTradeRoutes::GetItems	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239a930	c6::modifiers::collections::AllianceTradeRoutes::OnTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239a9d0	c6::modifiers::collections::TradeRoster::MakeTradeRouteObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239a9e0	c6::modifiers::collections::AllianceTradeRoutes::OnTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239aa80	c6::modifiers::collections::AllianceTradeRoutes::OnPotentialTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239ab20	c6::modifiers::collections::TradeRoster::MakePotentialTradeRouteObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239ab30	c6::modifiers::collections::AllianceTradeRoutes::OnPotentialTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239d0a0	c6::modifiers::collections::EmergencyTradeRoutes::GetTypeName	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x239d0c0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239d3a0	c6::modifiers::collections::EmergencyTradeRoutes::GetItems	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x239d700	c6::modifiers::collections::EmergencyTradeRoutes::OnTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239d7d0	c6::modifiers::collections::EmergencyTradeRoutes::OnTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239d8a0	c6::modifiers::collections::EmergencyTradeRoutes::OnPotentialTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x239d970	c6::modifiers::collections::EmergencyTradeRoutes::OnPotentialTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x23ddb50	c6::modifiers::collections::TradeRoster::MakeObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
-0x240b5a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda started	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240b680	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda preview	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240b7a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda ended	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240b8c0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda finalized	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240b9a0	c6::modifiers::collections::AllianceTradeRoutes::OnInitialize lambda cleared	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240ba80	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda first partner	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x240bbb0	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda second partner	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x240bce0	c6::modifiers::collections::AllianceTradeRoutes::GetItems lambda potential	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x240cbf0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda started	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240ccd0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda preview	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240cdf0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda ended	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240cf10	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda finalized	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240cff0	c6::modifiers::collections::EmergencyTradeRoutes::OnInitialize lambda cleared	tests/GameEffects/Collections/Trade.cpp events	implemented	-
-0x240d0d0	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda target	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x240d200	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda member	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x240d330	c6::modifiers::collections::EmergencyTradeRoutes::GetItems lambda potential	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
-0x239a210	c6::modifiers::collections::AllianceTradeRoutes::~AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x239a300	c6::modifiers::collections::AllianceTradeRoutes::~AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x25642e0	c6::modifiers::collections::AllianceTradeRoutes::AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Disconnect order is started, preview, ended, finalized, cleared. See tools/team_collection_assembly.py.
+0x239a320	GameEffects::Collections::AllianceTradeRoutes::GetTypeName	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x239a340	GameEffects::Collections::AllianceTradeRoutes::OnInitialize	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a620	GameEffects::Collections::AllianceTradeRoutes::GetItems	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a930	GameEffects::Collections::AllianceTradeRoutes::OnTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239a9d0	Simulation::Modifiers::Collections::TradeRoster::MakeTradeRouteObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239a9e0	GameEffects::Collections::AllianceTradeRoutes::OnTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239aa80	GameEffects::Collections::AllianceTradeRoutes::OnPotentialTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239ab20	Simulation::Modifiers::Collections::TradeRoster::MakePotentialTradeRouteObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239ab30	GameEffects::Collections::AllianceTradeRoutes::OnPotentialTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239d0a0	GameEffects::Collections::EmergencyTradeRoutes::GetTypeName	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x239d0c0	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239d3a0	GameEffects::Collections::EmergencyTradeRoutes::GetItems	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x239d700	GameEffects::Collections::EmergencyTradeRoutes::OnTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239d7d0	GameEffects::Collections::EmergencyTradeRoutes::OnTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239d8a0	GameEffects::Collections::EmergencyTradeRoutes::OnPotentialTradeRouteAdded	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x239d970	GameEffects::Collections::EmergencyTradeRoutes::OnPotentialTradeRouteRemoved	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x23ddb50	Simulation::Modifiers::Collections::TradeRoster::MakeObject	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	Host binds wrapper objects and forwards trade signals.
+0x240b5a0	GameEffects::Collections::AllianceTradeRoutes::OnInitialize lambda started	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240b680	GameEffects::Collections::AllianceTradeRoutes::OnInitialize lambda preview	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240b7a0	GameEffects::Collections::AllianceTradeRoutes::OnInitialize lambda ended	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240b8c0	GameEffects::Collections::AllianceTradeRoutes::OnInitialize lambda finalized	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240b9a0	GameEffects::Collections::AllianceTradeRoutes::OnInitialize lambda cleared	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240ba80	GameEffects::Collections::AllianceTradeRoutes::GetItems lambda first partner	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x240bbb0	GameEffects::Collections::AllianceTradeRoutes::GetItems lambda second partner	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x240bce0	GameEffects::Collections::AllianceTradeRoutes::GetItems lambda potential	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x240cbf0	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize lambda started	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240ccd0	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize lambda preview	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240cdf0	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize lambda ended	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240cf10	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize lambda finalized	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240cff0	GameEffects::Collections::EmergencyTradeRoutes::OnInitialize lambda cleared	tests/GameEffects/Collections/Trade.cpp events	implemented	-
+0x240d0d0	GameEffects::Collections::EmergencyTradeRoutes::GetItems lambda target	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x240d200	GameEffects::Collections::EmergencyTradeRoutes::GetItems lambda member	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x240d330	GameEffects::Collections::EmergencyTradeRoutes::GetItems lambda potential	tests/GameEffects/Collections/Trade.cpp snapshots	implemented	-
+0x239a210	GameEffects::Collections::AllianceTradeRoutes::~AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x239a300	GameEffects::Collections::AllianceTradeRoutes::~AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x25642e0	GameEffects::Collections::AllianceTradeRoutes::AllianceTradeRoutes	tests/GameEffects/Collections/Trade.cpp lifetimes	implemented	TradeRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Disconnect order is started, preview, ended, finalized, cleared. See tools/team_collection_assembly.py.

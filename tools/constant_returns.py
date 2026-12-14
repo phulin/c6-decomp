@@ -79,8 +79,7 @@ def verify():
         require(method["declaration"] == DECLARATIONS[name], method)
         if owner != DEAL:
             sources.add("src/" + owner.replace("::", "/") + ".cpp")
-        local = "c6::deals::Item" if owner == DEAL else owner
-        require(row["implementation"] == local + "::" + name, row)
+        require(row["implementation"] == owner + "::" + name, row)
 
     with TemporaryDirectory() as tmp:
         obj = Path(tmp) / "returns.o"
@@ -102,7 +101,7 @@ def verify():
             method = methods[a]["method"]
             symbol, = native.symbols[a]
             require(symbol.startswith(methods[a]["owner"] + "::" + method + "("), a)
-            local = symbol.replace(DEAL + "::", "c6::deals::Item::").replace("std::__1::", "std::")
+            local = symbol.replace("std::__1::", "std::")
             if method == "GetItems" or (method == "Remove" and local not in entries):
                 # Reconstructed methods accept simulator objects. Require a unique overload.
                 local, = (key for key in entries if key.startswith(row["implementation"] + "("))

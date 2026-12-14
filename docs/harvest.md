@@ -2,8 +2,8 @@
 
 [Function records](functions/harvest.tsv) cover the active XP2 handlers, legality,
 city selection, scaling, map changes and resource visibility. Register
-`harvest::HarvestResource` and `harvest::RemoveFeature` in
-`skip_turn::Context::handlers` at the runtime IDs for the initialized game.
+`GameCore::Unit::Operations::HarvestResource` and `GameCore::Unit::Operations::XP2::RemoveFeature` in
+`Simulation::SkipTurn::Context::handlers` at the runtime IDs for the initialized game.
 Both take empty requests. Bind the manager to the actor's movement, formation,
 path and operation state. On success the handlers set the action flag and
 leave removal to queue processing. A last-charge civilian enters delayed death.

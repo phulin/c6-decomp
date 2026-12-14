@@ -1,68 +1,68 @@
 rva	implementation	test	status	limits
-0x1fcd0d0	c6::found_city::Record::GetBuildQueue	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe2200	c6::found_city::Record::GetComponentID	tests/GameCore/City/Instance.cpp identifiers	implemented	Owner truncated to the city component’s signed 16-bit field. Tag 2.
-0x1fe2290	c6::found_city::Record::GetOwner	tests/GameCore/City/Instance.cpp identifiers	implemented	Full signed player index.
-0x1fe24a0	c6::found_city::Record::GetDistricts	tests/GameCore/City/Instance.cpp test_components	implemented	Stable city view over the production binding and plot district list.
-0x1fe26d0	c6::found_city::Record::GetBuildings	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe2720	c6::found_city::Record::GetID	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x1fe29b0	c6::found_city::Record::GetLocation	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x1fe4ba0	c6::found_city::Record::GetGrowth	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe4bd0	c6::found_city::Record::GetCitizens	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe5080	c6::found_city::Record::GetPower	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe56d0	c6::found_city::Record::IsCapital	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x1fe5be0	c6::found_city::Record::GetCulturalIdentity	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x2002a70	c6::found_city::Record::GetReligion	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x2002be0	c6::found_city::Record::GetResources	tests/GameCore/City/Instance.cpp test_components	implemented	Live resource component, map layers supplied through the city yield view.
-0x200de00	c6::found_city::Record::GetGold	tests/GameCore/City/Instance.cpp test_components	implemented	Treasury rates require initialized yield rules.
-0x20216e0	c6::found_city::Record::SetAiController	tests/GameCore/City/Instance.cpp identifiers	implemented	Stores the external controller ID only.
-0x20de150	c6::found_city::Record::GetCulture	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x20e0360	c6::found_city::Record::GetTrade	tests/GameCore/City/Instance.cpp test_components	implemented	Local city trade component. Global trade manager synchronization supplied.
-0x21d52f0	c6::found_city::Record::GetCombat	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x24202c0	c6::found_city::Record::ChangeBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x24202f0	c6::found_city::Record::ChangeDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2420320	c6::found_city::Record::ChangeUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2420350	c6::found_city::Record::EditDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420490	c6::found_city::Record::ChangeEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x2420810	c6::found_city::Record::ChangeYieldPerDistrict	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2423b50	c6::found_city::Record::ChangeYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Bind the city list and fallback to BuildingCompletion.
-0x24286e0	c6::found_city::Record::SetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x2428740	c6::found_city::Record::ChangeExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x242b3b0	c6::found_city::Record::ChangePopulationUnitCreated	tests/GameCore/City/Instance.cpp counters	implemented	Requires a valid unit index.
-0x242b3f0	c6::found_city::Record::SetPreventBypassOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x242b410	c6::found_city::Record::RemovePreventBypassOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x242b440	c6::found_city::Record::SetPreventMeleeAttackOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x242b460	c6::found_city::Record::RemovePreventMeleeAttackOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x242b510	c6::found_city::Record::ChangeYieldChangesBonusWithPowerModifier	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x265afd0	c6::found_city::Record::GetDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Existing typed property representation.
-0x26adbc0	c6::found_city::Record::GetYieldModifierFromFaithCity	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x28214a0	c6::found_city::Record::GetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x285fbf0	c6::found_city::Record::GetX	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x285fc00	c6::found_city::Record::GetY	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x285fe40	c6::found_city::Record::GetYieldPerUnitComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Completion rates in loaded yield order.
-0x288c6c0	c6::found_city::Record::GetHousingPerDistrict	tests/GameCore/City/Instance.cpp counters	implemented	-
-0x288ce40	c6::found_city::Record::Initialize	tests/GameCore/City/Instance.cpp identifiers	implemented	Base interface initialization only. Typed and untyped maps have separate storage.
-0x288ce90	c6::found_city::Record::IsHuman	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies control status.
-0x288ceb0	c6::found_city::Record::IsAI	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies control status. No decision logic.
-0x288cee0	c6::found_city::Record::GetPlot	tests/GameCore/City/Instance.cpp identifiers	implemented	Supplied map.
-0x28942c0	c6::found_city::Record::UnsubscribeFromSignals	tests/GameCore/City/Instance.cpp bindings	implemented	Supplied game presence and three disconnect handles.
-0x2894300	c6::found_city::Record::SetModifierObject	tests/GameCore/City/Instance.cpp bindings	implemented	-
-0x2894940	c6::found_city::Record::IsStateLocked	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Initializer supplies the global game lock count.
-0x28949a0	c6::found_city::Record::SetComponentID	tests/GameCore/City/Instance.cpp identifiers	implemented	Set before publication. Mirrors owner and key into local views. Marks ID and owner dirty and publishes the archive key.
-0x2894b50	c6::found_city::World::SetName	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Valid C string. Synchronous signal and report subscribers supplied.
-0x2894e30	c6::found_city::World::SetAsOriginalCapital	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Signal and report subscribers supplied.
-0x2897580	c6::found_city::Record::ChangeFollowerYieldModifier	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
-0x2897720	c6::found_city::Record::ChangeYieldChange	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
-0x2897780	c6::found_city::Record::GetCityYields	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized CityYields with live city inputs. Localized breakdown omitted.
-0x2897840	c6::found_city::Record::GetCityBuildingYields	tests/GameCore/City/Instance.cpp building_yields	implemented	Aligned building and yield definitions. Uses existing owned yield calculations.
-0x28979d0	c6::found_city::Record::GetCityBuildingPotentialYields	tests/GameCore/City/Instance.cpp building_yields	implemented	Resolved prerequisite district type, roster and regional yield bonuses. Initialized definitions.
-0x2898710	c6::found_city::Record::GetDistrict	tests/GameCore/City/Instance.cpp test_components	implemented	Requires a district production roster for a resolved district.
-0x2898800	c6::found_city::Record::ChangeAllowIncomingRegionalStackingCount	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x28992e0	c6::found_city::Record::IsCityState	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies civilization level.
-0x2899300	c6::found_city::Record::GetModifierObject	tests/GameCore/City/Instance.cpp bindings	implemented	-
-0x289bdb0	c6::found_city::IsGameStateLocked	tests/GameCore/City/Founding.cpp test_instance_events	implemented	-
-0x289c260	c6::found_city::Record::GetUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c290	c6::found_city::Record::GetDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c2c0	c6::found_city::Record::GetBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c340	c6::found_city::Record::GetYieldChangesBonusWithPowerModifier	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c490	c6::found_city::Record::GetExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2bea3e0	c6::found_city::Record::GetEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x1fcd0d0	GameCore::City::Instance::GetBuildQueue	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe2200	GameCore::City::Instance::GetComponentID	tests/GameCore/City/Instance.cpp identifiers	implemented	Owner truncated to the city component’s signed 16-bit field. Tag 2.
+0x1fe2290	GameCore::City::Instance::GetOwner	tests/GameCore/City/Instance.cpp identifiers	implemented	Full signed player index.
+0x1fe24a0	GameCore::City::Instance::GetDistricts	tests/GameCore/City/Instance.cpp test_components	implemented	Stable city view over the production binding and plot district list.
+0x1fe26d0	GameCore::City::Instance::GetBuildings	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe2720	GameCore::City::Instance::GetID	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x1fe29b0	GameCore::City::Instance::GetLocation	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x1fe4ba0	GameCore::City::Instance::GetGrowth	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe4bd0	GameCore::City::Instance::GetCitizens	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe5080	GameCore::City::Instance::GetPower	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe56d0	GameCore::City::Instance::IsCapital	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x1fe5be0	GameCore::City::Instance::GetCulturalIdentity	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x2002a70	GameCore::City::Instance::GetReligion	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x2002be0	GameCore::City::Instance::GetResources	tests/GameCore/City/Instance.cpp test_components	implemented	Live resource component, map layers supplied through the city yield view.
+0x200de00	GameCore::City::Instance::GetGold	tests/GameCore/City/Instance.cpp test_components	implemented	Treasury rates require initialized yield rules.
+0x20216e0	GameCore::City::Instance::SetAiController	tests/GameCore/City/Instance.cpp identifiers	implemented	Stores the external controller ID only.
+0x20de150	GameCore::City::Instance::GetCulture	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x20e0360	GameCore::City::Instance::GetTrade	tests/GameCore/City/Instance.cpp test_components	implemented	Local city trade component. Global trade manager synchronization supplied.
+0x21d52f0	GameCore::City::Instance::GetCombat	tests/GameCore/City/Instance.cpp test_components	implemented	-
+0x24202c0	GameCore::City::Instance::ChangeBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x24202f0	GameCore::City::Instance::ChangeDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x2420320	GameCore::City::Instance::ChangeUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x2420350	GameCore::City::Instance::EditDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2420490	GameCore::City::Instance::ChangeEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x2420810	GameCore::City::Instance::ChangeYieldPerDistrict	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x2423b50	GameCore::City::Instance::ChangeYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Bind the city list and fallback to BuildingCompletion.
+0x24286e0	GameCore::City::Instance::SetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x2428740	GameCore::City::Instance::ChangeExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x242b3b0	GameCore::City::Instance::ChangePopulationUnitCreated	tests/GameCore/City/Instance.cpp counters	implemented	Requires a valid unit index.
+0x242b3f0	GameCore::City::Instance::SetPreventBypassOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x242b410	GameCore::City::Instance::RemovePreventBypassOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x242b440	GameCore::City::Instance::SetPreventMeleeAttackOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x242b460	GameCore::City::Instance::RemovePreventMeleeAttackOuterDefenses	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x242b510	GameCore::City::Instance::ChangeYieldChangesBonusWithPowerModifier	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x265afd0	GameCore::City::Instance::GetDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Existing typed property representation.
+0x26adbc0	GameCore::City::Instance::GetYieldModifierFromFaithCity	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x28214a0	GameCore::City::Instance::GetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x285fbf0	GameCore::City::Instance::GetX	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x285fc00	GameCore::City::Instance::GetY	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x285fe40	GameCore::City::Instance::GetYieldPerUnitComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Completion rates in loaded yield order.
+0x288c6c0	GameCore::City::Instance::GetHousingPerDistrict	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x288ce40	GameCore::City::Instance::Initialize	tests/GameCore/City/Instance.cpp identifiers	implemented	Base interface initialization only. Typed and untyped maps have separate storage.
+0x288ce90	GameCore::City::Instance::IsHuman	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies control status.
+0x288ceb0	GameCore::City::Instance::IsAI	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies control status. No decision logic.
+0x288cee0	GameCore::City::Instance::GetPlot	tests/GameCore/City/Instance.cpp identifiers	implemented	Supplied map.
+0x28942c0	GameCore::City::Instance::UnsubscribeFromSignals	tests/GameCore/City/Instance.cpp bindings	implemented	Supplied game presence and three disconnect handles.
+0x2894300	GameCore::City::Instance::SetModifierObject	tests/GameCore/City/Instance.cpp bindings	implemented	-
+0x2894940	GameCore::City::Instance::IsStateLocked	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Initializer supplies the global game lock count.
+0x28949a0	GameCore::City::Instance::SetComponentID	tests/GameCore/City/Instance.cpp identifiers	implemented	Set before publication. Mirrors owner and key into local views. Marks ID and owner dirty and publishes the archive key.
+0x2894b50	GameCore::City::Placement::SetName	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Valid C string. Synchronous signal and report subscribers supplied.
+0x2894e30	GameCore::City::Placement::SetAsOriginalCapital	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Signal and report subscribers supplied.
+0x2897580	GameCore::City::Instance::ChangeFollowerYieldModifier	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
+0x2897720	GameCore::City::Instance::ChangeYieldChange	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized yield view. Report subscriber supplied.
+0x2897780	GameCore::City::Instance::GetCityYields	tests/GameCore/City/Instance.cpp city_yields	implemented	Initialized CityYields with live city inputs. Localized breakdown omitted.
+0x2897840	GameCore::City::Instance::GetCityBuildingYields	tests/GameCore/City/Instance.cpp building_yields	implemented	Aligned building and yield definitions. Uses existing owned yield calculations.
+0x28979d0	GameCore::City::Instance::GetCityBuildingPotentialYields	tests/GameCore/City/Instance.cpp building_yields	implemented	Resolved prerequisite district type, roster and regional yield bonuses. Initialized definitions.
+0x2898710	GameCore::City::Instance::GetDistrict	tests/GameCore/City/Instance.cpp test_components	implemented	Requires a district production roster for a resolved district.
+0x2898800	GameCore::City::Instance::ChangeAllowIncomingRegionalStackingCount	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x28992e0	GameCore::City::Instance::IsCityState	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies civilization level.
+0x2899300	GameCore::City::Instance::GetModifierObject	tests/GameCore/City/Instance.cpp bindings	implemented	-
+0x289bdb0	Simulation::FoundCity::IsGameStateLocked	tests/GameCore/City/Founding.cpp test_instance_events	implemented	-
+0x289c260	GameCore::City::Instance::GetUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x289c290	GameCore::City::Instance::GetDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x289c2c0	GameCore::City::Instance::GetBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x289c340	GameCore::City::Instance::GetYieldChangesBonusWithPowerModifier	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x289c490	GameCore::City::Instance::GetExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x2bea3e0	GameCore::City::Instance::GetEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-

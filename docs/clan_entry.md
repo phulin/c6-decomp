@@ -22,7 +22,7 @@ Bind `ClanEntry` to city locations in roster order, observer status and the
 command manager. The default AI test reads the unit's human flag. The manager
 resolves command hashes 0xad4cd51e and 0x25eb8706 to indices. Execution and
 validation use those indices. For live dispatch use
-[`unit_commands::Manager::Bind`](unit_commands.md) with a resolver for
+[`GameCore::XP2::Unit::Commands::Manager::Bind`](unit_commands.md) with a resolver for
 the actor's operation manager. The final vtable call at `0x26393f7`
 selects `Start`, as identified by relocation `0x3afcdc0`. The dispersal path uses `ClanDispersal` with the same
 [entry rules](improvement_entry.md) and [village rewards](village.md).
@@ -68,7 +68,7 @@ bribe. The raid cooldown uses raw turns. Other intervals use game speed.
 Conversion changes use the unscaled property.
 
 Bind the [player operation registry](player_operations.md) bribe factory
-to a new `player_operations::BribeClan` with the shared `ClanOperations`.
+to a new `GameCore::Player::Operations::BribeClan` with the shared `ClanOperations`.
 The request copies all parameters. Supply plot key 0x0d893a64 as a 32-bit
 scalar. Missing or non-scalar input maps to an invalid plot locally.
 The dispatch test covers insufficient funds, success, common reporting and
@@ -88,7 +88,7 @@ owner. No entry or operation here draws random numbers directly.
 
 ## Signal subscribers
 
-Bind `Clans::reports` to a `ClanReports` borrowing the current initializer,
+Bind `GameCore::Barbarian::ClansManager::reports` to a `ClanReports` borrowing the current initializer,
 visibility and diplomatic relations. Raid only logs. Bribe sends the
 remaining duration even for an AI. The [NPC turn](npc.md) dispatches expiry
 when a positive timer reaches zero, and only valid human players get that

@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x23b5790	c6::requirements::GreatPersonTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x23b57b0	c6::requirements::GreatPersonTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class argument and subject interface.
-0x23b5960	c6::requirements::GreatPersonTypeMatches::Test	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class to unit reference.
-0x23b5a40	c6::requirements::GreatPersonTypeMatches::OnGreatPersonCreated	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Live subject component ID.
-0x23de240	c6::modifiers::events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Empty reference.
-0x23de250	c6::modifiers::events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Unit and individual.
-0x23de260	c6::modifiers::events::GreatPersonIndividualReference::operator==	tests/GameEffects/GameEventHandler.cpp births	implemented	Pointer and individual equality.
-0x23de280	c6::modifiers::events::GreatPersonIndividualReference::operator<	tests/GameEffects/GameEventHandler.cpp births	implemented	Both component and individual must compare less.
-0x23e50c0	c6::modifiers::events::GameplayEvents::OnGreatPersonCreated_AttachGameEffects	tests/GameEffects/GameEventHandler.cpp births	implemented	Loaded birth modifier joins, definitions and effect implementations supplied. Excludes logging.
-0x24114c0	c6::requirements::GreatPersonTypeMatches::OnInitialize lambda	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Game signal supplies the unit and individual.
-0x242e6e0	c6::modifiers::events::UnitComponentLess	tests/GameEffects/GameEventHandler.cpp births	implemented	Null precedes a live unit.
-0x242f9b0	c6::modifiers::events::GreatPersonIndividualReference::Create	tests/GameEffects/GameEventHandler.cpp births	implemented	-
-0x242f9e0	c6::great_people::GreatPeople::IndividualAt	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Dense definitions.
-0x2869e40	c6::great_people::GreatPeople::FindIndividual	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Reverse scan for equal hashes in insertion order.
-0x29581b0	c6::great_people::GreatPeople::GetIndividualTypeIndex	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Individual hash supplied with each definition.
-0x29ce140	c6::components::GreatPeopleComponent::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot.
-0x29ce160	c6::components::GreatPeopleComponent::Edit	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot.
-0x29ce180	c6::components::GreatPeopleComponent::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Host supplies the factory.
-0x29ce200	c6::components::GreatPeopleComponent::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Allocates a component bound to the shared manager.
-0x29ce270	c6::great_people::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty timeline row.
-0x29ce290	c6::great_people::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Supplied individual, class, era and cost.
-0x29ce430	c6::great_people::Rejection::Rejection	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty row.
-0x29ce440	c6::great_people::Rejection::Rejection	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Supplied individual and player.
-0x29ce4b0	c6::great_people::GuaranteeEntry::GuaranteeEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty row.
-0x29d0db0	c6::great_people::GreatPeople::CountPeopleReceivedByPlayerInEra	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Historical entries only.
-0x29d24b0	c6::great_people::GreatPeople::GetPersonBeenRecruitedBy	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	First historical match.
-0x29d3060	c6::great_people::GreatPeople::CreatePerson	tests/GameCore/Game/GreatPeople/Grants.cpp creation, earned_boosts	implemented	Valid player, shared roster, supplied placement queries and lifetime manager. AI decisions and reporting remain external.
-0x29e1950	c6::history::OnGreatPersonCreated::SubscribeToSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Bound grant and history worlds.
-0x29e19c0	c6::history::OnGreatPersonCreated::HandleSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Resolved definition references and yields. Moment dispatch supplied.
-0x29e1b50	c6::history::OnGreatPersonCreated::UnsubscribeFromSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	-
-0x2b11300	c6::great_people::GreatPeoplePoints::GreatPeoplePoints	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Unattached gameplay state. Debug synchronization and archive registration external.
+0x23b5790	GameEffects::Requirements::GreatPersonTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
+0x23b57b0	GameEffects::Requirements::GreatPersonTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class argument and subject interface.
+0x23b5960	GameEffects::Requirements::GreatPersonTypeMatches::Test	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Resolved class to unit reference.
+0x23b5a40	GameEffects::Requirements::GreatPersonTypeMatches::OnGreatPersonCreated	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Live subject component ID.
+0x23de240	Simulation::Modifiers::Events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Empty reference.
+0x23de250	Simulation::Modifiers::Events::GreatPersonIndividualReference::GreatPersonIndividualReference	tests/GameEffects/GameEventHandler.cpp births	implemented	Unit and individual.
+0x23de260	Simulation::Modifiers::Events::GreatPersonIndividualReference::operator==	tests/GameEffects/GameEventHandler.cpp births	implemented	Pointer and individual equality.
+0x23de280	Simulation::Modifiers::Events::GreatPersonIndividualReference::operator<	tests/GameEffects/GameEventHandler.cpp births	implemented	Both component and individual must compare less.
+0x23e50c0	Simulation::Modifiers::Events::GameplayEvents::OnGreatPersonCreated_AttachGameEffects	tests/GameEffects/GameEventHandler.cpp births	implemented	Loaded birth modifier joins, definitions and effect implementations supplied. Excludes logging.
+0x24114c0	GameEffects::Requirements::GreatPersonTypeMatches::OnInitialize lambda	tests/GameEffects/Requirements/Unit.cpp great_person	implemented	Game signal supplies the unit and individual.
+0x242e6e0	Simulation::Modifiers::Events::UnitComponentLess	tests/GameEffects/GameEventHandler.cpp births	implemented	Null precedes a live unit.
+0x242f9b0	Simulation::Modifiers::Events::GreatPersonIndividualReference::Create	tests/GameEffects/GameEventHandler.cpp births	implemented	-
+0x242f9e0	GameCore::Game::GreatPeople::IndividualAt	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Dense definitions.
+0x2869e40	GameCore::Game::GreatPeople::FindIndividual	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Reverse scan for equal hashes in insertion order.
+0x29581b0	GameCore::Game::GreatPeople::GetIndividualTypeIndex	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Individual hash supplied with each definition.
+0x29ce140	Simulation::Components::GreatPeopleComponent::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot.
+0x29ce160	Simulation::Components::GreatPeopleComponent::Edit	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot.
+0x29ce180	Simulation::Components::GreatPeopleComponent::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Host supplies the factory.
+0x29ce200	Simulation::Components::GreatPeopleComponent::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Allocates a component bound to the shared manager.
+0x29ce270	Simulation::GreatPeople::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty timeline row.
+0x29ce290	Simulation::GreatPeople::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Supplied individual, class, era and cost.
+0x29ce430	Simulation::GreatPeople::Rejection::Rejection	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty row.
+0x29ce440	Simulation::GreatPeople::Rejection::Rejection	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Supplied individual and player.
+0x29ce4b0	Simulation::GreatPeople::GuaranteeEntry::GuaranteeEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty row.
+0x29d0db0	GameCore::Game::GreatPeople::CountPeopleReceivedByPlayerInEra	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Historical entries only.
+0x29d24b0	GameCore::Game::GreatPeople::GetPersonBeenRecruitedBy	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	First historical match.
+0x29d3060	GameCore::Game::GreatPeople::CreatePerson	tests/GameCore/Game/GreatPeople/Grants.cpp creation, earned_boosts	implemented	Valid player, shared roster, supplied placement queries and lifetime manager. AI decisions and reporting remain external.
+0x29e1950	Simulation::History::OnGreatPersonCreated::SubscribeToSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Bound grant and history worlds.
+0x29e19c0	Simulation::History::OnGreatPersonCreated::HandleSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Resolved definition references and yields. Moment dispatch supplied.
+0x29e1b50	Simulation::History::OnGreatPersonCreated::UnsubscribeFromSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	-
+0x2b11300	GameCore::Player::GreatPeoplePoints::GreatPeoplePoints	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Unattached gameplay state. Debug synchronization and archive registration external.

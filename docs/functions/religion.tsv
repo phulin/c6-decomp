@@ -1,149 +1,149 @@
 rva	implementation	test	status	limits
-0x2002a80	c6::religion::CityReligion::GetMajorityReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Cached majority
-0x217a440	c6::religion::PlayerReligion::GainsFounderBeliefOfMajorityReligion	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2420440	c6::religion::CityReligion::ChangeNumExtraPromotions	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Signed city counter
-0x24210c0	c6::religion::PlayerReligion::ChangeFaithPerPeacefulReligionFounder	tests/GameCore/Player/Religion.cpp faith_yield	implemented	Signed whole rate
-0x2421290	c6::religion::PlayerReligion::SetFounderBeliefOfMajorityReligion	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2421610	c6::religion::PlayerReligion::ChangeFaithFromDispersal	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2422200	c6::religion::ReligionData::SetAwardsEnvoy	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2422220	c6::religion::PlayerReligion::ChangeReligionBuildingDiscount	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2422250	c6::religion::ReligionData::SetAutoSpreadsToNewCities	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x24222a0	c6::religion::PlayerReligion::ChangeSpreadDistance	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
-0x2423ed0	c6::religion::PlayerReligion::ChangeFaithHarvestModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2423f00	c6::religion::PlayerReligion::ChangeFaithChopModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2423f50	c6::religion::PlayerReligion::ChangeReligiousPressurePerGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	-
-0x24243a0	c6::religion::PlayerReligion::SetNaturalWonderRelic	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2428640	c6::religion::CityReligion::SetReligionIgnorePressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Stores flag directly
-0x2428660	c6::religion::CityReligion::ChangePressureModifier	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Signed additive percentage
-0x2428e70	c6::religion::ReligionData::SetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Signed additive pressure
-0x242c9f0	c6::religion::PlayerReligion::ChangeSpreadTradeRoutePressureDestinationModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x242ca10	c6::religion::PlayerReligion::ChangeSpreadTradeRoutePressureOriginModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2767400	c6::religion::GameReligion::GetMinimumFaithNextPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Current whole faith threshold
-0x2889760	c6::religion::PlayerReligion::GetReligionBuildingDiscount	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x28bcd40	c6::religion::CityReligion::GetNumExtraPromotions	tests/GameCore/City/Training.cpp CheckReligion	implemented	Live city religion
-0x28bce40	c6::religion::CityReligion::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Parent view shared, city rows copied by value
-0x28c2bf0	c6::religion::CityReligion::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
-0x28c2c70	c6::religion::CityReligion::Initialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Borrowed city view
-0x28c2cb0	c6::religion::CityReligion::Uninitialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Empty return
-0x28c2cc0	c6::religion::CityReligion::GetPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Live owner religion view represents the player lookup
-0x28c2d00	c6::religion::CityReligion::EditPlayer	tests/GameCore/Player/Religion.cpp construction	implemented	Requires a live city view and occupied player manager slot
-0x28c2d50	c6::religion::CityReligion::DoConquest	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
-0x28c2da0	c6::religion::CityReligion::RecomputeFollowers	tests/GameCore/Player/Religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
-0x28c32f0	c6::religion::CityReligion::ComputeReligiousMajority	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
-0x28c3420	c6::religion::CityReligion::GetActivePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Reads current owner's world state
-0x28c3440	c6::religion::CityReligion::HasHolySite	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
-0x28c3530	c6::religion::CityReligion::GetNumFollowers	tests/GameCore/Player/Religion.cpp lookup_and_state, majority_and_conquest, change_effects	implemented	First matching row
-0x28c3590	c6::religion::CityReligion::DoPopulationChange	tests/GameCore/Player/Religion.cpp granary_and_population	implemented	Caller updates population and citizens first
-0x28c3620	c6::religion::CityReligion::AddReligiousPressure	tests/GameCore/Player/Religion.cpp change_effects	implemented	Reason 8 floating text excluded from simulation
-0x28c37f0	c6::religion::CityReligion::DoReligionFounded	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Pressure update only, caller manages game religion records
-0x28c38a0	c6::religion::CityReligion::RemoveOtherReligions	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Unused player argument omitted, no recomputation
-0x28c38d0	c6::religion::CityReligion::PressureNeededForMajority	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Q8 result with staged rounding
-0x28c3a40	c6::religion::CityReligion::GetPressureFromCity	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied rules, project modifier and owner effects
-0x28c3d20	c6::religion::CityReligion::GetTotalPressureOnCity	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Ordered cities of ever-alive players supplied
-0x28c4200	c6::religion::CityReligion::HasBeenInitiated	tests/GameCore/Player/Religion.cpp lookup_and_state, majority_and_conquest	implemented	First matching row
-0x28c42b0	c6::religion::CityReligion::SetInitiated	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Absent row unchanged
-0x28c4360	c6::religion::CityReligion::CanConvert	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
-0x28c43e0	c6::religion::CityReligion::AddOneFollower	tests/GameCore/Player/Religion.cpp force_followers	implemented	Zero Q8 divisor raises domain error
-0x28c4620	c6::religion::CityReligion::SetAllCityToReligion	tests/GameCore/Player/Religion.cpp force_followers	implemented	Caller supplies pressure parameter
-0x28c46d0	c6::religion::CityReligion::AddReligiousPressureToList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Signed Q8 pressure
-0x28c4770	c6::religion::CityReligion::RemoveOtherReligionsFromList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Percentage removal exempts unaffiliated rows
-0x28c48a0	c6::religion::CityReligion::RemovePressureOneReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Positive rows retained
-0x28c4a20	c6::religion::CityReligion::SimulateSpreadReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Local copy, no signal dispatch
-0x28c4b20	c6::religion::CityReligion::RecomputeFollowersForList	tests/GameCore/Player/Religion.cpp allocation	implemented	Unused native arguments omitted, zero Q8 divisor raises domain error
-0x28c4d70	c6::religion::CityReligion::OnPlayerGaveInfluenceToken	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies updated suzerain, unused native arguments omitted
-0x28c4e10	c6::religion::CityReligion::SetMajorityReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Preserves previous nonempty majority
-0x28c4e30	c6::religion::CityReligion::SetNextReligionDirty	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Invalidates both cached fields
-0x28c4e40	c6::religion::CityReligion::RecomputeNextReligion	tests/GameCore/Player/Religion.cpp granary_and_population, incoming_and_forecast	implemented	Supplied religion and city lists
-0x28c5170	c6::religion::CityReligion::MatchesInitiationQuery	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Predicate in HasBeenInitiated
-0x28c5180	c6::religion::CityReligion::MatchesInitiationUpdate	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Predicate in SetInitiated
-0x28c52a0	c6::religion::CityReligion::GetCity	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Parent view bound by Initialize or DoConquest
-0x28c52b0	c6::religion::PlayerReligion::AdoptsAllyFoundedReligions	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x28c5330	c6::religion::PlayerReligion::TreatAllyCapitalAsHolyCity	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x28c5340	c6::religion::PlayerReligion::TreatHolySitesAsHolyCities	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x28c5460	c6::religion::ReligionData::IsAwardsEnvoy	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x28c55e0	c6::religion::ReligionData::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vectors own independent copies
-0x2939160	c6::religion::CityReligion::GetLastRealReligion	tests/GameCore/Player/Religion.cpp construction	implemented	Last nonempty majority
-0x2956d30	c6::religion::BeliefDefinitions::GetTypeIndex	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
-0x29ecc30	c6::religion::PlayerReligion::GetGreatPersonFounder	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
-0x2a15870	c6::religion::ReligionData::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
-0x2a15920	c6::religion::ReligionData::Founded	tests/GameCore/Player/Religion.cpp construction	implemented	Current turn supplied, pantheon argument unused by XP2
-0x2a15c30	c6::religion::GameReligion::Get	tests/GameCore/Player/Religion.cpp construction	implemented	Explicit game registry, absent or incompatible slot returns null
-0x2a15d60	c6::religion::GameReligion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Supplied world stores selector, archive ID only without sync bookkeeping
-0x2a15fa0	c6::religion::GameReligion::Initialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Shared world pantheon selector, CSV logging omitted
-0x2a15ff0	c6::religion::GameReligion::Reset	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Requires bound world and supported economic speed
-0x2a16060	c6::religion::GameReligion::Uninitialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Retains world binding
-0x2a16230	c6::religion::GameReligion::FoundPantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Shared world state, ordered external signal and report consumers, diagnostic logging omitted
-0x2a16480	c6::religion::GameReligion::IsInSomePantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied ever-alive player order, including players without cities
-0x2a164f0	c6::religion::GameReligion::UpdatePlayerCities	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
-0x2a16cc0	c6::religion::GameReligion::AddBuilding	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x2a16d60	c6::religion::GameReligion::AddUnit	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x2a16d90	c6::religion::GameReligion::GetReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
-0x2a16e00	c6::religion::GameReligion::GetReligionCreatedByPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
-0x2a16e70	c6::religion::GameReligion::HasBeenFounded	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Exact type match, including zero and sentinel rows.
-0x2a170a0	c6::religion::GameReligion::IsTooManyForReligion	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Live definition repository with resolved class references. Signed inclusive comparison.
-0x2a17120	c6::religion::GameReligion::GetNumBeliefsOfClass	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	All matching rows and repeated beliefs, skipping absent collection entries.
-0x2a171f0	c6::religion::GameReligion::IsEnabledByThisReligion	tests/GameCore/City/BuildQueue/Wonders.cpp city_requirements	implemented	Building overload. Initialized per-religion enablement lists.
-0x2a17290	c6::religion::GameReligion::IsUnitEnabledByThisReligion	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x2a17330	c6::religion::GameReligion::UpdateNextReligionForCities	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Supplied living players' city order
-0x2a173f0	c6::religion::GameReligion::MarkNearbyCitiesDirty	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
-0x2a19a20	c6::religion::ReligionData::Move	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vector moves, scalar fields copied
-0x2b25b20	c6::religion::ReligionData::GetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Live founded religion
-0x2b35630	c6::religion::PlayerReligion::ChangeFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Wrapping signed Q8
-0x2b3d450	c6::religion::PlayerReligion::GetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Signed Q8 rate
-0x2b5d9b0	c6::religion::PlayerReligion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Zeroed pre-reset fields, faith and pantheon stored in bound grants, wall modifiers external
-0x2b5e830	c6::religion::PlayerReligion::Initialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Host supplies live action world, wall counters, signal and definition counts
-0x2b5e980	c6::religion::PlayerReligion::OnGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	Bind activation event and combat victory radius
-0x2b5eaa0	c6::religion::PlayerReligion::Reset	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Reset bound world faith and wall counters without resizing religion strength
-0x2b5edc0	c6::religion::PlayerReligion::Uninitialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
-0x2b5ee20	c6::religion::PlayerReligion::GetReligionTypeCreated	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Includes type zero
-0x2b5ee50	c6::religion::PlayerReligion::GetReligionInMajorityOfCities	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Valid definition IDs, strict majority of all owned cities
-0x2b5f430	c6::religion::PlayerReligion::DoReligion	tests/GameCore/Player/Religion.cpp religion_activation, tobacco_faith	implemented	Caller supplies world religion, city and manager inputs, event and notification consumers
-0x2b5f500	c6::religion::PlayerReligion::GetFaithYield	tests/GameCore/Player/Religion.cpp faith_yield, tobacco_faith	implemented	Base plus signed Q8 percentage change
-0x2b5f550	c6::religion::PlayerReligion::CheckNewPurchases	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied notification acceptance, definitions, eligibility and quote queries, localized strings omitted
-0x2b5fad0	c6::religion::PlayerReligion::ChangeFaithBalance	tests/GameCore/Player/Religion.cpp faith_state	implemented	Saturating signed Q8
-0x2b5fb20	c6::religion::PlayerReligion::CanCreatePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Supplied capability and world selection, optional balance check
-0x2b5fbd0	c6::religion::PlayerReligion::SpreadMyReligion	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Live majorities, founder's spread range
-0x2b5fcd0	c6::religion::PlayerReligion::CheckNotifications	tests/GameCore/Player/Religion.cpp faith_notifications	implemented	Capability-gated requests, filtering and delivery external
-0x2b5fe00	c6::religion::PlayerReligion::CalculateFaithYield	tests/GameCore/Player/Religion.cpp faith_yield	implemented	External city, influence, diplomacy and Great People terms, presentation tracking omitted
-0x2b602c0	c6::religion::PlayerReligion::GetYieldFromBeliefs	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Six statistics and per-row Q8 division, zero Q8 divisor raises domain error
-0x2b604b0	c6::religion::PlayerReligion::GetFaithFromPeacefulReligionFounders	tests/GameCore/Player/Religion.cpp faith_yield	implemented	Supplied living majors and diplomacy responses
-0x2b605b0	c6::religion::PlayerReligion::AddBeliefYield	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Ordered append, no coalescing
-0x2b60680	c6::religion::PlayerReligion::AddReligiousBuildingModifier	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x2b606e0	c6::religion::PlayerReligion::GetWorshipBuilding	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
-0x2b60740	c6::religion::PlayerReligion::SpreadReligionFromOneCity	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Ever-alive targets and supplied directed pressure inputs
-0x2b60910	c6::religion::PlayerReligion::GetAdjacentCityReligiousPressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Supplied founder alliance and trade manager queries
-0x2b60d20	c6::religion::PlayerReligion::SetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Changed value report only
-0x2b60d80	c6::religion::PlayerReligion::SetFaithBalance	tests/GameCore/Player/Religion.cpp faith_state, pantheon_eligibility	implemented	Changed balance signal before report, subscriber effects supplied
-0x2b60e30	c6::religion::PlayerReligion::CanAffordUnit	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and formation-sensitive cost query
-0x2b60eb0	c6::religion::PlayerReligion::CanAffordBuilding	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
-0x2b60f30	c6::religion::PlayerReligion::CanAffordDistrict	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
-0x2b60fb0	c6::religion::PlayerReligion::CanAffordPlot	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Always false, no plot mutation
-0x2b60fc0	c6::religion::PlayerReligion::HasCreatedReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Requires a positive founded type
-0x2b61000	c6::religion::PlayerReligion::SetPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Stores a resolved belief ID in world state
-0x2b61020	c6::religion::PlayerReligion::IsReligionCreatedBy	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x2b61050	c6::religion::PlayerReligion::HasReligiousFoundingUnit	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	FoundReligion flags indexed by unit definition and a live player roster
-0x2b61600	c6::religion::PlayerReligion::GainsAllFollowerBeliefs	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2b61610	c6::religion::PlayerReligion::SetGainsAllFollowerBeliefs	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2b61630	c6::religion::PlayerReligion::SetTreatHolySitesAsHolyCities	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2b61650	c6::religion::PlayerReligion::SetAdoptsAllyFoundedReligions	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2b61670	c6::religion::PlayerReligion::SetTreatAllyCapitalAsHolyCity	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2b61690	c6::religion::PlayerReligion::GetSpreadModifier	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied technology possession
-0x2b616f0	c6::religion::PlayerReligion::SetSpreadModifier	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
-0x2b622f0	c6::religion::PlayerReligion::GetPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
-0x2b62490	c6::religion::PlayerReligion::GetReligiousPressurePerGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	-
-0x2b624b0	c6::religion::PlayerReligion::EditPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
-0x2b624c0	c6::religion::ReligiousAI::ChoosePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Only sets the pending flag, later AI activation external
-0x2b625c0	c6::religion::CityReligion::IsReligionIgnorePressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Reads city flag
-0x2b625d0	c6::religion::PlayerReligion::GetSpreadDistance	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
-0x2b82780	c6::religion::ReligionStats::GetNumCitiesFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Ordered cities of ever-alive players
-0x2b829a0	c6::religion::ReligionStats::GetNumFollowers	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Optional minority followers
-0x2b82b40	c6::religion::ReligionStats::GetNumForeignCitiesFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Foreign owner and matching majority
-0x2b82cd0	c6::religion::ReligionStats::GetNumForeignFollowers	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Includes minority followers
-0x2b82e90	c6::religion::ReligionStats::GetNumDistrictsFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Supplied district counts for both flags true
-0x2b82ff0	c6::religion::ReligionStats::GetNumCitiesFollowingReligionWithWonder	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Supplied HasAnyWonders results
-0x2b83140	c6::religion::GetNumHolySitesFollowingReligion	tests/GameCore/Player/Religion.cpp holy_city_strength	implemented	Supply ever-alive players and current city locations
-0x2be3af0	c6::religion::Rules::AdjustForGameSpeedInverted	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied game speed cost percentage
-0x2c0d7c0	c6::religion::PlayerReligion::GetSpreadTradeRoutePressureOriginModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2c0d7e0	c6::religion::PlayerReligion::GetSpreadTradeRoutePressureDestinationModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
-0x2d9e7b0	c6::religion::ReligionData::IsAutoSpreadsToNewCities	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x2d9fb70	c6::religion::PlayerReligion::GetFaithHarvestModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2002a80	GameCore::City::Religion::GetMajorityReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Cached majority
+0x217a440	GameCore::Player::Religion::GainsFounderBeliefOfMajorityReligion	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2420440	GameCore::City::Religion::ChangeNumExtraPromotions	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Signed city counter
+0x24210c0	GameCore::Player::Religion::ChangeFaithPerPeacefulReligionFounder	tests/GameCore/Player/Religion.cpp faith_yield	implemented	Signed whole rate
+0x2421290	GameCore::Player::Religion::SetFounderBeliefOfMajorityReligion	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2421610	GameCore::Player::Religion::ChangeFaithFromDispersal	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2422200	GameCore::Game::ReligionData::SetAwardsEnvoy	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2422220	GameCore::Player::Religion::ChangeReligionBuildingDiscount	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2422250	GameCore::Game::ReligionData::SetAutoSpreadsToNewCities	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x24222a0	GameCore::Player::Religion::ChangeSpreadDistance	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
+0x2423ed0	GameCore::Player::Religion::ChangeFaithHarvestModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2423f00	GameCore::Player::Religion::ChangeFaithChopModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2423f50	GameCore::Player::Religion::ChangeReligiousPressurePerGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	-
+0x24243a0	GameCore::Player::Religion::SetNaturalWonderRelic	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x2428640	GameCore::City::Religion::SetReligionIgnorePressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Stores flag directly
+0x2428660	GameCore::City::Religion::ChangePressureModifier	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Signed additive percentage
+0x2428e70	GameCore::Game::ReligionData::SetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Signed additive pressure
+0x242c9f0	GameCore::Player::Religion::ChangeSpreadTradeRoutePressureDestinationModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x242ca10	GameCore::Player::Religion::ChangeSpreadTradeRoutePressureOriginModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x2767400	GameCore::Game::Religion::GetMinimumFaithNextPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Current whole faith threshold
+0x2889760	GameCore::Player::Religion::GetReligionBuildingDiscount	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x28bcd40	GameCore::City::Religion::GetNumExtraPromotions	tests/GameCore/City/Training.cpp CheckReligion	implemented	Live city religion
+0x28bce40	GameCore::City::Religion::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Parent view shared, city rows copied by value
+0x28c2bf0	GameCore::City::Religion::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
+0x28c2c70	GameCore::City::Religion::Initialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Borrowed city view
+0x28c2cb0	GameCore::City::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Empty return
+0x28c2cc0	GameCore::City::Religion::GetPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Live owner religion view represents the player lookup
+0x28c2d00	GameCore::City::Religion::EditPlayer	tests/GameCore/Player/Religion.cpp construction	implemented	Requires a live city view and occupied player manager slot
+0x28c2d50	GameCore::City::Religion::DoConquest	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
+0x28c2da0	GameCore::City::Religion::RecomputeFollowers	tests/GameCore/Player/Religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
+0x28c32f0	GameCore::City::Religion::ComputeReligiousMajority	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
+0x28c3420	GameCore::City::Religion::GetActivePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Reads current owner's world state
+0x28c3440	GameCore::City::Religion::HasHolySite	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
+0x28c3530	GameCore::City::Religion::GetNumFollowers	tests/GameCore/Player/Religion.cpp lookup_and_state, majority_and_conquest, change_effects	implemented	First matching row
+0x28c3590	GameCore::City::Religion::DoPopulationChange	tests/GameCore/Player/Religion.cpp granary_and_population	implemented	Caller updates population and citizens first
+0x28c3620	GameCore::City::Religion::AddReligiousPressure	tests/GameCore/Player/Religion.cpp change_effects	implemented	Reason 8 floating text excluded from simulation
+0x28c37f0	GameCore::City::Religion::DoReligionFounded	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Pressure update only, caller manages game religion records
+0x28c38a0	GameCore::City::Religion::RemoveOtherReligions	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Unused player argument omitted, no recomputation
+0x28c38d0	GameCore::City::Religion::PressureNeededForMajority	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Q8 result with staged rounding
+0x28c3a40	GameCore::City::Religion::GetPressureFromCity	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied rules, project modifier and owner effects
+0x28c3d20	GameCore::City::Religion::GetTotalPressureOnCity	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Ordered cities of ever-alive players supplied
+0x28c4200	GameCore::City::Religion::HasBeenInitiated	tests/GameCore/Player/Religion.cpp lookup_and_state, majority_and_conquest	implemented	First matching row
+0x28c42b0	GameCore::City::Religion::SetInitiated	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Absent row unchanged
+0x28c4360	GameCore::City::Religion::CanConvert	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
+0x28c43e0	GameCore::City::Religion::AddOneFollower	tests/GameCore/Player/Religion.cpp force_followers	implemented	Zero Q8 divisor raises domain error
+0x28c4620	GameCore::City::Religion::SetAllCityToReligion	tests/GameCore/Player/Religion.cpp force_followers	implemented	Caller supplies pressure parameter
+0x28c46d0	GameCore::City::Religion::AddReligiousPressureToList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Signed Q8 pressure
+0x28c4770	GameCore::City::Religion::RemoveOtherReligionsFromList	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Percentage removal exempts unaffiliated rows
+0x28c48a0	GameCore::City::Religion::RemovePressureOneReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Positive rows retained
+0x28c4a20	GameCore::City::Religion::SimulateSpreadReligion	tests/GameCore/Player/Religion.cpp change_pressure	implemented	Local copy, no signal dispatch
+0x28c4b20	GameCore::City::Religion::RecomputeFollowersForList	tests/GameCore/Player/Religion.cpp allocation	implemented	Unused native arguments omitted, zero Q8 divisor raises domain error
+0x28c4d70	GameCore::City::Religion::OnPlayerGaveInfluenceToken	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies updated suzerain, unused native arguments omitted
+0x28c4e10	GameCore::City::Religion::SetMajorityReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Preserves previous nonempty majority
+0x28c4e30	GameCore::City::Religion::SetNextReligionDirty	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Invalidates both cached fields
+0x28c4e40	GameCore::City::Religion::RecomputeNextReligion	tests/GameCore/Player/Religion.cpp granary_and_population, incoming_and_forecast	implemented	Supplied religion and city lists
+0x28c5170	GameCore::City::Religion::MatchesInitiationQuery	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Predicate in HasBeenInitiated
+0x28c5180	GameCore::City::Religion::MatchesInitiationUpdate	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Predicate in SetInitiated
+0x28c52a0	GameCore::City::Religion::GetCity	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Parent view bound by Initialize or DoConquest
+0x28c52b0	GameCore::Player::Religion::AdoptsAllyFoundedReligions	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x28c5330	GameCore::Player::Religion::TreatAllyCapitalAsHolyCity	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x28c5340	GameCore::Player::Religion::TreatHolySitesAsHolyCities	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x28c5460	GameCore::Game::ReligionData::IsAwardsEnvoy	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x28c55e0	GameCore::Game::ReligionData::Copy	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vectors own independent copies
+0x2939160	GameCore::City::Religion::GetLastRealReligion	tests/GameCore/Player/Religion.cpp construction	implemented	Last nonempty majority
+0x2956d30	Simulation::Religion::BeliefDefinitions::GetTypeIndex	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
+0x29ecc30	GameCore::Player::Religion::GetGreatPersonFounder	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
+0x2a15870	GameCore::Game::ReligionData::Default	tests/GameCore/Player/Religion.cpp construction	implemented	Named constructor preserves aggregate callers
+0x2a15920	GameCore::Game::ReligionData::Founded	tests/GameCore/Player/Religion.cpp construction	implemented	Current turn supplied, pantheon argument unused by XP2
+0x2a15c30	GameCore::Game::Religion::Get	tests/GameCore/Player/Religion.cpp construction	implemented	Explicit game registry, absent or incompatible slot returns null
+0x2a15d60	GameCore::Game::Religion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Supplied world stores selector, archive ID only without sync bookkeeping
+0x2a15fa0	GameCore::Game::Religion::Initialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Shared world pantheon selector, CSV logging omitted
+0x2a15ff0	GameCore::Game::Religion::Reset	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Requires bound world and supported economic speed
+0x2a16060	GameCore::Game::Religion::Uninitialize	tests/GameCore/Player/Religion.cpp game_lifecycle	implemented	Retains world binding
+0x2a16230	GameCore::Game::Religion::FoundPantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Shared world state, ordered external signal and report consumers, diagnostic logging omitted
+0x2a16480	GameCore::Game::Religion::IsInSomePantheon	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Supplied ever-alive player order, including players without cities
+0x2a164f0	GameCore::Game::Religion::UpdatePlayerCities	tests/GameCore/Player/Religion.cpp found_pantheon	implemented	Sends religion report with zero to each owned city, diagnostic logging omitted
+0x2a16cc0	GameCore::Game::Religion::AddBuilding	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
+0x2a16d60	GameCore::Game::Religion::AddUnit	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
+0x2a16d90	GameCore::Game::Religion::GetReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
+0x2a16e00	GameCore::Game::Religion::GetReligionCreatedByPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
+0x2a16e70	GameCore::Game::Religion::HasBeenFounded	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Exact type match, including zero and sentinel rows.
+0x2a170a0	GameCore::Game::Religion::IsTooManyForReligion	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Live definition repository with resolved class references. Signed inclusive comparison.
+0x2a17120	GameCore::Game::Religion::GetNumBeliefsOfClass	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	All matching rows and repeated beliefs, skipping absent collection entries.
+0x2a171f0	GameCore::Game::Religion::IsEnabledByThisReligion	tests/GameCore/City/BuildQueue/Wonders.cpp city_requirements	implemented	Building overload. Initialized per-religion enablement lists.
+0x2a17290	GameCore::Game::Religion::IsUnitEnabledByThisReligion	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
+0x2a17330	GameCore::Game::Religion::UpdateNextReligionForCities	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Supplied living players' city order
+0x2a173f0	GameCore::Game::Religion::MarkNearbyCitiesDirty	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Ordered cities of alive players supplied
+0x2a19a20	GameCore::Game::ReligionData::Move	tests/GameCore/Player/Religion.cpp construction	implemented	Standard string and vector moves, scalar fields copied
+0x2b25b20	GameCore::Game::ReligionData::GetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Live founded religion
+0x2b35630	GameCore::Player::Religion::ChangeFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Wrapping signed Q8
+0x2b3d450	GameCore::Player::Religion::GetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Signed Q8 rate
+0x2b5d9b0	GameCore::Player::Religion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Zeroed pre-reset fields, faith and pantheon stored in bound grants, wall modifiers external
+0x2b5e830	GameCore::Player::Religion::Initialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Host supplies live action world, wall counters, signal and definition counts
+0x2b5e980	GameCore::Player::Religion::OnGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	Bind activation event and combat victory radius
+0x2b5eaa0	GameCore::Player::Religion::Reset	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Reset bound world faith and wall counters without resizing religion strength
+0x2b5edc0	GameCore::Player::Religion::Uninitialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
+0x2b5ee20	GameCore::Player::Religion::GetReligionTypeCreated	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Includes type zero
+0x2b5ee50	GameCore::Player::Religion::GetReligionInMajorityOfCities	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Valid definition IDs, strict majority of all owned cities
+0x2b5f430	GameCore::Player::Religion::DoReligion	tests/GameCore/Player/Religion.cpp religion_activation, tobacco_faith	implemented	Caller supplies world religion, city and manager inputs, event and notification consumers
+0x2b5f500	GameCore::Player::Religion::GetFaithYield	tests/GameCore/Player/Religion.cpp faith_yield, tobacco_faith	implemented	Base plus signed Q8 percentage change
+0x2b5f550	GameCore::Player::Religion::CheckNewPurchases	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied notification acceptance, definitions, eligibility and quote queries, localized strings omitted
+0x2b5fad0	GameCore::Player::Religion::ChangeFaithBalance	tests/GameCore/Player/Religion.cpp faith_state	implemented	Saturating signed Q8
+0x2b5fb20	GameCore::Player::Religion::CanCreatePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Supplied capability and world selection, optional balance check
+0x2b5fbd0	GameCore::Player::Religion::SpreadMyReligion	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Live majorities, founder's spread range
+0x2b5fcd0	GameCore::Player::Religion::CheckNotifications	tests/GameCore/Player/Religion.cpp faith_notifications	implemented	Capability-gated requests, filtering and delivery external
+0x2b5fe00	GameCore::Player::Religion::CalculateFaithYield	tests/GameCore/Player/Religion.cpp faith_yield	implemented	External city, influence, diplomacy and Great People terms, presentation tracking omitted
+0x2b602c0	GameCore::Player::Religion::GetYieldFromBeliefs	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Six statistics and per-row Q8 division, zero Q8 divisor raises domain error
+0x2b604b0	GameCore::Player::Religion::GetFaithFromPeacefulReligionFounders	tests/GameCore/Player/Religion.cpp faith_yield	implemented	Supplied living majors and diplomacy responses
+0x2b605b0	GameCore::Player::Religion::AddBeliefYield	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Ordered append, no coalescing
+0x2b60680	GameCore::Player::Religion::AddReligiousBuildingModifier	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
+0x2b606e0	GameCore::Player::Religion::GetWorshipBuilding	tests/GameEffects/Effects/Religion.cpp worship	implemented	-
+0x2b60740	GameCore::Player::Religion::SpreadReligionFromOneCity	tests/GameCore/Player/Religion.cpp turn_spread	implemented	Ever-alive targets and supplied directed pressure inputs
+0x2b60910	GameCore::Player::Religion::GetAdjacentCityReligiousPressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Supplied founder alliance and trade manager queries
+0x2b60d20	GameCore::Player::Religion::SetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Changed value report only
+0x2b60d80	GameCore::Player::Religion::SetFaithBalance	tests/GameCore/Player/Religion.cpp faith_state, pantheon_eligibility	implemented	Changed balance signal before report, subscriber effects supplied
+0x2b60e30	GameCore::Player::Religion::CanAffordUnit	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and formation-sensitive cost query
+0x2b60eb0	GameCore::Player::Religion::CanAffordBuilding	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
+0x2b60f30	GameCore::Player::Religion::CanAffordDistrict	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Supplied owned city and faith cost
+0x2b60fb0	GameCore::Player::Religion::CanAffordPlot	tests/GameCore/Player/Religion.cpp faith_purchases	implemented	Always false, no plot mutation
+0x2b60fc0	GameCore::Player::Religion::HasCreatedReligion	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Requires a positive founded type
+0x2b61000	GameCore::Player::Religion::SetPantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Stores a resolved belief ID in world state
+0x2b61020	GameCore::Player::Religion::IsReligionCreatedBy	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2b61050	GameCore::Player::Religion::HasReligiousFoundingUnit	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	FoundReligion flags indexed by unit definition and a live player roster
+0x2b61600	GameCore::Player::Religion::GainsAllFollowerBeliefs	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2b61610	GameCore::Player::Religion::SetGainsAllFollowerBeliefs	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2b61630	GameCore::Player::Religion::SetTreatHolySitesAsHolyCities	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x2b61650	GameCore::Player::Religion::SetAdoptsAllyFoundedReligions	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2b61670	GameCore::Player::Religion::SetTreatAllyCapitalAsHolyCity	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x2b61690	GameCore::Player::Religion::GetSpreadModifier	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied technology possession
+0x2b616f0	GameCore::Player::Religion::SetSpreadModifier	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
+0x2b622f0	GameCore::Player::Religion::GetPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
+0x2b62490	GameCore::Player::Religion::GetReligiousPressurePerGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	-
+0x2b624b0	GameCore::Player::Religion::EditPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
+0x2b624c0	GameCore::AI::Religious::ChoosePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Only sets the pending flag, later AI activation external
+0x2b625c0	GameCore::City::Religion::IsReligionIgnorePressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Reads city flag
+0x2b625d0	GameCore::Player::Religion::GetSpreadDistance	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
+0x2b82780	Simulation::Religion::ReligionStats::GetNumCitiesFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Ordered cities of ever-alive players
+0x2b829a0	Simulation::Religion::ReligionStats::GetNumFollowers	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Optional minority followers
+0x2b82b40	Simulation::Religion::ReligionStats::GetNumForeignCitiesFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Foreign owner and matching majority
+0x2b82cd0	Simulation::Religion::ReligionStats::GetNumForeignFollowers	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Includes minority followers
+0x2b82e90	Simulation::Religion::ReligionStats::GetNumDistrictsFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Supplied district counts for both flags true
+0x2b82ff0	Simulation::Religion::ReligionStats::GetNumCitiesFollowingReligionWithWonder	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Supplied HasAnyWonders results
+0x2b83140	Simulation::Religion::GetNumHolySitesFollowingReligion	tests/GameCore/Player/Religion.cpp holy_city_strength	implemented	Supply ever-alive players and current city locations
+0x2be3af0	Simulation::Religion::Rules::AdjustForGameSpeedInverted	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied game speed cost percentage
+0x2c0d7c0	GameCore::Player::Religion::GetSpreadTradeRoutePressureOriginModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x2c0d7e0	GameCore::Player::Religion::GetSpreadTradeRoutePressureDestinationModifier	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	-
+0x2d9e7b0	GameCore::Game::ReligionData::IsAutoSpreadsToNewCities	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
+0x2d9fb70	GameCore::Player::Religion::GetFaithHarvestModifier	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-

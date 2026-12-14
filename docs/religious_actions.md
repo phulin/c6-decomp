@@ -9,7 +9,7 @@ three handlers.
 
 Initialize the [unit command manager](unit_commands.md), then call
 `CondemnHeretic::Register`, `SpreadDissent::Register` and
-`XP2CondemnHeretic::Register` with the same `religious_actions::Rules`.
+`GameCore::Unit::Commands::XP2::CondemnHeretic::Register` with the same `Simulation::ReligiousActions::Rules`.
 The expansion registration replaces slot 9. Spread Dissent takes slot 38.
 The manager's `hold_cycling` map represents loaded command definitions.
 A false entry still permits Spread Dissent. Register `ReligiousHeal` with
@@ -28,7 +28,7 @@ storage stable during callbacks.
 [Religious combat](melee_operations.md#religious-combat) shares the city
 and player state with these handlers. The city combat modifier accumulates
 signed whole points from Q8 amounts. Combat immunity remains independent.
-Size `PlayerReligion::strength_by_religion` by the religion definition
+Size `GameCore::Player::Religion::strength_by_religion` by the religion definition
 collection before applying an indexed effect. An empty vector represents
 no active bonuses during combat. Pass the resolved definition index to
 the effect. The player strength lookup uses the unit's stored index by

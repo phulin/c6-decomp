@@ -8,7 +8,7 @@ in `c6-re/artifacts/linux-source/technology-resource-*.json` and
 
 ## Bindings and ordering
 
-Construct `resource_reveal::Builder{game, sight, rules}` with the initialized
+Construct `GameCore::Map::Resource::Builder{game, sight, rules}` with the initialized
 roster, [visibility](visibility.md) manager and [plot yields](plot_yield.md)
 for one map. Set `sight.resources` to this builder to handle direct and shared sight. Keep the manager alive while the rules borrow it and clear the binding before destroying the builder. Plot adjacency,
 builder adjacency and improvement boosts then read the same signed 16-bit
@@ -22,9 +22,9 @@ civic, suzerain and effect checks for direct yield queries.
   even on an unchanged or still-hidden resource. The return value tests whether
   a local update report is due. The initial sight state and the resource read
   after synchronous listeners determine the report arguments.
-* Give each player a `resource_reveal::Resources{reveal, build, player, viewer}`.
+* Give each player a `Simulation::ResourceReveal::Resources{reveal, build, player, viewer}`.
   The mutable viewer must be the player in the matching yield slot. Bind its
-  address to `ResearchEffects::resources` and `PlayerCulture::resources` and
+  address to `ResearchEffects::resources` and `GameCore::Player::Culture::resources` and
   set both owner IDs. Normal completion and previous-era grants dispatch both
   acquisition handlers at their respective global signal sites. These follow
   the existing boost listener. Relative subscriber order is unverified.

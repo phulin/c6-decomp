@@ -7,7 +7,7 @@ then calls `CalculateScore(false)` at `0x2ba0ba2` before the barbarian check.
 
 ## Supplying player state
 
-Keep one `score::Scoring` per player. The referenced `score::Player` must stay
+Keep one `GameCore::Player::Scoring` per player. The referenced `Simulation::Score::Player` must stay
 at a stable address. Refresh its borrowed spans when the backing collections
 change. Pass the game turn and the native force flag to `CalculateScore`.
 A normal call in the cached turn returns immediately. Recalculation zeros

@@ -11,7 +11,7 @@ steps. Health recovery runs during [end-of-turn upkeep](combat.md).
 ## Bindings
 
 Use one `ResourceClimate` per game and one `UnitActivation{owner, climate}`
-per player. Use the same player's `PlayerResources` and `ResourceEffects`
+per player. Use the same player's `GameCore::Player::Resources` and `ResourceEffects`
 for accumulation and upkeep. Reset consumption for the owner before
 accumulation. Bind each `UnitMaintenance` to a live `TurnUnit`. Its movement,
 combat and operations references must identify the same unit throughout
@@ -29,7 +29,7 @@ and its temporary forfeiture.
   configured cost percentage for game speed. Defaults use Standard and the
   XP2 global parameters for unit emissions (50) and maximum penalty (20).
 * Bind the player's `TurnNotifications` in `TurnEffects`, then call
-  `UnitStart::Bind(roster, effects)` on the same player's `city_transfer::Roster`.
+  `UnitStart::Bind(roster, effects)` on the same player's `Simulation::CityTransfer::Roster`.
   This connects the roster manager to the processor and the live unit
   queries to notification decisions. Keep these objects alive for the
   binding's lifetime. Supply `StartingGrants::experience` for the player.
@@ -49,8 +49,8 @@ and its temporary forfeiture.
   its actual auto-notify flag. Manual creation ignores the automatic
   creator override. An absent definition causes Send to discard the
   candidate. Pass `UnitStart::find_promotion` to
-  `unit_commands::Promotions::find_notification` for removal on selection
-  and to `found_city::World::find_promotion` for removal on destruction.
+  `Simulation::UnitCommands::Promotions::find_notification` for removal on selection
+  and to `GameCore::City::Placement::find_promotion` for removal on destruction.
   The owner still supplies the selected promotion and command services.
 * Keep definitions, records and the active unit order span valid through
   each pass. The roster can change between passes. Keep queue nodes stable

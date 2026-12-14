@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x2863e90	c6::CityBuildings::GetBuildingLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2863f50	c6::CityBuildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Integer plot. Bind capital, Great Work slots and wonder managers for special effects. Wonder district creation remains partial.
-0x2864270	c6::CityBuildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Coordinate lookup on the bound map, followed by the integer setter.
-0x2860280	c6::BuildingCompletion::GetYieldPerBuildingComplete	tests/GameCore/City/BuildQueue.cpp CheckBuildingCompletion	implemented	Borrowed city percentages and index list fallback.
-0x2863e70	c6::CityBuildings::HasBuilding	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2864b60	c6::CityBuildings::IsPillaged	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x28646f0	c6::CityBuildings::GetNumBuildingsAtLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x289c360	c6::CityBuildings::GetEraCreated	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2864f00	c6::CityBuildings::SetEraCreatedToGameEra	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2a1be80	c6::BuildingStats::OnBuildingConstructed	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x28bcd80	c6::BuildingStats::GetNumBuildingsBuilt	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2855900	c6::CityBuildQueue::GetConstructionPlot	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2858710	c6::CityBuildQueue::SetConstructionPlot	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
-0x2859570	c6::CityBuildQueue::PostCreateBuilding	tests/GameCore/City/BuildQueue.cpp::CheckBuildingCompletion, tests/GameCore/City/BuildQueue/Wonders.cpp construction, tests/GameCore/Rules/Appeal/Instance.cpp completion, tests/GameCore/City/BuildQueue.cpp CheckBuildingDefense, tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race, wonder_free_plots	implemented	Placement, city rules, newly enabled defenses, visibility and game/player signals. Bind districts, yield sinks, observers and player managers.
-0x2858e80	c6::CityBuildQueue::CheckIfBuildingFinished	tests/GameCore/City/BuildQueue.cpp::CheckBuildingCompletion, tests/GameCore/City/BuildQueue/Wonders.cpp construction, tests/GameCore/City/BuildQueue.cpp CheckBuildingDefense	implemented	Explicit node or front. Resolved plots and definition catalog. A queue without a catalog accepts supplied costs, hash and completion.
-0x2bd4380	c6::BuildingProduction::OnConstructionChanged	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Bind city, climate and coastal report handler.
-0x2bd4580	c6::BuildingProduction::OnConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion, canal_connections, tests/GameCore/Map/Improvement/Builder.cpp construction_bombs	implemented	Live reactor, barrier, bridge, canal, wonder and culture bomb effects when bound.
-0x2bd49e0	c6::BuildingProduction::OnPostConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Bound city wonder context.
-0x2bd7250	c6::CoastalConstruction::Changed	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reporting fields supplied to observer.
-0x2bd7510	c6::CoastalConstruction::Complete	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reports even when already protected.
-0x2defd80	c6::climate::Manager::ClearCoastalFlooding	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
-0x2df1d10	c6::climate::Manager::ClearFlood	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot.
+0x2863e90	GameCore::City::Buildings::GetBuildingLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2863f50	GameCore::City::Buildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Integer plot. Bind capital, Great Work slots and wonder managers for special effects. Wonder district creation remains partial.
+0x2864270	GameCore::City::Buildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Coordinate lookup on the bound map, followed by the integer setter.
+0x2860280	Simulation::BuildingCompletion::GetYieldPerBuildingComplete	tests/GameCore/City/BuildQueue.cpp CheckBuildingCompletion	implemented	Borrowed city percentages and index list fallback.
+0x2863e70	GameCore::City::Buildings::HasBuilding	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2864b60	GameCore::City::Buildings::IsPillaged	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x28646f0	GameCore::City::Buildings::GetNumBuildingsAtLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x289c360	GameCore::City::Buildings::GetEraCreated	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2864f00	GameCore::City::Buildings::SetEraCreatedToGameEra	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2a1be80	Simulation::BuildingStats::OnBuildingConstructed	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x28bcd80	Simulation::BuildingStats::GetNumBuildingsBuilt	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2855900	GameCore::City::BuildQueue::GetConstructionPlot	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2858710	GameCore::City::BuildQueue::SetConstructionPlot	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
+0x2859570	GameCore::City::BuildQueue::PostCreateBuilding	tests/GameCore/City/BuildQueue.cpp::CheckBuildingCompletion, tests/GameCore/City/BuildQueue/Wonders.cpp construction, tests/GameCore/Rules/Appeal/Instance.cpp completion, tests/GameCore/City/BuildQueue.cpp CheckBuildingDefense, tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race, wonder_free_plots	implemented	Placement, city rules, newly enabled defenses, visibility and game/player signals. Bind districts, yield sinks, observers and player managers.
+0x2858e80	GameCore::City::BuildQueue::CheckIfBuildingFinished	tests/GameCore/City/BuildQueue.cpp::CheckBuildingCompletion, tests/GameCore/City/BuildQueue/Wonders.cpp construction, tests/GameCore/City/BuildQueue.cpp CheckBuildingDefense	implemented	Explicit node or front. Resolved plots and definition catalog. A queue without a catalog accepts supplied costs, hash and completion.
+0x2bd4380	Simulation::BuildingProduction::OnConstructionChanged	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Bind city, climate and coastal report handler.
+0x2bd4580	Simulation::BuildingProduction::OnConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion, canal_connections, tests/GameCore/Map/Improvement/Builder.cpp construction_bombs	implemented	Live reactor, barrier, bridge, canal, wonder and culture bomb effects when bound.
+0x2bd49e0	Simulation::BuildingProduction::OnPostConstructionComplete	tests/GameCore/City/BuildQueue/Wonders.cpp wonder_race	implemented	Bound city wonder context.
+0x2bd7250	Simulation::CoastalConstruction::Changed	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reporting fields supplied to observer.
+0x2bd7510	Simulation::CoastalConstruction::Complete	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot. Reports even when already protected.
+0x2defd80	GameCore::Game::Climate::Manager::ClearCoastalFlooding	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	City identified by owner and ID on the climate map.
+0x2df1d10	GameCore::Game::Climate::Manager::ClearFlood	tests/GameCore/City/BuildQueue/Wonders.cpp coastal_completion	implemented	Resolved lowland plot.

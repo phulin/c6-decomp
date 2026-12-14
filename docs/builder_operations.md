@@ -10,7 +10,7 @@ Use [Registry::RegisterAvailable](unit_operations.md) with the initialized
 operation definitions, then bind the unit's context. Supply the same live unit,
 queue, movement record, map and player state used by [Build Improvement](builder.md).
 
-| Field in unit_operations::Worlds | Handlers and state |
+| Field in Simulation::UnitOperations::Worlds | Handlers and state |
 |---|---|
 | `build` | Remove Improvement and Build Improvement Adjacent share the builder's improvement definitions, owner lists, construction and destruction subscribers. |
 | `planting` | Plant Forest uses the [terrain builder](terrain.md), [harvest](harvest.md) feature flags, add civic references and player-specific alternative civic unlocks. |

@@ -652,5 +652,5 @@ rva	implementation	test	status	limits
 0x2214970	GameCore::Definitions::GetYieldDefinitions	tests/GameCore/Definition/Repository.cpp getters	implemented	-
 0x263d880	GameCore::Context::Globals::EditContext	tests/GameCore/Definition/Repository.cpp getters	implemented	-
 0x290b900	GameCore::Context::Globals::GetDefinitions	tests/GameCore/Definition/Repository.cpp getters	implemented	-
-0x290c9b0	c6::initialization::ContextStream::GetDefinitions	tests/GameCore/Definition/Repository.cpp getters	implemented	-
+0x290c9b0	GameCore::Context::Instance::GetDefinitions	tests/GameCore/Definition/Repository.cpp getters	implemented	-
 0x220c0b0	GameCore::Definition::Repository::Initialize	tests/GameCore/Definition/Repository.cpp initialize	implemented	Three passes. SQLite fixture covers selected tables.

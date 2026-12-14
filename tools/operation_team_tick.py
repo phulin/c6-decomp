@@ -14,7 +14,7 @@ def verify_native(native):
         require(sizes["GameCore::AI::" + name] == extent, name)
     methods = {r["rva"]: (r["owner"], r["method"]) for r in read_tsv(folder / "methods.tsv")}
     for r in read_tsv(ROOT / "docs/functions/operation_team_tick.tsv"):
-        owner = r["implementation"].replace("c6::initialization::Player", "GameCore::Player::Instance")
+        owner = r["implementation"]
         require(methods[r["rva"]] == tuple(owner.rsplit("::", 1)), r["rva"])
     sites = {
         "0x211ff91": "0x21bde90", "0x212054d": "0x21bdec0", "0x21206e3": "0x21bdec0",

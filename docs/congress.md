@@ -4,8 +4,8 @@ The [function records](functions/congress.tsv) cover 613 implemented Linux XP2 a
 
 ## State and hooks
 
-Supply a `components::CongressComponent` for the game factory named `WorldCongress`
-and a `congress::PlayerBinding` for the player factory named `Congress`. Both
+Supply a `Simulation::Components::CongressComponent` for the game factory named `WorldCongress`
+and a `Simulation::Congress::PlayerBinding` for the player factory named `Congress`. Both
 borrow the same session. During player initialization the binding selects
 the session's player record. Keep the session and that record alive until
 the slot is unbound. `Manager::Get`, `Player::Get` and `Player::Edit` resolve
@@ -17,13 +17,13 @@ from the resolved chronology indices used for admission. An absent
 validator returns null. A supplied empty string still reaches the callback
 because the branch at `0x2c569b1` checks the pointer.
 
-Keep one `congress::Manager` across sessions. The existing `world::Congress` owns the interval, era gate, session counters and disabled segments. Its world turn awards favor to alive majors before advancing the counters. Supply the manager with the current game turn, live segment hash, era chronology, ordered alive majors, player map, initialized definitions and emergency instances. The phase-start argument is compared with the two Congress segment hashes only when neither segment is live. In that case it can produce the closing event and per-major results notifications.
+Keep one `GameCore::Congress::Manager` across sessions. The existing `Simulation::World::Congress` owns the interval, era gate, session counters and disabled segments. Its world turn awards favor to alive majors before advancing the counters. Supply the manager with the current game turn, live segment hash, era chronology, ordered alive majors, player map, initialized definitions and emergency instances. The phase-start argument is compared with the two Congress segment hashes only when neither segment is live. In that case it can produce the closing event and per-major results notifications.
 
 Player upkeep compares whole diplomatic victory points against the last reported balance. The notification sees the old balance. Favor changes clamp the balance to zero, add only positive requests to cumulative earnings and report the requested delta even on zero or overdraw. Per-turn sources are summed in signed Q8. The detailed view records the source and amount of each addition. The government step is conditional on a government, no anarchy and a strictly positive total. Suzerain percentages truncate separately for each minor. Grievances read the other living majors' balances against the player. CO₂ compares the previous world average with the player's current increment.
 
 Bind the player's `culture`, `visitor_stats` and `building_count` together for live tourism conversion and unpillaged building favor. Bind `current_policies` for the active policy total and slot counts, including unfilled slots. Supply the government, its base favor and the anarchy state separately. The manager accepts `routes` with initialized trade players and `favor_per_partner` for distinct living major partners, and `climate` for the world average and two player snapshots. Each query reads those sources in XP2 order. Unbound sources use the fixture's supplied values. Bind `relations` to the shared [diplomatic relations](relations.md) table for grievances, alliances and incoming missions. Supply influence and city ownership rows. Configure the global parameters and speed explicitly. The zero defaults are empty fixture values. Reports, notifications and modifier application use callbacks. An attached [emergency manager](emergency.md) handles invitation preparation and rejection. The original hooks remain available for standalone Congress fixtures. At a regular close, `RemoveEffects` calls the supplied Congress object destruction handler before tallying. Matching resolution effects then call `attach_modifier` in definition order. The hook receives a modifier ID, one argument name and string value, and the true flag. Players use decimal IDs. Other targets use definition type names. The resolution code snapshots the argument before iterating effects. Bind `Player::statistics` to the player's live [Stats](stats.md) for matching votes. The point award updates the Q8 balance, the `LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS` breakdown and the victory signal. Detached fixtures increment the balance directly. Localized strings and logs remain external.
 
-Call `modifiers::events::BindCongressObjects(rules, manager)` with the shared
+Call `Simulation::Modifiers::Events::BindCongressObjects(rules, manager)` with the shared
 object pool and modifier system. The binding attaches selected effects to
 the Congress object and destroys its modifiers when the session expires.
 Supply the modifier definitions, collection and effect factories. The

@@ -20,7 +20,8 @@ gameplay RNG consumption. See the [NPC worklist](docs/npc.md#autonomous-barbaria
 The `include`, `src` and `tests` trees share the same module paths. Follow
 native ownership under `GameCore`, `GameEffects`, `Hex` and related directories.
 Use PascalCase for class and topic files, including simulator integrations.
-The hotseat driver lives under `Simulation`.
+Declare XP2 types in their native namespaces. Keep helpers and the hotseat
+driver under `Simulation`. Use PascalCase for nested namespaces.
 
 Use the generated [runtime worklist](docs/runtime_worklist.md) as the current
 queue. Keep historical sampling totals separate. [Function records](docs/functions/)

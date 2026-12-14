@@ -1,21 +1,21 @@
 rva	implementation	test	status	limits
-0x23f4520	c6::requirements::UnitPlotHasNationalPark::GetTypeName	tests/GameCore/Game/NationalParks.cpp registration	implemented	-
-0x23f4540	c6::requirements::UnitPlotHasNationalPark::OnInitialize	tests/GameCore/Game/NationalParks.cpp registration, distances, unit_movement	implemented	Resolved SameOwner and signed Q8 distance arguments. Bind the manager before initializing.
-0x23f47f0	c6::requirements::UnitPlotHasNationalPark::~UnitPlotHasNationalPark	tests/GameCore/Game/NationalParks.cpp registration	implemented	Unsubscribe in registration order. C++ owns callback storage.
-0x23f48c0	c6::requirements::UnitPlotHasNationalPark::Test	tests/GameCore/Game/NationalParks.cpp distances	implemented	Caller resolves context unit. Nonnegative MaxDistance required for native finite traversal. Locally reject negative maxima.
-0x23f4a60	c6::requirements::UnitPlotHasNationalPark::OnNationalParkBuiltOrDestroyed	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	-
-0x23f4a70	c6::requirements::UnitPlotHasNationalPark::OnUnitMoved	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	Both unit interfaces supplied by PlotConditions.
-0x241ac60	c6::requirements::UnitPlotHasNationalPark::OnInitialize park callback	tests/GameCore/Game/NationalParks.cpp registration, unit_movement	implemented	Shared by construction and removal.
-0x241ad60	c6::requirements::UnitPlotHasNationalPark::OnInitialize move callback	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	Caller forwards movement through PlotConditions.
-0x241ae60	c6::requirements::UnitPlotHasNationalPark::VisitParkPlot	tests/GameCore/Game/NationalParks.cpp distances	implemented	Uses live plot ownership.
-0x2634f00	c6::requirements::UnitPlotHasNationalPark::UnitPlotHasNationalPark	tests/GameCore/Game/NationalParks.cpp registration	implemented	-
-0x2a04bb0	c6::culture_operations::NationalParks::Get	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
-0x2a04bd0	c6::culture_operations::NationalParks::Edit	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
-0x2a04c70	c6::culture_operations::NationalParks::CreateComponent	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ ownership replaces platform allocation.
-0x2a04ce0	c6::culture_operations::NationalParks::NationalParks	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty park collection. Archive synchronization excluded.
-0x2a04e30	c6::culture_operations::NationalParks::Initialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Game bound through the builder world. Also clears mirrored flags.
-0x2a04e50	c6::culture_operations::NationalParks::Uninitialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
-0x2a04e70	c6::culture_operations::NationalParks::Reset	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
-0x2a04e90	c6::culture_operations::NationalParks::DoTurn	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty in XP2.
-0x2a07c00	c6::culture_operations::NationalParks::HigherAppeal	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Strict descending appeal.
-0x2a08360	c6::culture_operations::NationalParks::CloserCity	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Requires live cities in the bound world.
+0x23f4520	GameEffects::Requirements::UnitPlotHasNationalPark::GetTypeName	tests/GameCore/Game/NationalParks.cpp registration	implemented	-
+0x23f4540	GameEffects::Requirements::UnitPlotHasNationalPark::OnInitialize	tests/GameCore/Game/NationalParks.cpp registration, distances, unit_movement	implemented	Resolved SameOwner and signed Q8 distance arguments. Bind the manager before initializing.
+0x23f47f0	GameEffects::Requirements::UnitPlotHasNationalPark::~UnitPlotHasNationalPark	tests/GameCore/Game/NationalParks.cpp registration	implemented	Unsubscribe in registration order. C++ owns callback storage.
+0x23f48c0	GameEffects::Requirements::UnitPlotHasNationalPark::Test	tests/GameCore/Game/NationalParks.cpp distances	implemented	Caller resolves context unit. Nonnegative MaxDistance required for native finite traversal. Locally reject negative maxima.
+0x23f4a60	GameEffects::Requirements::UnitPlotHasNationalPark::OnNationalParkBuiltOrDestroyed	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	-
+0x23f4a70	GameEffects::Requirements::UnitPlotHasNationalPark::OnUnitMoved	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	Both unit interfaces supplied by PlotConditions.
+0x241ac60	GameEffects::Requirements::UnitPlotHasNationalPark::OnInitialize park callback	tests/GameCore/Game/NationalParks.cpp registration, unit_movement	implemented	Shared by construction and removal.
+0x241ad60	GameEffects::Requirements::UnitPlotHasNationalPark::OnInitialize move callback	tests/GameCore/Game/NationalParks.cpp unit_movement	implemented	Caller forwards movement through PlotConditions.
+0x241ae60	GameEffects::Requirements::UnitPlotHasNationalPark::VisitParkPlot	tests/GameCore/Game/NationalParks.cpp distances	implemented	Uses live plot ownership.
+0x2634f00	GameEffects::Requirements::UnitPlotHasNationalPark::UnitPlotHasNationalPark	tests/GameCore/Game/NationalParks.cpp registration	implemented	-
+0x2a04bb0	GameCore::Game::NationalParks::Get	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
+0x2a04bd0	GameCore::Game::NationalParks::Edit	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Per-game registry replaces the global index.
+0x2a04c70	GameCore::Game::NationalParks::CreateComponent	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	C++ ownership replaces platform allocation.
+0x2a04ce0	GameCore::Game::NationalParks::NationalParks	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty park collection. Archive synchronization excluded.
+0x2a04e30	GameCore::Game::NationalParks::Initialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Game bound through the builder world. Also clears mirrored flags.
+0x2a04e50	GameCore::Game::NationalParks::Uninitialize	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
+0x2a04e70	GameCore::Game::NationalParks::Reset	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Also clears mirrored flags.
+0x2a04e90	GameCore::Game::NationalParks::DoTurn	tests/GameCore/Game/NationalParks.cpp lifecycle	implemented	Empty in XP2.
+0x2a07c00	GameCore::Game::NationalParks::HigherAppeal	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Strict descending appeal.
+0x2a08360	GameCore::Game::NationalParks::CloserCity	tests/GameCore/Game/NationalParks.cpp ranking	implemented	Requires live cities in the bound world.

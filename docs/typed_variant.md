@@ -12,7 +12,7 @@ Plot_Instance.h (0x05b837f9), GameCore_IPlot.h (0x0a2a675c), GameCore_IMapFeatur
 (0x08c92d3a) and Lua_DynamicPropertiesHelpers.h (0x0a528285).
 Player_Instance.h also aliases PropertyValue to TypedVariant and PropertyKey
 to VariantKey (0x08c922b4 and 0x08c934ab). The existing simulator aliases
-plot_yield::Property and plot_yield::PropertyMap now refer to the shared
+Simulation::PlotYield::Property and Simulation::PlotYield::PropertyMap now refer to the shared
 value and concrete tree storage. Cleanup orders use those same values.
 
 XP2 only declares the two map classes in the configuration CU. The matching
@@ -73,7 +73,7 @@ query prepares successfully for named rows, as in the native path.
 [The XP2 property methods](functions/lua_properties.tsv) use the live
 owner maps. District scopes use DistrictWork, game globals use the bound
 Initializer, and the player manager's default and section lookups borrow
-the existing cleanup_orders::World for that same game. This view needs
+the existing Simulation::CleanupOrders::World for that same game. This view needs
 the matching valid-player slots in the plot rules. Unallocated player
 references return no results where the native caller would dereference a
 null player. Wrong scoped receiver types use the existing Lua error path.

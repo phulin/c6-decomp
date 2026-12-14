@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x2327dc0	c6::modifiers::DynamicModifierFactory::DynamicModifierFactory	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x2327e00	c6::modifiers::DynamicModifierFactory::Create	tests/GameEffects/ModifierSystem.cpp factories	implemented	Concrete collection and effect factories supplied
-0x2328270	c6::modifiers::DynamicModifierFactory::ValidateDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x2328290	c6::modifiers::DynamicModifierFactory::GetCollectionTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x23282b0	c6::modifiers::DynamicModifierFactory::GetEffectTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x23286b0	c6::modifiers::ModifierSystem::DisableAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
-0x2328980	c6::modifiers::ModifierSystem::ClearAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	Order of release within the detached map is implementation dependent
-0x23289b0	c6::modifiers::ModifierSystem::ClearAllModifierDefinitions	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x232efd0	c6::modifiers::ModifierSystem::ModifierSystem	tests/GameEffects/ModifierSystem.cpp attachment	implemented	Factory library populated by caller
-0x232f070	c6::modifiers::ModifierSystem::GetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x232f080	c6::modifiers::ModifierSystem::SetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x232f090	c6::modifiers::ModifierSystem::GetLibrary	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x232f0a0	c6::modifiers::ModifierSystem::AddModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	Bound argument extension callback
-0x232f1e0	c6::modifiers::ModifierSystem::GetModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x232f250	c6::modifiers::ModifierSystem::GetDynamicModifierDetails	tests/GameEffects/ModifierSystem.cpp factories	implemented	Owner type ID supplied by library
-0x232f2d0	c6::modifiers::ModifierSystem::AttachModifier	tests/GameEffects/ModifierSystem.cpp rejected, attachment	implemented	-
-0x232f380	c6::modifiers::ModifierSystem::AttachModifier	tests/GameEffects/ModifierSystem.cpp rejected, attachment	implemented	Noncolliding instance ID sequence and initialized factories
-0x232f920	c6::modifiers::ModifierSystem::GetModifierOwnedByCount	tests/GameEffects/ModifierSystem.cpp attachment	implemented	Concrete owner equality supplied
-0x2330750	c6::modifiers::ModifierSystem::GetModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x23307b0	c6::modifiers::ModifierSystem::ClearModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2330fd0	c6::modifiers::ModifierSystem::ClearModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
-0x2331050	c6::modifiers::ModifierSystem::ClearModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2331100	c6::modifiers::ModifierSystem::GetAllModifiers	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2331200	c6::modifiers::ModifierSystem::GetModifiersAffecting	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2331310	c6::modifiers::ModifierSystem::GetModifiersOwnedBy	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2331400	c6::modifiers::ModifierSystem::GetModifiersReferencing	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x2331560	c6::modifiers::ModifierSystem::ObjectDestroyed	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
-0x2331590	c6::modifiers::AttachModifierResult::AttachModifierResult	tests/GameEffects/ModifierSystem.cpp rejected	implemented	-
-0x23315a0	c6::modifiers::AttachModifierResult::AttachModifierResult	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
-0x233b510	c6::modifiers::SimpleModifierDefinition::GetTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
-0x241ba10	c6::modifiers::ModifierLibrary::GetModifierFactoryByType	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x2327dc0	GameEffects::Factories::DynamicModifierFactory::DynamicModifierFactory	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x2327e00	GameEffects::Factories::DynamicModifierFactory::Create	tests/GameEffects/ModifierSystem.cpp factories	implemented	Concrete collection and effect factories supplied
+0x2328270	GameEffects::Factories::DynamicModifierFactory::ValidateDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x2328290	GameEffects::Factories::DynamicModifierFactory::GetCollectionTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x23282b0	GameEffects::Factories::DynamicModifierFactory::GetEffectTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x23286b0	GameEffects::ModifierSystem::DisableAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
+0x2328980	GameEffects::ModifierSystem::ClearAllModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	Order of release within the detached map is implementation dependent
+0x23289b0	GameEffects::ModifierSystem::ClearAllModifierDefinitions	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x232efd0	GameEffects::ModifierSystem::ModifierSystem	tests/GameEffects/ModifierSystem.cpp attachment	implemented	Factory library populated by caller
+0x232f070	GameEffects::ModifierSystem::GetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x232f080	GameEffects::ModifierSystem::SetNextModifierId	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x232f090	GameEffects::ModifierSystem::GetLibrary	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x232f0a0	GameEffects::ModifierSystem::AddModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	Bound argument extension callback
+0x232f1e0	GameEffects::ModifierSystem::GetModifierDefinition	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x232f250	GameEffects::ModifierSystem::GetDynamicModifierDetails	tests/GameEffects/ModifierSystem.cpp factories	implemented	Owner type ID supplied by library
+0x232f2d0	GameEffects::ModifierSystem::AttachModifier	tests/GameEffects/ModifierSystem.cpp rejected, attachment	implemented	-
+0x232f380	GameEffects::ModifierSystem::AttachModifier	tests/GameEffects/ModifierSystem.cpp rejected, attachment	implemented	Noncolliding instance ID sequence and initialized factories
+0x232f920	GameEffects::ModifierSystem::GetModifierOwnedByCount	tests/GameEffects/ModifierSystem.cpp attachment	implemented	Concrete owner equality supplied
+0x2330750	GameEffects::ModifierSystem::GetModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x23307b0	GameEffects::ModifierSystem::ClearModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2330fd0	GameEffects::ModifierSystem::ClearModifiers	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
+0x2331050	GameEffects::ModifierSystem::ClearModifier	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2331100	GameEffects::ModifierSystem::GetAllModifiers	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2331200	GameEffects::ModifierSystem::GetModifiersAffecting	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2331310	GameEffects::ModifierSystem::GetModifiersOwnedBy	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2331400	GameEffects::ModifierSystem::GetModifiersReferencing	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x2331560	GameEffects::ModifierSystem::ObjectDestroyed	tests/GameEffects/ModifierSystem.cpp cleanup	implemented	-
+0x2331590	GameEffects::AttachModifierResult::AttachModifierResult	tests/GameEffects/ModifierSystem.cpp rejected	implemented	-
+0x23315a0	GameEffects::AttachModifierResult::AttachModifierResult	tests/GameEffects/ModifierSystem.cpp attachment	implemented	-
+0x233b510	GameEffects::SimpleModifierDefinition::GetTypeId	tests/GameEffects/ModifierSystem.cpp factories	implemented	-
+0x241ba10	GameEffects::ModifierLibrary::GetModifierFactoryByType	tests/GameEffects/ModifierSystem.cpp factories	implemented	-

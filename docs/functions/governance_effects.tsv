@@ -31,8 +31,8 @@ rva	implementation	test	status	limits
 0x23d4c20	GameEffects::Effects::AdjustPlayerScienceVP::Remove	tests/GameEffects/Effects/World.cpp governance_effects	implemented	Native-width Q8 inverse through the same statistics path.
 0x23dc370	GameEffects::Effects::DiplomacyTension::Apply	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Applies symmetric tension then immediately removes. Configured fade can retain the value.
 0x23dc3f0	GameEffects::Effects::DiplomacyTension::Remove	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Delegates to simple removal then returns true.
-0x242bd00	c6::governors::Governors::SetTargetGovernor	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Writes target for promotion and appointment favor. No archive tracking.
-0x242bd30	c6::governors::Governors::ChangeDiplomaticFavor	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Wrapping addition to the promotion reward. Congress balance changes on qualifying actions.
+0x242bd00	GameCore::Player::Governors::SetTargetGovernor	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Writes target for promotion and appointment favor. No archive tracking.
+0x242bd30	GameCore::Player::Governors::ChangeDiplomaticFavor	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Wrapping addition to the promotion reward. Congress balance changes on qualifying actions.
 0x2432210	GameEffects::Effects::AdjustPlayerNoOccupationPenalties::~AdjustPlayerNoOccupationPenalties	tests/GameEffects/Effects/World.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.
 0x24340a0	GameEffects::Effects::DiplomacyConvertCity::~DiplomacyConvertCity	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Deleting destructor through ordinary C++ lifetime.
 0x2435da0	GameEffects::Effects::AdjustDisablePatronage::~AdjustDisablePatronage	tests/GameEffects/Effects/World.cpp governance_effects	implemented	Deleting destructor through ordinary C++ lifetime.

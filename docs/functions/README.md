@@ -1,6 +1,6 @@
 # Reconstructed Linux XP2 functions
 
-Each row links a module-relative address in the pinned `libGameCore_XP2.so` to the C++ code that models it, a test and any limits. For example, [building completion](building_completion.tsv) traces the construction plot getter to `CityBuildQueue::GetConstructionPlot` and the partial completion path to `CityBuildQueue::CheckIfBuildingFinished`.
+Each row links a module-relative address in the pinned `libGameCore_XP2.so` to the C++ code that models it, a test and any limits. For example, [building completion](building_completion.tsv) traces the construction plot getter to `GameCore::City::BuildQueue::GetConstructionPlot` and the partial completion path to `GameCore::City::BuildQueue::CheckIfBuildingFinished`.
 
 * **Implemented** means the identified behavior is present and unit tested. A function may call a supplied dependency. Some older reconstructions combine several native methods in one C++ function.
 * **Partial** means some behavior or direct test coverage is missing. The final column describes the gap.

@@ -1,94 +1,94 @@
 rva	implementation	test	status	limits
-0x2378190	c6::requirements::CultureBombed::OnInitialize	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Subscribe to the bound relation signal.
-0x23782c0	c6::requirements::CultureBombed::Test	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Live subject diplomacy and context player ID.
-0x2378330	c6::requirements::CultureBombed::OnCultureBombed	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Live context and subject interface ID.
-0x237d0d0	c6::requirements::PlayerDealEnacted::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x237d0f0	c6::requirements::PlayerDealEnacted::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
-0x237d220	c6::requirements::PlayerDealEnacted::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x237d230	c6::requirements::PlayerDealEnacted::OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x23835a0	c6::requirements::PlayerHasMet::OnInitialize	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x23836d0	c6::requirements::PlayerHasMet::Test	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2383750	c6::requirements::PlayerHasMet::OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x23865e0	c6::requirements::PlayerIsNeighbor::OnInitialize	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	Host supplies gameplay signals and live treaties.
-0x2386720	c6::requirements::PlayerIsNeighbor::Test	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2386790	c6::requirements::PlayerIsNeighbor::OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2387a90	c6::requirements::PlayerMetXTurnsAgo::OnInitialize	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2387d00	c6::requirements::PlayerMetXTurnsAgo::Test	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2387dc0	c6::requirements::PlayerMetXTurnsAgo::OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2387e40	c6::requirements::PlayerMetXTurnsAgo::OnPlayerTurnStarted	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x23892a0	c6::requirements::PlayerTurnStarted::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x23892c0	c6::requirements::PlayerTurnStarted::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
-0x23893f0	c6::requirements::PlayerTurnStarted::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x2389400	c6::requirements::PlayerTurnStarted::OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x23895c0	c6::requirements::PlayerWithShieldOrOnIt::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x23895e0	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
-0x2389840	c6::requirements::PlayerWithShieldOrOnIt::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x2389850	c6::requirements::PlayerWithShieldOrOnIt::OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x23898c0	c6::requirements::PlayerWithShieldOrOnIt::OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host supplies promise history writer.
-0x23b6f00	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
-0x23b7030	c6::requirements::PlayerAllianceLevelWithPlayer::Test	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
-0x23b7100	c6::requirements::PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
-0x23b73b0	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x23b7660	c6::requirements::PlayerAtWarAndHaveMet::Test	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x23b77a0	c6::requirements::PlayerAtWarAndHaveMet::OnPlayerMet	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x23b7820	c6::requirements::PlayerAtWarAndHaveMet::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x23b7870	c6::requirements::PlayerAtWarAndHaveMet::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x23b7ba0	c6::requirements::PlayerAtWarWithNeighbor::OnInitialize	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	Host supplies gameplay signals and live treaties.
-0x23b7d80	c6::requirements::PlayerAtWarWithNeighbor::Test	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x23b7ec0	c6::requirements::PlayerAtWarWithNeighbor::OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x23b9440	c6::requirements::PlayerDeclaredWar::OnInitialize	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	Host supplies gameplay signals and live treaties.
-0x23b97d0	c6::requirements::PlayerDeclaredWar::Test	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x23b9990	c6::requirements::PlayerDeclaredWar::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x23b9a80	c6::requirements::PlayerDeclaredWar::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x23bbca0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23bbef0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::Test	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23bbfb0	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23be120	c6::requirements::PlayerHasManyAlliances::OnInitialize	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23be310	c6::requirements::PlayerHasManyAlliances::Test	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23be3b0	c6::requirements::PlayerHasManyAlliances::OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x23be670	c6::requirements::PlayerIsAtPeace::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bea30	c6::requirements::PlayerIsAtPeace::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23beb00	c6::requirements::PlayerIsAtPeace::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23beb80	c6::requirements::PlayerIsAtPeace::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bec00	c6::requirements::PlayerIsAtPeace::OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bec60	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23beed0	c6::requirements::PlayerIsAtPeaceWithAllMajors::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bef60	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23befb0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bf020	c6::requirements::PlayerIsAtWar::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bf240	c6::requirements::PlayerIsAtWar::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23bf270	c6::requirements::PlayerIsAtWar::OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x23fedf0	c6::requirements::CultureBombed::OnInitialize lambda OnCultureBombed	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Only the first and last signal arguments are forwarded.
-0x2400430	c6::requirements::PlayerDealEnacted::OnInitialize lambda OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x2403330	c6::requirements::PlayerHasMet::OnInitialize lambda OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2404420	c6::requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2404510	c6::requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2404a60	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2404b40	c6::requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayerTurnStarted	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
-0x2405240	c6::requirements::PlayerTurnStarted::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x2405320	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x2405400	c6::requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
-0x24116d0	c6::requirements::PlayerAllianceLevelWithPlayer::OnInitialize lambda OnAllianceLevelIncreased	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
-0x24118b0	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x2411990	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x2411a70	c6::requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPlayerMet	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
-0x2411c30	c6::requirements::PlayerAtWarWithNeighbor::OnInitialize lambda OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2411d10	c6::requirements::PlayerAtWarWithNeighbor::OnInitialize lambda OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x24125d0	c6::requirements::PlayerDeclaredWar::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x24126b0	c6::requirements::PlayerDeclaredWar::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x2413750	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x2413850	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x2413950	c6::requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x2414780	c6::requirements::PlayerHasManyAlliances::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
-0x2414940	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414a20	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414b00	c6::requirements::PlayerIsAtPeace::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414be0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414cc0	c6::requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414da0	c6::requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2414e80	c6::requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2aa4cb0	c6::requirements::RelationQueries::IsAtWarWithAnyMajorCiv	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
-0x2aab1c0	c6::requirements::RelationQueries::GetNumAlliances	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Caller binds alive majors, players, turn and relation table.
-0x2aaba30	c6::requirements::WarQueries::IsFightingJointWarAgainst	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
-0x2aabb80	c6::requirements::WarQueries::IsFightingAnyJointWarWith	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
-0x2b31740	c6::requirements::RelationQueries::IsAtWarWith	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2378190	GameEffects::Requirements::CultureBombed::OnInitialize	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Subscribe to the bound relation signal.
+0x23782c0	GameEffects::Requirements::CultureBombed::Test	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Live subject diplomacy and context player ID.
+0x2378330	GameEffects::Requirements::CultureBombed::OnCultureBombed	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Live context and subject interface ID.
+0x237d0d0	GameEffects::Requirements::PlayerDealEnacted::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x237d0f0	GameEffects::Requirements::PlayerDealEnacted::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x237d220	GameEffects::Requirements::PlayerDealEnacted::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x237d230	GameEffects::Requirements::PlayerDealEnacted::OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x23835a0	GameEffects::Requirements::PlayerHasMet::OnInitialize	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23836d0	GameEffects::Requirements::PlayerHasMet::Test	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2383750	GameEffects::Requirements::PlayerHasMet::OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23865e0	GameEffects::Requirements::PlayerIsNeighbor::OnInitialize	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	Host supplies gameplay signals and live treaties.
+0x2386720	GameEffects::Requirements::PlayerIsNeighbor::Test	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2386790	GameEffects::Requirements::PlayerIsNeighbor::OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2387a90	GameEffects::Requirements::PlayerMetXTurnsAgo::OnInitialize	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387d00	GameEffects::Requirements::PlayerMetXTurnsAgo::Test	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387dc0	GameEffects::Requirements::PlayerMetXTurnsAgo::OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2387e40	GameEffects::Requirements::PlayerMetXTurnsAgo::OnPlayerTurnStarted	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x23892a0	GameEffects::Requirements::PlayerTurnStarted::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x23892c0	GameEffects::Requirements::PlayerTurnStarted::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x23893f0	GameEffects::Requirements::PlayerTurnStarted::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x2389400	GameEffects::Requirements::PlayerTurnStarted::OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x23895c0	GameEffects::Requirements::PlayerWithShieldOrOnIt::GetTypeName	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x23895e0	GameEffects::Requirements::PlayerWithShieldOrOnIt::OnInitialize	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host forwards deal and turn signals.
+0x2389840	GameEffects::Requirements::PlayerWithShieldOrOnIt::Test	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x2389850	GameEffects::Requirements::PlayerWithShieldOrOnIt::OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x23898c0	GameEffects::Requirements::PlayerWithShieldOrOnIt::OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	Host supplies promise history writer.
+0x23b6f00	GameEffects::Requirements::PlayerAllianceLevelWithPlayer::OnInitialize	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b7030	GameEffects::Requirements::PlayerAllianceLevelWithPlayer::Test	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b7100	GameEffects::Requirements::PlayerAllianceLevelWithPlayer::OnAllianceLevelIncreased	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x23b73b0	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnInitialize	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7660	GameEffects::Requirements::PlayerAtWarAndHaveMet::Test	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b77a0	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnPlayerMet	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7820	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7870	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x23b7ba0	GameEffects::Requirements::PlayerAtWarWithNeighbor::OnInitialize	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	Host supplies gameplay signals and live treaties.
+0x23b7d80	GameEffects::Requirements::PlayerAtWarWithNeighbor::Test	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x23b7ec0	GameEffects::Requirements::PlayerAtWarWithNeighbor::OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x23b9440	GameEffects::Requirements::PlayerDeclaredWar::OnInitialize	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	Host supplies gameplay signals and live treaties.
+0x23b97d0	GameEffects::Requirements::PlayerDeclaredWar::Test	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x23b9990	GameEffects::Requirements::PlayerDeclaredWar::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x23b9a80	GameEffects::Requirements::PlayerDeclaredWar::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x23bbca0	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23bbef0	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::Test	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23bbfb0	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be120	GameEffects::Requirements::PlayerHasManyAlliances::OnInitialize	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be310	GameEffects::Requirements::PlayerHasManyAlliances::Test	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be3b0	GameEffects::Requirements::PlayerHasManyAlliances::OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x23be670	GameEffects::Requirements::PlayerIsAtPeace::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bea30	GameEffects::Requirements::PlayerIsAtPeace::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beb00	GameEffects::Requirements::PlayerIsAtPeace::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beb80	GameEffects::Requirements::PlayerIsAtPeace::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bec00	GameEffects::Requirements::PlayerIsAtPeace::OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bec60	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23beed0	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bef60	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23befb0	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf020	GameEffects::Requirements::PlayerIsAtWar::OnInitialize	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf240	GameEffects::Requirements::PlayerIsAtWar::Test	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23bf270	GameEffects::Requirements::PlayerIsAtWar::OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x23fedf0	GameEffects::Requirements::CultureBombed::OnInitialize lambda OnCultureBombed	tests/GameEffects/Requirements/Relation.cpp culture_bombed	implemented	Only the first and last signal arguments are forwarded.
+0x2400430	GameEffects::Requirements::PlayerDealEnacted::OnInitialize lambda OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x2403330	GameEffects::Requirements::PlayerHasMet::OnInitialize lambda OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2404420	GameEffects::Requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2404510	GameEffects::Requirements::PlayerIsNeighbor::OnInitialize lambda OnCityChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2404a60	GameEffects::Requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayersMet	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2404b40	GameEffects::Requirements::PlayerMetXTurnsAgo::OnInitialize lambda OnPlayerTurnStarted	tests/GameEffects/Requirements/Relation.cpp contact_checks	implemented	Live player interfaces, contact records and game turn.
+0x2405240	GameEffects::Requirements::PlayerTurnStarted::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x2405320	GameEffects::Requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnDealEnacted	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x2405400	GameEffects::Requirements::PlayerWithShieldOrOnIt::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Relation.cpp deal_events	implemented	-
+0x24116d0	GameEffects::Requirements::PlayerAllianceLevelWithPlayer::OnInitialize lambda OnAllianceLevelIncreased	tests/GameEffects/Requirements/Relation.cpp emergency_level	implemented	Context emergency and player interfaces supplied.
+0x24118b0	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2411990	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2411a70	GameEffects::Requirements::PlayerAtWarAndHaveMet::OnInitialize lambda OnPlayerMet	tests/GameEffects/Requirements/Relation.cpp history	implemented	Shared per-pair blackboard flag in the relation queries.
+0x2411c30	GameEffects::Requirements::PlayerAtWarWithNeighbor::OnInitialize lambda OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2411d10	GameEffects::Requirements::PlayerAtWarWithNeighbor::OnInitialize lambda OnWarStateChanged	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x24125d0	GameEffects::Requirements::PlayerDeclaredWar::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x24126b0	GameEffects::Requirements::PlayerDeclaredWar::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x2413750	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2413850	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2413950	GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize lambda OnAllianceUpdated	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2414780	GameEffects::Requirements::PlayerHasManyAlliances::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Bound major roster, points and alliance types.
+0x2414940	GameEffects::Requirements::PlayerIsAtPeace::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414a20	GameEffects::Requirements::PlayerIsAtPeace::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414b00	GameEffects::Requirements::PlayerIsAtPeace::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414be0	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414cc0	GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414da0	GameEffects::Requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2414e80	GameEffects::Requirements::PlayerIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2aa4cb0	Simulation::Requirements::RelationQueries::IsAtWarWithAnyMajorCiv	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.
+0x2aab1c0	Simulation::Requirements::RelationQueries::GetNumAlliances	tests/GameEffects/Requirements/Relation.cpp alliances	implemented	Caller binds alive majors, players, turn and relation table.
+0x2aaba30	Simulation::Requirements::WarQueries::IsFightingJointWarAgainst	tests/GameEffects/Requirements/Relation.cpp neighbors	implemented	-
+0x2aabb80	Simulation::Requirements::WarQueries::IsFightingAnyJointWarWith	tests/GameEffects/Requirements/Relation.cpp declarations	implemented	-
+0x2b31740	Simulation::Requirements::RelationQueries::IsAtWarWith	tests/GameEffects/Requirements/Relation.cpp peace	implemented	Caller binds alive majors, players, turn and relation table.

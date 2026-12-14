@@ -105,7 +105,7 @@ returned by `GetCities`. The caller still supplies decisions.
 
 ## Map and player lookups
 
-Use `map::CityManager` with a live map instance, its player mappings and
+Use `GameCore::City::CManager` with a live map instance, its player mappings and
 city rosters. For queries that select the cached core, supply a second
 read-only map instance and keep both maps alive. The simulator returns
 borrowed records and leaves cache population and export-interface lifetime

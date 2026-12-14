@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
-0x208ec60	c6::dismissal_commands::Player::HasSuzerain	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x235eee0	c6::dismissal_commands::CityLevyUnitsInTerritory::Initialize	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Resolved definition and Q8 duration.
-0x235efa0	c6::dismissal_commands::CityLevyUnitsInTerritory::Apply	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Requires owner initialization with levy flag.
-0x235f280	c6::dismissal_commands::CityLevyUnitsInTerritory::Remove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
-0x235f290	c6::dismissal_commands::CityLevyUnitsInTerritory::SupportsRemove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
-0x24304b0	c6::dismissal_commands::IsLevied	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	-
-0x290b990	c6::dismissal_commands::State::IsPlayerAlive	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	Out-of-range IDs return false.
-0x29d3d70	c6::dismissal_commands::State::IsFoundReligion	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	Resolved definition flags.
-0x29eb570	c6::dismissal_commands::Player::HasLevyActive	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b207a0	c6::dismissal_commands::State::DoTurn	tests/GameCore/Unit/Commands/Dismissal.cpp activation, sight	implemented	Supplied suzerain and influence inputs. Calls PlayerInfluence::AccrueTurn.
-0x2b20950	c6::dismissal_commands::Player::GetSuzerain	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b20c20	c6::dismissal_commands::State::ManageIndividualLevies	tests/GameCore/Unit/Commands/Dismissal.cpp individual_expiry	implemented	Uses live ownership transfer and delayed death.
-0x2b20ec0	c6::dismissal_commands::State::IncrementLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	-
-0x2b21d40	c6::dismissal_commands::State::CanLevyMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	Supplied war predicate and civilization level.
-0x2b21f60	c6::dismissal_commands::State::GetLevyMilitaryCost	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	Buyer production costs and purchase percentage supplied.
-0x2b22120	c6::dismissal_commands::Player::GetLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b221d0	c6::dismissal_commands::State::LevyMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp military	implemented	Requires levy initialization, production and statistics.
-0x2b22430	c6::dismissal_commands::State::ReturnLeviedMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	Uses live owner manager and delayed death.
-0x2b22610	c6::dismissal_commands::State::ResetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	-
-0x2b22e70	c6::dismissal_commands::Player::GetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b22e80	c6::dismissal_commands::State::GetLevyTurnLimit	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	Supplied duration and supported game speeds.
-0x2b24290	c6::dismissal_commands::Player::AddLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2b242b0	c6::dismissal_commands::Player::RemoveLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2c273d0	c6::dismissal_commands::CanBeLevied	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x2d7f990	c6::dismissal_commands::Delete::Register	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d7fa10	c6::dismissal_commands::Delete::Create	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d7fa50	c6::dismissal_commands::Delete::GetCommandType	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d7fa70	c6::dismissal_commands::Delete::Delete	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d7fa90	c6::dismissal_commands::Delete::CanStart	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	-
-0x2d7fae0	c6::dismissal_commands::Delete::Start	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	Optional Great Person log sink.
-0x2d7fc30	c6::dismissal_commands::Delete::MakeRequest	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d91500	c6::dismissal_commands::Unlevy::Register	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d91580	c6::dismissal_commands::Unlevy::Create	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d915c0	c6::dismissal_commands::Unlevy::GetCommandType	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d915e0	c6::dismissal_commands::Unlevy::Unlevy	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
-0x2d91600	c6::dismissal_commands::Unlevy::CanStart	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	-
-0x2d916d0	c6::dismissal_commands::Unlevy::Start	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	Uses live ownership transfer and placement.
-0x2d91740	c6::dismissal_commands::Unlevy::MakeRequest	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x208ec60	Simulation::DismissalCommands::Player::HasSuzerain	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x235eee0	GameEffects::Effects::CityLevyUnitsInTerritory::Initialize	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Resolved definition and Q8 duration.
+0x235efa0	GameEffects::Effects::CityLevyUnitsInTerritory::Apply	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Requires owner initialization with levy flag.
+0x235f280	GameEffects::Effects::CityLevyUnitsInTerritory::Remove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
+0x235f290	GameEffects::Effects::CityLevyUnitsInTerritory::SupportsRemove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
+0x24304b0	Simulation::DismissalCommands::IsLevied	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	-
+0x290b990	Simulation::DismissalCommands::State::IsPlayerAlive	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	Out-of-range IDs return false.
+0x29d3d70	Simulation::DismissalCommands::State::IsFoundReligion	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	Resolved definition flags.
+0x29eb570	Simulation::DismissalCommands::Player::HasLevyActive	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b207a0	Simulation::DismissalCommands::State::DoTurn	tests/GameCore/Unit/Commands/Dismissal.cpp activation, sight	implemented	Supplied suzerain and influence inputs. Calls GameCore::Player::Influence::AccrueTurn.
+0x2b20950	Simulation::DismissalCommands::Player::GetSuzerain	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b20c20	Simulation::DismissalCommands::State::ManageIndividualLevies	tests/GameCore/Unit/Commands/Dismissal.cpp individual_expiry	implemented	Uses live ownership transfer and delayed death.
+0x2b20ec0	Simulation::DismissalCommands::State::IncrementLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	-
+0x2b21d40	Simulation::DismissalCommands::State::CanLevyMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	Supplied war predicate and civilization level.
+0x2b21f60	Simulation::DismissalCommands::State::GetLevyMilitaryCost	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	Buyer production costs and purchase percentage supplied.
+0x2b22120	Simulation::DismissalCommands::Player::GetLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b221d0	Simulation::DismissalCommands::State::LevyMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp military	implemented	Requires levy initialization, production and statistics.
+0x2b22430	Simulation::DismissalCommands::State::ReturnLeviedMilitary	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	Uses live owner manager and delayed death.
+0x2b22610	Simulation::DismissalCommands::State::ResetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	-
+0x2b22e70	Simulation::DismissalCommands::Player::GetLevyTurnCounter	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b22e80	Simulation::DismissalCommands::State::GetLevyTurnLimit	tests/GameCore/Unit/Commands/Dismissal.cpp counters	implemented	Supplied duration and supported game speeds.
+0x2b24290	Simulation::DismissalCommands::Player::AddLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2b242b0	Simulation::DismissalCommands::Player::RemoveLevyDiscountPercent	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2c273d0	Simulation::DismissalCommands::CanBeLevied	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
+0x2d7f990	GameCore::Unit::Commands::Delete::Register	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d7fa10	GameCore::Unit::Commands::Delete::Create	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d7fa50	GameCore::Unit::Commands::Delete::GetCommandType	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d7fa70	GameCore::Unit::Commands::Delete::Delete	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d7fa90	GameCore::Unit::Commands::Delete::CanStart	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	-
+0x2d7fae0	GameCore::Unit::Commands::Delete::Start	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	Optional Great Person log sink.
+0x2d7fc30	GameCore::Unit::Commands::Delete::MakeRequest	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d91500	GameCore::Unit::Commands::Unlevy::Register	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d91580	GameCore::Unit::Commands::Unlevy::Create	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d915c0	GameCore::Unit::Commands::Unlevy::GetCommandType	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d915e0	GameCore::Unit::Commands::Unlevy::Unlevy	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-
+0x2d91600	GameCore::Unit::Commands::Unlevy::CanStart	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	-
+0x2d916d0	GameCore::Unit::Commands::Unlevy::Start	tests/GameCore/Unit/Commands/Dismissal.cpp manual_return	implemented	Uses live ownership transfer and placement.
+0x2d91740	GameCore::Unit::Commands::Unlevy::MakeRequest	tests/GameCore/Unit/Commands/Dismissal.cpp registration	implemented	-

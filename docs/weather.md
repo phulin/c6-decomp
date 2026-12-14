@@ -1,6 +1,6 @@
 # Storms, droughts and one-off events
 
-Construct `weather::Manager weather{events}` with the shared [random-event manager](random_events.md) and bind `events.weather = &weather`. Keep both objects alive at stable addresses. The [climate manager](climate.md) owns atmospheric settings and supplies the [plot-yield map](plot_yield.md). Gameplay uses one RNG stream for site selection, names, effects, movement and the next event.
+Construct `GameCore::Game::Climate::ClimateData weather{events}` with the shared [random-event manager](random_events.md) and bind `events.weather = &weather`. Keep both objects alive at stable addresses. The [climate manager](climate.md) owns atmospheric settings and supplies the [plot-yield map](plot_yield.md). Gameplay uses one RNG stream for site selection, names, effects, movement and the next event.
 
 For each eligible world turn, call `ContinueEvents(turn, gameplay)` before volcano status and event selection. Apply the selected event through `events.ApplyEvent` so type resolution, capability checks, severity, duration and history insertion surround the trigger. Call `SendNotifications(turn)` after selection even when there was no event.
 

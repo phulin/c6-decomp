@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x203b880	c6::initialization::StartingUnit::GetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Borrowed view of the three unit fields.
-0x203b890	c6::initialization::GreatPerson::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
-0x213ccb0	c6::initialization::StartingUnit::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
-0x213ccd0	c6::initialization::StartingUnit::GetActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Unit mode charges
-0x2803530	c6::initialization::StartingUnit::GetGreatPersonActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Great Person component charges
-0x29ce4c0	c6::great_people::GuaranteeEntry::GuaranteeEntry	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	-
-0x29cf190	c6::great_people::GreatPeople::GetPatronizeCost	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yields and Q8 costs
-0x29cf310	c6::great_people::GreatPeople::CanPatronizePerson	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Bound treasury and faith balances
-0x29cf630	c6::great_people::GreatPeople::CheckGuarantees	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	Resolved start-era religion flag and era manager
-0x29cfb30	c6::great_people::GreatPeople::GrantPerson	tests/GameCore/Game/GreatPeople/Grants.cpp grant, recruitment	implemented	Shared unit creation and placement, registered boost listeners, other subscribers supplied, excludes logs
-0x29d0240	c6::great_people::GreatPeople::PatronizePerson	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Representable Q8 costs and initialized roster
-0x29d04c0	c6::great_people::GreatPeople::AwardFreePersonByClass	tests/GameCore/Game/GreatPeople/Grants.cpp grant	implemented	-
-0x29d0570	c6::great_people::GreatPeople::AddGuarantee	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	-
-0x29d0a00	c6::great_people::GreatPeople::GetBestSpawnLocation	tests/GameCore/Game/GreatPeople/Grants.cpp spawn	implemented	Sea spawns use live player slot order, district plots and borrowed movement masks. Placement resolves cities when bound, otherwise the supplied city views resolve owner and ID. Land uses ordered city views and capital.
-0x29d2040	c6::great_people::GreatPeople::HasPassiveEffect	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved birth modifier query
-0x29d3b60	c6::great_people::NewPersonInitializationParameters::NewPersonInitializationParameters	tests/GameCore/Game/GreatPeople/Grants.cpp grant	implemented	-
-0x2b128b0	c6::great_people::GreatPeoplePoints::GetPatronageDiscountPercent	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	-
-0x2b128f0	c6::great_people::GreatPeoplePoints::ChangePatronageDiscountPercent	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	-
-0x2b12990	c6::great_people::GreatPeoplePoints::IsNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
-0x2b129c0	c6::great_people::GreatPeoplePoints::SetNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
-0x2c19570	c6::initialization::StartingUnit::ResetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
-0x2c19580	c6::initialization::StartingUnit::InitializeGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
-0x2c195c0	c6::great_people::GreatGrants::ChangeActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
-0x2c19610	c6::great_people::GreatGrants::HasUsedActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved individual definition
-0x2c196b0	c6::great_people::GreatGrants::HasPassiveEffect	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Shared game manager
-0x2c19790	c6::great_people::GreatGrants::Set	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
-0x2c197e0	c6::great_people::GreatGrants::GetGreatPersonEra	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references
-0x2c198a0	c6::great_people::GreatGrants::GetGreatPersonEraChronologyIndex	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references
+0x203b880	GameCore::Unit::Instance::GetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Borrowed view of the three unit fields.
+0x203b890	Simulation::Initialization::GreatPerson::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
+0x213ccb0	GameCore::Unit::Instance::IsGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	-
+0x213ccd0	GameCore::Unit::Instance::GetActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Unit mode charges
+0x2803530	GameCore::Unit::Instance::GetGreatPersonActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Great Person component charges
+0x29ce4c0	Simulation::GreatPeople::GuaranteeEntry::GuaranteeEntry	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	-
+0x29cf190	GameCore::Game::GreatPeople::GetPatronizeCost	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yields and Q8 costs
+0x29cf310	GameCore::Game::GreatPeople::CanPatronizePerson	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Bound treasury and faith balances
+0x29cf630	GameCore::Game::GreatPeople::CheckGuarantees	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	Resolved start-era religion flag and era manager
+0x29cfb30	GameCore::Game::GreatPeople::GrantPerson	tests/GameCore/Game/GreatPeople/Grants.cpp grant, recruitment	implemented	Shared unit creation and placement, registered boost listeners, other subscribers supplied, excludes logs
+0x29d0240	GameCore::Game::GreatPeople::PatronizePerson	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Representable Q8 costs and initialized roster
+0x29d04c0	GameCore::Game::GreatPeople::AwardFreePersonByClass	tests/GameCore/Game/GreatPeople/Grants.cpp grant	implemented	-
+0x29d0570	GameCore::Game::GreatPeople::AddGuarantee	tests/GameCore/Game/GreatPeople/Grants.cpp guarantees	implemented	-
+0x29d0a00	GameCore::Game::GreatPeople::GetBestSpawnLocation	tests/GameCore/Game/GreatPeople/Grants.cpp spawn	implemented	Sea spawns use live player slot order, district plots and borrowed movement masks. Placement resolves cities when bound, otherwise the supplied city views resolve owner and ID. Land uses ordered city views and capital.
+0x29d2040	GameCore::Game::GreatPeople::HasPassiveEffect	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved birth modifier query
+0x29d3b60	Simulation::GreatPeople::NewPersonInitializationParameters::NewPersonInitializationParameters	tests/GameCore/Game/GreatPeople/Grants.cpp grant	implemented	-
+0x2b128b0	GameCore::Player::GreatPeoplePoints::GetPatronageDiscountPercent	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	-
+0x2b128f0	GameCore::Player::GreatPeoplePoints::ChangePatronageDiscountPercent	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	-
+0x2b12990	GameCore::Player::GreatPeoplePoints::IsNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
+0x2b129c0	GameCore::Player::GreatPeoplePoints::SetNoPatronageWith	tests/GameCore/Game/GreatPeople/Grants.cpp patronage	implemented	Resolved yield indices
+0x2c19570	GameCore::Unit::Instance::ResetGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
+0x2c19580	GameCore::Unit::Instance::InitializeGreatPerson	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Embedded fields bind the parent by construction.
+0x2c195c0	Simulation::GreatPeople::GreatGrants::ChangeActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
+0x2c19610	Simulation::GreatPeople::GreatGrants::HasUsedActionCharges	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved individual definition
+0x2c196b0	Simulation::GreatPeople::GreatGrants::HasPassiveEffect	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Shared game manager
+0x2c19790	Simulation::GreatPeople::GreatGrants::Set	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Report subscriber supplied
+0x2c197e0	Simulation::GreatPeople::GreatGrants::GetGreatPersonEra	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references
+0x2c198a0	Simulation::GreatPeople::GreatGrants::GetGreatPersonEraChronologyIndex	tests/GameCore/Game/GreatPeople/Grants.cpp component	implemented	Resolved unit tag and era references

@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits
-0x2ccef60	c6::terrain::Territories::GetCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1a280	c6::map::TerritoryBuilder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
-0x2d1a2a0	c6::map::TerritoryBuilder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a2c0	c6::map::TerritoryBuilder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a2e0	c6::map::TerritoryBuilder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
-0x2d1a300	c6::map::TerritoryBuilder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a320	c6::map::TerritoryBuilder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
-0x2d1a430	c6::map::TerritoryBuilder::TerritoryBuilder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1a480	c6::map::TerritoryBuilder::~TerritoryBuilder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1a4e0	c6::map::TerritoryBuilder::Initialize	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the shared search and game signal. Geometry requires positive dimensions.
-0x2d1a730	c6::map::TerritoryBuilder::PathDest	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1a770	c6::map::TerritoryBuilder::TerritoryValid	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	Resolved terrain classes.
-0x2d1a830	c6::map::TerritoryBuilder::JoinTerritory	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	-
-0x2d1a8b0	c6::map::TerritoryBuilder::OnMapGenerationComplete	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Initialized terrain class table and landmasses.
-0x2d1a8f0	c6::map::TerritoryBuilder::Uninitialize	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1a900	c6::map::TerritoryBuilder::Reset	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1a910	c6::map::TerritoryBuilder::Recalculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
-0x2d1a940	c6::map::TerritoryBuilder::Calculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
-0x2d1abc0	c6::map::TerritoryBuilder::BuildBodiesOfWater	tests/GameCore/Map/Territory/Builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. Library heap fallback tie order unverified.
-0x2d1b300	c6::map::TerritoryBuilder::AddPlotToTerritory	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	Initialized terrain, feature, coast and river views.
-0x2d1bf00	c6::map::TerritoryBuilder::GetParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1bf30	c6::map::TerritoryBuilder::EditParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
-0x2d1bfc0	c6::map::OceanSplitter::OceanSplitter	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Map-sized grids, horizontal wrap only.
-0x2d1c140	c6::map::OceanSplitter::SubdivideLandmassIntoTerritories	tests/GameCore/Map/Territory/Builder.cpp oceans	implemented	Synthetic maps. Folded predicates 0x2d1de30 and 0x2d1de90 use live plot views. No debug output. Extreme label counts unverified.
-0x2d1cca0	c6::map::OceanSplitter::~OceanSplitter	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	The two host queue vectors destruct before the three dynamic grids.
-0x2d1cf70	c6::map::OceanSplitter::MarkData::MarkData	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
-0x2d1d050	c6::map::OceanSplitter::FloodFillNode::FloodFillNode	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Axial coordinates omit redundant third axis. Distance initialized to zero here and written on enqueue in XP2.
-0x2d1d090	c6::map::OceanSplitter::MarkData::MarkData	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
-0x2d1d0a0	c6::map::OceanSplitter::MarkLandmass	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	MarkTiles specialization. Missing landmass treated as a nonmatch.
-0x2d1d160	c6::map::OceanSplitter::CopyMarkGrid	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Equal-sized buffers.
-0x2d1d1b0	c6::map::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Map-sized buffers.
-0x2d1d390	c6::map::OceanSplitter::ExecuteFloodfillWithRange	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1d540	c6::map::OceanSplitter::FindMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Axial output.
-0x2d1d600	c6::map::OceanSplitter::SetFloodfillSeedLocation	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid queue index and hex.
-0x2d1d660	c6::map::OceanSplitter::ExecuteFloodfill	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1d820	c6::map::OceanSplitter::BuildTerritoryFromMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Initialized water class and plot views.
-0x2d1d950	c6::map::OceanSplitter::ReplaceMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
-0x2d1da10	c6::map::OceanSplitter::CountMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
-0x2d1dab0	c6::map::OceanSplitter::MarkImpassable	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	MarkTiles specialization. Resolved plot impassability.
-0x2d1db60	c6::map::OceanSplitter::FindSingularPoints	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
-0x2d1e1f0	c6::terrain::Territories::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e210	c6::terrain::Territories::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e250	c6::terrain::Territories::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e270	c6::terrain::Territories::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
-0x2d1e380	c6::terrain::Territories::Territories	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e430	c6::terrain::Territories::GetLandCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e4e0	c6::terrain::Territories::GetCountOfSize	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e5c0	c6::terrain::Territories::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e5d0	c6::terrain::Territories::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e5e0	c6::terrain::Territories::Add	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e610	c6::terrain::Territories::Remove	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e620	c6::terrain::Territories::First	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e640	c6::terrain::Territories::First	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e660	c6::terrain::Territories::Next	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e680	c6::terrain::Territories::Next	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
-0x2d1e6a0	c6::terrain::Territories::FindLargest	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1e770	c6::terrain::Territories::GetSizeNthSmallest	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Positive ranks. Nonpositive input returns -1.
-0x2d1ea50	c6::terrain::Territories::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
-0x2d1eaa0	c6::terrain::Territories::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2ccef60	GameCore::Map::Territory::Container::GetCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1a280	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
+0x2d1a2a0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a2c0	GameCore::Map::Territory::Builder::Get	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a2e0	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Current map component via the explicit game context.
+0x2d1a300	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a320	GameCore::Map::Territory::Builder::Edit	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Direct map component storage.
+0x2d1a430	GameCore::Map::Territory::Builder::Builder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1a480	GameCore::Map::Territory::Builder::~Builder	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1a4e0	GameCore::Map::Territory::Builder::Initialize	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Uses the shared search and game signal. Geometry requires positive dimensions.
+0x2d1a730	GameCore::Map::Territory::Builder::PathDest	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1a770	GameCore::Map::Territory::Builder::TerritoryValid	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	Resolved terrain classes.
+0x2d1a830	GameCore::Map::Territory::Builder::JoinTerritory	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	-
+0x2d1a8b0	GameCore::Map::Territory::Builder::OnMapGenerationComplete	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	Initialized terrain class table and landmasses.
+0x2d1a8f0	GameCore::Map::Territory::Builder::Uninitialize	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1a900	GameCore::Map::Territory::Builder::Reset	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1a910	GameCore::Map::Territory::Builder::Recalculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
+0x2d1a940	GameCore::Map::Territory::Builder::Calculate	tests/GameCore/Map/Territory/Builder.cpp water	implemented	Initialized terrain class table and landmasses.
+0x2d1abc0	GameCore::Map::Territory::Builder::BuildBodiesOfWater	tests/GameCore/Map/Territory/Builder.cpp water and water_order	implemented	Resolved landmasses and water class. Uses live OceanSplitter. Library heap fallback tie order unverified.
+0x2d1b300	GameCore::Map::Territory::Builder::AddPlotToTerritory	tests/GameCore/Map/Territory/Builder.cpp plots	implemented	Initialized terrain, feature, coast and river views.
+0x2d1bf00	GameCore::Map::Territory::Builder::GetParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1bf30	GameCore::Map::Territory::Builder::EditParent	tests/GameCore/Map/Territory/Builder.cpp lifecycle	implemented	-
+0x2d1bfc0	Simulation::Map::OceanSplitter::OceanSplitter	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Map-sized grids, horizontal wrap only.
+0x2d1c140	Simulation::Map::OceanSplitter::SubdivideLandmassIntoTerritories	tests/GameCore/Map/Territory/Builder.cpp oceans	implemented	Synthetic maps. Folded predicates 0x2d1de30 and 0x2d1de90 use live plot views. No debug output. Extreme label counts unverified.
+0x2d1cca0	Simulation::Map::OceanSplitter::~OceanSplitter	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	The two host queue vectors destruct before the three dynamic grids.
+0x2d1cf70	Simulation::Map::OceanSplitter::MarkData::MarkData	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
+0x2d1d050	Simulation::Map::OceanSplitter::FloodFillNode::FloodFillNode	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Axial coordinates omit redundant third axis. Distance initialized to zero here and written on enqueue in XP2.
+0x2d1d090	Simulation::Map::OceanSplitter::MarkData::MarkData	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
+0x2d1d0a0	Simulation::Map::OceanSplitter::MarkLandmass	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	MarkTiles specialization. Missing landmass treated as a nonmatch.
+0x2d1d160	Simulation::Map::OceanSplitter::CopyMarkGrid	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Equal-sized buffers.
+0x2d1d1b0	Simulation::Map::OceanSplitter::AppendFloodfillSeedLocationsFromMarkBoundary	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Map-sized buffers.
+0x2d1d390	Simulation::Map::OceanSplitter::ExecuteFloodfillWithRange	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1d540	Simulation::Map::OceanSplitter::FindMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Axial output.
+0x2d1d600	Simulation::Map::OceanSplitter::SetFloodfillSeedLocation	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid queue index and hex.
+0x2d1d660	Simulation::Map::OceanSplitter::ExecuteFloodfill	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1d820	Simulation::Map::OceanSplitter::BuildTerritoryFromMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	Initialized water class and plot views.
+0x2d1d950	Simulation::Map::OceanSplitter::ReplaceMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
+0x2d1da10	Simulation::Map::OceanSplitter::CountMark	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	-
+0x2d1dab0	Simulation::Map::OceanSplitter::MarkImpassable	tests/GameCore/Map/Territory/Builder.cpp marks	implemented	MarkTiles specialization. Resolved plot impassability.
+0x2d1db60	Simulation::Map::OceanSplitter::FindSingularPoints	tests/GameCore/Map/Territory/Builder.cpp flood	implemented	Valid seed queue with distinct source and target marks.
+0x2d1e1f0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
+0x2d1e210	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
+0x2d1e250	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
+0x2d1e270	GameCore::Map::Territory::Container::Edit	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Direct map component storage.
+0x2d1e380	GameCore::Map::Territory::Container::Container	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e430	GameCore::Map::Territory::Container::GetLandCount	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e4e0	GameCore::Map::Territory::Container::GetCountOfSize	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e5c0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e5d0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e5e0	GameCore::Map::Territory::Container::Add	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e610	GameCore::Map::Territory::Container::Remove	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e620	GameCore::Map::Territory::Container::First	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e640	GameCore::Map::Territory::Container::First	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e660	GameCore::Map::Territory::Container::Next	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e680	GameCore::Map::Territory::Container::Next	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Active slots and LIFO recycling. No pool exhaustion.
+0x2d1e6a0	GameCore::Map::Territory::Container::FindLargest	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1e770	GameCore::Map::Territory::Container::GetSizeNthSmallest	tests/GameCore/Map/Territory/Builder.cpp container	implemented	Positive ranks. Nonpositive input returns -1.
+0x2d1ea50	GameCore::Map::Territory::Container::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-
+0x2d1eaa0	GameCore::Map::Territory::Container::GetAtPlot	tests/GameCore/Map/Territory/Builder.cpp container	implemented	-

@@ -1,31 +1,31 @@
 rva	implementation	test	status	limits
-0x2660fb0	c6::initialization::GameStream::Reset	tests/Serialization/GameStream.cpp lifecycle, context	implemented	Reuses the attached initializer. Does not invoke new-game creation.
-0x2660fd0	c6::initialization::GameStream::Uninitialize	tests/Serialization/GameStream.cpp lifecycle, instance_lifetime	implemented	Owned games release their map subscription and modifier system. Owned keyed parameters clear in place. Standalone initializers use the host hook.
-0x2824810	c6::initialization::UninitializeAutoplay	tests/Serialization/GameStream.cpp lifecycle	implemented	Empty native body.
-0x28ec5d0	c6::initialization::ContextTrailers::WriteAchievements	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
-0x28ec790	c6::initialization::ContextTrailers::ReadAchievements	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
-0x290bbe0	c6::initialization::ContextStream::IsLoading	tests/Serialization/GameStream.cpp metadata, context	implemented	-
-0x290bbf0	c6::initialization::ContextStream::Write	tests/Serialization/GameStream.cpp context, archive	implemented	Context v5 with native tutorial and achievements v17. Host provides delegated game records.
-0x290bca0	c6::initialization::ContextStream::Read	tests/Serialization/GameStream.cpp context, archive	implemented	Context v5 with typed metadata and both live trailers. Interrupted reads retain the loading flag and applied fields.
-0x290bde0	c6::initialization::ContextStream::MakeMetaData	tests/Serialization/GameStream.cpp metadata, archive	implemented	Pinned XP2 serialization version and GUID.
-0x290bf00	c6::initialization::ContextStream::ReadMetaData	tests/Serialization/GameStream.cpp metadata, context	implemented	Typed properties use the XP2 scalar conversions. The supplied Linux host clears failed GUID parses.
-0x290caa0	c6::initialization::ContextStream::InitializeExistingGame	tests/Serialization/GameStream.cpp metadata, context	implemented	Host supplies script, achievement and summary startup.
-0x290d7f0	c6::initialization::ContextStream::SetLoadingState	tests/Serialization/GameStream.cpp metadata, context	implemented	-
-0x2a0b2d0	c6::initialization::UninitializeProcessor	tests/Serialization/GameStream.cpp lifecycle	implemented	Delegates to autoplay only.
-0x2a41900	c6::map::CityPlots::RestorePlotYieldData	tests/GameCore/Map/Instance.cpp restore_yields, tests/Serialization/GameStream.cpp post_load	implemented	Requires a loaded city table and map. Bind plot yield rules to refresh the cached data pointers.
-0x2a47a70	c6::map::Instance::Uninitialize	tests/GameCore/Map/Instance.cpp teardown	implemented	Frees the grid and resets registered map managers. Host retains the separate plot views until reinitialization.
-0x2bec460	c6::initialization::RuleStream::Read	tests/Serialization/GameStream.cpp rules, archive	implemented	Placement rule version shared with registered component when present. Supply other legacy rule lookups and bodies.
-0x2bec510	c6::initialization::RuleStream::Write	tests/Serialization/GameStream.cpp rules, archive	implemented	Manager v1 saves only placement.
-0x2bef150	c6::initialization::RuleStream::ReadPlacement	tests/Serialization/GameStream.cpp rules	implemented	Reads version after the rule ID.
-0x2bef160	c6::initialization::RuleStream::WritePlacement	tests/Serialization/GameStream.cpp rules	implemented	-
-0x2bf10c0	c6::initialization::RuleStream::PlacementID	tests/Serialization/GameStream.cpp rules	implemented	-
-0x2c11de0	c6::initialization::ContextTrailers::WriteTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
-0x2c11df0	c6::initialization::ContextTrailers::ReadTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
-0x2d341d0	c6::initialization::IndexSerializer::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp index_initialization	implemented	Per-context version, indices and count. Typed yield lookups use the current catalog. Standalone overload accepts ordered plot rules.
-0x2d34270	c6::initialization::IndexSerializer::InitializePostLoad	tests/Serialization/GameStream.cpp metadata, context	implemented	Per-context version replaces module global.
-0x2d34280	c6::initialization::IndexSerializer::SaveVersion	tests/Serialization/GameStream.cpp metadata, archive	implemented	Always writes v1.
-0x2d34290	c6::initialization::IndexSerializer::LoadVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	Per-context version replaces module global.
-0x2d342a0	c6::initialization::IndexSerializer::SetNoVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	-
-0x2d342b0	c6::initialization::IndexSerializer::GetVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	-
-0x2d7a7c0	c6::initialization::operator<< GameStream	tests/Serialization/GameStream.cpp handoff, manager_history, owned_parameters, archive	implemented	Game v22. External owners must write their complete records in place, including each player body.
-0x2d7aaa0	c6::initialization::operator>> GameStream	tests/Serialization/GameStream.cpp handoff, version_history, manager_history, post_load, graph_rng, owned_parameters, archive	implemented	Game stream dispatch and post-load order. Requires delegated records, coherent player lists, live rosters and external leader queries. Synthetic version gates do not establish nested legacy format support.
+0x2660fb0	Simulation::Initialization::GameStream::Reset	tests/Serialization/GameStream.cpp lifecycle, context	implemented	Reuses the attached initializer. Does not invoke new-game creation.
+0x2660fd0	Simulation::Initialization::GameStream::Uninitialize	tests/Serialization/GameStream.cpp lifecycle, instance_lifetime	implemented	Owned games release their map subscription and modifier system. Owned keyed parameters clear in place. Standalone initializers use the host hook.
+0x2824810	Simulation::Initialization::UninitializeAutoplay	tests/Serialization/GameStream.cpp lifecycle	implemented	Empty native body.
+0x28ec5d0	Simulation::Initialization::ContextTrailers::WriteAchievements	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x28ec790	Simulation::Initialization::ContextTrailers::ReadAchievements	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x290bbe0	GameCore::Context::Instance::IsLoading	tests/Serialization/GameStream.cpp metadata, context	implemented	-
+0x290bbf0	GameCore::Context::Instance::Write	tests/Serialization/GameStream.cpp context, archive	implemented	Context v5 with native tutorial and achievements v17. Host provides delegated game records.
+0x290bca0	GameCore::Context::Instance::Read	tests/Serialization/GameStream.cpp context, archive	implemented	Context v5 with typed metadata and both live trailers. Interrupted reads retain the loading flag and applied fields.
+0x290bde0	GameCore::Context::Instance::MakeMetaData	tests/Serialization/GameStream.cpp metadata, archive	implemented	Pinned XP2 serialization version and GUID.
+0x290bf00	GameCore::Context::Instance::ReadMetaData	tests/Serialization/GameStream.cpp metadata, context	implemented	Typed properties use the XP2 scalar conversions. The supplied Linux host clears failed GUID parses.
+0x290caa0	GameCore::Context::Instance::InitializeExistingGame	tests/Serialization/GameStream.cpp metadata, context	implemented	Host supplies script, achievement and summary startup.
+0x290d7f0	GameCore::Context::Instance::SetLoadingState	tests/Serialization/GameStream.cpp metadata, context	implemented	-
+0x2a0b2d0	Simulation::Initialization::UninitializeProcessor	tests/Serialization/GameStream.cpp lifecycle	implemented	Delegates to autoplay only.
+0x2a41900	GameCore::Map::CityPlots::RestorePlotYieldData	tests/GameCore/Map/Instance.cpp restore_yields, tests/Serialization/GameStream.cpp post_load	implemented	Requires a loaded city table and map. Bind plot yield rules to refresh the cached data pointers.
+0x2a47a70	GameCore::Map::Instance::Uninitialize	tests/GameCore/Map/Instance.cpp teardown	implemented	Frees the grid and resets registered map managers. Host retains the separate plot views until reinitialization.
+0x2bec460	Simulation::Initialization::RuleStream::Read	tests/Serialization/GameStream.cpp rules, archive	implemented	Placement rule version shared with registered component when present. Supply other legacy rule lookups and bodies.
+0x2bec510	Simulation::Initialization::RuleStream::Write	tests/Serialization/GameStream.cpp rules, archive	implemented	Manager v1 saves only placement.
+0x2bef150	Simulation::Initialization::RuleStream::ReadPlacement	tests/Serialization/GameStream.cpp rules	implemented	Reads version after the rule ID.
+0x2bef160	Simulation::Initialization::RuleStream::WritePlacement	tests/Serialization/GameStream.cpp rules	implemented	-
+0x2bf10c0	Simulation::Initialization::RuleStream::PlacementID	tests/Serialization/GameStream.cpp rules	implemented	-
+0x2c11de0	Simulation::Initialization::ContextTrailers::WriteTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x2c11df0	Simulation::Initialization::ContextTrailers::ReadTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
+0x2d341d0	Simulation::Initialization::IndexSerializer::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp index_initialization	implemented	Per-context version, indices and count. Typed yield lookups use the current catalog. Standalone overload accepts ordered plot rules.
+0x2d34270	Simulation::Initialization::IndexSerializer::InitializePostLoad	tests/Serialization/GameStream.cpp metadata, context	implemented	Per-context version replaces module global.
+0x2d34280	Simulation::Initialization::IndexSerializer::SaveVersion	tests/Serialization/GameStream.cpp metadata, archive	implemented	Always writes v1.
+0x2d34290	Simulation::Initialization::IndexSerializer::LoadVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	Per-context version replaces module global.
+0x2d342a0	Simulation::Initialization::IndexSerializer::SetNoVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	-
+0x2d342b0	Simulation::Initialization::IndexSerializer::GetVersion	tests/Serialization/GameStream.cpp metadata, context	implemented	-
+0x2d7a7c0	Simulation::Initialization::operator<< GameStream	tests/Serialization/GameStream.cpp handoff, manager_history, owned_parameters, archive	implemented	Game v22. External owners must write their complete records in place, including each player body.
+0x2d7aaa0	Simulation::Initialization::operator>> GameStream	tests/Serialization/GameStream.cpp handoff, version_history, manager_history, post_load, graph_rng, owned_parameters, archive	implemented	Game stream dispatch and post-load order. Requires delegated records, coherent player lists, live rosters and external leader queries. Synthetic version gates do not establish nested legacy format support.

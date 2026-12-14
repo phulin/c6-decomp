@@ -1,6 +1,6 @@
 # City activation
 
-The [function records](functions/city_turn.tsv) follow Linux XP2 build 15296837. The player manager at `0x2ba0b60` calls the city's `0x28c8f50` during first activation. The test binds the existing `ActivationEffects::ActivateCity` to `CityTurnManager`, then checks when the player manager transfers a city and runs resource maintenance. A detached city manager returns immediately.
+The [function records](functions/city_turn.tsv) follow Linux XP2 build 15296837. The player manager at `0x2ba0b60` calls the city's `0x28c8f50` during first activation. The test binds the existing `ActivationEffects::ActivateCity` to `GameCore::City::TurnManager`, then checks when the player manager transfers a city and runs resource maintenance. A detached city manager returns immediately.
 
 The Granary fixture runs two activations through the turn processor.
 One human owns the city. An externally selected Monument enters the
@@ -36,13 +36,13 @@ counts and restores them directly into the live city.
 
 `World::CultureBorders(city)` binds the gameplay RNG, ownership, candidate
 query and annexation to that city's world. Supply the capability, level and
-cost parameters before activation. `CityCulture::GetTurnsLeft` uses the
+cost parameters before activation. `GameCore::City::Culture::GetTurnsLeft` uses the
 stored Q8 amount and the city's current yield before the expansion modifier.
 It returns −1 for a nonpositive rate and consumes no RNG.
 
 `GetBuyablePlotList` walks signed map deltas with the first coordinate outermost. Unowned plots must touch a plot held by this player and purchased by this city. Visible resources bypass the water and outer ring penalties. Their own discount applies only within three tiles. A camp adds the ring cost. Other improvements, wonders, current owner yields and adjacent unowned resources and wonders contribute to the signed score. An adjacent unowned wonder within three tiles earns one additional discount across all such neighbors. The lowest score wins, retaining ties and repeated wrapped visits in encounter order.
 
-`found_city::World::BuyablePlots` supplies the live map and city to the same ranking loop as isolated `CulturePlot` rows. Bind [plot yields](plot_yield.md) before founding. The eight `plot_influence` defaults follow the stock `PLOT_INFLUENCE_*` entries in `Base/assets/gameplay/data/globalparameters.xml`. The improvement builder in `grants.entry` supplies the camp index when present. Otherwise supply `barbarian_camp` if the map has camps.
+`GameCore::City::Placement::BuyablePlots` supplies the live map and city to the same ranking loop as isolated `CulturePlot` rows. Bind [plot yields](plot_yield.md) before founding. The eight `plot_influence` defaults follow the stock `PLOT_INFLUENCE_*` entries in `Base/assets/gameplay/data/globalparameters.xml`. The improvement builder in `grants.entry` supplies the camp index when present. Otherwise supply `barbarian_camp` if the map has camps.
 
 XP2 checks the plot owner and then the purchasing city ID at `0x28822c7`–`0x288233c`. A signed positive base score gates the first resource query at `0x2881fbe`. The owner's resource rules evaluate the actual plot resource, independent of the remembered resource layer. Each eligible visit calls `GetYield` in definition order with the expanding player and natural-only disabled at `0x28820b0`. The later neighbor pass reads only unowned neighbors' resources and wonders. Supply the player slot, current resource unlocks, definitions and any yield services reached by those plots.
 

@@ -7,7 +7,7 @@ initializers take decoded arguments, including signed Q8 amounts.
 
 The [startup checks](functions/player_startup.tsv) exercise a real bonus
 component in the player factory. Supply a stable span of government bonus
-hashes in definition order to `BonusComponent::Create`. The factory creates
+hashes in definition order to `GameCore::Player::Bonuses::Create`. The factory creates
 the component before the player initializes. At startup it binds the owner,
 assigns archive type 19 to every nonscratch player and zeroes the flat
 amounts, retaining duplicate definition rows. Reset leaves other bonus
@@ -18,7 +18,7 @@ fields alone. Uninitialization clears the archive ID.
 * District and improvement plunder use a multiplier for whole amounts
   below ten. For example, 2 becomes a 100 percent bonus and 9 becomes
   800 percent. Whole amounts of 10 or more are already percentages.
-  A live player in `unit_pillage::Player` supplies both percentage counters.
+  A live player in `Simulation::UnitPillage::Player` supplies both percentage counters.
 * The dispersal healing and levy token effects modify the player before
   returning false from Apply. Dispersal healing supports removal.
   Levy token removal returns false and leaves the bonus unchanged.

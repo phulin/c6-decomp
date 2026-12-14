@@ -1,7 +1,7 @@
 # Fortify for one resolved unit
 
-`fortify::Handler` borrows a `movement::Unit` and its existing
-`skip_turn::Operations`. The latter owns the signed turn counter shared
+`Simulation::Fortify::Handler` borrows a `Simulation::Movement::Unit` and its existing
+`Simulation::SkipTurn::Operations`. The latter owns the signed turn counter shared
 with [Skip Turn](skip_turn.md). Supply the unit's resolved GetCombat(false),
 GetRangedCombat and GetBombardCombat results in the three movement strength
 fields. Formation presence means the formation lookup succeeded.

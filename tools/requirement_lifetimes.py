@@ -72,8 +72,8 @@ def check_constant(native, types, code, target, imports):
     # The host groups the three references in Parameters at +32. Expand
     # that destructor so every receiver can be compared against XP2.
     host = emitted(target)
-    require(host[2] == (symbol("c6::requirements::Parameters", "D2"), 32), str(host))
-    host[2:3] = [(name, 32 + offset) for name, offset in emitted("c6::requirements::Parameters")]
+    require(host[2] == (symbol("Simulation::Requirements::Parameters", "D2"), 32), str(host))
+    host[2:3] = [(name, 32 + offset) for name, offset in emitted("Simulation::Requirements::Parameters")]
     require([offset for _, offset in host] == [offset for _, offset in calls] and
             all(part in name for (name, _), part in zip(host, [
                 "basic_string", "SignalIJPKN11GameEffects12IRequirement", "IModifierObject",
@@ -101,8 +101,8 @@ def check_constant_callers(native, slots, code):
             pc = int(addr, 16)
             image.seek(pc)
             require(native.raw[addr] == [(symbol(owner, "D0"), 18)] and
-                    relocated_body(code[symbol("c6::requirements::ConstRequirement", "D0")],
-                                   {symbol("c6::requirements::ConstRequirement", "D2"): plt - pc,
+                    relocated_body(code[symbol("GameEffects::Requirements::ConstRequirement", "D0")],
+                                   {symbol("GameEffects::Requirements::ConstRequirement", "D2"): plt - pc,
                                     "_ZdlPv": DELETE - pc}) == image.read(18), addr)
             if owner == "GameEffects::Requirements::ConstRequirement":
                 continue
@@ -170,22 +170,22 @@ def check():
     source = ''.join(f'#include "{ROOT}/src/GameEffects/Requirements/{name}.cpp"\n'
                      for name in ("SimpleRequirement", "Collection"))
     source += """
-static_assert(std::is_same_v<c6::requirements::Leaf, GameEffects::RequirementReference>);
-static_assert(!std::is_base_of_v<c6::requirements::SimpleRequirement, c6::requirements::ConstRequirement>);
+static_assert(std::is_same_v<Simulation::Requirements::Leaf, GameEffects::RequirementReference>);
+static_assert(!std::is_base_of_v<GameEffects::Requirements::SimpleRequirement, GameEffects::Requirements::ConstRequirement>);
 extern "C" void drop_interface(GameEffects::IRequirement* p) { delete p; }
 extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement(); }
 """
-    derived = '#include "GameEffects/Requirements/Collection.hpp"\nnamespace c6::requirements {\n'
+    derived = '#include "GameEffects/Requirements/Collection.hpp"\n'
     for address, impl in records.items():
         target, method = impl.rsplit("::", 1)
         owner = methods[address]["owner"]
-        source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
+        require(owner == target, address)
         if method.lstrip("~") not in BASES:
             module = "SimpleRequirement" if method.lstrip("~") in ("TestAll", "TestAny") else "Collection"
             text = (ROOT / f"src/GameEffects/Requirements/{module}.cpp").read_text()
-            definition = impl.removeprefix("c6::requirements::") + "() = default;"
+            definition = "::".join(impl.split("::")[-2:]) + "() = default;"
             require(f"// Linux XP2 RVA {address}\n{definition}" in text, address)
-            derived += definition + "\n"
+            derived += impl + "() = default;\n"
         if not method.startswith("~"):
             source += f'extern "C" void init_{address}({target}* p) {{ new (p) {target}; }}\n'
         elif method[1:] in BASES:
@@ -202,7 +202,7 @@ extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement()
     require(relocated_body(code["drop_interface"], {}) == bytes.fromhex("4885ff7406488b07ff6008c3") and
             relocated_body(code["end_interface"], {}) == bytes.fromhex("488b07ff20"), "interface dispatch")
     check_constant_callers(native, constant_slots, code)
-    leaf_code = compile_unit(derived + "}")
+    leaf_code = compile_unit(derived)
     imports = {DELETE: "_ZdlPv"}
     with native.image.open("rb") as image:
         for address, impl in records.items():
@@ -219,14 +219,13 @@ extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement()
                 base = parent["name"]
             root = types[base]["short_name"]
             complete, deleting, ctor, dtor = BASES[root]
-            host = "c6::requirements::" + root
             if not method.startswith("~"):
                 require(methods[address]["declaration"] == name + "();" and
                         native.raw[address] == [(symbol(owner, "C2"), 25)], address)
                 imports[ctor] = symbol(base, "C2")
                 original = image.read(25)
                 for suffix in ("C1", "C2"):
-                    require(constructor(leaf_code[symbol(target, suffix)], target, host, pc, ctor,
+                    require(constructor(leaf_code[symbol(target, suffix)], target, base, pc, ctor,
                                         got[vtable(owner)]) == original, address)
                 require(relocated_body(code["init_" + address], {symbol(target, "C1"): 5})
                         == b"\xe9" + bytes(4), address)
@@ -259,7 +258,7 @@ extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement()
                 # XP2 aliases the complete slot to base D2. Require a single
                 # unadjusted jump before resolving the host D1 to that same PLT.
                 for variant in ("D1", "D2"):
-                    require(relocated_body(leaf_code[symbol(target, variant)], {symbol(host, "D2"): 5})
+                    require(relocated_body(leaf_code[symbol(target, variant)], {symbol(base, "D2"): 5})
                             == b"\xe9" + bytes(4), address)
             entries = code if owner == base else leaf_code
             imports[dtor] = symbol(base, "D2")

@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
-0x21f12d0	c6::NameToDomainType	tests/GameCore/City/Training.cpp CheckDomains	implemented	-
-0x286e110	c6::TrainingDistricts::GetDistrict(Id, Hash)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Bind district spans by valid player.
-0x286e150	c6::TrainingDistricts::GetDistrictAt	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized district keys and owner records.
-0x286e1d0	c6::TrainingDistricts::GetDistrictAt(uint32_t)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
-0x28861f0	c6::DistrictProduction::HasDistrictOfMilitaryDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Resolved domain fallback for definitions without a name.
-0x2894ac0	c6::CityTraining::CanBuildUnitsOfDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Bind the founding world or supply sea domain permission.
-0x28b9740	c6::CityTraining::CreateUnit	tests/GameCore/City/Training.cpp CheckScout, CheckPurchaseEffects, CheckPlacement, CheckCreationBindings, CheckCreationExits, CheckReligion, CheckFormationAndCost, CheckSpecialUnits, CheckDistrictGrant	implemented	Supply consistent definition indices, layer and domain, live district and religion views, placement queries and signal subscribers.
-0x28bcd50	c6::CityTraining::ChangeStoredPromotions	tests/GameCore/City/Training.cpp CheckReligion	implemented	-
-0x28bcd60	c6::CityTraining::SetHomeCityID	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	-
-0x28bcd70	c6::CityTraining::SetHomeBuilding	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	-
-0x291f5e0	c6::DistrictWork::GetMilitaryDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Empty name accepts an already resolved domain.
-0x2a41710	c6::TrainingDistricts::GetDistrict(uint32_t)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
-0x2a41770	c6::TrainingDistricts::GetDistrict(PlotCoord)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	One district key per map plot.
-0x2ba5980	c6::CityTraining::RecomputeCost	tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Initialized stats, knowledge, levies, speed and cost rules.
-0x2c11f70	c6::CityTraining::SetHomeCityCallback	tests/GameCore/City/Training.cpp CheckSpecialUnits, tests/GameCore/Game/Archaeology.cpp home_subscription	implemented	Uses registered unit manager or external subscription override.
-0x2c27440	c6::CityTraining::SetMilitaryFormation	tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Reports and signal subscribers external.
-0x2c8a8b0	c6::TrainingDistricts::GetDistrictXY	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
+0x21f12d0	Simulation::NameToDomainType	tests/GameCore/City/Training.cpp CheckDomains	implemented	-
+0x286e110	Simulation::TrainingDistricts::GetDistrict(Id, Hash)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Bind district spans by valid player.
+0x286e150	Simulation::TrainingDistricts::GetDistrictAt	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized district keys and owner records.
+0x286e1d0	Simulation::TrainingDistricts::GetDistrictAt(uint32_t)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
+0x28861f0	GameCore::City::Districts::HasDistrictOfMilitaryDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Resolved domain fallback for definitions without a name.
+0x2894ac0	Simulation::CityTraining::CanBuildUnitsOfDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Bind the founding world or supply sea domain permission.
+0x28b9740	Simulation::CityTraining::CreateUnit	tests/GameCore/City/Training.cpp CheckScout, CheckPurchaseEffects, CheckPlacement, CheckCreationBindings, CheckCreationExits, CheckReligion, CheckFormationAndCost, CheckSpecialUnits, CheckDistrictGrant	implemented	Supply consistent definition indices, layer and domain, live district and religion views, placement queries and signal subscribers.
+0x28bcd50	Simulation::CityTraining::ChangeStoredPromotions	tests/GameCore/City/Training.cpp CheckReligion	implemented	-
+0x28bcd60	Simulation::CityTraining::SetHomeCityID	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	-
+0x28bcd70	Simulation::CityTraining::SetHomeBuilding	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	-
+0x291f5e0	Simulation::DistrictWork::GetMilitaryDomain	tests/GameCore/City/Training.cpp CheckDomains	implemented	Empty name accepts an already resolved domain.
+0x2a41710	Simulation::TrainingDistricts::GetDistrict(uint32_t)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.
+0x2a41770	Simulation::TrainingDistricts::GetDistrict(PlotCoord)	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	One district key per map plot.
+0x2ba5980	Simulation::CityTraining::RecomputeCost	tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Initialized stats, knowledge, levies, speed and cost rules.
+0x2c11f70	Simulation::CityTraining::SetHomeCityCallback	tests/GameCore/City/Training.cpp CheckSpecialUnits, tests/GameCore/Game/Archaeology.cpp home_subscription	implemented	Uses registered unit manager or external subscription override.
+0x2c27440	Simulation::CityTraining::SetMilitaryFormation	tests/GameCore/City/Training.cpp CheckFormationAndCost	implemented	Reports and signal subscribers external.
+0x2c8a8b0	Simulation::TrainingDistricts::GetDistrictXY	tests/GameCore/City/Training.cpp CheckSpecialUnits	implemented	Initialized plot keys and owner records.

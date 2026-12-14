@@ -1,30 +1,30 @@
 rva	implementation	test	status	limits
-0x21f1320	c6::harvest::NameToFormationClassType	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x285e0a0	c6::harvest::GetConstructionsAtLocation	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	-
-0x285e120	c6::harvest::World::GetDistrictZonedAtLocation	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	Dense district definitions in collection order.
-0x291e6a0	c6::harvest::IsCityCenter	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	Resolved parent city.
-0x2a597f0	c6::harvest::World::FindClosest	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Requires occupied city slots with valid locations.
-0x2a5cc90	c6::harvest::World::Find	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Occupied founding-world slots by owner.
-0x2b32350	c6::harvest::Player::IsChopBanned	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
-0x2b323a0	c6::harvest::Player::GetChopExtraYield	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
-0x2bcbb00	c6::harvest::World::CanPlayerHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
-0x2bcbe60	c6::harvest::World::CanUnitHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2bcd360	c6::harvest::Player::IsPreventHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2be3780	c6::harvest::World::CalculateHarvestYield	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Live city harvest bonus and initialized tech and civic trees.
-0x2c12c70	c6::harvest::GetFormationClass	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2d0bf00	c6::harvest::World::SetResourceType	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
-0x2d0c470	c6::harvest::World::SetResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	-
-0x2d0c500	c6::harvest::World::ChangeResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Wraps the signed delta before delegating to SetResourceCount.
-0x2d15250	c6::harvest::World::OnTerrainOrFeatureChanged	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.
-0x2d15f60	c6::harvest::World::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Supplied layouts and appeal callback.
-0x2d180d0	c6::harvest::World::CanPlayerRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
-0x2d188e0	c6::harvest::World::CanUnitRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2d9f0a0	c6::harvest::HarvestResource::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
-0x2d9f0d0	c6::harvest::HarvestResource::HarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2d9f100	c6::harvest::HarvestResource::CanStart	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Operation manager supplies no preview map.
-0x2d9f190	c6::harvest::HarvestResource::Start	tests/GameCore/Unit/Operations/HarvestResource.cpp harvest_start	implemented	Live player and city state. External queue rules and population effects. No presentation.
-0x2d9fb40	c6::harvest::HarvestResource::MakeRequest	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
-0x2d9fb60	c6::harvest::HarvestResource::GetOperationHash	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x21f1320	Simulation::Harvest::NameToFormationClassType	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x285e0a0	Simulation::Harvest::GetConstructionsAtLocation	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	-
+0x285e120	Simulation::Harvest::World::GetDistrictZonedAtLocation	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	Dense district definitions in collection order.
+0x291e6a0	Simulation::Harvest::IsCityCenter	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	Resolved parent city.
+0x2a597f0	Simulation::Harvest::World::FindClosest	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Requires occupied city slots with valid locations.
+0x2a5cc90	Simulation::Harvest::World::Find	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Occupied founding-world slots by owner.
+0x2b32350	Simulation::Harvest::Player::IsChopBanned	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
+0x2b323a0	Simulation::Harvest::Player::GetChopExtraYield	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
+0x2bcbb00	Simulation::Harvest::World::CanPlayerHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
+0x2bcbe60	Simulation::Harvest::World::CanUnitHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2bcd360	Simulation::Harvest::Player::IsPreventHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2be3780	Simulation::Harvest::World::CalculateHarvestYield	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Live city harvest bonus and initialized tech and civic trees.
+0x2c12c70	Simulation::Harvest::GetFormationClass	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2d0bf00	Simulation::Harvest::World::SetResourceType	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
+0x2d0c470	Simulation::Harvest::World::SetResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	-
+0x2d0c500	Simulation::Harvest::World::ChangeResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Wraps the signed delta before delegating to SetResourceCount.
+0x2d15250	Simulation::Harvest::World::OnTerrainOrFeatureChanged	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.
+0x2d15f60	Simulation::Harvest::World::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Supplied layouts and appeal callback.
+0x2d180d0	Simulation::Harvest::World::CanPlayerRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
+0x2d188e0	Simulation::Harvest::World::CanUnitRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2d9f0a0	GameCore::Unit::Operations::HarvestResource::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
+0x2d9f0d0	GameCore::Unit::Operations::HarvestResource::HarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2d9f100	GameCore::Unit::Operations::HarvestResource::CanStart	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Operation manager supplies no preview map.
+0x2d9f190	GameCore::Unit::Operations::HarvestResource::Start	tests/GameCore/Unit/Operations/HarvestResource.cpp harvest_start	implemented	Live player and city state. External queue rules and population effects. No presentation.
+0x2d9fb40	GameCore::Unit::Operations::HarvestResource::MakeRequest	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
+0x2d9fb60	GameCore::Unit::Operations::HarvestResource::GetOperationHash	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
 0x2da8ad0	GameCore::Unit::Operations::RemoveFeature::Register	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
 0x2da8b00	GameCore::Unit::Operations::RemoveFeature::Create	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Local allocation and registry ownership.
 0x2da8b40	GameCore::Unit::Operations::RemoveFeature::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x2da9030	GameCore::Unit::Operations::RemoveFeature::MakeRequest	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
 0x2da9050	GameCore::Unit::Operations::RemoveFeature::ObtainYield	tests/GameCore/Unit/Operations/HarvestResource.cpp obtain_yield	implemented	External queue rules and population effects. No presentation.
 0x2da9720	GameCore::Unit::Operations::RemoveFeature::GetOperationHash	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Base registry key. The XP2 handler uses its own getter.
-0x2dc7350	c6::harvest::RemoveFeature::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
-0x2dc7380	c6::harvest::RemoveFeature::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Active XP2 registration.
-0x2dc73b0	c6::harvest::RemoveFeature::Start	tests/GameCore/Unit/Operations/HarvestResource.cpp remove_start	implemented	Archived chop checks selected fields in capture. External signal subscribers.
-0x2dc78b0	c6::harvest::RemoveFeature::GetOperationHash	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
+0x2dc7350	GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.
+0x2dc7380	GameCore::Unit::Operations::XP2::RemoveFeature::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Active XP2 registration.
+0x2dc73b0	GameCore::Unit::Operations::XP2::RemoveFeature::Start	tests/GameCore/Unit/Operations/HarvestResource.cpp remove_start	implemented	Archived chop checks selected fields in capture. External signal subscribers.
+0x2dc78b0	GameCore::Unit::Operations::XP2::RemoveFeature::GetOperationHash	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-

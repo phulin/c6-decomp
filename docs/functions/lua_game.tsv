@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits	assembly
-0x2661d00	c6::Game::GetCurrentTurnPhaseName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Processor passed explicitly in place of the native phase singleton.	-
-0x2661d20	c6::Game::GetCurrentTurnSegmentName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Processor passed explicitly in place of the native phase singleton.	-
-0x2a553d0	c6::Processor::GetCurrentTurnSegmentName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Same GNU instruction sequence as GetPhaseName. Null for missing phase, segment or name.	-
+0x2661d00	GameCore::Game::Instance::GetCurrentTurnPhaseName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Processor passed explicitly in place of the native phase singleton.	-
+0x2661d20	GameCore::Game::Instance::GetCurrentTurnSegmentName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Processor passed explicitly in place of the native phase singleton.	-
+0x2a553d0	GameCore::Phase::Processor::GetCurrentTurnSegmentName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Same GNU instruction sequence as GetPhaseName. Null for missing phase, segment or name.	-
 0x2cb2b20	GameCore::Lua::IGame::lGetComponentID	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Push a fresh game component table.	-
 0x2cb2b60	GameCore::Lua::IGame::lGetTradeManager	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Live component registry, nil for missing manager. Checks scoped identity only.	-
 0x2cb2bc0	GameCore::Lua::IGame::lGetQuestsManager	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Live component registry, nil for missing manager. Checks scoped identity only.	-
@@ -32,5 +32,5 @@ rva	implementation	test	status	limits	assembly
 0x2cb3d60	GameCore::Lua::IGame::lGetCurrentTurnPhaseName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	GNU member load, zero this adjustment and BasicLuaMethod tail jump. Static Lua arguments start at one. Processor passed explicitly.	-
 0x2cb3d70	GameCore::Lua::IGame::lGetCurrentTurnSegment	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	GNU member load, zero this adjustment and BasicLuaMethod tail jump. Static Lua arguments start at one. Processor passed explicitly.	-
 0x2cb3d80	GameCore::Lua::IGame::lGetCurrentTurnSegmentName	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	GNU member load, zero this adjustment and BasicLuaMethod tail jump. Static Lua arguments start at one. Processor passed explicitly.	-
-0x2cb3d90	c6::Game::GetComponentID	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Player -1, type 4, id 0 in simulator field order.	-
+0x2cb3d90	GameCore::Game::Instance::GetComponentID	tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	Player -1, type 4, id 0 in simulator field order.	-
 0x2ce8520	GameCore::Lua::Utility::PushObject	tests/GameCore/Lua/City.cpp exercise, tests/GameCore/Lua/GlobalRules.cpp game_state	implemented	GNU jump table at 0x2f82f08 selects 1 unit, 2 city, 3 district, 18 player. Plot is 78. Requires live managers and valid player slots.	-

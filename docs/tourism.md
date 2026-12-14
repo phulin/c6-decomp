@@ -1,6 +1,6 @@
 # City and player tourism
 
-Use `tourism::Player::GetTourism()` for current player output in signed Q8. The
+Use `Simulation::Tourism::Player::GetTourism()` for current player output in signed Q8. The
 [function records](functions/tourism.tsv) list the Linux XP2 addresses and
 direct tests. This statistic is independent of [cumulative tourism against
 each major](civics.md) and the stored alliance amount in player culture.
@@ -85,7 +85,7 @@ nonempty modifiers has synthetic coverage only.
 
 ## Green energy
 
-`CityCulture` holds one green tourism percentage. The constructor comparison
+`GameCore::City::Culture` holds one green tourism percentage. The constructor comparison
 in `c6-re/tools/linux/city_constructor_compare.rs` lists this field alongside
 the other tourism rates. The pinned XP2 instructions at `0x242b350` and
 `0x28830b0` add to and read the same signed 32-bit field. At `0x2881060`
@@ -121,7 +121,7 @@ expansion calls `GetCultureYield` when no explicit callback is bound.
 Supply the city's yield view for this path. The result retains the full
 signed Q8 value.
 
-Bind `civics::TourismCity::live` to the same tourism view for recording and
+Bind `Simulation::Civics::TourismCity::live` to the same tourism view for recording and
 for tourism against other majors. It takes precedence over the supplied
 amounts, era, rate and recording callback. The owner must be the active
 major. The enhanced rate applies to a positive whole amount if the target
@@ -160,7 +160,7 @@ The player object setters change the first matching row, ignore type −1
 and never create new rows. The player-wide tourism and yield replacements,
 selected building and automatic theming thresholds overwrite previous
 values. City tourism supplies the owner's live settings for theme checks
-unless the caller supplies an explicit `relics::AutoTheme` override.
+unless the caller supplies an explicit `Simulation::Relics::AutoTheme` override.
 
 Bind `CityYields::great_work_source` to a stable tourism view with live
 slots and shared definitions. Populate `Work::yields` with resolved
@@ -184,14 +184,14 @@ Removing player-wide replacements and automatic theming thresholds writes
 the negated amount. Extra slots are permanent. The per-work grant calls
 the player's yield handler once and returns false after the grant.
 
-`AdjustCityTourism::Bind` dispatches through `modifiers::Effect` with a
+`AdjustCityTourism::Bind` dispatches through `Simulation::Modifiers::Effect` with a
 borrowed city on a `CityObject`. The host provides effect registration,
 resolved arguments, live subject views and the player building replacement
 table. Park adjustments use the existing national park manager.
 
 ## Diplomatic favor
 
-`PlayerCulture::GetTourismIntoFavorCalculated` at `0x2a7c7b0` returns
+`GameCore::Player::Culture::GetTourismIntoFavorCalculated` at `0x2a7c7b0` returns
 zero without querying player statistics when no ratios exist. Otherwise
 it takes `Player::GetTourism()` once. Each ordered pair multiplies the
 running Q8 amount by favor and divides by tourism. Narrow the product and
@@ -209,12 +209,12 @@ checks that changed tourism and pillage state immediately affect the total.
 ## Bindings and evidence
 
 Supply city views in player-manager order and refresh them after roster
-changes. Each view borrows a `found_city::Record` and shared tourism rules.
+changes. Each view borrows a `GameCore::City::Instance` and shared tourism rules.
 The queue's delayed death flag represents the city's flag. Bind the world's
 plot yields, religion roster, grants and era definitions. Bind district yield
 views in city order, national parks, Great Work collections and tourism
 columns as needed. Missing optional sources contribute zero. The cultural
-alliance uses `deals::Treaties` and a valid-player lookup. The calculation
+alliance uses `Simulation::Deals::Treaties` and a valid-player lookup. The calculation
 omits localized tracking labels and consumes no gameplay RNG.
 
 The tests use synthetic state and instruction-derived expectations from the

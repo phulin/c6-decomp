@@ -1,73 +1,73 @@
 rva	implementation	test	status	limits
-0x2326fc0	c6::modifiers::Owner::GetItems	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327020	c6::modifiers::SimpleCollection::GetOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327030	c6::modifiers::SimpleCollection::SimpleCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x23270e0	c6::modifiers::SimpleCollection::Initialize	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	OnInitialize reads additional arguments from bound state
-0x2327150	c6::modifiers::SimpleCollection::IsStreamingCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327160	c6::modifiers::SimpleCollection::Items	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327240	c6::modifiers::SimpleCollection::References	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327270	c6::modifiers::SimpleCollection::ObjectDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327280	c6::modifiers::SimpleCollection::GetOnChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327290	c6::modifiers::SimpleCollection::GetOnItemsAddedOrRemoved	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x23272a0	c6::modifiers::SimpleCollection::AddItem	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327300	c6::modifiers::SimpleCollection::RemoveItem	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2327360	c6::modifiers::SimpleCollection::Invalidate	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x23273b0	c6::modifiers::SimpleCollection::OnInitialize	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2330410	c6::modifiers::DynamicModifier::GetOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
-0x2330420	c6::modifiers::DynamicModifier::GetDefinition	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
-0x2330430	c6::modifiers::DynamicModifier::GetSubjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2330450	c6::modifiers::DynamicModifier::GetTrackedObjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2330560	c6::modifiers::DynamicModifier::GetIgnoredObjects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
-0x2330670	c6::modifiers::DynamicModifier::IsActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2330680	c6::modifiers::DynamicModifier::WasActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2330690	c6::modifiers::DynamicModifier::GetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
-0x2331500	c6::modifiers::ModifierSystem::GetModifierAffectedByCount	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x23315c0	c6::modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2331780	c6::modifiers::TrackedSubject::~TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x2331890	c6::modifiers::DynamicModifierComparator::operator()	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	Concrete object order supplied by Less
-0x2331e30	c6::modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized owner, definition and effect. Host supplies requirement resolver and modifier removal callback. Desync archive excluded.
-0x2332b90	c6::modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2332c30	c6::modifiers::DynamicModifier::OnCollectionChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2332cc0	c6::modifiers::DynamicModifier::OnCollectionItemAddedOrRemoved	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2332d70	c6::modifiers::DynamicModifier::~DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized effects only
-0x23332b0	c6::modifiers::DynamicModifier::Deactivate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x23334f0	c6::modifiers::DynamicModifier::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Gameplay ID and ownership only. Desync archive metadata excluded
-0x2333590	c6::modifiers::DynamicModifier::References	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2333b20	c6::modifiers::DynamicModifier::OwnerRequirementsMet	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2333b50	c6::modifiers::DynamicModifier::Activate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2333df0	c6::modifiers::DynamicModifier::UpdateTrackedSubjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2333f20	c6::modifiers::DynamicModifier::TrackSubjectsFromCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	Host supplies collection items
-0x2334060	c6::modifiers::DynamicModifier::RemoveEffect	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Bound Remove callback
-0x2334200	c6::modifiers::DynamicModifier::GetOwnerRequirementSet	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2334210	c6::modifiers::DynamicModifier::GetTrackedObjectRequirementSet	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
-0x23345f0	c6::modifiers::DynamicModifier::Disable	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	-
-0x2334610	c6::modifiers::DynamicModifier::ObjectDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Temporary status supplied on the object
-0x2334770	c6::modifiers::DynamicModifier::RemoveEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
-0x23348b0	c6::modifiers::DynamicModifier::ApplyEffect	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Bound Apply callback
-0x2334a90	c6::modifiers::DynamicModifier::CheckApplyEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
-0x2334c00	c6::modifiers::DynamicModifier::RemoveAllEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
-0x2334d40	c6::modifiers::DynamicModifier::AddTrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Host resolves subject requirements
-0x2334f70	c6::modifiers::DynamicModifier::OnSubjectRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Bound sets use canonical shared subject objects
-0x2334fb0	c6::modifiers::DynamicModifier::RemoveTrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
-0x2335920	c6::modifiers::ModifierObject::GetPrimaryObject	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335940	c6::modifiers::ModifierObject::GetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335950	c6::modifiers::ModifierObject::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335970	c6::modifiers::ModifierObject::MarkAsOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x23359c0	c6::modifiers::ModifierObject::ClearOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335a20	c6::modifiers::ModifierObject::GetOwnedModifiers	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335a30	c6::modifiers::ModifierObject::MarkAsAffected	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335ac0	c6::modifiers::ModifierObject::ClearAffected	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335c10	c6::modifiers::ModifierObject::GetModifiersAffecting	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x2335cd0	c6::modifiers::ModifierObject::GetModifiersAffecting	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b500	c6::modifiers::SimpleModifierDefinition::GetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b520	c6::modifiers::SimpleModifierDefinition::IsPermanent	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b530	c6::modifiers::SimpleModifierDefinition::IsRunOnce	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b540	c6::modifiers::SimpleModifierDefinition::IsNewOnly	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b550	c6::modifiers::SimpleModifierDefinition::IsRepeatable	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	-
-0x233b560	c6::modifiers::SimpleModifierDefinition::GetOwnerStackLimit	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b570	c6::modifiers::SimpleModifierDefinition::GetSubjectStackLimit	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b5a0	c6::modifiers::SimpleModifierDefinition::GetOwnerRequirementSetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x233b5b0	c6::modifiers::SimpleModifierDefinition::GetSubjectRequirementSetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
-0x23f9300	c6::modifiers::TrackedSubject::TrackedSubject destruction callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
-0x23f93e0	c6::modifiers::DynamicModifier::DynamicModifier owner callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Caller supplies removal by ID
-0x2430a90	c6::modifiers::ModifierObject::GetOnDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2326fc0	GameEffects::Collections::Owner::GetItems	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327020	GameEffects::Collections::SimpleCollection::GetOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327030	GameEffects::Collections::SimpleCollection::SimpleCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x23270e0	GameEffects::Collections::SimpleCollection::Initialize	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	OnInitialize reads additional arguments from bound state
+0x2327150	GameEffects::Collections::SimpleCollection::IsStreamingCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327160	GameEffects::Collections::SimpleCollection::Items	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327240	GameEffects::Collections::SimpleCollection::References	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327270	GameEffects::Collections::SimpleCollection::ObjectDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327280	GameEffects::Collections::SimpleCollection::GetOnChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327290	GameEffects::Collections::SimpleCollection::GetOnItemsAddedOrRemoved	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x23272a0	GameEffects::Collections::SimpleCollection::AddItem	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327300	GameEffects::Collections::SimpleCollection::RemoveItem	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2327360	GameEffects::Collections::SimpleCollection::Invalidate	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x23273b0	GameEffects::Collections::SimpleCollection::OnInitialize	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2330410	GameEffects::Modifiers::DynamicModifier::GetOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
+0x2330420	GameEffects::Modifiers::DynamicModifier::GetDefinition	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
+0x2330430	GameEffects::Modifiers::DynamicModifier::GetSubjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2330450	GameEffects::Modifiers::DynamicModifier::GetTrackedObjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2330560	GameEffects::Modifiers::DynamicModifier::GetIgnoredObjects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
+0x2330670	GameEffects::Modifiers::DynamicModifier::IsActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2330680	GameEffects::Modifiers::DynamicModifier::WasActivated	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2330690	GameEffects::Modifiers::DynamicModifier::GetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	-
+0x2331500	GameEffects::ModifierSystem::GetModifierAffectedByCount	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x23315c0	Simulation::Modifiers::TrackedSubject::TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2331780	Simulation::Modifiers::TrackedSubject::~TrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x2331890	GameEffects::Modifiers::DynamicModifierComparator::operator()	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	Concrete object order supplied by Less
+0x2331e30	GameEffects::Modifiers::DynamicModifier::DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized owner, definition and effect. Host supplies requirement resolver and modifier removal callback. Desync archive excluded.
+0x2332b90	GameEffects::Modifiers::DynamicModifier::OnOwnerRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2332c30	GameEffects::Modifiers::DynamicModifier::OnCollectionChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2332cc0	GameEffects::Modifiers::DynamicModifier::OnCollectionItemAddedOrRemoved	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2332d70	GameEffects::Modifiers::DynamicModifier::~DynamicModifier	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Initialized effects only
+0x23332b0	GameEffects::Modifiers::DynamicModifier::Deactivate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x23334f0	GameEffects::Modifiers::DynamicModifier::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Gameplay ID and ownership only. Desync archive metadata excluded
+0x2333590	GameEffects::Modifiers::DynamicModifier::References	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2333b20	GameEffects::Modifiers::DynamicModifier::OwnerRequirementsMet	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2333b50	GameEffects::Modifiers::DynamicModifier::Activate	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2333df0	GameEffects::Modifiers::DynamicModifier::UpdateTrackedSubjects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2333f20	GameEffects::Modifiers::DynamicModifier::TrackSubjectsFromCollection	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	Host supplies collection items
+0x2334060	GameEffects::Modifiers::DynamicModifier::RemoveEffect	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Bound Remove callback
+0x2334200	GameEffects::Modifiers::DynamicModifier::GetOwnerRequirementSet	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2334210	GameEffects::Modifiers::DynamicModifier::GetTrackedObjectRequirementSet	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
+0x23345f0	GameEffects::Modifiers::DynamicModifier::Disable	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	-
+0x2334610	GameEffects::Modifiers::DynamicModifier::ObjectDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Temporary status supplied on the object
+0x2334770	GameEffects::Modifiers::DynamicModifier::RemoveEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
+0x23348b0	GameEffects::Modifiers::DynamicModifier::ApplyEffect	tests/GameEffects/Modifiers/DynamicModifier.cpp city_stack	implemented	Bound Apply callback
+0x2334a90	GameEffects::Modifiers::DynamicModifier::CheckApplyEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
+0x2334c00	GameEffects::Modifiers::DynamicModifier::RemoveAllEffects	tests/GameEffects/Modifiers/DynamicModifier.cpp lifecycle	implemented	-
+0x2334d40	GameEffects::Modifiers::DynamicModifier::AddTrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Host resolves subject requirements
+0x2334f70	GameEffects::Modifiers::DynamicModifier::OnSubjectRequirementSetStateChanged	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	Bound sets use canonical shared subject objects
+0x2334fb0	GameEffects::Modifiers::DynamicModifier::RemoveTrackedSubject	tests/GameEffects/Modifiers/DynamicModifier.cpp subjects	implemented	-
+0x2335920	GameEffects::Objects::ModifierObject::GetPrimaryObject	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335940	GameEffects::Objects::ModifierObject::GetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335950	GameEffects::Objects::ModifierObject::SetInstanceId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335970	GameEffects::Objects::ModifierObject::MarkAsOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x23359c0	GameEffects::Objects::ModifierObject::ClearOwner	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335a20	GameEffects::Objects::ModifierObject::GetOwnedModifiers	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335a30	GameEffects::Objects::ModifierObject::MarkAsAffected	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335ac0	GameEffects::Objects::ModifierObject::ClearAffected	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335c10	GameEffects::Objects::ModifierObject::GetModifiersAffecting	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x2335cd0	GameEffects::Objects::ModifierObject::GetModifiersAffecting	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b500	GameEffects::SimpleModifierDefinition::GetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b520	GameEffects::SimpleModifierDefinition::IsPermanent	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b530	GameEffects::SimpleModifierDefinition::IsRunOnce	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b540	GameEffects::SimpleModifierDefinition::IsNewOnly	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b550	GameEffects::SimpleModifierDefinition::IsRepeatable	tests/GameEffects/Modifiers/DynamicModifier.cpp policies	implemented	-
+0x233b560	GameEffects::SimpleModifierDefinition::GetOwnerStackLimit	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b570	GameEffects::SimpleModifierDefinition::GetSubjectStackLimit	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b5a0	GameEffects::SimpleModifierDefinition::GetOwnerRequirementSetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x233b5b0	GameEffects::SimpleModifierDefinition::GetSubjectRequirementSetId	tests/GameEffects/Modifiers/DynamicModifier.cpp records	implemented	-
+0x23f9300	Simulation::Modifiers::TrackedSubject::TrackedSubject destruction callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-
+0x23f93e0	GameEffects::Modifiers::DynamicModifier::DynamicModifier owner callback	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	Caller supplies removal by ID
+0x2430a90	GameEffects::Objects::ModifierObject::GetOnDestroyed	tests/GameEffects/Modifiers/DynamicModifier.cpp collections	implemented	-

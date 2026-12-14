@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x23596a0	GameEffects::Effects::AdjustUnitMaxLevel::Apply	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	CityReference uses the existing live city record.
 0x23596c0	GameEffects::Effects::AdjustUnitMaxLevel::Remove	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	CityReference uses the existing live city record.
 0x2396fd0	GameEffects::Requirements::UnitHasPromotion::OnInitialize	tests/GameEffects/Objects/EffectOwners.cpp promotion_requirement	implemented	Requires active definition repository, bound unit lookup and experience store. String lookup uses no modifier context. Constant leaf has no promotion listener.
-0x2422c30	c6::found_city::Record::ChangeMaxUnitLevel	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	Registered city field, without native FAutoVariable change tracking.
+0x2422c30	GameCore::City::Instance::ChangeMaxUnitLevel	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	Registered city field, without native FAutoVariable change tracking.
 0x24332d0	GameEffects::Effects::AdjustUnitMaxLevel::~AdjustUnitMaxLevel	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	Deleting entry. Simulator base releases its shared context. See docs/promotion_effects.md.
 0x2435690	GameEffects::Requirements::UnitHasPromotion::~UnitHasPromotion	tests/GameEffects/Objects/EffectOwners.cpp promotion_requirement	implemented	Deleting entry. Simulator constant base shares SimpleRequirement storage. See docs/promotion_effects.md.
 0x24c0e20	GameEffects::Effects::AdjustUnitMaxLevel::AdjustUnitMaxLevel	tests/GameEffects/Objects/EffectOwners.cpp city_level	implemented	Constructor does not set Amount. See docs/promotion_effects.md.

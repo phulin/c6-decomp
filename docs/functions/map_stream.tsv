@@ -1,25 +1,25 @@
 rva	implementation	test	status	limits
-0x1fe6a00	c6::map::WriteResourceCounts	tests/Serialization/MapStream.cpp definitions	implemented	Requires a dense count array covering all resource definitions.
-0x1ffc600	c6::map::ReadResourceCounts	tests/Serialization/MapStream.cpp definitions	implemented	Consumes missing resource amounts without assigning them.
-0x2a46dd0	c6::map::operator<<(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
-0x2a46df0	c6::map::Stream::Write	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Archive checks header, continents and plots.
-0x2a46ff0	c6::map::operator>>(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
-0x2a47010	c6::map::Stream::Read	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Versions 1 to 3 synthetic. Requires supported grid dimensions.
-0x2a47240	c6::map::Stream::WritePlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Writes the stored vector length even when it differs from the grid dimensions.
-0x2a472c0	c6::map::Stream::ReadPlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Resizes stored plots and their associated fields before reading. Geometry dimensions remain independent.
-0x2bc8030	c6::map::Stream::WriteAttributes	tests/Serialization/MapStream.cpp attributes	implemented	Uses supplied building definitions.
-0x2bc8090	c6::map::Stream::ReadAttributes	tests/Serialization/MapStream.cpp attributes, properties	implemented	District resolution and yield effects require later binding.
-0x2bc84b0	c6::map::operator<<(PlotRecord)	tests/Serialization/MapStream.cpp plots	implemented	Single record with no prefix.
-0x2bc84d0	c6::map::Stream::WritePlot	tests/Serialization/MapStream.cpp plots, properties, missing_links, tests/map_stream.py	implemented	Requires resolved area and landmass. Host property support covers scalars and nested typed maps.
-0x2bc8800	c6::map::operator>>(PlotRecord)	tests/Serialization/MapStream.cpp plots, properties	implemented	Reads one version 6 plot.
-0x2bc8820	c6::map::Stream::ReadPlot	tests/Serialization/MapStream.cpp plots, versions, properties, missing_links, tests/map_stream.py	implemented	Route data requires a route builder. Host property support covers scalars and nested typed maps. Versions 1 to 5 synthetic.
-0x2d01750	c6::map::Stream::WriteContinent	tests/Serialization/MapStream.cpp definitions	implemented	Preserves the first signed field separately from the continent type.
-0x2d017b0	c6::map::Stream::ReadContinent	tests/Serialization/MapStream.cpp definitions	implemented	Consumes the version without branching.
-0x2d4ef60	c6::map::Stream::WriteSize	tests/Serialization/MapStream.cpp definitions	implemented	Supplied map size definitions.
-0x2d4ef90	c6::map::Stream::ReadSize	tests/Serialization/MapStream.cpp definitions	implemented	Supplied map size definitions.
-0x2d4efd0	c6::map::Stream::WriteContinentType	tests/Serialization/MapStream.cpp definitions	implemented	Supplied continent definitions.
-0x2d4f000	c6::map::Stream::ReadContinentType	tests/Serialization/MapStream.cpp definitions	implemented	Supplied continent definitions.
-0x2d4f040	c6::map::Stream::WriteTerrain	tests/Serialization/MapStream.cpp definitions	implemented	Live terrain definitions.
-0x2d4f070	c6::map::Stream::ReadTerrain	tests/Serialization/MapStream.cpp definitions	implemented	Live terrain definitions.
-0x2d4f120	c6::map::Stream::WriteFeature	tests/Serialization/MapStream.cpp definitions	implemented	Live feature definitions.
-0x2d4f150	c6::map::Stream::ReadFeature	tests/Serialization/MapStream.cpp definitions	implemented	Live feature definitions.
+0x1fe6a00	Simulation::Map::WriteResourceCounts	tests/Serialization/MapStream.cpp definitions	implemented	Requires a dense count array covering all resource definitions.
+0x1ffc600	Simulation::Map::ReadResourceCounts	tests/Serialization/MapStream.cpp definitions	implemented	Consumes missing resource amounts without assigning them.
+0x2a46dd0	Simulation::Map::operator<<(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
+0x2a46df0	Simulation::Map::Stream::Write	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Archive checks header, continents and plots.
+0x2a46ff0	Simulation::Map::operator>>(Stream)	tests/Serialization/MapStream.cpp map_body	implemented	Returns the stream regardless of the component result.
+0x2a47010	Simulation::Map::Stream::Read	tests/Serialization/MapStream.cpp map_body, tests/map_stream.py	implemented	Seven manager calls supplied. Versions 1 to 3 synthetic. Requires supported grid dimensions.
+0x2a47240	Simulation::Map::Stream::WritePlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Writes the stored vector length even when it differs from the grid dimensions.
+0x2a472c0	Simulation::Map::Stream::ReadPlots	tests/Serialization/MapStream.cpp plots, tests/map_stream.py	implemented	Resizes stored plots and their associated fields before reading. Geometry dimensions remain independent.
+0x2bc8030	Simulation::Map::Stream::WriteAttributes	tests/Serialization/MapStream.cpp attributes	implemented	Uses supplied building definitions.
+0x2bc8090	Simulation::Map::Stream::ReadAttributes	tests/Serialization/MapStream.cpp attributes, properties	implemented	District resolution and yield effects require later binding.
+0x2bc84b0	Simulation::Map::operator<<(PlotRecord)	tests/Serialization/MapStream.cpp plots	implemented	Single record with no prefix.
+0x2bc84d0	Simulation::Map::Stream::WritePlot	tests/Serialization/MapStream.cpp plots, properties, missing_links, tests/map_stream.py	implemented	Requires resolved area and landmass. Host property support covers scalars and nested typed maps.
+0x2bc8800	Simulation::Map::operator>>(PlotRecord)	tests/Serialization/MapStream.cpp plots, properties	implemented	Reads one version 6 plot.
+0x2bc8820	Simulation::Map::Stream::ReadPlot	tests/Serialization/MapStream.cpp plots, versions, properties, missing_links, tests/map_stream.py	implemented	Route data requires a route builder. Host property support covers scalars and nested typed maps. Versions 1 to 5 synthetic.
+0x2d01750	Simulation::Map::Stream::WriteContinent	tests/Serialization/MapStream.cpp definitions	implemented	Preserves the first signed field separately from the continent type.
+0x2d017b0	Simulation::Map::Stream::ReadContinent	tests/Serialization/MapStream.cpp definitions	implemented	Consumes the version without branching.
+0x2d4ef60	Simulation::Map::Stream::WriteSize	tests/Serialization/MapStream.cpp definitions	implemented	Supplied map size definitions.
+0x2d4ef90	Simulation::Map::Stream::ReadSize	tests/Serialization/MapStream.cpp definitions	implemented	Supplied map size definitions.
+0x2d4efd0	Simulation::Map::Stream::WriteContinentType	tests/Serialization/MapStream.cpp definitions	implemented	Supplied continent definitions.
+0x2d4f000	Simulation::Map::Stream::ReadContinentType	tests/Serialization/MapStream.cpp definitions	implemented	Supplied continent definitions.
+0x2d4f040	Simulation::Map::Stream::WriteTerrain	tests/Serialization/MapStream.cpp definitions	implemented	Live terrain definitions.
+0x2d4f070	Simulation::Map::Stream::ReadTerrain	tests/Serialization/MapStream.cpp definitions	implemented	Live terrain definitions.
+0x2d4f120	Simulation::Map::Stream::WriteFeature	tests/Serialization/MapStream.cpp definitions	implemented	Live feature definitions.
+0x2d4f150	Simulation::Map::Stream::ReadFeature	tests/Serialization/MapStream.cpp definitions	implemented	Live feature definitions.

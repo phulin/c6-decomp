@@ -1,93 +1,93 @@
 rva	implementation	test	status	limits
-0x20e0820	c6::trade::Manager::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x20e35b0	c6::trade::Route::GetDestinationCity	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x20e3620	c6::trade::Route::GetOriginCity	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x2427e40	c6::trade::Manager::CountTempRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x28c7d20	c6::trade::CityTrade::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x28c85d0	c6::trade::CityTrade::HasActiveTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	Initialized city and supplied war state.
-0x28c8680	c6::trade::CityTrade::HasInactiveTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	-
-0x28c86d0	c6::trade::CityTrade::SetHasConstructedTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	Initialized post slots and supplied signal subscriber.
-0x28c8830	c6::trade::CityTrade::ChangeNumForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp expiration	implemented	-
-0x2b95c50	c6::trade::Manager::DoTurnActivate	tests/GameCore/Player/Trade.cpp activation	implemented	Player roster order and resolved definition flags.
-0x2b95d30	c6::trade::Manager::CheckCapacityNotification	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved capacity and supplied notification subscriber.
-0x2b96bb0	c6::trade::Manager::GetYieldBonusForProgressDifference	tests/GameCore/Player/Trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
-0x2be3b70	c6::trade::Manager::CalculateTradeRouteOriginYield	tests/GameCore/Player/Trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
-0x2be4120	c6::trade::Manager::CalculateTradeRouteDestinationYield	tests/GameCore/Player/Trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
-0x2bf9210	c6::trade::Edge::AdvancePathToNextPlot	tests/GameCore/Player/Trade.cpp graph	implemented	Valid ID and both endpoint tags required. Nonempty routes require at least two nodes and an in-range cursor.
-0x2bf9350	c6::trade::Edge::AddNewRoute	tests/GameCore/Player/Trade.cpp graph	implemented	-
-0x2bf9400	c6::trade::Edge::RemoveCurrentRoute	tests/GameCore/Player/Trade.cpp graph	implemented	-
-0x2bf94a0	c6::trade::Edge::AddNewPathFromCacheResult	tests/GameCore/Player/Trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
-0x2bf9ad0	c6::trade::Graph::RemoveRouteByCityPair	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only. Success flag is local.
-0x2bfa910	c6::trade::Graph::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	City edges in supplied adjacency order.
-0x2bfac10	c6::trade::Graph::CountOutgoingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfad40	c6::trade::Graph::CountIncomingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfae90	c6::trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb010	c6::trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb130	c6::trade::Graph::UpdatePathsFromCity	tests/GameCore/Player/Trade.cpp activation	implemented	City vertices only.
-0x2bfb180	c6::trade::Graph::UpdatePaths	tests/GameCore/Player/Trade.cpp activation and tests/GameCore/Trade/Movement.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
-0x2bfb700	c6::trade::Graph::AddRoute	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
-0x2bfb7b0	c6::trade::Graph::HasRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
-0x2bfb850	c6::trade::Graph::HasRoute(CityID, CityID, UnitID)	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
-0x2bfb900	c6::trade::Graph::EditRoute(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb9a0	c6::trade::Graph::GetRoute(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfbb70	c6::trade::Graph::AddPath	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
-0x2bfbc50	c6::trade::Graph::GetPath	tests/GameCore/Player/Trade.cpp graph, activation	implemented	City vertices only.
-0x2bfc240	c6::trade::Graph::GetEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
-0x2bfc340	c6::trade::Graph::EditEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
-0x2bfc440	c6::trade::Graph::AddEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
-0x2c05140	c6::trade::Features::CalculateTransportationEfficiencyScore	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c05a00	c6::trade::Manager::StartRoute	tests/GameCore/Player/Trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
-0x2c06120	c6::trade::Manager::CanStartRouteWithResource	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c064a0	c6::trade::Manager::EditTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
-0x2c06540	c6::trade::Manager::DestroyTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
-0x2c065d0	c6::trade::Manager::UpdateCitiesAlongPath	tests/GameCore/Player/Trade.cpp expiration	implemented	-
-0x2c06870	c6::trade::Manager::ExpireRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
-0x2c06c10	c6::trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp eligibility, preview	implemented	-
-0x2c06c60	c6::trade::Manager::CleanupRemovedRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Signal and road connectivity callbacks. Excludes logging and presentation.
-0x2c070d0	c6::trade::Manager::CancelRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	-
-0x2c07800	c6::trade::Manager::RelocateTrader	tests/GameCore/Player/Trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
-0x2c07d30	c6::trade::Manager::UpdatePathsForIdleTrader	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved unit flags and live game.
-0x2c07e00	c6::trade::Manager::CanStartRoute	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c07e90	c6::trade::Manager::IsRouteAllowed	tests/GameCore/Player/Trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
-0x2c08110	c6::trade::Manager::HasAnyPath	tests/GameCore/Player/Trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
-0x2c08190	c6::trade::Manager::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c085c0	c6::trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved district counts and definition rows.
-0x2c08990	c6::trade::Manager::CalculateDestinationYieldFromPotentialRoute	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c089e0	c6::trade::Manager::CalculateOriginYieldFromAttachingResource	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c08a30	c6::trade::Manager::CalculateDestinationYieldFromAttachingResource	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c08a80	c6::trade::Manager::CalculateOriginYieldFromPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved per-tile and trading post rates and parameters.
-0x2c08f00	c6::trade::Manager::CountTransportationFeaturesAlongPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved multiple-domain test, roads, water and city lookup.
-0x2c095b0	c6::trade::Manager::CalculateDestinationYieldFromPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
-0x2c09600	c6::trade::Manager::CalculateOriginYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
-0x2c096f0	c6::trade::Manager::CalculateOriginYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied.
-0x2c0ab70	c6::trade::Manager::CreateTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	Resolved current turn and yield count. Temporary list independent of world scheduler.
-0x2c0ac80	c6::trade::Manager::CalculateDestinationYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
-0x2c0ad70	c6::trade::Manager::CalculateDestinationYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace and diplomacy. Preview subscriber supplied.
-0x2c0b670	c6::trade::Manager::CalculateYieldFromOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
-0x2c0b6c0	c6::trade::Manager::CalculateYieldFromIncomingRoutes	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
-0x2c0b900	c6::trade::Manager::HasOutgoingRoute(CityID, CityID, UnitID)	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c0b9a0	c6::trade::Manager::CountOutgoingRoutesTo	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c0bac0	c6::trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
-0x2c0be40	c6::trade::Manager::GetEarliestEndTurnForRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
-0x2c0c890	c6::trade::Manager::IterateTempRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
-0x2c10290	c6::trade::Manager::MoveTo	tests/GameCore/Player/Trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
-0x2c10500	c6::trade::Manager::GetNearestPlayerCity	tests/GameCore/Player/Trade.cpp movement	implemented	-
-0x2c117c0	c6::trade::Route::Initialize	tests/GameCore/Player/Trade.cpp graph, expiration	implemented	-
-0x2c11860	c6::trade::Route::AdjustOriginYieldAmount	tests/GameCore/Player/Trade.cpp graph, preview, city_yields	implemented	-
-0x2c118c0	c6::trade::Route::AdjustDestinationYieldAmount	tests/GameCore/Player/Trade.cpp graph, preview	implemented	-
-0x2c11920	c6::trade::Route::GetOriginYieldAmount	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
-0x2c119a0	c6::trade::Route::GetDestinationYieldAmount	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
-0x2c11cb0	c6::trade::Route::GetOriginYieldBonus	tests/GameCore/Player/Trade.cpp graph	implemented	-
-0x2c11d00	c6::trade::Route::GetDestinationYieldBonus	tests/GameCore/Player/Trade.cpp graph	implemented	-
-0x2c48670	c6::trade::Unit::IsOnActiveRoute	tests/GameCore/Player/Trade.cpp trader_state, activation, expiration, movement, recorded_trip	implemented	Default unit key represents an unattached component. Null manager models absent game.
-0x2c48750	c6::trade::Unit::SetActiveRoute	tests/GameCore/Player/Trade.cpp activation	implemented	Report subscriber supplied.
-0x2da0ae0	c6::trade::MakeTradeRoute::Update	tests/GameCore/Player/Trade.cpp movement, recorded_trip and tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
-0x2da0c30	c6::trade::MakeTradeRoute::CheckComplete	tests/GameCore/Player/Trade.cpp movement, recorded_trip and tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.
-0x2c116d0	c6::trade::Route::Route	tests/GameCore/Player/Trade.cpp route_records	implemented	Loaded yield count supplied, six by default.
-0x2c03d10	c6::trade::Route::Route	tests/GameCore/Player/Trade.cpp route_records	implemented	-
-0x2bfd630	c6::trade::Route::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	-
-0x2bfd750	c6::trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	-
-0x2c03ba0	c6::trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	-
-0x2c03d90	c6::trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	Move copies the route and moves the two graph city IDs.
-0x2c03de0	c6::trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	-
-0x2c03f90	c6::trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.
+0x20e0820	GameCore::Trade::Manager::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x20e35b0	GameCore::Trade::Route::GetDestinationCity	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x20e3620	GameCore::Trade::Route::GetOriginCity	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x2427e40	GameCore::Trade::Manager::CountTempRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x28c7d20	GameCore::City::Trade::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x28c85d0	GameCore::City::Trade::HasActiveTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	Initialized city and supplied war state.
+0x28c8680	GameCore::City::Trade::HasInactiveTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	-
+0x28c86d0	GameCore::City::Trade::SetHasConstructedTradingPost	tests/GameCore/Player/Trade.cpp expiration	implemented	Initialized post slots and supplied signal subscriber.
+0x28c8830	GameCore::City::Trade::ChangeNumForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp expiration	implemented	-
+0x2b95c50	GameCore::Trade::Manager::DoTurnActivate	tests/GameCore/Player/Trade.cpp activation	implemented	Player roster order and resolved definition flags.
+0x2b95d30	GameCore::Trade::Manager::CheckCapacityNotification	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved capacity and supplied notification subscriber.
+0x2b96bb0	GameCore::Trade::Manager::GetYieldBonusForProgressDifference	tests/GameCore/Player/Trade.cpp modifiers	implemented	Completed tech and civic counts exclude repeats.
+0x2be3b70	GameCore::Trade::Manager::CalculateTradeRouteOriginYield	tests/GameCore/Player/Trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
+0x2be4120	GameCore::Trade::Manager::CalculateTradeRouteDestinationYield	tests/GameCore/Player/Trade.cpp preview	implemented	Player trade factors in Q8 and resolved component inputs.
+0x2bf9210	GameCore::Trade::Edge::AdvancePathToNextPlot	tests/GameCore/Player/Trade.cpp graph	implemented	Valid ID and both endpoint tags required. Nonempty routes require at least two nodes and an in-range cursor.
+0x2bf9350	GameCore::Trade::Edge::AddNewRoute	tests/GameCore/Player/Trade.cpp graph	implemented	-
+0x2bf9400	GameCore::Trade::Edge::RemoveCurrentRoute	tests/GameCore/Player/Trade.cpp graph	implemented	-
+0x2bf94a0	GameCore::Trade::Edge::AddNewPathFromCacheResult	tests/GameCore/Player/Trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
+0x2bf9ad0	GameCore::Trade::Graph::RemoveRouteByCityPair	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only. Success flag is local.
+0x2bfa910	GameCore::Trade::Graph::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	City edges in supplied adjacency order.
+0x2bfac10	GameCore::Trade::Graph::CountOutgoingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfad40	GameCore::Trade::Graph::CountIncomingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfae90	GameCore::Trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb010	GameCore::Trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb130	GameCore::Trade::Graph::UpdatePathsFromCity	tests/GameCore/Player/Trade.cpp activation	implemented	City vertices only.
+0x2bfb180	GameCore::Trade::Graph::UpdatePaths	tests/GameCore/Player/Trade.cpp activation and tests/GameCore/Trade/Movement.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
+0x2bfb700	GameCore::Trade::Graph::AddRoute	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
+0x2bfb7b0	GameCore::Trade::Graph::HasRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
+0x2bfb850	GameCore::Trade::Graph::HasRoute(CityID, CityID, UnitID)	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
+0x2bfb900	GameCore::Trade::Graph::EditRoute(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfb9a0	GameCore::Trade::Graph::GetRoute(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfbb70	GameCore::Trade::Graph::AddPath	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.
+0x2bfbc50	GameCore::Trade::Graph::GetPath	tests/GameCore/Player/Trade.cpp graph, activation	implemented	City vertices only.
+0x2bfc240	GameCore::Trade::Graph::GetEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Tagged endpoint lookup.
+0x2bfc340	GameCore::Trade::Graph::EditEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Tagged endpoint lookup.
+0x2bfc440	GameCore::Trade::Graph::AddEdge(Vertex, Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes, vertices	implemented	Three indexes refer to edge positions in a deque.
+0x2c05140	GameCore::Trade::PathTransportationFeatures::CalculateTransportationEfficiencyScore	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
+0x2c05a00	GameCore::Trade::Manager::StartRoute	tests/GameCore/Player/Trade.cpp activation, eligibility, expiration, movement, recorded_trip, path_yields, preview, city_yields	implemented	Supplied signal subscribers. Optional path overrides. Excludes logging and presentation. Local return flag.
+0x2c06120	GameCore::Trade::Manager::CanStartRouteWithResource	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c064a0	GameCore::Trade::Manager::EditTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
+0x2c06540	GameCore::Trade::Manager::DestroyTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	-
+0x2c065d0	GameCore::Trade::Manager::UpdateCitiesAlongPath	tests/GameCore/Player/Trade.cpp expiration	implemented	-
+0x2c06870	GameCore::Trade::Manager::ExpireRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
+0x2c06c10	GameCore::Trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp eligibility, preview	implemented	-
+0x2c06c60	GameCore::Trade::Manager::CleanupRemovedRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Signal and road connectivity callbacks. Excludes logging and presentation.
+0x2c070d0	GameCore::Trade::Manager::CancelRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	-
+0x2c07800	GameCore::Trade::Manager::RelocateTrader	tests/GameCore/Player/Trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
+0x2c07d30	GameCore::Trade::Manager::UpdatePathsForIdleTrader	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved unit flags and live game.
+0x2c07e00	GameCore::Trade::Manager::CanStartRoute	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c07e90	GameCore::Trade::Manager::IsRouteAllowed	tests/GameCore/Player/Trade.cpp eligibility	implemented	Resolved player visibility, diplomacy and capacity. Reads signed trade restriction counts.
+0x2c08110	GameCore::Trade::Manager::HasAnyPath	tests/GameCore/Player/Trade.cpp eligibility	implemented	Initialized trade search inputs or explicit override.
+0x2c08190	GameCore::Trade::Manager::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c085c0	GameCore::Trade::Manager::CalculateOriginYieldFromPotentialRoute	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved district counts and definition rows.
+0x2c08990	GameCore::Trade::Manager::CalculateDestinationYieldFromPotentialRoute	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
+0x2c089e0	GameCore::Trade::Manager::CalculateOriginYieldFromAttachingResource	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
+0x2c08a30	GameCore::Trade::Manager::CalculateDestinationYieldFromAttachingResource	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
+0x2c08a80	GameCore::Trade::Manager::CalculateOriginYieldFromPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved per-tile and trading post rates and parameters.
+0x2c08f00	GameCore::Trade::Manager::CountTransportationFeaturesAlongPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	Resolved multiple-domain test, roads, water and city lookup.
+0x2c095b0	GameCore::Trade::Manager::CalculateDestinationYieldFromPath	tests/GameCore/Player/Trade.cpp path_yields	implemented	-
+0x2c09600	GameCore::Trade::Manager::CalculateOriginYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
+0x2c096f0	GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace, specialty district and resource counts, religion and diplomacy. Preview subscriber supplied.
+0x2c0ab70	GameCore::Trade::Manager::CreateTempRoute	tests/GameCore/Player/Trade.cpp preview	implemented	Resolved current turn and yield count. Temporary list independent of world scheduler.
+0x2c0ac80	GameCore::Trade::Manager::CalculateDestinationYieldFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	-
+0x2c0ad70	GameCore::Trade::Manager::CalculateDestinationYieldsFromModifiers	tests/GameCore/Player/Trade.cpp modifiers	implemented	Resolved trade rates, city hexspace and diplomacy. Preview subscriber supplied.
+0x2c0b670	GameCore::Trade::Manager::CalculateYieldFromOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
+0x2c0b6c0	GameCore::Trade::Manager::CalculateYieldFromIncomingRoutes	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
+0x2c0b900	GameCore::Trade::Manager::HasOutgoingRoute(CityID, CityID, UnitID)	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c0b9a0	GameCore::Trade::Manager::CountOutgoingRoutesTo	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c0bac0	GameCore::Trade::Manager::CountOutgoingMajorTradingPartners(CityID)	tests/GameCore/Player/Trade.cpp eligibility	implemented	-
+0x2c0be40	GameCore::Trade::Manager::GetEarliestEndTurnForRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Resolved duration and current era definition. Supported Economic speeds.
+0x2c0c890	GameCore::Trade::Manager::IterateTempRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	-
+0x2c10290	GameCore::Trade::Manager::MoveTo	tests/GameCore/Player/Trade.cpp movement	implemented	Single trader formation. Placement, road availability, connectivity and annexation use resolved inputs or callbacks.
+0x2c10500	GameCore::Trade::Manager::GetNearestPlayerCity	tests/GameCore/Player/Trade.cpp movement	implemented	-
+0x2c117c0	GameCore::Trade::Route::Initialize	tests/GameCore/Player/Trade.cpp graph, expiration	implemented	-
+0x2c11860	GameCore::Trade::Route::AdjustOriginYieldAmount	tests/GameCore/Player/Trade.cpp graph, preview, city_yields	implemented	-
+0x2c118c0	GameCore::Trade::Route::AdjustDestinationYieldAmount	tests/GameCore/Player/Trade.cpp graph, preview	implemented	-
+0x2c11920	GameCore::Trade::Route::GetOriginYieldAmount	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
+0x2c119a0	GameCore::Trade::Route::GetDestinationYieldAmount	tests/GameCore/Player/Trade.cpp city_yields	implemented	-
+0x2c11cb0	GameCore::Trade::Route::GetOriginYieldBonus	tests/GameCore/Player/Trade.cpp graph	implemented	-
+0x2c11d00	GameCore::Trade::Route::GetDestinationYieldBonus	tests/GameCore/Player/Trade.cpp graph	implemented	-
+0x2c48670	GameCore::Unit::Trade::IsOnActiveRoute	tests/GameCore/Player/Trade.cpp trader_state, activation, expiration, movement, recorded_trip	implemented	Default unit key represents an unattached component. Null manager models absent game.
+0x2c48750	GameCore::Unit::Trade::SetActiveRoute	tests/GameCore/Player/Trade.cpp activation	implemented	Report subscriber supplied.
+0x2da0ae0	Simulation::Trade::MakeTradeRoute::Update	tests/GameCore/Player/Trade.cpp movement, recorded_trip and tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations and live formation movement.
+0x2da0c30	Simulation::Trade::MakeTradeRoute::CheckComplete	tests/GameCore/Player/Trade.cpp movement, recorded_trip and tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation, recorded_trip	implemented	Queue adapter supplies locations, push turn and completion storage.
+0x2c116d0	GameCore::Trade::Route::Route	tests/GameCore/Player/Trade.cpp route_records	implemented	Loaded yield count supplied, six by default.
+0x2c03d10	GameCore::Trade::Route::Route	tests/GameCore/Player/Trade.cpp route_records	implemented	-
+0x2bfd630	GameCore::Trade::Route::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	-
+0x2bfd750	GameCore::Trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	-
+0x2c03ba0	GameCore::Trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	-
+0x2c03d90	GameCore::Trade::CityRouteInfo::CityRouteInfo	tests/GameCore/Player/Trade.cpp route_records	implemented	Move copies the route and moves the two graph city IDs.
+0x2c03de0	GameCore::Trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	-
+0x2c03f90	GameCore::Trade::CityRouteInfo::operator=	tests/GameCore/Player/Trade.cpp route_records	implemented	Move assignment copies the route and moves the two graph city IDs.

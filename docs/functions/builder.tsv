@@ -1,69 +1,69 @@
 rva	implementation	test	status	limits
-0x20deef0	c6::builder::GetBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
-0x2649140	c6::builder::World::CanHaveIndustry	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Initialized monopoly manager, resolved Currency and resource threshold.
-0x26494f0	c6::builder::World::CanHaveCorporation	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Initialized monopoly manager, resolved Economics and resource threshold.
-0x264a730	c6::builder::World::CanCreateIndustryAt	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Bound monopoly manager and matching purchased plots. Query fallback without live rules.
-0x264aa30	c6::builder::World::CanFoundCorporationAt	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Bound monopoly manager. Query fallback without live rules.
-0x28448f0	c6::builder::World::OnImprovementConstructed(Plot, Id, Boost)	tests/GameCore/Map/Improvement/Builder.cpp mine_capture	implemented	Resolved boost references and supplied TriggerBoost dispatcher.
-0x290b9f0	c6::builder::World::GetLocalPlayerVisibility	tests/GameCore/Map/Improvement/Builder.cpp build_reports	implemented	Requires initialized visibility manager.
-0x296a6e0	c6::builder::World::IsDroughtRelatedImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Resolved pillaged-improvement rows by event.
-0x2a39130	c6::builder::World::SetImprovementType(Id, Id, Id, Id, Id, bool)	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
-0x2a39190	c6::builder::World::SetImprovementType(Plot*, Id, Id, Id, bool)	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
-0x2a391d0	c6::builder::World::SetImprovementType(Plot*, Parameters)	tests/GameCore/Map/Improvement/Builder.cpp placement, revealed_improvements, business	implemented	Supplied signal subscribers. Bound monopoly manager or supplied calculation.
-0x2a39380	c6::builder::World::RestoreVisualState	tests/GameCore/Map/Improvement/Builder.cpp revealed_improvements	implemented	Requires initialized visibility layers and alive list for cache updates.
-0x2a397f0	c6::builder::World::CanEverHave	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Resolved collection indices and traits.
-0x2a398f0	c6::builder::World::CanHaveImprovement	tests/GameCore/Map/Improvement/Builder.cpp eligibility, adjacency	implemented	Resolved definition rows, plot manager inputs, player permissions and economic queries.
-0x2a3a9d0	c6::builder::World::ValidAdjacentTerrain	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
-0x2a3aae0	c6::builder::World::InvalidAdjacentFeature	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
-0x2a3abc0	c6::builder::World::ValidFeature	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Resolved feature, improvement, civic and technology references.
-0x2a3afe0	c6::builder::World::ValidAdjacentResource	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	Explicit row indices, class hashes and revealed layer.
-0x2a3b270	c6::builder::World::CanBuildImprovement	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Supplied city and player allowances and trainability.
-0x2a3d150	c6::builder::World::RestoreVisibility(Plot const&)	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
-0x2a3d210	c6::builder::World::RestoreVisibility()	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
-0x2a3d260	c6::builder::World::SwapVisibility	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
-0x2a3d530	c6::builder::AdjacentImprovement::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	-
-0x2a3d620	c6::builder::AdjacentSpecialty::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Resolved specialty district set.
-0x2a3d690	c6::builder::valid_terrain::MatchesTerrain	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3d6b0	c6::builder::valid_terrain::MatchesImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3d6d0	c6::builder::valid_terrain::MatchesCivic	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3d6f0	c6::builder::valid_terrain::MatchesTechnology	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
-0x2a3d940	c6::builder::AdjacentResource::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	-
-0x2a3da40	c6::builder::RevealedResource::Sea	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
-0x2a3db90	c6::builder::RevealedResource::BonusOrLuxury	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
-0x2a3dcd0	c6::builder::RevealedResource::Luxury	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
-0x2a3dd40	c6::builder::valid_feature::MatchesFeature	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3dd60	c6::builder::valid_feature::MatchesImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3dd80	c6::builder::valid_feature::MatchesCivic	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
-0x2a3dda0	c6::builder::valid_feature::MatchesTechnology	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
-0x2a3ddc0	c6::builder::Parameters::Parameters	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Final flag preserved for subscribers.
-0x2a3e820	c6::builder::Tile::SetDirection	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Direction property represented by optional unsigned mask.
-0x2b1d000	c6::builder::Player::AddImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
-0x2b1d090	c6::builder::Player::RemoveImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
-0x2b6cc50	c6::builder::World::GetResourceExtractableAt(Id, Plot*)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	Live plot and resolved district.
-0x2b6cd30	c6::builder::World::GetResourceExtractableAt(Id, Plot*, Id, Id)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
-0x2b6ce30	c6::builder::World::GetResourceExtractableAt(Id, Plot*, Id)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	District state represents the resolved district instance.
-0x2b70840	c6::builder::World::OnImprovementConstructed(Id, Plot*, Parameters)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
-0x2b708c0	c6::builder::World::HandleResourceChangeOnTile	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	Requires the same consumption rows as the stockpile.
-0x2b70ac0	c6::builder::World::OnImprovementDestroyed	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
-0x2b82640	c6::builder::World::GetNumImprovementsOfType	tests/GameCore/Map/Improvement/Builder.cpp mine_capture	implemented	-
-0x2bc9260	c6::builder::World::SetImprovementOwner	tests/GameCore/Map/Improvement/Builder.cpp placement, revealed_improvements, tests/GameCore/Map/Improvement/Entry.cpp live_sight	implemented	Live visibility or supplied subscriber.
-0x2bca4a0	c6::builder::World::IsAdjacentNotOwnedByPlayer	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
-0x2bca5a0	c6::builder::World::GetCountImprovementsAdjacent	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
-0x2be46c0	c6::builder::CultureBomb::DoCultureBombAt	tests/GameCore/Map/Improvement/Builder.cpp culture_bombs, construction_bombs	implemented	Supply maximum purchase range and notification dispatcher.
-0x2be4a30	c6::builder::CultureBombRecord::CultureBombRecord()	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	Initialize location. Local previous owner sentinel until assigned.
-0x2be4ab0	c6::builder::CultureBomb::AcquireCultureBombTile	tests/GameCore/Map/Improvement/Builder.cpp culture_bombs, construction_bombs, tests/GameCore/Map/Route/Builder.cpp captured_improvement	implemented	Live ownership, production, conversion and relation signal with bound managers. Optional removal hooks.
-0x2be5400	c6::builder::CultureBombRecord::SamePlayer	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
-0x2be5410	c6::builder::CultureBombRecord::CultureBombRecord(copy)	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
-0x2be5540	c6::builder::CultureBombRecord::CultureBombRecord(move)	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
-0x2c28ae0	c6::builder::ChangeBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
-0x2d01570	c6::builder::Area::ChangeImprovementCount	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Initialized definition count vector.
-0x2d81920	c6::builder::SetBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
-0x2dc2200	c6::builder::BuildImprovement::BuildImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-
-0x2dc2230	c6::builder::BuildImprovement::CanStart	tests/GameCore/Map/Improvement/Builder.cpp requests, previews, business, mine_capture	implemented	Structured preview values before localization. Supplied fallout and Great Person queries.
-0x2dc3150	c6::builder::World::GetImprovementReference	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-
-0x2dc31b0	c6::builder::BuildImprovement::GetBestValidImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	City build AI choice supplied when present.
-0x2dc32f0	c6::builder::BuildImprovement::Start	tests/GameCore/Map/Improvement/Builder.cpp charges, build_reports, culture_bombs, effects	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers. Existing delayed death.
-0x2dc3740	c6::builder::BuildImprovement::GetRequestImprovementType	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Shared parameter integer.
-0x2dc3760	c6::builder::BuildImprovement::SetAsRequestImprovementType	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Shared parameter integer.
-0x2dc37f0	c6::builder::BuildImprovement::MakeRequest	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Handler registry from the unit context.
-0x2dc3950	c6::builder::BuildImprovement::GetOperationHash	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-
+0x20deef0	Simulation::Builder::GetBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
+0x2649140	GameCore::Map::Improvement::Builder::CanHaveIndustry	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Initialized monopoly manager, resolved Currency and resource threshold.
+0x26494f0	GameCore::Map::Improvement::Builder::CanHaveCorporation	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Initialized monopoly manager, resolved Economics and resource threshold.
+0x264a730	GameCore::Map::Improvement::Builder::CanCreateIndustryAt	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Bound monopoly manager and matching purchased plots. Query fallback without live rules.
+0x264aa30	GameCore::Map::Improvement::Builder::CanFoundCorporationAt	tests/GameCore/Map/Improvement/Builder.cpp business	implemented	Bound monopoly manager. Query fallback without live rules.
+0x28448f0	GameCore::Map::Improvement::Builder::OnImprovementConstructed(Plot, Id, Boost)	tests/GameCore/Map/Improvement/Builder.cpp mine_capture	implemented	Resolved boost references and supplied TriggerBoost dispatcher.
+0x290b9f0	GameCore::Map::Improvement::Builder::GetLocalPlayerVisibility	tests/GameCore/Map/Improvement/Builder.cpp build_reports	implemented	Requires initialized visibility manager.
+0x296a6e0	GameCore::Map::Improvement::Builder::IsDroughtRelatedImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Resolved pillaged-improvement rows by event.
+0x2a39130	GameCore::Map::Improvement::Builder::SetImprovementType(Id, Id, Id, Id, Id, bool)	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
+0x2a39190	GameCore::Map::Improvement::Builder::SetImprovementType(Plot*, Id, Id, Id, bool)	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
+0x2a391d0	GameCore::Map::Improvement::Builder::SetImprovementType(Plot*, Parameters)	tests/GameCore/Map/Improvement/Builder.cpp placement, revealed_improvements, business	implemented	Supplied signal subscribers. Bound monopoly manager or supplied calculation.
+0x2a39380	GameCore::Map::Improvement::Builder::RestoreVisualState	tests/GameCore/Map/Improvement/Builder.cpp revealed_improvements	implemented	Requires initialized visibility layers and alive list for cache updates.
+0x2a397f0	GameCore::Map::Improvement::Builder::CanEverHave	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Resolved collection indices and traits.
+0x2a398f0	GameCore::Map::Improvement::Builder::CanHaveImprovement	tests/GameCore/Map/Improvement/Builder.cpp eligibility, adjacency	implemented	Resolved definition rows, plot manager inputs, player permissions and economic queries.
+0x2a3a9d0	GameCore::Map::Improvement::Builder::ValidAdjacentTerrain	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
+0x2a3aae0	GameCore::Map::Improvement::Builder::InvalidAdjacentFeature	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
+0x2a3abc0	GameCore::Map::Improvement::Builder::ValidFeature	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Resolved feature, improvement, civic and technology references.
+0x2a3afe0	GameCore::Map::Improvement::Builder::ValidAdjacentResource	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	Explicit row indices, class hashes and revealed layer.
+0x2a3b270	GameCore::Map::Improvement::Builder::CanBuildImprovement	tests/GameCore/Map/Improvement/Builder.cpp eligibility	implemented	Supplied city and player allowances and trainability.
+0x2a3d150	GameCore::Map::Improvement::Builder::RestoreVisibility(Plot const&)	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d210	GameCore::Map::Improvement::Builder::RestoreVisibility()	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d260	GameCore::Map::Improvement::Builder::SwapVisibility	tests/GameCore/Map/Improvement/Builder.cpp visibility_changes	implemented	Initialized observer visibility and optional plot reporting subscriber.
+0x2a3d530	Simulation::Builder::AdjacentImprovement::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	-
+0x2a3d620	Simulation::Builder::AdjacentSpecialty::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Resolved specialty district set.
+0x2a3d690	Simulation::Builder::ValidTerrain::MatchesTerrain	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6b0	Simulation::Builder::ValidTerrain::MatchesImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6d0	Simulation::Builder::ValidTerrain::MatchesCivic	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3d6f0	Simulation::Builder::ValidTerrain::MatchesTechnology	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
+0x2a3d940	Simulation::Builder::AdjacentResource::operator()	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	-
+0x2a3da40	Simulation::Builder::RevealedResource::Sea	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3db90	Simulation::Builder::RevealedResource::BonusOrLuxury	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3dcd0	Simulation::Builder::RevealedResource::Luxury	tests/GameCore/Map/Improvement/Builder.cpp placement_visitors	implemented	Initialized revealed resource indices and class hashes.
+0x2a3dd40	Simulation::Builder::ValidFeature::MatchesFeature	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dd60	Simulation::Builder::ValidFeature::MatchesImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dd80	Simulation::Builder::ValidFeature::MatchesCivic	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name.
+0x2a3dda0	Simulation::Builder::ValidFeature::MatchesTechnology	tests/GameCore/Map/Improvement/Builder.cpp placement_rows	implemented	Prehashed name. Technology hashes supplied in collection order.
+0x2a3ddc0	GameCore::ImprovementInitializationParameters::ImprovementInitializationParameters	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Final flag preserved for subscribers.
+0x2a3e820	Simulation::Builder::Tile::SetDirection	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Direction property represented by optional unsigned mask.
+0x2b1d000	GameCore::Player::Improvements::AddImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
+0x2b1d090	GameCore::Player::Improvements::RemoveImprovement	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	-
+0x2b6cc50	GameCore::Map::Improvement::Builder::GetResourceExtractableAt(Id, Plot*)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	Live plot and resolved district.
+0x2b6cd30	GameCore::Map::Improvement::Builder::GetResourceExtractableAt(Id, Plot*, Id, Id)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
+0x2b6ce30	GameCore::Map::Improvement::Builder::GetResourceExtractableAt(Id, Plot*, Id)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	District state represents the resolved district instance.
+0x2b70840	GameCore::Map::Improvement::Builder::OnImprovementConstructed(Id, Plot*, Parameters)	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
+0x2b708c0	GameCore::Map::Improvement::Builder::HandleResourceChangeOnTile	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	Requires the same consumption rows as the stockpile.
+0x2b70ac0	GameCore::Map::Improvement::Builder::OnImprovementDestroyed	tests/GameCore/Map/Improvement/Builder.cpp resources	implemented	-
+0x2b82640	GameCore::Map::Improvement::Builder::GetNumImprovementsOfType	tests/GameCore/Map/Improvement/Builder.cpp mine_capture	implemented	-
+0x2bc9260	GameCore::Map::Improvement::Builder::SetImprovementOwner	tests/GameCore/Map/Improvement/Builder.cpp placement, revealed_improvements, tests/GameCore/Map/Improvement/Entry.cpp live_sight	implemented	Live visibility or supplied subscriber.
+0x2bca4a0	GameCore::Map::Improvement::Builder::IsAdjacentNotOwnedByPlayer	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
+0x2bca5a0	GameCore::Map::Improvement::Builder::GetCountImprovementsAdjacent	tests/GameCore/Map/Improvement/Builder.cpp adjacency	implemented	-
+0x2be46c0	Simulation::Builder::CultureBomb::DoCultureBombAt	tests/GameCore/Map/Improvement/Builder.cpp culture_bombs, construction_bombs	implemented	Supply maximum purchase range and notification dispatcher.
+0x2be4a30	Simulation::Builder::CultureBombRecord::CultureBombRecord()	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	Initialize location. Local previous owner sentinel until assigned.
+0x2be4ab0	Simulation::Builder::CultureBomb::AcquireCultureBombTile	tests/GameCore/Map/Improvement/Builder.cpp culture_bombs, construction_bombs, tests/GameCore/Map/Route/Builder.cpp captured_improvement	implemented	Live ownership, production, conversion and relation signal with bound managers. Optional removal hooks.
+0x2be5400	Simulation::Builder::CultureBombRecord::SamePlayer	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
+0x2be5410	Simulation::Builder::CultureBombRecord::CultureBombRecord(copy)	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
+0x2be5540	Simulation::Builder::CultureBombRecord::CultureBombRecord(move)	tests/GameCore/Map/Improvement/Builder.cpp bomb_records	implemented	-
+0x2c28ae0	Simulation::Builder::ChangeBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
+0x2d01570	Simulation::Builder::Area::ChangeImprovementCount	tests/GameCore/Map/Improvement/Builder.cpp placement	implemented	Initialized definition count vector.
+0x2d81920	Simulation::Builder::SetBuildCharges	tests/GameCore/Map/Improvement/Builder.cpp charges	implemented	-
+0x2dc2200	GameCore::Unit::Operations::XP2::BuildImprovement::BuildImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-
+0x2dc2230	GameCore::Unit::Operations::XP2::BuildImprovement::CanStart	tests/GameCore/Map/Improvement/Builder.cpp requests, previews, business, mine_capture	implemented	Structured preview values before localization. Supplied fallout and Great Person queries.
+0x2dc3150	GameCore::Map::Improvement::Builder::GetImprovementReference	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-
+0x2dc31b0	GameCore::Unit::Operations::XP2::BuildImprovement::GetBestValidImprovement	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	City build AI choice supplied when present.
+0x2dc32f0	GameCore::Unit::Operations::XP2::BuildImprovement::Start	tests/GameCore/Map/Improvement/Builder.cpp charges, build_reports, culture_bombs, effects	implemented	Bind culture bomb, visibility team query, worker inputs and report handlers. Existing delayed death.
+0x2dc3740	GameCore::Unit::Operations::XP2::BuildImprovement::GetRequestImprovementType	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Shared parameter integer.
+0x2dc3760	GameCore::Unit::Operations::XP2::BuildImprovement::SetAsRequestImprovementType	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Shared parameter integer.
+0x2dc37f0	GameCore::Unit::Operations::XP2::BuildImprovement::MakeRequest	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	Handler registry from the unit context.
+0x2dc3950	GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationHash	tests/GameCore/Map/Improvement/Builder.cpp requests	implemented	-

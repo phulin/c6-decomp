@@ -3,7 +3,7 @@
 For queued attacks see [Move To melee](melee_operations.md). The operation
 integrates unit damage, retaliation, XP, movement and delayed death.
 
-The standalone entry point is `c6::combat::GenerateMeleeDamage`. It calculates
+The standalone entry point is `Simulation::Combat::GenerateMeleeDamage`. It calculates
 the exchange without applying damage to the input units. A null random pointer
 selects average damage. A supplied stream advances in damage-call order. The
 result includes cumulative damage, maximum HP, XP, advance and retaliation
@@ -94,7 +94,7 @@ movement and notification dispatch remain separate.
 The [strength records](functions/combat_strength.tsv) cover standalone
 queries and the live district path. Bind `MeleeContext::rules` to read
 diplomatic combat effects and reciprocal visibility from the same live
-`PlayerDiplomacy`. Supply the event turns for each diplomatic source
+`GameCore::Player::Diplomacy`. Supply the event turns for each diplomatic source
 and refresh `StrengthRules::turn` with the game. Sources 1 through 6 and
 8 qualify when the event turn is positive. The final turn is inclusive.
 Only a religious combat type selects the religious rows. Both players
@@ -102,7 +102,7 @@ must be major for the visibility bonus. The unit's per-level amount uses
 its full visibility and its higher-visibility amount applies to a positive
 difference. Without this binding the two queries use the bonus hook.
 
-For live district defense, bind `ranged_operations::District::strike` and
+For live district defense, bind `Simulation::RangedOperations::District::strike` and
 attach `DistrictStrength` to the strike district. Keep the damage views
 synchronized. Supply building outer strength and district city strength in
 definition order, the live placement and unit lookup, and the most envoys
@@ -267,7 +267,7 @@ original-engine comparison ran for this path. The audited healing functions
 make no direct RNG draw. Proposal generation, modifier argument resolution,
 signal subscribers and any draws they perform remain caller responsibilities.
 
-Forward the Kill callback to `unit_lifetime::Manager` for units owned by
+Forward the Kill callback to `GameCore::Unit::Manager` for units owned by
 the starting roster. The manager handles nearby formations, paired units,
 siege and roster disposal. The standalone damage tests use a recording
 callback. The separate lifetime tests apply lethal damage and delayed

@@ -6,22 +6,22 @@ rva	implementation	test	status	limits	assembly
 0x2103fb0	GameCore::Context::Globals::GetEngineUtility	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	-	-
 0x2171660	GameCore::Context::Globals::GetScriptSystem	tests/GameCore/Unit/Operations/ExecuteScript.cpp utility	implemented	-	-
 0x21e3ef0	GameCore::Context::Globals::EditGame	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x24264d0	c6::initialization::ContextStream::GetConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x24264d0	GameCore::Context::Instance::GetConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x263d820	GameCore::Context::Globals::EditConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x263d890	c6::initialization::ContextStream::EditConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x263d890	GameCore::Context::Instance::EditConfiguration	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8c0	GameCore::Context::Globals::GetLogFile	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8e0	GameCore::Context::Globals::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b8f0	GameCore::Context::Globals::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
 0x290b910	GameCore::Context::Globals::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c320	c6::initialization::ContextStream::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Host transfers owned database interfaces. Host logging configures GameCore.log. Engine database filenames, database loggers and scripting creation omitted.	inline
-0x290c460	c6::initialization::ContextStream::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Database release and global game slots only. Game, cache, scripts, tuner, rules, archive and engine teardown omitted.	inline
-0x290c910	c6::initialization::ContextStream::IsInitialized	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c920	c6::initialization::ContextStream::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c930	c6::initialization::ContextStream::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c9c0	c6::initialization::ContextStream::GetCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c9d0	c6::initialization::ContextStream::EditCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290c9e0	c6::initialization::ContextStream::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x290cda0	c6::initialization::ContextStream::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Through index initialization using the attached initializer. Game creation, rules, world builder, archives, tutorial, cache and tuner startup omitted.	inline
-0x290d380	c6::initialization::ContextStream::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Global game slots and ordered catalog resets. Game, scripts, cache, tutorial, tuner, rules, achievements, world builder and archive teardown omitted.	inline
-0x29658e0	c6::capabilities::Manager::GetInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
-0x29658f0	c6::capabilities::Manager::HasInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c320	GameCore::Context::Instance::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Host transfers owned database interfaces. Host logging configures GameCore.log. Engine database filenames, database loggers and scripting creation omitted.	inline
+0x290c460	GameCore::Context::Instance::Uninitialize	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Database release and global game slots only. Game, cache, scripts, tuner, rules, archive and engine teardown omitted.	inline
+0x290c910	GameCore::Context::Instance::IsInitialized	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c920	GameCore::Context::Instance::GetConfigurationDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c930	GameCore::Context::Instance::GetGameplayDatabase	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c9c0	GameCore::Context::Instance::GetCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c9d0	GameCore::Context::Instance::EditCapabilities	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290c9e0	GameCore::Context::Instance::GetTags	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x290cda0	GameCore::Context::Instance::StartupGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Through index initialization using the attached initializer. Game creation, rules, world builder, archives, tutorial, cache and tuner startup omitted.	inline
+0x290d380	GameCore::Context::Instance::ShutdownGame	tests/GameCore/Definition/Repository.cpp lifecycle	partial	Global game slots and ordered catalog resets. Game, scripts, cache, tutorial, tuner, rules, achievements, world builder and archive teardown omitted.	inline
+0x29658e0	GameCore::Game::Capabilities::Manager::GetInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-
+0x29658f0	GameCore::Game::Capabilities::Manager::HasInstance	tests/GameCore/Definition/Repository.cpp lifecycle	implemented	-	-

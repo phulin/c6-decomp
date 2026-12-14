@@ -1,19 +1,19 @@
 # City-state quests
 
-The player and world have different responsibilities. `PlayerQuests` borrows
-a stable `influence::Player`, holds the archive ID and delegates the two
-eligibility queries. Its turn and reset methods do nothing. `quests::Manager`
+The player and world have different responsibilities. `GameCore::Player::Quests` borrows
+a stable `Simulation::Influence::Player`, holds the archive ID and delegates the two
+eligibility queries. Its turn and reset methods do nothing. `GameCore::Quests::Manager`
 keeps the lifetime assignment count and borrows the current and completed
-vectors in `world::Quests`. The existing world turn archives state 2 and
+vectors in `Simulation::World::Quests`. The existing world turn archives state 2 and
 discards state 3 in vector order. State 1 is active.
 
 ## Binding and event order
 
 Construct `Manager` with the world's quest storage, gameplay `Random` and
-`influence::EnvoyEffects`. Construction and initialization both clear the
+`Simulation::Influence::EnvoyEffects`. Construction and initialization both clear the
 borrowed history. Restore records afterward. For a registered game, populate
 `definitions` with quest hashes in live index order and register a
-`components::QuestsComponent` factory under `GameQuests`. Component
+`Simulation::Components::QuestsComponent` factory under `GameQuests`. Component
 initialization binds its owner and subscribes to the game's signals.
 `Manager::Get` looks up that same manager by index. Standalone fixtures
 can call `Initialize` with the hashes and game presence flag, or pass a
@@ -34,11 +34,11 @@ slot. Replacing an entry releases the previous object's listeners.
 World Builder, clears the counter and records, then clears the indexed slots.
 
 When the owner has game signals, the manager listens for contact and
-selects the world era channel if the game contains `GameEras`. Otherwise
+selects the world era channel if the game contains `GameCore::Game::Eras`. Otherwise
 it listens for player era changes. World Builder suppresses both manager
 subscriptions. Registered quests receive war, destruction, trade route,
 camp clearance, unit creation, Great Person creation, and technology and
-civic acquisition events on the game signals. Bind `GameSignals::build`
+civic acquisition events on the game signals. Bind `GameCore::Game::Signals::build`
 before initialization for live district owner lookup. Religion changes,
 boosts, and districts without a builder still use `Manager::signals`.
 Standalone fixtures use the local signals, with live Great Person delivery
@@ -80,7 +80,7 @@ have no target draw. Conversion stores the religion directly.
 ## Commemoration quests
 
 The commemoration requirement uses the context player and context game.
-It checks the player's positive always-allowed count in `GameEras`.
+It checks the player's positive always-allowed count in `GameCore::Game::Eras`.
 `AdjustPlayerAlwaysAllowCommemorationQuestCount` shifts the Q8 Amount by
 eight bits and adds or subtracts the resulting signed count. Changing
 the count alone leaves the cached requirement state unchanged. Emit

@@ -32,13 +32,13 @@ unrelated components.
 
 1. Load the [technology graph](research_init.md) and the culture graph.
    Culture v6 writes civic nodes, iteration order and Great Works. Bind
-   `GameCulture::works` and supply Great Work hashes for nonempty stores.
+   `GameCore::Game::Culture::works` and supply Great Work hashes for nonempty stores.
    The reader clears civics first, reads Great Works even before v5 and
    validates the graph last. Older civic nodes default to −256 Q8 cost.
    Calling the separate post-load hooks can rebuild an empty graph.
 2. Load player technology v6 and player culture v45. Both readers reset
    state after reading the version. Culture takes its live
-   `PlayerPolicies` alongside `PlayerCulture`. Supply policy and
+   `PlayerPolicies` alongside `GameCore::Player::Culture`. Supply policy and
    government hashes in the rules and tier hashes in `CultureCatalog`.
    Supply building, district, improvement and feature hashes for the
    corresponding modifier records. Definition order can change between

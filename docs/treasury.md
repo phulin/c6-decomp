@@ -1,6 +1,6 @@
 # Player treasury in Gathering Storm
 
-`Treasury::DoTaxForGold` updates one player's treasury and each supplied city's
+`GameCore::Player::Treasury::DoTaxForGold` updates one player's treasury and each supplied city's
 outstanding siphoned gold. It returns the number of disband attempts. Bind
 `TreasuryInputs::unit_manager` to the live [unit lifetime manager](unit_lifetime.md)
 and index `units` by definition to carry them out. An explicit disband handler
@@ -8,9 +8,9 @@ takes precedence. With neither binding the attempts only contribute to the
 return value.
 
 ```cpp
-c6::Treasury treasury{0};
+GameCore::Player::Treasury treasury{0};
 treasury.SetGoldBalance(10 * 256);
-c6::CityGold cities[]{{7 * 256, 2}};
+GameCore::City::Gold cities[]{{7 * 256, 2}};
 const auto disbands = treasury.DoTaxForGold({.cities = cities});
 // Balance 15 gold, net income 5, income excluding trade 7, no siphon left.
 ```
@@ -28,7 +28,7 @@ counts from the applicable player stats. Live bindings can replace the costs,
 district flags and unit counts as described below. Omitted inputs default to no
 contribution, enabled gold and no anarchy.
 
-Live `CityGold::rates` supplies the same city yield to income and siphon
+Live `GameCore::City::Gold::rates` supplies the same city yield to income and siphon
 calculations. Without a binding the city uses `yield_q8`. The positive park
 rate branch at `0x2b9a62f` multiplies each city's whole park tourism by the
 rate before the accumulated total is converted to Q8. The treasury test
@@ -86,7 +86,7 @@ remaining-turn field, computed as duration minus current turn plus enactment
 turn, with no expiration clamp. The output uses definition indices, city
 positions and player IDs in place of localized names.
 
-* Bind `CityGold::record` and `buildings` to read live building presence and
+* Bind `GameCore::City::Gold::record` and `buildings` to read live building presence and
   pillage at `0x2868500`. Positive per-tile and per-sea-level multipliers use
   the bound climate manager's flood barrier cost directly. A bound
   `district_state` checks completion and whether all copies are pillaged.

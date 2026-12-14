@@ -4,10 +4,10 @@
 ownership from the live city components. The caller owns those objects for
 the lifetime of the view. Populate `state.plots` with map indices in city
 order, including the center and using −1 for a missing plot. Point
-`state.buildings` at the same `CityBuildings` that production changes.
+`state.buildings` at the same `GameCore::City::Buildings` that production changes.
 
 ```cpp
-c6::CityYields yields{city, citizens, queue, rules, state};
+Simulation::CityYields yields{city, citizens, queue, rules, state};
 yields.buildings.resize(2);
 const auto& types = rules.defs.types;
 yields.buildings[0].changes = {{types.production, 2}};
@@ -125,7 +125,7 @@ For example, with a founded city and a bound yield view, this adds half a
 point of production per citizen.
 
 ```cpp
-c6::yield_effects::AdjustCityYieldPerPopulation bonus;
+GameEffects::Effects::AdjustCityYieldPerPopulation bonus;
 const auto production = city.yields.value().rules.defs.types.production;
 bonus.Initialize({production, 128});
 bonus.Apply(city);

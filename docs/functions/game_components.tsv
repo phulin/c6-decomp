@@ -1,73 +1,73 @@
 rva	implementation	test	status	limits
 0x200d9c0	GameCore::Message::Handle::get	tests/GameCore/Message/Handle.cpp message_handles	implemented	Reads the full size_t without resetting either field.
 0x243ef30	GameCore::Message::ISignal::ISignal	tests/GameCore/Message/Handle.cpp message_handles	implemented	Abstract base constructed through a receiver. The only virtual slot is Unsubscribe.
-0x264c090	c6::components::Game::EditComponentByIndex	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2660670	c6::components::Game::Game (owned state)	tests/GameCore/Game/Components.cpp archive_lifetime	implemented	Six ordered registrations, tracked synchronous RNG, archive ID and failed registration unwind. Context supplies optional sync callbacks.
-0x2660a70	c6::components::Game::~Game	tests/GameCore/Game/Components.cpp archive_lifetime	implemented	Service and component order also tested in tests/Serialization/GameStream.cpp instance_destruction. Releases registrations and variant maps before base components.
-0x2660c10	c6::components::Game::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2660e50	c6::components::Game::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2660e70	c6::components::Game::EditParent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2660e80	c6::components::Game::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x26614d0	c6::initialization::GameState::OnMapInitialized	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Empty body.
-0x2661530	c6::initialization::Initializer::IsInitialized	tests/GameCore/Game/Initialization.cpp test_component_startup	implemented	-
-0x2661540	c6::components::Game::UninitializeComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2661590	c6::components::Game::GetParent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x26615a0	c6::components::Game::CreatePlayerManager	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2661610	c6::components::Game::CreateMap	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2662330	c6::components::GameComponents::AddComponent	tests/GameCore/Game/Components.cpp game_container	implemented	255-byte live name, full hash and transferred component ownership.
-0x2667740	c6::initialization::MapInitializedSignal::Subscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
-0x2667810	c6::components::Game::GetComponentCount	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x268e9d0	c6::initialization::MapInitializedSignal::Unsubscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	Nonempty handles must belong to this signal. The receiver clears the pair before releasing the link.
-0x26a8de0	c6::components::GameComponents::GetComponentByName	tests/GameCore/Game/Components.cpp game_container	implemented	Pinned Civ6 executable 0x3c775e8 calls Platform::strcmp at 0x3c437a9, which jumps to libc strcmp.
-0x290d760	c6::components::Context::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
-0x29f5300	c6::components::GameComponents::GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Empty live array.
-0x29f5310	c6::components::GameComponents::~GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Releases owned components in reverse order.
-0x2a44360	c6::components::Map::Map	tests/GameCore/Game/Components.cpp base, tests/Serialization/GameStream.cpp instance_lifetime	implemented	The interface exposes immutable empty geometry until the owning game binds its grid.
-0x2a443c0	c6::components::Map::~Map	tests/GameCore/Game/Components.cpp base	implemented	C++ owns component and factory lifetimes.
-0x2a44400	c6::components::Map::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2a44510	c6::components::Map::RegisterBaseComponents	tests/GameCore/Game/Components.cpp base	implemented	Interface no-op. Concrete registration remains separate.
-0x2a44520	c6::components::Map::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2a44630	c6::components::Map::ReadComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component reader owns the serialization format.
-0x2a44660	c6::components::Map::WriteComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component writer owns the serialization format.
-0x2a488e0	c6::components::Map::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2a492b0	c6::initialization::MapInitializedSignal::Dispatch	tests/GameCore/Map/Instance.cpp map_signal	implemented	Live iteration with the void collector. C++ list storage pins links during dispatch.
-0x2b1c650	c6::components::PlayerComponents::GetComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c670	c6::components::PlayerComponents::EditComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c690	c6::components::PlayerComponents::GetComponentCount	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c6a0	c6::components::PlayerComponents::AddComponent	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c720	c6::components::PlayerComponents::GetAIComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c740	c6::components::PlayerComponents::EditAIComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c760	c6::components::PlayerComponents::GetAIComponentCount	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b1c770	c6::components::PlayerComponents::AddAIComponent	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
-0x2b52ff0	c6::components::PlayerManager::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
-0x2b53120	c6::components::PlayerManager::RegisterAIComponent	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
-0x2b53250	c6::components::PlayerManager::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
-0x2b53260	c6::components::PlayerSlot::GetInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
-0x2b532a0	c6::components::PlayerSlot::HasInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game singleton slot.
-0x2b532b0	c6::components::PlayerSlot::SetInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
-0x2be2c10	c6::components::DistrictRules::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
-0x2be2dd0	c6::components::EconomicRules::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
-0x2be2e50	c6::components::EconomicRules::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Reset the unsigned last read version.
-0x2be2e60	c6::components::EconomicRules::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty native body.
-0x2be36f0	c6::components::EconomicRules::IsPopulationDistrict	tests/GameCore/Game/Components.cpp economic_rules	implemented	Current repository index. Positive housing, aqueduct or city center, independent of RequiresPopulation.
-0x2be3930	c6::components::EconomicRules::AdjustForGameSpeedInverted(int)	tests/GameCore/Game/Components.cpp economic_rules	implemented	Valid configured speed index or hash. Nonpositive cost multiplier returns the original signed int. Separate from the fixed-point overload.
-0x2be51e0	c6::components::EconomicRules::GetGoldPerPlayerForEmergency	tests/GameCore/Game/Eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
-0x2be52f0	c6::components::EconomicRules::GetFavorForEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Requires loaded global parameters.
-0x2be5300	c6::components::EconomicRules::GetPlayerFavorForMemberSucceedEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Bound Congress player required when a manager exists. No direct XP2 payout caller found.
-0x2be5350	c6::components::EconomicRules::GetPlayerFavorForTargetSucceedEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Target -1 returns zero. Otherwise requires a bound Congress player when a manager exists. No direct XP2 payout caller found.
-0x2bea8b0	c6::components::ImprovementRules::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
-0x2bec2c0	c6::components::RuleManager::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec2e0	c6::components::RuleManager::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec2f0	c6::components::RuleManager::CreateRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec330	c6::components::RuleManager::InitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec370	c6::components::RuleManager::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec3b0	c6::components::RuleManager::UninitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec430	c6::components::RuleManager::GetRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec560	c6::components::RuleManager::Register	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec6a0	c6::components::RuleManager::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
-0x2bf3fa0	c6::components::UnitRules::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
-0x2bf4030	c6::components::UnitRules::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Zeroes the rule version word.
-0x2bf59f0	c6::components::YieldRules::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x264c090	Simulation::Components::Game::EditComponentByIndex	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2660670	Simulation::Components::Game::Game (owned state)	tests/GameCore/Game/Components.cpp archive_lifetime	implemented	Six ordered registrations, tracked synchronous RNG, archive ID and failed registration unwind. Context supplies optional sync callbacks.
+0x2660a70	Simulation::Components::Game::~Game	tests/GameCore/Game/Components.cpp archive_lifetime	implemented	Service and component order also tested in tests/Serialization/GameStream.cpp instance_destruction. Releases registrations and variant maps before base components.
+0x2660c10	Simulation::Components::Game::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2660e50	Simulation::Components::Game::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2660e70	Simulation::Components::Game::EditParent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2660e80	Simulation::Components::Game::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x26614d0	Simulation::Initialization::GameState::OnMapInitialized	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Empty body.
+0x2661530	Simulation::Initialization::Initializer::IsInitialized	tests/GameCore/Game/Initialization.cpp test_component_startup	implemented	-
+0x2661540	Simulation::Components::Game::UninitializeComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2661590	Simulation::Components::Game::GetParent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x26615a0	Simulation::Components::Game::CreatePlayerManager	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2661610	Simulation::Components::Game::CreateMap	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2662330	Simulation::Components::GameComponents::AddComponent	tests/GameCore/Game/Components.cpp game_container	implemented	255-byte live name, full hash and transferred component ownership.
+0x2667740	Simulation::Initialization::MapInitializedSignal::Subscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	The stable address of each list entry serves as its link ID.
+0x2667810	Simulation::Components::Game::GetComponentCount	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x268e9d0	Simulation::Initialization::MapInitializedSignal::Unsubscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	Nonempty handles must belong to this signal. The receiver clears the pair before releasing the link.
+0x26a8de0	Simulation::Components::GameComponents::GetComponentByName	tests/GameCore/Game/Components.cpp game_container	implemented	Pinned Civ6 executable 0x3c775e8 calls Platform::strcmp at 0x3c437a9, which jumps to libc strcmp.
+0x290d760	Simulation::Components::Context::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
+0x29f5300	Simulation::Components::GameComponents::GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Empty live array.
+0x29f5310	Simulation::Components::GameComponents::~GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Releases owned components in reverse order.
+0x2a44360	Simulation::Components::Map::Map	tests/GameCore/Game/Components.cpp base, tests/Serialization/GameStream.cpp instance_lifetime	implemented	The interface exposes immutable empty geometry until the owning game binds its grid.
+0x2a443c0	Simulation::Components::Map::~Map	tests/GameCore/Game/Components.cpp base	implemented	C++ owns component and factory lifetimes.
+0x2a44400	Simulation::Components::Map::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a44510	Simulation::Components::Map::RegisterBaseComponents	tests/GameCore/Game/Components.cpp base	implemented	Interface no-op. Concrete registration remains separate.
+0x2a44520	Simulation::Components::Map::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a44630	Simulation::Components::Map::ReadComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component reader owns the serialization format.
+0x2a44660	Simulation::Components::Map::WriteComponents	tests/GameCore/Game/Components.cpp base	implemented	Supplied component writer owns the serialization format.
+0x2a488e0	Simulation::Components::Map::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2a492b0	Simulation::Initialization::MapInitializedSignal::Dispatch	tests/GameCore/Map/Instance.cpp map_signal	implemented	Live iteration with the void collector. C++ list storage pins links during dispatch.
+0x2b1c650	GameCore::Player::IInstance::GetComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c670	GameCore::Player::IInstance::EditComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c690	GameCore::Player::IInstance::GetComponentCount	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c6a0	GameCore::Player::IInstance::AddComponent	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c720	GameCore::Player::IInstance::GetAIComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c740	GameCore::Player::IInstance::EditAIComponentByIndex	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c760	GameCore::Player::IInstance::GetAIComponentCount	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b1c770	GameCore::Player::IInstance::AddAIComponent	tests/GameCore/Game/Initialization.cpp test_player_components	implemented	-
+0x2b52ff0	Simulation::Components::PlayerManager::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2b53120	Simulation::Components::PlayerManager::RegisterAIComponent	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2b53250	Simulation::Components::PlayerManager::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2b53260	Simulation::Components::PlayerSlot::GetInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2b532a0	Simulation::Components::PlayerSlot::HasInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game singleton slot.
+0x2b532b0	Simulation::Components::PlayerSlot::SetInstance	tests/GameCore/Game/Components.cpp base	implemented	Per-game slot. Player component factories stay deferred.
+0x2be2c10	GameCore::Rules::Districts::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x2be2dd0	GameCore::Rules::Economic::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x2be2e50	GameCore::Rules::Economic::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Reset the unsigned last read version.
+0x2be2e60	GameCore::Rules::Economic::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty native body.
+0x2be36f0	GameCore::Rules::Economic::Instance::IsPopulationDistrict	tests/GameCore/Game/Components.cpp economic_rules	implemented	Current repository index. Positive housing, aqueduct or city center, independent of RequiresPopulation.
+0x2be3930	GameCore::Rules::Economic::Instance::AdjustForGameSpeedInverted(int)	tests/GameCore/Game/Components.cpp economic_rules	implemented	Valid configured speed index or hash. Nonpositive cost multiplier returns the original signed int. Separate from the fixed-point overload.
+0x2be51e0	GameCore::Rules::Economic::Instance::GetGoldPerPlayerForEmergency	tests/GameCore/Game/Eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
+0x2be52f0	GameCore::Rules::Economic::Instance::GetFavorForEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Requires loaded global parameters.
+0x2be5300	GameCore::Rules::Economic::Instance::GetPlayerFavorForMemberSucceedEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Bound Congress player required when a manager exists. No direct XP2 payout caller found.
+0x2be5350	GameCore::Rules::Economic::Instance::GetPlayerFavorForTargetSucceedEmergency	tests/GameCore/Game/Components.cpp emergency_favor	implemented	Target -1 returns zero. Otherwise requires a bound Congress player when a manager exists. No direct XP2 payout caller found.
+0x2bea8b0	GameCore::Rules::Improvements::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x2bec2c0	GameCore::Rules::Manager::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec2e0	GameCore::Rules::Manager::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec2f0	GameCore::Rules::Manager::CreateRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec330	GameCore::Rules::Manager::InitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec370	GameCore::Rules::Manager::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec3b0	GameCore::Rules::Manager::UninitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec430	GameCore::Rules::Manager::GetRules	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec560	GameCore::Rules::Manager::Register	tests/GameCore/Game/Components.cpp rules	implemented	-
+0x2bec6a0	GameCore::Rules::Manager::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x2bf3fa0	GameCore::Rules::Units::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
+0x2bf4030	GameCore::Rules::Units::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Zeroes the rule version word.
+0x2bf59f0	GameCore::Rules::Yields::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2d52050	GameCore::Message::Handle::Handle (empty)	tests/GameCore/Message/Handle.cpp message_handles	implemented	-
 0x2d52060	GameCore::Message::Handle::Handle (ID and signal)	tests/GameCore/Message/Handle.cpp message_handles	implemented	Non-owning signal pointer.
 0x2d52070	GameCore::Message::Handle::~Handle	tests/GameCore/Message/Handle.cpp message_handles	implemented	Signal must outlive subscribed handles.
@@ -75,10 +75,10 @@ rva	implementation	test	status	limits
 0x2d520a0	GameCore::Message::Handle::Handle (move)	tests/GameCore/Message/Handle.cpp message_handles	implemented	-
 0x2d520c0	GameCore::Message::Handle::operator= (move)	tests/GameCore/Message/Handle.cpp message_handles	implemented	Overwrites without releasing a previous subscription.
 0x2d520e0	GameCore::Message::Handle::clear	tests/GameCore/Message/Handle.cpp message_handles	implemented	Returns the 64-bit ID.
-0x2d76ac0	c6::components::XP2Context::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
-0x2d76b70	c6::components::XP2Game::XP2Game (owned state)	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Delegates to the owned base game constructor.
-0x2d76b90	c6::components::XP2Game::CreatePlayerManager	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2d76d20	c6::components::XP2Game::RegisterComponents	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2d77f20	c6::components::XP2Game::CreateMap	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2d7b570	c6::components::XP2Map::XP2Map	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
-0x2d7b590	c6::components::XP2Map::RegisterComponents	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d76ac0	GameCore::XP2::Context::Instance::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
+0x2d76b70	GameCore::XP2::Game::Instance::Instance (owned state)	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Delegates to the owned base game constructor.
+0x2d76b90	GameCore::XP2::Game::Instance::CreatePlayerManager	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d76d20	GameCore::XP2::Game::Instance::RegisterComponents	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d77f20	GameCore::XP2::Game::Instance::CreateMap	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d7b570	GameCore::XP2::Map::Instance::Instance	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d7b590	GameCore::XP2::Map::Instance::RegisterComponents	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

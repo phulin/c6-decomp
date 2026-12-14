@@ -2,7 +2,7 @@
 
 The [Linux XP2 function records](functions/combat_results.tsv) cover the
 shared result object in [Results.hpp](../include/GameCore/Combat/Results.hpp).
-It is part of `c6::ranged_operations`, alongside the unit and district bindings
+It is part of `Simulation::RangedOperations`, alongside the unit and district bindings
 used by melee, ranged, religious and air orders.
 
 ## Binding and identity

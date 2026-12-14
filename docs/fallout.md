@@ -5,7 +5,7 @@ the world turn path described in the Linux turn progression research. Branches,
 event arguments and sentinel values come from the pinned library disassembly.
 The tests use synthetic inputs. No engine comparison was run.
 
-Bind one `world::Fallout` to the world turn manager. Supply the global damage
+Bind one `GameCore::Game::Fallout::Manager` to the world turn manager. Supply the global damage
 parameter and call `OnMapInitialized` after creating the dense map. The map
 callback recreates plot records. The separate `Reset` clears the reactor list.
 Plots remember whether they prevent work even after their countdown expires.

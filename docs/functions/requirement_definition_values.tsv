@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x233b5c0	c6::requirements::Definition::Create	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	Named construction preserves aggregate initialization of supplied rules.
-0x233b690	c6::requirements::Definition::GetArguments	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x233b6a0	c6::requirements::Definition::EditArguments	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x233b6b0	c6::requirements::Definition::GetImpact	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x233b6c0	c6::requirements::Definition::GetLikeliness	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x233b700	c6::requirements::Definition::IsReverse	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x233b870	c6::requirements::SetDefinition::Create	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	Named construction preserves aggregate initialization of supplied rules.
-0x24404b0	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
-0x2442100	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b5c0	GameEffects::SimpleRequirementDefinition::Create	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	Named construction preserves aggregate initialization of supplied rules.
+0x233b690	GameEffects::SimpleRequirementDefinition::GetArguments	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b6a0	GameEffects::SimpleRequirementDefinition::EditArguments	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b6b0	GameEffects::SimpleRequirementDefinition::GetImpact	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b6c0	GameEffects::SimpleRequirementDefinition::GetLikeliness	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b700	GameEffects::SimpleRequirementDefinition::IsReverse	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x233b870	GameEffects::SimpleRequirementSetDefinition::Create	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	Named construction preserves aggregate initialization of supplied rules.
+0x24404b0	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-
+0x2442100	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp definition_values	implemented	-

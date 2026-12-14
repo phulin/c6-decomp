@@ -7,7 +7,7 @@ See [religion modifiers](religion_modifiers.md) for the spread effects, founder 
 ## Game initialization
 
 For the `GameReligion` factory, return a `GameReligionComponent` bound to the
-live `GameReligion` and `WorldTurnManager::religion`. Keep both instances
+live `GameCore::Game::Religion` and `WorldTurnManager::religion`. Keep both instances
 alive through component shutdown. The adapter lets
 `Initializer::InitializeBaseComponents` and `Game::UninitializeComponents`
 operate on the same pantheon selector used during turns.
@@ -25,7 +25,7 @@ calls after reset and archive tracking are excluded.
 
 ## Player initialization and Great Person activations
 
-`PlayerReligion::Initialize` at `0x2b5e830` takes the player instance, the
+`GameCore::Player::Religion::Initialize` at `0x2b5e830` takes the player instance, the
 [religious action rules](religious_actions.md), an activation signal, the
 player's wall attack counters and the promotion class count. It borrows
 the religion manager and shared faith balances from the rules' world.
@@ -64,7 +64,7 @@ archive change tracking and save loading remain external.
 
 ## Player activation
 
-The player turn manager calls `DoReligion` at `0x2ba0c01` between culture and Great People. An `ActivationEffects::Run` implementation can call `player.DoReligion(game, inputs, effects)` for `ActivationStep::religion`. Use `FaithInputs{world.religion}` with the same `c6::world::Religion` that [selects the pantheon player](turn.md). This keeps one balance and pantheon per player. The caller supplies current human and anarchy flags, notification acceptance, city faith in owned city order, diplomacy results for living majors, definitions and external yield terms. All borrowed views must remain valid throughout the call.
+The player turn manager calls `DoReligion` at `0x2ba0c01` between culture and Great People. An `ActivationEffects::Run` implementation can call `player.DoReligion(game, inputs, effects)` for `ActivationStep::religion`. Use `FaithInputs{world.religion}` with the same `Simulation::World::Religion` that [selects the pantheon player](turn.md). This keeps one balance and pantheon per player. The caller supplies current human and anarchy flags, notification acceptance, city faith in owned city order, diplomacy results for living majors, definitions and external yield terms. All borrowed views must remain valid throughout the call.
 
 1. Compute one signed Q8 yield. Anarchy returns zero. Otherwise add the city sum, beliefs, influence from tokens and tributaries, whole delegation and embassy income, whole peaceful founder income, the rate change, alliance income and unused Great People points. Add the tributary and Great People percentage modifiers together. The change is the widened base times that Q8 percentage divided by 25600 toward zero (`0x1fe53a0`, `0x1fe7310`). Sum and rate operations wrap. Balance operations saturate to signed 32 bits (`0x294ae50`).
 2. When the manager accepts notifications, project the balance and visit units with positive religious strength or enabled by religion, then buildings enabled by religion. Query cities until each definition's first cost crossing. The whole cost must exceed the old balance shifted right by eight and fit the shifted projection. `CanTrain` uses the purchase flag, no result map, formation zero and two false flags. `CanConstruct` uses fresh results and five false flags. Send a purchase notification request per crossing. The final signal at game signals offset `0x618` carries projected then current Q8 values, even if no definition qualifies. The eligibility and gold queries, notification backend and signal consumers are supplied by `FaithEffects`.
@@ -78,7 +78,7 @@ The six entries at `0x2f6664c` select cities, followers including minorities, fo
 
 `CanCreatePantheon` requires the capability, no pantheon, no positive founded religion and the world selector matching the player. The optional faith comparison includes equality. The ordinary starting threshold is 25 whole faith. For a resumed game, supply the current threshold. Supply the active yield definition index in either case. The defaults use the base global parameters and stock XP2 yields.
 
-`GameReligion::FoundPantheon` takes a separate decision and the belief hashes in collection order. The unsigned input is an index if in range. Otherwise only values above 2047 qualify for hash lookup (`0x270bb90`). Reject a missing player or belief, a belief held by any ever-alive player, or an existing pantheon. This lower-level call does not repeat the eligibility check. Write the belief, signal its addition for religion zero, charge the current threshold, signal each owned city, report and signal founding, then report each owned city with religion argument zero. Supply the ever-alive player list even when some players have no cities. Modifier attachment, history, gossip, scripts and other subscriber behavior are external. No reconstructed player path draws RNG directly.
+`GameCore::Game::Religion::FoundPantheon` takes a separate decision and the belief hashes in collection order. The unsigned input is an index if in range. Otherwise only values above 2047 qualify for hash lookup (`0x270bb90`). Reject a missing player or belief, a belief held by any ever-alive player, or an existing pantheon. This lower-level call does not repeat the eligibility check. Write the belief, signal its addition for religion zero, charge the current threshold, signal each owned city, report and signal founding, then report each owned city with religion argument zero. Supply the ever-alive player list even when some players have no cities. Modifier attachment, history, gossip, scripts and other subscriber behavior are external. No reconstructed player path draws RNG directly.
 
 ### Archived player checks
 
@@ -94,7 +94,7 @@ The prior analysis in `c6-re/evidence/linux/plantation-source/faith-annotations.
 
 ## City integration
 
-Keep one `c6::religion::CityReligion` per city. Its parent view borrows the same `c6::City` that owns population and growth. The parent view and referenced data must remain valid through callbacks. `CityReligion` owns an ordered list with a signed religion ID, whole followers, signed Q8 pressure and remainder, and an initiation flag for each row. An unaffiliated row has ID −1. The cached majority also uses −1 when no religion qualifies. An assignment saves the outgoing majority whenever it differs from −1, even on an assignment of the same value.
+Keep one `GameCore::City::Religion` per city. Its parent view borrows the same `Simulation::City` that owns population and growth. The parent view and referenced data must remain valid through callbacks. `GameCore::City::Religion` owns an ordered list with a signed religion ID, whole followers, signed Q8 pressure and remainder, and an initiation flag for each row. An unaffiliated row has ID −1. The cached majority also uses −1 when no religion qualifies. An assignment saves the outgoing majority whenever it differs from −1, even on an assignment of the same value.
 
 `GetCity` dereferences the current parent and `GetPlayer` follows its live
 owner religion binding. Refresh the view on conquest. City initialization

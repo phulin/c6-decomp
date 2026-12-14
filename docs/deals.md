@@ -10,8 +10,8 @@ ordered pair.
 
 ## Calling the manager
 
-Keep one `deals::Context` and one `deals::Manager` per game. Bind each player
-to the same `Treasury`, `TreasuryInputs` and `PlayerResources` used during
+Keep one `Simulation::Deals::Context` and one `GameCore::Diplomacy::Deal::Manager` per game. Bind each player
+to the same `Treasury`, `TreasuryInputs` and `GameCore::Player::Resources` used during
 activation. Keep the bindings, resource definitions, callbacks and context
 alive through destruction of all items. Use the same resource indices and
 consumption rows as the stockpiles. Supply `context.turn` before enactment and
@@ -19,14 +19,14 @@ before each scheduled `manager.DoTurn(player)` at `ActivationStep::deals`,
 after that player's tax collection. The scheduler binding is external.
 
 ```cpp
-using namespace c6::deals;
+using namespace Simulation::Deals;
 Context context;
 context.turn = 7;
 context.players.emplace(0, Player{treasury0, gold0, stock0});
 context.players.emplace(1, Player{treasury1, gold1, stock1});
-Manager manager{context};
+GameCore::Diplomacy::Deal::Manager manager{context};
 auto* offer = manager.GetWorkingDeal(Direction::outgoing, 0, 1);
-offer->Append<Gold>(0, 1, 2, 4);  // Two turns, four gold per turn.
+offer->Append<GameCore::Diplomacy::Deal::Item::Gold>(0, 1, 2, 4);  // Two turns, four gold per turn.
 const auto status = manager.EnactWorkingDeal(0, 1);
 ```
 
@@ -251,8 +251,8 @@ reason 11 before updating the sender's traded-favor counter. Like gold, the
 override reports base failures while returning 1. There is no recurring
 payment.
 
-For a captive bind the sender's `elimination::Captivity` and the recipient's
-`PlayerEspionage`, including capital and unit creation. The stored index
+For a captive bind the sender's `Simulation::Elimination::Captivity` and the recipient's
+`GameCore::Player::Espionage`, including capital and unit creation. The stored index
 identifies the veteran name. Validation also checks the spy's owner.
 A missing capital preserves the capture. Once the return is attempted,
 the recipient loses all off-map entries with that name and the captor
@@ -260,7 +260,7 @@ loses matching owner/name entries, even when unit creation fails.
 
 ### Great Works
 
-Bind both players' `relics::Player` views to the same game culture and to
+Bind both players' `Simulation::Relics::Player` views to the same game culture and to
 ordered, live city building slots. The sender must hold the work. For
 ordinary terms, the recipient can use vacant slots and slots promised
 away in the proposal. The first compatible slot is reserved for each

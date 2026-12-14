@@ -65,7 +65,7 @@ Map construction is local setup for positive dimensions and a plot count fitting
 ## Map generation and edge queries
 
 The [fractal functions](functions/fractal.tsv) use an explicit Random stream.
-`fractal::InitializeMap` takes a live terrain builder and uses its dimensions,
+`Simulation::Fractal::InitializeMap` takes a live terrain builder and uses its dimensions,
 wrapping flags and map stream. The caller chooses grain and flags, provides
 any rift or hints, and applies sampled heights to terrain. Map scripts remain
 external.
@@ -87,7 +87,7 @@ simulator rejects impossible retry grids instead of waiting indefinitely.
 The edge visitors at 0x2a45030 through 0x2a455f0 canonicalize directions
 0, 4 and 5 through the opposite plot, then report the stored side and
 neighbor slot in native order. Water and continent searches use the live
-plot tables in `map::Instance`. They include the center for nonnegative
+plot tables in `GameCore::Map::Instance`. They include the center for nonnegative
 ranges and skip missing cells.
 
 These cases use disassembly of the pinned Linux XP2 module and synthetic

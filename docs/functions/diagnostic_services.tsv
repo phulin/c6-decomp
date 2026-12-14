@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x23273c0	c6::modifiers::DatabaseWriter::DatabaseWriter	tests/GameCore/Stopwatch.cpp	implemented	Host supplies the database connection and prepared statements.
-0x2b5cb20	c6::Stopwatch::SetMessage	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2b5cb30	c6::Stopwatch::SetData0	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d328e0	c6::DatabaseLogger::DatabaseLogger	tests/GameCore/Stopwatch.cpp	implemented	Host supplies file registration and enabling.
+0x23273c0	GameEffects::DatabaseWriter::DatabaseWriter	tests/GameCore/Stopwatch.cpp	implemented	Host supplies the database connection and prepared statements.
+0x2b5cb20	GameCore::Stopwatch::SetMessage	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2b5cb30	GameCore::Stopwatch::SetData0	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d328e0	GameCore::DatabaseLogger::DatabaseLogger	tests/GameCore/Stopwatch.cpp	implemented	Host supplies file registration and enabling.
 0x2d51fe0	GameCore::SharedParameters::Instance::toString	tests/GameCore/Stopwatch.cpp	implemented	-
-0x2d520f0	c6::Stopwatch::Stopwatch	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d52150	c6::Stopwatch::Start	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d52290	c6::Stopwatch::~Stopwatch	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d522b0	c6::Stopwatch::End	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d525a0	c6::Stopwatch::GetDeltaInSeconds	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d525b0	c6::Stopwatch::SetGlobalDisabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d525c0	c6::Stopwatch::SetGlobalEnabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d525e0	c6::Stopwatch::GetGlobalDisabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
-0x2d525f0	c6::Stopwatch::GetGlobalEnabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d520f0	GameCore::Stopwatch::Stopwatch	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d52150	GameCore::Stopwatch::Start	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d52290	GameCore::Stopwatch::~Stopwatch	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d522b0	GameCore::Stopwatch::End	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d525a0	GameCore::Stopwatch::GetDeltaInSeconds	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d525b0	GameCore::Stopwatch::SetGlobalDisabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d525c0	GameCore::Stopwatch::SetGlobalEnabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d525e0	GameCore::Stopwatch::GetGlobalDisabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.
+0x2d525f0	GameCore::Stopwatch::GetGlobalEnabled	tests/GameCore/Stopwatch.cpp	implemented	Timer and log sink supplied by caller. Unwritten start flag defaults to false.

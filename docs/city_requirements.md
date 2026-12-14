@@ -33,7 +33,7 @@ state. No original-engine comparison was run.
 
 ## Districts
 
-Bind the city's existing `DistrictProduction` as `CityView::zoning`. Supply
+Bind the city's existing `GameCore::City::Districts` as `CityView::zoning`. Supply
 `DistrictRules::replaces` with base district indices in each unique district's
 definition order. A generic match takes only the first base on each side,
 so two replacements of the same base can match. ExactMatch defaults to

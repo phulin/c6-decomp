@@ -231,9 +231,8 @@ def verify_host(records, cleanup, abstract):
     source = {h: (ROOT / "include" / h).read_text() for h in headers}
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
-        local = owner.replace("ByRelionType", "ByReligionType")
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
-                   + (r"    virtual ~" + local if owner in (BASE, DIPLO) else r"(?:class|struct) " + local + r"\b"))
+                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO) else r"(?:class|struct) " + owner + r"\b"))
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
     check_strings(code)
@@ -269,7 +268,7 @@ def verify_host(records, cleanup, abstract):
             kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
         elif name == BASE or end == code["end_" + BASE]:
             kinds = ["__shared_ptr"]
-        elif calls and calls[-1] == symbol("c6::modifiers::BaseEffect", "D2"):
+        elif calls and calls[-1] == symbol("GameEffects::Effects::BaseEffect", "D2"):
             kinds.append(BASE)
         require(len(calls) == len(kinds) and all(k in c and c.endswith("D2Ev") for k, c in zip(kinds, calls)),
                 f"{name}: expected {kinds}, found {calls}")
@@ -279,10 +278,9 @@ def verify_host(records, cleanup, abstract):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
     for name in abstract:
-        namespace = "c6::diplomacy::" if name == DIPLO else "c6::modifiers::"
-        require(adapters[symbol(namespace + name, "D0")] == ("ud2",), name)
-    require(adapters[symbol("c6::modifiers::DoNothing", "D0")] ==
-            SAVE + ("call " + symbol("c6::modifiers::BaseEffect", "D2"),) + RESTORE + ("jmp _ZdlPv",),
+        require(adapters[symbol(NS + name, "D0")] == ("ud2",), name)
+    require(adapters[symbol("GameEffects::Effects::DoNothing", "D0")] ==
+            SAVE + ("call " + symbol("GameEffects::Effects::BaseEffect", "D2"),) + RESTORE + ("jmp _ZdlPv",),
             "DoNothing must release its base before delete")
     print(f"Verified {len(cleanup)} Clang complete, release and delete callers and {len(abstract)} abstract traps")
 

@@ -1,49 +1,49 @@
 rva	implementation	test	status	limits
-0x23a2bc0	c6::governors::AdjustCityCanPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
-0x23a2c20	c6::governors::AdjustCityCanPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Requires the site purchase binding.
-0x23a2c40	c6::governors::AdjustCityCanPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Sets inverse value.
-0x23ce460	c6::governors::AdjustCanFaithPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
-0x23ce4c0	c6::governors::AdjustCanFaithPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed grant change.
-0x23ce4f0	c6::governors::AdjustCanFaithPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Reverses the signed change.
-0x2421670	c6::PlayerResources::SetFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Logical flag only.
-0x2422180	c6::CityPurchase::ChangePlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
-0x2428500	c6::CityPurchase::SetCanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts, CheckGovernorPermissions	implemented	City flag.
-0x242b230	c6::governors::Instance::ChangeFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed 32-bit count.
-0x242cad0	c6::CityPurchase::ChangePlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Initialized terrain modifier table.
-0x2704ff0	c6::CityPurchase::CanStart	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckDiagnostics, CheckOtherYields, CheckGovernorPermissions, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Decoded parameters. Diagnostic keys and definition indices. Production checks are partial.
-0x27057e0	c6::CityPurchase::Start	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission, tests/GameCore/Messages/CityCommand.cpp queued_purchase	implemented	Valid definitions. Climate and event listeners supplied. XP1 handles non-faith districts, units, buildings and plots.
-0x2705c40	c6::CityPurchase::CanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts	implemented	City flag.
-0x2705c60	c6::governors::Instance::GetCanFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Count above zero.
-0x2705d40	c6::CityPurchase::UpdatesEndTurnBlockingState	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	-
-0x281cd00	c6::CityPurchase::CanStartBase	tests/GameCore/City/Gold.cpp CheckBaseAdmission, CheckDiagnostics, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Decoded parameters. Production checks are partial.
-0x281d010	c6::CityPurchase::StartBase	tests/GameCore/City/Gold.cpp CheckBaseExecution, CheckPrerequisitePlots, CheckOtherYields, tests/GameCore/City/Founding.cpp test_base_plot_purchase, test_plot_admission	implemented	Valid definitions. Unit creation, annexation and listeners use the same bindings as XP1.
-0x281d620	c6::PurchaseRequest::SetBuilding	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
-0x281d690	c6::PurchaseRequest::SetUnit	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
-0x281d6e0	c6::PurchaseRequest::SetPlot	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded coordinate in place of a production node.
-0x281d7c0	c6::CityCommandManager::MakeBuilding	tests/GameCore/City/Gold.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit plot and yield. Uses the shared city command registry.
-0x281d930	c6::CityCommandManager::MakeUnit	tests/GameCore/City/Gold.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit formation, plot and yield. Uses the shared city command registry.
-0x281d9f0	c6::CityCommandManager::MakePlot	tests/GameCore/City/Gold.cpp CheckDispatch, tests/GameCore/City/Founding.cpp test_recorded_plot_purchase	implemented	Uses the shared city command registry.
-0x2820a60	c6::CityPurchase::CanStartXP1	tests/GameCore/City/Gold.cpp CheckBaseAdmission, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	District admission always checks gold. Delegates all other requests to the base handler.
-0x2820bd0	c6::CityPurchase::StartXP1	tests/GameCore/City/Gold.cpp CheckUnits, CheckBuildings, CheckDistricts, CheckBaseExecution, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Valid definitions. Creation and annexation call partial methods. Event subscribers supplied.
-0x28853c0	c6::DistrictProduction::GetPrereqDistrictPlotID	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
-0x2886100	c6::DistrictProduction::HasPrereqDistrict	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
-0x2886110	c6::DistrictProduction::HasPrereqDistrictAt(int)	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
-0x28861c0	c6::DistrictProduction::HasPrereqDistrictAt(PlotCoord)	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
-0x2887bc0	c6::CityPurchase::GetUnitPurchaseCost	tests/GameCore/City/Gold.cpp CheckUnitPrices, CheckRecordedPurchases	implemented	Player cost cache, owner bonus and stock divisor.
-0x2887e30	c6::CityPurchase::GetBuildingPurchaseCost	tests/GameCore/City/Gold.cpp CheckCityPrices, CheckRecordedPurchases	implemented	Definition cost, owner bonus, majority building eligibility and founder discount supplied.
-0x2887ff0	c6::CityPurchase::GetDistrictPurchaseCost	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Player cost cache, owner bonus and stock divisor.
-0x28884b0	c6::CityPurchase::GetPlotPurchaseCost	tests/GameCore/City/Founding.cpp test_plot_quotes, test_recorded_plot_purchase	implemented	Stock distance, base and divisor. Live technology and civic graphs, terrain supplied.
-0x2888930	c6::CityPurchase::GetPurchasablePlots	tests/GameCore/City/Founding.cpp test_plot_admission	implemented	City ring indices 1 through 36.
-0x2888a90	c6::CityPurchase::CanPurchasePlots	tests/GameCore/City/Founding.cpp test_plot_admission, test_plot_quotes	implemented	Configured civilization levels. Optional index vector stands for key 0x7341ab55.
-0x2888bb0	c6::CityPurchase::CanPlaceUnit	tests/GameCore/City/Gold.cpp CheckPlacement, tests/GameCore/City/Training.cpp CheckPurchaseOccupation	implemented	Both holy and military scans call IsOccupiedByEnemy by type (0x2888cbc, 0x2888dcd). Resolved hero traits. Unused placement-layer query omitted.
-0x2888e90	c6::CityPurchase::CanPlaceAtLocation	tests/GameCore/City/Gold.cpp CheckPlacement, tests/GameCore/City/Training.cpp CheckDomains	implemented	Sea units at the center check CanBuildUnitsOfDomain (0x2888f38). Standalone queues use training permission and completed districts with supplied resident and blocking queries.
-0x2889330	c6::CityPurchase::CheckOwningCity	tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Ring visitor compares owner and full city ID.
-0x2889710	c6::CityPurchase::GetUnitCostModifier	tests/GameCore/City/Gold.cpp CheckUnitPrices	implemented	Empty vector represents all zeroes.
-0x2889740	c6::CityPurchase::GetBuildingCostModifier	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
-0x2889770	c6::CityPurchase::GetDistrictCostModifier	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
-0x28897c0	c6::CityPurchase::GetPlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
-0x28897d0	c6::CityPurchase::GetPlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Empty vector represents all zeroes.
-0x2ae2a60	c6::PlayerDistrictProduction::GetMilitaryDomainDistrict	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Initialized district catalog and owner replacement table.
-0x2bcc450	c6::CityPurchase::CanAccessResourceForUnitPurchase	tests/GameCore/City/Gold.cpp CheckResourceAccess, CheckBaseAdmission	implemented	Supplied level exemption and stock minima. Name and icon arguments represented by definition indices.
-0x2bcd3c0	c6::PlayerResources::IsFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	-
-0x2be3740	c6::CityPurchase::CalculatePurchaseCostFromProductionCost	tests/GameCore/City/Gold.cpp CheckUnitPrices	implemented	Stock multipliers.
+0x23a2bc0	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
+0x23a2c20	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Requires the site purchase binding.
+0x23a2c40	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Sets inverse value.
+0x23ce460	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
+0x23ce4c0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed grant change.
+0x23ce4f0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Reverses the signed change.
+0x2421670	GameCore::Player::Resources::SetFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Logical flag only.
+0x2422180	Simulation::CityPurchase::ChangePlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
+0x2428500	Simulation::CityPurchase::SetCanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts, CheckGovernorPermissions	implemented	City flag.
+0x242b230	GameCore::Governor::Instance::ChangeFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed 32-bit count.
+0x242cad0	Simulation::CityPurchase::ChangePlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Initialized terrain modifier table.
+0x2704ff0	Simulation::CityPurchase::CanStart	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckDiagnostics, CheckOtherYields, CheckGovernorPermissions, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Decoded parameters. Diagnostic keys and definition indices. Production checks are partial.
+0x27057e0	Simulation::CityPurchase::Start	tests/GameCore/City/Gold.cpp CheckRecordedPurchases, CheckUnits, CheckBuildings, CheckDistricts, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission, tests/GameCore/Messages/CityCommand.cpp queued_purchase	implemented	Valid definitions. Climate and event listeners supplied. XP1 handles non-faith districts, units, buildings and plots.
+0x2705c40	Simulation::CityPurchase::CanPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckDistricts	implemented	City flag.
+0x2705c60	GameCore::Governor::Instance::GetCanFaithPurchaseDistricts	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Count above zero.
+0x2705d40	Simulation::CityPurchase::UpdatesEndTurnBlockingState	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	-
+0x281cd00	Simulation::CityPurchase::CanStartBase	tests/GameCore/City/Gold.cpp CheckBaseAdmission, CheckDiagnostics, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Decoded parameters. Production checks are partial.
+0x281d010	Simulation::CityPurchase::StartBase	tests/GameCore/City/Gold.cpp CheckBaseExecution, CheckPrerequisitePlots, CheckOtherYields, tests/GameCore/City/Founding.cpp test_base_plot_purchase, test_plot_admission	implemented	Valid definitions. Unit creation, annexation and listeners use the same bindings as XP1.
+0x281d620	Simulation::PurchaseRequest::SetBuilding	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
+0x281d690	Simulation::PurchaseRequest::SetUnit	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded parameter block and resolved plot.
+0x281d6e0	Simulation::PurchaseRequest::SetPlot	tests/GameCore/City/Gold.cpp CheckDispatch	implemented	Decoded coordinate in place of a production node.
+0x281d7c0	Simulation::CityCommandManager::MakeBuilding	tests/GameCore/City/Gold.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit plot and yield. Uses the shared city command registry.
+0x281d930	Simulation::CityCommandManager::MakeUnit	tests/GameCore/City/Gold.cpp CheckDispatch, CheckRecordedPurchases	implemented	Explicit formation, plot and yield. Uses the shared city command registry.
+0x281d9f0	Simulation::CityCommandManager::MakePlot	tests/GameCore/City/Gold.cpp CheckDispatch, tests/GameCore/City/Founding.cpp test_recorded_plot_purchase	implemented	Uses the shared city command registry.
+0x2820a60	Simulation::CityPurchase::CanStartXP1	tests/GameCore/City/Gold.cpp CheckBaseAdmission, CheckOtherYields, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	District admission always checks gold. Delegates all other requests to the base handler.
+0x2820bd0	Simulation::CityPurchase::StartXP1	tests/GameCore/City/Gold.cpp CheckUnits, CheckBuildings, CheckDistricts, CheckBaseExecution, tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Valid definitions. Creation and annexation call partial methods. Event subscribers supplied.
+0x28853c0	GameCore::City::Districts::GetPrereqDistrictPlotID	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
+0x2886100	GameCore::City::Districts::HasPrereqDistrict	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
+0x2886110	GameCore::City::Districts::HasPrereqDistrictAt(int)	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
+0x28861c0	GameCore::City::Districts::HasPrereqDistrictAt(PlotCoord)	tests/GameCore/City/Gold.cpp CheckPrerequisitePlots	implemented	Live district order and replacement definitions.
+0x2887bc0	Simulation::CityPurchase::GetUnitPurchaseCost	tests/GameCore/City/Gold.cpp CheckUnitPrices, CheckRecordedPurchases	implemented	Player cost cache, owner bonus and stock divisor.
+0x2887e30	Simulation::CityPurchase::GetBuildingPurchaseCost	tests/GameCore/City/Gold.cpp CheckCityPrices, CheckRecordedPurchases	implemented	Definition cost, owner bonus, majority building eligibility and founder discount supplied.
+0x2887ff0	Simulation::CityPurchase::GetDistrictPurchaseCost	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Player cost cache, owner bonus and stock divisor.
+0x28884b0	Simulation::CityPurchase::GetPlotPurchaseCost	tests/GameCore/City/Founding.cpp test_plot_quotes, test_recorded_plot_purchase	implemented	Stock distance, base and divisor. Live technology and civic graphs, terrain supplied.
+0x2888930	Simulation::CityPurchase::GetPurchasablePlots	tests/GameCore/City/Founding.cpp test_plot_admission	implemented	City ring indices 1 through 36.
+0x2888a90	Simulation::CityPurchase::CanPurchasePlots	tests/GameCore/City/Founding.cpp test_plot_admission, test_plot_quotes	implemented	Configured civilization levels. Optional index vector stands for key 0x7341ab55.
+0x2888bb0	Simulation::CityPurchase::CanPlaceUnit	tests/GameCore/City/Gold.cpp CheckPlacement, tests/GameCore/City/Training.cpp CheckPurchaseOccupation	implemented	Both holy and military scans call IsOccupiedByEnemy by type (0x2888cbc, 0x2888dcd). Resolved hero traits. Unused placement-layer query omitted.
+0x2888e90	Simulation::CityPurchase::CanPlaceAtLocation	tests/GameCore/City/Gold.cpp CheckPlacement, tests/GameCore/City/Training.cpp CheckDomains	implemented	Sea units at the center check CanBuildUnitsOfDomain (0x2888f38). Standalone queues use training permission and completed districts with supplied resident and blocking queries.
+0x2889330	Simulation::CityPurchase::CheckOwningCity	tests/GameCore/City/Founding.cpp test_plot_admission	implemented	Ring visitor compares owner and full city ID.
+0x2889710	Simulation::CityPurchase::GetUnitCostModifier	tests/GameCore/City/Gold.cpp CheckUnitPrices	implemented	Empty vector represents all zeroes.
+0x2889740	Simulation::CityPurchase::GetBuildingCostModifier	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
+0x2889770	Simulation::CityPurchase::GetDistrictCostModifier	tests/GameCore/City/Gold.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.
+0x28897c0	Simulation::CityPurchase::GetPlotCostModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	-
+0x28897d0	Simulation::CityPurchase::GetPlotCostTerrainModifier	tests/GameCore/City/Founding.cpp test_plot_quotes	implemented	Empty vector represents all zeroes.
+0x2ae2a60	GameCore::Player::Districts::GetMilitaryDomainDistrict	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Initialized district catalog and owner replacement table.
+0x2bcc450	Simulation::CityPurchase::CanAccessResourceForUnitPurchase	tests/GameCore/City/Gold.cpp CheckResourceAccess, CheckBaseAdmission	implemented	Supplied level exemption and stock minima. Name and icon arguments represented by definition indices.
+0x2bcd3c0	GameCore::Player::Resources::IsFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	-
+0x2be3740	Simulation::CityPurchase::CalculatePurchaseCostFromProductionCost	tests/GameCore/City/Gold.cpp CheckUnitPrices	implemented	Stock multipliers.

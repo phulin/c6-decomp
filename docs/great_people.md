@@ -8,7 +8,7 @@ The game timeline constructor at `0x29ce530` sets archive ID `0x7ffff` for playe
 
 ## Player activation
 
-Bind a `GreatPeoplePoints` to the game and one player after loading the class and yield definitions. The player borrows city views in manager order. District plot indexes use the city's plot numbering. Building placement and pillage state come from `CityBuildings`. The caller supplies resolved happiness, level permission, government bonus, traits and class-to-pseudo-yield mapping.
+Bind a `GreatPeoplePoints` to the game and one player after loading the class and yield definitions. The player borrows city views in manager order. District plot indexes use the city's plot numbering. Building placement and pillage state come from `GameCore::City::Buildings`. The caller supplies resolved happiness, level permission, government bonus, traits and class-to-pseudo-yield mapping.
 
 * The city pass skips unfinished and pillaged districts. Every matching district row contributes its adjuster and a whole-point scaled base. A class-specific Q8 change applies once per district even without a matching base row.
 * The citizen term at `0x2b11fa0` uses `GetPlotWorkers` plus `GetPlotForcedWorkers`. The former calls `GetPlotIndexWorkers` through `0x286f450`. That count already includes forced workers. The test deliberately gives a district one ordinary worker and one forced worker and expects three contributions.

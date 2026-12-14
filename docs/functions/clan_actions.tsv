@@ -1,34 +1,34 @@
 rva	implementation	test	status	limits
-0x213d220	c6::initialization::GetUnitCount	tests/GameCore/Player/Operations/ClanActions.cpp spawn	implemented	Signed byte from the shared layer-zero plot count.
-0x2639bb0	c6::Clans::GetUniqueUnitClaimTribe	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	Supplied ordered unique claims.
-0x263a9b0	c6::Clans::SelectBestTribeHireUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	Live NPC definitions and eligibility. Clan-specific training query supplied.
-0x26a4dc0	c6::player_operations::HireClan::HireClan	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Bound clan managers.
-0x26a4de0	c6::player_operations::HireClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Decoded parameters. Omits localization.
-0x26a50a0	c6::player_operations::HireClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Shared partial unit creation and placement. Requires a valid city center. Optional signal and report handlers.
-0x26a5390	c6::player_operations::HireClan::FindSpawnPlot	tests/GameCore/Player/Operations/ClanActions.cpp spawn	implemented	Shared placement queries. Missing city guarded locally.
-0x26a55d0	c6::player_operations::HireClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Copies decoded parameters.
-0x26a57a0	c6::player_operations::HireClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Local allocator and handler ownership.
-0x26a5960	c6::player_operations::InciteClan::InciteClan	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Bound clan managers.
-0x26a5980	c6::player_operations::InciteClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Decoded parameters. Omits localization.
-0x26a5cc0	c6::player_operations::InciteClan::GetAgainstPlayer	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	AI override or inverse human flag. Live contact data.
-0x26a5d60	c6::player_operations::InciteClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Signal and report subscribers supplied.
-0x26a5f70	c6::player_operations::InciteClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Copies decoded parameters.
-0x26a6100	c6::player_operations::InciteClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Local allocator and handler ownership.
-0x26a63a0	c6::player_operations::RansomClan::RansomClan	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Bound clan managers.
-0x26a63c0	c6::player_operations::RansomClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Decoded parameters. Omits localization.
-0x26a6590	c6::player_operations::RansomClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Also ransom_failures and dispatch. Shared partial placement. Controller lookup and signal listeners supplied.
-0x26a6900	c6::player_operations::RansomClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Copies decoded parameters.
-0x26a6a40	c6::player_operations::RansomClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Local allocator and handler ownership.
-0x26b0c20	c6::movement::Unit::GetOriginalOwner	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Shared original owner field.
-0x28281c0	c6::BarbarianTribe::SetRampageTarget	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	-
-0x2828710	c6::BarbarianTribe::FindFirstRansomUnit	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
-0x28289b0	c6::ClanPlayerStats::AddHiredUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	-
-0x26a5780	c6::player_operations::HireClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
-0x26a5790	c6::player_operations::HireClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
-0x26a58b0	c6::player_operations::HireClan::~HireClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
-0x26a60e0	c6::player_operations::InciteClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
-0x26a60f0	c6::player_operations::InciteClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
-0x26a6230	c6::player_operations::InciteClan::~InciteClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
-0x26a6a20	c6::player_operations::RansomClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
-0x26a6a30	c6::player_operations::RansomClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
-0x26a6b50	c6::player_operations::RansomClan::~RansomClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x213d220	Simulation::Initialization::GetUnitCount	tests/GameCore/Player/Operations/ClanActions.cpp spawn	implemented	Signed byte from the shared layer-zero plot count.
+0x2639bb0	GameCore::Barbarian::ClansManager::GetUniqueUnitClaimTribe	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	Supplied ordered unique claims.
+0x263a9b0	GameCore::Barbarian::ClansManager::SelectBestTribeHireUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	Live NPC definitions and eligibility. Clan-specific training query supplied.
+0x26a4dc0	GameCore::Player::Operations::HireClan::HireClan	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Bound clan managers.
+0x26a4de0	GameCore::Player::Operations::HireClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Decoded parameters. Omits localization.
+0x26a50a0	GameCore::Player::Operations::HireClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Shared partial unit creation and placement. Requires a valid city center. Optional signal and report handlers.
+0x26a5390	GameCore::Player::Operations::HireClan::FindSpawnPlot	tests/GameCore/Player/Operations/ClanActions.cpp spawn	implemented	Shared placement queries. Missing city guarded locally.
+0x26a55d0	GameCore::Player::Operations::HireClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Copies decoded parameters.
+0x26a57a0	GameCore::Player::Operations::HireClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp hire	implemented	Local allocator and handler ownership.
+0x26a5960	GameCore::Player::Operations::InciteClan::InciteClan	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Bound clan managers.
+0x26a5980	GameCore::Player::Operations::InciteClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Decoded parameters. Omits localization.
+0x26a5cc0	GameCore::Player::Operations::InciteClan::GetAgainstPlayer	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	AI override or inverse human flag. Live contact data.
+0x26a5d60	GameCore::Player::Operations::InciteClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Signal and report subscribers supplied.
+0x26a5f70	GameCore::Player::Operations::InciteClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Copies decoded parameters.
+0x26a6100	GameCore::Player::Operations::InciteClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	Local allocator and handler ownership.
+0x26a63a0	GameCore::Player::Operations::RansomClan::RansomClan	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Bound clan managers.
+0x26a63c0	GameCore::Player::Operations::RansomClan::CanStart	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Decoded parameters. Omits localization.
+0x26a6590	GameCore::Player::Operations::RansomClan::Start	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Also ransom_failures and dispatch. Shared partial placement. Controller lookup and signal listeners supplied.
+0x26a6900	GameCore::Player::Operations::RansomClan::MakeRequest	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Copies decoded parameters.
+0x26a6a40	GameCore::Player::Operations::RansomClan::Create	tests/GameCore/Player/Operations/ClanActions.cpp ransom	implemented	Local allocator and handler ownership.
+0x26b0c20	Simulation::Movement::Unit::GetOriginalOwner	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Shared original owner field.
+0x28281c0	GameCore::Barbarian::Instance::SetRampageTarget	tests/GameCore/Player/Operations/ClanActions.cpp incite	implemented	-
+0x2828710	GameCore::Barbarian::Instance::FindFirstRansomUnit	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	Live barbarian GrantPlayer in recycled slot order.
+0x28289b0	Simulation::ClanPlayerStats::AddHiredUnit	tests/GameCore/Player/Operations/ClanActions.cpp selection	implemented	-
+0x26a5780	GameCore::Player::Operations::HireClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a5790	GameCore::Player::Operations::HireClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a58b0	GameCore::Player::Operations::HireClan::~HireClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x26a60e0	GameCore::Player::Operations::InciteClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a60f0	GameCore::Player::Operations::InciteClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a6230	GameCore::Player::Operations::InciteClan::~InciteClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.
+0x26a6a20	GameCore::Player::Operations::RansomClan::Write	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without output. Parameters travel in the message body.
+0x26a6a30	GameCore::Player::Operations::RansomClan::Read	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Native success without input. Checked after order round trip.
+0x26a6b50	GameCore::Player::Operations::RansomClan::~RansomClan	tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Virtual cleanup through the base then ordinary sized delete, verified against the native deleting path.

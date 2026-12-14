@@ -14,7 +14,7 @@ zeros all seven scalar statistics and resizes and clears the two tables.
 The turn method at `0x2a1c010` is empty. Uninitializing invalidates the
 archive ID and removes the construction listener.
 
-The building listener consumes `GameSignals::building_constructed` from
+The building listener consumes `GameCore::Game::Signals::building_constructed` from
 production. The XP2 registry binds the component to its game. Supply the
 two definition counts before base component initialization so the listener
 uses the current game signals. World building limits read this registered
@@ -26,7 +26,7 @@ The host supplies calls to `UnitConstructed` and producers for the
 alliance and free city statistics.
 
 Combat updates the registered kill count after weariness and before
-the game signal. Without a registry, bind `ranged_operations::World::game_stats`
+the game signal. Without a registry, bind `GameCore::Combat::Manager::game_stats`
 for the same ordering. The [combat test](../tests/GameCore/Combat/Ranged.cpp) checks that a
 delayed death on either main participant counts once, including when
 both participants have the flag. Damage alone and support participants
@@ -81,7 +81,7 @@ division at `0x1fe55e0` and conversion at `0x1fccdb0`.
 
 ## Borrowed state and supplied inputs
 
-Construct `stats::Stats{treasury, congress}` using the player's live managers.
+Construct `GameCore::Player::Stats{treasury, congress}` using the player's live managers.
 The Congress object supplies the player ID, met set and shared diplomatic
 victory total. Supply city and unit views in container order. Unit views
 borrow the live melee and health record and supply domain, base ranged and

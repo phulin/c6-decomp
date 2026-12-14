@@ -1,83 +1,83 @@
 rva	implementation	test	status	limits
-0x23456b0	c6::yield_effects::AdjustBuildingYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23457b0	c6::yield_effects::AdjustBuildingYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
-0x23457e0	c6::yield_effects::AdjustBuildingYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
-0x2348dd0	c6::yield_effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved argument ranges, each up to 32 entries.
-0x2348f30	c6::yield_effects::AdjustCityYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
-0x2348fc0	c6::yield_effects::AdjustCityYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
-0x2349490	c6::yield_effects::AdjustCityYieldModifierFromFaith::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x2349550	c6::yield_effects::AdjustCityYieldModifierFromFaith::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x2349570	c6::yield_effects::AdjustCityYieldModifierFromFaith::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x23495b0	c6::yield_effects::AdjustCityYieldPerDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x2349670	c6::yield_effects::AdjustCityYieldPerDistrict::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x2349690	c6::yield_effects::AdjustCityYieldPerDistrict::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x2349860	c6::yield_effects::AdjustCityYieldPerTerrainType::Initialize	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x2349950	c6::yield_effects::AdjustCityYieldPerTerrainType::Apply	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
-0x2349990	c6::yield_effects::AdjustCityYieldPerTerrainType::Remove	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
-0x234a2c0	c6::yield_effects::AdjustDistrictBaseYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234a380	c6::yield_effects::AdjustDistrictBaseYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234a3a0	c6::yield_effects::AdjustDistrictBaseYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234a680	c6::yield_effects::AdjustDistrictExtraRegionalYield::Initialize	tests/GameEffects/Effects/Yields.cpp regional	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234a740	c6::yield_effects::AdjustDistrictExtraRegionalYield::Apply	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
-0x234a760	c6::yield_effects::AdjustDistrictExtraRegionalYield::Remove	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
-0x234aed0	c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234af80	c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234afa0	c6::yield_effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234afe0	c6::yield_effects::AdjustDistrictYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234b0a0	c6::yield_effects::AdjustDistrictYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234b0c0	c6::yield_effects::AdjustDistrictYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234b100	c6::yield_effects::AdjustDistrictYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234b1c0	c6::yield_effects::AdjustDistrictYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234b1e0	c6::yield_effects::AdjustDistrictYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234c400	c6::yield_effects::AdjustFollowerYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234c4c0	c6::yield_effects::AdjustFollowerYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x234c4e0	c6::yield_effects::AdjustFollowerYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x2352540	c6::yield_effects::AdjustPlayerYieldChange::Initialize	tests/GameCore/City/Transfer.cpp player_yields	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x2352600	c6::yield_effects::AdjustPlayerYieldChange::Apply	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound player upkeep and yield ordinals.
-0x2352620	c6::yield_effects::AdjustPlayerYieldChange::Remove	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound player upkeep and yield ordinals.
-0x2353dc0	c6::yield_effects::AdjustResourceYieldByCount::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x2353e80	c6::yield_effects::AdjustResourceYieldByCount::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
-0x2353ea0	c6::yield_effects::AdjustResourceYieldByCount::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
-0x235ccb0	c6::yield_effects::AdjustWonderYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x235cd70	c6::yield_effects::AdjustWonderYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x235cd90	c6::yield_effects::AdjustWonderYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x235cdd0	c6::yield_effects::AdjustYieldByNumberOfResources::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x235ce90	c6::yield_effects::AdjustYieldByNumberOfResources::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
-0x235ceb0	c6::yield_effects::AdjustYieldByNumberOfResources::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
-0x235e9f0	c6::yield_effects::CityAdjustBuildingFeatureYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x235eae0	c6::yield_effects::CityAdjustBuildingFeatureYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x235eb10	c6::yield_effects::CityAdjustBuildingFeatureYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x23a2030	c6::yield_effects::AdjustBuildingYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2150	c6::yield_effects::AdjustBuildingYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
-0x23a21c0	c6::yield_effects::AdjustBuildingYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
-0x23a2250	c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2350	c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
-0x23a2400	c6::yield_effects::AdjustBuildingYieldModifiersForDistrict::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
-0x23a25c0	c6::yield_effects::AdjustCityAllYieldsChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2640	c6::yield_effects::AdjustCityAllYieldsChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
-0x23a26c0	c6::yield_effects::AdjustCityAllYieldsChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
-0x23a2830	c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::Initialize	tests/GameEffects/Effects/Yields.cpp regional	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a28a0	c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::Apply	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
-0x23a28c0	c6::yield_effects::AdjustCityAllowedIncomingRegionalStacking::Remove	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
-0x23a4050	c6::yield_effects::AdjustCityYieldPerPopulation::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved Q8 amount converted to single precision.
-0x23a4110	c6::yield_effects::AdjustCityYieldPerPopulation::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x23a4150	c6::yield_effects::AdjustCityYieldPerPopulation::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x23a4c40	c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::Initialize	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Resolved arguments. Localized description omitted.
-0x23a4e70	c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::Apply	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
-0x23a4f20	c6::yield_effects::AdjustDistrictYieldBasedOnAppeal::Remove	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
-0x23cf5f0	c6::yield_effects::AdjustCityYieldFromPoweredBuilding::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23cf6b0	c6::yield_effects::AdjustCityYieldFromPoweredBuilding::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x23cf6d0	c6::yield_effects::AdjustCityYieldFromPoweredBuilding::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x23cf830	c6::yield_effects::AdjustCityYieldPerTerrainClassCities::Initialize	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23cf8f0	c6::yield_effects::AdjustCityYieldPerTerrainClassCities::Apply	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Changes city counter. Downstream consumer unidentified.
-0x23cf910	c6::yield_effects::AdjustCityYieldPerTerrainClassCities::Remove	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Changes city counter. Downstream consumer unidentified.
-0x23fcaa0	c6::found_city::AdjustPlotYield::WholeAmount	tests/GameEffects/Effects/Yields.cpp changes	implemented	Numeric transform of AdjustPlotYield::Initialize.
-0x23fcab0	c6::found_city::AdjustPlotYield::YieldIndex	tests/GameEffects/Effects/Yields.cpp changes	implemented	Definition transform of AdjustPlotYield::Initialize.
-0x24207d0	c6::found_city::Record::ChangeYieldModifierFromFaithCity	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Initialized city yield view.
-0x24222f0	c6::found_city::CityResources::ChangeResourceYieldByCount	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
-0x2423340	c6::found_city::CityResources::ChangeYieldByNumberOfResources	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
-0x242b590	c6::found_city::Record::ChangeYieldPerTerrainClassCities	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Initialized counter list. No confirmed calculation reads this field.
-0x2865a00	c6::CityYields::ChangeYieldChangeFromFeature	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Negative branch discards temporary vector. Allocation omitted.
-0x2898d10	c6::CityYields::AddYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
-0x2898d70	c6::CityYields::RemoveYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Stable removal of all matching entries.
-0x2899590	c6::TerrainYield::Matches	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Predicate of RemoveYieldPerTerrainType.
+0x23456b0	GameEffects::Effects::AdjustBuildingYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23457b0	GameEffects::Effects::AdjustBuildingYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
+0x23457e0	GameEffects::Effects::AdjustBuildingYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
+0x2348dd0	GameEffects::Effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved argument ranges, each up to 32 entries.
+0x2348f30	GameEffects::Effects::AdjustCityYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
+0x2348fc0	GameEffects::Effects::AdjustCityYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
+0x2349490	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x2349550	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x2349570	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x23495b0	GameEffects::Effects::AdjustCityYieldPerDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x2349670	GameEffects::Effects::AdjustCityYieldPerDistrict::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x2349690	GameEffects::Effects::AdjustCityYieldPerDistrict::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x2349860	GameEffects::Effects::AdjustCityYieldPerTerrainType::Initialize	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x2349950	GameEffects::Effects::AdjustCityYieldPerTerrainType::Apply	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
+0x2349990	GameEffects::Effects::AdjustCityYieldPerTerrainType::Remove	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
+0x234a2c0	GameEffects::Effects::AdjustDistrictBaseYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234a380	GameEffects::Effects::AdjustDistrictBaseYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234a3a0	GameEffects::Effects::AdjustDistrictBaseYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234a680	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Initialize	tests/GameEffects/Effects/Yields.cpp regional	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234a740	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Apply	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
+0x234a760	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Remove	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
+0x234aed0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234af80	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234afa0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234afe0	GameEffects::Effects::AdjustDistrictYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234b0a0	GameEffects::Effects::AdjustDistrictYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234b0c0	GameEffects::Effects::AdjustDistrictYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234b100	GameEffects::Effects::AdjustDistrictYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234b1c0	GameEffects::Effects::AdjustDistrictYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234b1e0	GameEffects::Effects::AdjustDistrictYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234c400	GameEffects::Effects::AdjustFollowerYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x234c4c0	GameEffects::Effects::AdjustFollowerYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x234c4e0	GameEffects::Effects::AdjustFollowerYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x2352540	GameEffects::Effects::AdjustPlayerYieldChange::Initialize	tests/GameCore/City/Transfer.cpp player_yields	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x2352600	GameEffects::Effects::AdjustPlayerYieldChange::Apply	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound player upkeep and yield ordinals.
+0x2352620	GameEffects::Effects::AdjustPlayerYieldChange::Remove	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound player upkeep and yield ordinals.
+0x2353dc0	GameEffects::Effects::AdjustResourceYieldByCount::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x2353e80	GameEffects::Effects::AdjustResourceYieldByCount::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
+0x2353ea0	GameEffects::Effects::AdjustResourceYieldByCount::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
+0x235ccb0	GameEffects::Effects::AdjustWonderYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x235cd70	GameEffects::Effects::AdjustWonderYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x235cd90	GameEffects::Effects::AdjustWonderYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x235cdd0	GameEffects::Effects::AdjustYieldByNumberOfResources::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x235ce90	GameEffects::Effects::AdjustYieldByNumberOfResources::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
+0x235ceb0	GameEffects::Effects::AdjustYieldByNumberOfResources::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
+0x235e9f0	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x235eae0	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x235eb10	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x23a2030	GameEffects::Effects::AdjustBuildingYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23a2150	GameEffects::Effects::AdjustBuildingYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
+0x23a21c0	GameEffects::Effects::AdjustBuildingYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
+0x23a2250	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23a2350	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
+0x23a2400	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
+0x23a25c0	GameEffects::Effects::AdjustCityAllYieldsChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23a2640	GameEffects::Effects::AdjustCityAllYieldsChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
+0x23a26c0	GameEffects::Effects::AdjustCityAllYieldsChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
+0x23a2830	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Initialize	tests/GameEffects/Effects/Yields.cpp regional	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23a28a0	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Apply	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
+0x23a28c0	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Remove	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
+0x23a4050	GameEffects::Effects::AdjustCityYieldPerPopulation::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved Q8 amount converted to single precision.
+0x23a4110	GameEffects::Effects::AdjustCityYieldPerPopulation::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x23a4150	GameEffects::Effects::AdjustCityYieldPerPopulation::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x23a4c40	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Initialize	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Resolved arguments. Localized description omitted.
+0x23a4e70	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Apply	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
+0x23a4f20	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Remove	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
+0x23cf5f0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23cf6b0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x23cf6d0	GameEffects::Effects::AdjustCityYieldFromPoweredBuilding::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x23cf830	GameEffects::Effects::AdjustCityYieldPerTerrainClassCities::Initialize	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
+0x23cf8f0	GameEffects::Effects::AdjustCityYieldPerTerrainClassCities::Apply	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Changes city counter. Downstream consumer unidentified.
+0x23cf910	GameEffects::Effects::AdjustCityYieldPerTerrainClassCities::Remove	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Changes city counter. Downstream consumer unidentified.
+0x23fcaa0	GameEffects::Effects::AdjustPlotYield::WholeAmount	tests/GameEffects/Effects/Yields.cpp changes	implemented	Numeric transform of AdjustPlotYield::Initialize.
+0x23fcab0	GameEffects::Effects::AdjustPlotYield::YieldIndex	tests/GameEffects/Effects/Yields.cpp changes	implemented	Definition transform of AdjustPlotYield::Initialize.
+0x24207d0	GameCore::City::Instance::ChangeYieldModifierFromFaithCity	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Initialized city yield view.
+0x24222f0	GameCore::City::Resources::ChangeResourceYieldByCount	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
+0x2423340	GameCore::City::Resources::ChangeYieldByNumberOfResources	tests/GameEffects/Effects/Yields.cpp resources	implemented	Initialized city resource list.
+0x242b590	GameCore::City::Instance::ChangeYieldPerTerrainClassCities	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Initialized counter list. No confirmed calculation reads this field.
+0x2865a00	Simulation::CityYields::ChangeYieldChangeFromFeature	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Negative branch discards temporary vector. Allocation omitted.
+0x2898d10	Simulation::CityYields::AddYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	-
+0x2898d70	Simulation::CityYields::RemoveYieldPerTerrainType	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Stable removal of all matching entries.
+0x2899590	Simulation::TerrainYield::Matches	tests/GameEffects/Effects/Yields.cpp terrain_bonuses	implemented	Predicate of RemoveYieldPerTerrainType.

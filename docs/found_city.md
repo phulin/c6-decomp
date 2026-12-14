@@ -8,9 +8,9 @@ city and building yield queries, reports and modifier updates.
 
 ## Using the operation
 
-Bind a `found_city::World` to [starting grants](starting_grants.md) and a
+Bind a `GameCore::City::Placement` to [starting grants](starting_grants.md) and a
 [religion manager](religion.md) for the same map. Register a
-`found_city::FoundCity` instance in `skip_turn::Context::handlers` under
+`GameCore::Unit::Operations::FoundCity` instance in `Simulation::SkipTurn::Context::handlers` under
 the runtime operation index. The definition hash is 0x5733ac6c. Use the
 same unit ID for the roster's operations and movement unit. The existing
 [operation manager](skip_turn.md) handles queue insertion, script vetoes,
@@ -48,11 +48,11 @@ roster and moves from the movement component.
 ## City names
 
 Construct a [game name manager](../include/GameCore/Game/NameManager.hpp) with
-the founding world and a `components::NameCatalog`. Call `Initialize()` and
+the founding world and a `Simulation::Components::NameCatalog`. Call `Initialize()` and
 `BindFounding()` before the first settlement. The world borrows the manager
 through its naming callbacks. Keep both the manager and catalog alive.
-`components::LoadNameCatalog` reads an immutable gameplay database through
-`rules::Catalog`. It uses rowid order for civilizations, continents and
+`Simulation::Components::LoadNameCatalog` reads an immutable gameplay database through
+`Simulation::Rules::Catalog`. It uses rowid order for civilizations, continents and
 leader links. Supply the actual definition order separately if it differs.
 
 City creation marks explicit names before placement, including on placement
@@ -149,7 +149,7 @@ appeal instance for feature and adjacent-plot side effects.
 Of the six founding hooks in placement, growth, buildings, queue and turn
 manager immediately return. Culture visits every eligible first-ring plot,
 including when its budget has reached zero. Each unfilled tile then gives
-one attempt through `CityCulture::GetNextBuyablePlot`. A nonempty candidate
+one attempt through `GameCore::City::Culture::GetNextBuyablePlot`. A nonempty candidate
 list consumes a gameplay draw even with one candidate. Annexation changes
 ownership, reallocates workers, signals, then adjusts the previous city's
 count and workers. The citizen hook adds the center worker. Starting

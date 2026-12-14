@@ -1,70 +1,70 @@
 rva	implementation	test	status	limits
-0x2374140	c6::requirements::AttackerPlotImprovementDefenseStrength::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x2374160	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
-0x2374570	c6::requirements::AttackerPlotImprovementDefenseStrength::TestPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23745e0	c6::requirements::AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2374640	c6::requirements::AttackerPlotImprovementTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x2374660	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
-0x2374890	c6::requirements::AttackerPlotImprovementTypeMatches::TestPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23748c0	c6::requirements::AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2374930	c6::requirements::AttackerPlotRequirement::IsFixedPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2374960	c6::requirements::AttackerPlotRequirement::GetPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	District lookup supplied for the proposal.
-0x23749a0	c6::requirements::AttackerPlotRequirement::OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller forwards unit movement.
-0x2374a70	c6::requirements::AttackerPlotRequirement::OnUnitMoved	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2374b00	c6::requirements::AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2374b10	c6::requirements::AttackerPlotRequirement::Test	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x2378070	c6::requirements::CombatTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x2378090	c6::requirements::CombatTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23795f0	c6::requirements::DistrictTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x2379610	c6::requirements::DistrictTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x237b370	c6::requirements::OpponentIsDistrict::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b390	c6::requirements::OpponentIsDistrict::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x237b420	c6::requirements::OpponentIsFortified::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b440	c6::requirements::OpponentIsFortified::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237b520	c6::requirements::OpponentIsOtherReligion::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b540	c6::requirements::OpponentIsOtherReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp religions	implemented	Caller binds live interfaces and resolved arguments.
-0x237b6a0	c6::requirements::OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions	tests/GameEffects/Requirements/Combat.cpp religions	implemented	-
-0x237b730	c6::requirements::OpponentIsStronger::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b750	c6::requirements::OpponentIsStronger::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237b9b0	c6::requirements::OpponentUnitDomainMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237b9d0	c6::requirements::OpponentUnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237bb80	c6::requirements::OpponentUnitPromotionClassMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237bba0	c6::requirements::OpponentUnitPromotionClassMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Unit definitions represent the promotion class as a string.
-0x237bd50	c6::requirements::OpponentUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237bd70	c6::requirements::OpponentUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x237bee0	c6::requirements::OpponentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x237bf00	c6::requirements::OpponentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
-0x23af830	c6::requirements::AllianceAtWarWithCombatTarget::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23af850	c6::requirements::AllianceAtWarWithCombatTarget::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
-0x23b4570	c6::requirements::CombatAttackerIsEmergencyMember::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4660	c6::requirements::CombatAttackerIsPlayer::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4680	c6::requirements::CombatAttackerIsPlayer::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b4730	c6::requirements::CombatDefenderIsEmergencyMember::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4820	c6::requirements::CombatDefenderIsPlayer::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4840	c6::requirements::CombatDefenderIsPlayer::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b48f0	c6::requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4910	c6::requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
-0x23b4a70	c6::requirements::CombatResultsUnitDied::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4a90	c6::requirements::CombatResultsUnitDied::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
-0x23b4c70	c6::requirements::CombatVersusTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b4c90	c6::requirements::CombatVersusTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6220	c6::requirements::OpponentEraAgeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b62b0	c6::requirements::OpponentEraAgeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
-0x23b65c0	c6::requirements::OpponentEraAtLeast::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b6640	c6::requirements::OpponentEraAtLeast::OnInitialize	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6790	c6::requirements::OpponentIsBarbarian::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b67b0	c6::requirements::OpponentIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents and results	implemented	Uses the recorded component owners for result subjects.
-0x23b6a10	c6::requirements::OpponentIsFreeCity::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b6a30	c6::requirements::OpponentIsFreeCity::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6ba0	c6::requirements::OpponentIsMinorCiv::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b6bc0	c6::requirements::OpponentIsMinorCiv::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
-0x23b6ce0	c6::requirements::OpponentWasKilled::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23b6d20	c6::requirements::OpponentWasKilled::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Checks the live units bound to the result.
-0x23f2320	c6::requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23f2420	c6::requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x23fd3e0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23fd4c0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23fd5a0	c6::requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda pillaged or repaired	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23fd680	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x23fd760	c6::requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
-0x26adee0	c6::ranged_operations::GetEraOfPrereqs	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Technology and civic era references resolved to indices.
+0x2374140	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x2374160	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
+0x2374570	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::TestPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23745e0	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2374640	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x2374660	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller supplies resolved arguments and improvement signals.
+0x2374890	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::TestPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23748c0	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2374930	GameEffects::Requirements::AttackerPlotRequirement::IsFixedPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2374960	GameEffects::Requirements::AttackerPlotRequirement::GetPlot	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	District lookup supplied for the proposal.
+0x23749a0	GameEffects::Requirements::AttackerPlotRequirement::OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	Caller forwards unit movement.
+0x2374a70	GameEffects::Requirements::AttackerPlotRequirement::OnUnitMoved	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2374b00	GameEffects::Requirements::AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2374b10	GameEffects::Requirements::AttackerPlotRequirement::Test	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x2378070	GameEffects::Requirements::CombatTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x2378090	GameEffects::Requirements::CombatTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23795f0	GameEffects::Requirements::DistrictTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x2379610	GameEffects::Requirements::DistrictTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x237b370	GameEffects::Requirements::OpponentIsDistrict::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237b390	GameEffects::Requirements::OpponentIsDistrict::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x237b420	GameEffects::Requirements::OpponentIsFortified::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237b440	GameEffects::Requirements::OpponentIsFortified::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237b520	GameEffects::Requirements::OpponentIsOtherReligion::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237b540	GameEffects::Requirements::OpponentIsOtherReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp religions	implemented	Caller binds live interfaces and resolved arguments.
+0x237b6a0	GameEffects::Requirements::OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions	tests/GameEffects/Requirements/Combat.cpp religions	implemented	-
+0x237b730	GameEffects::Requirements::OpponentIsStronger::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237b750	GameEffects::Requirements::OpponentIsStronger::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237b9b0	GameEffects::Requirements::OpponentUnitDomainMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237b9d0	GameEffects::Requirements::OpponentUnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237bb80	GameEffects::Requirements::OpponentUnitPromotionClassMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237bba0	GameEffects::Requirements::OpponentUnitPromotionClassMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Unit definitions represent the promotion class as a string.
+0x237bd50	GameEffects::Requirements::OpponentUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237bd70	GameEffects::Requirements::OpponentUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x237bee0	GameEffects::Requirements::OpponentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x237bf00	GameEffects::Requirements::OpponentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponent_units	implemented	Caller binds live interfaces and resolved arguments.
+0x23af830	GameEffects::Requirements::AllianceAtWarWithCombatTarget::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23af850	GameEffects::Requirements::AllianceAtWarWithCombatTarget::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
+0x23b4570	GameEffects::Requirements::CombatAttackerIsEmergencyMember::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4660	GameEffects::Requirements::CombatAttackerIsPlayer::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4680	GameEffects::Requirements::CombatAttackerIsPlayer::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b4730	GameEffects::Requirements::CombatDefenderIsEmergencyMember::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4820	GameEffects::Requirements::CombatDefenderIsPlayer::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4840	GameEffects::Requirements::CombatDefenderIsPlayer::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b48f0	GameEffects::Requirements::AllianceNotCombatTargetReligion::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4910	GameEffects::Requirements::AllianceNotCombatTargetReligion::OnInitialize	tests/GameEffects/Requirements/Combat.cpp alliances	implemented	Supplied alliance pair and live player managers.
+0x23b4a70	GameEffects::Requirements::CombatResultsUnitDied::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4a90	GameEffects::Requirements::CombatResultsUnitDied::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Uses the recorded component type, owner, maximum HP and final damage.
+0x23b4c70	GameEffects::Requirements::CombatVersusTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b4c90	GameEffects::Requirements::CombatVersusTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6220	GameEffects::Requirements::OpponentEraAgeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b62b0	GameEffects::Requirements::OpponentEraAgeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
+0x23b65c0	GameEffects::Requirements::OpponentEraAtLeast::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b6640	GameEffects::Requirements::OpponentEraAtLeast::OnInitialize	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6790	GameEffects::Requirements::OpponentIsBarbarian::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b67b0	GameEffects::Requirements::OpponentIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents and results	implemented	Uses the recorded component owners for result subjects.
+0x23b6a10	GameEffects::Requirements::OpponentIsFreeCity::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b6a30	GameEffects::Requirements::OpponentIsFreeCity::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6ba0	GameEffects::Requirements::OpponentIsMinorCiv::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b6bc0	GameEffects::Requirements::OpponentIsMinorCiv::OnInitialize	tests/GameEffects/Requirements/Combat.cpp opponents	implemented	Caller binds live interfaces and resolved arguments.
+0x23b6ce0	GameEffects::Requirements::OpponentWasKilled::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23b6d20	GameEffects::Requirements::OpponentWasKilled::OnInitialize	tests/GameEffects/Requirements/Combat.cpp results	implemented	Checks the live units bound to the result.
+0x23f2320	GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23f2420	GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
+0x23fd3e0	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23fd4c0	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23fd5a0	GameEffects::Requirements::AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize lambda pillaged or repaired	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23fd680	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x23fd760	GameEffects::Requirements::AttackerPlotImprovementTypeMatches::AttackerPlotRequirement_OnInitialize lambda destroyed	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
+0x26adee0	Simulation::RangedOperations::GetEraOfPrereqs	tests/GameEffects/Requirements/Combat.cpp era_checks	implemented	Technology and civic era references resolved to indices.

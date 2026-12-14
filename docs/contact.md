@@ -11,7 +11,7 @@ inventory. The inventory edges link `ViewPlotContents` to
 
 ## Inputs
 
-Use one `contact::Manager` with the live initializer, [relations](relations.md),
+Use one `Simulation::Contact::Manager` with the live initializer, [relations](relations.md),
 [diplomacy sessions](diplomacy.md) and hospitality distance. Keep players in
 the relations table bound to the same player diplomacy objects as upkeep,
 including eliminated players. The initializer supplies control type,
@@ -75,7 +75,7 @@ players-met signal records each player's own era against the counterpart.
 ## Visibility history
 
 Bind one [gossip manager](../include/GameCore/Game/Gossip/Manager.hpp) to the live contact
-manager and share it through `PlayerTurnManager::gossip`. Its owner comes
+manager and share it through `GameCore::Player::TurnManager::gossip`. Its owner comes
 from `upkeep->diplomacy`. Absent a gossip binding, the existing external
 `record_visibility` step remains responsible for recording. A bound
 manager needs the same allocated players, diplomacy components and
@@ -95,7 +95,7 @@ order for the ordered pair. Self and missing pairs select the fallback.
 When both source and level match, the writer returns without a draw or
 signal. Otherwise it selects a name before appending the record.
 
-* A spy source uses `gossip::Manager::spies` to resolve the first listening
+* A spy source uses `GameCore::Game::Gossip::Manager::spies` to resolve the first listening
   post from the [spy roster](spy_operations.md). It writes that index even
   at level zero.
 * Other sources use the viewer's live citizen pool through

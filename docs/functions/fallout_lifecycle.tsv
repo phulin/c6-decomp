@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x29a8210	c6::world::Fallout::Get	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry and nullable access before creation
-0x29a8230	c6::world::Fallout::Edit	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry and nullable access before creation
-0x29a8250	c6::world::Fallout::RegisterComponent	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Game owns component index and hash
-0x29a82d0	c6::world::Fallout::CreateComponent	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Standard allocation with supplied geometry and game parent
-0x29a8340	c6::world::Fallout::Fallout	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Plain fields replace synchronized archive variables
-0x29a84b0	c6::world::Fallout::~Fallout	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Member destruction releases the signal handle. No archive service
-0x29a8510	c6::world::Fallout::operator delete	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	C++20 destroying delete with standard allocation
-0x29a8530	c6::world::Fallout::Initialize	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Factory binds the parent before component initialization. The map signal owns the callback
-0x29a8620	c6::world::Fallout::Uninitialize	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	-
-0x29a8660	c6::world::Fallout::GetInstance	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry
-0x29a9110	c6::world::Fallout::GetReactorAge(const found_city::Record*)	tests/GameCore/Game/Fallout/Manager.cpp test_city_age	implemented	City building slots represent base definition order. XP2 rows carry resolved base indices
-0x29a94b0	c6::world::Fallout::GetChanceOfNuclearAccident	tests/GameCore/Game/Fallout/Manager.cpp test_forecast	implemented	Caller supplies event definitions, resolved realism index and speed rules. Unused game end turn read omitted
-0x29aa450	c6::world::Fallout::GetFalloutData	tests/GameCore/Game/Fallout/Manager.cpp test_snapshots	implemented	-
-0x29aa4c0	c6::world::Fallout::GetReactorData	tests/GameCore/Game/Fallout/Manager.cpp test_snapshots	implemented	-
+0x29a8210	GameCore::Game::Fallout::Manager::Get	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry and nullable access before creation
+0x29a8230	GameCore::Game::Fallout::Manager::Edit	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry and nullable access before creation
+0x29a8250	GameCore::Game::Fallout::Manager::RegisterComponent	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Game owns component index and hash
+0x29a82d0	GameCore::Game::Fallout::Manager::CreateComponent	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Standard allocation with supplied geometry and game parent
+0x29a8340	GameCore::Game::Fallout::Manager::Manager	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Plain fields replace synchronized archive variables
+0x29a84b0	GameCore::Game::Fallout::Manager::~Manager	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Member destruction releases the signal handle. No archive service
+0x29a8510	GameCore::Game::Fallout::Manager::operator delete	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	C++20 destroying delete with standard allocation
+0x29a8530	GameCore::Game::Fallout::Manager::Initialize	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Factory binds the parent before component initialization. The map signal owns the callback
+0x29a8620	GameCore::Game::Fallout::Manager::Uninitialize	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	-
+0x29a8660	GameCore::Game::Fallout::Manager::GetInstance	tests/GameCore/Game/Fallout/Manager.cpp test_lifecycle	implemented	Explicit game registry
+0x29a9110	GameCore::Game::Fallout::Manager::GetReactorAge(const GameCore::City::Instance*)	tests/GameCore/Game/Fallout/Manager.cpp test_city_age	implemented	City building slots represent base definition order. XP2 rows carry resolved base indices
+0x29a94b0	GameCore::Game::Fallout::Manager::GetChanceOfNuclearAccident	tests/GameCore/Game/Fallout/Manager.cpp test_forecast	implemented	Caller supplies event definitions, resolved realism index and speed rules. Unused game end turn read omitted
+0x29aa450	GameCore::Game::Fallout::Manager::GetFalloutData	tests/GameCore/Game/Fallout/Manager.cpp test_snapshots	implemented	-
+0x29aa4c0	GameCore::Game::Fallout::Manager::GetReactorData	tests/GameCore/Game/Fallout/Manager.cpp test_snapshots	implemented	-

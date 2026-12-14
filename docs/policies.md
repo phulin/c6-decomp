@@ -1,6 +1,6 @@
 # Government and policies
 
-`c6::policies::PlayerPolicies` owns the government, slots, policy flags and prior choices of one player. Supply resolved definition indexes in `Rules`, using −1 for absent references. `Context` borrows the existing civic and technology records. It distinguishes the game's current era from the era returned by the player's era manager. The caller also supplies the start era, age flags, dark policy override (property `0x45c5bd3e`), great person class availability and turn.
+`Simulation::Policies::PlayerPolicies` owns the government, slots, policy flags and prior choices of one player. Supply resolved definition indexes in `Rules`, using −1 for absent references. `Context` borrows the existing civic and technology records. It distinguishes the game's current era from the era returned by the player's era manager. The caller also supplies the start era, age flags, dark policy override (property `0x45c5bd3e`), great person class availability and turn.
 
 The [civics command receiver](civics_commands.md) connects these choices to the message manager. Its cache checks live eligibility and calculates the policy unlock price. Single and batch placement can resolve policy hashes from the rules.
 

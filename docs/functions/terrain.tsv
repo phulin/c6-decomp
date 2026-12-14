@@ -1,141 +1,141 @@
 rva	implementation	test	status	limits
-0x21d5420	c6::terrain::Manager::GetCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
-0x26b0f80	c6::terrain::Edges::IsRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Signed crossing mask.
-0x285fc60	c6::terrain::Manager::EditCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
-0x293b3e0	c6::harvest::FeaturePlot::SetDirection	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Optional direction property.
-0x2974540	c6::terrain::Manager::FloodCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
-0x2974560	c6::terrain::Manager::SubmergeCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
-0x2a48370	c6::terrain::Builder::GetContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2a483e0	c6::terrain::Builder::AddContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2bc9c10	c6::terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload with supplied masks and signed count.
-0x2bc9d40	c6::terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
-0x2bc9e80	c6::terrain::Builder::IsRiverSide	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Initialized crossing masks.
-0x2bc9f10	c6::terrain::Builder::IsRiverAdjacent	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Live yield plot flags.
-0x2bca080	c6::terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload.
-0x2bca190	c6::terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
-0x2bf1a80	c6::terrain::Discovery::OnPlotVisibilityChanged	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Host dispatches visibility signal. Bound player, unit, feature, river and territory state.
-0x2bf1f60	c6::terrain::Territory::GetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2cc4af0	c6::terrain::Continent::GetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2ccde60	c6::terrain::RiverEdits::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
-0x2ccdf70	c6::terrain::RiverEdits::SetWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
-0x2cce080	c6::terrain::RiverEdits::SetNWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
-0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Single argument.
-0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Explicit direction.
-0x2cce690	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Default.
-0x2ccf6f0	c6::terrain::Territory::GetID	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf700	c6::terrain::Territory::GetPrimaryTerrainClass	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf710	c6::terrain::Territory::GetPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf740	c6::terrain::Territory::IsLake	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2ccf750	c6::terrain::Territory::IsSea	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2cec430	c6::terrain::Boundaries::Boundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2cec700	c6::terrain::Areas::GetCountOfSize	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supplied area counts.
-0x2cec970	c6::terrain::Areas::GetSizeNthSmallest	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Positive rank. Supplied area counts.
-0x2cecfe0	c6::terrain::Areas::LargerFirst	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	-
-0x2d01840	c6::terrain::Continent::Initialize	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	DWARF offsets 0/4/8/12. Water ignored and boundaries at +16 preserved.
-0x2d01860	c6::terrain::Continent::GetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d01870	c6::terrain::Continent::SetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d01880	c6::terrain::Continent::ChangePlotCount	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d01890	c6::terrain::Continent::SetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d04530	c6::terrain::Territory::SetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
-0x2d12ff0	c6::terrain::Continent::ChangeFertility	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d14690	c6::terrain::Builder::GetRandom	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d146a0	c6::terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	Coordinate overload.
-0x2d146e0	c6::terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp terrain_changes	implemented	Report and appeal hooks.
-0x2d14770	c6::terrain::Builder::ApplyTerrainType	tests/GameCore/Map/Terrain/Builder.cpp terrain_changes, crossings	implemented	Initialized counts, map and edge state. Impassability cleanup remains a harvest callback.
-0x2d15910	c6::terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp combined_terrain	implemented	Coordinate overload with continent.
-0x2d15950	c6::terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp combined_terrain	implemented	Plot overload with continent. Supplied reporting and appeal.
-0x2d159f0	c6::terrain::Builder::SetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d15af0	c6::terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	Coordinate and direction overload for valid plots.
-0x2d15b30	c6::terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features, layouts	implemented	Direction overload.
-0x2d15b60	c6::terrain::Builder::ApplyFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features, layouts	implemented	Shared with harvest clearance. Supply subscribers and impassability cleanup.
-0x2d15e60	c6::terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Coordinate overload for valid plots.
-0x2d15ea0	c6::terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Parameter overload.
-0x2d15eb0	c6::terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Origin overload.
-0x2d161c0	c6::terrain::Builder::GetFeaturePlacementPlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Valid coordinates and multi-tile indices.
-0x2d16210	c6::terrain::Builder::GetFeaturePlacementPlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Multi-tile features require definition indices.
-0x2d162b0	c6::terrain::Builder::GetMultiTileFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
-0x2d16520	c6::terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Valid coordinates.
-0x2d16550	c6::terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Shared layout store.
-0x2d16610	c6::terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
-0x2d16800	c6::terrain::Builder::GetInlandCorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d16920	c6::terrain::Builder::HasCoastAtSECorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d169c0	c6::terrain::Builder::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
-0x2d16ac0	c6::terrain::Builder::SendRiverChangedEvent	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
-0x2d16b50	c6::terrain::Builder::SetWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
-0x2d16c50	c6::terrain::Builder::SetNWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
-0x2d16d50	c6::terrain::Builder::SetNEOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
-0x2d16df0	c6::terrain::Builder::SendCliffChangedEvent	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
-0x2d16e80	c6::terrain::Builder::SetWOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
-0x2d16f20	c6::terrain::Builder::SetNWOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
-0x2d16fc0	c6::terrain::Builder::SetCliffOnEdge	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
-0x2d17090	c6::terrain::Builder::GetClosestContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d17170	c6::terrain::Builder::GetClosestWater	tests/GameCore/Map/Terrain/Builder.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
-0x2d17390	c6::terrain::Builder::GetFractalFlags	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d173c0	c6::terrain::Builder::AnalyzeChokepoints	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supply region recalculation.
-0x2d173e0	c6::terrain::Builder::StampContinents	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Resolved map and continent definitions. Supply area counts and region building.
-0x2d17620	c6::terrain::Builder::StampContinentsByArea	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supply region building.
-0x2d17660	c6::terrain::Builder::CanHaveFeature	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Index overload.
-0x2d176c0	c6::terrain::Builder::CanHaveFeature	tests/GameCore/Map/Terrain/Builder.cpp placement, distances, shapes	implemented	Supply resolved definition lists, map and landmass state.
-0x2d17d50	c6::terrain::Builder::NaturalWonderDistanceCheck	tests/GameCore/Map/Terrain/Builder.cpp distances	implemented	-
-0x2d17e70	c6::terrain::Builder::CanHaveMultiTiled	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d17ee0	c6::terrain::Builder::IsNearFeature	tests/GameCore/Map/Terrain/Builder.cpp distances	implemented	-
-0x2d18b10	c6::terrain::Builder::TwoAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d18bd0	c6::terrain::Builder::TryTwoAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
-0x2d18c70	c6::terrain::Builder::ThreeAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d18d20	c6::terrain::Builder::TryThreeAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
-0x2d18e40	c6::terrain::Builder::ThreeTriangle	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d18f00	c6::terrain::Builder::TryThreeTriangle	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
-0x2d19020	c6::terrain::Builder::FourL	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d190d0	c6::terrain::Builder::TryFourL	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
-0x2d19260	c6::terrain::Builder::FourParallelogram	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d19320	c6::terrain::Builder::TryFourParallelogram	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
-0x2d194c0	c6::terrain::Builder::FindClosestPrimaryContinent	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	Supplied landmass centroids.
-0x2d195a0	c6::terrain::Builder::HasAdjacentLake	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Logical scan result. Native callers discard it.
-0x2d19650	c6::terrain::ContainsIndex	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
-0x2d19770	c6::terrain::Builder::VisitContinent	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2d19880	c6::terrain::Builder::VisitWater	tests/GameCore/Map/Terrain/Builder.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
-0x2d19af0	c6::terrain::ShuffleContinents	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	-
-0x2d19ba0	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Both flags.
-0x2d1e1d0	c6::terrain::Territories::Get	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Read the current map component via the explicit game context.
-0x2d1ead0	c6::terrain::Territories::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
-0x2d1eb20	c6::terrain::Territories::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
-0x2d1eb50	c6::terrain::Territories::SetAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
-0x2d1eb90	c6::terrain::Territories::SetAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
-0x2d1f500	c6::terrain::Territories::Find	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Supplied active territory slots.
-0x2d1fee0	c6::terrain::Territories::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
-0x2d57890	c6::terrain::MakeShuffledArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d57e00	c6::terrain::ShuffleArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
-0x2d73af0	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One flag.
-0x2dd3dd0	c6::terrain::Builder::AddVolcano	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Supply StoreVolcanoData.
-0x2dd3eb0	c6::terrain::Discovery::DiscoverVolcano	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Bound normal volcano list.
-0x2dd3f30	c6::terrain::Discovery::ChooseVolcanoName	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Resolved links and major roster. Gameplay RNG.
-0x2dd5dd0	c6::terrain::Builder::IsVolcano	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	-
-0x2dd5ea0	c6::terrain::Builder::GetVolcanoAt	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Bound volcano lists and initialized plot lookup.
-0x2dd6c30	c6::terrain::Builder::IsVolcanoInGame	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	-
-0x2dd6dc0	c6::terrain::Builder::AddNaturalWonderVolcano	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Logical list kind and index.
-0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
-0x2dd8400	c6::terrain::Builder::OnFeatureChanged	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.
-0x2deda20	c6::terrain::Manager::Get	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
-0x2deda40	c6::terrain::Manager::Get(const map::Instance* parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
-0x2deda60	c6::terrain::Manager::Get(const map::Instance& parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
-0x2deda80	c6::terrain::Manager::Edit	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
-0x2dedaa0	c6::terrain::Manager::Edit(map::Instance* parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
-0x2dedac0	c6::terrain::Manager::Edit(map::Instance& parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
-0x2df0100	c6::terrain::Manager::Initialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df0110	c6::terrain::Manager::Uninitialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df0120	c6::terrain::Manager::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df0340	c6::terrain::Manager::DiscoverTerritory	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved map size, XP2 thresholds, terrain classes and localized names.
-0x2df0820	c6::terrain::Manager::ChooseMountainName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
-0x2df0a20	c6::terrain::Manager::ChooseDesertName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
-0x2df0c20	c6::terrain::Manager::ChooseLakeName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
-0x2df0e20	c6::terrain::Manager::ChooseSeaName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
-0x2df1020	c6::terrain::Manager::ChooseOceanName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
-0x2df1220	c6::terrain::Manager::IsDesertInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df1280	c6::terrain::IsNameUsable	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved references and major roster.
-0x2df1380	c6::terrain::Manager::IsMountainInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df13e0	c6::terrain::Manager::IsLakeInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df13f0	c6::terrain::Manager::IsOceanInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df1400	c6::terrain::Manager::IsSeaInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df1410	c6::terrain::IsNamedTerritoryInList	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
-0x2df1450	c6::terrain::Manager::FillCache(Id plot, climate::Lowland* out) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven CoastalLowLand1 fields via the simulation lowland row, without ABI padding.
-0x2df2770	c6::terrain::Manager::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x21d5420	GameCore::Map::Terrain::Manager::GetCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
+0x26b0f80	Simulation::Terrain::Edges::IsRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Signed crossing mask.
+0x285fc60	GameCore::Map::Terrain::Manager::EditCoastalLowlands	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Shares the lowland component stored by climate.
+0x293b3e0	Simulation::Harvest::FeaturePlot::SetDirection	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Optional direction property.
+0x2974540	GameCore::Map::Terrain::Manager::FloodCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
+0x2974560	GameCore::Map::Terrain::Manager::SubmergeCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
+0x2a48370	GameCore::Map::Terrain::Builder::GetContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2a483e0	GameCore::Map::Terrain::Builder::AddContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2bc9c10	GameCore::Map::Terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload with supplied masks and signed count.
+0x2bc9d40	GameCore::Map::Terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
+0x2bc9e80	GameCore::Map::Terrain::Builder::IsRiverSide	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Initialized crossing masks.
+0x2bc9f10	GameCore::Map::Terrain::Builder::IsRiverAdjacent	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Live yield plot flags.
+0x2bca080	GameCore::Map::Terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload.
+0x2bca190	GameCore::Map::Terrain::Builder::UpdateCliffCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
+0x2bf1a80	Simulation::Terrain::Discovery::OnPlotVisibilityChanged	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Host dispatches visibility signal. Bound player, unit, feature, river and territory state.
+0x2bf1f60	Simulation::Terrain::Territory::GetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2cc4af0	GameCore::Map::Continent::Instance::GetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2ccde60	Simulation::Terrain::RiverEdits::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
+0x2ccdf70	Simulation::Terrain::RiverEdits::SetWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
+0x2cce080	Simulation::Terrain::RiverEdits::SetNWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_membership, tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
+0x2cce650	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Single argument.
+0x2cce680	Simulation::Terrain::FeatureParam::FeatureParam	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Explicit direction.
+0x2cce690	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Default.
+0x2ccf6f0	Simulation::Terrain::Territory::GetID	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf700	Simulation::Terrain::Territory::GetPrimaryTerrainClass	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf710	Simulation::Terrain::Territory::GetPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf740	Simulation::Terrain::Territory::IsLake	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2ccf750	Simulation::Terrain::Territory::IsSea	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2cec430	Simulation::Terrain::Boundaries::Boundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2cec700	Simulation::Terrain::Areas::GetCountOfSize	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supplied area counts.
+0x2cec970	Simulation::Terrain::Areas::GetSizeNthSmallest	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Positive rank. Supplied area counts.
+0x2cecfe0	Simulation::Terrain::Areas::LargerFirst	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	-
+0x2d01840	GameCore::Map::Continent::Instance::Initialize	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	DWARF offsets 0/4/8/12. Water ignored and boundaries at +16 preserved.
+0x2d01860	GameCore::Map::Continent::Instance::GetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d01870	GameCore::Map::Continent::Instance::SetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d01880	GameCore::Map::Continent::Instance::ChangePlotCount	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d01890	GameCore::Map::Continent::Instance::SetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d04530	Simulation::Terrain::Territory::SetName	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Resolved terrain classes and localized names.
+0x2d12ff0	GameCore::Map::Continent::Instance::ChangeFertility	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d14690	GameCore::Map::Terrain::Builder::GetRandom	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d146a0	GameCore::Map::Terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	Coordinate overload.
+0x2d146e0	GameCore::Map::Terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp terrain_changes	implemented	Report and appeal hooks.
+0x2d14770	GameCore::Map::Terrain::Builder::ApplyTerrainType	tests/GameCore/Map/Terrain/Builder.cpp terrain_changes, crossings	implemented	Initialized counts, map and edge state. Impassability cleanup remains a harvest callback.
+0x2d15910	GameCore::Map::Terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp combined_terrain	implemented	Coordinate overload with continent.
+0x2d15950	GameCore::Map::Terrain::Builder::SetTerrainType	tests/GameCore/Map/Terrain/Builder.cpp combined_terrain	implemented	Plot overload with continent. Supplied reporting and appeal.
+0x2d159f0	GameCore::Map::Terrain::Builder::SetContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d15af0	GameCore::Map::Terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	Coordinate and direction overload for valid plots.
+0x2d15b30	GameCore::Map::Terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features, layouts	implemented	Direction overload.
+0x2d15b60	GameCore::Map::Terrain::Builder::ApplyFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features, layouts	implemented	Shared with harvest clearance. Supply subscribers and impassability cleanup.
+0x2d15e60	GameCore::Map::Terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Coordinate overload for valid plots.
+0x2d15ea0	GameCore::Map::Terrain::Builder::SetFeatureType	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Parameter overload.
+0x2d15eb0	GameCore::Map::Terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Origin overload.
+0x2d161c0	GameCore::Map::Terrain::Builder::GetFeaturePlacementPlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Valid coordinates and multi-tile indices.
+0x2d16210	GameCore::Map::Terrain::Builder::GetFeaturePlacementPlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Multi-tile features require definition indices.
+0x2d162b0	GameCore::Map::Terrain::Builder::GetMultiTileFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
+0x2d16520	GameCore::Map::Terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Valid coordinates.
+0x2d16550	GameCore::Map::Terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Shared layout store.
+0x2d16610	GameCore::Map::Terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
+0x2d16800	GameCore::Map::Terrain::Builder::GetInlandCorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d16920	GameCore::Map::Terrain::Builder::HasCoastAtSECorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d169c0	GameCore::Map::Terrain::Builder::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16ac0	GameCore::Map::Terrain::Builder::SendRiverChangedEvent	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16b50	GameCore::Map::Terrain::Builder::SetWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16c50	GameCore::Map::Terrain::Builder::SetNWOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.
+0x2d16d50	GameCore::Map::Terrain::Builder::SetNEOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16df0	GameCore::Map::Terrain::Builder::SendCliffChangedEvent	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16e80	GameCore::Map::Terrain::Builder::SetWOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16f20	GameCore::Map::Terrain::Builder::SetNWOfCliff	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d16fc0	GameCore::Map::Terrain::Builder::SetCliffOnEdge	tests/GameCore/Map/Terrain/Builder.cpp cliff_changes	implemented	Report subscriber supplied.
+0x2d17090	GameCore::Map::Terrain::Builder::GetClosestContinentType	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d17170	GameCore::Map::Terrain::Builder::GetClosestWater	tests/GameCore/Map/Terrain/Builder.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
+0x2d17390	GameCore::Map::Terrain::Builder::GetFractalFlags	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d173c0	GameCore::Map::Terrain::Builder::AnalyzeChokepoints	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supply region recalculation.
+0x2d173e0	GameCore::Map::Terrain::Builder::StampContinents	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Resolved map and continent definitions. Supply area counts and region building.
+0x2d17620	GameCore::Map::Terrain::Builder::StampContinentsByArea	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	Supply region building.
+0x2d17660	GameCore::Map::Terrain::Builder::CanHaveFeature	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Index overload.
+0x2d176c0	GameCore::Map::Terrain::Builder::CanHaveFeature	tests/GameCore/Map/Terrain/Builder.cpp placement, distances, shapes	implemented	Supply resolved definition lists, map and landmass state.
+0x2d17d50	GameCore::Map::Terrain::Builder::NaturalWonderDistanceCheck	tests/GameCore/Map/Terrain/Builder.cpp distances	implemented	-
+0x2d17e70	GameCore::Map::Terrain::Builder::CanHaveMultiTiled	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d17ee0	GameCore::Map::Terrain::Builder::IsNearFeature	tests/GameCore/Map/Terrain/Builder.cpp distances	implemented	-
+0x2d18b10	GameCore::Map::Terrain::Builder::TwoAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d18bd0	GameCore::Map::Terrain::Builder::TryTwoAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
+0x2d18c70	GameCore::Map::Terrain::Builder::ThreeAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d18d20	GameCore::Map::Terrain::Builder::TryThreeAdjacent	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
+0x2d18e40	GameCore::Map::Terrain::Builder::ThreeTriangle	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d18f00	GameCore::Map::Terrain::Builder::TryThreeTriangle	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
+0x2d19020	GameCore::Map::Terrain::Builder::FourL	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d190d0	GameCore::Map::Terrain::Builder::TryFourL	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
+0x2d19260	GameCore::Map::Terrain::Builder::FourParallelogram	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d19320	GameCore::Map::Terrain::Builder::TryFourParallelogram	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One valid direction.
+0x2d194c0	GameCore::Map::Terrain::Builder::FindClosestPrimaryContinent	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	Supplied landmass centroids.
+0x2d195a0	GameCore::Map::Terrain::Builder::HasAdjacentLake	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Logical scan result. Native callers discard it.
+0x2d19650	Simulation::Terrain::ContainsIndex	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	-
+0x2d19770	GameCore::Map::Terrain::Builder::VisitContinent	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2d19880	GameCore::Map::Terrain::Builder::VisitWater	tests/GameCore/Map/Terrain/Builder.cpp water_search	implemented	Supply landmass sizes and shallow terrain rows.
+0x2d19af0	Simulation::Terrain::ShuffleContinents	tests/GameCore/Map/Terrain/Builder.cpp stamping	implemented	-
+0x2d19ba0	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Both flags.
+0x2d1e1d0	GameCore::Map::Territory::Container::Get	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Read the current map component via the explicit game context.
+0x2d1ead0	GameCore::Map::Territory::Container::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb20	GameCore::Map::Territory::Container::EditAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb50	GameCore::Map::Territory::Container::SetAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
+0x2d1eb90	GameCore::Map::Territory::Container::SetAtPlot	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
+0x2d1f500	GameCore::Map::Territory::Container::Find	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Supplied active territory slots.
+0x2d1fee0	GameCore::Map::Territory::Container::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territories	implemented	Initialized territory ID map.
+0x2d57890	Simulation::Terrain::MakeShuffledArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d57e00	Simulation::Terrain::ShuffleArray	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
+0x2d73af0	Simulation::Terrain::FeatureCheckOptions::FeatureCheckOptions	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	One flag.
+0x2dd3dd0	GameCore::Map::Terrain::Builder::AddVolcano	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Supply StoreVolcanoData.
+0x2dd3eb0	Simulation::Terrain::Discovery::DiscoverVolcano	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Bound normal volcano list.
+0x2dd3f30	Simulation::Terrain::Discovery::ChooseVolcanoName	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Resolved links and major roster. Gameplay RNG.
+0x2dd5dd0	GameCore::Map::Terrain::Builder::IsVolcano	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	-
+0x2dd5ea0	GameCore::Map::Terrain::Builder::GetVolcanoAt	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	Bound volcano lists and initialized plot lookup.
+0x2dd6c30	GameCore::Map::Terrain::Builder::IsVolcanoInGame	tests/GameCore/Map/Terrain/Builder.cpp discovery	implemented	-
+0x2dd6dc0	GameCore::Map::Terrain::Builder::AddNaturalWonderVolcano	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Logical list kind and index.
+0x2dd8310	GameCore::Map::Terrain::Builder::OnFeatureChanged	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
+0x2dd8400	GameCore::Map::Terrain::Builder::OnFeatureChanged	tests/GameCore/Map/Terrain/Builder.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.
+0x2deda20	GameCore::Map::Terrain::Manager::Get	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
+0x2deda40	GameCore::Map::Terrain::Manager::Get(const GameCore::Map::Instance* parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2deda60	GameCore::Map::Terrain::Manager::Get(const GameCore::Map::Instance& parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2deda80	GameCore::Map::Terrain::Manager::Edit	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
+0x2dedaa0	GameCore::Map::Terrain::Manager::Edit(GameCore::Map::Instance* parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2dedac0	GameCore::Map::Terrain::Manager::Edit(GameCore::Map::Instance& parent)	tests/GameCore/Map/Terrain/Builder.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2df0100	GameCore::Map::Terrain::Manager::Initialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df0110	GameCore::Map::Terrain::Manager::Uninitialize	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df0120	GameCore::Map::Terrain::Manager::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df0340	GameCore::Map::Terrain::Manager::DiscoverTerritory	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved map size, XP2 thresholds, terrain classes and localized names.
+0x2df0820	GameCore::Map::Terrain::Manager::ChooseMountainName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0a20	GameCore::Map::Terrain::Manager::ChooseDesertName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0c20	GameCore::Map::Terrain::Manager::ChooseLakeName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df0e20	GameCore::Map::Terrain::Manager::ChooseSeaName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df1020	GameCore::Map::Terrain::Manager::ChooseOceanName	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved links and major roster. Gameplay RNG.
+0x2df1220	GameCore::Map::Terrain::Manager::IsDesertInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df1280	Simulation::Terrain::IsNameUsable	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	Resolved references and major roster.
+0x2df1380	GameCore::Map::Terrain::Manager::IsMountainInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df13e0	GameCore::Map::Terrain::Manager::IsLakeInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df13f0	GameCore::Map::Terrain::Manager::IsOceanInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df1400	GameCore::Map::Terrain::Manager::IsSeaInGame	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df1410	Simulation::Terrain::IsNamedTerritoryInList	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-
+0x2df1450	GameCore::Map::Terrain::Manager::FillCache(Id plot, Simulation::Climate::Lowland* out) const	tests/GameCore/Map/Terrain/Builder.cpp lowland_rivers	implemented	Copies all seven CoastalLowLand1 fields via the simulation lowland row, without ABI padding.
+0x2df2770	GameCore::Map::Terrain::Manager::GetParent	tests/GameCore/Map/Terrain/Builder.cpp territory_names	implemented	-

@@ -8,7 +8,7 @@ the initializer in `linux-runtime/initialize-dwarf.txt`. The pinned XP2
 implementation distinguishes this player component from the global game
 name manager.
 
-Construct `initialization::NameManager` once per player with the same
+Construct `GameCore::Player::NameManager` once per player with the same
 `StartingGrants` used for unit creation. Supply the civilization's name
 keys in the same order as the female and modern flags on `GrantPlayer::names`.
 Keep those strings alive while the manager is in use. The name selector

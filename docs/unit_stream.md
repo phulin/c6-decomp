@@ -1,6 +1,6 @@
 # Linux XP2 unit records
 
-`initialization::UnitStream` models the individual Core unit writer at
+`Simulation::Initialization::UnitStream` models the individual Core unit writer at
 `0x2c22d00` and reader at `0x2c231f0`. Version 28 contains 73 fields after
 the version number. The domain comes from the restored definition. The final
 field is the host property map. Archive delta tracking uses another format.

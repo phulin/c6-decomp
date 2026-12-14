@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x265a200	c6::initialization::PlayerHeroesStream::WriteIndexHashArray	tests/Serialization/PlayerHeroesStream.cpp flags	implemented	Class hashes in collection order. Requires one flag per definition.
-0x265b700	c6::initialization::PlayerHeroesStream::HashToIndex	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Accepts a collection index or a hash in the supplied catalog.
-0x265b900	c6::initialization::PlayerHeroesStream::ReadIndexHashArray	tests/Serialization/PlayerHeroesStream.cpp flags	implemented	Unknown classes consume their bool. Omitted flags retain prior state.
-0x269b310	c6::initialization::PlayerHeroesStream::WriteHeroes	tests/Serialization/PlayerHeroesStream.cpp versions, player_body, archived	implemented	Version 6. Archived examples have no class definitions.
-0x269b3a0	c6::initialization::PlayerHeroesStream::ReadHeroes	tests/Serialization/PlayerHeroesStream.cpp versions, player_body, archived	implemented	Versions 1 through 6. Supply prior state and flag storage. Archive synchronization excluded.
-0x269b4c0	c6::initialization::PlayerHeroesStream::WriteWeight	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Signed weight after class hash.
-0x269b500	c6::initialization::PlayerHeroesStream::ReadWeight	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Consumes the nested version without branching.
-0x269b540	c6::initialization::PlayerHeroesStream::WriteClaim	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Uses era hashes from the game's history archive.
-0x269b5a0	c6::initialization::PlayerHeroesStream::ReadClaim	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Before version 6 last era retains its prior value.
-0x269ee50	c6::heroes::Claim::Claim	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Default constructor sets all fields to -1.
-0x269f2d0	c6::initialization::PlayerHeroesStream::ReadWeights	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Clears the destination before reading the count. Allocator capacity is local.
-0x269fa60	c6::initialization::PlayerHeroesStream::ReadClaims	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Constructs new rows before decoding each claim. Allocator capacity is local.
-0x26a2af0	c6::initialization::PlayerHeroesStream::WriteWeights	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Count followed by versioned weights in vector order.
-0x26a39e0	c6::initialization::PlayerHeroesStream::WriteClaims	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Preserves duplicate claims.
-0x2d4fa40	c6::initialization::PlayerHeroesStream::WriteClass	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Supplied class hashes.
-0x2d4fa70	c6::initialization::PlayerHeroesStream::ReadClass	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Unresolved class maps to -1.
-0x2d514a0	c6::initialization::PlayerHeroesStream::WriteIndexToHash	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Unsigned little-endian word.
-0x2d51b40	c6::initialization::PlayerHeroesStream::IndexToHash	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Known hashes pass through. Unknown references become UINT32_MAX.
+0x265a200	Simulation::Initialization::PlayerHeroesStream::WriteIndexHashArray	tests/Serialization/PlayerHeroesStream.cpp flags	implemented	Class hashes in collection order. Requires one flag per definition.
+0x265b700	Simulation::Initialization::PlayerHeroesStream::HashToIndex	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Accepts a collection index or a hash in the supplied catalog.
+0x265b900	Simulation::Initialization::PlayerHeroesStream::ReadIndexHashArray	tests/Serialization/PlayerHeroesStream.cpp flags	implemented	Unknown classes consume their bool. Omitted flags retain prior state.
+0x269b310	Simulation::Initialization::PlayerHeroesStream::WriteHeroes	tests/Serialization/PlayerHeroesStream.cpp versions, player_body, archived	implemented	Version 6. Archived examples have no class definitions.
+0x269b3a0	Simulation::Initialization::PlayerHeroesStream::ReadHeroes	tests/Serialization/PlayerHeroesStream.cpp versions, player_body, archived	implemented	Versions 1 through 6. Supply prior state and flag storage. Archive synchronization excluded.
+0x269b4c0	Simulation::Initialization::PlayerHeroesStream::WriteWeight	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Signed weight after class hash.
+0x269b500	Simulation::Initialization::PlayerHeroesStream::ReadWeight	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Consumes the nested version without branching.
+0x269b540	Simulation::Initialization::PlayerHeroesStream::WriteClaim	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Uses era hashes from the game's history archive.
+0x269b5a0	Simulation::Initialization::PlayerHeroesStream::ReadClaim	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Before version 6 last era retains its prior value.
+0x269ee50	GameCore::Player::HeroClaimData::HeroClaimData	tests/Serialization/PlayerHeroesStream.cpp entries	implemented	Default constructor sets all fields to -1.
+0x269f2d0	Simulation::Initialization::PlayerHeroesStream::ReadWeights	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Clears the destination before reading the count. Allocator capacity is local.
+0x269fa60	Simulation::Initialization::PlayerHeroesStream::ReadClaims	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Constructs new rows before decoding each claim. Allocator capacity is local.
+0x26a2af0	Simulation::Initialization::PlayerHeroesStream::WriteWeights	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Count followed by versioned weights in vector order.
+0x26a39e0	Simulation::Initialization::PlayerHeroesStream::WriteClaims	tests/Serialization/PlayerHeroesStream.cpp sequences	implemented	Preserves duplicate claims.
+0x2d4fa40	Simulation::Initialization::PlayerHeroesStream::WriteClass	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Supplied class hashes.
+0x2d4fa70	Simulation::Initialization::PlayerHeroesStream::ReadClass	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Unresolved class maps to -1.
+0x2d514a0	Simulation::Initialization::PlayerHeroesStream::WriteIndexToHash	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Unsigned little-endian word.
+0x2d51b40	Simulation::Initialization::PlayerHeroesStream::IndexToHash	tests/Serialization/PlayerHeroesStream.cpp class_types	implemented	Known hashes pass through. Unknown references become UINT32_MAX.

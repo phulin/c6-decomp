@@ -1,72 +1,72 @@
 rva	implementation	test	status	limits
-0x2003940	c6::plot_yield::Players::GetValidPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
-0x2004fc0	c6::plot_yield::Players::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
-0x2005000	c6::plot_yield::Players::IsValidRange	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
+0x2003940	Simulation::PlotYield::Players::GetValidPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
+0x2004fc0	Simulation::PlotYield::Players::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied player slot mapping
+0x2005000	Simulation::PlotYield::Players::IsValidRange	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
 0x206f0d0	Data::TypedVariant::AsInt	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x206f270	Data::TypedVariant::AsUnsigned	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x206fd60	Data::TypedVariant::Set	tests/GameEffects/Effects/Plot.cpp properties	implemented	Logical scalar and flags. Omits native allocation metadata.
-0x21c4950	c6::plot_yield::Definitions::NormalizeYields	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
-0x21f1070	c6::plot_yield::YieldTypes::NameToYieldType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
-0x23f1cb0	c6::plot_yield::PlotYieldData::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
-0x2421440	c6::plot_yield::ImprovementInstance::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x21c4950	GameCore::AI::ValueManager::NormalizeYields	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Supplied strategic bonus when a player is present, finite in-range definition weights
+0x21f1070	Simulation::PlotYield::YieldTypes::NameToYieldType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Supplied global yield indices
+0x23f1cb0	GameEffects::PlotYieldData::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
+0x2421440	GameCore::Map::Improvement::Instance::IsValid	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
 0x24295b0	Data::TypedVariant::Clear	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
-0x26ad560	c6::plot_yield::Definitions::AreSameOrReplacement	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	-
-0x27f7e80	c6::plot_yield::CachedPlot::IsFinalKindOf	tests/GameCore/Map/Plot/Yields.cpp CheckCachedPlot	implemented	-
-0x28645d0	c6::plot_yield::Rules::GetBuildingsAtLocation	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Inline-vector overload
-0x2870f70	c6::plot_yield::Player::GetTerrainWorkImpassable	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
-0x2885790	c6::plot_yield::CityState::HasDistrict	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	District IDs resolved in city order
-0x288b060	c6::plot_yield::Rules::HasDroughtPrevention	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	Supplied city hexspace plots and XP2 rules
-0x28980d0	c6::plot_yield::CityState::GetCityTerrainAdjacentImprovementModifier	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Returns Q8
-0x2898170	c6::plot_yield::CityState::HasCityTerrainAdjacentImprovementModifier	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
-0x2898490	c6::plot_yield::CityState::GetYieldPerTerrainClassCitiesImprovement	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
+0x26ad560	GameCore::AI::ValueManager::AreSameOrReplacement	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	-
+0x27f7e80	GameCore::Cache::Map::Plot::Instance::IsFinalKindOf	tests/GameCore/Map/Plot/Yields.cpp CheckCachedPlot	implemented	-
+0x28645d0	GameCore::Map::Improvement::Yields::GetBuildingsAtLocation	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Inline-vector overload
+0x2870f70	Simulation::PlotYield::Player::GetTerrainWorkImpassable	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	-
+0x2885790	Simulation::PlotYield::CityState::HasDistrict	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	District IDs resolved in city order
+0x288b060	GameCore::Map::Improvement::Yields::HasDroughtPrevention	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	Supplied city hexspace plots and XP2 rules
+0x28980d0	Simulation::PlotYield::CityState::GetCityTerrainAdjacentImprovementModifier	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Returns Q8
+0x2898170	Simulation::PlotYield::CityState::HasCityTerrainAdjacentImprovementModifier	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
+0x2898490	Simulation::PlotYield::CityState::GetYieldPerTerrainClassCitiesImprovement	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
 0x28e3e40	Data::TypedVariant::AsMap	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	Resolved map pointer for type tag 10.
-0x2969e40	c6::plot_yield::Climate::GetActiveDroughtTypeAtPlot	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
-0x29cec50	c6::plot_yield::GreatPeople::CountPeopleReceivedByPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Class overload
-0x2a3e750	c6::plot_yield::ImprovementInstance::GetType	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e790	c6::plot_yield::ImprovementInstance::IsPillaged	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7a0	c6::plot_yield::ImprovementInstance::HasDirection	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7d0	c6::plot_yield::ImprovementInstance::GetProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e7f0	c6::plot_yield::ImprovementInstance::GetDirections	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2a3e8c0	c6::plot_yield::ImprovementInstance::EditProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Requires a mutable improvement handle.
-0x2a3ed30	c6::plot_yield::Rules::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement XY lookup without contribution output.
-0x2a3ed90	c6::plot_yield::Rules::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Uses political owner
-0x2a3edf0	c6::plot_yield::Rules::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement PlotCoord lookup without contribution output.
-0x2a3ee50	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement overload with prehashed contribution IDs
-0x2a3f150	c6::plot_yield::Rules::GetPlayerYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Adjacency overload with resolved district and visibility data
-0x2a3fc60	c6::plot_yield::Rules::GetPlayerBonusYieldFromModifiers	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller binds temporary effects manager, returns Q8
-0x2a3fd30	c6::plot_yield::Rules::GetPlayerBonusTechYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Initialized technology graph, returns Q8
-0x2a3fe40	c6::plot_yield::Rules::GetPlayerBonusCivicYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Initialized civic graph, returns Q8
-0x2a3ff50	c6::plot_yield::Rules::IsBonusValid	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Supplied civilization and leader traits
-0x2a41070	c6::plot_yield::MapChange::MatchesOtherDistrictPlot	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller supplies map changes.
-0x2a41090	c6::plot_yield::MapChange::MatchesSpecificDistrictPlot	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller supplies map changes.
-0x2b13060	c6::plot_yield::Player::GetYieldChangePerEarnedGreatPersonClassOnResource	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
-0x2b130e0	c6::plot_yield::Rules::CalculateYieldChangePerEarnedGreatPersonClassOnResource	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Game timeline and class definitions supplied
-0x2b6c6c0	c6::plot_yield::Rules::IsResourceVisible	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Initialized unlock masks and acyclic suzerain links
-0x2b6c8b0	c6::plot_yield::Rules::GetPlayerVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	-
-0x2b80470	c6::plot_yield::Rules::GetNumDifferentTerrainTypesForCities	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Requires all city centers and terrain class references
-0x2bc1990	c6::plot_yield::Player::GetRevealedResourceType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Resolved visibility layer
-0x2bc8100	c6::plot_yield::Rules::IsWonderComplete	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Resolved city buildings
-0x2bc8170	c6::plot_yield::Plot::IsCity	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	CityAttributes on valid district definitions
-0x2bc81b0	c6::plot_yield::Plot::GetDistrictType	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8200	c6::plot_yield::Plot::IsDistrictComplete	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8250	c6::plot_yield::Plot::IsDistrictPillaged	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
-0x2bc8d80	c6::plot_yield::Plot::IsFinalKindOf	tests/GameCore/Map/Plot/Yields.cpp CheckCachedPlot	implemented	-
-0x2bc9650	c6::plot_yield::Rules::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Explicit player and natural-only flag
-0x2bc9690	c6::plot_yield::Rules::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Supplied local observer
-0x2bc96c0	c6::plot_yield::Rules::GetAppeal	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Use appeal::Instance::BindMap or supply unowned calculation.
-0x2bc97d0	c6::plot_yield::Plot::IsWater	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
-0x2bca640	c6::plot_yield::Plot::IsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
-0x2bca6d0	c6::plot_yield::Plot::GetImprovement	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2bca7f0	c6::plot_yield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2bca810	c6::plot_yield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	Keyed containers supplied as resolved maps. Host accepts type tags 10 and 22.
-0x2bca850	c6::plot_yield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
-0x2bca8d0	c6::plot_yield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Standard mutable keyed containers. Existing incompatible values return null.
-0x2bcaa30	c6::plot_yield::Plot::EditImprovement	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
-0x2bcae70	c6::plot_yield::ImprovementInstance::ImprovementInstance	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
-0x2bcba20	c6::plot_yield::Rules::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player index and observer bypass
-0x2bcba50	c6::plot_yield::Rules::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player reference overload
-0x2bf5ad0	c6::plot_yield::Rules::GetYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
-0x2bf6b70	c6::plot_yield::CityState::GetYieldPerFlood	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
-0x2dd39b0	c6::plot_yield::FeatureManager::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	Initialized sparse data and default list
-0x2de4080	c6::plot_yield::River::GetFloods	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Supplied flood history
-0x1fcd1c0	c6::plot_yield::Resource::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckResourceIndex	implemented	Supplied collection index.
+0x2969e40	Simulation::PlotYield::Climate::GetActiveDroughtTypeAtPlot	tests/GameCore/Map/Plot/Yields.cpp CheckDrought	implemented	Supplied drought ID resolutions and plot lists
+0x29cec50	Simulation::PlotYield::GreatPeople::CountPeopleReceivedByPlayer	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Class overload
+0x2a3e750	GameCore::Map::Improvement::Instance::GetType	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2a3e790	GameCore::Map::Improvement::Instance::IsPillaged	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2a3e7a0	GameCore::Map::Improvement::Instance::HasDirection	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2a3e7d0	GameCore::Map::Improvement::Instance::GetProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2a3e7f0	GameCore::Map::Improvement::Instance::GetDirections	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2a3e8c0	GameCore::Map::Improvement::Instance::EditProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Requires a mutable improvement handle.
+0x2a3ed30	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement XY lookup without contribution output.
+0x2a3ed90	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Uses political owner
+0x2a3edf0	GameCore::Map::Improvement::Yields::GetYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement PlotCoord lookup without contribution output.
+0x2a3ee50	GameCore::Map::Improvement::Yields::GetPlayerYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Improvement overload with prehashed contribution IDs
+0x2a3f150	GameCore::Map::Improvement::Yields::GetPlayerYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Adjacency overload with resolved district and visibility data
+0x2a3fc60	GameCore::Map::Improvement::Yields::GetPlayerBonusYieldFromModifiers	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller binds temporary effects manager, returns Q8
+0x2a3fd30	GameCore::Map::Improvement::Yields::GetPlayerBonusTechYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Initialized technology graph, returns Q8
+0x2a3fe40	GameCore::Map::Improvement::Yields::GetPlayerBonusCivicYieldFrom	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Initialized civic graph, returns Q8
+0x2a3ff50	GameCore::Map::Improvement::Yields::IsBonusValid	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Supplied civilization and leader traits
+0x2a41070	Simulation::PlotYield::MapChange::MatchesOtherDistrictPlot	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller supplies map changes.
+0x2a41090	Simulation::PlotYield::MapChange::MatchesSpecificDistrictPlot	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Caller supplies map changes.
+0x2b13060	Simulation::PlotYield::Player::GetYieldChangePerEarnedGreatPersonClassOnResource	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
+0x2b130e0	GameCore::Map::Improvement::Yields::CalculateYieldChangePerEarnedGreatPersonClassOnResource	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Game timeline and class definitions supplied
+0x2b6c6c0	GameCore::Map::Improvement::Yields::IsResourceVisible	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Initialized unlock masks and acyclic suzerain links
+0x2b6c8b0	GameCore::Map::Improvement::Yields::GetPlayerVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	-
+0x2b80470	GameCore::Map::Improvement::Yields::GetNumDifferentTerrainTypesForCities	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Requires all city centers and terrain class references
+0x2bc1990	Simulation::PlotYield::Player::GetRevealedResourceType	tests/GameCore/Map/Plot/Yields.cpp CheckNamesAndPlayers	implemented	Resolved visibility layer
+0x2bc8100	GameCore::Map::Improvement::Yields::IsWonderComplete	tests/GameCore/Map/Plot/Yields.cpp CheckAdjacency	implemented	Resolved city buildings
+0x2bc8170	Simulation::PlotYield::Plot::IsCity	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	CityAttributes on valid district definitions
+0x2bc81b0	Simulation::PlotYield::Plot::GetDistrictType	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8200	Simulation::PlotYield::Plot::IsDistrictComplete	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8250	Simulation::PlotYield::Plot::IsDistrictPillaged	tests/GameCore/Map/Plot/Yields.cpp CheckDistricts	implemented	Resolved district instance
+0x2bc8d80	Simulation::PlotYield::Plot::IsFinalKindOf	tests/GameCore/Map/Plot/Yields.cpp CheckCachedPlot	implemented	-
+0x2bc9650	GameCore::Map::Improvement::Yields::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Explicit player and natural-only flag
+0x2bc9690	GameCore::Map::Improvement::Yields::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Supplied local observer
+0x2bc96c0	GameCore::Map::Improvement::Yields::GetAppeal	tests/GameCore/Map/Plot/Yields.cpp CheckBonuses	implemented	Use GameCore::Rules::Appeal::Instance::BindMap or supply unowned calculation.
+0x2bc97d0	Simulation::PlotYield::Plot::IsWater	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
+0x2bca640	Simulation::PlotYield::Plot::IsNaturalWonder	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	-
+0x2bca6d0	Simulation::PlotYield::Plot::GetImprovement	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2bca7f0	Simulation::PlotYield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2bca810	Simulation::PlotYield::Plot::GetDynamicProperties	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	Keyed containers supplied as resolved maps. Host accepts type tags 10 and 22.
+0x2bca850	Simulation::PlotYield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
+0x2bca8d0	Simulation::PlotYield::Plot::EditDynamicProperties	tests/GameEffects/Effects/Plot.cpp properties	implemented	Standard mutable keyed containers. Existing incompatible values return null.
+0x2bcaa30	Simulation::PlotYield::Plot::EditImprovement	tests/GameEffects/Effects/Plot.cpp properties	implemented	-
+0x2bcae70	GameCore::Map::Improvement::Instance::Instance	tests/GameCore/Map/Plot/Yields.cpp CheckProperties	implemented	-
+0x2bcba20	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player index and observer bypass
+0x2bcba50	GameCore::Map::Improvement::Yields::GetVisibleResource	tests/GameCore/Map/Plot/Yields.cpp CheckVisibility	implemented	Player reference overload
+0x2bf5ad0	GameCore::Map::Improvement::Yields::GetYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase, CheckDistricts, CheckLateBonuses, CheckDrought, CheckBonuses, CheckCachedPlot, CheckProperties	implemented	Live and cached plots with valid map coordinates. Initialized rule data and standard typed properties.
+0x2bf6b70	Simulation::PlotYield::CityState::GetYieldPerFlood	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	-
+0x2dd39b0	Simulation::PlotYield::FeatureManager::GetPlotYield	tests/GameCore/Map/Plot/Yields.cpp CheckBase	implemented	Initialized sparse data and default list
+0x2de4080	GameCore::Map::River::Instance::GetFloods	tests/GameCore/Map/Plot/Yields.cpp CheckLateBonuses	implemented	Supplied flood history
+0x1fcd1c0	GameCore::Definition::Resource::GetCollectionIndex	tests/GameCore/Map/Plot/Yields.cpp CheckResourceIndex	implemented	Supplied collection index.

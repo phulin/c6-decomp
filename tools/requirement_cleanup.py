@@ -17,7 +17,7 @@ from row_lifetimes import TYPES
 from special_members import Native, compile_probe, eastl_flags, objdump, relocated_body
 
 PREFIX = "GameEffects::Requirements::"
-HOST = "c6::requirements::"
+HOST = "Simulation::Requirements::"
 UNSUBSCRIBE, HANDLE = "1f63960", "1fb9748"
 # Explicit unsubscribe order, by DWARF field index, when different from declaration order.
 ORDER = {"AllianceSharesSecretSociety": [1, 0], "PlayerIsSuzerain": [0, 2, 1, 3],
@@ -81,7 +81,7 @@ def check_registry(native, slots, types):
             base, = types[owner]["bases"]
             require(base["name"] == parent and base["offset"] == 0 and base["access"] == "public", owner)
         name = parent.split("::")[-1]
-        source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
+        require(owner == target, owner)
         source += f"static_assert(std::is_convertible_v<{target}*, {parent}*>);\n"
         source += f'extern "C" void drop_{name}({parent}* p) {{ delete p; }}\n'
         source += f'extern "C" void end_{name}({parent}* p) {{ p->~{name}(); }}\n'
@@ -112,7 +112,8 @@ def check_registry(native, slots, types):
             "simulator callback bindings")
     teardown = [call for call in calls[7:] if "terminate" not in call]
     require(len(teardown) == 5 and all(k in call for k, call in zip(
-        ["TemporaryRequirements", "SimpleRequirementSet", "weak_ptr", "SetDefinition", "10Definition"], teardown)), system)
+        ["TemporaryRequirements", "SimpleRequirementSet", "weak_ptr",
+         "SimpleRequirementSetDefinition", "SimpleRequirementDefinition"], teardown)), system)
     native_calls = list(member_calls(native.body("0x2337dd0")))
     require(native_calls == list(zip(
         "1f7c710 1ea2ca0 1faa7a0 1f8ebb0 1e6acd0 1e8ce40 1f16730 1e15a80".split(),
@@ -255,7 +256,7 @@ def check_objects(folder, sources, inventory):
         relocs = objdump(path, "-r")
         for block in relocs.split("RELOCATION RECORDS FOR [.text.")[1:]:
             key = block.partition("]:")[0]
-            if key.endswith("D2Ev") and key.startswith(("_ZN2c6", "_ZN11GameEffects")):
+            if key.endswith("D2Ev") and key.startswith(("_ZN10Simulation", "_ZN11GameEffects")):
                 calls = re.findall(r"R_X86_64_PLT32\s+(\w+)", block.partition("\n\n")[0])
                 require(transfers.setdefault(key, calls) == calls, key)
         functions = {}
@@ -300,7 +301,11 @@ def check_cleanup_paths(seen, transfers):
             else:
                 yield callee
 
-    roots = {symbol(HOST + name, "D2") for name in ("SimpleRequirement", "ConstRequirement")}
+    # These requirements own native message handles instead of signal closures.
+    handle_owners = {PREFIX + name for name in (
+        "AllianceSharesSecretSociety", "PlayerHasMostWMDCityHits", "PlayerIsDifferentSecretSociety",
+        "PlayerIsSameSecretSociety", "PlayerNukeLover", "TeamHasMostWMDCityHits")}
+    roots = {symbol(PREFIX + name, "D2") for name in ("SimpleRequirement", "ConstRequirement")}
     for owner, complete in seen.items():
         calls = list(trace(complete))
         require(roots.intersection(calls), f"{owner}: missing base teardown")
@@ -308,7 +313,7 @@ def check_cleanup_paths(seen, transfers):
             disconnect = calls.index("_ZNKSt8functionIFvvEEclEv")
             release = next(i for i, call in enumerate(calls) if "SimpleRequirementSet" in call)
             require(disconnect < release, owner)
-        if complete.startswith("_ZN11GameEffects"):
+        if owner in handle_owners:
             handles = calls.count("_ZN8GameCore7Message6HandleD2Ev")
             require(handles and calls[1:1+handles] ==
                     ["_ZN8GameCore7Message6Handle11UnsubscribeEv"] * handles, owner)
@@ -322,7 +327,7 @@ def check_cleanup_paths(seen, transfers):
 def callers(homes, inventory):
     source = "".join(f'#include "{m}.hpp"\n' for m in sorted(homes))
     for owner, (target, _, _) in inventory.items():
-        source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
+        require(owner == target, owner)
         source += f"static_assert(std::is_convertible_v<{target}*, GameEffects::IRequirement*>);\n"
     for name in ("SimpleRequirement", "ConstRequirement", "PlotRequirement",
                  "AdjacentPlotRequirement", "AttackerPlotRequirement"):

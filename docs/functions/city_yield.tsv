@@ -1,41 +1,41 @@
 rva	implementation	test	status	limits
-0x26ac150	c6::CityYields::GetGenericEquivalent	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Resolved base references.
-0x26ad840	c6::CityYields::GetYieldOffsetFromFaith	tests/GameCore/City/Yields.cpp CheckFaith	implemented	-
-0x2854780	c6::CityYields::GetProductionYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Stock production yield index. Current kind.
-0x28547b0	c6::CityYields::GetProductionYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Stock production yield index. Explicit kind.
-0x28654c0	c6::CityYields::GetYieldModifier	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
-0x2865510	c6::CityYields::FindYieldModifier	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
-0x2865780	c6::CityYields::GetYieldChange	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Live prerequisite replacement and district yield with bound production, otherwise supplied.
-0x2865970	c6::CityYields::FindYieldChange	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Supplied owner building replacements.
-0x2865b00	c6::CityYields::GetYieldChangeFromFeature	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
-0x2865d10	c6::CityYields::GetYieldChangeCityStates	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
-0x2865d50	c6::CityYields::FindYieldChangeCityStates	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Supplied owner building replacements.
-0x286f450	c6::CityCitizens::GetPlotWorkers	tests/GameCore/City/Commands/Manager.cpp plot_workers, recorded_citizen	implemented	Plot overload uses the parent city and map. Local null guard.
-0x2889060	c6::CityYields::GetGoldFromCitizens	tests/GameCore/City/Yields.cpp CheckPopulation	implemented	-
-0x2894950	c6::CityYields::OnGameStateLocked	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Host owns the lock flag and dispatches transitions.
-0x2894ea0	c6::CityYields::CalculateYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Current queue kind. Numeric steps only.
-0x2896100	c6::CityYields::CalculateYieldFromDistricts	tests/GameCore/City/Yields.cpp CheckBase	implemented	Placed district yields and production count when bound, otherwise supplied.
-0x2896290	c6::CityYields::GetYieldFromOutgoingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
-0x28962e0	c6::CityYields::GetYieldFromIncomingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
-0x2896330	c6::CityYields::GetYieldFromMajorTradePartners	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied count of outgoing major partners.
-0x28963f0	c6::CityYields::CalculateYieldPerTerrainType	tests/GameCore/City/Yields.cpp CheckTiles	implemented	Supplied working city IDs by plot.
-0x28965a0	c6::CityYields::AddProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Reads city bonuses and live queue multipliers per production kind.
-0x28968f0	c6::CityYields::CalculateProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	-
-0x2896d00	c6::CityYields::CalculateRegionalYield	tests/GameCore/City/Yields.cpp CheckRegional	implemented	Supplied city list and power. Placed regional modifiers take precedence over supplied adjustments.
-0x2896ff0	c6::CityYields::IsAllowIncomingRegionalStacking	tests/GameCore/City/Yields.cpp CheckRegional	implemented	-
-0x2897270	c6::CityYields::GetYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Supplied game lock state. Provide yield definitions for hash queries.
-0x2897370	c6::CityYields::GetYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Explicit kind bypasses cache.
-0x28973c0	c6::CityYields::GetYieldFromBuildings	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
-0x2897cf0	c6::CityYields::AddCityHappinessModifier	tests/GameCore/City/Yields.cpp CheckHappinessModifiers	implemented	Shared yield and Great Person rows.
-0x2897d40	c6::CityYields::RemoveCityHappinessModifier	tests/GameCore/City/Yields.cpp CheckHappinessModifiers	implemented	Signed removal gate and first matching key discard the tail.
-0x2897e70	c6::CityYields::GetCityHappinessYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
-0x28c6bc0	c6::CityYields::GetCalculatedResourceYieldByCount	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
-0x28c6c70	c6::CityYields::GetCalculatedYieldByNumberOfResources	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
-0x28c8770	c6::CityYields::GetYieldFromForeignRoutesPassingThrough	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied passing route count.
-0x291eba0	c6::DistrictYields::GetYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	-
-0x291ebd0	c6::DistrictYields::GetBaseYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Each matching mirror reads the live map.
-0x291ed00	c6::DistrictYields::GetAdjacencyYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Uses plot_yield::Rules and resolved district plot.
-0x291edc0	c6::DistrictYields::GetAppealYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Resolved district plot.
-0x2b60620	c6::WorshipYields::GetReligiousBuildingYieldMultiplier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
-0x2be3590	c6::CityYields::GetHappinessNonFoodYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	Stock Happinesses definitions.
-0x2be36b0	c6::CityYields::GetPowerYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
+0x26ac150	Simulation::CityYields::GetGenericEquivalent	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Resolved base references.
+0x26ad840	Simulation::CityYields::GetYieldOffsetFromFaith	tests/GameCore/City/Yields.cpp CheckFaith	implemented	-
+0x2854780	Simulation::CityYields::GetProductionYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Stock production yield index. Current kind.
+0x28547b0	Simulation::CityYields::GetProductionYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Stock production yield index. Explicit kind.
+0x28654c0	Simulation::CityYields::GetYieldModifier	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
+0x2865510	Simulation::CityYields::FindYieldModifier	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
+0x2865780	Simulation::CityYields::GetYieldChange	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Live prerequisite replacement and district yield with bound production, otherwise supplied.
+0x2865970	Simulation::CityYields::FindYieldChange	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Supplied owner building replacements.
+0x2865b00	Simulation::CityYields::GetYieldChangeFromFeature	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
+0x2865d10	Simulation::CityYields::GetYieldChangeCityStates	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
+0x2865d50	Simulation::CityYields::FindYieldChangeCityStates	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	Supplied owner building replacements.
+0x286f450	GameCore::City::Citizens::GetPlotWorkers	tests/GameCore/City/Commands/Manager.cpp plot_workers, recorded_citizen	implemented	Plot overload uses the parent city and map. Local null guard.
+0x2889060	Simulation::CityYields::GetGoldFromCitizens	tests/GameCore/City/Yields.cpp CheckPopulation	implemented	-
+0x2894950	Simulation::CityYields::OnGameStateLocked	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Host owns the lock flag and dispatches transitions.
+0x2894ea0	Simulation::CityYields::CalculateYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Current queue kind. Numeric steps only.
+0x2896100	Simulation::CityYields::CalculateYieldFromDistricts	tests/GameCore/City/Yields.cpp CheckBase	implemented	Placed district yields and production count when bound, otherwise supplied.
+0x2896290	Simulation::CityYields::GetYieldFromOutgoingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
+0x28962e0	Simulation::CityYields::GetYieldFromIncomingTradeRoutes	tests/GameCore/City/Yields.cpp CheckBase	implemented	Trade manager calculation supplied.
+0x2896330	Simulation::CityYields::GetYieldFromMajorTradePartners	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied count of outgoing major partners.
+0x28963f0	Simulation::CityYields::CalculateYieldPerTerrainType	tests/GameCore/City/Yields.cpp CheckTiles	implemented	Supplied working city IDs by plot.
+0x28965a0	Simulation::CityYields::AddProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Reads city bonuses and live queue multipliers per production kind.
+0x28968f0	Simulation::CityYields::CalculateProductionSpecificYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	-
+0x2896d00	Simulation::CityYields::CalculateRegionalYield	tests/GameCore/City/Yields.cpp CheckRegional	implemented	Supplied city list and power. Placed regional modifiers take precedence over supplied adjustments.
+0x2896ff0	Simulation::CityYields::IsAllowIncomingRegionalStacking	tests/GameCore/City/Yields.cpp CheckRegional	implemented	-
+0x2897270	Simulation::CityYields::GetYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Supplied game lock state. Provide yield definitions for hash queries.
+0x2897370	Simulation::CityYields::GetYield	tests/GameCore/City/Yields.cpp CheckProduction	implemented	Explicit kind bypasses cache.
+0x28973c0	Simulation::CityYields::GetYieldFromBuildings	tests/GameCore/City/Yields.cpp CheckBuildings	implemented	-
+0x2897cf0	Simulation::CityYields::AddCityHappinessModifier	tests/GameCore/City/Yields.cpp CheckHappinessModifiers	implemented	Shared yield and Great Person rows.
+0x2897d40	Simulation::CityYields::RemoveCityHappinessModifier	tests/GameCore/City/Yields.cpp CheckHappinessModifiers	implemented	Signed removal gate and first matching key discard the tail.
+0x2897e70	Simulation::CityYields::GetCityHappinessYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
+0x28c6bc0	Simulation::CityYields::GetCalculatedResourceYieldByCount	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
+0x28c6c70	Simulation::CityYields::GetCalculatedYieldByNumberOfResources	tests/GameCore/City/Yields.cpp CheckBase	implemented	Live improved deposit counts or supplied counts for an isolated city.
+0x28c8770	Simulation::CityYields::GetYieldFromForeignRoutesPassingThrough	tests/GameCore/City/Yields.cpp CheckBase	implemented	Supplied passing route count.
+0x291eba0	Simulation::DistrictYields::GetYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	-
+0x291ebd0	Simulation::DistrictYields::GetBaseYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Each matching mirror reads the live map.
+0x291ed00	Simulation::DistrictYields::GetAdjacencyYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Uses GameCore::Map::Improvement::Yields and resolved district plot.
+0x291edc0	Simulation::DistrictYields::GetAppealYield	tests/GameCore/City/Yields.cpp CheckDistricts	implemented	Resolved district plot.
+0x2b60620	Simulation::WorshipYields::GetReligiousBuildingYieldMultiplier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-
+0x2be3590	Simulation::CityYields::GetHappinessNonFoodYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	Stock Happinesses definitions.
+0x2be36b0	Simulation::CityYields::GetPowerYieldModifier	tests/GameCore/City/Yields.cpp CheckModifiers	implemented	-

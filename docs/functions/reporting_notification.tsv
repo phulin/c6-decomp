@@ -1,26 +1,26 @@
 rva	implementation	test	status	limits
-0x2cd1450	c6::Notification::SetMessage	tests/GameCore/Reporting/Notification.cpp fields	implemented	Copies base string. Host localization excluded.
-0x2cd1460	c6::Notification::SetSummary	tests/GameCore/Reporting/Notification.cpp fields	implemented	Copies base string. Host localization excluded.
-0x2d28fe0	c6::Notification::SetLocation	tests/GameCore/Reporting/Notification.cpp fields	implemented	Both signed coordinates including invalid pairs.
+0x2cd1450	GameCore::Reporting::Notification::Instance::SetMessage	tests/GameCore/Reporting/Notification.cpp fields	implemented	Copies base string. Host localization excluded.
+0x2cd1460	GameCore::Reporting::Notification::Instance::SetSummary	tests/GameCore/Reporting/Notification.cpp fields	implemented	Copies base string. Host localization excluded.
+0x2d28fe0	GameCore::Reporting::Notification::Instance::SetLocation	tests/GameCore/Reporting/Notification.cpp fields	implemented	Both signed coordinates including invalid pairs.
 0x2d29090	GameCore::Reporting::Notification::BoostCivic::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and converted civic 0xe4d94f18.
 0x2d29230	GameCore::Reporting::Notification::BoostTech::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and converted technology 0x772a31a3.
 0x2d2a6a0	GameCore::Reporting::Notification::CivicDiscovered::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and converted civic 0xe4d94f18.
 0x2d2b950	GameCore::Reporting::Notification::DedicationQuest::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and ordered converted pair 0xf06a2af2 and 0x876d1a64.
 0x2d2c6f0	GameCore::Reporting::Notification::EmergencyHappenings::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and ordered converted pair 0xf06a2af2 and 0x876d1a64.
-0x2d2dd10	c6::Notification::InitializeText	tests/GameCore/Reporting/Notification.cpp fields	implemented	Resolved definition and nullable C strings. No dictionary lookup or rendering.
-0x2d2ef80	c6::NotificationManager::CreatePlayerNotification	tests/GameCore/Reporting/Notification.cpp fields	implemented	Value-owned list with zeroed owner and counter. Allocator excluded.
-0x2d2f1f0	c6::NotificationManager::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Definition span, configured acceptance, owner -1 creation and existing pointer send. Subtype unused.
+0x2d2dd10	GameCore::Reporting::Notification::Instance::InitializeText	tests/GameCore/Reporting/Notification.cpp fields	implemented	Resolved definition and nullable C strings. No dictionary lookup or rendering.
+0x2d2ef80	GameCore::Reporting::Notification::Manager::CreatePlayerNotification	tests/GameCore/Reporting/Notification.cpp fields	implemented	Value-owned list with zeroed owner and counter. Allocator excluded.
+0x2d2f1f0	GameCore::Reporting::Notification::Manager::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Definition span, configured acceptance, owner -1 creation and existing pointer send. Subtype unused.
 0x2d31640	GameCore::Reporting::Notification::PrideMomentRecorded::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Base predicate then converted moment 0x68081e66.
 0x2d31e60	GameCore::Reporting::Notification::ReciprocalPlayer::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and either order of converted pair 0xf06a2af2 and 0x876d1a64.
 0x2d32090	GameCore::Reporting::Notification::TechDiscovered::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and converted technology 0x772a31a3.
-0x2d4b390	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Bound recipient and manager. Forwards type and subtype.
-0x2d4b3e0	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target. Existing manager and supplied definitions.
-0x2d4b510	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target then supplied base message and summary.
-0x2d4b5c0	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target then plot then supplied base strings.
-0x2d4b680	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Plot only. Existing manager and supplied definitions.
-0x2d4b710	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Plot then supplied base strings.
-0x2d4bc60	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	One converted value then supplied base strings. Supports int, bool and location.
-0x2d4bd80	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Two converted values in argument order then supplied base strings. Supports int, bool and location.
-0x2d4c040	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp gameplay	implemented	Four converted values in argument order then supplied base strings. Supports defeat plot, player and flags.
-0x2d4c1e0	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters.
-0x2d4c260	c6::reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters then explicit base strings.
+0x2d4b390	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Bound recipient and manager. Forwards type and subtype.
+0x2d4b3e0	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target. Existing manager and supplied definitions.
+0x2d4b510	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target then supplied base message and summary.
+0x2d4b5c0	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Component target then plot then supplied base strings.
+0x2d4b680	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Plot only. Existing manager and supplied definitions.
+0x2d4b710	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Plot then supplied base strings.
+0x2d4bc60	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	One converted value then supplied base strings. Supports int, bool and location.
+0x2d4bd80	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Two converted values in argument order then supplied base strings. Supports int, bool and location.
+0x2d4c040	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp gameplay	implemented	Four converted values in argument order then supplied base strings. Supports defeat plot, player and flags.
+0x2d4c1e0	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters.
+0x2d4c260	Simulation::Reporting::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Caller supplies converted NotificationParameters then explicit base strings.

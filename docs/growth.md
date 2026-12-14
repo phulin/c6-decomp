@@ -1,15 +1,15 @@
 # City growth in Gathering Storm
 
-`CityGrowth::DoCityGrowth(city, inputs, economic)` applies one growth step to the
+`GameCore::City::Growth::DoCityGrowth(city, inputs, economic)` applies one growth step to the
 city's population and stored food. Supply current values after production has
 resolved and before the population changes. For example, on Standard speed a
 city of population two consumes four food. Five food produced with one spare
 housing and Content happiness adds half a food.
 
 ```cpp
-c6::City city{2, 0};
-c6::GrowthInputs inputs{5 * 256, 3, 1};
-c6::CityGrowth::DoCityGrowth(city, inputs, c6::Economic{100});
+Simulation::City city{2, 0};
+Simulation::GrowthInputs inputs{5 * 256, 3, 1};
+GameCore::City::Growth::DoCityGrowth(city, inputs, Simulation::Economic{100});
 // Population stays at two. Stored food is now 128 in Q8.
 ```
 
@@ -31,7 +31,7 @@ type hash. No matching StartEra gives one percent. A present zero rate stays
 zero. Supplying a row without its rate is an input error. Without this binding
 the resolved `start_era_growth_percent` applies.
 
-`CityGrowth::ChangeOtherGrowthModifier` at `0x2420100` adds a signed Q8
+`GameCore::City::Growth::ChangeOtherGrowthModifier` at `0x2420100` adds a signed Q8
 fraction to the city's persistent adjustment. Overall growth includes that
 field plus any supplied `city_modifier_q8`. Supply only adjustments that the
 city has yet to accumulate.
@@ -39,7 +39,7 @@ city has yet to accumulate.
 ## Definition inputs
 
 Growth and production can borrow one array of project definitions.
-`ProjectDefinition` aliases `ProjectAmenities`. Set `.while_active` by name
+`ProjectDefinition` aliases `GameCore::Definition::Project`. Set `.while_active` by name
 for a growth-only row. The queue reads the base project fields from this same
 row. Supplied prerequisite pointers and nonempty reference collections take
 precedence over the compact indices and spans. Populate collection indices on
@@ -49,7 +49,7 @@ raw model hash. The base building prerequisite and the XP2 building requirement
 apply at different stages of admission.
 
 `BuildingDefinition::BindXP2` copies the two flood barrier cost factors and
-the coastal flooding and reactor flags from an initialized `GrowthBuilding`.
+the coastal flooding and reactor flags from an initialized `GameCore::Definition::Building_XP2`.
 The definition's pillage flag is independent of the city's current damage.
 The resource and StartEra catalogs use dense rows. Their `At` queries accept
 only positions, and `GrowthPlots::FindIndex` returns the matched resource's
@@ -93,7 +93,7 @@ adjustment saturates separately at `0x2b9c990`.
 
 ## Food sources
 
-`CityGrowth::ResolveInputs(city, sources, citizens, economic)` queries food,
+`GameCore::City::Growth::ResolveInputs(city, sources, citizens, economic)` queries food,
 housing and amenities together. The returned inputs use the usual defaults for
 loyalty and other growth modifiers. Refresh these inputs after completion or
 assignment changes. The caller owns the worker state and borrowed source rows.
@@ -124,7 +124,7 @@ tracking and locked caches are omitted.
 
 ## Growth lifetime and ownership
 
-A new `CityGrowth` starts without a parent, with empty feature appeal, zero
+A new `GameCore::City::Growth` starts without a parent, with empty feature appeal, zero
 food, adjustments and flags, and all four notification turns at `INT32_MIN`.
 The [founding record](found_city.md) binds the city through `Initialize`.
 Destroying Growth releases the appeal vector and leaves the city alone.
@@ -150,7 +150,7 @@ reads the player's bonus.
 ## Population and citizen assignment
 
 Pass `&effects` as the fourth argument of `DoCityGrowth` or `AddGrowth` to bind
-a `PopulationEffects` record for one step. The caller owns its `CityCitizens`
+a `PopulationEffects` record for one step. The caller owns its `GameCore::City::Citizens`
 component and all referenced plot and yield data. A city bound to a founding
 world also sends the shared population signal to [History](history.md), even
 when the caller omits these effects. The CLI only updates population and food.
@@ -225,7 +225,7 @@ establishes the initial clocks, start-era fallback and fixed-point arithmetic.
 
 ### Worker queries and effects
 
-Use matching `WorkerInputs::plots` and `CityCitizens::plots` in city index order.
+Use matching `WorkerInputs::plots` and `GameCore::City::Citizens::plots` in city index order.
 Index zero holds the center location. Mark missing plots with `present = false`.
 Supply all yield definitions in collection order, including each preference
 and numeric yield index. The defaults use food index 0, gold index 2 and
@@ -259,15 +259,15 @@ one city. Array storage must remain valid through the calls. The same building
 definition supplies housing and entertainment. Use one row per type.
 
 ```cpp
-const c6::Economic economic{100};
-const c6::GrowthBuilding buildings[] = {
+const Simulation::Economic economic{100};
+const GameCore::Definition::Building_XP2 buildings[] = {
     {.housing = 1, .entertainment = 2, .present = true},  // Palace
     {.housing = 2, .present = true},                      // Granary
 };
-c6::GrowthSources sources{buildings};
+Simulation::GrowthSources sources{buildings};
 sources.housing.fresh_water = true;
-c6::GrowthInputs inputs{1792, c6::CityGrowth::GetHousing(sources),
-    c6::CityGrowth::GetAmenities(sources, economic)};
+Simulation::GrowthInputs inputs{1792, GameCore::City::Growth::GetHousing(sources),
+    GameCore::City::Growth::GetAmenities(sources, economic)};
 // Eight housing, two amenities before population demand.
 ```
 
@@ -404,7 +404,7 @@ subsequent deficit takes food below zero.
   [Building completion](production.md#ordinary-building-completion) moves
   the Granary from construction on plot 502 to an intact building there in
   era 0. Before each growth query the fixture reads ownership, pillage and
-  creation era from `CityBuildings` for the Palace and Granary. This connection
+  creation era from `GameCore::City::Buildings` for the Palace and Granary. This connection
   is local to the test. The game snapshot still excludes building records.
   Fresh water, a two-food center, two selected two-food plots and otherwise
   neutral sources are fixture assumptions consistent with the totals. Before

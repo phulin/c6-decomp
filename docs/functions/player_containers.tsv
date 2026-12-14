@@ -1,67 +1,67 @@
 rva	implementation	test	status	limits
-0x1fcd090	c6::found_city::Player::Begin() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x1fcd0b0	c6::found_city::Player::End() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x1fe4ee0	c6::initialization::GrantPlayer::GetCount	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x20039a0	c6::found_city::Player::GetList	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x2020c20	c6::initialization::GrantPlayer::Begin()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x2020c30	c6::initialization::GrantPlayer::End()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x2021450	c6::initialization::GrantPlayer::Begin() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x2021470	c6::initialization::GrantPlayer::End() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x20a8d10	c6::found_city::Player::Begin()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x20a8d20	c6::found_city::Player::End()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x20bd020	c6::initialization::GrantPlayer::GetList	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x20bd0a0	c6::PlayerDistrictProduction::GetList	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
-0x21433b0	c6::PlayerDistrictProduction::Begin() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
-0x21433c0	c6::PlayerDistrictProduction::End() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
-0x241ff20	c6::found_city::Player::SetCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x2421000	c6::initialization::GrantPlayer::ChangeEmbarkedMovementModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x2422550	c6::initialization::GrantPlayer::ChangeExtraBuildCharges	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x2425490	c6::found_city::Player::GetPeakCities	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x24254a0	c6::initialization::GrantPlayer::GetPeakUnits	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x2428160	c6::PlayerDistrictProduction::GetCount	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
-0x2428830	c6::initialization::GrantPlayer::SetSettlingDisabled	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x2429640	c6::PlayerUnitProduction::SetBuildDisabled	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Valid definition index required.
-0x242c1e0	c6::PlayerUnitProduction::SetFavoredProductionYield	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x242c200	c6::PlayerUnitProduction::ChangeFavoredProductionYieldModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Single precision percent converted to Q8. Archive tracking omitted.
-0x242c6f0	c6::initialization::GrantPlayer::ChangeRockBandAlbumSalesModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x242ca60	c6::initialization::GrantPlayer::ChangeUpgradeCostModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Single precision percent converted to Q8. Archive tracking omitted.
-0x242ce90	c6::initialization::GrantPlayer::ChangeEnableWallAttackWholeGamePromotionClass	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Valid definition index required.
-0x285ca20	c6::city_transfer::CityRules::JustRemoveDistrict	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Requires a live placement manager for incomplete districts. Queue reports use supplied handlers.
-0x285cc30	c6::city_transfer::CityRules::RemoveDistrict	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Live placement required for incomplete districts.
-0x287ecd0	c6::found_city::Player::GetExtraStartingPopulationOffHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x288c680	c6::found_city::Player::HasCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x28bcf90	c6::found_city::Player::SetHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Archive edit tracking omitted.
-0x293d410	c6::initialization::UnitManager::UpdateTechUnlocks	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Delegates to existing formation attribute update.
-0x2a58a70	c6::city_transfer::CityRules::Reset	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller binds building and district production. Refresh external city views after reset.
-0x2a58b80	c6::city_transfer::CityRules::Initialize	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller supplies game lock subscription and initialized production managers.
-0x2a58ca0	c6::city_transfer::CityRules::OnGameStateLocked	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Dispatches to bound city yield caches.
-0x2a58d30	c6::city_transfer::CityRules::Uninitialize	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller supplies the pre-clear signal if the game is present.
-0x2a5a1d0	c6::found_city::Player::ChangeExtraStartingPopulationOffHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Archive edit tracking omitted.
-0x2a5a390	c6::city_transfer::CityRules::SetDistrictProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	District ban storage shared with zoning.
-0x2a5a4f0	c6::city_transfer::CityRules::SetProjectProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Project production checks use the host ban binding.
-0x2a5a6f0	c6::city_transfer::CityRules::IsProjectProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	-
-0x2a5b0e0	c6::found_city::Player::GetNumOriginalCapitalsCaptured	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x2a5b460	c6::city_transfer::CityRules::SetCityUrbanDefenses	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Synchronous report sink supplied.
-0x2a5c400	c6::city_transfer::CityRules::Clear	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Reuses allocated blocks and resets free slots and serial.
-0x2a5c5b0	c6::found_city::Player::GetPlayer	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Owner bound on creation or roster attachment.
-0x2ae0a90	c6::initialization::DistrictManager::Uninitialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae0b30	c6::initialization::DistrictManager::Reset	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae0da0	c6::initialization::DistrictManager::SetCanEverZone	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae1160	c6::initialization::DistrictManager::Initialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae1cd0	c6::PlayerDistrictProduction::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Valid unit index and live owner catalog required.
-0x2ae1d60	c6::PlayerDistrictProduction::RemoveDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2240	c6::PlayerDistrictProduction::HasDistrictUnlockModifiedCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
-0x2ae2300	c6::PlayerDistrictProduction::SetDistrictUnlockCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2350	c6::PlayerDistrictProduction::HasDistrictUnlockModifiedTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
-0x2ae2410	c6::PlayerDistrictProduction::SetDistrictUnlockTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2fd0	c6::DistrictCreationUnit::MatchesRemoval	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2fe0	c6::DistrictCreationUnit::MatchesCreation	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae4310	c6::PlayerDistrictProduction::GetPlayer	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
-0x2ba4e90	c6::initialization::UnitManager::Initialize	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Requires matching training and promotion definitions.
-0x2ba5680	c6::initialization::GrantPlayer::GetNumUnitsOfType	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.
-0x2ba5c00	c6::initialization::UnitManager::RecomputeAllCosts	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Live training costs and stats required.
-0x2ba7290	c6::initialization::GrantPlayer::GetUnitIDs	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.
-0x2ba8410	c6::initialization::UnitManager::DoTechUpdates	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Uses owner movement records and synchronous reporting.
-0x2c2c380	c6::initialization::GrantPlayer::GetEmbarkedMovementModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x2c45830	c6::initialization::GrantPlayer::GetRockBandAlbumSalesModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
-0x2c496a0	c6::initialization::GrantPlayer::GetUpgradeCostModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x1fcd090	Simulation::FoundCity::Player::Begin() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x1fcd0b0	Simulation::FoundCity::Player::End() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x1fe4ee0	Simulation::Initialization::GrantPlayer::GetCount	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x20039a0	Simulation::FoundCity::Player::GetList	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x2020c20	Simulation::Initialization::GrantPlayer::Begin()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x2020c30	Simulation::Initialization::GrantPlayer::End()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x2021450	Simulation::Initialization::GrantPlayer::Begin() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x2021470	Simulation::Initialization::GrantPlayer::End() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x20a8d10	Simulation::FoundCity::Player::Begin()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x20a8d20	Simulation::FoundCity::Player::End()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x20bd020	Simulation::Initialization::GrantPlayer::GetList	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x20bd0a0	GameCore::Player::Districts::GetList	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x21433b0	GameCore::Player::Districts::Begin() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x21433c0	GameCore::Player::Districts::End() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x241ff20	Simulation::FoundCity::Player::SetCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x2421000	Simulation::Initialization::GrantPlayer::ChangeEmbarkedMovementModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x2422550	Simulation::Initialization::GrantPlayer::ChangeExtraBuildCharges	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x2425490	Simulation::FoundCity::Player::GetPeakCities	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x24254a0	Simulation::Initialization::GrantPlayer::GetPeakUnits	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x2428160	GameCore::Player::Districts::GetCount	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x2428830	Simulation::Initialization::GrantPlayer::SetSettlingDisabled	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x2429640	Simulation::PlayerUnitProduction::SetBuildDisabled	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Valid definition index required.
+0x242c1e0	Simulation::PlayerUnitProduction::SetFavoredProductionYield	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x242c200	Simulation::PlayerUnitProduction::ChangeFavoredProductionYieldModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Single precision percent converted to Q8. Archive tracking omitted.
+0x242c6f0	Simulation::Initialization::GrantPlayer::ChangeRockBandAlbumSalesModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x242ca60	Simulation::Initialization::GrantPlayer::ChangeUpgradeCostModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Single precision percent converted to Q8. Archive tracking omitted.
+0x242ce90	Simulation::Initialization::GrantPlayer::ChangeEnableWallAttackWholeGamePromotionClass	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	Valid definition index required.
+0x285ca20	Simulation::CityTransfer::CityRules::JustRemoveDistrict	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Requires a live placement manager for incomplete districts. Queue reports use supplied handlers.
+0x285cc30	Simulation::CityTransfer::CityRules::RemoveDistrict	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Live placement required for incomplete districts.
+0x287ecd0	Simulation::FoundCity::Player::GetExtraStartingPopulationOffHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x288c680	Simulation::FoundCity::Player::HasCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x28bcf90	Simulation::FoundCity::Player::SetHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Archive edit tracking omitted.
+0x293d410	Simulation::Initialization::UnitManager::UpdateTechUnlocks	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Delegates to existing formation attribute update.
+0x2a58a70	Simulation::CityTransfer::CityRules::Reset	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller binds building and district production. Refresh external city views after reset.
+0x2a58b80	Simulation::CityTransfer::CityRules::Initialize	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller supplies game lock subscription and initialized production managers.
+0x2a58ca0	Simulation::CityTransfer::CityRules::OnGameStateLocked	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Dispatches to bound city yield caches.
+0x2a58d30	Simulation::CityTransfer::CityRules::Uninitialize	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller supplies the pre-clear signal if the game is present.
+0x2a5a1d0	Simulation::FoundCity::Player::ChangeExtraStartingPopulationOffHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Archive edit tracking omitted.
+0x2a5a390	Simulation::CityTransfer::CityRules::SetDistrictProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	District ban storage shared with zoning.
+0x2a5a4f0	Simulation::CityTransfer::CityRules::SetProjectProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Project production checks use the host ban binding.
+0x2a5a6f0	Simulation::CityTransfer::CityRules::IsProjectProductionBanned	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	-
+0x2a5b0e0	Simulation::FoundCity::Player::GetNumOriginalCapitalsCaptured	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x2a5b460	Simulation::CityTransfer::CityRules::SetCityUrbanDefenses	tests/GameCore/City/Transfer.cpp city_manager_bans	implemented	Synchronous report sink supplied.
+0x2a5c400	Simulation::CityTransfer::CityRules::Clear	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Reuses allocated blocks and resets free slots and serial.
+0x2a5c5b0	Simulation::FoundCity::Player::GetPlayer	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Owner bound on creation or roster attachment.
+0x2ae0a90	Simulation::Initialization::DistrictManager::Uninitialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
+0x2ae0b30	Simulation::Initialization::DistrictManager::Reset	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
+0x2ae0da0	Simulation::Initialization::DistrictManager::SetCanEverZone	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
+0x2ae1160	Simulation::Initialization::DistrictManager::Initialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
+0x2ae1cd0	GameCore::Player::Districts::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Valid unit index and live owner catalog required.
+0x2ae1d60	GameCore::Player::Districts::RemoveDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2240	GameCore::Player::Districts::HasDistrictUnlockModifiedCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
+0x2ae2300	GameCore::Player::Districts::SetDistrictUnlockCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2350	GameCore::Player::Districts::HasDistrictUnlockModifiedTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
+0x2ae2410	GameCore::Player::Districts::SetDistrictUnlockTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2fd0	Simulation::DistrictCreationUnit::MatchesRemoval	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2fe0	Simulation::DistrictCreationUnit::MatchesCreation	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae4310	GameCore::Player::Districts::GetPlayer	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x2ba4e90	Simulation::Initialization::UnitManager::Initialize	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Requires matching training and promotion definitions.
+0x2ba5680	Simulation::Initialization::GrantPlayer::GetNumUnitsOfType	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.
+0x2ba5c00	Simulation::Initialization::UnitManager::RecomputeAllCosts	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Live training costs and stats required.
+0x2ba7290	Simulation::Initialization::GrantPlayer::GetUnitIDs	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.
+0x2ba8410	Simulation::Initialization::UnitManager::DoTechUpdates	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Uses owner movement records and synchronous reporting.
+0x2c2c380	Simulation::Initialization::GrantPlayer::GetEmbarkedMovementModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x2c45830	Simulation::Initialization::GrantPlayer::GetRockBandAlbumSalesModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
+0x2c496a0	Simulation::Initialization::GrantPlayer::GetUpgradeCostModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-

@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x2b6c8d0	c6::resource_reveal::Resources::SetFreeResourceVisibility	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Initialized viewer unlock vector.
-0x2b6c980	c6::resource_reveal::Resources::RevealResourceOnVisibleTiles	tests/GameCore/Map/Resource/Builder.cpp visible_tiles, archived_research	implemented	Stock from builder world. External discovery subscribers and notification delivery.
-0x2b704f0	c6::resource_reveal::Resources::OnPlayerTechResearched	tests/GameCore/Map/Resource/Builder.cpp acquisition, archived_research	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
-0x2b70650	c6::resource_reveal::Resources::OnPlayerCivicCulturevated	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
-0x2cc9eb0	c6::resource_reveal::Builder::IsStartingPlot	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	Initializer's starting-plot set.
-0x2d0c230	c6::resource_reveal::Builder::UpdateRevealedAt	tests/GameCore/Map/Resource/Builder.cpp visibility_updates	implemented	64 gameplay slots and observer. External report and signal subscribers.
-0x2d0c530	c6::resource_reveal::Builder::CanHaveResource	tests/GameCore/Map/Resource/Builder.cpp placement, archived_research	implemented	Supplied definition rows and live lake query.
-0x2d0cbf0	c6::plot_yield::Resource::IsNoRiver	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc00	c6::plot_yield::Resource::IsLakeEligible	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc10	c6::plot_yield::Resource::IsRequiresRiver	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc20	c6::plot_yield::Resource::IsAdjacentToLand	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc30	c6::plot_yield::Feature::IsNoResource	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc60	c6::plot_yield::ResourceFeature::GetResourceType	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
-0x2d0cc70	c6::plot_yield::ResourceFeature::GetFeatureType	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2b6c8d0	Simulation::ResourceReveal::Resources::SetFreeResourceVisibility	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Initialized viewer unlock vector.
+0x2b6c980	Simulation::ResourceReveal::Resources::RevealResourceOnVisibleTiles	tests/GameCore/Map/Resource/Builder.cpp visible_tiles, archived_research	implemented	Stock from builder world. External discovery subscribers and notification delivery.
+0x2b704f0	Simulation::ResourceReveal::Resources::OnPlayerTechResearched	tests/GameCore/Map/Resource/Builder.cpp acquisition, archived_research	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
+0x2b70650	Simulation::ResourceReveal::Resources::OnPlayerCivicCulturevated	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
+0x2cc9eb0	GameCore::Map::Resource::Builder::IsStartingPlot	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	Initializer's starting-plot set.
+0x2d0c230	GameCore::Map::Resource::Builder::UpdateRevealedAt	tests/GameCore/Map/Resource/Builder.cpp visibility_updates	implemented	64 gameplay slots and observer. External report and signal subscribers.
+0x2d0c530	GameCore::Map::Resource::Builder::CanHaveResource	tests/GameCore/Map/Resource/Builder.cpp placement, archived_research	implemented	Supplied definition rows and live lake query.
+0x2d0cbf0	GameCore::Definition::Resource::IsNoRiver	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc00	GameCore::Definition::Resource::IsLakeEligible	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc10	GameCore::Definition::Resource::IsRequiresRiver	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc20	GameCore::Definition::Resource::IsAdjacentToLand	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc30	GameCore::Definition::Feature::IsNoResource	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc60	GameCore::Definition::Resource_ValidFeature::GetResourceType	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-
+0x2d0cc70	GameCore::Definition::Resource_ValidFeature::GetFeatureType	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	-

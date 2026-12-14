@@ -30,13 +30,13 @@ player's roster, or through `Player::upkeep` when running without a roster.
 Keep the game, its players and all bound worlds at stable addresses.
 
 * Assign `ResearchEffects::game_signals` on the active research context and
-  `PlayerCulture::game_signals` on culture. This routes acquisitions through
+  `GameCore::Player::Culture::game_signals` on culture. This routes acquisitions through
   each listener, including the owner's resource reveal, and connects
   government changes to influence. Supply the same resources on the active
   context that the acquisition uses. Technology and civic catch-up count
   knowledge in the game's current alive major slots.
-* Assign `trade::Manager::game_signals` for trading posts, resource shipments
-  and route starts. Bind the manager through trade upkeep or `GameSignals::trade`.
+* Assign `GameCore::Trade::Manager::game_signals` for trading posts, resource shipments
+  and route starts. Bind the manager through trade upkeep or `GameCore::Game::Signals::trade`.
   Bind `envoys` for influence, including suzerain effects. Forward stockpile
   changes from `ResourceEffects::amount_changed` to `resources_changed` with
   the stockpile owner's ID. The trade test exercises this connection.

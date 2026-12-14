@@ -52,5 +52,5 @@ rva	implementation	test	status	limits	assembly
 0x21a8d50	GameCore::AI::Targets::~Targets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release archive binding before host member and target list destruction. Other target state pending.	inline
 0x21aa8a0	GameCore::AI::Targets::GetKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow target knowledge.	-
 0x21ab6f0	GameCore::AI::Targets::EditKnowledgeBase	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Mark local knowledge edit and return the same object.	-
-0x1fcd150	c6::initialization::Player::GetTargets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow player target component.	-
+0x1fcd150	GameCore::Player::Instance::GetTargets	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow player target component.	-
 0x21626b0	GameCore::AI::Operation::Operation::UpdateEnemyInfo	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Supplied target observations and live diplomacy, roster and stats. Merge by type across alive opponents and apply the first defended city adjustment once.	-

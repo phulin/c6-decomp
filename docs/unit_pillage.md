@@ -1,7 +1,7 @@
 # Unit pillage and repair
 
 Register the four [handlers](../include/GameCore/Unit/Operations/Pillage.hpp) in
-`skip_turn::Context::handlers` at the initialized runtime IDs. Use the
+`Simulation::SkipTurn::Context::handlers` at the initialized runtime IDs. Use the
 actor's live movement, operation and formation records, and the same
 [builder world](builder.md) as construction. The manager supplies the current
 plot for an empty request. The direct eligibility queries can examine another

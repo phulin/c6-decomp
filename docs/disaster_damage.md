@@ -1,6 +1,6 @@
 # Disaster damage
 
-Call `disaster_damage::Manager::Bind()` to connect the [random event manager](random_events.md) to the live damage manager. The event manager calls its avoidance, notification and damage methods directly while bound. Keep both managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
+Call `GameCore::Game::RandomEvents::Bind()` to connect the [random event manager](random_events.md) to the live damage manager. The event manager calls its avoidance, notification and damage methods directly while bound. Keep both managers at stable addresses. Use the same initialized map, builder, cities, unit lifetime store, processor turn, weather and gameplay stream throughout. The existing flood, eruption, reactor and weather rolls select which damage rows reach this dispatcher. A missing row or unknown damage hash has no effect.
 
 ## Inputs and effects
 

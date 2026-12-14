@@ -11,7 +11,7 @@ are synthetic. No original-engine comparison was run.
 
 ## Dispatch
 
-Bind `player_operations::ClanActions` to the [camp rules](clan_entry.md),
+Bind `Simulation::PlayerOperations::ClanActions` to the [camp rules](clan_entry.md),
 the harvest world's closest-city lookup, the unit lifetime manager and the
 current diplomatic relations. All managers must share the same map, players,
 units and definition indices. Call `actions.Bind(factories)` before

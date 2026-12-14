@@ -20,24 +20,24 @@ rva	implementation	test	status	limits	assembly
 0x2725970	GameCore::Cache::Entry::Entry	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x27254b0	GameCore::Cache::Entry::operator=	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2723650	GameCore::Cache::GetEventData	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Malformed component or coordinate buffers are ignored.	-
-0x2d4b2a0	c6::reporting::Value::GetKey	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4c920	c6::reporting::Value::~Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned strings and containers release through TypedVariant. No external user-type destructor registry.	-
-0x2d4c970	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4c9b0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4c9f0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4ca30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4ca80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cac0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cb00	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cb40	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cb90	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cbe0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cc30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cc80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4ccd0	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4cd20	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d4ce30	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned buffers copy. Nested maps retain simulator shared ownership.	-
-0x2d4ce80	c6::reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4b2a0	GameCore::Reporting::Value::GetKey	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c920	GameCore::Reporting::Value::~Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned strings and containers release through TypedVariant. No external user-type destructor registry.	-
+0x2d4c970	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c9b0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4c9f0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ca30	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ca80	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cac0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb00	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb40	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cb90	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cbe0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cc30	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cc80	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ccd0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4cd20	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
+0x2d4ce30	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Owned buffers copy. Nested maps retain simulator shared ownership.	-
+0x2d4ce80	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2d49170	GameCore::Reporting::Event::Enable	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2d49180	GameCore::Reporting::Event::IsEnabled	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2d49190	GameCore::Reporting::Event::IsSuspended	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-

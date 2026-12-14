@@ -1,3 +1,3 @@
 rva	implementation	test	status	limits
-0x273a130	c6::ResourceConsumed::ResourceConsumed(ResourceConsumed&&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	Four signed Q8 counters stored as raw integers.
-0x273ac00	c6::ResourceConsumed::ResourceConsumed(const ResourceConsumed&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	Four signed Q8 counters stored as raw integers.
+0x273a130	GameCore::Game::Climate::ResourceConsumed::ResourceConsumed(ResourceConsumed&&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	Four signed Q8 counters stored as raw integers.
+0x273ac00	GameCore::Game::Climate::ResourceConsumed::ResourceConsumed(const ResourceConsumed&)	tests/GameCore/Game/Climate/ResourceConsumed.cpp resource_records	implemented	Four signed Q8 counters stored as raw integers.

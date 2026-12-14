@@ -1,6 +1,6 @@
 # Unit operation queues, Skip Turn and Move To
 
-`skip_turn::UnitOperation::Execute` checks the player and finds the live
+`GameCore::Messages::UnitOperation::Execute` checks the player and finds the live
 unit through supplied lookups. Invalid players and missing units stop there.
 For a resolved actor, `Manager::Execute` is a shortcut. Calling it without
 arguments delivers a parameter-free Skip Turn with USE_REQUEST and both flags
@@ -66,7 +66,7 @@ after reading the quick-movement setting.
 ## Move To execution
 
 Bind `Manager::moves` to `MoveServices` for the owner. The actor and
-formation must reference the same objects in `movement::Player`. The
+formation must reference the same objects in `Simulation::Movement::Player`. The
 formation lookup returns the live operation manager for any unit of that
 owner, including paired children. Keep the bindings stable for each
 invocation. Supply reached effects and queries synchronously. Failure
@@ -74,7 +74,7 @@ preserves earlier writes.
 
 For [placement, stacking and zone of control](movement.md), call
 `MoveServices::BindPlacement` after setting the finder. It installs
-`movement::Placement` queries for that formation on both the finder and
+`GameCore::Rules::Players::Shared::Instance` queries for that formation on both the finder and
 the operation manager. Keep the map, owner, visibility, layer and member
 bindings consistent across both. The final stop in Update counts friendly
 units against the actor alone. Skip Turn and path search use the formation

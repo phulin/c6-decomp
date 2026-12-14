@@ -24,8 +24,8 @@ operations. The base asset's `globalparameters.xml` sets
 
 ## State and dispatch
 
-Register `religious_units::xp2::SpreadReligion` and
-`religious_units::RemoveHeresy` in `skip_turn::Context::handlers` with the
+Register `GameCore::Unit::Operations::XP2::SpreadReligion` and
+`GameCore::Unit::Operations::RemoveHeresy` in `Simulation::SkipTurn::Context::handlers` with the
 runtime IDs. The requests have no parameters. Bind `SpreadRules` to the
 current world, yield definition order and yield indices. Its tag query
 returns the cached definition's `CLASS_INQUISITOR` membership or an empty
@@ -51,7 +51,7 @@ per-citizen modifier removes all rows with matching yield and opposite amount.
 - An owned city plot at the origin has priority. The next search checks all
   six directions in order, including wrapped neighbors. The no-foreign flag
   tests each resolved city's owner. A supplied preview uses
-  `CityReligion::SimulateSpreadReligion` on copied pressure entries.
+  `GameCore::City::Religion::SimulateSpreadReligion` on copied pressure entries.
 - Scale strength in Q8, convert to whole points, subtract damage and floor at
   zero. A positive foreign bonus then scales the remaining pressure in Q8.
   With strength 99, multiplier 125, damage 20 and a 33 percent bonus the

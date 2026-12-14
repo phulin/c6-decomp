@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x23289c0	c6::modifiers::RequirementSystem::ClearAllRequirementSetDefinitions	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x23289d0	c6::modifiers::RequirementSystem::ClearAllRequirementDefinitions	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x23326e0	c6::modifiers::RequirementSystem::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Factory registry supplied. Uses SimpleRequirementSet initialization.
-0x2335d50	c6::modifiers::ModifierObject::CacheRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2335e80	c6::modifiers::ModifierObject::CacheRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2335fb0	c6::modifiers::ModifierObject::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2336060	c6::modifiers::ModifierObject::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2336a40	c6::modifiers::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Factory registry supplied. Uses SimpleRequirement initialization.
-0x2337d00	c6::modifiers::RequirementSystem::RequirementSystem	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Type tables populated by caller.
-0x2337e90	c6::modifiers::RequirementSystem::AddRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	Factory registration hook supplied by caller.
-0x2337f30	c6::modifiers::RequirementSystem::GetRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x2337fc0	c6::modifiers::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338040	c6::modifiers::RequirementSystem::GetAllRequirements	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338130	c6::modifiers::RequirementSystem::GetRequirementsOwnedBy	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338250	c6::modifiers::RequirementSystem::GetRequirementsReferencing	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338370	c6::modifiers::RequirementSystem::GetRequirementsById	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338530	c6::modifiers::RequirementSystem::AddRequirementSetDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x23385a0	c6::modifiers::RequirementSystem::GetRequirementSetDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x2338630	c6::modifiers::RequirementSystem::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x23386b0	c6::modifiers::RequirementSystem::GetAllRequirementSets	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x23387a0	c6::modifiers::RequirementSystem::GetRequirementSetsOwnedBy	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x23388c0	c6::modifiers::RequirementSystem::GetRequirementSetsReferencing	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x23389e0	c6::modifiers::RequirementSystem::GetRequirementSetsById	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2338ba0	c6::modifiers::RequirementSystem::AddTemporaryRequirement	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
-0x2338bf0	c6::modifiers::RequirementSystem::ReleaseTemporaryRequirements	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
-0x2338c50	c6::modifiers::RequirementSystem::ReserveTemporaryRequirements	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
-0x233b670	c6::requirements::Definition::GetId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x233b680	c6::requirements::Definition::GetTypeId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x233b910	c6::requirements::SetDefinition::GetId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x233b920	c6::requirements::SetDefinition::GetTypeId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
-0x233b930	c6::requirements::SetDefinition::GetRequirements	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x23289c0	GameEffects::RequirementSystem::ClearAllRequirementSetDefinitions	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x23289d0	GameEffects::RequirementSystem::ClearAllRequirementDefinitions	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x23326e0	GameEffects::RequirementSystem::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Factory registry supplied. Uses SimpleRequirementSet initialization.
+0x2335d50	GameEffects::Objects::ModifierObject::CacheRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2335e80	GameEffects::Objects::ModifierObject::CacheRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2335fb0	GameEffects::Objects::ModifierObject::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2336060	GameEffects::Objects::ModifierObject::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2336a40	GameEffects::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Factory registry supplied. Uses SimpleRequirement initialization.
+0x2337d00	GameEffects::RequirementSystem::RequirementSystem	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Type tables populated by caller.
+0x2337e90	GameEffects::RequirementSystem::AddRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	Factory registration hook supplied by caller.
+0x2337f30	GameEffects::RequirementSystem::GetRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x2337fc0	GameEffects::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338040	GameEffects::RequirementSystem::GetAllRequirements	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338130	GameEffects::RequirementSystem::GetRequirementsOwnedBy	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338250	GameEffects::RequirementSystem::GetRequirementsReferencing	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338370	GameEffects::RequirementSystem::GetRequirementsById	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338530	GameEffects::RequirementSystem::AddRequirementSetDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x23385a0	GameEffects::RequirementSystem::GetRequirementSetDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x2338630	GameEffects::RequirementSystem::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x23386b0	GameEffects::RequirementSystem::GetAllRequirementSets	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x23387a0	GameEffects::RequirementSystem::GetRequirementSetsOwnedBy	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x23388c0	GameEffects::RequirementSystem::GetRequirementSetsReferencing	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x23389e0	GameEffects::RequirementSystem::GetRequirementSetsById	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
+0x2338ba0	GameEffects::RequirementSystem::AddTemporaryRequirement	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
+0x2338bf0	GameEffects::RequirementSystem::ReleaseTemporaryRequirements	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
+0x2338c50	GameEffects::RequirementSystem::ReserveTemporaryRequirements	tests/GameEffects/RequirementSystem.cpp lifetime	implemented	-
+0x233b670	GameEffects::SimpleRequirementDefinition::GetId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x233b680	GameEffects::SimpleRequirementDefinition::GetTypeId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x233b910	GameEffects::SimpleRequirementSetDefinition::GetId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x233b920	GameEffects::SimpleRequirementSetDefinition::GetTypeId	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
+0x233b930	GameEffects::SimpleRequirementSetDefinition::GetRequirements	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-

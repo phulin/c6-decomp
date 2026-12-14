@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x2863510	c6::relics::GreatWorkBuilding::GreatWorkBuilding	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	Ordered slot vector uses simulator allocation.
-0x28640c0	c6::relics::Buildings::AddGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Resolved slot rules and caller-managed building lifecycle
-0x2864470	c6::relics::Buildings::RemoveGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Caller-managed building lifecycle
-0x2864ab0	c6::relics::Buildings::ChangeExtraGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Resolved definitions
-0x2865de0	c6::relics::Buildings::CanAddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Valid list index and resolved object references
-0x2865ee0	c6::relics::Buildings::CanTradeGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Requires a valid incoming game list index on a match and resolved object references. Checks slot compatibility only.
-0x28661e0	c6::relics::Buildings::AddGreatWorkToSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x2866300	c6::relics::Buildings::CheckForThemedBuilding	tests/GameCore/City/Buildings/Relics.cpp theming	implemented	Live city view and supplied signal subscriber
-0x2866360	c6::relics::Buildings::GetNumGreatWorks	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	Resolved object types
-0x2866480	c6::relics::Buildings::GetGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Object name presence and resolved object ID supplied separately.
-0x28665c0	c6::relics::Buildings::GetNumGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x2866620	c6::relics::Buildings::GetGreatWorkInSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x28666b0	c6::relics::Buildings::GetGreatWorkSlotType	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x2866740	c6::relics::Buildings::GetFreeSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x28667f0	c6::relics::Buildings::GetFreeSlotOfType	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x28668b0	c6::relics::Buildings::GetNumFreeSlots	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
-0x2866950	c6::relics::Buildings::AddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Valid existing work and resolved definitions
-0x2866ba0	c6::relics::Buildings::GetExtraGreatWorkSlotsAnyType	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	-
-0x2866bf0	c6::relics::Buildings::GetExtraGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	-
-0x2867ae0	c6::relics::Buildings::IsBuildingThemedCorrectly	tests/GameCore/City/Buildings/Relics.cpp theming	implemented	Resolved building and work definitions, supplied player thresholds, valid collections
-0x29775b0	c6::relics::GreatWork::GreatWork	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Supplied current turn
-0x2978660	c6::relics::Culture::HasGreatWorkBeenCreated	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	-
-0x2978a70	c6::relics::Culture::AddRelic	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Resolved mode and governor data, supplied signal and notification delivery, excludes localization
-0x29794b0	c6::relics::Culture::IsValidObjectForSlot	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Resolved subtype rows
-0x297aaa0	c6::relics::ChooseAtRandom	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Nonempty equal-weight candidate list, gameplay delegate
-0x2a5a8f0	c6::relics::Player::AddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Live cities in manager order
-0x2b612c0	c6::relics::Player::CreateRelic	tests/GameCore/City/Buildings/Relics.cpp creation	implemented	Valid origin for native notification, report subscriber supplied
-0x2b613c0	c6::relics::Player::GetNearestRelicSlot	tests/GameCore/City/Buildings/Relics.cpp nearest	implemented	Resolved building reference order and live city views
+0x2863510	GameCore::City::GreatWorkBuilding::GreatWorkBuilding	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	Ordered slot vector uses simulator allocation.
+0x28640c0	Simulation::Relics::Buildings::AddGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Resolved slot rules and caller-managed building lifecycle
+0x2864470	Simulation::Relics::Buildings::RemoveGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Caller-managed building lifecycle
+0x2864ab0	Simulation::Relics::Buildings::ChangeExtraGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	Resolved definitions
+0x2865de0	Simulation::Relics::Buildings::CanAddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Valid list index and resolved object references
+0x2865ee0	Simulation::Relics::Buildings::CanTradeGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Requires a valid incoming game list index on a match and resolved object references. Checks slot compatibility only.
+0x28661e0	Simulation::Relics::Buildings::AddGreatWorkToSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x2866300	Simulation::Relics::Buildings::CheckForThemedBuilding	tests/GameCore/City/Buildings/Relics.cpp theming	implemented	Live city view and supplied signal subscriber
+0x2866360	Simulation::Relics::Buildings::GetNumGreatWorks	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	Resolved object types
+0x2866480	Simulation::Relics::Buildings::GetGreatWorks	tests/GameCore/City/Culture.cpp work_roster	implemented	Object name presence and resolved object ID supplied separately.
+0x28665c0	Simulation::Relics::Buildings::GetNumGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x2866620	Simulation::Relics::Buildings::GetGreatWorkInSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x28666b0	Simulation::Relics::Buildings::GetGreatWorkSlotType	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x2866740	Simulation::Relics::Buildings::GetFreeSlot	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x28667f0	Simulation::Relics::Buildings::GetFreeSlotOfType	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x28668b0	Simulation::Relics::Buildings::GetNumFreeSlots	tests/GameCore/City/Buildings/Relics.cpp slots	implemented	-
+0x2866950	Simulation::Relics::Buildings::AddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Valid existing work and resolved definitions
+0x2866ba0	Simulation::Relics::Buildings::GetExtraGreatWorkSlotsAnyType	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	-
+0x2866bf0	Simulation::Relics::Buildings::GetExtraGreatWorkSlots	tests/GameCore/City/Buildings/Relics.cpp construction	implemented	-
+0x2867ae0	Simulation::Relics::Buildings::IsBuildingThemedCorrectly	tests/GameCore/City/Buildings/Relics.cpp theming	implemented	Resolved building and work definitions, supplied player thresholds, valid collections
+0x29775b0	GameCore::Game::GreatWork::GreatWork	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Supplied current turn
+0x2978660	Simulation::Relics::Culture::HasGreatWorkBeenCreated	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	-
+0x2978a70	Simulation::Relics::Culture::AddRelic	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Resolved mode and governor data, supplied signal and notification delivery, excludes localization
+0x29794b0	Simulation::Relics::Culture::IsValidObjectForSlot	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Resolved subtype rows
+0x297aaa0	Simulation::Relics::ChooseAtRandom	tests/GameCore/City/Buildings/Relics.cpp selection	implemented	Nonempty equal-weight candidate list, gameplay delegate
+0x2a5a8f0	Simulation::Relics::Player::AddGreatWork	tests/GameCore/City/Buildings/Relics.cpp placement	implemented	Live cities in manager order
+0x2b612c0	Simulation::Relics::Player::CreateRelic	tests/GameCore/City/Buildings/Relics.cpp creation	implemented	Valid origin for native notification, report subscriber supplied
+0x2b613c0	Simulation::Relics::Player::GetNearestRelicSlot	tests/GameCore/City/Buildings/Relics.cpp nearest	implemented	Resolved building reference order and live city views

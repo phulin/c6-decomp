@@ -1,88 +1,88 @@
 rva	implementation	test	status	limits
-0x26af9f0	c6::movement_operations::AreSameFormationClass	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	Uses loaded unit definition indices.
-0x2702f00	c6::skip_turn::node_queue::GetSize	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
-0x2704a40	c6::skip_turn::node_queue::IsEmpty	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
-0x2705c50	c6::unit_operations::SingleLocation::AsLocation	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2af4a10	c6::skip_turn::node_queue::Front	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Const overload.
-0x2c12c50	c6::movement_operations::IsImmobile	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
-0x2c28e30	c6::movement_operations::HasMovedIntoZOC	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	-
-0x2d95da0	c6::movement_operations::AutomateExplore::Register	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d95dd0	c6::movement_operations::AutomateExplore::Create	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d95e10	c6::movement_operations::AutomateExplore::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d95e40	c6::movement_operations::AutomateExplore::AutomateExplore	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Borrowed exploration queries.
-0x2d95e70	c6::movement_operations::AutomateExplore::Update	tests/GameCore/Unit/Operations/Movement.cpp explore_stops, explore_retarget, explore_order	implemented	Supplied influence, promotion and destination queries. Requires live movement services. Omits logging.
-0x2d960d0	c6::movement_operations::AutomateExplore::CanStart	tests/GameCore/Unit/Operations/Movement.cpp explore_admission	implemented	Resolved formation class and supplied queries. Optional preview reports carry a reason and improvement index before localization.
-0x2d963a0	c6::movement_operations::AutomateExplore::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d963b0	c6::movement_operations::AutomateExplore::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d96440	c6::movement_operations::AutomateExplore::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
-0x2d96470	c6::movement_operations::AutomateExplore::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Matching SingleLocation payload.
-0x2d96480	c6::movement_operations::AutomateExplore::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Matching SingleLocation payload.
-0x2d9c430	c6::skip_turn::Parameters::GetModifiers	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9c9c0	c6::unit_operations::SingleLocation::SetAsLocation	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9ca10	c6::movement_operations::Disembark::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9ca40	c6::movement_operations::Disembark::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cab0	c6::movement_operations::Disembark::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cae0	c6::movement_operations::Disembark::Disembark	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cb10	c6::movement_operations::Disembark::CanStart	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
-0x2d9cb20	c6::movement_operations::Disembark::Start	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
-0x2d9cb30	c6::movement_operations::Disembark::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cb80	c6::movement_operations::Embark::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cbb0	c6::movement_operations::Embark::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cc20	c6::movement_operations::Embark::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cc50	c6::movement_operations::Embark::Embark	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2d9cc80	c6::movement_operations::Embark::CanStart	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
-0x2d9cc90	c6::movement_operations::Embark::Start	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
-0x2d9cca0	c6::movement_operations::Embark::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2da3140	c6::skip_turn::node_queue::PushBack	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
-0x2da3150	c6::skip_turn::node_queue::Front	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Mutable overload.
-0x2da3170	c6::skip_turn::node_queue::Remove	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Compares slot addresses.
-0x2da4960	c6::skip_turn::MoveTo::ChangeSelectionCycle	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
-0x2da4e10	c6::movement_operations::MoveToUnit::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2da4e40	c6::movement_operations::MoveToUnit::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2da4e80	c6::movement_operations::MoveToUnit::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2da4eb0	c6::movement_operations::MoveToUnit::MoveToUnit	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2da4ee0	c6::movement_operations::MoveToUnit::Update	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
-0x2da4ef0	c6::movement_operations::MoveToUnit::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit_completion	implemented	Live target always sets done. Invalid or absent target throws at the native invalid coordinate read.
-0x2da4f60	c6::movement_operations::MoveToUnit::GetTargetPlot	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Requires current target lookup and map.
-0x2da4fb0	c6::movement_operations::MoveToUnit::CalculateTimer	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
-0x2da5030	c6::movement_operations::MoveToUnit::TimerComplete	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
-0x2da5040	c6::movement_operations::MoveToUnit::CanStart	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Live roster lookup. Missing target or required comparison plot throws at native invalid reads.
-0x2da5100	c6::movement_operations::MoveToUnit::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Uses the shared SingleUnit reader through a scalar argument adapter.
-0x2da5190	c6::movement_operations::MoveToUnit::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab360	c6::movement_operations::RouteTo::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab390	c6::movement_operations::RouteTo::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab3d0	c6::movement_operations::RouteTo::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab400	c6::movement_operations::RouteTo::RouteTo	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab420	c6::movement_operations::RouteTo::Update	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab430	c6::movement_operations::RouteTo::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Location equality result discarded. Requires location parameters.
-0x2dab490	c6::movement_operations::RouteTo::TimerComplete	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab4a0	c6::movement_operations::RouteTo::GetTargetPlot	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Requires the supplied map and a location payload.
-0x2dab500	c6::movement_operations::RouteTo::CalculateTimer	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab580	c6::movement_operations::RouteTo::CanStart	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab590	c6::movement_operations::RouteTo::Start	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Event subscribers external. Second event identified by hash.
-0x2dab620	c6::movement_operations::RouteTo::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab6b0	c6::movement_operations::RouteTo::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dab6e0	c6::movement_operations::RouteTo::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2dab6f0	c6::movement_operations::RouteTo::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
-0x2db76d0	c6::movement_operations::SwapUnits::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db7700	c6::movement_operations::SwapUnits::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db7740	c6::movement_operations::SwapUnits::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db7770	c6::movement_operations::SwapUnits::SwapUnits	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db77a0	c6::movement_operations::SwapUnits::CanStart	tests/GameCore/Unit/Operations/Movement.cpp swap_execution	implemented	-
-0x2db7800	c6::movement_operations::SwapUnits::Start	tests/GameCore/Unit/Operations/Movement.cpp swap_failures	implemented	Uses existing formation movement and its placement limits. No rollback.
-0x2db7a20	c6::movement_operations::SwapUnits::MakeRequest	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db7b30	c6::movement_operations::SwapUnits::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2db7bc0	c6::movement_operations::SwapUnits::GetSwapUnit	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	Ordered layered occupancy, plot data and definitions supplied by the live placement world.
-0x2db7e80	c6::movement_operations::SwapUnits::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba0a0	c6::movement_operations::WaitFor::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba0d0	c6::movement_operations::WaitFor::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba110	c6::movement_operations::WaitFor::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba140	c6::movement_operations::WaitFor::WaitFor	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba170	c6::movement_operations::WaitFor::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	Valid owner and unit resolved by the supplied lookup. Requires unit parameters.
-0x2dba1f0	c6::movement_operations::WaitFor::Insert	tests/GameCore/Unit/Operations/Movement.cpp wait_insert	implemented	Requires a bound registry for insertion. No activation.
-0x2dba360	c6::movement_operations::WaitFor::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
-0x2dba3f0	c6::movement_operations::WaitFor::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
-0x2dba400	c6::skip_turn::node_queue::PushFront	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Uses the standard vector for storage and shifting.
-0x2dba4c0	c6::movement_operations::WaitFor::CanStart	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
-0x2dba4d0	c6::movement_operations::WaitFor::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
-0x2dba4e0	c6::movement_operations::WaitFor::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
+0x26af9f0	Simulation::MovementOperations::AreSameFormationClass	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	Uses loaded unit definition indices.
+0x2702f00	Simulation::SkipTurn::NodeQueue::GetSize	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
+0x2704a40	Simulation::SkipTurn::NodeQueue::IsEmpty	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
+0x2705c50	GameCore::SharedParameters::SingleLocation::AsLocation	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2af4a10	Simulation::SkipTurn::NodeQueue::Front	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Const overload.
+0x2c12c50	Simulation::MovementOperations::IsImmobile	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Uses live domain and supplied immobility flag.
+0x2c28e30	Simulation::MovementOperations::HasMovedIntoZOC	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	-
+0x2d95da0	GameCore::Unit::Operations::AutomateExplore::Register	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d95dd0	GameCore::Unit::Operations::AutomateExplore::Create	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d95e10	GameCore::Unit::Operations::AutomateExplore::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d95e40	GameCore::Unit::Operations::AutomateExplore::AutomateExplore	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Borrowed exploration queries.
+0x2d95e70	GameCore::Unit::Operations::AutomateExplore::Update	tests/GameCore/Unit/Operations/Movement.cpp explore_stops, explore_retarget, explore_order	implemented	Supplied influence, promotion and destination queries. Requires live movement services. Omits logging.
+0x2d960d0	GameCore::Unit::Operations::AutomateExplore::CanStart	tests/GameCore/Unit/Operations/Movement.cpp explore_admission	implemented	Resolved formation class and supplied queries. Optional preview reports carry a reason and improvement index before localization.
+0x2d963a0	GameCore::Unit::Operations::AutomateExplore::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d963b0	GameCore::Unit::Operations::AutomateExplore::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d96440	GameCore::Unit::Operations::AutomateExplore::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	-
+0x2d96470	GameCore::Unit::Operations::AutomateExplore::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Matching SingleLocation payload.
+0x2d96480	GameCore::Unit::Operations::AutomateExplore::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp explore_registration	implemented	Matching SingleLocation payload.
+0x2d9c430	Simulation::SkipTurn::Parameters::GetModifiers	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9c9c0	GameCore::SharedParameters::SingleLocation::SetAsLocation	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9ca10	GameCore::Unit::Operations::Disembark::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9ca40	GameCore::Unit::Operations::Disembark::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cab0	GameCore::Unit::Operations::Disembark::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cae0	GameCore::Unit::Operations::Disembark::Disembark	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cb10	GameCore::Unit::Operations::Disembark::CanStart	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
+0x2d9cb20	GameCore::Unit::Operations::Disembark::Start	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
+0x2d9cb30	GameCore::Unit::Operations::Disembark::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cb80	GameCore::Unit::Operations::Embark::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cbb0	GameCore::Unit::Operations::Embark::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cc20	GameCore::Unit::Operations::Embark::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cc50	GameCore::Unit::Operations::Embark::Embark	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2d9cc80	GameCore::Unit::Operations::Embark::CanStart	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
+0x2d9cc90	GameCore::Unit::Operations::Embark::Start	tests/GameCore/Unit/Operations/Movement.cpp shore	implemented	-
+0x2d9cca0	GameCore::Unit::Operations::Embark::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2da3140	Simulation::SkipTurn::NodeQueue::PushBack	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	-
+0x2da3150	Simulation::SkipTurn::NodeQueue::Front	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Mutable overload.
+0x2da3170	Simulation::SkipTurn::NodeQueue::Remove	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Compares slot addresses.
+0x2da4960	GameCore::Unit::Operations::MoveTo::ChangeSelectionCycle	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
+0x2da4e10	GameCore::Unit::Operations::MoveToUnit::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2da4e40	GameCore::Unit::Operations::MoveToUnit::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2da4e80	GameCore::Unit::Operations::MoveToUnit::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2da4eb0	GameCore::Unit::Operations::MoveToUnit::MoveToUnit	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2da4ee0	GameCore::Unit::Operations::MoveToUnit::Update	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
+0x2da4ef0	GameCore::Unit::Operations::MoveToUnit::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit_completion	implemented	Live target always sets done. Invalid or absent target throws at the native invalid coordinate read.
+0x2da4f60	GameCore::Unit::Operations::MoveToUnit::GetTargetPlot	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Requires current target lookup and map.
+0x2da4fb0	GameCore::Unit::Operations::MoveToUnit::CalculateTimer	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
+0x2da5030	GameCore::Unit::Operations::MoveToUnit::TimerComplete	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	-
+0x2da5040	GameCore::Unit::Operations::MoveToUnit::CanStart	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Live roster lookup. Missing target or required comparison plot throws at native invalid reads.
+0x2da5100	GameCore::Unit::Operations::MoveToUnit::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp move_to_unit	implemented	Uses the shared SingleUnit reader through a scalar argument adapter.
+0x2da5190	GameCore::Unit::Operations::MoveToUnit::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab360	GameCore::Unit::Operations::RouteTo::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab390	GameCore::Unit::Operations::RouteTo::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab3d0	GameCore::Unit::Operations::RouteTo::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab400	GameCore::Unit::Operations::RouteTo::RouteTo	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab420	GameCore::Unit::Operations::RouteTo::Update	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab430	GameCore::Unit::Operations::RouteTo::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Location equality result discarded. Requires location parameters.
+0x2dab490	GameCore::Unit::Operations::RouteTo::TimerComplete	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab4a0	GameCore::Unit::Operations::RouteTo::GetTargetPlot	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Requires the supplied map and a location payload.
+0x2dab500	GameCore::Unit::Operations::RouteTo::CalculateTimer	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab580	GameCore::Unit::Operations::RouteTo::CanStart	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab590	GameCore::Unit::Operations::RouteTo::Start	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	Event subscribers external. Second event identified by hash.
+0x2dab620	GameCore::Unit::Operations::RouteTo::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab6b0	GameCore::Unit::Operations::RouteTo::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dab6e0	GameCore::Unit::Operations::RouteTo::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2dab6f0	GameCore::Unit::Operations::RouteTo::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp route_to	implemented	-
+0x2db76d0	GameCore::Unit::Operations::SwapUnits::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db7700	GameCore::Unit::Operations::SwapUnits::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db7740	GameCore::Unit::Operations::SwapUnits::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db7770	GameCore::Unit::Operations::SwapUnits::SwapUnits	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db77a0	GameCore::Unit::Operations::SwapUnits::CanStart	tests/GameCore/Unit/Operations/Movement.cpp swap_execution	implemented	-
+0x2db7800	GameCore::Unit::Operations::SwapUnits::Start	tests/GameCore/Unit/Operations/Movement.cpp swap_failures	implemented	Uses existing formation movement and its placement limits. No rollback.
+0x2db7a20	GameCore::Unit::Operations::SwapUnits::MakeRequest	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db7b30	GameCore::Unit::Operations::SwapUnits::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2db7bc0	GameCore::Unit::Operations::SwapUnits::GetSwapUnit	tests/GameCore/Unit/Operations/Movement.cpp swap_candidates	implemented	Ordered layered occupancy, plot data and definitions supplied by the live placement world.
+0x2db7e80	GameCore::Unit::Operations::SwapUnits::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba0a0	GameCore::Unit::Operations::WaitFor::Register	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba0d0	GameCore::Unit::Operations::WaitFor::Create	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba110	GameCore::Unit::Operations::WaitFor::GetOperationType	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba140	GameCore::Unit::Operations::WaitFor::WaitFor	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba170	GameCore::Unit::Operations::WaitFor::CheckComplete	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	Valid owner and unit resolved by the supplied lookup. Requires unit parameters.
+0x2dba1f0	GameCore::Unit::Operations::WaitFor::Insert	tests/GameCore/Unit/Operations/Movement.cpp wait_insert	implemented	Requires a bound registry for insertion. No activation.
+0x2dba360	GameCore::Unit::Operations::WaitFor::MakeParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
+0x2dba3f0	GameCore::Unit::Operations::WaitFor::GetOperationHash	tests/GameCore/Unit/Operations/Movement.cpp registration	implemented	-
+0x2dba400	Simulation::SkipTurn::NodeQueue::PushFront	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueSlots	implemented	Uses the standard vector for storage and shifting.
+0x2dba4c0	GameCore::Unit::Operations::WaitFor::CanStart	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
+0x2dba4d0	GameCore::Unit::Operations::WaitFor::EditParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-
+0x2dba4e0	GameCore::Unit::Operations::WaitFor::GetParameters	tests/GameCore/Unit/Operations/Movement.cpp wait_for	implemented	-

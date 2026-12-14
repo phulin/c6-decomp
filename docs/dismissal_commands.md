@@ -10,7 +10,7 @@ gameplay comparison for these actions.
 
 ## Bindings
 
-Use one `dismissal_commands::State` per game with a live
+Use one `Simulation::DismissalCommands::State` per game with a live
 [ownership manager](unit_owner.md) and the unit definition flags from
 `FoundingRules::can_found`. Call `State::Register` after unit command
 initialization. This replaces slots 2 and 33 in the stock order while

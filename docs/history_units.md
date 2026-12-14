@@ -10,14 +10,14 @@ simulation checks. No original game was run for this work.
 Use the same unit roster, city world, terrain and player managers for
 [history](history.md) and the event producers. Load the unit definitions
 before subscribing. Supply the matching training definition span in
-`GameSignals::unit_definitions` for trait and strategic resource references,
+`GameCore::Game::Signals::unit_definitions` for trait and strategic resource references,
 the player replacement table in `GrantPlayer::build_units`, and both
-civilization and leader definitions in `history::Manager::traits`.
+civilization and leader definitions in `GameCore::Game::History::Manager::traits`.
 A missing trait reference or strategic resource skips that award.
 
 The dispatcher looks up `UNIT_SPY` once at registration. Bind
-`unit_commands::Promotions::signals` to the same game signals. Supply
-`GameSignals::citizen_names` in name index order for indexed veteran names.
+`Simulation::UnitCommands::Promotions::signals` to the same game signals. Supply
+`GameCore::Game::Signals::citizen_names` in name index order for indexed veteran names.
 The stored string is used for an unindexed name. Only the spy level-four
 award includes a nonempty name. Other unit types trigger at level five.
 Each player has separate first and repeat awards.

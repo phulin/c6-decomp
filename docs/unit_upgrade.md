@@ -6,7 +6,7 @@ The [tests](../tests/GameCore/Unit/Upgrade/Manager.cpp) exercise the handlers di
 
 ## What changes during an upgrade
 
-Bind one `unit_upgrade::Manager` per player. The lifetime world and
+Bind one `GameCore::Unit::Upgrade::Manager` per player. The lifetime world and
 `CityTraining` must refer to the same `StartingGrants` roster. Supply the same
 player's `UnitTraining` costs and stockpile, statistics, climate manager, and
 an experience lookup that keeps both the old and newly created units live.
@@ -22,7 +22,7 @@ The command converts a positive combined modifier to a whole percentage
 increment on top of the replacement's initial 256 raw Q8.
 Callers retire external experience objects after delayed cleanup.
 
-Supply the per-player lookup through `unit_operations::Worlds::upgrades`.
+Supply the per-player lookup through `Simulation::UnitOperations::Worlds::upgrades`.
 The operation resolves the manager at start, using the acting owner.
 The direct operation admission check always fails in this build. The
 operation test calls Start explicitly after checking the rejection.
@@ -54,7 +54,7 @@ Creation failure leaves the old unit pending deletion and charges nothing.
 An unplaced but successfully allocated replacement is still a successful
 allocation for this branch. Calls to the command base handler, reporting,
 ability effects and other subscribers are supplied synchronously. The
-`UnitExperience` name index represents a resolved veteran name. Name strings,
+`GameCore::Unit::Experience` name index represents a resolved veteran name. Name strings,
 localized failure text, generic command registration and the full modifier
 and event systems remain outside this module. The initialization and
 placement limits in [starting grants](starting_grants.md) also apply.

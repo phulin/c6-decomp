@@ -1,9 +1,9 @@
 # Player strategic resources
 
-`PlayerResources` holds the stock used by [luxury allocation](luxury.md).
+`GameCore::Player::Resources` holds the stock used by [luxury allocation](luxury.md).
 For mixed resources, pass `PlayerResources{economic, consumption, definitions}`.
 Definitions and consumption use the same collection indices. Set
-`plot_yield::Resource::present` to false for a null definition slot. Use
+`GameCore::Definition::Resource::present` to false for a null definition slot. Use
 `std::nullopt` for a missing consumption row. The player borrows the definitions
 and owns the consumption rows. Omitting the definition table assumes every slot
 exists for stock accounting. Bind `ResourceEffects::luxury_cities` and
@@ -121,7 +121,7 @@ visibility rules, working-city links and the plot rules' city roster.
   Bind each terrain view to its owning city. These views read modifier changes
   at activation, including changes made after the views were created.
 
-`resource_effects::Arguments` supplies resolved definition indices, booleans
+`Simulation::ResourceModifiers::Arguments` supplies resolved definition indices, booleans
 and the signed Q8 amount. The host calls each effect's initializer and chooses
 the subject, application and removal time. City terrain and specific-resource
 effects require valid indices. Player accumulation and free extraction with
@@ -146,7 +146,7 @@ addresses. The starting references were the Linux exports in
 the effect branches, fixed-point conversions, resource queries and hook order.
 These direct checks use synthetic data. No original-engine run was made.
 
-Bind `PlayerResources::Initialize` to the owner and the same plot-yield player
+Bind `GameCore::Player::Resources::Initialize` to the owner and the same plot-yield player
 used by the reveal manager. Both must outlive the stockpile binding. Reset
 clears visibility grants, stock, reservations, restrictions, rates and
 modifiers. The separate luxury allocation list survives until the next

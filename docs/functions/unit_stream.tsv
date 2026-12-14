@@ -1,30 +1,30 @@
 rva	implementation	test	status	limits
-0x2c11e30	c6::initialization::UnitStream::WriteArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
-0x2c11ea0	c6::initialization::UnitStream::ReadArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
-0x2c12d00	c6::initialization::UnitStream::InitializePostLoad	tests/Serialization/UnitStream.cpp ownership	implemented	Calls the interface definition resolver before domain initialization.
-0x2c17db0	c6::initialization::UnitStream::WriteExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
-0x2c17e70	c6::initialization::UnitStream::ReadExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
-0x2c194b0	c6::initialization::UnitStream::WritePerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes.
-0x2c19500	c6::initialization::UnitStream::ReadPerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes.
-0x2c1bb20	c6::initialization::UnitStream::WriteHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
-0x2c1bb60	c6::initialization::UnitStream::ReadHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
-0x2c22d00	c6::initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Native iteration order after promotion table edits remains unknown.
-0x2c231f0	c6::initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
-0x2c241d0	c6::initialization::UnitStream::WriteHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24230	c6::initialization::UnitStream::ReadHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c242a0	c6::initialization::UnitStream::WriteReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24300	c6::initialization::UnitStream::ReadReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24bd0	c6::initialization::UnitStream::WriteMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24c80	c6::initialization::UnitStream::ReadMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24e30	c6::initialization::UnitStream::WriteSight	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24e70	c6::initialization::UnitStream::ReadSight	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24eb0	c6::initialization::UnitStream::WriteRange	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c24ee0	c6::initialization::UnitStream::ReadRange	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c43ad0	c6::initialization::UnitStream::WriteReligion	tests/Serialization/UnitStream.cpp progression	implemented	Supply religion hashes. The two legacy flags are separate from the active counters.
-0x2c43bd0	c6::initialization::UnitStream::ReadReligion	tests/Serialization/UnitStream.cpp progression	implemented	Supply religion hashes. The two legacy flags are separate from the active counters.
-0x2c43db0	c6::initialization::UnitStream::WritePopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
-0x2c43df0	c6::initialization::UnitStream::ReadPopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
-0x2c458e0	c6::initialization::UnitStream::WritePlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c45910	c6::initialization::UnitStream::ReadPlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
-0x2c48500	c6::initialization::UnitStream::WriteTrade	tests/Serialization/UnitStream.cpp ownership	implemented	The live trade view accepts city component type 2.
-0x2c48550	c6::initialization::UnitStream::ReadTrade	tests/Serialization/UnitStream.cpp ownership	implemented	The live trade view accepts city component type 2.
+0x2c11e30	Simulation::Initialization::UnitStream::WriteArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
+0x2c11ea0	Simulation::Initialization::UnitStream::ReadArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
+0x2c12d00	Simulation::Initialization::UnitStream::InitializePostLoad	tests/Serialization/UnitStream.cpp ownership	implemented	Calls the interface definition resolver before domain initialization.
+0x2c17db0	Simulation::Initialization::UnitStream::WriteExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
+0x2c17e70	Simulation::Initialization::UnitStream::ReadExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
+0x2c194b0	Simulation::Initialization::UnitStream::WritePerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes.
+0x2c19500	Simulation::Initialization::UnitStream::ReadPerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes.
+0x2c1bb20	Simulation::Initialization::UnitStream::WriteHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
+0x2c1bb60	Simulation::Initialization::UnitStream::ReadHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
+0x2c22d00	Simulation::Initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Native iteration order after promotion table edits remains unknown.
+0x2c231f0	Simulation::Initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
+0x2c241d0	Simulation::Initialization::UnitStream::WriteHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24230	Simulation::Initialization::UnitStream::ReadHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c242a0	Simulation::Initialization::UnitStream::WriteReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24300	Simulation::Initialization::UnitStream::ReadReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24bd0	Simulation::Initialization::UnitStream::WriteMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24c80	Simulation::Initialization::UnitStream::ReadMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24e30	Simulation::Initialization::UnitStream::WriteSight	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24e70	Simulation::Initialization::UnitStream::ReadSight	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24eb0	Simulation::Initialization::UnitStream::WriteRange	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24ee0	Simulation::Initialization::UnitStream::ReadRange	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c43ad0	Simulation::Initialization::UnitStream::WriteReligion	tests/Serialization/UnitStream.cpp progression	implemented	Supply religion hashes. The two legacy flags are separate from the active counters.
+0x2c43bd0	Simulation::Initialization::UnitStream::ReadReligion	tests/Serialization/UnitStream.cpp progression	implemented	Supply religion hashes. The two legacy flags are separate from the active counters.
+0x2c43db0	Simulation::Initialization::UnitStream::WritePopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
+0x2c43df0	Simulation::Initialization::UnitStream::ReadPopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
+0x2c458e0	Simulation::Initialization::UnitStream::WritePlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c45910	Simulation::Initialization::UnitStream::ReadPlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c48500	Simulation::Initialization::UnitStream::WriteTrade	tests/Serialization/UnitStream.cpp ownership	implemented	The live trade view accepts city component type 2.
+0x2c48550	Simulation::Initialization::UnitStream::ReadTrade	tests/Serialization/UnitStream.cpp ownership	implemented	The live trade view accepts city component type 2.

@@ -7,7 +7,7 @@ owns SetAtWar and the peace mutation. No player strategy or response selection i
 
 ## Connecting a game
 
-Construct `diplomacy::WarContext` with the shared `deals::Context`. Set
+Construct `Simulation::Diplomacy::WarContext` with the shared `Simulation::Deals::Context`. Set
 `game.treaties` and supply the current turn, player team and status fields,
 treaty living order, relation player pointers, living majors and minors.
 Keep these views consistent with the [diplomacy manager](diplomacy.md).

@@ -7,14 +7,14 @@ the caller.
 
 ## Delivery
 
-Create a `civics_commands::World` with the game's processor and turn effects.
+Create a `Simulation::CivicsCommands::World` with the game's processor and turn effects.
 For each recipient, bind a `Player` to the policy context and current policies.
 Keep the player, rules, world and managers alive. Call
-`civics_commands::Bind(manager, world)` after message initialization.
+`Simulation::CivicsCommands::Bind(manager, world)` after message initialization.
 The receiver reuses one message. The sender can differ from the player
 in its body.
 
-A `Cache` takes that world, a `CachedTurn` and a broadcast callback. The
+A `Cache` takes that world, a `GameCore::Cache::Player::Instance` and a broadcast callback. The
 callback in [the tests](../tests/GameCore/Messages/CivicsCommand.cpp) encodes the packet
 and queues it for local delivery. Requests use the cached active bit,
 while execution reads the current game turn and the recipient's live
@@ -49,7 +49,7 @@ to government consideration instead refreshes end-turn blocking alone.
 `PROGRESS_CIVIC` and `UNLOCK_POLICIES` go through
 [the player operation manager](player_operations.md). Use the same player
 culture for both paths. The operation caller supplies the calculated price
-to `player_operations::Unlock` at execution. The `culture_queries` test
+to `Simulation::PlayerOperations::Unlock` at execution. The `culture_queries` test
 chooses Code of Laws, completes it, fills two slots through a queued batch,
 then pays for another change through that operation.
 

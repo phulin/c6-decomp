@@ -34,7 +34,7 @@ ENTRIES = {
     "AllianceUnits": ("0x25651b0", "0x2565500", "0x25657c0", "0x239ade0", "0x239ae50"),
 }
 
-# Existing standalone roster implementations have GameEffects aliases.
+# Roster implementations use different simulation contexts.
 ROSTERS = {
     **dict.fromkeys(("AllCities", "AllDistricts", "AllPlayers", "AllUnits"), ("Roster", "Roster")),
     **dict.fromkeys(("AllianceCities", "AllianceDistricts", "AlliancePlayers", "AllianceTrainedUnits",
@@ -75,15 +75,15 @@ def check_roster(native, name, row, table, handles, alloc, ctor, complete):
 
 
 def probe(name):
-    context = "events::PlotEvents" if name == "PlayerUnitCombatResults" else "collections::Roster"
+    context = "Events::PlotEvents" if name == "PlayerUnitCombatResults" else "Collections::Roster"
     header = f"GameEffects/Collections/{name}.hpp"
     if name in ROSTERS:
         group, roster = ROSTERS[name]
-        context = "collections::" + roster
+        context = "Collections::" + roster
         header = f"GameEffects/Collections/{group}.hpp"
     return f'''#include "{header}"
 using GameEffects::Collections::{name};
-extern "C" void make_{name}(void* storage, c6::modifiers::{context}& roster) {{
+extern "C" void make_{name}(void* storage, Simulation::Modifiers::{context}& roster) {{
     new(storage) {name}(roster);
 }}
 extern "C" void destroy_{name}({name}* p) {{ p->~{name}(); }}
@@ -115,7 +115,7 @@ def main():
                 callers[fields[4]].append(fields[0])
 
     source = "".join(map(probe, ENTRIES)) + '''
-extern "C" void release_base(c6::modifiers::SimpleCollection* p) { delete p; }
+extern "C" void release_base(GameEffects::Collections::SimpleCollection* p) { delete p; }
 '''
     code = compile_probe(source, ROOT / "include", compiler="clang++-18",
                          flags=("-Wno-inconsistent-missing-override",))
@@ -164,14 +164,11 @@ extern "C" void release_base(c6::modifiers::SimpleCollection* p) { delete p; }
         # Relocate the local delete caller's non-null arm to the native D0 address.
         # The native and local base classes differ, so check direct calls separately.
         d1 = symbol(owner, "D1")
-        c1 = symbol(owner, "C1")[:-1] + "RN2c69modifiers11collections6RosterE"
+        roster = ROSTERS[name][1] if name in ROSTERS else "Roster"
+        argument = f"11Collections{len(roster)}{roster}"
         if name == "PlayerUnitCombatResults":
-            c1 = symbol(owner, "C1")[:-1] + "RN2c69modifiers6events10PlotEventsE"
-        if name in ROSTERS:
-            local_owner = "c6::modifiers::collections::" + name
-            roster = ROSTERS[name][1]
-            d1 = symbol(local_owner, "D1")
-            c1 = symbol(local_owner, "C1")[:-1] + f"RNS1_{len(roster)}{roster}E"
+            argument = "6Events10PlotEvents"
+        c1 = symbol(owner, "C1")[:-1] + f"RN10Simulation9Modifiers{argument}E"
         for caller, target in (("make_", c1), ("destroy_", d1)):
             require(relocated_body(code[caller + name], {target: 5}) == bytes.fromhex("e900000000"), name)
         ops = native.body(deleting)

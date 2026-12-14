@@ -10,24 +10,19 @@ from inventory import ROOT, digest, require
 from special_members import Native, compile_probe
 
 RECORDS = ROOT / "docs/functions/leaf_methods.tsv"
-# Local type homes for methods that never use the receiver.
-LOCAL = {
-    "GameEffects/Effects/Production": "c6::production_modifiers",
-    "GameEffects/Effects/Combat": "c6::combat",
-    "GameEffects/Effects/Research": "c6::research_effects",
-    "GameEffects/Effects/Attachment": "c6::modifiers",
-    "GameEffects/Modifiers/DynamicModifier": "c6::modifiers",
-    "GameCore/Game/StartingGrants": "c6::initialization",
-    "GameCore/Barbarian/Manager": "c6",
-    "GameCore/Map/Instance": "c6::map",
-    "GameCore/Map/Region/RegionSplitter": "c6::regions",
-    "GameCore/Rules/Appeal/Instance": "c6::appeal",
-    "GameCore/Player/Religion": "c6::religion",
-}
-RENAMED = {
-    "GameCore::Unit::Instance": "StartingUnit",
-    "GameCore::FreeCities::Instance": "FreeCity",
-    "GameCore::City::Religion": "CityReligion",
+# Modules containing additional owners with receiver-independent methods.
+SHARED_MODULES = {
+    "GameEffects/Effects/Production",
+    "GameEffects/Effects/Combat",
+    "GameEffects/Effects/Research",
+    "GameEffects/Effects/Attachment",
+    "GameEffects/Modifiers/DynamicModifier",
+    "GameCore/Game/StartingGrants",
+    "GameCore/Barbarian/Manager",
+    "GameCore/Map/Instance",
+    "GameCore/Map/Region/RegionSplitter",
+    "GameCore/Rules/Appeal/Instance",
+    "GameCore/Player/Religion",
 }
 MEMORY = re.compile(r"(?:BYTE|DWORD|QWORD) PTR \[rdi(?:\+(0x[0-9a-f]+))?\]")
 CONSTANTS = {
@@ -113,23 +108,13 @@ def verify(probe, checks):
     demangled = dict(zip(emitted, names, strict=True))
     used = set()
     for a, linkage, impl, method, field, expected in checks:
-        if impl.startswith("c6::"):
+        if method["name"] == "GetMetaDataValue":
             matches = [sym for sym, name in demangled.items() if name.startswith(impl + "(")]
-            if method["name"] == "GetMetaDataValue":
-                numeric = method["params"][-1]["type"] == "GameCore::FixedPoint &"
-                matches = [s for s in matches if ("GameCore::FixedPoint&" in demangled[s]) == numeric]
-            linkage, = matches
-        elif method["params"]:
-            # The simulator uses aliases for these existing parameter types.
-            alias = {
-                "const GameCore::AI::Economic &": "c6::ai_cities::EconomicAI const&",
-                "const GameCore::AI::Religious &": "c6::religion::ReligiousAI const&",
-                "const GameCore::Map::Plot::Instance *": "c6::plot_views::Instance const*",
-                "GameCore::City::Instance *": "c6::found_city::Record*",
-                "const GameEffects::PlayerReference &": "GameEffects::PlayerReference const&, int",
-            }.get(method["params"][0]["type"])
-            if alias:
-                linkage, = [s for s, name in demangled.items() if name == f"{impl}({alias})"]
+            numeric = method["params"][-1]["type"] == "GameCore::FixedPoint &"
+            linkage, = [s for s in matches if ("GameCore::FixedPoint&" in demangled[s]) == numeric]
+        elif method["params"] and method["params"][0]["type"] == "const GameEffects::PlayerReference &":
+            linkage, = [s for s, name in demangled.items()
+                        if name == f"{impl}(GameEffects::PlayerReference const&, int)"]
         require(linkage in emitted and linkage not in used, a)
         used.add(linkage)
         actual = tuple(op for _, op in emitted[linkage])
@@ -178,9 +163,9 @@ def generate(add):
         else:
             counts["constant" if statement else "empty"] += 1
         module = homes[a]
-        namespace = LOCAL.get(module, owner["namespace"])
-        cls = RENAMED.get(owner["name"], owner["short_name"])
-        require((module in LOCAL and not field) or module == owner["name"].replace("::", "/"), a)
+        namespace = owner["namespace"]
+        cls = owner["short_name"]
+        require((module in SHARED_MODULES and not field) or module == owner["name"].replace("::", "/"), a)
         impl = f"{namespace}::{cls}::{method['name']}"
         header = ROOT / f"include/{module}.hpp"
         source = ROOT / f"src/{module}.cpp"

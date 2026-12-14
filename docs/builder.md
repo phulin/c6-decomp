@@ -8,7 +8,7 @@ description and culture bomb logic.
 
 ## Integration
 
-Register a `builder::BuildImprovement` in `skip_turn::Context::handlers` at the
+Register a `GameCore::Unit::Operations::XP2::BuildImprovement` in `Simulation::SkipTurn::Context::handlers` at the
 initialized runtime ID. `MakeRequest` finds the handler by hash and allocates
 fresh parameters. The `parameters->improvement` field holds the improvement
 reference separately from [request modifiers](unit_operations.md). Queued copies share
@@ -20,9 +20,9 @@ Bind `used_great_person_charges` to `GreatGrants::HasUsedActionCharges` for
 Great People. A fresh individual produces a retirement warning. The warning
 itself has no effect on the unit's remaining charges.
 
-Bind `builder::World` to a [founding world](found_city.md) and the
+Bind `GameCore::Map::Improvement::Builder` to a [founding world](found_city.md) and the
 [plot yield rules](plot_yield.md) for the same initialized map. Bind the
-[cleanup world](cleanup_orders.md) with `cleanup_orders::World::BindBuilder()`
+[cleanup world](cleanup_orders.md) with `Simulation::CleanupOrders::World::BindBuilder()`
 so fallout checks use the live player permission rules; an unbound cleanup
 world denies work on fallout. Supply aligned definition indices including the
 improvement build rows, valid terrains, resources and units. The operation
@@ -35,7 +35,7 @@ Placement writes the signed 16-bit type to that plot and updates the founding
 plot's improvement view. The latter also stores the improvement owner.
 The host must keep the two plot views consistent across other map operations.
 
-The resource subscriber uses the political owner's `PlayerResources` and
+The resource subscriber uses the political owner's `GameCore::Player::Resources` and
 `ResourceEffects`. Bind its allocation callback to `AllocateLuxuries` using the
 current owned cities. Use the same consumption definitions for the builder and
 the stockpile. `StockpilePlot` builds the input for the next activation from the

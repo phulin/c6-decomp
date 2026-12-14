@@ -65,7 +65,7 @@ invalid ID 4294967295.
   retry loop. A later `step` delivers it. The external work count represents
   that outstanding request. No policy chooses or injects an end turn.
 * The world runs through `WorldTurnManager`. Every player has a
-  `city_transfer::Roster`, `PlayerUpkeep`, notification binding and completion
+  `Simulation::CityTransfer::Roster`, `PlayerUpkeep`, notification binding and completion
   queue view. First activation calculates score and reads science, gold,
   culture and faith from live [city yields](city_yield.md) before [city
   activation](city_turn.md). Growth can change workers, religious pressure

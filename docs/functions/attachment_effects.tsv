@@ -1,92 +1,92 @@
 rva	implementation	test	status	limits
-0x1fceb70	c6::modifiers::LexicalConversion::ToQ8	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
-0x2325d50	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x2325d80	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x2325dd0	c6::modifiers::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x2325e60	c6::modifiers::ArgumentDefinition::operator==	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x2326130	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326160	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
-0x23262a0	c6::modifiers::ArgumentProcessor::GetArgumentDependencies	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
-0x2326350	c6::modifiers::ArgumentProcessor::FindArgument	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x23263c0	c6::modifiers::ArgumentProcessor::TryGetValue (bool)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x23263f0	c6::modifiers::ArgumentProcessor::Parse (bool)	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
-0x2326460	c6::modifiers::ArgumentProcessor::TryGetValue (Q8)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x23264e0	c6::modifiers::ArgumentProcessor::Parse (Q8)	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
-0x2326530	c6::modifiers::ArgumentProcessor::ProcessNumeric	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
-0x2326620	c6::modifiers::ArgumentProcessor::TryGetValue (string)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326650	c6::modifiers::ArgumentProcessor::GetBooleanValue	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326690	c6::modifiers::ArgumentProcessor::GetNumericValue	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326720	c6::modifiers::ArgumentProcessor::GetStringValue (string)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326760	c6::modifiers::ArgumentProcessor::GetStringValue (char pointer)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x23267d0	c6::modifiers::ArgumentProcessor::GetBooleanValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
-0x23268a0	c6::modifiers::ArgumentProcessor::Tokenize	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
-0x2326b90	c6::modifiers::ArgumentProcessor::GetNumericValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
-0x2326cd0	c6::modifiers::ArgumentProcessor::GetStringValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
-0x2326da0	c6::modifiers::LexicalConversion::GetLexicalType	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
-0x2326e80	c6::modifiers::LexicalConversion::Convert	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
-0x2326ea0	c6::modifiers::ArgumentProcessor::Trim	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
-0x2327cd0	c6::modifiers::BaseEffect::Initialize	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327ce0	c6::modifiers::BaseEffect::AttachModifier	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327cf0	c6::modifiers::BaseEffect::DetachModifier	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d00	c6::modifiers::BaseEffect::BeforeUpdate	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d10	c6::modifiers::BaseEffect::AfterUpdate	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d20	c6::modifiers::BaseEffect::Remove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d30	c6::modifiers::BaseEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d70	c6::modifiers::DoNothing::GetTypeName	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327d90	c6::modifiers::DoNothing::Initialize	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327da0	c6::modifiers::DoNothing::Apply	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x2327db0	c6::modifiers::DoNothing::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
-0x232f720	c6::modifiers::ModifierSystem::AttachModifier (name, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
-0x232f810	c6::modifiers::ModifierSystem::AttachModifier (definition, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
-0x233b150	c6::modifiers::ModifierFlags::ModifierFlags	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x233b160	c6::modifiers::SimpleModifierDefinition::Create	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x233b240	c6::modifiers::SimpleModifierDefinition::WithArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x233b580	c6::modifiers::SimpleModifierDefinition::GetArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x233b590	c6::modifiers::SimpleModifierDefinition::EditArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x23569a0	c6::modifiers::AdjustUnitDamage::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	-
-0x23569c0	c6::modifiers::AdjustUnitDamage::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	-
-0x2356a40	c6::modifiers::AdjustUnitDamage::Apply	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Owner roster and health callbacks required.
-0x2356a70	c6::modifiers::AdjustUnitDamage::Remove	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Owner roster and health callbacks required.
-0x2358920	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	-
-0x23589a0	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	-
-0x2358a00	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Apply	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
-0x2358a20	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::Remove	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
-0x235e370	c6::modifiers::AttachModifierEffect::GetTypeName	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235e3d0	c6::modifiers::AttachModifierEffect::Initialize	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235e5b0	c6::modifiers::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
-0x235e650	c6::modifiers::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
-0x235e710	c6::modifiers::AttachModifierEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235eb40	c6::modifiers::CityEffect::Apply	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Resolves CityInterface on each call. City and district objects implement it.
-0x235eb80	c6::modifiers::CityEffect::Remove (object)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Rejects failed interface and city lookups before dispatch.
-0x235ebc0	c6::modifiers::CityEffect::Remove (city)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Default removal returns false.
-0x2371090	c6::modifiers::RestoreUnitMovement::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
-0x23710b0	c6::modifiers::RestoreUnitMovement::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
-0x2371110	c6::modifiers::RestoreUnitMovement::Apply	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Owner roster supplies the movement and attack managers.
-0x2371160	c6::modifiers::RestoreUnitMovement::Remove	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
-0x2371be0	c6::modifiers::UnitEffect::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x2371c20	c6::modifiers::UnitEffect::Remove (object)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x2371c60	c6::modifiers::UnitEffect::Remove (unit)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x23d8c00	c6::modifiers::AttachModifierIfPromotionClassMatches::GetTypeName	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x23d8c90	c6::modifiers::AttachModifierIfPromotionClassMatches::Initialize	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
-0x23d8dc0	c6::modifiers::AttachModifierIfPromotionClassMatches::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
-0x23d8e90	c6::modifiers::AttachModifierIfPromotionClassMatches::Remove	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
-0x23d8fd0	c6::modifiers::AttachModifierToMinorCivBonusType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
-0x23d9060	c6::modifiers::AttachModifierToMinorCivBonusType::Initialize	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
-0x23d9190	c6::modifiers::AttachModifierToMinorCivBonusType::Apply	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
-0x23d92a0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
-0x23d9440	c6::modifiers::AttachModifierToPlayerType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
-0x23d94d0	c6::modifiers::AttachModifierToPlayerType::Initialize	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
-0x23d9620	c6::modifiers::AttachModifierToPlayerType::Apply	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
-0x23d96d0	c6::modifiers::AttachModifierToPlayerType::Remove	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
-0x23f90a0	c6::modifiers::ArgumentProcessor::GetArgumentDependencies lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
-0x23f9110	c6::modifiers::ArgumentProcessor::ProcessNumeric lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
-0x23f9d40	c6::modifiers::SimpleModifierDefinition::WithArguments lambda	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
-0x23fcba0	c6::modifiers::AttachModifierEffect::Initialize lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x23fcc00	c6::modifiers::AttachModifierEffect::Remove lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
-0x2419c10	c6::modifiers::AttachModifierIfPromotionClassMatches::Remove lambda	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
-0x2419cd0	c6::modifiers::AttachModifierToMinorCivBonusType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
-0x2419d90	c6::modifiers::AttachModifierToPlayerType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
-0x20dd650	c6::modifiers::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/GameEffects/ArgumentProcessor.cpp unit_index	implemented	Unit definitions supplied in collection index order.
-0x24b4c70	c6::modifiers::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
-0x24be310	c6::modifiers::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
-0x24fa170	c6::modifiers::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x1fceb70	Simulation::Modifiers::LexicalConversion::ToQ8	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x2325d50	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x2325d80	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x2325dd0	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x2325e60	GameEffects::ArgumentDefinition::operator==	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x2326130	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x2326160	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
+0x23262a0	GameEffects::ArgumentProcessor::GetArgumentDependencies	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
+0x2326350	GameEffects::ArgumentProcessor::FindArgument	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x23263c0	GameEffects::ArgumentProcessor::TryGetValue (bool)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x23263f0	GameEffects::ArgumentProcessor::Parse (bool)	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x2326460	GameEffects::ArgumentProcessor::TryGetValue (Q8)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x23264e0	GameEffects::ArgumentProcessor::Parse (Q8)	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x2326530	GameEffects::ArgumentProcessor::ProcessNumeric	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
+0x2326620	GameEffects::ArgumentProcessor::TryGetValue (string)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x2326650	GameEffects::ArgumentProcessor::GetBooleanValue	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x2326690	GameEffects::ArgumentProcessor::GetNumericValue	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x2326720	GameEffects::ArgumentProcessor::GetStringValue (string)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x2326760	GameEffects::ArgumentProcessor::GetStringValue (char pointer)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
+0x23267d0	GameEffects::ArgumentProcessor::GetBooleanValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
+0x23268a0	GameEffects::ArgumentProcessor::Tokenize	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
+0x2326b90	GameEffects::ArgumentProcessor::GetNumericValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
+0x2326cd0	GameEffects::ArgumentProcessor::GetStringValues	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	Bounded to native array capacity.
+0x2326da0	Simulation::Modifiers::LexicalConversion::GetLexicalType	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x2326e80	Simulation::Modifiers::LexicalConversion::Convert	tests/GameEffects/ArgumentProcessor.cpp lexical	implemented	-
+0x2326ea0	GameEffects::ArgumentProcessor::Trim	tests/GameEffects/ArgumentProcessor.cpp arrays	implemented	-
+0x2327cd0	GameEffects::Effects::BaseEffect::Initialize	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327ce0	GameEffects::Effects::BaseEffect::AttachModifier	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327cf0	GameEffects::Effects::BaseEffect::DetachModifier	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d00	GameEffects::Effects::BaseEffect::BeforeUpdate	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d10	GameEffects::Effects::BaseEffect::AfterUpdate	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d20	GameEffects::Effects::BaseEffect::Remove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d30	GameEffects::Effects::BaseEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d70	GameEffects::Effects::DoNothing::GetTypeName	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327d90	GameEffects::Effects::DoNothing::Initialize	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327da0	GameEffects::Effects::DoNothing::Apply	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x2327db0	GameEffects::Effects::DoNothing::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp defaults	implemented	-
+0x232f720	GameEffects::ModifierSystem::AttachModifier (name, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
+0x232f810	GameEffects::ModifierSystem::AttachModifier (definition, arguments)	tests/GameEffects/Effects/Attachment.cpp overrides	implemented	-
+0x233b150	Simulation::Modifiers::ModifierFlags::ModifierFlags	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b160	GameEffects::SimpleModifierDefinition::Create	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b240	GameEffects::SimpleModifierDefinition::WithArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b580	GameEffects::SimpleModifierDefinition::GetArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x233b590	GameEffects::SimpleModifierDefinition::EditArguments	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x23569a0	GameEffects::Effects::AdjustUnitDamage::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	-
+0x23569c0	GameEffects::Effects::AdjustUnitDamage::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	-
+0x2356a40	GameEffects::Effects::AdjustUnitDamage::Apply	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Owner roster and health callbacks required.
+0x2356a70	GameEffects::Effects::AdjustUnitDamage::Remove	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Owner roster and health callbacks required.
+0x2358920	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	-
+0x23589a0	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	-
+0x2358a00	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::Apply	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
+0x2358a20	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::Remove	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
+0x235e370	GameEffects::Effects::AttachModifierEffect::GetTypeName	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
+0x235e3d0	GameEffects::Effects::AttachModifierEffect::Initialize	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
+0x235e5b0	GameEffects::Effects::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
+0x235e650	GameEffects::Effects::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
+0x235e710	GameEffects::Effects::AttachModifierEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
+0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Resolves CityInterface on each call. City and district objects implement it.
+0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Rejects failed interface and city lookups before dispatch.
+0x235ebc0	GameEffects::Effects::CityEffect::Remove (city)	tests/GameEffects/Effects/Tourism.cpp green_energy_effect	implemented	Default removal returns false.
+0x2371090	GameEffects::Effects::RestoreUnitMovement::GetTypeName	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
+0x23710b0	GameEffects::Effects::RestoreUnitMovement::Initialize	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
+0x2371110	GameEffects::Effects::RestoreUnitMovement::Apply	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Owner roster supplies the movement and attack managers.
+0x2371160	GameEffects::Effects::RestoreUnitMovement::Remove	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	-
+0x2371be0	GameEffects::Effects::UnitEffect::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x2371c20	GameEffects::Effects::UnitEffect::Remove (object)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x2371c60	GameEffects::Effects::UnitEffect::Remove (unit)	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x23d8c00	GameEffects::Effects::AttachModifierIfPromotionClassMatches::GetTypeName	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x23d8c90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Initialize	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	-
+0x23d8dc0	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
+0x23d8e90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
+0x23d8fd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
+0x23d9060	GameEffects::Effects::AttachModifierToMinorCivBonusType::Initialize	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
+0x23d9190	GameEffects::Effects::AttachModifierToMinorCivBonusType::Apply	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
+0x23d92a0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
+0x23d9440	GameEffects::Effects::AttachModifierToPlayerType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
+0x23d94d0	GameEffects::Effects::AttachModifierToPlayerType::Initialize	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
+0x23d9620	GameEffects::Effects::AttachModifierToPlayerType::Apply	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
+0x23d96d0	GameEffects::Effects::AttachModifierToPlayerType::Remove	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
+0x23f90a0	GameEffects::ArgumentProcessor::GetArgumentDependencies lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
+0x23f9110	GameEffects::ArgumentProcessor::ProcessNumeric lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
+0x23f9d40	GameEffects::SimpleModifierDefinition::WithArguments lambda	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
+0x23fcba0	GameEffects::Effects::AttachModifierEffect::Initialize lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
+0x23fcc00	GameEffects::Effects::AttachModifierEffect::Remove lambda	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
+0x2419c10	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove lambda	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Host supplies interface and object bindings.
+0x2419cd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
+0x2419d90	GameEffects::Effects::AttachModifierToPlayerType::Remove lambda	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
+0x20dd650	GameEffects::ArgumentProcessor::GetDefinitionIndex(Unit)	tests/GameEffects/ArgumentProcessor.cpp unit_index	implemented	Unit definitions supplied in collection index order.
+0x24b4c70	GameEffects::Effects::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x24be310	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.

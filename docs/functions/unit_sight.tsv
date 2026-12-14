@@ -1,28 +1,28 @@
 rva	implementation	test	status	limits
-0x20df400	c6::initialization::StartingUnit::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x20e1c00	c6::unit_sight::SightModifiers::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2b35a80	c6::initialization::StartingUnit::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Ordered cache on game-sized maps
-0x2c28e50	c6::unit_sight::Manager::ChangeSightRange	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
-0x2c28ed0	c6::unit_sight::Manager::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
-0x2c28f40	c6::unit_sight::Manager::SetCanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
-0x2c28fb0	c6::unit_sight::Manager::SetCanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
-0x2c2c0a0	c6::unit_sight::SightModifiers::Reset	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c2c100	c6::unit_sight::SightModifiers::SetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c2c550	c6::unit_sight::SightModifiers::GetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c2c560	c6::unit_sight::SightModifiers::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c459f0	c6::unit_sight::Manager::GetSightPlotBufferSize	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Nonnegative range
-0x2c45a30	c6::unit_sight::Manager::UpdateMap	tests/GameCore/Unit/Sight/Manager.cpp movement_updates	implemented	Stable unit and cache during callbacks
-0x2c45c40	c6::unit_sight::Manager::DoUpdateMap	tests/GameCore/Unit/Sight/Manager.cpp apply, discovery	implemented	Host XP parameter, modifier, experience resolver and visibility listeners
-0x2c45f70	c6::unit_sight::Manager::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp plots	implemented	Ordered cache on game-sized maps
-0x2c46af0	c6::unit_sight::Manager::PolulateSight	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Preexisting visibility counts
-0x2c46bb0	c6::unit_sight::Manager::GetSightDistanceModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Live tile and resolved district defensibility
-0x2c46c40	c6::unit_sight::Manager::GetSightThroughDistanceModifer	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Loaded terrain and feature definitions
-0x2c46cf0	c6::unit_sight::Manager::IsInSightPlots	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Game-sized maps, terrain included on extra ring
-0x2c47940	c6::unit_sight::Manager::CanSeePlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Actual location and range select cache
-0x2c47fb0	c6::unit_sight::Manager::MatchesPlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	-
-0x2c48010	c6::initialization::StartingUnit::CanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c48020	c6::initialization::StartingUnit::CanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c48130	c6::plot_yield::Terrain::GetSightModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c48140	c6::plot_yield::Terrain::GetSightThroughModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c48150	c6::plot_yield::Feature::GetSightThroughModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
-0x2c482c0	c6::unit_sight::PlotEntry::PlotEntry	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x20df400	GameCore::Unit::Instance::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x20e1c00	GameCore::Unit::SightModifiers::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2b35a80	GameCore::Unit::Instance::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Ordered cache on game-sized maps
+0x2c28e50	GameCore::Unit::Sight::Manager::ChangeSightRange	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
+0x2c28ed0	GameCore::Unit::Sight::Manager::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
+0x2c28f40	GameCore::Unit::Sight::Manager::SetCanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
+0x2c28fb0	GameCore::Unit::Sight::Manager::SetCanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp changes	implemented	-
+0x2c2c0a0	GameCore::Unit::SightModifiers::Reset	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c2c100	GameCore::Unit::SightModifiers::SetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c2c550	GameCore::Unit::SightModifiers::GetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c2c560	GameCore::Unit::SightModifiers::SetSeeHiddenType	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c459f0	GameCore::Unit::Sight::Manager::GetSightPlotBufferSize	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Nonnegative range
+0x2c45a30	GameCore::Unit::Sight::Manager::UpdateMap	tests/GameCore/Unit/Sight/Manager.cpp movement_updates	implemented	Stable unit and cache during callbacks
+0x2c45c40	GameCore::Unit::Sight::Manager::DoUpdateMap	tests/GameCore/Unit/Sight/Manager.cpp apply, discovery	implemented	Host XP parameter, modifier, experience resolver and visibility listeners
+0x2c45f70	GameCore::Unit::Sight::Manager::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp plots	implemented	Ordered cache on game-sized maps
+0x2c46af0	GameCore::Unit::Sight::Manager::PolulateSight	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Preexisting visibility counts
+0x2c46bb0	GameCore::Unit::Sight::Manager::GetSightDistanceModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Live tile and resolved district defensibility
+0x2c46c40	GameCore::Unit::Sight::Manager::GetSightThroughDistanceModifer	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Loaded terrain and feature definitions
+0x2c46cf0	GameCore::Unit::Sight::Manager::IsInSightPlots	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Game-sized maps, terrain included on extra ring
+0x2c47940	GameCore::Unit::Sight::Manager::CanSeePlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Actual location and range select cache
+0x2c47fb0	GameCore::Unit::Sight::Manager::MatchesPlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	-
+0x2c48010	GameCore::Unit::Instance::CanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c48020	GameCore::Unit::Instance::CanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c48130	GameCore::Definition::Terrain::GetSightModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c48140	GameCore::Definition::Terrain::GetSightThroughModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c48150	GameCore::Definition::Feature::GetSightThroughModifier	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
+0x2c482c0	GameCore::Unit::Sight::PlotEntry::PlotEntry	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-

@@ -1,30 +1,30 @@
 rva	implementation	test	status	limits
-0x2377b40	c6::requirements::CivilizationLevel::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x2377b60	c6::requirements::CivilizationLevel::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
-0x2377c60	c6::requirements::CivilizationLevel::Test	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
-0x237ad20	c6::requirements::MapHasFeature::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x237ad40	c6::requirements::MapHasFeature::OnInitialize	tests/GameEffects/Requirements/Game.cpp feature	implemented	-
-0x2380270	c6::requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x2380290	c6::requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
-0x2380340	c6::requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 discards Contains results and returns NotMet. Trait collections resolved by host.
-0x23b4dd0	c6::requirements::GameEraAtLeastExpansion::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23b4df0	c6::requirements::GameEraAtLeastExpansion::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b4fb0	c6::requirements::GameEraAtLeastExpansion::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b5000	c6::requirements::GameEraAtLeastExpansion::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b5050	c6::requirements::GameEraAtMostExpansion::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23b5070	c6::requirements::GameEraAtMostExpansion::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b5230	c6::requirements::GameEraAtMostExpansion::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b5280	c6::requirements::GameEraAtMostExpansion::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b52d0	c6::requirements::GameEraIs::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23b52f0	c6::requirements::GameEraIs::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
-0x23b54b0	c6::requirements::GameEraIs::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b5500	c6::requirements::GameEraIs::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x23b5550	c6::requirements::GameHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23b5580	c6::requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
-0x23b5630	c6::requirements::GameHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	Resolved trait indices and player definition rows.
-0x23bfd00	c6::requirements::PlayerIsSameSex::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
-0x23bfd20	c6::requirements::PlayerIsSameSex::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
-0x23bfd30	c6::requirements::PlayerIsSameSex::Test	tests/GameEffects/Requirements/Game.cpp levels	implemented	Bind leader definition strings by leader hash.
-0x2411220	c6::requirements::GameEraAtLeastExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x2411300	c6::requirements::GameEraAtMostExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
-0x24113e0	c6::requirements::GameEraIs::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x2377b40	GameEffects::Requirements::CivilizationLevel::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x2377b60	GameEffects::Requirements::CivilizationLevel::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
+0x2377c60	GameEffects::Requirements::CivilizationLevel::Test	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
+0x237ad20	GameEffects::Requirements::MapHasFeature::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x237ad40	GameEffects::Requirements::MapHasFeature::OnInitialize	tests/GameEffects/Requirements/Game.cpp feature	implemented	-
+0x2380270	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x2380290	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
+0x2380340	GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	XP2 discards Contains results and returns NotMet. Trait collections resolved by host.
+0x23b4dd0	GameEffects::Requirements::GameEraAtLeastExpansion::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x23b4df0	GameEffects::Requirements::GameEraAtLeastExpansion::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b4fb0	GameEffects::Requirements::GameEraAtLeastExpansion::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b5000	GameEffects::Requirements::GameEraAtLeastExpansion::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b5050	GameEffects::Requirements::GameEraAtMostExpansion::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x23b5070	GameEffects::Requirements::GameEraAtMostExpansion::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b5230	GameEffects::Requirements::GameEraAtMostExpansion::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b5280	GameEffects::Requirements::GameEraAtMostExpansion::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b52d0	GameEffects::Requirements::GameEraIs::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x23b52f0	GameEffects::Requirements::GameEraIs::OnInitialize	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	Resolved era index. Supply game era signal.
+0x23b54b0	GameEffects::Requirements::GameEraIs::Test	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b5500	GameEffects::Requirements::GameEraIs::OnGameEraChanged	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x23b5550	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x23b5580	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::OnInitialize	tests/GameEffects/Requirements/Game.cpp traits	implemented	Stores owned trait text. XP2 retains a pointer into a temporary string.
+0x23b5630	GameEffects::Requirements::GameHasCivilizationOrLeaderTrait::Test	tests/GameEffects/Requirements/Game.cpp traits	implemented	Resolved trait indices and player definition rows.
+0x23bfd00	GameEffects::Requirements::PlayerIsSameSex::GetTypeName	tests/GameEffects/Requirements/Game.cpp registration	implemented	-
+0x23bfd20	GameEffects::Requirements::PlayerIsSameSex::OnInitialize	tests/GameEffects/Requirements/Game.cpp levels	implemented	-
+0x23bfd30	GameEffects::Requirements::PlayerIsSameSex::Test	tests/GameEffects/Requirements/Game.cpp levels	implemented	Bind leader definition strings by leader hash.
+0x2411220	GameEffects::Requirements::GameEraAtLeastExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x2411300	GameEffects::Requirements::GameEraAtMostExpansion::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-
+0x24113e0	GameEffects::Requirements::GameEraIs::OnInitialize lambda era change	tests/GameEffects/Requirements/Game.cpp era_thresholds	implemented	-

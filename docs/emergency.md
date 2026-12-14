@@ -9,7 +9,7 @@ performed.
 
 ## Ownership and scheduling
 
-The game's `EmergencyManager` factory can return a `components::EmergencyComponent`
+The game's `EmergencyManager` factory can return a `Simulation::Components::EmergencyComponent`
 that borrows the manager below. `Manager::Get` resolves the registered game
 slot. `EditParent` returns the bound event source used by the simulator.
 Supply dense indices starting at zero for the native collection queries.
@@ -18,14 +18,14 @@ for a matching type hash otherwise. The simulator reserves `UINT32_MAX`
 for rows without a supplied hash. The direct tests exercise these branches
 with synthetic rows.
 
-Construct one `emergency::Manager` with references to the game's
-`congress::Manager` and `diplomacy::Manager`. Keep both at stable addresses
+Construct one `GameCore::Emergency::Manager` with references to the game's
+`GameCore::Congress::Manager` and `GameCore::Diplomacy::Manager`. Keep both at stable addresses
 and avoid copying the session while attached. Congress uses the attached
 manager for special-session invitations and rejection of nonpositive
 voters. Without an attached manager, its existing callback interfaces
 remain available.
 
-The shared `congress::EmergencyStore` keeps entries in insertion order.
+The shared `Simulation::Congress::EmergencyStore` keeps entries in insertion order.
 A completed entry remains queryable until its lockout expires. A reference
 with an explicit start turn can still resolve it later. The second list
 holds provisional data for requirement evaluation. The host supplies

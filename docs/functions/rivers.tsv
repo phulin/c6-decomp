@@ -1,112 +1,112 @@
 rva	implementation	test	status	limits
-0x21d5730	c6::map_turn::RiverManager::IsPlotFloodable(Id plot) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Uses the manager’s live river data model.
-0x21d5750	c6::map_turn::RiverManager::GetFloodPeriod(Id plot, Id minimum_severity) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Preserves raw Q8 including the negative sentinel. Uses existing model severity and divisor preconditions.
-0x21d5a00	c6::plot_yield::River::GetRiverFloodplains() const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Live instance vector.
-0x21d6940	c6::map_turn::RiverManager::GetRiverModel	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x29efc10	c6::map_turn::RiverManager::CanBeFlooded(Id plot) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Uses the manager’s live river data model.
-0x2a13550	c6::map_turn::RiverManager::GetNumFloodableRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2a13660	c6::plot_yield::River::GetFloodplains	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2cce6b0	c6::map_turn::RiverManager::GetRiverIDAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
-0x2d61440	c6::map_turn::RiverManager::EditRiverAtEdge(Id plot, RiverDirection direction)	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses the manager’s map geometry and ordered river IDs.
-0x2d61460	c6::plot_yield::River::GetEdgeCount() const	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Live instance vector.
-0x2d61500	c6::map_turn::RiverManager::GetRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
-0x2d626c0	c6::map_turn::RiverManager::EditRiverModel	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d66fc0	c6::map_turn::RiverManager::GetNumRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d66fd0	c6::map_turn::RiverManager::GetRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d67000	c6::plot_yield::River::GetDiscoveringCiv	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d67010	c6::plot_yield::River::GetCustomName	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d67020	c6::plot_yield::River::SetType	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d67030	c6::plot_yield::River::SetDiscoveringCiv	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d67040	c6::plot_yield::River::SetCustomName	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d724d0	c6::map_turn::RiverManager::EditRiverByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d724f0	c6::plot_yield::River::GetPlots	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2d72510	c6::plot_yield::River::EditPlots()	tests/GameCore/Map/River/Manager.cpp model	implemented	Live instance vector.
-0x2d72880	c6::map_turn::RiverManager::GetRiverIDs	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
-0x2de40d0	c6::plot_yield::River::StoreRiverFloodingData	tests/GameCore/Map/River/Manager.cpp periods	implemented	Resolved event rows and configured realism. Rejects zero Q8 divisors.
-0x2de4690	c6::plot_yield::River::IsPlotInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de46c0	c6::map_turn::RiverManager::Get	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
-0x2de46e0	c6::map_turn::RiverManager::IsPlotInRiverID	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
-0x2de4730	c6::plot_yield::River::IsEdgeInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
-0x2de4760	c6::plot_yield::River::IsEdgeInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
-0x2de4800	c6::plot_yield::River::GetRiverEdgeIndex	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
-0x2de4830	c6::plot_yield::River::GetRiverEdgeIndex	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
-0x2de48d0	c6::plot_yield::River::ValidatePlotInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de4920	c6::plot_yield::River::InsertEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload. Nonnegative position.
-0x2de4960	c6::plot_yield::River::InsertEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload. Nonnegative position.
-0x2de4a10	c6::plot_yield::River::RebuildPlotList	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de4a90	c6::plot_yield::River::RemoveEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
-0x2de4b10	c6::plot_yield::River::RemoveEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
-0x2de4b40	c6::plot_yield::River::AddPlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de4ba0	c6::plot_yield::River::RemovePlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
-0x2de4c00	c6::map_turn::RiverDataModel::RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty river list and sparse tables. Sync archive registration omitted.
-0x2de4d70	c6::map_turn::RiverDataModel::ClearRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	Releases owned instances and detaches supplied entries.
-0x2de4df0	c6::map_turn::RiverDataModel::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
-0x2de4e50	c6::map_turn::RiverDataModel::GetNumRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de4e60	c6::map_turn::RiverDataModel::GetRiverTypeAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de4ea0	c6::map_turn::RiverDataModel::GetRiverIDAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de4ee0	c6::map_turn::RiverDataModel::GetRiverIndexByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de4fc0	c6::map_turn::RiverDataModel::GetRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de4ff0	c6::map_turn::RiverDataModel::EditRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de5080	c6::map_turn::RiverDataModel::EditRiverByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de51a0	c6::map_turn::RiverDataModel::GetRiverIDs	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
-0x2de5240	c6::map_turn::RiverDataModel::GetRiverIDAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
-0x2de52d0	c6::map_turn::RiverDataModel::GetRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
-0x2de5360	c6::map_turn::RiverDataModel::EditRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
-0x2de53f0	c6::map_turn::RiverDataModel::GetRiverNameString	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names and two-name formatter supplied. Floodplain definition required.
-0x2de5700	c6::map_turn::RiverDataModel::GetRiverName	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names supplied in definition rows.
-0x2de5830	c6::map_turn::RiverDataModel::GetRiverEdges	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de58b0	c6::map_turn::RiverDataModel::GetRiverEdgesAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de58f0	c6::map_turn::RiverDataModel::GetRiverPlotsAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de59f0	c6::map_turn::RiverDataModel::GetFloodplainPlots	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de5a70	c6::map_turn::RiverDataModel::GetFloodplainPlotsAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de5ab0	c6::map_turn::RiverDataModel::GetNumFloodableRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de5da0	c6::map_turn::RiverDataModel::HasWonderOnFloodplain	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
-0x2de5f90	c6::map_turn::RiverDataModel::IsPlotFloodable	tests/GameCore/Map/River/Manager.cpp periods	implemented	-
-0x2de5fe0	c6::map_turn::RiverDataModel::GetFloodPeriod	tests/GameCore/Map/River/Manager.cpp periods	implemented	Nonnegative severity. Rejects zero Q8 divisors.
-0x2de6190	c6::map_turn::RiverDataModel::IsRiverInGame	tests/GameCore/Map/River/Manager.cpp discovery	implemented	-
-0x2de61f0	c6::map_turn::RiverManager::Get(const components::Map* parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
-0x2de6210	c6::map_turn::RiverManager::Get(const components::Map& parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
-0x2de6230	c6::map_turn::RiverManager::Edit	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
-0x2de6250	c6::map_turn::RiverManager::Edit(components::Map* parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
-0x2de6270	c6::map_turn::RiverManager::Edit(components::Map& parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
-0x2de6290	c6::map_turn::RiverManager::RegisterComponent	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	The map retains its own slot index and the host supplies the factory.
-0x2de6380	c6::map_turn::RiverManager::RiverManager	tests/GameCore/Map/River/Manager.cpp model	implemented	Parent map from the supplied plot rules. Supports borrowed fixture rows and omits the sync archive.
-0x2de6420	c6::map_turn::RiverManager::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de6430	c6::map_turn::RiverManager::Uninitialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de6440	c6::map_turn::RiverManager::Reset	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
-0x2de6830	c6::map_turn::RiverManager::InitializeModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Map-sized tables represent the two sparse layers.
-0x2de68c0	c6::map_turn::RiverManager::AppendRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de6920	c6::map_turn::RiverManager::AddRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de6a80	c6::map_turn::RiverManager::RemoveRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	Releases owned instances. Host must detach external references.
-0x2de6bf0	c6::map_turn::RiverManager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload.
-0x2de6c50	c6::map_turn::RiverManager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload. Nonnegative position.
-0x2de6dd0	c6::map_turn::RiverManager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload.
-0x2de6e30	c6::map_turn::RiverManager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload. Nonnegative position.
-0x2de6e70	c6::map_turn::RiverManager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload.
-0x2de6ed0	c6::map_turn::RiverManager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate and direction overload.
-0x2de6f40	c6::map_turn::RiverManager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload. Nonnegative position.
-0x2de6fa0	c6::map_turn::RiverManager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload.
-0x2de7130	c6::map_turn::RiverManager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload.
-0x2de7190	c6::map_turn::RiverManager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload.
-0x2de71d0	c6::map_turn::RiverManager::DiscoverRiver	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Caller supplies discovering civilization and gameplay RNG.
-0x2de7260	c6::map_turn::RiverManager::ChooseRiverName	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Resolved civilization joins and ever-alive major roster. Gameplay RNG.
-0x2de7540	c6::map_turn::RiverManager::GenerateFloodplains	tests/GameCore/Map/River/Manager.cpp generation	implemented	Bound terrain builder, event settings and feature rules.
-0x2de7750	c6::map_turn::RiverManager::GenerateOneFloodplain	tests/GameCore/Map/River/Manager.cpp generation	implemented	Bound terrain builder and initialized feature rules.
-0x2de7960	c6::map_turn::RiverManager::GetValidFloodplain	tests/GameCore/Map/River/Manager.cpp generation	implemented	Resolved floodplain feature hashes and terrain builder.
-0x2de7a40	c6::map_turn::RiverManager::RestoreFloodplains	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
-0x2de7b70	c6::map_turn::RiverManager::FindFloodplain	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes.
-0x2de91a0	c6::map_turn::RiverManager::GetFloodPreventionDistrict	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Ordered XP2 rows with resolved district joins.
-0x2de9220	c6::map_turn::RiverManager::GetFloodPreventionBuilding	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Ordered XP2 rows with resolved building joins.
-0x2de9690	c6::map_turn::RiverManager::IsFloodplainRevealed	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Supplied player visibility query.
-0x2de9720	c6::map_turn::RiverManager::HasFloodplainFeature	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes.
-0x2de9790	c6::map_turn::RiverManager::OnPostWorldBuilderMapLoad	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
-0x2de9cf0	c6::plot_yield::River::GetEdges	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de9d30	c6::plot_yield::River::IsPlotFloodable	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2de9d90	c6::plot_yield::River::GetFloodPeriods	tests/GameCore/Map/River/Manager.cpp periods	implemented	-
-0x2de9de0	c6::plot_yield::River::River	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty containers and name. Simulator supplies safe defaults for scalars set separately by XP2.
-0x2de9f60	c6::map_turn::RiverManager::GetParent	tests/GameCore/Map/River/Manager.cpp model	implemented	-
-0x2dea0a0	c6::map_turn::RiverManager::GetRiverName	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names supplied in definition rows.
-0x2dea1a0	c6::map_turn::RiverManager::HasWonderOnFloodplain	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
-0x2dea1e0	c6::map_turn::RiverManager::AvoidsRandomEvent	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Bound damage model avoidance query.
-0x2dea260	c6::map_turn::RiverManager::IsRiverInGame	tests/GameCore/Map/River/Manager.cpp discovery	implemented	-
-0x2dea300	c6::map_turn::choose_river_at_random	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Nonempty list of uniformly weighted IDs. Gameplay RNG.
+0x21d5730	GameCore::Map::River::Manager::IsPlotFloodable(Id plot) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Uses the manager’s live river data model.
+0x21d5750	GameCore::Map::River::Manager::GetFloodPeriod(Id plot, Id minimum_severity) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Preserves raw Q8 including the negative sentinel. Uses existing model severity and divisor preconditions.
+0x21d5a00	GameCore::Map::River::Instance::GetRiverFloodplains() const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Live instance vector.
+0x21d6940	GameCore::Map::River::Manager::GetRiverModel	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x29efc10	GameCore::Map::River::Manager::CanBeFlooded(Id plot) const	tests/GameCore/Map/River/Manager.cpp periods	implemented	Uses the manager’s live river data model.
+0x2a13550	GameCore::Map::River::Manager::GetNumFloodableRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2a13660	GameCore::Map::River::Instance::GetFloodplains	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2cce6b0	GameCore::Map::River::Manager::GetRiverIDAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
+0x2d61440	GameCore::Map::River::Manager::EditRiverAtEdge(Id plot, RiverDirection direction)	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses the manager’s map geometry and ordered river IDs.
+0x2d61460	GameCore::Map::River::Instance::GetEdgeCount() const	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Live instance vector.
+0x2d61500	GameCore::Map::River::Manager::GetRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
+0x2d626c0	GameCore::Map::River::Manager::EditRiverModel	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d66fc0	GameCore::Map::River::Manager::GetNumRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d66fd0	GameCore::Map::River::Manager::GetRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d67000	GameCore::Map::River::Instance::GetDiscoveringCiv	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d67010	GameCore::Map::River::Instance::GetCustomName	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d67020	GameCore::Map::River::Instance::SetType	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d67030	GameCore::Map::River::Instance::SetDiscoveringCiv	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d67040	GameCore::Map::River::Instance::SetCustomName	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d724d0	GameCore::Map::River::Manager::EditRiverByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d724f0	GameCore::Map::River::Instance::GetPlots	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2d72510	GameCore::Map::River::Instance::EditPlots()	tests/GameCore/Map/River/Manager.cpp model	implemented	Live instance vector.
+0x2d72880	GameCore::Map::River::Manager::GetRiverIDs	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
+0x2de40d0	GameCore::Map::River::Instance::StoreRiverFloodingData	tests/GameCore/Map/River/Manager.cpp periods	implemented	Resolved event rows and configured realism. Rejects zero Q8 divisors.
+0x2de4690	GameCore::Map::River::Instance::IsPlotInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
+0x2de46c0	GameCore::Map::River::Manager::Get	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
+0x2de46e0	GameCore::Map::River::Manager::IsPlotInRiverID	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
+0x2de4730	GameCore::Map::River::Instance::IsEdgeInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4760	GameCore::Map::River::Instance::IsEdgeInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
+0x2de4800	GameCore::Map::River::Instance::GetRiverEdgeIndex	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4830	GameCore::Map::River::Instance::GetRiverEdgeIndex	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
+0x2de48d0	GameCore::Map::River::Instance::ValidatePlotInRiver	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
+0x2de4920	GameCore::Map::River::Instance::InsertEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload. Nonnegative position.
+0x2de4960	GameCore::Map::River::Instance::InsertEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload. Nonnegative position.
+0x2de4a10	GameCore::Map::River::Instance::RebuildPlotList	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
+0x2de4a90	GameCore::Map::River::Instance::RemoveEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot pair overload.
+0x2de4b10	GameCore::Map::River::Instance::RemoveEdge	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	Plot and direction overload.
+0x2de4b40	GameCore::Map::River::Instance::AddPlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
+0x2de4ba0	GameCore::Map::River::Instance::RemovePlot	tests/GameCore/Map/River/Manager.cpp instance_edges	implemented	-
+0x2de4c00	GameCore::Map::River::RiverDataModel::RiverDataModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty river list and sparse tables. Sync archive registration omitted.
+0x2de4d70	GameCore::Map::River::RiverDataModel::ClearRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	Releases owned instances and detaches supplied entries.
+0x2de4df0	GameCore::Map::River::RiverDataModel::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
+0x2de4e50	GameCore::Map::River::RiverDataModel::GetNumRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de4e60	GameCore::Map::River::RiverDataModel::GetRiverTypeAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de4ea0	GameCore::Map::River::RiverDataModel::GetRiverIDAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de4ee0	GameCore::Map::River::RiverDataModel::GetRiverIndexByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de4fc0	GameCore::Map::River::RiverDataModel::GetRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de4ff0	GameCore::Map::River::RiverDataModel::EditRiverByIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de5080	GameCore::Map::River::RiverDataModel::EditRiverByID	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de51a0	GameCore::Map::River::RiverDataModel::GetRiverIDs	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	-
+0x2de5240	GameCore::Map::River::RiverDataModel::GetRiverIDAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de52d0	GameCore::Map::River::RiverDataModel::GetRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de5360	GameCore::Map::River::RiverDataModel::EditRiverAtEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Uses active map and instance membership tables.
+0x2de53f0	GameCore::Map::River::RiverDataModel::GetRiverNameString	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names and two-name formatter supplied. Floodplain definition required.
+0x2de5700	GameCore::Map::River::RiverDataModel::GetRiverName	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names supplied in definition rows.
+0x2de5830	GameCore::Map::River::RiverDataModel::GetRiverEdges	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de58b0	GameCore::Map::River::RiverDataModel::GetRiverEdgesAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de58f0	GameCore::Map::River::RiverDataModel::GetRiverPlotsAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de59f0	GameCore::Map::River::RiverDataModel::GetFloodplainPlots	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de5a70	GameCore::Map::River::RiverDataModel::GetFloodplainPlotsAtIndex	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de5ab0	GameCore::Map::River::RiverDataModel::GetNumFloodableRivers	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de5da0	GameCore::Map::River::RiverDataModel::HasWonderOnFloodplain	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
+0x2de5f90	GameCore::Map::River::RiverDataModel::IsPlotFloodable	tests/GameCore/Map/River/Manager.cpp periods	implemented	-
+0x2de5fe0	GameCore::Map::River::RiverDataModel::GetFloodPeriod	tests/GameCore/Map/River/Manager.cpp periods	implemented	Nonnegative severity. Rejects zero Q8 divisors.
+0x2de6190	GameCore::Map::River::RiverDataModel::IsRiverInGame	tests/GameCore/Map/River/Manager.cpp discovery	implemented	-
+0x2de61f0	GameCore::Map::River::Manager::Get(const Simulation::Components::Map* parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6210	GameCore::Map::River::Manager::Get(const Simulation::Components::Map& parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6230	GameCore::Map::River::Manager::Edit	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
+0x2de6250	GameCore::Map::River::Manager::Edit(Simulation::Components::Map* parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6270	GameCore::Map::River::Manager::Edit(Simulation::Components::Map& parent)	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6290	GameCore::Map::River::Manager::RegisterComponent	tests/GameCore/Map/River/Manager.cpp river_slot	implemented	The map retains its own slot index and the host supplies the factory.
+0x2de6380	GameCore::Map::River::Manager::Manager	tests/GameCore/Map/River/Manager.cpp model	implemented	Parent map from the supplied plot rules. Supports borrowed fixture rows and omits the sync archive.
+0x2de6420	GameCore::Map::River::Manager::Initialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de6430	GameCore::Map::River::Manager::Uninitialize	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de6440	GameCore::Map::River::Manager::Reset	tests/GameCore/Map/River/Manager.cpp model	implemented	Standalone simulation state. Archive tracking excluded.
+0x2de6830	GameCore::Map::River::Manager::InitializeModel	tests/GameCore/Map/River/Manager.cpp model	implemented	Map-sized tables represent the two sparse layers.
+0x2de68c0	GameCore::Map::River::Manager::AppendRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de6920	GameCore::Map::River::Manager::AddRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de6a80	GameCore::Map::River::Manager::RemoveRiver	tests/GameCore/Map/River/Manager.cpp model	implemented	Releases owned instances. Host must detach external references.
+0x2de6bf0	GameCore::Map::River::Manager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload.
+0x2de6c50	GameCore::Map::River::Manager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload. Nonnegative position.
+0x2de6dd0	GameCore::Map::River::Manager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload.
+0x2de6e30	GameCore::Map::River::Manager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload. Nonnegative position.
+0x2de6e70	GameCore::Map::River::Manager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload.
+0x2de6ed0	GameCore::Map::River::Manager::AddRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate and direction overload.
+0x2de6f40	GameCore::Map::River::Manager::InsertRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload. Nonnegative position.
+0x2de6fa0	GameCore::Map::River::Manager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot pair overload.
+0x2de7130	GameCore::Map::River::Manager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Coordinate pair overload.
+0x2de7190	GameCore::Map::River::Manager::RemoveRiverEdge	tests/GameCore/Map/River/Manager.cpp manager_edges	implemented	Plot and direction overload.
+0x2de71d0	GameCore::Map::River::Manager::DiscoverRiver	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Caller supplies discovering civilization and gameplay RNG.
+0x2de7260	GameCore::Map::River::Manager::ChooseRiverName	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Resolved civilization joins and ever-alive major roster. Gameplay RNG.
+0x2de7540	GameCore::Map::River::Manager::GenerateFloodplains	tests/GameCore/Map/River/Manager.cpp generation	implemented	Bound terrain builder, event settings and feature rules.
+0x2de7750	GameCore::Map::River::Manager::GenerateOneFloodplain	tests/GameCore/Map/River/Manager.cpp generation	implemented	Bound terrain builder and initialized feature rules.
+0x2de7960	GameCore::Map::River::Manager::GetValidFloodplain	tests/GameCore/Map/River/Manager.cpp generation	implemented	Resolved floodplain feature hashes and terrain builder.
+0x2de7a40	GameCore::Map::River::Manager::RestoreFloodplains	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
+0x2de7b70	GameCore::Map::River::Manager::FindFloodplain	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes.
+0x2de91a0	GameCore::Map::River::Manager::GetFloodPreventionDistrict	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Ordered XP2 rows with resolved district joins.
+0x2de9220	GameCore::Map::River::Manager::GetFloodPreventionBuilding	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Ordered XP2 rows with resolved building joins.
+0x2de9690	GameCore::Map::River::Manager::IsFloodplainRevealed	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Supplied player visibility query.
+0x2de9720	GameCore::Map::River::Manager::HasFloodplainFeature	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes.
+0x2de9790	GameCore::Map::River::Manager::OnPostWorldBuilderMapLoad	tests/GameCore/Map/River/Manager.cpp restoration	implemented	Resolved floodplain feature hashes and event settings.
+0x2de9cf0	GameCore::Map::River::Instance::GetEdges	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de9d30	GameCore::Map::River::Instance::IsPlotFloodable	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2de9d90	GameCore::Map::River::Instance::GetFloodPeriods	tests/GameCore/Map/River/Manager.cpp periods	implemented	-
+0x2de9de0	GameCore::Map::River::Instance::Instance	tests/GameCore/Map/River/Manager.cpp model	implemented	Empty containers and name. Simulator supplies safe defaults for scalars set separately by XP2.
+0x2de9f60	GameCore::Map::River::Manager::GetParent	tests/GameCore/Map/River/Manager.cpp model	implemented	-
+0x2dea0a0	GameCore::Map::River::Manager::GetRiverName	tests/GameCore/Map/River/Manager.cpp names	implemented	Localized names supplied in definition rows.
+0x2dea1a0	GameCore::Map::River::Manager::HasWonderOnFloodplain	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Live district and owning city. Missing district owner defaults to plot owner.
+0x2dea1e0	GameCore::Map::River::Manager::AvoidsRandomEvent	tests/GameCore/Map/River/Manager.cpp prevention	implemented	Bound damage model avoidance query.
+0x2dea260	GameCore::Map::River::Manager::IsRiverInGame	tests/GameCore/Map/River/Manager.cpp discovery	implemented	-
+0x2dea300	Simulation::MapTurn::choose_river_at_random	tests/GameCore/Map/River/Manager.cpp discovery	implemented	Nonempty list of uniformly weighted IDs. Gameplay RNG.

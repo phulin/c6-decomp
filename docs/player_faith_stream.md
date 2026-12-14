@@ -3,7 +3,7 @@
 The [22 operators](functions/player_faith_stream.tsv) follow the pinned
 Linux XP2 streams at `0x2b5d1a0` and `0x2b5d3d0` for Religion and
 `0x2b10cb0` and `0x2b10e80` for GreatPeoplePoints. Bind either component
-independently in `initialization::PlayerRecords`. Omitted components still
+independently in `Simulation::Initialization::PlayerRecords`. Omitted components still
 use the player callback.
 
 * `religion_stream` borrows the live player religion, world faith and

@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x206fd70	Data::TypedVariant::SetValue(Index)	tests/Serialization/PlayerPropertyStream.cpp scalars	implemented	Preserves upper word.
-0x243b3d0	c6::initialization::PlayerPropertyStream::Edit	tests/Serialization/PlayerPropertyStream.cpp archive, player_body	implemented	Optional change set borrowed from the player.
+0x243b3d0	Simulation::Initialization::PlayerPropertyStream::Edit	tests/Serialization/PlayerPropertyStream.cpp archive, player_body	implemented	Optional change set borrowed from the player.
 0x243c600	Data::TypedVariant::ClearValue	tests/Serialization/PlayerPropertyStream.cpp scalars, arrays	implemented	Logical payload clear. C++ owns payload storage.
 0x26adbe0	Data::TypedVariant::AsString	tests/Serialization/PlayerPropertyStream.cpp arrays	implemented	Requires array flag and char8 tag. Returns the local string buffer.
 0x2702d30	Data::TypedVariant::GetElementCount	tests/Serialization/PlayerPropertyStream.cpp arrays	implemented	-
@@ -9,13 +9,13 @@ rva	implementation	test	status	limits
 0x28ec5a0	Data::TypedVariant::Set(float)	tests/Serialization/PlayerPropertyStream.cpp scalars	implemented	Retains float bits.
 0x28ec5b0	Data::TypedVariant::SetValue(Hash)	tests/Serialization/PlayerPropertyStream.cpp scalars	implemented	Preserves upper word.
 0x28ec5c0	Data::TypedVariant::SetValue(float)	tests/Serialization/PlayerPropertyStream.cpp scalars	implemented	Preserves upper word.
-0x2b491d0	c6::initialization::PlayerPropertyStream::Load	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Host map adapter covers selected payloads.
-0x2b491e0	c6::initialization::PlayerPropertyStream::LoadDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Delegates to Load.
-0x2b491f0	c6::initialization::PlayerPropertyStream::DummyLoadDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Reads a temporary map with no key registry.
-0x2b49240	c6::initialization::PlayerPropertyStream::Save	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Host map adapter with options zero.
-0x2b49250	c6::initialization::PlayerPropertyStream::SaveDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Delegates to Save.
-0x2b49260	c6::initialization::PlayerPropertyStream::ClearDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Empty method.
-0x2b49a00	c6::initialization::PlayerPropertyStream::Reset	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Logical empty map. Host registry binding stays external.
+0x2b491d0	Simulation::Initialization::PlayerPropertyStream::Load	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Host map adapter covers selected payloads.
+0x2b491e0	Simulation::Initialization::PlayerPropertyStream::LoadDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Delegates to Load.
+0x2b491f0	Simulation::Initialization::PlayerPropertyStream::DummyLoadDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Reads a temporary map with no key registry.
+0x2b49240	Simulation::Initialization::PlayerPropertyStream::Save	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Host map adapter with options zero.
+0x2b49250	Simulation::Initialization::PlayerPropertyStream::SaveDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Delegates to Save.
+0x2b49260	Simulation::Initialization::PlayerPropertyStream::ClearDelta	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Empty method.
+0x2b49a00	Simulation::Initialization::PlayerPropertyStream::Reset	tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Logical empty map. Host registry binding stays external.
 0x2b59620	Data::TypedVariant::GetElementSize	tests/Serialization/PlayerPropertyStream.cpp arrays	implemented	-
 0x2b59b70	Data::TypedVariant::ValueSize	tests/Serialization/PlayerPropertyStream.cpp arrays	implemented	-
 0x2d40370	Data::TypedVariant::Set(bool)	tests/Serialization/PlayerPropertyStream.cpp scalars	implemented	-

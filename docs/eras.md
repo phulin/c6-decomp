@@ -4,7 +4,7 @@ The [function records](functions/eras.tsv) cover player activation, the world co
 
 ## Live inputs
 
-Construct `eras::GameEras` with the initializer, Great People, game techs, game culture and score eras. Supply the same era collection indexes and chronology to each manager. Set the speed and definition rows before calling `Reset` for a new game. This clears score history and initializes 64 rows. The Great People world era backs `GetCurrentEra`. Assignments also update the tech and civic cost contexts.
+Construct `GameCore::Game::Eras` with the initializer, Great People, game techs, game culture and score eras. Supply the same era collection indexes and chronology to each manager. Set the speed and definition rows before calling `Reset` for a new game. This clears score history and initializes 64 rows. The Great People world era backs `GetCurrentEra`. Assignments also update the tech and civic cost contexts.
 
 * `initializer.lists.majors` supplies alive major IDs in native manager order. The processor supplies human, alive and major flags. Each player's tech and culture bindings supply acquired items. An absent binding represents no acquisitions.
 * Each city in the initializer's city order needs a borrowed cultural identity and growth inputs. Keep those views current after ownership changes. The player loyalty binding receives the excess score on a Golden Age. For a nonzero Dark Age loss percentage, supply the difficulty row, free city IDs, identity pressure context and a transfer manager. The host performs the actual transfers.
@@ -33,7 +33,7 @@ Dark Age losses exclude capitals, rank ascending raw identity pressure, then rou
 
 ## Gameplay signals and era score
 
-`GameEras::Initialize` resets the game through the XP2 reset slot in the vtable at `0x3ac9960`, subscribes when `initializer.game_attached` is true, then sets the configured starting era and turn if the configuration exists. Supply an `EraSignals` instance for resolved event data. Great Person awards also subscribe directly to the live game signal. Avoid sending the same award through both paths. Rebinding clears prior handles. The simulator omits logging initialization and the pride moment log subscriber.
+`GameCore::Game::Eras::Initialize` resets the game through the XP2 reset slot in the vtable at `0x3ac9960`, subscribes when `initializer.game_attached` is true, then sets the configured starting era and turn if the configuration exists. Supply an `EraSignals` instance for resolved event data. Great Person awards also subscribe directly to the live game signal. Avoid sending the same award through both paths. Rebinding clears prior handles. The simulator omits logging initialization and the pride moment log subscriber.
 
 Each score modifier reads a signed Q8 amount. The effect changes the corresponding whole-point field and reports even zero changes. A listener skips a zero award. For science and culture buildings XP2 writes offsets `0x54` and `0x58` respectively, but their named getters read the opposite fields. The building listener reads the writer fields directly. It awards science once per matching yield row and culture once for a nonempty set of great work collections. Wonders are excluded. A district military domain of 1 and a maximum prerequisite chronology of at least 5 independently qualify for the other two awards.
 

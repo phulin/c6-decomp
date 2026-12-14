@@ -1,231 +1,231 @@
 rva	implementation	test	status	limits
-0x1fe2420	c6::CityBuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
-0x1fe6b80	c6::CityBuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
-0x1fe6ee0	c6::CityBuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
-0x2344930	c6::production_modifiers::AdjustAllDistrictProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23449b0	c6::production_modifiers::AdjustAllDistrictProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23449d0	c6::production_modifiers::AdjustAllDistrictProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2344a10	c6::production_modifiers::AdjustAllDistrictsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2344ac0	c6::production_modifiers::AdjustAllDistrictsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
-0x2344b60	c6::production_modifiers::AdjustAllDistrictsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	NotSpecialty selects population-requiring rows on removal.
-0x2344c20	c6::production_modifiers::AdjustAllProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2344ca0	c6::production_modifiers::AdjustAllProjectsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x2344d30	c6::production_modifiers::AdjustAllProjectsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x2344fa0	c6::production_modifiers::AdjustBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2345150	c6::production_modifiers::AdjustBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
-0x23452a0	c6::production_modifiers::AdjustBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
-0x23459f0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2345ba0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x2345de0	c6::production_modifiers::AdjustCityAllMilitaryUnitsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x23463c0	c6::production_modifiers::AdjustCityCorpsArmyProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2346500	c6::production_modifiers::AdjustCityCorpsArmyProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x2346600	c6::production_modifiers::AdjustCityCorpsArmyProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x23468c0	c6::production_modifiers::AdjustCityExtraDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x2346940	c6::production_modifiers::AdjustCityExtraDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
-0x2346960	c6::production_modifiers::AdjustCityExtraDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
-0x2347420	c6::production_modifiers::AdjustCityProductionBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23474b0	c6::production_modifiers::AdjustCityProductionBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23474d0	c6::production_modifiers::AdjustCityProductionBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2347510	c6::production_modifiers::AdjustCityProductionDistrict::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2347590	c6::production_modifiers::AdjustCityProductionDistrict::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23475b0	c6::production_modifiers::AdjustCityProductionDistrict::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23475f0	c6::production_modifiers::AdjustCityProductionUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2347670	c6::production_modifiers::AdjustCityProductionUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2347690	c6::production_modifiers::AdjustCityProductionUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x234a8a0	c6::production_modifiers::AdjustDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x234a960	c6::production_modifiers::AdjustDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
-0x234a9c0	c6::production_modifiers::AdjustDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
-0x234b8b0	c6::production_modifiers::AdjustExtraUnitCopy::Initialize	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved argument processor values.
-0x234b970	c6::production_modifiers::AdjustExtraUnitCopy::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
-0x234b980	c6::production_modifiers::AdjustExtraUnitCopy::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
-0x234b990	c6::production_modifiers::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved city and player interfaces.
-0x234ba00	c6::production_modifiers::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Bounded city vector.
-0x234ba20	c6::production_modifiers::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Requires a valid player unit index.
-0x234ba40	c6::production_modifiers::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved city and player interfaces.
-0x234bab0	c6::production_modifiers::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Bounded city vector.
-0x234bad0	c6::production_modifiers::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Requires a valid player unit index.
-0x234bb40	c6::production_modifiers::AdjustExtraUnitCopyTag::Initialize	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved argument processor values.
-0x234bc80	c6::production_modifiers::AdjustExtraUnitCopyTag::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
-0x234bc90	c6::production_modifiers::AdjustExtraUnitCopyTag::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
-0x234bca0	c6::production_modifiers::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved city and player interfaces.
-0x234bd10	c6::production_modifiers::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	City queue and loaded tag tables.
-0x234bd80	c6::production_modifiers::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Player vector and loaded tag tables.
-0x234bdf0	c6::production_modifiers::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved city and player interfaces.
-0x234be60	c6::production_modifiers::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	City queue and loaded tag tables.
-0x234bed0	c6::production_modifiers::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Player vector and loaded tag tables.
-0x2351f80	c6::production_modifiers::AdjustPlayerUnitWonderPercent::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x2352000	c6::production_modifiers::AdjustPlayerUnitWonderPercent::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
-0x2352020	c6::production_modifiers::AdjustPlayerUnitWonderPercent::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
-0x2353ee0	c6::production_modifiers::AdjustRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2353f60	c6::production_modifiers::AdjustRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x2353f80	c6::production_modifiers::AdjustRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x2353fc0	c6::production_modifiers::AdjustRiverWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2354040	c6::production_modifiers::AdjustRiverWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x2354060	c6::production_modifiers::AdjustRiverWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23540a0	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2354120	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x23541b0	c6::production_modifiers::AdjustSpaceRaceProjectsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x2356ac0	c6::production_modifiers::AdjustUnitDomainProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2356c00	c6::production_modifiers::AdjustUnitDomainProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x2356d00	c6::production_modifiers::AdjustUnitDomainProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x235a230	c6::production_modifiers::AdjustUnitProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x235a390	c6::production_modifiers::AdjustUnitProduction::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
-0x235a3a0	c6::production_modifiers::AdjustUnitProduction::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
-0x235a3b0	c6::production_modifiers::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
-0x235a420	c6::production_modifiers::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
-0x235a500	c6::production_modifiers::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
-0x235a5d0	c6::production_modifiers::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
-0x235a640	c6::production_modifiers::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
-0x235a730	c6::production_modifiers::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
-0x235b960	c6::production_modifiers::AdjustUnitTagEraProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x235bad0	c6::production_modifiers::AdjustUnitTagEraProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x235bbf0	c6::production_modifiers::AdjustUnitTagEraProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
-0x235c280	c6::production_modifiers::AdjustValidFeaturesDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x235c330	c6::production_modifiers::AdjustValidFeaturesDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Uses the queue feature overrides. Removal erases every matching pair.
-0x235c350	c6::production_modifiers::AdjustValidFeaturesDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Uses the queue feature overrides. Removal erases every matching pair.
-0x235c720	c6::production_modifiers::AdjustWonderEraProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x235c840	c6::production_modifiers::AdjustWonderEraProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
-0x235c9f0	c6::production_modifiers::AdjustWonderEraProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
-0x235cbd0	c6::production_modifiers::AdjustWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x235cc50	c6::production_modifiers::AdjustWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x235cc70	c6::production_modifiers::AdjustWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x2369e00	c6::production_modifiers::GrantCityYieldBuildingCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
-0x2369ef0	c6::production_modifiers::GrantCityYieldBuildingCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x2369f30	c6::production_modifiers::GrantCityYieldBuildingCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x2369f90	c6::production_modifiers::GrantCityYieldUnitCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
-0x236a050	c6::production_modifiers::GrantCityYieldUnitCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x236a070	c6::production_modifiers::GrantCityYieldUnitCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
-0x236a170	c6::production_modifiers::GrantFreeBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Resolved argument processor values.
-0x236a210	c6::production_modifiers::GrantFreeBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Uses bound construction rules and placement effects. Returns false even on completion.
-0x236a2b0	c6::production_modifiers::GrantFreeBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
-0x236a2c0	c6::production_modifiers::GrantFreeBuilding::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
-0x236a2f0	c6::production_modifiers::GrantFreeBuildingIgnore::Initialize	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Resolved argument processor values.
-0x236a360	c6::production_modifiers::GrantFreeBuildingIgnore::Apply	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Uses bound construction rules and placement effects. Returns false even on completion.
-0x236a400	c6::production_modifiers::GrantFreeBuildingIgnore::Remove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
-0x236a410	c6::production_modifiers::GrantFreeBuildingIgnore::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
-0x236a440	c6::production_modifiers::GrantFreeCheapestBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Resolved argument processor values.
-0x236a4c0	c6::production_modifiers::GrantFreeCheapestBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Bound city construction and owner research. Supply raw names and hash tables for unresolved references.
-0x236a970	c6::production_modifiers::GrantFreeCheapestBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	-
-0x236a980	c6::production_modifiers::GrantFreeCheapestBuilding::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	-
-0x236c640	c6::production_modifiers::GrantProductionInCity::Initialize	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x236c6f0	c6::production_modifiers::GrantProductionInCity::Apply	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Requires current production rules. KeepOverflow supplies zero or one whole base production.
-0x236c750	c6::production_modifiers::GrantProductionInCity::Remove	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Constant native return.
-0x236c760	c6::production_modifiers::GrantProductionInCity::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Constant native return.
-0x2370a20	c6::production_modifiers::PlayerDistrictCreateUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x2370ad0	c6::production_modifiers::PlayerDistrictCreateUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Requires live owner and roster. Apply mutates unit through replacement. Both calls return false.
-0x2370b20	c6::production_modifiers::PlayerDistrictCreateUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Requires live owner and roster. Apply mutates unit through replacement. Both calls return false.
-0x2370bc0	c6::production_modifiers::PlayerDistrictCreateYield::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x2370d60	c6::production_modifiers::PlayerDistrictCreateYield::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Ordered player grants. Both calls return false. Award requires a bound sink.
-0x2370da0	c6::production_modifiers::PlayerDistrictCreateYield::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Ordered player grants. Both calls return false. Award requires a bound sink.
-0x23a16b0	c6::production_modifiers::AdjustAllBuildingProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23a1760	c6::production_modifiers::AdjustAllBuildingProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23a1790	c6::production_modifiers::AdjustAllBuildingProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23a1980	c6::production_modifiers::AdjustAllUnitProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23a1a00	c6::production_modifiers::AdjustAllUnitProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23a1a20	c6::production_modifiers::AdjustAllUnitProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23a8300	c6::production_modifiers::AdjustPlayerUnitProjectPercent::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x23a8380	c6::production_modifiers::AdjustPlayerUnitProjectPercent::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
-0x23a83a0	c6::production_modifiers::AdjustPlayerUnitProjectPercent::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
-0x23a84f0	c6::production_modifiers::AdjustProjectProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23a85b0	c6::production_modifiers::AdjustProjectProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x23a85e0	c6::production_modifiers::AdjustProjectProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
-0x23aecd0	c6::production_modifiers::PlayerUnitBuildDisabled::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x23aed40	c6::production_modifiers::PlayerUnitBuildDisabled::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
-0x23aed70	c6::production_modifiers::PlayerUnitBuildDisabled::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
-0x23cceb0	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23ccf30	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23ccf50	c6::production_modifiers::AdjustAdjacentCityRiverBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23ccf90	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23cd010	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23cd030	c6::production_modifiers::AdjustAdjacentCityRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23cf430	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23cf4b0	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23cf4d0	c6::production_modifiers::AdjustCityStrategicResourceRequirementModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23cfce0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23cfda0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckRecordedGranaryFactors	implemented	-
-0x23cfdd0	c6::production_modifiers::AdjustDistrictAdjacentNaturalWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	-
-0x23cff30	c6::production_modifiers::AdjustDistrictBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23cfff0	c6::production_modifiers::AdjustDistrictBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
-0x23d0020	c6::production_modifiers::AdjustDistrictBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
-0x23d0070	c6::production_modifiers::AdjustDistrictPrereq::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x23d0150	c6::production_modifiers::AdjustDistrictPrereq::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Permanent civic and technology overrides.
-0x23d01a0	c6::production_modifiers::AdjustDistrictPrereq::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Constant native return.
-0x23d01b0	c6::production_modifiers::AdjustDistrictPrereq::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Constant native return.
-0x23d2820	c6::production_modifiers::AdjustPlayerBanCityProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x23d2920	c6::production_modifiers::AdjustPlayerBanCityProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Supply city rules and owner roster. First target in building, district, project order.
-0x23d29a0	c6::production_modifiers::AdjustPlayerBanCityProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Supply city rules and owner roster. First target in building, district, project order.
-0x23d2ec0	c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
-0x23d2f80	c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses live player unit data. Removal clears the favored yield.
-0x23d2fc0	c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses live player unit data. Removal clears the favored yield.
-0x23d3000	c6::production_modifiers::AdjustPlayerBuffUnitProductionYield::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Constant native return.
-0x23d8880	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23d8940	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckRecordedGranaryFactors	implemented	-
-0x23d8970	c6::production_modifiers::AdjustWonderAdjacentNaturalWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	-
-0x23fcdb0	c6::production_modifiers::GrantFreeCheapestBuilding::MatchesCivic	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Definition type hash supplied.
-0x23fcdd0	c6::production_modifiers::GrantFreeCheapestBuilding::MatchesTech	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Definition type hash supplied.
-0x241f940	c6::CityBuildQueue::ChangeBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x241f9d0	c6::CityBuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x241fa20	c6::CityBuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x241fa80	c6::CityBuildQueue::ChangeProjectProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x24202c0	c6::CityYields::ChangeBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x24202f0	c6::CityYields::ChangeDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2420320	c6::CityYields::ChangeUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2421070	c6::PlayerUnitProduction::ChangeExtraUnitCopy	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Checked access for the native unchecked player index.
-0x2422310	c6::CityBuildQueue::ChangeRiverDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x2422360	c6::CityBuildQueue::ChangeRiverWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x2422f70	c6::PlayerUnitProduction::ChangeProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x24232e0	c6::CityBuildQueue::ChangeWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x2423b50	c6::CompletionYields::ChangeYieldPerBuildingComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
-0x2423bc0	c6::CompletionYields::ChangeYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
-0x2428300	c6::CityBuildQueue::ChangeBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x2428340	c6::CityBuildQueue::ChangeBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x24283a0	c6::CityBuildQueue::ChangeCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x242ad80	c6::CityBuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x242add0	c6::CityBuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x242b630	c6::CityBuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x2431b20	c6::production_modifiers::AdjustExtraUnitCopy::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
-0x2431b30	c6::production_modifiers::AdjustExtraUnitCopy::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
-0x2431b40	c6::production_modifiers::AdjustExtraUnitCopy::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	-
-0x2431b80	c6::production_modifiers::AdjustExtraUnitCopyTag::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
-0x2431b90	c6::production_modifiers::AdjustExtraUnitCopyTag::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
-0x2431ba0	c6::production_modifiers::AdjustExtraUnitCopyTag::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	-
-0x24334f0	c6::production_modifiers::AdjustUnitProduction::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
-0x2433500	c6::production_modifiers::AdjustUnitProduction::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
-0x2433510	c6::production_modifiers::AdjustUnitProduction::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	-
-0x26afa70	c6::production_modifiers::GetEra	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
-0x28527b0	c6::CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	City center, map and river crossing query from the district binding.
-0x28588f0	c6::CityBuildQueue::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
-0x285f5e0	c6::CityBuildQueue::GetBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x285f600	c6::CityBuildQueue::GetBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x285f880	c6::CityBuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x285fe40	c6::UnitTraining::GetYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	City rates or borrowed percentages with a zero fallback.
-0x285fe90	c6::CityBuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
-0x289c260	c6::CityYields::GetUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x289c270	c6::CityBuildQueue::GetCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x289c290	c6::CityYields::GetDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x289c2a0	c6::CityBuildQueue::GetDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x289c2c0	c6::CityYields::GetBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x289c2d0	c6::CityBuildQueue::GetBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x2ba60b0	c6::PlayerUnitProduction::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
-0x2d52d40	c6::TagRepository::GetTypeIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted type names.
-0x2d52da0	c6::TagRepository::GetTagIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted tag names.
-0x2d52e00	c6::TagRepository::GetTaggedTypes	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Type row hashes in reverse-link order with duplicates.
-0x2d52ec0	c6::TagRepository::GetTagTypeRange	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Equal range over tag-indexed links represented as a span.
-0x2d52f10	c6::TagRepository::GetTaggedTypes	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named tag lookup returns an empty vector on a miss.
-0x2d52f70	c6::TagRepository::GetTagLookupId	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Delegates to the name table.
-0x2d52f80	c6::TagRepository::GetTaggedTypesByKind	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Exact kind comparison on each linked type.
-0x2d530b0	c6::TagRepository::GetTaggedTypesByKind	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named lookup delegates to the ID overload.
-0x2d53110	c6::TagRepository::GetTypeTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	First type for the hash, retaining repeated tag IDs.
-0x2d531d0	c6::TagRepository::GetTypeIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted hash to type index table.
-0x2d53230	c6::TagRepository::GetTypeTagRange	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Supplied pairs grouped by type index.
-0x2d53280	c6::TagRepository::GetTypeTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Type name to ordered tag IDs.
-0x2d53350	c6::TagRepository::GetTagName	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Borrowed tag name or null outside the table.
-0x2d53390	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and tag index.
-0x2d533e0	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and C string.
-0x2d53420	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and tag string.
-0x2d53470	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Type name and tag index.
-0x2d534c0	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Two C strings.
-0x2d53510	c6::TagRepository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Type name and tag string.
-0x2d53560	c6::TagRepository::GetVocabularyTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	First matching vocabulary, then all tag indices in table order.
-0x2d53670	c6::TagRepository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Borrowed vocabulary or null for an invalid tag or UINT32_MAX vocabulary.
-0x2d536f0	c6::TagRepository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named lookup returns null on a miss.
+0x1fe2420	GameCore::City::BuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
+0x1fe6b80	GameCore::City::BuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
+0x1fe6ee0	GameCore::City::BuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
+0x2344930	GameEffects::Effects::AdjustAllDistrictProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23449b0	GameEffects::Effects::AdjustAllDistrictProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23449d0	GameEffects::Effects::AdjustAllDistrictProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2344a10	GameEffects::Effects::AdjustAllDistrictsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2344ac0	GameEffects::Effects::AdjustAllDistrictsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
+0x2344b60	GameEffects::Effects::AdjustAllDistrictsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	NotSpecialty selects population-requiring rows on removal.
+0x2344c20	GameEffects::Effects::AdjustAllProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2344ca0	GameEffects::Effects::AdjustAllProjectsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x2344d30	GameEffects::Effects::AdjustAllProjectsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x2344fa0	GameEffects::Effects::AdjustBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2345150	GameEffects::Effects::AdjustBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
+0x23452a0	GameEffects::Effects::AdjustBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
+0x23459f0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2345ba0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2345de0	GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x23463c0	GameEffects::Effects::AdjustCityCorpsArmyProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2346500	GameEffects::Effects::AdjustCityCorpsArmyProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2346600	GameEffects::Effects::AdjustCityCorpsArmyProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x23468c0	GameEffects::Effects::AdjustCityExtraDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x2346940	GameEffects::Effects::AdjustCityExtraDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
+0x2346960	GameEffects::Effects::AdjustCityExtraDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Adds or subtracts a signed whole amount from the live city capacity.
+0x2347420	GameEffects::Effects::AdjustCityProductionBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23474b0	GameEffects::Effects::AdjustCityProductionBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23474d0	GameEffects::Effects::AdjustCityProductionBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2347510	GameEffects::Effects::AdjustCityProductionDistrict::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2347590	GameEffects::Effects::AdjustCityProductionDistrict::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23475b0	GameEffects::Effects::AdjustCityProductionDistrict::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23475f0	GameEffects::Effects::AdjustCityProductionUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2347670	GameEffects::Effects::AdjustCityProductionUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2347690	GameEffects::Effects::AdjustCityProductionUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x234a8a0	GameEffects::Effects::AdjustDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x234a960	GameEffects::Effects::AdjustDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
+0x234a9c0	GameEffects::Effects::AdjustDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
+0x234b8b0	GameEffects::Effects::AdjustExtraUnitCopy::Initialize	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved argument processor values.
+0x234b970	GameEffects::Effects::AdjustExtraUnitCopy::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
+0x234b980	GameEffects::Effects::AdjustExtraUnitCopy::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
+0x234b990	GameEffects::Effects::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved city and player interfaces.
+0x234ba00	GameEffects::Effects::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Bounded city vector.
+0x234ba20	GameEffects::Effects::AdjustExtraUnitCopy::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Requires a valid player unit index.
+0x234ba40	GameEffects::Effects::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Resolved city and player interfaces.
+0x234bab0	GameEffects::Effects::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Bounded city vector.
+0x234bad0	GameEffects::Effects::AdjustExtraUnitCopy::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Requires a valid player unit index.
+0x234bb40	GameEffects::Effects::AdjustExtraUnitCopyTag::Initialize	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved argument processor values.
+0x234bc80	GameEffects::Effects::AdjustExtraUnitCopyTag::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
+0x234bc90	GameEffects::Effects::AdjustExtraUnitCopyTag::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
+0x234bca0	GameEffects::Effects::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved city and player interfaces.
+0x234bd10	GameEffects::Effects::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	City queue and loaded tag tables.
+0x234bd80	GameEffects::Effects::AdjustExtraUnitCopyTag::Apply	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Player vector and loaded tag tables.
+0x234bdf0	GameEffects::Effects::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Resolved city and player interfaces.
+0x234be60	GameEffects::Effects::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	City queue and loaded tag tables.
+0x234bed0	GameEffects::Effects::AdjustExtraUnitCopyTag::Remove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Player vector and loaded tag tables.
+0x2351f80	GameEffects::Effects::AdjustPlayerUnitWonderPercent::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x2352000	GameEffects::Effects::AdjustPlayerUnitWonderPercent::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
+0x2352020	GameEffects::Effects::AdjustPlayerUnitWonderPercent::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
+0x2353ee0	GameEffects::Effects::AdjustRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2353f60	GameEffects::Effects::AdjustRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x2353f80	GameEffects::Effects::AdjustRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x2353fc0	GameEffects::Effects::AdjustRiverWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2354040	GameEffects::Effects::AdjustRiverWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x2354060	GameEffects::Effects::AdjustRiverWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23540a0	GameEffects::Effects::AdjustSpaceRaceProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2354120	GameEffects::Effects::AdjustSpaceRaceProjectsProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x23541b0	GameEffects::Effects::AdjustSpaceRaceProjectsProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x2356ac0	GameEffects::Effects::AdjustUnitDomainProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2356c00	GameEffects::Effects::AdjustUnitDomainProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x2356d00	GameEffects::Effects::AdjustUnitDomainProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235a230	GameEffects::Effects::AdjustUnitProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235a390	GameEffects::Effects::AdjustUnitProduction::AttachModifier	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
+0x235a3a0	GameEffects::Effects::AdjustUnitProduction::DetachModifier	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
+0x235a3b0	GameEffects::Effects::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
+0x235a420	GameEffects::Effects::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a500	GameEffects::Effects::AdjustUnitProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a5d0	GameEffects::Effects::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Interface availability and instances supplied.
+0x235a640	GameEffects::Effects::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235a730	GameEffects::Effects::AdjustUnitProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Uses the live grants roster or a supplied replacement table.
+0x235b960	GameEffects::Effects::AdjustUnitTagEraProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235bad0	GameEffects::Effects::AdjustUnitTagEraProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235bbf0	GameEffects::Effects::AdjustUnitTagEraProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitFilters	implemented	Loaded unit definitions and resolved class and era references.
+0x235c280	GameEffects::Effects::AdjustValidFeaturesDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x235c330	GameEffects::Effects::AdjustValidFeaturesDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Uses the queue feature overrides. Removal erases every matching pair.
+0x235c350	GameEffects::Effects::AdjustValidFeaturesDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Uses the queue feature overrides. Removal erases every matching pair.
+0x235c720	GameEffects::Effects::AdjustWonderEraProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235c840	GameEffects::Effects::AdjustWonderEraProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x235c9f0	GameEffects::Effects::AdjustWonderEraProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x235cbd0	GameEffects::Effects::AdjustWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235cc50	GameEffects::Effects::AdjustWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x235cc70	GameEffects::Effects::AdjustWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x2369e00	GameEffects::Effects::GrantCityYieldBuildingCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
+0x2369ef0	GameEffects::Effects::GrantCityYieldBuildingCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
+0x2369f30	GameEffects::Effects::GrantCityYieldBuildingCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
+0x2369f90	GameEffects::Effects::GrantCityYieldUnitCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
+0x236a050	GameEffects::Effects::GrantCityYieldUnitCreated::Apply	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
+0x236a070	GameEffects::Effects::GrantCityYieldUnitCreated::Remove	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Initialized city yield lists.
+0x236a170	GameEffects::Effects::GrantFreeBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Resolved argument processor values.
+0x236a210	GameEffects::Effects::GrantFreeBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Uses bound construction rules and placement effects. Returns false even on completion.
+0x236a2b0	GameEffects::Effects::GrantFreeBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
+0x236a2c0	GameEffects::Effects::GrantFreeBuilding::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
+0x236a2f0	GameEffects::Effects::GrantFreeBuildingIgnore::Initialize	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Resolved argument processor values.
+0x236a360	GameEffects::Effects::GrantFreeBuildingIgnore::Apply	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	Uses bound construction rules and placement effects. Returns false even on completion.
+0x236a400	GameEffects::Effects::GrantFreeBuildingIgnore::Remove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
+0x236a410	GameEffects::Effects::GrantFreeBuildingIgnore::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckFreeBuildings	implemented	-
+0x236a440	GameEffects::Effects::GrantFreeCheapestBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Resolved argument processor values.
+0x236a4c0	GameEffects::Effects::GrantFreeCheapestBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Bound city construction and owner research. Supply raw names and hash tables for unresolved references.
+0x236a970	GameEffects::Effects::GrantFreeCheapestBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	-
+0x236a980	GameEffects::Effects::GrantFreeCheapestBuilding::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	-
+0x236c640	GameEffects::Effects::GrantProductionInCity::Initialize	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x236c6f0	GameEffects::Effects::GrantProductionInCity::Apply	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Requires current production rules. KeepOverflow supplies zero or one whole base production.
+0x236c750	GameEffects::Effects::GrantProductionInCity::Remove	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Constant native return.
+0x236c760	GameEffects::Effects::GrantProductionInCity::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckProductionGrant	implemented	Constant native return.
+0x2370a20	GameEffects::Effects::PlayerDistrictCreateUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x2370ad0	GameEffects::Effects::PlayerDistrictCreateUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Requires live owner and roster. Apply mutates unit through replacement. Both calls return false.
+0x2370b20	GameEffects::Effects::PlayerDistrictCreateUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Requires live owner and roster. Apply mutates unit through replacement. Both calls return false.
+0x2370bc0	GameEffects::Effects::PlayerDistrictCreateYield::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x2370d60	GameEffects::Effects::PlayerDistrictCreateYield::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Ordered player grants. Both calls return false. Award requires a bound sink.
+0x2370da0	GameEffects::Effects::PlayerDistrictCreateYield::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Ordered player grants. Both calls return false. Award requires a bound sink.
+0x23a16b0	GameEffects::Effects::AdjustAllBuildingProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a1760	GameEffects::Effects::AdjustAllBuildingProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23a1790	GameEffects::Effects::AdjustAllBuildingProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23a1980	GameEffects::Effects::AdjustAllUnitProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a1a00	GameEffects::Effects::AdjustAllUnitProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23a1a20	GameEffects::Effects::AdjustAllUnitProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x23a8300	GameEffects::Effects::AdjustPlayerUnitProjectPercent::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x23a8380	GameEffects::Effects::AdjustPlayerUnitProjectPercent::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
+0x23a83a0	GameEffects::Effects::AdjustPlayerUnitProjectPercent::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses the player bound to charge commands.
+0x23a84f0	GameEffects::Effects::AdjustProjectProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a85b0	GameEffects::Effects::AdjustProjectProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x23a85e0	GameEffects::Effects::AdjustProjectProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	-
+0x23aecd0	GameEffects::Effects::PlayerUnitBuildDisabled::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x23aed40	GameEffects::Effects::PlayerUnitBuildDisabled::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
+0x23aed70	GameEffects::Effects::PlayerUnitBuildDisabled::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
+0x23cceb0	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23ccf30	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23ccf50	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23ccf90	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cd010	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23cd030	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23cf430	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cf4b0	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23cf4d0	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
+0x23cfce0	GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cfda0	GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckRecordedGranaryFactors	implemented	-
+0x23cfdd0	GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	-
+0x23cff30	GameEffects::Effects::AdjustDistrictBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cfff0	GameEffects::Effects::AdjustDistrictBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
+0x23d0020	GameEffects::Effects::AdjustDistrictBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckBuildings	implemented	-
+0x23d0070	GameEffects::Effects::AdjustDistrictPrereq::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x23d0150	GameEffects::Effects::AdjustDistrictPrereq::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Permanent civic and technology overrides.
+0x23d01a0	GameEffects::Effects::AdjustDistrictPrereq::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Constant native return.
+0x23d01b0	GameEffects::Effects::AdjustDistrictPrereq::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	Constant native return.
+0x23d2820	GameEffects::Effects::AdjustPlayerBanCityProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x23d2920	GameEffects::Effects::AdjustPlayerBanCityProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Supply city rules and owner roster. First target in building, district, project order.
+0x23d29a0	GameEffects::Effects::AdjustPlayerBanCityProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckProductionBan	implemented	Supply city rules and owner roster. First target in building, district, project order.
+0x23d2ec0	GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
+0x23d2f80	GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses live player unit data. Removal clears the favored yield.
+0x23d2fc0	GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Uses live player unit data. Removal clears the favored yield.
+0x23d3000	GameEffects::Effects::AdjustPlayerBuffUnitProductionYield::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Constant native return.
+0x23d8880	GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23d8940	GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckRecordedGranaryFactors	implemented	-
+0x23d8970	GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	-
+0x23fcdb0	GameEffects::Effects::GrantFreeCheapestBuilding::MatchesCivic	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Definition type hash supplied.
+0x23fcdd0	GameEffects::Effects::GrantFreeCheapestBuilding::MatchesTech	tests/GameEffects/Effects/Production.cpp CheckCheapestBuilding	implemented	Definition type hash supplied.
+0x241f940	GameCore::City::BuildQueue::ChangeBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x241f9d0	GameCore::City::BuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x241fa20	GameCore::City::BuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x241fa80	GameCore::City::BuildQueue::ChangeProjectProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x24202c0	Simulation::CityYields::ChangeBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x24202f0	Simulation::CityYields::ChangeDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2420320	Simulation::CityYields::ChangeUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2421070	Simulation::PlayerUnitProduction::ChangeExtraUnitCopy	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Checked access for the native unchecked player index.
+0x2422310	GameCore::City::BuildQueue::ChangeRiverDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x2422360	GameCore::City::BuildQueue::ChangeRiverWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x2422f70	Simulation::PlayerUnitProduction::ChangeProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x24232e0	GameCore::City::BuildQueue::ChangeWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x2423b50	Simulation::CompletionYields::ChangeYieldPerBuildingComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
+0x2423bc0	Simulation::CompletionYields::ChangeYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	-
+0x2428300	GameCore::City::BuildQueue::ChangeBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x2428340	GameCore::City::BuildQueue::ChangeBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x24283a0	GameCore::City::BuildQueue::ChangeCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x242ad80	GameCore::City::BuildQueue::ChangeAdjacentCityRiverBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x242add0	GameCore::City::BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x242b630	GameCore::City::BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x2431b20	GameEffects::Effects::AdjustExtraUnitCopy::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
+0x2431b30	GameEffects::Effects::AdjustExtraUnitCopy::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Empty native handler.
+0x2431b40	GameEffects::Effects::AdjustExtraUnitCopy::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	-
+0x2431b80	GameEffects::Effects::AdjustExtraUnitCopyTag::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
+0x2431b90	GameEffects::Effects::AdjustExtraUnitCopyTag::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Empty native handler.
+0x2431ba0	GameEffects::Effects::AdjustExtraUnitCopyTag::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	-
+0x24334f0	GameEffects::Effects::AdjustUnitProduction::BeforeUpdate	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
+0x2433500	GameEffects::Effects::AdjustUnitProduction::AfterUpdate	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	Empty native handler.
+0x2433510	GameEffects::Effects::AdjustUnitProduction::SupportsRemove	tests/GameEffects/Effects/Production.cpp CheckUnitTargets	implemented	-
+0x26afa70	Simulation::ProductionModifiers::GetEra	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
+0x28527b0	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalculated	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	City center, map and river crossing query from the district binding.
+0x28588f0	GameCore::City::BuildQueue::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
+0x285f5e0	GameCore::City::BuildQueue::GetBuildingNonWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x285f600	GameCore::City::BuildQueue::GetBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
+0x285f880	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x285fe40	Simulation::UnitTraining::GetYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	City rates or borrowed percentages with a zero fallback.
+0x285fe90	GameCore::City::BuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
+0x289c260	Simulation::CityYields::GetUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x289c270	GameCore::City::BuildQueue::GetCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x289c290	Simulation::CityYields::GetDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x289c2a0	GameCore::City::BuildQueue::GetDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x289c2c0	Simulation::CityYields::GetBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x289c2d0	GameCore::City::BuildQueue::GetBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
+0x2ba60b0	Simulation::PlayerUnitProduction::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
+0x2d52d40	GameCore::Tag::Repository::GetTypeIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted type names.
+0x2d52da0	GameCore::Tag::Repository::GetTagIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted tag names.
+0x2d52e00	GameCore::Tag::Repository::GetTaggedTypes	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Type row hashes in reverse-link order with duplicates.
+0x2d52ec0	GameCore::Tag::Repository::GetTagTypeRange	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Equal range over tag-indexed links represented as a span.
+0x2d52f10	GameCore::Tag::Repository::GetTaggedTypes	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named tag lookup returns an empty vector on a miss.
+0x2d52f70	GameCore::Tag::Repository::GetTagLookupId	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Delegates to the name table.
+0x2d52f80	GameCore::Tag::Repository::GetTaggedTypesByKind	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Exact kind comparison on each linked type.
+0x2d530b0	GameCore::Tag::Repository::GetTaggedTypesByKind	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named lookup delegates to the ID overload.
+0x2d53110	GameCore::Tag::Repository::GetTypeTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	First type for the hash, retaining repeated tag IDs.
+0x2d531d0	GameCore::Tag::Repository::GetTypeIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted hash to type index table.
+0x2d53230	GameCore::Tag::Repository::GetTypeTagRange	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Supplied pairs grouped by type index.
+0x2d53280	GameCore::Tag::Repository::GetTypeTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Type name to ordered tag IDs.
+0x2d53350	GameCore::Tag::Repository::GetTagName	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Borrowed tag name or null outside the table.
+0x2d53390	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and tag index.
+0x2d533e0	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and C string.
+0x2d53420	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Hash and tag string.
+0x2d53470	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Type name and tag index.
+0x2d534c0	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Two C strings.
+0x2d53510	GameCore::Tag::Repository::HasTag	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Type name and tag string.
+0x2d53560	GameCore::Tag::Repository::GetVocabularyTags	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	First matching vocabulary, then all tag indices in table order.
+0x2d53670	GameCore::Tag::Repository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Borrowed vocabulary or null for an invalid tag or UINT32_MAX vocabulary.
+0x2d536f0	GameCore::Tag::Repository::GetTagVocabulary	tests/GameCore/City/BuildQueue.cpp CheckTagQueries	implemented	Named lookup returns null on a miss.

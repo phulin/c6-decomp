@@ -1,45 +1,45 @@
 rva	implementation	test	status	limits
-0x1fe3e30	c6::ProjectDefinitions::GetCount	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Delegates to the size of the borrowed collection.
-0x1fe4890	c6::found_city::Record::EditBuildQueue	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x1ff8f30	c6::ProjectDefinitions::size	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Unsigned row count includes absent definitions.
-0x20a11b0	c6::PlayerDistrictProduction::begin	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Const occupied slots in low-16-bit order. Used by sea Great Person spawn selection.
-0x20a11c0	c6::PlayerDistrictProduction::end	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Const end of the same player roster.
-0x24200c0	c6::found_city::Record::EditDistricts	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420430	c6::found_city::Record::EditReligion	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420510	c6::found_city::Record::EditTrade	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2428490	c6::found_city::Record::EditCulturalIdentity	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Mutable reference to the live city component. No archive dirty tracking.
-0x2429840	c6::DistrictProduction::size	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Unsigned count includes unresolved city IDs. Isolated production uses its ordered pointer list.
-0x242b310	c6::found_city::Record::EditPower	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x28218d0	c6::BuildParameters::toString	tests/GameCore/City/BuildQueue.cpp CheckQueueText	implemented	Caller resolves all four type names, including inactive slots.
-0x284d210	c6::BuildQueueNode::toString	tests/GameCore/City/BuildQueue.cpp CheckQueueText	implemented	Signed order and flags, followed immediately by parameter text. Caller resolves type names.
-0x2863580	c6::CityBuildings::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Empty per-building rows and names. Yield modifiers and Great Work slots live on separate city views.
-0x286d0b0	c6::found_city::CInstance::CInstance	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Delayed death is stored on the shared queue effects. The concrete record registers the base fields.
-0x28864a0	c6::DistrictProduction::GetNext(Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolve each city ID in order, skipping missing slots before the predicate. Isolated production accepts resolved pointers.
-0x2886730	c6::DistrictProduction::EditNext(Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolved city district order, including missing slots.
-0x2886800	c6::DistrictProduction::EditNext(type, Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolved city order. Exact type check precedes the predicate.
-0x28868f0	c6::DistrictProduction::EditNext(type, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable exact type and zero-based ordinal in city order. No replacement or hash resolution.
-0x28869f0	c6::DistrictProduction::GetMatchContaminated	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Captures the city component by pointer. Host std::function owns the callable.
-0x2886a20	c6::DistrictProduction::GetMatchOccupiedByEnemy	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Captures the city component by pointer. Host std::function owns the callable.
-0x2886c50	c6::DistrictProduction::GetMatchContaminated predicate	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Tail call to the district overload at 0x2886000. Uses the current fallout service.
-0x2886d30	c6::DistrictProduction::GetMatchOccupiedByEnemy predicate	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Tail call to the district overload at 0x28860b0. Uses the current movement query.
-0x288cb70	c6::found_city::IInstance::IInstance	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Unassigned ID, zero owners, invalid location and empty maps. The concrete record registers the base fields.
-0x2898730	c6::found_city::Record::EditDistrict	tests/GameCore/City/Founding.cpp test_city_construction, test_placement_effects	implemented	Look up the current city location in its district roster. Standalone records without a roster return null.
-0x28b7850	c6::GeneratedPowerSource::operator=(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28b7990	c6::GeneratedPowerSource::GeneratedPowerSource(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28be590	c6::CityPower::Construct	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
-0x28c0a60	c6::FreePowerSource::FreePowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Invalid plot and type.
-0x28c10d0	c6::TemporaryPowerSource::TemporaryPowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	WorkerCityID implies the city component type.
-0x28c1ad0	c6::GeneratedPowerSource::GeneratedPowerSource(&&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28c1b20	c6::GeneratedPowerSource::GeneratedPowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Invalid plot and resource. WorkerCityID implies the city component type.
-0x28c1cb0	c6::GeneratedPowerSource::operator=(&&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
-0x28c66b0	c6::found_city::CityResources::CityResources	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Borrow key and optional yields for the local adapter. Parent and lists are set in Initialize.
-0x2907730	c6::city_command_requests::Definitions::FindBuildingIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered building row.
-0x29ebbb0	c6::city_command_requests::Definitions::FindDistrictIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered district row.
-0x29ef780	c6::city_command_requests::Definitions::FindDistrictIndex(Hash)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered hashes stand in for definition rows. Missing entries return -1.
-0x2ae03e0	c6::PlayerDistrictProduction::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Borrowed player and empty recycled slots, unlocks and modifier lists. Archive instrumentation omitted.
-0x2ae2460	c6::PlayerDistrictProduction::FindCityConstructing	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	First incomplete exact type by occupied slot returns its unsigned city ID. No direct caller in the XP2 graph.
-0x2bf1080	c6::found_city::ExpelOptions::SetExpeller	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Component ID is represented by NotificationTarget.
-0x2bf1090	c6::found_city::ExpelOptions::SetFailureAction	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Writes the signed mode field.
-0x2c8f590	c6::PlayerDistrictProduction::Begin	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable occupied slots. Underlying map borrows placed districts.
-0x2c8f5d0	c6::PlayerDistrictProduction::End	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable end of the same roster.
-0x2d52630	c6::TagRepository::Construct	tests/GameCore/City/BuildQueue.cpp CheckTagConstruction	implemented	Supply ordered results of the distinct TypeTags and Types join, Vocabularies, Tags and TypeTags. Empty spans represent missing results. Database handles and allocation hints omitted.
+0x1fe3e30	Simulation::ProjectDefinitions::GetCount	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Delegates to the size of the borrowed collection.
+0x1fe4890	GameCore::City::Instance::EditBuildQueue	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x1ff8f30	Simulation::ProjectDefinitions::size	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Unsigned row count includes absent definitions.
+0x20a11b0	GameCore::Player::Districts::begin	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Const occupied slots in low-16-bit order. Used by sea Great Person spawn selection.
+0x20a11c0	GameCore::Player::Districts::end	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Const end of the same player roster.
+0x24200c0	GameCore::City::Instance::EditDistricts	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2420430	GameCore::City::Instance::EditReligion	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2420510	GameCore::City::Instance::EditTrade	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x2428490	GameCore::City::Instance::EditCulturalIdentity	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Mutable reference to the live city component. No archive dirty tracking.
+0x2429840	GameCore::City::Districts::size	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Unsigned count includes unresolved city IDs. Isolated production uses its ordered pointer list.
+0x242b310	GameCore::City::Instance::EditPower	tests/GameCore/City/Founding.cpp test_city_construction	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x28218d0	Simulation::BuildParameters::toString	tests/GameCore/City/BuildQueue.cpp CheckQueueText	implemented	Caller resolves all four type names, including inactive slots.
+0x284d210	GameCore::City::BuildQueueNode::toString	tests/GameCore/City/BuildQueue.cpp CheckQueueText	implemented	Signed order and flags, followed immediately by parameter text. Caller resolves type names.
+0x2863580	GameCore::City::Buildings::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Empty per-building rows and names. Yield modifiers and Great Work slots live on separate city views.
+0x286d0b0	Simulation::FoundCity::CInstance::CInstance	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Delayed death is stored on the shared queue effects. The concrete record registers the base fields.
+0x28864a0	GameCore::City::Districts::GetNext(Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolve each city ID in order, skipping missing slots before the predicate. Isolated production accepts resolved pointers.
+0x2886730	GameCore::City::Districts::EditNext(Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolved city district order, including missing slots.
+0x2886800	GameCore::City::Districts::EditNext(type, Match, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Resolved city order. Exact type check precedes the predicate.
+0x28868f0	GameCore::City::Districts::EditNext(type, ordinal)	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable exact type and zero-based ordinal in city order. No replacement or hash resolution.
+0x28869f0	GameCore::City::Districts::GetMatchContaminated	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Captures the city component by pointer. Host std::function owns the callable.
+0x2886a20	GameCore::City::Districts::GetMatchOccupiedByEnemy	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Captures the city component by pointer. Host std::function owns the callable.
+0x2886c50	GameCore::City::Districts::GetMatchContaminated predicate	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Tail call to the district overload at 0x2886000. Uses the current fallout service.
+0x2886d30	GameCore::City::Districts::GetMatchOccupiedByEnemy predicate	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Tail call to the district overload at 0x28860b0. Uses the current movement query.
+0x288cb70	Simulation::FoundCity::IInstance::IInstance	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Unassigned ID, zero owners, invalid location and empty maps. The concrete record registers the base fields.
+0x2898730	GameCore::City::Instance::EditDistrict	tests/GameCore/City/Founding.cpp test_city_construction, test_placement_effects	implemented	Look up the current city location in its district roster. Standalone records without a roster return null.
+0x28b7850	GameCore::City::GeneratedPowerSource::operator=(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28b7990	GameCore::City::GeneratedPowerSource::GeneratedPowerSource(const&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28be590	GameCore::City::Power::Construct	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Empty source lists and zero counters before binding the parent.
+0x28c0a60	GameCore::City::FreePowerSource::FreePowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Invalid plot and type.
+0x28c10d0	GameCore::City::TemporaryPowerSource::TemporaryPowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	WorkerCityID implies the city component type.
+0x28c1ad0	GameCore::City::GeneratedPowerSource::GeneratedPowerSource(&&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28c1b20	GameCore::City::GeneratedPowerSource::GeneratedPowerSource()	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Invalid plot and resource. WorkerCityID implies the city component type.
+0x28c1cb0	GameCore::City::GeneratedPowerSource::operator=(&&)	tests/GameCore/City/Turn.cpp test_power_construction	implemented	Value fields including Q8 fuel and recipient. WorkerCityID implies the city component type.
+0x28c66b0	GameCore::City::Resources::Resources	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Borrow key and optional yields for the local adapter. Parent and lists are set in Initialize.
+0x2907730	Simulation::CityCommandRequests::Definitions::FindBuildingIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered building row.
+0x29ebbb0	Simulation::CityCommandRequests::Definitions::FindDistrictIndex(const char*)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Hash the supplied name before resolving the ordered district row.
+0x29ef780	Simulation::CityCommandRequests::Definitions::FindDistrictIndex(Hash)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered hashes stand in for definition rows. Missing entries return -1.
+0x2ae03e0	GameCore::Player::Districts::Construct	tests/GameCore/City/BuildQueue.cpp CheckComponentConstruction	implemented	Borrowed player and empty recycled slots, unlocks and modifier lists. Archive instrumentation omitted.
+0x2ae2460	GameCore::Player::Districts::FindCityConstructing	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	First incomplete exact type by occupied slot returns its unsigned city ID. No direct caller in the XP2 graph.
+0x2bf1080	GameCore::Rules::Placement::ExpelOptions::SetExpeller	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Component ID is represented by NotificationTarget.
+0x2bf1090	GameCore::Rules::Placement::ExpelOptions::SetFailureAction	tests/GameCore/City/Founding.cpp test_component_construction	implemented	Writes the signed mode field.
+0x2c8f590	GameCore::Player::Districts::Begin	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable occupied slots. Underlying map borrows placed districts.
+0x2c8f5d0	GameCore::Player::Districts::End	tests/GameCore/City/BuildQueue.cpp CheckDistrictIteration	implemented	Mutable end of the same roster.
+0x2d52630	GameCore::Tag::Repository::Construct	tests/GameCore/City/BuildQueue.cpp CheckTagConstruction	implemented	Supply ordered results of the distinct TypeTags and Types join, Vocabularies, Tags and TypeTags. Empty spans represent missing results. Database handles and allocation hints omitted.

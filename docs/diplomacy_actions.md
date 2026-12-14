@@ -37,7 +37,7 @@ It installs the war and proposal handlers, binds their validation callbacks
 and the player Casus Belli updates, and initializes delegation, embassy and
 open borders prices for loaded rows. Rebind if the definitions or speed
 change. Keep the binding object and all referenced managers stationary and
-alive. Call `PlayerDiplomacy::IsDiplomaticActionValid` to check an order
+alive. Call `GameCore::Player::Diplomacy::IsDiplomaticActionValid` to check an order
 before sending it. Message delivery retains each subclass's own validation.
 
 * The first boolean is unused at `0x2aa7970`. The second skips denouncement

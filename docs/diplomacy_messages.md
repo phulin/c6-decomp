@@ -40,7 +40,7 @@ excluded from the implementation count. No engine run was performed.
 ## Binding a game
 
 After initializing the queue, call `queue.BindTurns(processor, effects)`
-and `messages::BindDiplomacy(queue, game, processor, effects)`. Use the
+and `Simulation::Messages::BindDiplomacy(queue, game, processor, effects)`. Use the
 same participant state and current local player in both managers. Supply
 the ever-alive order and loaded war hashes in definition order. Keep the
 owners alive while their callbacks can run. The diplomacy binding points

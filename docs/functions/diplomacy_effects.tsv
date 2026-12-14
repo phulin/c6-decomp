@@ -1,133 +1,133 @@
 rva	implementation	test	status	limits
-0x2365e90	c6::diplomacy::DiplomacyBaseEffect::DiplomacyBaseEffect	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Initial numeric state and default dead-player behavior
-0x2365ee0	c6::diplomacy::DiplomacyBaseEffect::Initialize	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Resolved Q8 arguments and player interface, adjustment signs use wrapping products
-0x2366280	c6::diplomacy::DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Base hook accepts all arguments
-0x2366290	c6::diplomacy::DiplomacyBaseEffect::BeforeUpdate	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Capture the instance id for reads
-0x23662a0	c6::diplomacy::DiplomacyBaseEffect::AfterUpdate	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	No state change
-0x2423570	c6::diplomacy::DiplomacyBaseEffect::GetOwner	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Stable owner component supplied at initialization
-0x23667f0	c6::diplomacy::DiplomacyBaseEffect::GetGameEffects	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Supplied modifier system
-0x24236f0	c6::diplomacy::DiplomacyBaseEffect::SetMaxValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point maximum
-0x24239d0	c6::diplomacy::DiplomacyBaseEffect::GetMaxValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Read whole-point maximum
-0x2423700	c6::diplomacy::DiplomacyBaseEffect::SetInitialValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point start
-0x2423710	c6::diplomacy::DiplomacyBaseEffect::SetIncrementValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point step
-0x2423720	c6::diplomacy::DiplomacyBaseEffect::SetIncrementTurns	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Signed interval
-0x235f5b0	c6::diplomacy::DiplomacyBaseEffect::SetModifierValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Set one-shot value override
-0x235f7d0	c6::diplomacy::DiplomacyBaseEffect::GetCurrentValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Read by captured id with unrestricted visibility, floor Q8
-0x2366500	c6::diplomacy::DiplomacyBaseEffect::AccumulateExtraValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Add old value, update increment and reduction signs
-0x23662b0	c6::diplomacy::DiplomacyBaseEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Object overload, host resolves player interface, dead skip returns true
-0x2366320	c6::diplomacy::DiplomacyBaseEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Object overload, same dead gate before virtual remove
-0x2366390	c6::diplomacy::DiplomacyBaseEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Player overload, accumulated override and virtual remove, diagnostic label supplied
-0x2366540	c6::diplomacy::DiplomacyBaseEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Player overload deactivates the passed id
-0x2366700	c6::diplomacy::DiplomacyBaseEffect::GetMetaDataValue	tests/GameEffects/Effects/Diplomacy.cpp Metadata	implemented	Numeric DiplomaticValue metadata, score visibility and whole-point conversion
-0x23667e0	c6::diplomacy::DiplomacyBaseEffect::GetMetaDataValue	tests/GameEffects/Effects/Diplomacy.cpp Metadata	implemented	String metadata unsupported, output untouched
-0x2367cd0	c6::diplomacy::DiplomacySimpleEffect::DiplomacySimpleEffect	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Initial keys empty, throttle 20
-0x2367d90	c6::diplomacy::DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Resolved arguments and definition id hash, nested initializer return discarded
-0x2368030	c6::diplomacy::DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Default nested hook succeeds
-0x2368040	c6::diplomacy::DiplomacySimpleEffect::AttachModifier	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	No attachment state
-0x2368050	c6::diplomacy::DiplomacySimpleEffect::DetachModifier	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	No detachment state
-0x24237f0	c6::diplomacy::DiplomacySimpleEffect::GetMessageThrottleTurns	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Whole-turn throttle
-0x2368060	c6::diplomacy::DiplomacySimpleEffect::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Participant status, live contact, signed elapsed turns and strict threshold
-0x235f5c0	c6::diplomacy::DiplomacySimpleEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Owner messaging, direct request, throttle stamp and generation gates. Also tested in WarningAndBinding
-0x235fda0	c6::diplomacy::DiplomacySimpleEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Forward to player removal
-0x2368150	c6::diplomacy::DiplomacySimpleEffect::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Returns false independently of explicit removal
-0x24dc550	c6::diplomacy::DiplomacyBrokenPromise::DiplomacyBrokenPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x2366820	c6::diplomacy::DiplomacyBrokenPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -6
-0x23668b0	c6::diplomacy::DiplomacyBrokenPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive BrokenPromise count before message dispatch and deactivate afterward
-0x2366970	c6::diplomacy::DiplomacyBrokenPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Forward explicit removal to simple effect
-0x2366980	c6::diplomacy::DiplomacyBrokenPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x24de230	c6::diplomacy::DiplomacyKeptPromise::DiplomacyKeptPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x2367370	c6::diplomacy::DiplomacyKeptPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default 4
-0x2367400	c6::diplomacy::DiplomacyKeptPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive KeptPromise count before message dispatch and deactivate afterward
-0x23674c0	c6::diplomacy::DiplomacyKeptPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
-0x23674d0	c6::diplomacy::DiplomacyKeptPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x24de7f0	c6::diplomacy::DiplomacyNoPromise::DiplomacyNoPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x2367550	c6::diplomacy::DiplomacyNoPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -3
-0x23675e0	c6::diplomacy::DiplomacyNoPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive NoPromise count before message dispatch and deactivate afterward
-0x23676a0	c6::diplomacy::DiplomacyNoPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
-0x23676b0	c6::diplomacy::DiplomacyNoPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x259cc50	c6::diplomacy::DiplomacyBrokenPledge::DiplomacyBrokenPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x23ac790	c6::diplomacy::DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -6
-0x23ac820	c6::diplomacy::DiplomacyBrokenPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive BrokenPledge count before message dispatch and deactivate afterward
-0x23ac8e0	c6::diplomacy::DiplomacyBrokenPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Forward explicit removal to simple effect
-0x23ac8f0	c6::diplomacy::DiplomacyBrokenPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x259d210	c6::diplomacy::DiplomacyKeptPledge::DiplomacyKeptPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x23ac970	c6::diplomacy::DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default 4
-0x23aca00	c6::diplomacy::DiplomacyKeptPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive KeptPledge count before message dispatch and deactivate afterward
-0x23acac0	c6::diplomacy::DiplomacyKeptPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
-0x23acad0	c6::diplomacy::DiplomacyKeptPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x259d7d0	c6::diplomacy::DiplomacyNoPledge::DiplomacyNoPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
-0x23acb50	c6::diplomacy::DiplomacyNoPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -3
-0x23acbe0	c6::diplomacy::DiplomacyNoPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive NoPledge count before message dispatch and deactivate afterward
-0x23acca0	c6::diplomacy::DiplomacyNoPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
-0x23accb0	c6::diplomacy::DiplomacyNoPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
-0x24dbf90	c6::diplomacy::DiplomacyArchaeology::DiplomacyArchaeology	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
-0x2365c00	c6::diplomacy::DiplomacyArchaeology::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved Archaeology arguments with signed Q8 conversion and defaults
-0x2365c90	c6::diplomacy::DiplomacyArchaeology::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live Archaeology incursion history strictly after supplied turn
-0x2365ce0	c6::diplomacy::DiplomacyArchaeology::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion
-0x2365da0	c6::diplomacy::DiplomacyArchaeology::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Multiply all post-zero incursions, fall through to normal start for empty history
-0x2365e20	c6::diplomacy::DiplomacyArchaeology::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
-0x2365e30	c6::diplomacy::DiplomacyArchaeology::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
-0x24dd0d0	c6::diplomacy::DiplomacyEspionage::DiplomacyEspionage	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
-0x2366c10	c6::diplomacy::DiplomacyEspionage::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved Espionage arguments with signed Q8 conversion and defaults
-0x2366ca0	c6::diplomacy::DiplomacyEspionage::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live Espionage incursion history strictly after supplied turn
-0x2366cf0	c6::diplomacy::DiplomacyEspionage::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion
-0x2366db0	c6::diplomacy::DiplomacyEspionage::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Accumulate one penalty when history is nonempty then deactivate, no history consumption
-0x2366e40	c6::diplomacy::DiplomacyEspionage::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
-0x2366e50	c6::diplomacy::DiplomacyEspionage::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
-0x24dd6a0	c6::diplomacy::DiplomacyForceIncursion::DiplomacyForceIncursion	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Construct simple effect before argument resolution
-0x2366ed0	c6::diplomacy::DiplomacyForceIncursion::Apply	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Supplied diplomatic thresholds and regional military strength, Q8 comparisons
-0x2367030	c6::diplomacy::DiplomacyForceIncursion::Remove	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Forward to simple removal
-0x2367040	c6::diplomacy::DiplomacyForceIncursion::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Always false
-0x24ddc70	c6::diplomacy::DiplomacyGovernments::DiplomacyGovernments	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Construct simple effect before argument resolution
-0x23670c0	c6::diplomacy::DiplomacyGovernments::Apply	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Live policies, culture multipliers, bilateral modifiers and loaded government definitions
-0x23672f0	c6::diplomacy::DiplomacyGovernments::Remove	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Forward to simple removal
-0x24dedb0	c6::diplomacy::DiplomacyOneSidedTrades::DiplomacyOneSidedTrades	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Construct simple effect before argument resolution
-0x2367730	c6::diplomacy::DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Resolved OneSidedTrades arguments with signed Q8 conversion and defaults
-0x23677c0	c6::diplomacy::DiplomacyOneSidedTrades::Apply	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Subject board value to owner, unsigned divisor and signed remaining room, then deactivate
-0x23678b0	c6::diplomacy::DiplomacyOneSidedTrades::Remove	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Explicit removal is inert
-0x23678c0	c6::diplomacy::DiplomacyOneSidedTrades::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Always false
-0x24df380	c6::diplomacy::DiplomacySettledCities::DiplomacySettledCities	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
-0x2367940	c6::diplomacy::DiplomacySettledCities::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved SettledCities arguments with signed Q8 conversion and defaults
-0x2367a50	c6::diplomacy::DiplomacySettledCities::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live SettledCities incursion history strictly after supplied turn
-0x2367aa0	c6::diplomacy::DiplomacySettledCities::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion, exclude game start
-0x2367b80	c6::diplomacy::DiplomacySettledCities::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Negate all post-zero incursions times the penalty including explicit zero for empty history
-0x2367c00	c6::diplomacy::DiplomacySettledCities::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
-0x2367c10	c6::diplomacy::DiplomacySettledCities::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
-0x24dfed0	c6::diplomacy::DiplomacyThirdPartyEffects::DiplomacyThirdPartyEffects	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Construct simple effect before argument resolution
-0x2368160	c6::diplomacy::DiplomacyThirdPartyEffects::ConvertTPETNameToEnum	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Case sensitive, includes native spelling DenoucedFriend
-0x2368280	c6::diplomacy::DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Resolved ThirdPartyEffects arguments with signed Q8 conversion and defaults
-0x2368400	c6::diplomacy::DiplomacyThirdPartyEffects::Apply	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Dispatch eight cases and clamp combined score, unknown type starts at zero
-0x23684f0	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2368710	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDenoucedFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x23688d0	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2368aa0	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateAlliedWithFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2368c70	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2368e90	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDenouncedEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2369050	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x2369220	c6::diplomacy::DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
-0x23693f0	c6::diplomacy::DiplomacyThirdPartyEffects::Remove	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Explicit removal is inert
-0x2369400	c6::diplomacy::DiplomacyThirdPartyEffects::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Always false
-0x259dd90	c6::diplomacy::DiplomacyRandomEffect::DiplomacyRandomEffect	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Construct simple effect before argument resolution
-0x23acd30	c6::diplomacy::DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Resolved RandomEffect arguments with signed Q8 conversion and defaults
-0x23ace00	c6::diplomacy::DiplomacyRandomEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Per modifier and subject flag, saved first impression and human offset, no RNG draw
-0x23acf30	c6::diplomacy::DiplomacyRandomEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Explicit removal is inert
-0x23acf40	c6::diplomacy::DiplomacyRandomEffect::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Always false
-0x259e360	c6::diplomacy::DiplomacyTradeRelations::DiplomacyTradeRelations	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Construct simple effect before argument resolution
-0x23acfc0	c6::diplomacy::DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Resolved TradeRelations arguments with signed Q8 conversion and defaults
-0x23ad0f0	c6::diplomacy::DiplomacyTradeRelations::Apply	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Live trade graph, player unit lists and exact unit type hashes supplied
-0x23ad280	c6::diplomacy::DiplomacyTradeRelations::HasTraderWaitingToRenew	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Exact UNIT_TRADER hash, inactive route and matching last destination owner
-0x23ad380	c6::diplomacy::DiplomacyTradeRelations::Remove	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Forward to simple removal
-0x23ad390	c6::diplomacy::DiplomacyTradeRelations::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Always false
-0x261c410	c6::diplomacy::DiplomacyNewWarmonger::DiplomacyNewWarmonger	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Construct simple effect before argument resolution
-0x23dc190	c6::diplomacy::DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Resolved NewWarmonger arguments with signed Q8 conversion and defaults
-0x23dc260	c6::diplomacy::DiplomacyNewWarmonger::Apply	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Positive grievance score only, signed product divided by negative 100 and lower bound
-0x23dc2e0	c6::diplomacy::DiplomacyNewWarmonger::Remove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Forward to simple removal
-0x23dc2f0	c6::diplomacy::DiplomacyNewWarmonger::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Always false
-0x261cfa0	c6::diplomacy::DiplomacyThirdPartyWarmonger::DiplomacyThirdPartyWarmonger	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Construct simple effect before argument resolution
-0x23dc480	c6::diplomacy::DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Resolved ThirdPartyWarmonger arguments with signed Q8 conversion and defaults
-0x23dc550	c6::diplomacy::DiplomacyThirdPartyWarmonger::Apply	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Negative difference of two nonnegative totals, signed percent and lower bound
-0x23dc600	c6::diplomacy::DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Sum signed third party balances excluding the pair, floor total at zero
-0x23dc6a0	c6::diplomacy::DiplomacyThirdPartyWarmonger::Remove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Forward to simple removal
-0x23dc6b0	c6::diplomacy::DiplomacyThirdPartyWarmonger::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Always false
-0x24238f0	c6::policies::Government::GetOtherGovernmentIntolerance	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Loaded signed government definition value
-0x2429480	c6::trade::Unit::GetLastDestinationTradeCity	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Last destination retained after trade route removal
+0x2365e90	GameEffects::Effects::DiplomacyBaseEffect::DiplomacyBaseEffect	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Initial numeric state and default dead-player behavior
+0x2365ee0	GameEffects::Effects::DiplomacyBaseEffect::Initialize	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Resolved Q8 arguments and player interface, adjustment signs use wrapping products
+0x2366280	GameEffects::Effects::DiplomacyBaseEffect::DiplomacyBaseEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Base hook accepts all arguments
+0x2366290	GameEffects::Effects::DiplomacyBaseEffect::BeforeUpdate	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Capture the instance id for reads
+0x23662a0	GameEffects::Effects::DiplomacyBaseEffect::AfterUpdate	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	No state change
+0x2423570	GameEffects::Effects::DiplomacyBaseEffect::GetOwner	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Stable owner component supplied at initialization
+0x23667f0	GameEffects::Effects::DiplomacyBaseEffect::GetGameEffects	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Supplied modifier system
+0x24236f0	GameEffects::Effects::DiplomacyBaseEffect::SetMaxValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point maximum
+0x24239d0	GameEffects::Effects::DiplomacyBaseEffect::GetMaxValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Read whole-point maximum
+0x2423700	GameEffects::Effects::DiplomacyBaseEffect::SetInitialValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point start
+0x2423710	GameEffects::Effects::DiplomacyBaseEffect::SetIncrementValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Whole-point step
+0x2423720	GameEffects::Effects::DiplomacyBaseEffect::SetIncrementTurns	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Signed interval
+0x235f5b0	GameEffects::Effects::DiplomacyBaseEffect::SetModifierValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Set one-shot value override
+0x235f7d0	GameEffects::Effects::DiplomacyBaseEffect::GetCurrentValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Read by captured id with unrestricted visibility, floor Q8
+0x2366500	GameEffects::Effects::DiplomacyBaseEffect::AccumulateExtraValue	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Add old value, update increment and reduction signs
+0x23662b0	GameEffects::Effects::DiplomacyBaseEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Object overload, host resolves player interface, dead skip returns true
+0x2366320	GameEffects::Effects::DiplomacyBaseEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Object overload, same dead gate before virtual remove
+0x2366390	GameEffects::Effects::DiplomacyBaseEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Player overload, accumulated override and virtual remove, diagnostic label supplied
+0x2366540	GameEffects::Effects::DiplomacyBaseEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Base	implemented	Player overload deactivates the passed id
+0x2366700	GameEffects::Effects::DiplomacyBaseEffect::GetMetaDataValue	tests/GameEffects/Effects/Diplomacy.cpp Metadata	implemented	Numeric DiplomaticValue metadata, score visibility and whole-point conversion
+0x23667e0	GameEffects::Effects::DiplomacyBaseEffect::GetMetaDataValue	tests/GameEffects/Effects/Diplomacy.cpp Metadata	implemented	String metadata unsupported, output untouched
+0x2367cd0	GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Initial keys empty, throttle 20
+0x2367d90	GameEffects::Effects::DiplomacySimpleEffect::DiplomacyBaseEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Resolved arguments and definition id hash, nested initializer return discarded
+0x2368030	GameEffects::Effects::DiplomacySimpleEffect::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Default nested hook succeeds
+0x2368040	GameEffects::Effects::DiplomacySimpleEffect::AttachModifier	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	No attachment state
+0x2368050	GameEffects::Effects::DiplomacySimpleEffect::DetachModifier	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	No detachment state
+0x24237f0	GameEffects::Effects::DiplomacySimpleEffect::GetMessageThrottleTurns	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Whole-turn throttle
+0x2368060	GameEffects::Effects::DiplomacySimpleEffect::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Participant status, live contact, signed elapsed turns and strict threshold
+0x235f5c0	GameEffects::Effects::DiplomacySimpleEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Owner messaging, direct request, throttle stamp and generation gates. Also tested in WarningAndBinding
+0x235fda0	GameEffects::Effects::DiplomacySimpleEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Forward to player removal
+0x2368150	GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Simple	implemented	Returns false independently of explicit removal
+0x24dc550	GameEffects::Effects::DiplomacyBrokenPromise::DiplomacyBrokenPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2366820	GameEffects::Effects::DiplomacyBrokenPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -6
+0x23668b0	GameEffects::Effects::DiplomacyBrokenPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive BrokenPromise count before message dispatch and deactivate afterward
+0x2366970	GameEffects::Effects::DiplomacyBrokenPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Forward explicit removal to simple effect
+0x2366980	GameEffects::Effects::DiplomacyBrokenPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x24de230	GameEffects::Effects::DiplomacyKeptPromise::DiplomacyKeptPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2367370	GameEffects::Effects::DiplomacyKeptPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default 4
+0x2367400	GameEffects::Effects::DiplomacyKeptPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive KeptPromise count before message dispatch and deactivate afterward
+0x23674c0	GameEffects::Effects::DiplomacyKeptPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
+0x23674d0	GameEffects::Effects::DiplomacyKeptPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x24de7f0	GameEffects::Effects::DiplomacyNoPromise::DiplomacyNoPromise	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x2367550	GameEffects::Effects::DiplomacyNoPromise::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -3
+0x23675e0	GameEffects::Effects::DiplomacyNoPromise::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive NoPromise count before message dispatch and deactivate afterward
+0x23676a0	GameEffects::Effects::DiplomacyNoPromise::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
+0x23676b0	GameEffects::Effects::DiplomacyNoPromise::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x259cc50	GameEffects::Effects::DiplomacyBrokenPledge::DiplomacyBrokenPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23ac790	GameEffects::Effects::DiplomacyBrokenPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -6
+0x23ac820	GameEffects::Effects::DiplomacyBrokenPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive BrokenPledge count before message dispatch and deactivate afterward
+0x23ac8e0	GameEffects::Effects::DiplomacyBrokenPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Forward explicit removal to simple effect
+0x23ac8f0	GameEffects::Effects::DiplomacyBrokenPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x259d210	GameEffects::Effects::DiplomacyKeptPledge::DiplomacyKeptPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23ac970	GameEffects::Effects::DiplomacyKeptPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default 4
+0x23aca00	GameEffects::Effects::DiplomacyKeptPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive KeptPledge count before message dispatch and deactivate afterward
+0x23acac0	GameEffects::Effects::DiplomacyKeptPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
+0x23acad0	GameEffects::Effects::DiplomacyKeptPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x259d7d0	GameEffects::Effects::DiplomacyNoPledge::DiplomacyNoPledge	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Construct simple effect before resolving arguments
+0x23acb50	GameEffects::Effects::DiplomacyNoPledge::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Resolved signed Q8 argument, default -3
+0x23acbe0	GameEffects::Effects::DiplomacyNoPledge::Apply	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Consume positive NoPledge count before message dispatch and deactivate afterward
+0x23acca0	GameEffects::Effects::DiplomacyNoPledge::Remove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Explicit removal is inert
+0x23accb0	GameEffects::Effects::DiplomacyNoPledge::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Events	implemented	Always false
+0x24dbf90	GameEffects::Effects::DiplomacyArchaeology::DiplomacyArchaeology	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
+0x2365c00	GameEffects::Effects::DiplomacyArchaeology::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved Archaeology arguments with signed Q8 conversion and defaults
+0x2365c90	GameEffects::Effects::DiplomacyArchaeology::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live Archaeology incursion history strictly after supplied turn
+0x2365ce0	GameEffects::Effects::DiplomacyArchaeology::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion
+0x2365da0	GameEffects::Effects::DiplomacyArchaeology::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Multiply all post-zero incursions, fall through to normal start for empty history
+0x2365e20	GameEffects::Effects::DiplomacyArchaeology::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
+0x2365e30	GameEffects::Effects::DiplomacyArchaeology::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
+0x24dd0d0	GameEffects::Effects::DiplomacyEspionage::DiplomacyEspionage	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
+0x2366c10	GameEffects::Effects::DiplomacyEspionage::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved Espionage arguments with signed Q8 conversion and defaults
+0x2366ca0	GameEffects::Effects::DiplomacyEspionage::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live Espionage incursion history strictly after supplied turn
+0x2366cf0	GameEffects::Effects::DiplomacyEspionage::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion
+0x2366db0	GameEffects::Effects::DiplomacyEspionage::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Accumulate one penalty when history is nonempty then deactivate, no history consumption
+0x2366e40	GameEffects::Effects::DiplomacyEspionage::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
+0x2366e50	GameEffects::Effects::DiplomacyEspionage::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
+0x24dd6a0	GameEffects::Effects::DiplomacyForceIncursion::DiplomacyForceIncursion	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Construct simple effect before argument resolution
+0x2366ed0	GameEffects::Effects::DiplomacyForceIncursion::Apply	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Supplied diplomatic thresholds and regional military strength, Q8 comparisons
+0x2367030	GameEffects::Effects::DiplomacyForceIncursion::Remove	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Forward to simple removal
+0x2367040	GameEffects::Effects::DiplomacyForceIncursion::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Force	implemented	Always false
+0x24ddc70	GameEffects::Effects::DiplomacyGovernments::DiplomacyGovernments	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Construct simple effect before argument resolution
+0x23670c0	GameEffects::Effects::DiplomacyGovernments::Apply	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Live policies, culture multipliers, bilateral modifiers and loaded government definitions
+0x23672f0	GameEffects::Effects::DiplomacyGovernments::Remove	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Forward to simple removal
+0x24dedb0	GameEffects::Effects::DiplomacyOneSidedTrades::DiplomacyOneSidedTrades	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Construct simple effect before argument resolution
+0x2367730	GameEffects::Effects::DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Resolved OneSidedTrades arguments with signed Q8 conversion and defaults
+0x23677c0	GameEffects::Effects::DiplomacyOneSidedTrades::Apply	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Subject board value to owner, unsigned divisor and signed remaining room, then deactivate
+0x23678b0	GameEffects::Effects::DiplomacyOneSidedTrades::Remove	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Explicit removal is inert
+0x23678c0	GameEffects::Effects::DiplomacyOneSidedTrades::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp OneSided	implemented	Always false
+0x24df380	GameEffects::Effects::DiplomacySettledCities::DiplomacySettledCities	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Construct simple effect before argument resolution
+0x2367940	GameEffects::Effects::DiplomacySettledCities::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Resolved SettledCities arguments with signed Q8 conversion and defaults
+0x2367a50	GameEffects::Effects::DiplomacySettledCities::HasNewIncursions	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Live SettledCities incursion history strictly after supplied turn
+0x2367aa0	GameEffects::Effects::DiplomacySettledCities::CanSendStatement	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Nonhuman owner, contact, throttle and new incursion, exclude game start
+0x2367b80	GameEffects::Effects::DiplomacySettledCities::Apply	tests/GameEffects/Effects/Diplomacy.cpp Incursions	implemented	Negate all post-zero incursions times the penalty including explicit zero for empty history
+0x2367c00	GameEffects::Effects::DiplomacySettledCities::Remove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Explicit removal is inert
+0x2367c10	GameEffects::Effects::DiplomacySettledCities::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp StatementGate	implemented	Always false
+0x24dfed0	GameEffects::Effects::DiplomacyThirdPartyEffects::DiplomacyThirdPartyEffects	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Construct simple effect before argument resolution
+0x2368160	GameEffects::Effects::DiplomacyThirdPartyEffects::ConvertTPETNameToEnum	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Case sensitive, includes native spelling DenoucedFriend
+0x2368280	GameEffects::Effects::DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Resolved ThirdPartyEffects arguments with signed Q8 conversion and defaults
+0x2368400	GameEffects::Effects::DiplomacyThirdPartyEffects::Apply	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Dispatch eight cases and clamp combined score, unknown type starts at zero
+0x23684f0	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2368710	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDenoucedFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x23688d0	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2368aa0	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateAlliedWithFriend	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2368c70	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDeclaredSurpriseWarOnEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2368e90	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDenouncedEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2369050	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateDeclaredFriendshipWithEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x2369220	GameEffects::Effects::DiplomacyThirdPartyEffects::CalculateAlliedWithEnemy	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Live major roster and current relations, Q8 fade rounded away from zero per incident. Zero duration throws on division
+0x23693f0	GameEffects::Effects::DiplomacyThirdPartyEffects::Remove	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Explicit removal is inert
+0x2369400	GameEffects::Effects::DiplomacyThirdPartyEffects::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp ThirdParty	implemented	Always false
+0x259dd90	GameEffects::Effects::DiplomacyRandomEffect::DiplomacyRandomEffect	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Construct simple effect before argument resolution
+0x23acd30	GameEffects::Effects::DiplomacyRandomEffect::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Resolved RandomEffect arguments with signed Q8 conversion and defaults
+0x23ace00	GameEffects::Effects::DiplomacyRandomEffect::Apply	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Per modifier and subject flag, saved first impression and human offset, no RNG draw
+0x23acf30	GameEffects::Effects::DiplomacyRandomEffect::Remove	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Explicit removal is inert
+0x23acf40	GameEffects::Effects::DiplomacyRandomEffect::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp FirstImpressions	implemented	Always false
+0x259e360	GameEffects::Effects::DiplomacyTradeRelations::DiplomacyTradeRelations	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Construct simple effect before argument resolution
+0x23acfc0	GameEffects::Effects::DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Resolved TradeRelations arguments with signed Q8 conversion and defaults
+0x23ad0f0	GameEffects::Effects::DiplomacyTradeRelations::Apply	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Live trade graph, player unit lists and exact unit type hashes supplied
+0x23ad280	GameEffects::Effects::DiplomacyTradeRelations::HasTraderWaitingToRenew	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Exact UNIT_TRADER hash, inactive route and matching last destination owner
+0x23ad380	GameEffects::Effects::DiplomacyTradeRelations::Remove	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Forward to simple removal
+0x23ad390	GameEffects::Effects::DiplomacyTradeRelations::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Always false
+0x261c410	GameEffects::Effects::DiplomacyNewWarmonger::DiplomacyNewWarmonger	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Construct simple effect before argument resolution
+0x23dc190	GameEffects::Effects::DiplomacyNewWarmonger::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Resolved NewWarmonger arguments with signed Q8 conversion and defaults
+0x23dc260	GameEffects::Effects::DiplomacyNewWarmonger::Apply	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Positive grievance score only, signed product divided by negative 100 and lower bound
+0x23dc2e0	GameEffects::Effects::DiplomacyNewWarmonger::Remove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Forward to simple removal
+0x23dc2f0	GameEffects::Effects::DiplomacyNewWarmonger::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Always false
+0x261cfa0	GameEffects::Effects::DiplomacyThirdPartyWarmonger::DiplomacyThirdPartyWarmonger	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Construct simple effect before argument resolution
+0x23dc480	GameEffects::Effects::DiplomacyThirdPartyWarmonger::DiplomacySimpleEffect_Initialize	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Resolved ThirdPartyWarmonger arguments with signed Q8 conversion and defaults
+0x23dc550	GameEffects::Effects::DiplomacyThirdPartyWarmonger::Apply	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Negative difference of two nonnegative totals, signed percent and lower bound
+0x23dc600	GameEffects::Effects::DiplomacyThirdPartyWarmonger::GetTotalGrievancesAgainst	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Sum signed third party balances excluding the pair, floor total at zero
+0x23dc6a0	GameEffects::Effects::DiplomacyThirdPartyWarmonger::Remove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Forward to simple removal
+0x23dc6b0	GameEffects::Effects::DiplomacyThirdPartyWarmonger::SupportsRemove	tests/GameEffects/Effects/Diplomacy.cpp Grievances	implemented	Always false
+0x24238f0	Simulation::Policies::Government::GetOtherGovernmentIntolerance	tests/GameEffects/Effects/Diplomacy.cpp Governments	implemented	Loaded signed government definition value
+0x2429480	GameCore::Unit::Trade::GetLastDestinationTradeCity	tests/GameEffects/Effects/Diplomacy.cpp TradeRelations	implemented	Last destination retained after trade route removal

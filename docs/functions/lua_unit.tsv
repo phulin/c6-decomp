@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2c295b0	c6::initialization::StartingUnit::GetAbilityCount	tests/GameCore/Lua/Unit.cpp exercise	implemented	GetIndex on live grants ability definitions. Counts outside the allocated vector return zero.
+0x2c295b0	GameCore::Unit::Instance::GetAbilityCount	tests/GameCore/Lua/Unit.cpp exercise	implemented	GetIndex on live grants ability definitions. Counts outside the allocated vector return zero.
 0x2ce1c70	GameCore::Lua::IUnit::lGetID	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
 0x2ce1ca0	GameCore::Lua::IUnit::lGetX	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
 0x2ce1cd0	GameCore::Lua::IUnit::lGetY	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live StartingUnit. Lua integer return uses the signed 32-bit ABI.
@@ -51,8 +51,8 @@ rva	implementation	test	status	limits
 0x2ce50b0	GameCore::Lua::IUnitManager::lKill	tests/GameCore/Lua/Unit.cpp exercise	implemented	Delayed or immediate lifetime removal, player -1. Scoped views are borrowed and expire on destruction.
 0x2ce51c0	GameCore::Lua::IUnitManager::lInitUnit	tests/GameCore/Lua/Unit.cpp exercise	implemented	Invalid player or missing allocation safely returns zero results. Actual grant allocation and placement. Signals initialization before pushing the live scoped unit.
 0x2ce52e0	GameCore::Lua::IUnitManager::lInitUnitValidAdjacentHex	tests/GameCore/Lua/Unit.cpp exercise	implemented	Invalid player or missing allocation safely returns zero results. Actual grant allocation and placement. Only status 2 signals and returns the incoming top. Failed search leaves allocation on the roster.
-0x265af30	c6::initialization::StartingUnit::IsHero	tests/GameCore/Lua/Unit.cpp exercise	implemented	Read the roster hero class through RosterHero.
-0x2c28d20	c6::initialization::StartingUnit::GetName	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the bound XP2 definition repository and live veteran name. Missing unit definition returns Unknown Unit (rodata 0x2ea52ef).
+0x265af30	GameCore::Unit::Instance::IsHero	tests/GameCore/Lua/Unit.cpp exercise	implemented	Read the roster hero class through RosterHero.
+0x2c28d20	GameCore::Unit::Instance::GetName	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the bound XP2 definition repository and live veteran name. Missing unit definition returns Unknown Unit (rodata 0x2ea52ef).
 0x2ce1df0	GameCore::Lua::IUnit::lGetOriginalOwner	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live roster and movement state. Uses the native Lua return type.
 0x2ce2050	GameCore::Lua::IUnit::lGetName	tests/GameCore/Lua/Unit.cpp exercise	implemented	Resolves names through the bound definition repository. Missing repository raises a Lua error.
 0x2ce2080	GameCore::Lua::IUnit::lGetDomain	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live roster and movement state. Uses the native Lua return type.

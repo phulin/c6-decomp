@@ -8,7 +8,7 @@ in the harvest and plot yield modules. The handlers connect to the [unit operati
 ## Integration
 
 After initializing the registry and before binding unit contexts, call
-`teleport_operations::World::Register(registry)`. The world borrows the
+`Simulation::TeleportOperations::World::Register(registry)`. The world borrows the
 terrain and landmass rules, their live builder and city stores, and
 `TrainingDistricts`. Keep the plot yield attributes, district keys and player
 spans current. City lookup checks the plot's city-center district and owning
@@ -22,7 +22,7 @@ see the same map and units. Bind the owner's child and aircraft movement
 callbacks for paired units. The formation lookup must resolve any live unit
 of that player. After a city transfer splits a formation, `refresh` must
 rebind the actor's formation and path cache. Supply `teleport_types` from the
-boolean unit property at `0x3f9140c1`. Pass `unit_operations::Results*` to
+boolean unit property at `0x3f9140c1`. Pass `Simulation::UnitOperations::Results*` to
 CanStart for a destination query. A successful list replaces the unsigned plot array at `0x7341ab55`.
 Empty lists and explicit targets leave the output unchanged.
 
@@ -32,7 +32,7 @@ also accepts X and Y arguments for all three handlers.
 
 ## Bermuda Triangle
 
-Bind `UnitTeleport` through `modifiers::MakeEffectFactory` with the same
+Bind `UnitTeleport` through `Simulation::Modifiers::MakeEffectFactory` with the same
 unit resolver and grants as the other unit effects, the ocean handler,
 the live pairing table and a lookup for each unit's operation manager.
 Supply the modifier definition and the event that applies it. The two

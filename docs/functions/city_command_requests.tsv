@@ -1,80 +1,80 @@
 rva	implementation	test	status	limits
-0x1fe2250	c6::city_command_requests::Definitions::GetDistrictCount	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1fe2260	c6::city_command_requests::Definitions::GetBuildingCount	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1fe2b00	c6::city_command_requests::Definitions::DistrictAt	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1fe4ad0	c6::city_command_requests::Definitions::BuildingAt	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1fe4be0	c6::city_command_requests::Request::Request	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
-0x1fe4bf0	c6::city_command_requests::Command::~Command	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Releases one shared parameter reference.
-0x1fe6f80	c6::city_command_requests::Command::Command	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
-0x1fe8270	c6::city_command_requests::Definitions::DistrictSize	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1fe8280	c6::city_command_requests::Definitions::BuildingSize	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x1ffb960	c6::city_command_requests::Definitions::FindBuilding	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
-0x1ffbc00	c6::city_command_requests::Definitions::FindDistrict	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
-0x271c6c0	c6::city_command_requests::Cache::CanStartCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
-0x271c820	c6::city_command_requests::Cache::RequestCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
+0x1fe2250	Simulation::CityCommandRequests::Definitions::GetDistrictCount	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe2260	Simulation::CityCommandRequests::Definitions::GetBuildingCount	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe2b00	Simulation::CityCommandRequests::Definitions::DistrictAt	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe4ad0	Simulation::CityCommandRequests::Definitions::BuildingAt	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe4be0	Simulation::CityCommandRequests::Request::Request	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x1fe4bf0	GameCore::City::Commands::Command::~Command	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Releases one shared parameter reference.
+0x1fe6f80	GameCore::City::Commands::Command::Command	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x1fe8270	Simulation::CityCommandRequests::Definitions::DistrictSize	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1fe8280	Simulation::CityCommandRequests::Definitions::BuildingSize	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x1ffb960	Simulation::CityCommandRequests::Definitions::FindBuilding	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
+0x1ffbc00	Simulation::CityCommandRequests::Definitions::FindDistrict	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes. Returns collection index or -1.
+0x271c6c0	Simulation::CityCommandRequests::Cache::CanStartCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
+0x271c820	Simulation::CityCommandRequests::Cache::RequestCommand	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
 0x2819380	GameCore::City::Commands::BaseHandler::MakeRequest	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
-0x2819450	c6::CityCommandRegistry::Handler::MakeParameters	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
-0x2819510	c6::city_command_requests::SetFocus::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x2819570	c6::city_command_requests::SetFocus::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x28195d0	c6::city_command_requests::SetFocus::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	Scalar map values and the low byte for enabled.
-0x2819840	c6::city_command_requests::SetFocus::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x2819920	c6::city_command_requests::SetFocus::SetFocus	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x28199c0	c6::city_command_requests::SetFocus::~SetFocus	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
-0x2819b80	c6::city_command_requests::Destroy::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x2819bc0	c6::city_command_requests::Destroy::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x2819c00	c6::city_command_requests::Destroy::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	Directive supplied as a number or precomputed hash.
-0x281a160	c6::city_command_requests::Destroy::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281a4a0	c6::city_command_requests::Destroy::Destroy	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281a530	c6::city_command_requests::Destroy::~Destroy	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
-0x281a820	c6::city_command_requests::ManageCitizen::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281a870	c6::city_command_requests::ManageCitizen::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281a8c0	c6::city_command_requests::ManageCitizen::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281aab0	c6::city_command_requests::ManageCitizen::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281ac10	c6::city_command_requests::ManageCitizen::ManageCitizen	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281acc0	c6::city_command_requests::ManageCitizen::~ManageCitizen	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
-0x281b310	c6::CityCommandRegistry::MakeRequest	tests/GameCore/Messages/CityCommand.cpp construction	implemented	Unsupported slots have no handler.
-0x281b360	c6::CityCommandRegistry::MakeParameters	tests/GameCore/Messages/CityCommand.cpp construction	implemented	Unsupported slots have no handler.
-0x281c990	c6::city_command_requests::PurchaseBase::Write	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
-0x281ca20	c6::city_command_requests::PurchaseBase::Read	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
-0x281cab0	c6::city_command_requests::PurchaseBase::Read	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x2819450	GameCore::City::Commands::Manager::Handler::MakeParameters	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x2819510	Simulation::CityCommandRequests::SetFocus::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x2819570	Simulation::CityCommandRequests::SetFocus::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x28195d0	Simulation::CityCommandRequests::SetFocus::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	Scalar map values and the low byte for enabled.
+0x2819840	Simulation::CityCommandRequests::SetFocus::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x2819920	Simulation::CityCommandRequests::SetFocus::SetFocus	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x28199c0	Simulation::CityCommandRequests::SetFocus::~SetFocus	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
+0x2819b80	Simulation::CityCommandRequests::Destroy::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x2819bc0	Simulation::CityCommandRequests::Destroy::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x2819c00	Simulation::CityCommandRequests::Destroy::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	Directive supplied as a number or precomputed hash.
+0x281a160	Simulation::CityCommandRequests::Destroy::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281a4a0	Simulation::CityCommandRequests::Destroy::Destroy	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281a530	Simulation::CityCommandRequests::Destroy::~Destroy	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
+0x281a820	Simulation::CityCommandRequests::ManageCitizen::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281a870	Simulation::CityCommandRequests::ManageCitizen::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281a8c0	Simulation::CityCommandRequests::ManageCitizen::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281aab0	Simulation::CityCommandRequests::ManageCitizen::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281ac10	Simulation::CityCommandRequests::ManageCitizen::ManageCitizen	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281acc0	Simulation::CityCommandRequests::ManageCitizen::~ManageCitizen	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
+0x281b310	GameCore::City::Commands::Manager::MakeRequest	tests/GameCore/Messages/CityCommand.cpp construction	implemented	Unsupported slots have no handler.
+0x281b360	GameCore::City::Commands::Manager::MakeParameters	tests/GameCore/Messages/CityCommand.cpp construction	implemented	Unsupported slots have no handler.
+0x281c990	Simulation::CityCommandRequests::PurchaseBase::Write	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x281ca20	Simulation::CityCommandRequests::PurchaseBase::Read	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
+0x281cab0	Simulation::CityCommandRequests::PurchaseBase::Read	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base purchase fields only. Uses supplied definition collections and the simulator stream representation.
 0x281d580	GameCore::City::Commands::Purchase::NewParameters	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Fresh base parameter block with independent shared ownership.
 0x281d710	GameCore::City::Commands::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::BuildingTypes
 0x281d880	GameCore::City::Commands::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::UnitTypes, GameCore::MilitaryFormationTypes
-0x281dbc0	c6::city_command_requests::PurchaseBase::PurchaseBase	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Base purchase field defaults shared by XP1.
-0x281dc60	c6::city_command_requests::PurchaseBase::~PurchaseBase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base shared parameter destruction via the host virtual destructor.
+0x281dbc0	Simulation::CityCommandRequests::PurchaseBase::PurchaseBase	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Base purchase field defaults shared by XP1.
+0x281dc60	Simulation::CityCommandRequests::PurchaseBase::~PurchaseBase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Base shared parameter destruction via the host virtual destructor.
 0x281dca0	GameCore::City::Commands::Purchase::EditParameters	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
 0x281dcb0	GameCore::City::Commands::Purchase::GetParameters	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Borrowed parameter view. Null remains null.
-0x281e7c0	c6::city_command_requests::RangeAttack::~RangeAttack	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
-0x281eb30	c6::city_command_requests::SwapTileOwner::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281eb80	c6::city_command_requests::SwapTileOwner::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281ebd0	c6::city_command_requests::SwapTileOwner::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281eee0	c6::city_command_requests::SwapTileOwner::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281f010	c6::city_command_requests::SwapTileOwner::SwapTileOwner	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
-0x281f0b0	c6::city_command_requests::SwapTileOwner::~SwapTileOwner	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
-0x2820720	c6::city_command_requests::Purchase::Write	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
-0x28207c0	c6::city_command_requests::Purchase::Read(istream)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
-0x2820860	c6::city_command_requests::Purchase::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
-0x2821220	c6::city_command_requests::Purchase::MakeParameters	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
+0x281e7c0	Simulation::CityCommandRequests::RangeAttack::~RangeAttack	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
+0x281eb30	Simulation::CityCommandRequests::SwapTileOwner::Write	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281eb80	Simulation::CityCommandRequests::SwapTileOwner::Read(istream)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281ebd0	Simulation::CityCommandRequests::SwapTileOwner::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281eee0	Simulation::CityCommandRequests::SwapTileOwner::MakeParameters	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281f010	Simulation::CityCommandRequests::SwapTileOwner::SwapTileOwner	tests/GameCore/Messages/CityCommand.cpp parameters	implemented	-
+0x281f0b0	Simulation::CityCommandRequests::SwapTileOwner::~SwapTileOwner	tests/GameCore/City/Commands/Manager.cpp handler_lifetimes	implemented	Shared ownership. Host virtual destruction and deallocation on final release.
+0x2820720	Simulation::CityCommandRequests::Purchase::Write	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
+0x28207c0	Simulation::CityCommandRequests::Purchase::Read(istream)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
+0x2820860	Simulation::CityCommandRequests::Purchase::Read(Inputs)	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	XP1 parameters with supplied definitions. XP2 inherits this reader.
+0x2821220	Simulation::CityCommandRequests::Purchase::MakeParameters	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	-
 0x2821300	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Explicit registry, ID then shared replacement then setter. No direct calls in the pinned graph. GameCore::DistrictTypes
 0x28213b0	GameCore::City::Commands::XP1::Purchase::MakeRequest	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Ignores the coordinate. As at 0x2821300, slot 0x80 receives district and parameters alone. No direct callers in the pinned graph.
-0x28214b0	c6::city_command_requests::Purchase::Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	XP1 inherits the base field defaults.
-0x2821560	c6::city_command_requests::Purchase::~Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	XP1 shared parameter destruction chains to the base.
-0x28e1390	c6::city_command_requests::Definitions::FindBuildingIndex	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	FindBuilding already returns the collection index or -1.
-0x29070e0	c6::city_command_requests::Definitions::FindDistrictByName	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x2907100	c6::city_command_requests::Definitions::FindBuildingByName	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
-0x2c7b310	c6::city_command_requests::CityCommands::CanStart	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
-0x2c7b470	c6::city_command_requests::CityCommands::Request	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
-0x2c9ac60	c6::message_stream::Write(NotificationTarget)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
-0x2c9acc0	c6::message_stream::Read(NotificationTarget)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
-0x2c9af20	c6::message_stream::Write(PlotCoord)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
-0x2c9af50	c6::message_stream::Read(PlotCoord)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
-0x2d20f80	c6::city_command_requests::Request::Write	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
-0x2d20fc0	c6::city_command_requests::Request::Read	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	Complete bodies with matching registry.
-0x2d21010	c6::city_command_requests::Message::Message()	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
-0x2d21070	c6::city_command_requests::Message::Message(Target,Request)	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
-0x2d210e0	c6::city_command_requests::Message::Init	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
-0x2d21110	c6::city_command_requests::Message::Execute	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Live manager. District lookup, purchase binding and blocker subscriber supplied.
-0x2d21230	c6::city_command_requests::Message::PutInBufferBody	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
-0x2d21260	c6::city_command_requests::Message::SetFromBufferBody	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	Complete bodies with matching registry.
-0x2d21380	c6::city_command_requests::Request::operator=	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
-0x2d21460	c6::city_command_requests::Command::operator=	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x28214b0	Simulation::CityCommandRequests::Purchase::Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	XP1 inherits the base field defaults.
+0x2821560	Simulation::CityCommandRequests::Purchase::~Purchase	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	XP1 shared parameter destruction chains to the base.
+0x28e1390	Simulation::CityCommandRequests::Definitions::FindBuildingIndex	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	FindBuilding already returns the collection index or -1.
+0x29070e0	Simulation::CityCommandRequests::Definitions::FindDistrictByName	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x2907100	Simulation::CityCommandRequests::Definitions::FindBuildingByName	tests/GameCore/Messages/CityCommand.cpp purchases	implemented	Ordered type hashes represent definition rows.
+0x2c7b310	GameCore::Exports::CityCommands::CanStart	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	District lookup and live handler bindings supplied.
+0x2c7b470	GameCore::Exports::CityCommands::Request	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Cached active bit and broadcast supplied.
+0x2c9ac60	Simulation::MessageStream::Write(NotificationTarget)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9acc0	Simulation::MessageStream::Read(NotificationTarget)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9af20	Simulation::MessageStream::Write(PlotCoord)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
+0x2c9af50	Simulation::MessageStream::Read(PlotCoord)	tests/GameCore/Messages/CityCommand.cpp component_streams	implemented	Throws on short stream operations.
+0x2d20f80	Simulation::CityCommandRequests::Request::Write	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
+0x2d20fc0	Simulation::CityCommandRequests::Request::Read	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	Complete bodies with matching registry.
+0x2d21010	GameCore::Messages::CityCommand::CityCommand()	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
+0x2d21070	GameCore::Messages::CityCommand::CityCommand(Target,Request)	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
+0x2d210e0	GameCore::Messages::CityCommand::Init	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
+0x2d21110	GameCore::Messages::CityCommand::Execute	tests/GameCore/Messages/CityCommand.cpp citizen_commands, queued_purchase, routing	implemented	Live manager. District lookup, purchase binding and blocker subscriber supplied.
+0x2d21230	GameCore::Messages::CityCommand::PutInBufferBody	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	-
+0x2d21260	GameCore::Messages::CityCommand::SetFromBufferBody	tests/GameCore/Messages/CityCommand.cpp archived_keep	implemented	Complete bodies with matching registry.
+0x2d21380	Simulation::CityCommandRequests::Request::operator=	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-
+0x2d21460	GameCore::City::Commands::Command::operator=	tests/GameCore/Messages/CityCommand.cpp construction	implemented	-

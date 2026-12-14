@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x2306b20	c6::initialization::StartEra::GetTypeHash	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x28e5c80	c6::initialization::StartEra::GetEraTypeHash	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2965070	c6::initialization::StartEra::GetEraType	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2965080	c6::initialization::StartEra::GetYear	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x29d4480	c6::initialization::StartEra::IsObsoleteReligion	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c2c0	c6::initialization::StartEra::GetGold	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c2d0	c6::initialization::StartEra::GetFaith	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c390	c6::initialization::StartEra::GetStartingMeleeStrengthMajor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c3a0	c6::initialization::StartEra::GetStartingRangedStrengthMajor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c450	c6::initialization::StartEra::GetStartingMeleeStrengthMinor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c460	c6::initialization::StartEra::GetStartingRangedStrengthMinor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c590	c6::initialization::StartEra::GetStartingPopulationCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5a0	c6::initialization::StartEra::GetStartingPopulationOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5b0	c6::initialization::StartEra::GetStartingHousingCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5c0	c6::initialization::StartEra::GetStartingHousingOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5d0	c6::initialization::StartEra::GetStartingAmenitiesCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5e0	c6::initialization::StartEra::GetStartingAmenitiesOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c5f0	c6::initialization::StartEra::GetTiles	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c600	c6::initialization::StartEra::IsIgnoreGoodyHutTurn	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c610	c6::initialization::StartEra::GetGrowthRate	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b2c620	c6::initialization::StartEra::GetProductionRate	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
-0x2b31550	c6::initialization::Player::IsAI	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Slot status only.
+0x2306b20	GameCore::Definition::StartEra::GetTypeHash	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x28e5c80	GameCore::Definition::StartEra::GetEraTypeHash	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2965070	GameCore::Definition::StartEra::GetEraType	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2965080	GameCore::Definition::StartEra::GetYear	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x29d4480	GameCore::Definition::StartEra::IsObsoleteReligion	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c2c0	GameCore::Definition::StartEra::GetGold	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c2d0	GameCore::Definition::StartEra::GetFaith	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c390	GameCore::Definition::StartEra::GetStartingMeleeStrengthMajor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c3a0	GameCore::Definition::StartEra::GetStartingRangedStrengthMajor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c450	GameCore::Definition::StartEra::GetStartingMeleeStrengthMinor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c460	GameCore::Definition::StartEra::GetStartingRangedStrengthMinor	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c590	GameCore::Definition::StartEra::GetStartingPopulationCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5a0	GameCore::Definition::StartEra::GetStartingPopulationOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5b0	GameCore::Definition::StartEra::GetStartingHousingCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5c0	GameCore::Definition::StartEra::GetStartingHousingOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5d0	GameCore::Definition::StartEra::GetStartingAmenitiesCapital	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5e0	GameCore::Definition::StartEra::GetStartingAmenitiesOtherCities	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c5f0	GameCore::Definition::StartEra::GetTiles	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c600	GameCore::Definition::StartEra::IsIgnoreGoodyHutTurn	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c610	GameCore::Definition::StartEra::GetGrowthRate	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b2c620	GameCore::Definition::StartEra::GetProductionRate	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Supplied start era row.
+0x2b31550	GameCore::Player::Instance::IsAI	tests/GameCore/Game/Initialization.cpp test_start_era_values	implemented	Slot status only.

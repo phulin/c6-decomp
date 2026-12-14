@@ -15,10 +15,10 @@ No gameplay RNG call appeared in the inspected routines.
 system. Keep the conditions, their unit and plot bindings and any emergency
 queries alive while the factories or their leaves are in use. The four
 emergency factories reuse the [existing checks](functions/emergency_requirements.tsv).
-The wounded opponent check remains in `combat::CombatQueries`.
+The wounded opponent check remains in `Simulation::Combat::CombatQueries`.
 
 Bind a proposal subject to its `StrengthProposal`, a result subject to
-`ranged_operations::Results`, and a district subject to its `DistrictWork`.
+`GameCore::Combat::Results`, and a district subject to its `DistrictWork`.
 The proposal retains a district owner. Supply the corresponding attacking
 district separately for its location. Unit owner and ID resolve live roster,
 movement, definition and fortification data. Keep the actors alive when

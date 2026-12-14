@@ -7,7 +7,7 @@ with [Move To](skip_turn.md), [relocation](relocation_commands.md),
 
 ## Binding a new game
 
-Construct `initialization::StartingGrants` with the [initializer](initialization.md),
+Construct `Simulation::Initialization::StartingGrants` with the [initializer](initialization.md),
 the initialized research, culture and policy definitions, world religion state,
 faith effects and movement reporter. Set `game.grants = &grants` on that same
 initializer. Keep all these objects alive for the game. Without this binding

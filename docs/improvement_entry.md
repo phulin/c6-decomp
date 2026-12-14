@@ -1,9 +1,9 @@
 # Entering improvements
 
-Bind `improvement_entry::Rules` to the [builder](builder.md), live war
+Bind `Simulation::ImprovementEntry::Rules` to the [builder](builder.md), live war
 relations and the unit health effects. Use the same game for all three.
 Set `StartingGrants::entry` for new units and relocation, `PlacementEffects::entry`
-for ordinary moves and rebases, and `PlayerTurnManager::entry` for turn end.
+for ordinary moves and rebases, and `GameCore::Player::TurnManager::entry` for turn end.
 The two placement adapters look up the unit in the starting roster. Supply
 the shared sight and discovery managers separately.
 

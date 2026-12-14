@@ -76,7 +76,7 @@ plot. The existing city keeps its actual owner, components and loyalty.
 The forecast passes no liberator and includes no assigned governor bonus,
 occupation, religion, route, happiness or city-specific modifier term.
 
-`city_transfer::World::RefreshViews` binds the founding map's coast,
+`Simulation::CityTransfer::World::RefreshViews` binds the founding map's coast,
 continent and plot owner queries unless supplied explicitly. It reads
 starting populations and each available city manager's home continent
 and extra population. Refresh after roster or rule changes.
@@ -148,7 +148,7 @@ Food yield and amenities callbacks enable the growth queries for starvation
 and happiness. Omitting them assumes no starvation and content citizens.
 The caller supplies resolved district, governor, religion, project,
 building, diplomatic and policy inputs. The `loyalty_level` callback
-defaults to the stock `CityGrowth::GetLoyaltyLevel` query for the updated
+defaults to the stock `GameCore::City::Growth::GetLoyaltyLevel` query for the updated
 Q8 loyalty. The event, notification and signal hooks represent subscribers.
 The transfer manager replaces the old city with a freshly initialized record.
 Tests cover normal game ranges, with valid coordinates for occupied cities

@@ -9,7 +9,7 @@ no live or archived command comparison for this group.
 ## Binding the commands
 
 Set `manager.worlds.relocation` before initializing the
-[command manager](unit_commands.md) or call `relocation_commands::State::Register()`
+[command manager](unit_commands.md) or call `Simulation::RelocationCommands::State::Register()`
 afterward. Both paths bind slots 14, 16 and 36. Keep
 the state alive while the registry owns the handlers. Include each loaded
 command in `hold_cycling` even if its cycling flag is false. A missing

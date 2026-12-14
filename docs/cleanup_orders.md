@@ -8,7 +8,7 @@ visibility layers and map data. No original engine run was made.
 
 ## Clear Contamination
 
-Supply a `cleanup_orders::World` with the live builder, [fallout](fallout.md)
+Supply a `Simulation::CleanupOrders::World` with the live builder, [fallout](fallout.md)
 manager and local visibility instance. Call `BindBuilder()` when connecting
 that world to builder actions. Keep it alive while the builder uses the rules.
 Supply valid player slots in the plot yield manager and initializer. The

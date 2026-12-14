@@ -37,7 +37,7 @@ rva	implementation	test	status	limits
 0x2d98900	GameCore::Unit::Operations::BuildImprovement::ClassParameters::~ClassParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
 0x2d98940	GameCore::Unit::Operations::BuildImprovement::EditParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	-
 0x2d98950	GameCore::Unit::Operations::BuildImprovement::GetParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	-
-0x2dc2090	c6::builder::BuildImprovement::GetOperationType	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	-
-0x2dc21a0	c6::unit_operations::BuildParameters::toString	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Type names from the bound definition rows. Unsigned modifier formatting.
-0x2dc3960	c6::unit_operations::BuildParameters::BuildParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
-0x2dc39f0	c6::unit_operations::BuildParameters::~BuildParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2dc2090	GameCore::Unit::Operations::XP2::BuildImprovement::GetOperationType	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	-
+0x2dc21a0	Simulation::UnitOperations::BuildParameters::toString	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Type names from the bound definition rows. Unsigned modifier formatting.
+0x2dc3960	Simulation::UnitOperations::BuildParameters::BuildParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.
+0x2dc39f0	Simulation::UnitOperations::BuildParameters::~BuildParameters	tests/GameCore/Map/Improvement/Builder.cpp base_improvement	implemented	Shared operation parameters with a borrowed definition table.

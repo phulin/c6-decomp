@@ -1,57 +1,57 @@
 rva	implementation	test	status	limits
-0x2722920	c6::deal_messages::Cache::GetWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live manager
-0x2722930	c6::deal_messages::Cache::CopyIncomingToOutgoingWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestRequests	implemented	Live manager
-0x2722940	c6::deal_messages::Cache::SendWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live request path
-0x2722980	c6::deal_messages::Cache::ClearWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live manager
-0x2954890	c6::deal_messages::GetResourceTypeHash	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Dense supplied resource definitions in collection order
-0x2c67c20	c6::deal_messages::WriteDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Seven registered item classes
-0x2c67d00	c6::deal_messages::ReadDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Trusted deals including active terms. Unknown class skips its hash only
-0x2c70900	c6::deals::Gold::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base reader
-0x2c70940	c6::deals::Gold::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base writer and version one tail
-0x2c72030	c6::deals::Item::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Trusted payload, scalar parameters. Stamp installed after complete base payload
-0x2c72150	c6::deals::Item::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Includes independent stored type and renewal flags
-0x2c72220	c6::deals::Item::ReadParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
-0x2c72250	c6::deals::Item::WriteParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
-0x2c729a0	c6::deal_messages::ReadItemType	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Preserves all bits
-0x2c729c0	c6::deal_messages::WriteItemType	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Stored type, separate from class hash
-0x2c73270	c6::deals::Resources::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base reader, version one extra hash
-0x2c732c0	c6::deals::Resources::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base writer and version two tail
-0x2c73300	c6::deals::Resources::ReadParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses trade_operations resource index lookup
-0x2c73390	c6::deals::Resources::WriteParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Replaces resource value with hash in a copy
-0x2c74aa0	c6::deal_messages::Requests::SendWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestRequests	implemented	Default deal and demand statements with optional factory overrides. Validation reasons via Context.
-0x2d22560	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Context&)	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Local defaults for unset scalar fields
-0x2d225b0	c6::deal_messages::DiplomacyDeal::DiplomacyDeal(Action,Int,Int,const Instance&)	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Deep copy via Init
-0x2d22640	c6::deal_messages::DiplomacyDeal::Init	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Uses Instance::Assign
-0x2d22660	c6::deal_messages::DiplomacyDeal::Execute	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live ProcessDeal then GameUpdate, external decisions
-0x2d22690	c6::deal_messages::DiplomacyDeal::PutInBufferBody	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Proposal stream uses supported classes
-0x2d226e0	c6::deal_messages::DiplomacyDeal::SetFromBufferBody	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Uses ReadDeal
-0x2d22760	c6::deal_messages::DiplomacyDeal::GetInstanceName	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Pinned name
-0x2d22770	c6::deal_messages::WriteAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Signed 32-bit enum
-0x2d22790	c6::deal_messages::ReadAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Preserves raw values
-0x2d227d0	c6::deal_messages::DiplomacyDeal::CreateMessage	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Local allocator and supplied deal context
-0x2d22840	c6::deal_messages::DiplomacyDeal::GetUnreadiesTurn	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Always false
-0x2c69e90	c6::deal_messages::ToVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x2c69fb0	c6::deal_messages::FromVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x2c751f0	c6::deal_messages::PrepareDealFromStatement	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291aee0	c6::deal_messages::SetDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x2722df0	c6::deal_messages::GetDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291aef0	c6::deal_messages::SetDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291af00	c6::deal_messages::SetRespondingToDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291b190	c6::deal_messages::CreateDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291b3a0	c6::deal_messages::CreateDemand	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291ade0	c6::deal_messages::SetResponse	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291ada0	c6::deal_messages::MakeResponse	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x291a980	c6::deal_messages::Process	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferDelivery	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x2c755b0	c6::deals::Manager::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestActiveStream	implemented	Caller restores player state independently. Reload also clears stale borrowed views
-0x2c75720	c6::deals::Manager::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestActiveStream	implemented	Version two active deal list only
-0x291a930	c6::deal_messages::MakeDeal::MakeDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
-0x291af10	c6::deal_messages::MakeDeal::GetActionType	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
-0x291af70	c6::deal_messages::MakeDeal::IsValid	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
-0x291af80	c6::deal_messages::MakeDeal::SendNotification	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	On delivery remove both directions. Otherwise use the base notification path.
-0x291b120	c6::deal_messages::MakeDeal::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
-0x291b200	c6::deal_messages::MakeDeal::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
-0x291b310	c6::deal_messages::MakeDemand::MakeDemand	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
-0x291b330	c6::deal_messages::MakeDemand::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
-0x291b410	c6::deal_messages::MakeDemand::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
-0x291b440	c6::deal_messages::MakeDemand::Register	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Registers the stock type-only factory.
-0x2722de0	c6::deal_messages::GetDealData	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Borrowed ordered variant fields on the shared statement representation.
+0x2722920	GameCore::Cache::Diplomacy::Deal::Manager::GetWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live manager
+0x2722930	GameCore::Cache::Diplomacy::Deal::Manager::CopyIncomingToOutgoingWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestRequests	implemented	Live manager
+0x2722940	GameCore::Cache::Diplomacy::Deal::Manager::SendWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live request path
+0x2722980	GameCore::Cache::Diplomacy::Deal::Manager::ClearWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live manager
+0x2954890	Simulation::DealMessages::GetResourceTypeHash	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Dense supplied resource definitions in collection order
+0x2c67c20	Simulation::DealMessages::WriteDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Seven registered item classes
+0x2c67d00	Simulation::DealMessages::ReadDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Trusted deals including active terms. Unknown class skips its hash only
+0x2c70900	GameCore::Diplomacy::Deal::Item::Gold::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base reader
+0x2c70940	GameCore::Diplomacy::Deal::Item::Gold::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base writer and version one tail
+0x2c72030	GameCore::Diplomacy::Deal::Item::Instance::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Trusted payload, scalar parameters. Stamp installed after complete base payload
+0x2c72150	GameCore::Diplomacy::Deal::Item::Instance::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Includes independent stored type and renewal flags
+0x2c72220	GameCore::Diplomacy::Deal::Item::Instance::ReadParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
+0x2c72250	GameCore::Diplomacy::Deal::Item::Instance::WriteParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Civ6 0x395ef70, 0x395eff0 and 0x3967da0. Shared property stream supports Lua scalars and nested maps with its 64-level depth and 16 MiB buffer limits.
+0x2c729a0	Simulation::DealMessages::ReadItemType	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Preserves all bits
+0x2c729c0	Simulation::DealMessages::WriteItemType	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Stored type, separate from class hash
+0x2c73270	GameCore::Diplomacy::Deal::Item::Resources::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base reader, version one extra hash
+0x2c732c0	GameCore::Diplomacy::Deal::Item::Resources::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses base writer and version two tail
+0x2c73300	GameCore::Diplomacy::Deal::Item::Resources::ReadParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Uses trade_operations resource index lookup
+0x2c73390	GameCore::Diplomacy::Deal::Item::Resources::WriteParameters	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Replaces resource value with hash in a copy
+0x2c74aa0	Simulation::DealMessages::Requests::SendWorkingDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestRequests	implemented	Default deal and demand statements with optional factory overrides. Validation reasons via Context.
+0x2d22560	GameCore::Messages::DiplomacyDeal::DiplomacyDeal(Context&)	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Local defaults for unset scalar fields
+0x2d225b0	GameCore::Messages::DiplomacyDeal::DiplomacyDeal(Action,Int,Int,const Instance&)	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Deep copy via Init
+0x2d22640	GameCore::Messages::DiplomacyDeal::Init	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Uses Instance::Assign
+0x2d22660	GameCore::Messages::DiplomacyDeal::Execute	tests/GameCore/Messages/DiplomacyDeal.cpp TestDispatch	implemented	Live ProcessDeal then GameUpdate, external decisions
+0x2d22690	GameCore::Messages::DiplomacyDeal::PutInBufferBody	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Proposal stream uses supported classes
+0x2d226e0	GameCore::Messages::DiplomacyDeal::SetFromBufferBody	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Uses ReadDeal
+0x2d22760	GameCore::Messages::DiplomacyDeal::GetInstanceName	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Pinned name
+0x2d22770	Simulation::DealMessages::WriteAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Signed 32-bit enum
+0x2d22790	Simulation::DealMessages::ReadAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestTermStream	implemented	Preserves raw values
+0x2d227d0	GameCore::Messages::DiplomacyDeal::CreateMessage	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Local allocator and supplied deal context
+0x2d22840	GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn	tests/GameCore/Messages/DiplomacyDeal.cpp TestMessageStream	implemented	Always false
+0x2c69e90	Simulation::DealMessages::ToVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c69fb0	Simulation::DealMessages::FromVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c751f0	Simulation::DealMessages::PrepareDealFromStatement	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291aee0	Simulation::DealMessages::SetDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2722df0	Simulation::DealMessages::GetDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291aef0	Simulation::DealMessages::SetDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291af00	Simulation::DealMessages::SetRespondingToDealAction	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291b190	Simulation::DealMessages::CreateDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291b3a0	Simulation::DealMessages::CreateDemand	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291ade0	Simulation::DealMessages::SetResponse	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291ada0	Simulation::DealMessages::MakeResponse	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x291a980	Simulation::DealMessages::Process	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferDelivery	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
+0x2c755b0	GameCore::Diplomacy::Deal::Manager::Read	tests/GameCore/Messages/DiplomacyDeal.cpp TestActiveStream	implemented	Caller restores player state independently. Reload also clears stale borrowed views
+0x2c75720	GameCore::Diplomacy::Deal::Manager::Write	tests/GameCore/Messages/DiplomacyDeal.cpp TestActiveStream	implemented	Version two active deal list only
+0x291a930	GameCore::Diplomacy::Statement::MakeDeal::MakeDeal	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
+0x291af10	GameCore::Diplomacy::Statement::MakeDeal::GetActionType	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
+0x291af70	GameCore::Diplomacy::Statement::MakeDeal::IsValid	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
+0x291af80	GameCore::Diplomacy::Statement::MakeDeal::SendNotification	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	On delivery remove both directions. Otherwise use the base notification path.
+0x291b120	GameCore::Diplomacy::Statement::MakeDeal::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b200	GameCore::Diplomacy::Statement::MakeDeal::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b310	GameCore::Diplomacy::Statement::MakeDemand::MakeDemand	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	-
+0x291b330	GameCore::Diplomacy::Statement::MakeDemand::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b410	GameCore::Diplomacy::Statement::MakeDemand::Create	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Typed factory with successful value allocation.
+0x291b440	GameCore::Diplomacy::Statement::MakeDemand::Register	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Registers the stock type-only factory.
+0x2722de0	Simulation::DealMessages::GetDealData	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFactories	implemented	Borrowed ordered variant fields on the shared statement representation.

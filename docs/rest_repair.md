@@ -11,7 +11,7 @@ Bind each actor to the same live movement, health, operation manager and
 queue records as the rest of the turn. Register valid identities throughout
 dispatch. An absent actor models a null unit in RestRepair::CanStart and
 Alert::CheckComplete. Supply Great Person status, for example via
-`StartingUnit::IsGreatPerson`, and supply the resolved GetCombat(false),
+`GameCore::Unit::Instance::IsGreatPerson`, and supply the resolved GetCombat(false),
 ranged and bombard strengths in movement. Populate `TurnUnit::healing` for
 the current location, including territory, resource access inputs and
 prohibitions. Keep the separate combat domain and embark fields current
@@ -32,7 +32,7 @@ count query as Skip Turn. Alert uses the activation sight bindings.
 Heal and Rest/Repair both wake and set done at nonpositive damage or a
 territory prohibition. Neither changes damage. End-turn `TurnUnit::Heal`
 uses [combat](combat.md). Derive the host's UnitEndEffects from
-`rest_repair::QueueHealth` to check the current queue after damage reporting.
+`Simulation::RestRepair::QueueHealth` to check the current queue after damage reporting.
 Full recovery with Heal at the front clears **all** operations before the
 healing signal. Rest/Repair stays queued until the next completion or
 turn-start check. A synchronous subscriber can change the front before

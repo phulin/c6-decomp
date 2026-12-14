@@ -22,5 +22,5 @@ rva	implementation	test	status	limits
 0x2ce0cd0	GameCore::Lua::ITradeManager::lCalculateYieldFromOutgoingRoutes	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Reads owner, unsigned city ID and yield directly without the pair arity guard. Queries live graph totals.
 0x2ce0d80	GameCore::Lua::ITradeManager::lCalculateYieldFromIncomingRoutes	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Reads owner, unsigned city ID and yield directly without the pair arity guard. Queries live graph totals.
 0x2cdda00	GameCore::Lua::IPlayerTrade::lCountOutgoingRoutes	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Supplies the registered trade manager to the player query. Absent manager counts zero.
-0x2cdda10	GameCore::Lua::IPlayerTrade::lGetOutgoingRouteCapacity	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Reads the live player capacity directly. The native getter RVA is recorded on score::Player.
+0x2cdda10	GameCore::Lua::IPlayerTrade::lGetOutgoingRouteCapacity	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Reads the live player capacity directly. The native getter RVA is recorded on Simulation::Score::Player.
 0x2cebd30	GameCore::Lua::XP2::IPlayerTrade::lCalcFavorPerTurnFromTradePartners	tests/GameCore/Lua/Trade.cpp tradeQueries	implemented	Uses the registered trade manager and Congress favor rate. Missing binding returns zero locally.

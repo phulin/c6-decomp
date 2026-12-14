@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2659c60	c6::heroes::Manager::CanStartCommand	tests/GameCore/Unit/Commands/Heroes.cpp lifecycle	implemented	First matching resolved HeroClassUnitCommands row, including optional passive flag. Activity from the live movement unit.
+0x2659c60	GameCore::Game::HeroesManager::CanStartCommand	tests/GameCore/Unit/Commands/Heroes.cpp lifecycle	implemented	First matching resolved HeroClassUnitCommands row, including optional passive flag. Activity from the live movement unit.
 0x2d83940	GameCore::Unit::Commands::HeroAreaDamageHeal::Register	tests/GameCore/Unit/Commands/Heroes.cpp storm	implemented	Registered in existing XP2 slot. Registry owns the handler through unique_ptr.
 0x2d839c0	GameCore::Unit::Commands::HeroAreaDamageHeal::Create	tests/GameCore/Unit/Commands/Heroes.cpp storm	implemented	Registered in existing XP2 slot. Registry owns the handler through unique_ptr.
 0x2d83a30	GameCore::Unit::Commands::HeroAreaDamageHeal::HeroAreaDamageHeal	tests/GameCore/Unit/Commands/Heroes.cpp storm	implemented	Resolved Babylon properties and constructor defaults. Base constant at 0x2f92180.

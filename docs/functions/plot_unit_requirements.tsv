@@ -1,73 +1,73 @@
 rva	implementation	test	status	limits
-0x238a530	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x238a5d0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x238a8f0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
-0x238abd0	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
-0x238ac20	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
-0x238ae10	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x238aec0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x238b0b0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
-0x238b300	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::TestUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
-0x238b3a0	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
-0x238b540	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
-0x238bdd0	c6::requirements::PlotAdjacentToOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x238bdf0	c6::requirements::PlotAdjacentToOwner::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x238c1d0	c6::requirements::PlotAdjacentToOwner::Test	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	-
-0x238c800	c6::requirements::PlotAdjacentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x238c820	c6::requirements::PlotAdjacentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x238c9d0	c6::requirements::PlotAdjacentUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
-0x238cb70	c6::requirements::PlotAdjacentUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
-0x2390070	c6::requirements::PlotUnitFlanked::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x2390090	c6::requirements::PlotUnitFlanked::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23901c0	c6::requirements::PlotUnitFlanked::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	-
-0x23903e0	c6::requirements::PlotUnitFlanked::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	-
-0x2390450	c6::requirements::PlotUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x2390470	c6::requirements::PlotUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2390680	c6::requirements::PlotUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
-0x23907c0	c6::requirements::PlotUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
-0x23c4ae0	c6::requirements::PlotAdjacentFriendlyTerritory::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c4b00	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c4bb0	c6::requirements::PlotAdjacentFriendlyTerritory::OnPlotAnnexed	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	-
-0x23c4bc0	c6::requirements::PlotAdjacentFriendlyTerritory::TestAdjacentPlot	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Bind territory alliances and suzerain lookup.
-0x23c4f80	c6::requirements::PlotAdjacentToOwnerAtWar::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c4fa0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c53a0	c6::requirements::PlotAdjacentToOwnerAtWar::Test	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
-0x23c54e0	c6::requirements::PlotAdjacentToOwnerAtWar::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
-0x23c5590	c6::requirements::PlotAdjacentToOwnerAtWar::OnWarDeclared	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
-0x23c5600	c6::requirements::PlotAdjacentToOwnerAtWar::OnPeaceDeclared	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
-0x23c7bf0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c7c10	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c7f20	c6::requirements::PlotNearbyFriendlyUnitTagMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	-
-0x23c80a0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	-
-0x23c8150	c6::requirements::PlotUnitCityHasAnyDistrict::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c81c0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c85d0	c6::requirements::PlotUnitCityHasAnyDistrict::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
-0x23c8680	c6::requirements::PlotUnitCityHasAnyDistrict::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
-0x23c86f0	c6::requirements::PlotUnitCityHasAnyDistrict::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
-0x23c8750	c6::requirements::PlotUnitCityHasDistrictSameOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c8850	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c8c40	c6::requirements::PlotUnitCityHasDistrictSameOwner::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
-0x23c8d10	c6::requirements::PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
-0x23c8da0	c6::requirements::PlotUnitEmbarked::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
-0x23c8dc0	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x23c8ef0	c6::requirements::PlotUnitEmbarked::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Ordinary layer -1 resolves the empty vector. Tests cover layer zero and signed plot counts.
-0x23c8fd0	c6::requirements::PlotUnitEmbarked::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	-
-0x2405860	c6::requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2405940	c6::requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2405e60	c6::requirements::PlotAdjacentToOwner::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x24061e0	c6::requirements::PlotAdjacentUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2407820	c6::requirements::PlotUnitFlanked::PlotRequirement_OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2407900	c6::requirements::PlotUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2417150	c6::requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize lambda annexed	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x24173f0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x24174d0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda war	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x24175b0	c6::requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda peace	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418ad0	c6::requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418bb0	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418c90	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda constructed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418d70	c6::requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda changed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418e50	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2418f30	c6::requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda changed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x2419010	c6::requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
-0x24269d0	c6::requirements::PlotPairRequirement::CascadeUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
-0x2426a00	c6::requirements::PlotPairRequirement::CascadePlayer	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x238a530	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x238a5d0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238a8f0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
+0x238abd0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
+0x238ac20	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	-
+0x238ae10	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x238aec0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238b0b0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x238b300	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::TestUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x238b3a0	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x238b540	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::IsFriendlyUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x238bdd0	GameEffects::Requirements::PlotAdjacentToOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x238bdf0	GameEffects::Requirements::PlotAdjacentToOwner::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238c1d0	GameEffects::Requirements::PlotAdjacentToOwner::Test	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	-
+0x238c800	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x238c820	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x238c9d0	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
+0x238cb70	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
+0x2390070	GameEffects::Requirements::PlotUnitFlanked::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x2390090	GameEffects::Requirements::PlotUnitFlanked::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23901c0	GameEffects::Requirements::PlotUnitFlanked::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	-
+0x23903e0	GameEffects::Requirements::PlotUnitFlanked::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	-
+0x2390450	GameEffects::Requirements::PlotUnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x2390470	GameEffects::Requirements::PlotUnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2390680	GameEffects::Requirements::PlotUnitTypeMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
+0x23907c0	GameEffects::Requirements::PlotUnitTypeMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	-
+0x23c4ae0	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c4b00	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c4bb0	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::OnPlotAnnexed	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	-
+0x23c4bc0	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::TestAdjacentPlot	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Bind territory alliances and suzerain lookup.
+0x23c4f80	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c4fa0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c53a0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::Test	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
+0x23c54e0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
+0x23c5590	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnWarDeclared	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
+0x23c5600	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnPeaceDeclared	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	-
+0x23c7bf0	GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c7c10	GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c7f20	GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::Test	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	-
+0x23c80a0	GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	-
+0x23c8150	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c81c0	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c85d0	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::Test	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
+0x23c8680	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
+0x23c86f0	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
+0x23c8750	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c8850	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c8c40	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
+0x23c8d10	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	-
+0x23c8da0	GameEffects::Requirements::PlotUnitEmbarked::GetTypeName	tests/GameEffects/Requirements/PlotUnit.cpp registration	implemented	-
+0x23c8dc0	GameEffects::Requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23c8ef0	GameEffects::Requirements::PlotUnitEmbarked::TestPlot	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Ordinary layer -1 resolves the empty vector. Tests cover layer zero and signed plot counts.
+0x23c8fd0	GameEffects::Requirements::PlotUnitEmbarked::OnUnitMoved	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	-
+0x2405860	GameEffects::Requirements::PlotAdjacentFriendlyUnitTagMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_tag	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2405940	GameEffects::Requirements::PlotAdjacentFriendlyUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2405e60	GameEffects::Requirements::PlotAdjacentToOwner::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24061e0	GameEffects::Requirements::PlotAdjacentUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2407820	GameEffects::Requirements::PlotUnitFlanked::PlotRequirement_OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp flanked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2407900	GameEffects::Requirements::PlotUnitTypeMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_types	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2417150	GameEffects::Requirements::PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize lambda annexed	tests/GameEffects/Requirements/PlotUnit.cpp territory	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24173f0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24174d0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda war	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24175b0	GameEffects::Requirements::PlotAdjacentToOwnerAtWar::OnInitialize lambda peace	tests/GameEffects/Requirements/PlotUnit.cpp war_distance	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418ad0	GameEffects::Requirements::PlotNearbyFriendlyUnitTagMatches::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp nearby	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418bb0	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418c90	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda constructed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418d70	GameEffects::Requirements::PlotUnitCityHasAnyDistrict::OnInitialize lambda changed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418e50	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda constructed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2418f30	GameEffects::Requirements::PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize lambda changed	tests/GameEffects/Requirements/PlotUnit.cpp unit_districts	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2419010	GameEffects::Requirements::PlotUnitEmbarked::PlotRequirement_OnInitialize lambda moved	tests/GameEffects/Requirements/PlotUnit.cpp embarked	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x24269d0	Simulation::Requirements::PlotPairRequirement::CascadeUnit	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-
+0x2426a00	Simulation::Requirements::PlotPairRequirement::CascadePlayer	tests/GameEffects/Requirements/PlotUnit.cpp friendly_type	implemented	-

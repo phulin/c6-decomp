@@ -1,50 +1,50 @@
 rva	implementation	test	status	limits
-0x233f260	c6::modifiers::events::MakeObject(const ranged_operations::Results* results, Id unique_id)	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Uses the bound owner pool.
-0x233fc30	c6::modifiers::events::MakeObject(const ranged_operations::Results* results)	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Uses the bound owner pool.
-0x23723d0	c6::modifiers::events::ArtifactExtractionObject::ArtifactExtractionObject	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the bound gameplay RNG.
-0x23724c0	c6::modifiers::events::ArtifactExtractionObject::GetTypeId	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372560	c6::modifiers::events::ArtifactExtractionObject::QueryInterface	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x23727b0	c6::modifiers::events::ArtifactExtractionObject::Less	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Equal-turn coordinate pointer ordering depends on allocation addresses.
-0x2372860	c6::modifiers::events::ArtifactExtractionObject::Equal	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x23728e0	c6::modifiers::events::ArtifactExtractionObject::IsTemporary	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x23728f0	c6::modifiers::events::ArtifactExtractionObject::EditGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372910	c6::modifiers::events::ArtifactExtractionObject::GetGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372930	c6::modifiers::events::ArtifactExtractionObject::GetPlot	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
-0x2372960	c6::modifiers::events::ArtifactExtractionObject::GetPlotIndex	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372990	c6::modifiers::events::ArtifactExtractionObject::GetPlotLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x23729d0	c6::modifiers::events::ArtifactExtractionObject::IsFixedLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x23729f0	c6::modifiers::events::ArtifactExtractionObject::GetRandomValue	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372b60	c6::modifiers::events::MakeObject(PlotCoord location, Id turn)	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the bound owner pool.
-0x2372b80	c6::modifiers::events::CombatResultsObject::CombatResultsObject	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Uses the bound gameplay RNG.
-0x2372c60	c6::modifiers::events::CombatResultsObject::GetTypeId	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2372d00	c6::modifiers::events::CombatResultsObject::QueryInterface	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x2372f30	c6::modifiers::events::CombatResultsObject::Less	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2372fc0	c6::modifiers::events::CombatResultsObject::Equal	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2373020	c6::modifiers::events::CombatResultsObject::IsTemporary	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2373030	c6::modifiers::events::CombatResultsObject::GetCombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2373050	c6::modifiers::events::CombatResultsObject::GetPlot	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
-0x23730a0	c6::modifiers::events::CombatResultsObject::GetPlotIndex	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x23730e0	c6::modifiers::events::CombatResultsObject::GetPlotLocation	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
-0x2373120	c6::modifiers::events::CombatResultsObject::GetRandomValue	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2373150	c6::modifiers::events::UnitDeathObject::UnitDeathObject	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	District killers require the live district resolver. Null results leave native rolls unspecified, modeled as 100.
-0x2373460	c6::modifiers::events::UnitDeathObject::GetGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373490	c6::modifiers::events::UnitDeathObject::GetTypeId	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373530	c6::modifiers::events::UnitDeathObject::QueryInterface	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
-0x2373790	c6::modifiers::events::UnitDeathObject::Less	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373820	c6::modifiers::events::UnitDeathObject::Equal	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373880	c6::modifiers::events::UnitDeathObject::IsTemporary	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373890	c6::modifiers::events::UnitDeathObject::EditGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x23738c0	c6::modifiers::events::UnitDeathObject::GetPlot	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
-0x23738f0	c6::modifiers::events::UnitDeathObject::GetPlotIndex	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373920	c6::modifiers::events::UnitDeathObject::GetPlotLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373960	c6::modifiers::events::UnitDeathObject::IsFixedLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373980	c6::modifiers::events::UnitDeathObject::GetRandomValue	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434eb0	c6::modifiers::events::CombatResultsObject::IsFixedLocation	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2434ed0	c6::modifiers::events::UnitDeathObject::GetVictimUnitType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434ee0	c6::modifiers::events::UnitDeathObject::GetVictimPlayerType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434ef0	c6::modifiers::events::UnitDeathObject::GetKillerUnitType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434f00	c6::modifiers::events::UnitDeathObject::GetKillerDistrictType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434f10	c6::modifiers::events::UnitDeathObject::GetKillerPlayerType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2434f20	c6::modifiers::events::UnitDeathObject::GetTurnOfDeath	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x254e760	c6::modifiers::events::IRandomInterface::GetInterfaceTypeId	tests/GameEffects/EventInterfaces.cpp main	implemented	-
-0x2556550	c6::modifiers::events::IUnitDeathInterface::GetInterfaceTypeId	tests/GameEffects/EventInterfaces.cpp main	implemented	-
+0x233f260	Simulation::Modifiers::Events::MakeObject(const GameCore::Combat::Results* results, Id unique_id)	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Uses the bound owner pool.
+0x233fc30	Simulation::Modifiers::Events::MakeObject(const GameCore::Combat::Results* results)	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Uses the bound owner pool.
+0x23723d0	GameEffects::Objects::ArtifactExtraction::ArtifactExtraction	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the bound gameplay RNG.
+0x23724c0	GameEffects::Objects::ArtifactExtraction::GetTypeId	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x2372560	GameEffects::Objects::ArtifactExtraction::QueryInterface	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
+0x23727b0	GameEffects::Objects::ArtifactExtraction::Less	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Equal-turn coordinate pointer ordering depends on allocation addresses.
+0x2372860	GameEffects::Objects::ArtifactExtraction::Equal	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x23728e0	GameEffects::Objects::ArtifactExtraction::IsTemporary	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x23728f0	GameEffects::Objects::ArtifactExtraction::EditGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x2372910	GameEffects::Objects::ArtifactExtraction::GetGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x2372930	GameEffects::Objects::ArtifactExtraction::GetPlot	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
+0x2372960	GameEffects::Objects::ArtifactExtraction::GetPlotIndex	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x2372990	GameEffects::Objects::ArtifactExtraction::GetPlotLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x23729d0	GameEffects::Objects::ArtifactExtraction::IsFixedLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x23729f0	GameEffects::Objects::ArtifactExtraction::GetRandomValue	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
+0x2372b60	Simulation::Modifiers::Events::MakeObject(PlotCoord location, Id turn)	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the bound owner pool.
+0x2372b80	GameEffects::Objects::CombatResults::CombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Uses the bound gameplay RNG.
+0x2372c60	GameEffects::Objects::CombatResults::GetTypeId	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2372d00	GameEffects::Objects::CombatResults::QueryInterface	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
+0x2372f30	GameEffects::Objects::CombatResults::Less	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2372fc0	GameEffects::Objects::CombatResults::Equal	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2373020	GameEffects::Objects::CombatResults::IsTemporary	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2373030	GameEffects::Objects::CombatResults::GetCombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2373050	GameEffects::Objects::CombatResults::GetPlot	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
+0x23730a0	GameEffects::Objects::CombatResults::GetPlotIndex	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x23730e0	GameEffects::Objects::CombatResults::GetPlotLocation	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
+0x2373120	GameEffects::Objects::CombatResults::GetRandomValue	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2373150	GameEffects::Objects::UnitDeath::UnitDeath	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	District killers require the live district resolver. Null results leave native rolls unspecified, modeled as 100.
+0x2373460	GameEffects::Objects::UnitDeath::GetGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373490	GameEffects::Objects::UnitDeath::GetTypeId	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373530	GameEffects::Objects::UnitDeath::QueryInterface	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
+0x2373790	GameEffects::Objects::UnitDeath::Less	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373820	GameEffects::Objects::UnitDeath::Equal	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373880	GameEffects::Objects::UnitDeath::IsTemporary	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373890	GameEffects::Objects::UnitDeath::EditGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x23738c0	GameEffects::Objects::UnitDeath::GetPlot	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
+0x23738f0	GameEffects::Objects::UnitDeath::GetPlotIndex	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373920	GameEffects::Objects::UnitDeath::GetPlotLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373960	GameEffects::Objects::UnitDeath::IsFixedLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373980	GameEffects::Objects::UnitDeath::GetRandomValue	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434eb0	GameEffects::Objects::CombatResults::IsFixedLocation	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
+0x2434ed0	GameEffects::Objects::UnitDeath::GetVictimUnitType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434ee0	GameEffects::Objects::UnitDeath::GetVictimPlayerType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434ef0	GameEffects::Objects::UnitDeath::GetKillerUnitType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434f00	GameEffects::Objects::UnitDeath::GetKillerDistrictType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434f10	GameEffects::Objects::UnitDeath::GetKillerPlayerType	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2434f20	GameEffects::Objects::UnitDeath::GetTurnOfDeath	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x254e760	GameEffects::IRandomInterface::GetInterfaceTypeId	tests/GameEffects/EventInterfaces.cpp main	implemented	-
+0x2556550	GameEffects::IUnitDeathInterface::GetInterfaceTypeId	tests/GameEffects/EventInterfaces.cpp main	implemented	-

@@ -1,35 +1,35 @@
 rva	implementation	test	status	limits
-0x23932d0	c6::victory::TeamHasHighestScore::OnInitialize	tests/GameCore/Game/TeamVictory.cpp team_scores, tests/GameCore/Player/Elimination.cpp test_score_turns	implemented	Shared player and world turn signals.
-0x2393470	c6::victory::TeamHasHighestScore::~TeamHasHighestScore	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2393540	c6::victory::TeamHasHighestScore::Test	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	Resolved subject interfaces, live player scoring and supplied or stock tie-break priorities.
-0x23939e0	c6::victory::TeamHasHighestScore::FilterByHighestScore	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
-0x2393a70	c6::victory::TeamHasHighestScore::ContainsTeam	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
-0x2393ad0	c6::victory::TeamHasHighestScore::OnGameTurnIncremented	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x23c9060	c6::victory::TeamDominationVictory::GetProgress	tests/GameCore/Game/TeamVictory.cpp domination	implemented	Live roster and transfer flags.
-0x23c9260	c6::victory::TeamDominationVictory::OnInitialize	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x23c9500	c6::victory::TeamDominationVictory::~TeamDominationVictory	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x23c95f0	c6::victory::TeamDominationVictory::Test	tests/GameCore/Game/TeamVictory.cpp domination	implemented	Reads delayed death from the live city and transfer state from its manager.
-0x23c9820	c6::victory::TeamDominationVictory::OnCityBuiltOrDestroyed	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x23c9830	c6::victory::TeamDominationVictory::OnCityRazed	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x23c9850	c6::victory::TeamDominationVictory::OnPlayerRemoved	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x23f9030	c6::victory::TeamHasHighestScore::Test lambda 284	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x23f9040	c6::victory::TeamHasHighestScore::FilterByHighestScore lambda 289	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
-0x2408320	c6::victory::TeamHasHighestScore::OnInitialize lambda 282	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408400	c6::victory::TeamHasHighestScore::OnInitialize lambda 283	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408410	c6::victory::TeamHasHighestScore::Test lambda 285	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408430	c6::victory::TeamHasHighestScore::Test lambda 286	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408970	c6::victory::TeamHasHighestScore::Test lambda 287	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408c90	c6::victory::TeamHasHighestScore::Test lambda 288	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x2408d60	c6::victory::TeamHasHighestScore::FilterByHighestScore lambda 290	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
-0x2408d70	c6::victory::TeamHasHighestScore::ContainsTeam lambda 291	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
-0x2419020	c6::victory::TeamDominationVictory::GetProgress lambda 555	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x2419100	c6::victory::TeamDominationVictory::OnInitialize lambda 556	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x24191e0	c6::victory::TeamDominationVictory::OnInitialize lambda 557	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x24192c0	c6::victory::TeamDominationVictory::OnInitialize lambda 558	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x24193a0	c6::victory::TeamDominationVictory::OnInitialize lambda 559	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x24193b0	c6::victory::TeamDominationVictory::Test lambda 560	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x24193f0	c6::victory::TeamDominationVictory::Test lambda 561	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x2427bd0	c6::victory::TeamWorld::GetScoring	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
-0x242a020	c6::victory::TeamWorld::HasEverBuiltACity	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
-0x2525550	c6::victory::TieBreaker::GetTieBreakerPriority	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	Signed definition field.
-0x2b31760	c6::victory::TeamWorld::GetScore	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x23932d0	GameEffects::Requirements::TeamHasHighestScore::OnInitialize	tests/GameCore/Game/TeamVictory.cpp team_scores, tests/GameCore/Player/Elimination.cpp test_score_turns	implemented	Shared player and world turn signals.
+0x2393470	GameEffects::Requirements::TeamHasHighestScore::~TeamHasHighestScore	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2393540	GameEffects::Requirements::TeamHasHighestScore::Test	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	Resolved subject interfaces, live player scoring and supplied or stock tie-break priorities.
+0x23939e0	GameEffects::Requirements::TeamHasHighestScore::FilterByHighestScore	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
+0x2393a70	GameEffects::Requirements::TeamHasHighestScore::ContainsTeam	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
+0x2393ad0	GameEffects::Requirements::TeamHasHighestScore::OnGameTurnIncremented	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x23c9060	GameEffects::Requirements::TeamDominationVictory::GetProgress	tests/GameCore/Game/TeamVictory.cpp domination	implemented	Live roster and transfer flags.
+0x23c9260	GameEffects::Requirements::TeamDominationVictory::OnInitialize	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x23c9500	GameEffects::Requirements::TeamDominationVictory::~TeamDominationVictory	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x23c95f0	GameEffects::Requirements::TeamDominationVictory::Test	tests/GameCore/Game/TeamVictory.cpp domination	implemented	Reads delayed death from the live city and transfer state from its manager.
+0x23c9820	GameEffects::Requirements::TeamDominationVictory::OnCityBuiltOrDestroyed	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x23c9830	GameEffects::Requirements::TeamDominationVictory::OnCityRazed	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x23c9850	GameEffects::Requirements::TeamDominationVictory::OnPlayerRemoved	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x23f9030	GameEffects::Requirements::TeamHasHighestScore::Test lambda 284	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x23f9040	GameEffects::Requirements::TeamHasHighestScore::FilterByHighestScore lambda 289	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
+0x2408320	GameEffects::Requirements::TeamHasHighestScore::OnInitialize lambda 282	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408400	GameEffects::Requirements::TeamHasHighestScore::OnInitialize lambda 283	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408410	GameEffects::Requirements::TeamHasHighestScore::Test lambda 285	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408430	GameEffects::Requirements::TeamHasHighestScore::Test lambda 286	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408970	GameEffects::Requirements::TeamHasHighestScore::Test lambda 287	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408c90	GameEffects::Requirements::TeamHasHighestScore::Test lambda 288	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x2408d60	GameEffects::Requirements::TeamHasHighestScore::FilterByHighestScore lambda 290	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
+0x2408d70	GameEffects::Requirements::TeamHasHighestScore::ContainsTeam lambda 291	tests/GameCore/Game/TeamVictory.cpp score_filter	implemented	-
+0x2419020	GameEffects::Requirements::TeamDominationVictory::GetProgress lambda 555	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x2419100	GameEffects::Requirements::TeamDominationVictory::OnInitialize lambda 556	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x24191e0	GameEffects::Requirements::TeamDominationVictory::OnInitialize lambda 557	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x24192c0	GameEffects::Requirements::TeamDominationVictory::OnInitialize lambda 558	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x24193a0	GameEffects::Requirements::TeamDominationVictory::OnInitialize lambda 559	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x24193b0	GameEffects::Requirements::TeamDominationVictory::Test lambda 560	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x24193f0	GameEffects::Requirements::TeamDominationVictory::Test lambda 561	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x2427bd0	Simulation::Victory::TeamWorld::GetScoring	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-
+0x242a020	Simulation::Victory::TeamWorld::HasEverBuiltACity	tests/GameCore/Game/TeamVictory.cpp domination	implemented	-
+0x2525550	GameCore::Definition::ScoringLineItem::GetTieBreakerPriority	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	Signed definition field.
+0x2b31760	Simulation::Victory::TeamWorld::GetScore	tests/GameCore/Game/TeamVictory.cpp team_scores	implemented	-

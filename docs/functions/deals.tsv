@@ -1,162 +1,162 @@
 rva	implementation	test	status	limits
-0x206f070	c6::deals::Instance::GetItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f240	c6::deals::Item::GetFromPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f250	c6::deals::Item::GetToPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f330	c6::deals::Item::GetDuration	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f470	c6::deals::Instance::GetPlayer1	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f480	c6::deals::Instance::GetPlayer2	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f7d0	c6::deals::Instance::IsDemand	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f800	c6::deals::Instance::SetIsDemand	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f810	c6::deals::Instance::SetIsGift	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x206f820	c6::deals::Instance::IsGift	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x208ea60	c6::deals::Instance::GetItemCount()	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2b6d7f0	c6::deals::Player::BeginExportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates both changes to PlayerResources
-0x2b6d9a0	c6::deals::Player::EndExportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates both changes to PlayerResources
-0x2b6d9d0	c6::deals::Player::BeginImportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Player-bound import signal supplied
-0x2b6da30	c6::deals::Player::EndImportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates to PlayerResources
-0x2b9c950	c6::deals::Item::GetEnactedTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c67ea0	c6::deals::Instance::ClearItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Owned terms destroyed in order
-0x2c67ec0	c6::deals::Instance::AddItem(unique_ptr&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Transfers ownership of non-null item
-0x2c67ee0	c6::deals::Instance::Instance(Context&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	No players, ID zero
-0x2c67f10	c6::deals::Instance::Instance(const Instance&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
-0x2c67f50	c6::deals::Instance::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Registered classes with independent typed parameter copies. Active copies keep enactment stamps
-0x2c68040	c6::deals::Instance::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	One-to-one matches independent of order
-0x2c68120	c6::deals::Instance::FindEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Optional exclusion list by identity
-0x2c68270	c6::deals::Instance::RemoveItem	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Valid index represents the native erase iterator
-0x2c682c0	c6::deals::Instance::GetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c682d0	c6::deals::Instance::GetOtherPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Fallback returns first player
-0x2c682e0	c6::deals::Instance::GetNextItemID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Proposal setup supplies already selected items
-0x2c68350	c6::deals::Instance::AddItem(Id)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Seven initialized XP2 creators. Unregistered hashes return null
-0x2c683d0	c6::deals::Instance::AddItem(unique_ptr&&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Native pointer ownership represented by rvalue unique_ptr
-0x2c684d0	c6::deals::Instance::RemoveItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	First match then linked terms
-0x2c68620	c6::deals::Instance::RemoveItemByPointer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Recursively removes linked terms
-0x2c68700	c6::deals::Instance::FindAssociatedItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Immediate associations in item order
-0x2c68880	c6::deals::Instance::GetItemCount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Typed value converted to an unsigned lookup key
-0x2c68c40	c6::deals::Instance::FindEnactedItemByType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Requires unexpired stamped item
-0x2c68f50	c6::deals::Instance::GetItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Non-null owned items
-0x2c69140	c6::deals::Instance::ClearItemsByType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c69230	c6::deals::Instance::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	One shared result map and last non-success status in item order
-0x2c696b0	c6::deals::Instance::IsExpired	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Non-null owned items
-0x2c697c0	c6::deals::Instance::SetUnacceptableItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c698a0	c6::deals::Instance::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Signals supplied and logging omitted
-0x2c69b30	c6::deals::Instance::RemoveExpiredItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWar	implemented	War queries and signal supplied and logging omitted
-0x2c69de0	c6::deals::Instance::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Stable item order during virtual calls
-0x2c69e80	c6::deals::Instance::SetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6a0d0	c6::deals::Item::GetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6a110	c6::deals::Item::SetDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6a130	c6::deals::Item::SetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6a200	c6::deals::Item::IsEnacted	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Nonnegative enactment turn
-0x2c6a220	c6::deals::Item::GetParentID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6d190	c6::deals::Agreements::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6db30	c6::deals::Item::GetSubType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6db40	c6::deals::Item::PostEnact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Default implementation has no effects
-0x2c6db50	c6::deals::Item::IsLocked	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6db60	c6::deals::Item::SetLocked	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6db70	c6::deals::Item::OnRemoveFromDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Default implementation has no effects
-0x2c6db80	c6::deals::Item::IsUnacceptable	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6db90	c6::deals::Item::SetUnacceptable	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c6dfd0	c6::deals::Captive::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6e340	c6::deals::Captive::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6e350	c6::deals::Captive::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
-0x2c6e4b0	c6::deals::Captive::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6e4d0	c6::deals::Item::IsBidirectional	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	One-way default
-0x2c6f5f0	c6::deals::Cities::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6f6f0	c6::deals::Cities::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6f7c0	c6::deals::Cities::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsUnsigned before translation.
-0x2c6fe50	c6::deals::Cities::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c6fe60	c6::deals::Item::SetParentID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c702a0	c6::deals::Favor::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c70350	c6::deals::Favor::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c703a0	c6::deals::Favor::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c703b0	c6::deals::Favor::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c704a0	c6::deals::Gold::Gold	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Default amount zero
-0x2c704d0	c6::deals::Gold::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
-0x2c705c0	c6::deals::Gold::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
-0x2c706c0	c6::deals::Gold::DoTransfer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Requires both treasury bindings when alive
-0x2c707d0	c6::deals::Gold::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Base failure can append a message and still return success. Host text falls back to LOC keys
-0x2c708b0	c6::deals::Gold::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Same class, local treasury lookup is independent
-0x2c70980	c6::deals::Gold::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Uses standard ownership
-0x2c70be0	c6::deals::Gold::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c70c70	c6::deals::Gold::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Base comparison plus amount
-0x2c70ca0	c6::deals::Gold::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c70d30	c6::deals::Gold::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c70d40	c6::deals::Gold::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c70d50	c6::deals::Gold::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Requires resolved treasury inputs
-0x2c70ee0	c6::deals::Gold::GetType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Registered class hash
-0x2c71730	c6::deals::GreatWork::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c71af0	c6::deals::GreatWork::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c71b00	c6::deals::GreatWork::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
-0x2c71cc0	c6::deals::GreatWork::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c71d10	c6::deals::Item::Item	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Typed map with names shared by the deal context
-0x2c71db0	c6::deals::Item::SetSubType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c71dc0	c6::deals::Item::GetOtherPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Fallback returns sender
-0x2c71dd0	c6::deals::Item::IsExpired	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Supplied current game turn and war relation
-0x2c71e20	c6::deals::Item::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Supplied alive flags. Optional results append the invalid-player message
-0x2c71ee0	c6::deals::Item::GetParent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Requires attached item and nonzero parent ID
-0x2c71f20	c6::deals::Item::GetParentType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Missing parent returns zero
-0x2c71f40	c6::deals::Item::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Copies supported parameters, preserves deal pointer
-0x2c71fc0	c6::deals::Item::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c71fd0	c6::deals::Item::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c71fe0	c6::deals::Item::GetMinAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c71ff0	c6::deals::Item::SetDuration	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c72000	c6::deals::Item::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c72010	c6::deals::Item::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Current turn supplied by context
-0x2c72460	c6::deals::Item::GetValueType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Returns a typed value by value, including live resource index and signed missing value sentinel
-0x2c724f0	c6::deals::Item::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	Civ6 0x3960980 and 0x395ddd0. Copy into the Value slot before releasing the Lua temporary.
-0x2c72510	c6::deals::Item::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c72520	c6::deals::Item::GetSubTypeID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
-0x2c72530	c6::deals::Item::GetSubTypeNameID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
-0x2c72540	c6::deals::Item::GetValueTypeID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
-0x2c72550	c6::deals::Item::GetValueTypeNameID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
-0x2c72560	c6::deals::Item::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Class, stored type, subtype, enactment, duration and parties
-0x2c725c0	c6::deals::Item::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c725d0	c6::deals::Item::MakeAssociated	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c725e0	c6::deals::Item::IsAssociatedWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Direct parent in either direction
-0x2c72620	c6::deals::Item::ValidateAssociated(Item&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c72630	c6::deals::Item::ValidateAssociated(span)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c72990	c6::deals::Item::GetEndTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Signed sum with 32-bit wrap
-0x2c72b90	c6::deals::Resources::Resources	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Default resource index -1
-0x2c72c40	c6::deals::Resources::~Resources	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Context and bound resources must outlive item
-0x2c72c80	c6::deals::Resources::Revoke	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Supplied initialized and valid flags
-0x2c72d90	c6::deals::Resources::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Supplied game turn and war relation
-0x2c72db0	c6::deals::Resources::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Consumption definitions and live player resources supplied
-0x2c72fd0	c6::deals::Resources::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Timed shortages append a message. A full receiver rejects without a message
-0x2c73110	c6::deals::Resources::GetRemainingResourceAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Matching resources use definition indices
-0x2c73220	c6::deals::Resources::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Resource value represented by index
-0x2c73410	c6::deals::Resources::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Uses standard ownership
-0x2c73690	c6::deals::Resources::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c73730	c6::deals::Resources::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
-0x2c73770	c6::deals::Resources::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c73800	c6::deals::Resources::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Compares parents only for zero duration
-0x2c73860	c6::deals::Resources::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c738c0	c6::deals::Resources::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c738d0	c6::deals::Resources::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
-0x2c738e0	c6::deals::Resources::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Consumption definitions supplied
-0x2c73a00	c6::deals::Item::GetDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2c73a10	c6::deals::Resources::GetType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Registered class hash
-0x2c73a50	c6::deals::Manager::RemoveDealFromPlayers	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	First match in each list
-0x2c73af0	c6::deals::Manager::RemoveDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Valid index represents the native erase iterator
-0x2c73b10	c6::deals::Manager::EraseOwnedDeal	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Erase index represents iterator, requires detached player views
-0x2c73f70	c6::deals::Manager::GetDealByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Active manager only
-0x2c73fd0	c6::deals::Manager::GetDealItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Active manager only
-0x2c74090	c6::deals::Manager::GetPlayerDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Empty fallback for missing player
-0x2c740f0	c6::deals::Manager::PlayersHaveDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Non-owning player lists
-0x2c74150	c6::deals::Manager::EditPlayerDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Returns null for negative player
-0x2c74210	c6::deals::Manager::GetWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Validity supplied by player bindings
-0x2c742b0	c6::deals::Manager::EditPlayerWorkingDeals(Int, Int)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Per-pair working slots
-0x2c74350	c6::deals::Manager::CreateDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	New detached instance with two participants
-0x2c743e0	c6::deals::Manager::CopyIncomingToOutgoingWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
-0x2c74420	c6::deals::Manager::RemoveWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Outgoing and incoming slots only
-0x2c74460	c6::deals::Manager::ClearWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Working deals only
-0x2c74480	c6::deals::Manager::AreWorkingDealsEqual	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Incoming and outgoing slots
-0x2c744d0	c6::deals::Manager::AddDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
-0x2c745b0	c6::deals::Manager::RemoveDealByPointer	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Pointer path only erases ownership, caller unlinks player views
-0x2c745c0	c6::deals::Manager::CreateDealItem	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Seven initialized XP2 creators. Unregistered hashes return null
-0x2c74730	c6::deals::Manager::EnactWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
-0x2c748c0	c6::deals::Manager::UpdateDiploModifiers	tests/GameCore/Diplomacy/Deal/Instance.cpp TestModifiers	implemented	Peace exemption lookup with optional override. Evaluations and blackboard changes supplied
-0x2c749e0	c6::deals::Manager::RemoveExpiredDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Expiration report supplied
-0x2c75470	c6::deals::Manager::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
-0x2c754d0	c6::deals::Manager::FindDealItemByType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	First match in player list
-0x2c75b90	c6::deals::Manager::EditPlayerWorkingDeals(Int)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Per-player working list
-0x2ca9910	c6::deals::Item::SetFromPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
-0x2ca9920	c6::deals::Item::SetToPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f070	GameCore::Diplomacy::Deal::Instance::GetItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f240	GameCore::Diplomacy::Deal::Item::Instance::GetFromPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f250	GameCore::Diplomacy::Deal::Item::Instance::GetToPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f330	GameCore::Diplomacy::Deal::Item::Instance::GetDuration	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f470	GameCore::Diplomacy::Deal::Instance::GetPlayer1	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f480	GameCore::Diplomacy::Deal::Instance::GetPlayer2	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f7d0	GameCore::Diplomacy::Deal::Instance::IsDemand	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f800	GameCore::Diplomacy::Deal::Instance::SetIsDemand	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f810	GameCore::Diplomacy::Deal::Instance::SetIsGift	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x206f820	GameCore::Diplomacy::Deal::Instance::IsGift	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x208ea60	GameCore::Diplomacy::Deal::Instance::GetItemCount()	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2b6d7f0	Simulation::Deals::Player::BeginExportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9a0	Simulation::Deals::Player::EndExportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates both changes to PlayerResources
+0x2b6d9d0	Simulation::Deals::Player::BeginImportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Player-bound import signal supplied
+0x2b6da30	Simulation::Deals::Player::EndImportResource	tests/GameCore/Diplomacy/Deal/Instance.cpp TestImports	implemented	Delegates to PlayerResources
+0x2b9c950	GameCore::Diplomacy::Deal::Item::Instance::GetEnactedTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c67ea0	GameCore::Diplomacy::Deal::Instance::ClearItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Owned terms destroyed in order
+0x2c67ec0	GameCore::Diplomacy::Deal::Instance::AddItem(unique_ptr&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Transfers ownership of non-null item
+0x2c67ee0	GameCore::Diplomacy::Deal::Instance::Instance(Context&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	No players, ID zero
+0x2c67f10	GameCore::Diplomacy::Deal::Instance::Instance(const Instance&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
+0x2c67f50	GameCore::Diplomacy::Deal::Instance::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Registered classes with independent typed parameter copies. Active copies keep enactment stamps
+0x2c68040	GameCore::Diplomacy::Deal::Instance::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	One-to-one matches independent of order
+0x2c68120	GameCore::Diplomacy::Deal::Instance::FindEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Optional exclusion list by identity
+0x2c68270	GameCore::Diplomacy::Deal::Instance::RemoveItem	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Valid index represents the native erase iterator
+0x2c682c0	GameCore::Diplomacy::Deal::Instance::GetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c682d0	GameCore::Diplomacy::Deal::Instance::GetOtherPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Fallback returns first player
+0x2c682e0	GameCore::Diplomacy::Deal::Instance::GetNextItemID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Proposal setup supplies already selected items
+0x2c68350	GameCore::Diplomacy::Deal::Instance::AddItem(Id)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Seven initialized XP2 creators. Unregistered hashes return null
+0x2c683d0	GameCore::Diplomacy::Deal::Instance::AddItem(unique_ptr&&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Native pointer ownership represented by rvalue unique_ptr
+0x2c684d0	GameCore::Diplomacy::Deal::Instance::RemoveItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	First match then linked terms
+0x2c68620	GameCore::Diplomacy::Deal::Instance::RemoveItemByPointer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Recursively removes linked terms
+0x2c68700	GameCore::Diplomacy::Deal::Instance::FindAssociatedItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Immediate associations in item order
+0x2c68880	GameCore::Diplomacy::Deal::Instance::GetItemCount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Typed value converted to an unsigned lookup key
+0x2c68c40	GameCore::Diplomacy::Deal::Instance::FindEnactedItemByType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Requires unexpired stamped item
+0x2c68f50	GameCore::Diplomacy::Deal::Instance::GetItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Non-null owned items
+0x2c69140	GameCore::Diplomacy::Deal::Instance::ClearItemsByType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c69230	GameCore::Diplomacy::Deal::Instance::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	One shared result map and last non-success status in item order
+0x2c696b0	GameCore::Diplomacy::Deal::Instance::IsExpired	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Non-null owned items
+0x2c697c0	GameCore::Diplomacy::Deal::Instance::SetUnacceptableItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c698a0	GameCore::Diplomacy::Deal::Instance::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Signals supplied and logging omitted
+0x2c69b30	GameCore::Diplomacy::Deal::Instance::RemoveExpiredItems	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWar	implemented	War queries and signal supplied and logging omitted
+0x2c69de0	GameCore::Diplomacy::Deal::Instance::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestInstance	implemented	Stable item order during virtual calls
+0x2c69e80	GameCore::Diplomacy::Deal::Instance::SetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6a0d0	GameCore::Diplomacy::Deal::Item::Instance::GetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6a110	GameCore::Diplomacy::Deal::Item::Instance::SetDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6a130	GameCore::Diplomacy::Deal::Item::Instance::SetID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6a200	GameCore::Diplomacy::Deal::Item::Instance::IsEnacted	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Nonnegative enactment turn
+0x2c6a220	GameCore::Diplomacy::Deal::Item::Instance::GetParentID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6d190	GameCore::Diplomacy::Deal::Item::Agreements::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6db30	GameCore::Diplomacy::Deal::Item::Instance::GetSubType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6db40	GameCore::Diplomacy::Deal::Item::Instance::PostEnact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Default implementation has no effects
+0x2c6db50	GameCore::Diplomacy::Deal::Item::Instance::IsLocked	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6db60	GameCore::Diplomacy::Deal::Item::Instance::SetLocked	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6db70	GameCore::Diplomacy::Deal::Item::Instance::OnRemoveFromDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Default implementation has no effects
+0x2c6db80	GameCore::Diplomacy::Deal::Item::Instance::IsUnacceptable	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6db90	GameCore::Diplomacy::Deal::Item::Instance::SetUnacceptable	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c6dfd0	GameCore::Diplomacy::Deal::Item::Captive::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6e340	GameCore::Diplomacy::Deal::Item::Captive::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6e350	GameCore::Diplomacy::Deal::Item::Captive::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
+0x2c6e4b0	GameCore::Diplomacy::Deal::Item::Captive::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6e4d0	GameCore::Diplomacy::Deal::Item::Instance::IsBidirectional	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	One-way default
+0x2c6f5f0	GameCore::Diplomacy::Deal::Item::Cities::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6f6f0	GameCore::Diplomacy::Deal::Item::Cities::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6f7c0	GameCore::Diplomacy::Deal::Item::Cities::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsUnsigned before translation.
+0x2c6fe50	GameCore::Diplomacy::Deal::Item::Cities::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c6fe60	GameCore::Diplomacy::Deal::Item::Instance::SetParentID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c702a0	GameCore::Diplomacy::Deal::Item::Favor::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c70350	GameCore::Diplomacy::Deal::Item::Favor::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c703a0	GameCore::Diplomacy::Deal::Item::Favor::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c703b0	GameCore::Diplomacy::Deal::Item::Favor::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c704a0	GameCore::Diplomacy::Deal::Item::Gold::Gold	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Default amount zero
+0x2c704d0	GameCore::Diplomacy::Deal::Item::Gold::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Expiration deregisters positive-duration terms only
+0x2c705c0	GameCore::Diplomacy::Deal::Item::Gold::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	TreasuryInputs mirrors item lookup for both parties
+0x2c706c0	GameCore::Diplomacy::Deal::Item::Gold::DoTransfer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Requires both treasury bindings when alive
+0x2c707d0	GameCore::Diplomacy::Deal::Item::Gold::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Base failure can append a message and still return success. Host text falls back to LOC keys
+0x2c708b0	GameCore::Diplomacy::Deal::Item::Gold::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Same class, local treasury lookup is independent
+0x2c70980	GameCore::Diplomacy::Deal::Item::Gold::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Uses standard ownership
+0x2c70be0	GameCore::Diplomacy::Deal::Item::Gold::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c70c70	GameCore::Diplomacy::Deal::Item::Gold::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Base comparison plus amount
+0x2c70ca0	GameCore::Diplomacy::Deal::Item::Gold::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c70d30	GameCore::Diplomacy::Deal::Item::Gold::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c70d40	GameCore::Diplomacy::Deal::Item::Gold::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c70d50	GameCore::Diplomacy::Deal::Item::Gold::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestGold	implemented	Requires resolved treasury inputs
+0x2c70ee0	GameCore::Diplomacy::Deal::Item::Gold::GetType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Registered class hash
+0x2c71730	GameCore::Diplomacy::Deal::Item::GreatWork::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c71af0	GameCore::Diplomacy::Deal::Item::GreatWork::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c71b00	GameCore::Diplomacy::Deal::Item::GreatWork::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
+0x2c71cc0	GameCore::Diplomacy::Deal::Item::GreatWork::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c71d10	GameCore::Diplomacy::Deal::Item::Instance::Instance	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Typed map with names shared by the deal context
+0x2c71db0	GameCore::Diplomacy::Deal::Item::Instance::SetSubType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c71dc0	GameCore::Diplomacy::Deal::Item::Instance::GetOtherPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Fallback returns sender
+0x2c71dd0	GameCore::Diplomacy::Deal::Item::Instance::IsExpired	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Supplied current game turn and war relation
+0x2c71e20	GameCore::Diplomacy::Deal::Item::Instance::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Supplied alive flags. Optional results append the invalid-player message
+0x2c71ee0	GameCore::Diplomacy::Deal::Item::Instance::GetParent	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Requires attached item and nonzero parent ID
+0x2c71f20	GameCore::Diplomacy::Deal::Item::Instance::GetParentType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Missing parent returns zero
+0x2c71f40	GameCore::Diplomacy::Deal::Item::Instance::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Copies supported parameters, preserves deal pointer
+0x2c71fc0	GameCore::Diplomacy::Deal::Item::Instance::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c71fd0	GameCore::Diplomacy::Deal::Item::Instance::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c71fe0	GameCore::Diplomacy::Deal::Item::Instance::GetMinAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c71ff0	GameCore::Diplomacy::Deal::Item::Instance::SetDuration	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c72000	GameCore::Diplomacy::Deal::Item::Instance::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c72010	GameCore::Diplomacy::Deal::Item::Instance::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Current turn supplied by context
+0x2c72460	GameCore::Diplomacy::Deal::Item::Instance::GetValueType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Returns a typed value by value, including live resource index and signed missing value sentinel
+0x2c724f0	GameCore::Diplomacy::Deal::Item::Instance::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	Civ6 0x3960980 and 0x395ddd0. Copy into the Value slot before releasing the Lua temporary.
+0x2c72510	GameCore::Diplomacy::Deal::Item::Instance::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c72520	GameCore::Diplomacy::Deal::Item::Instance::GetSubTypeID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72530	GameCore::Diplomacy::Deal::Item::Instance::GetSubTypeNameID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72540	GameCore::Diplomacy::Deal::Item::Instance::GetValueTypeID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72550	GameCore::Diplomacy::Deal::Item::Instance::GetValueTypeNameID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestBaseItemIDs	implemented	Non-null destinations require a writable byte even at size zero.
+0x2c72560	GameCore::Diplomacy::Deal::Item::Instance::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Class, stored type, subtype, enactment, duration and parties
+0x2c725c0	GameCore::Diplomacy::Deal::Item::Instance::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c725d0	GameCore::Diplomacy::Deal::Item::Instance::MakeAssociated	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c725e0	GameCore::Diplomacy::Deal::Item::Instance::IsAssociatedWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Direct parent in either direction
+0x2c72620	GameCore::Diplomacy::Deal::Item::Instance::ValidateAssociated(Item&)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c72630	GameCore::Diplomacy::Deal::Item::Instance::ValidateAssociated(span)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c72990	GameCore::Diplomacy::Deal::Item::Instance::GetEndTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestItem	implemented	Signed sum with 32-bit wrap
+0x2c72b90	GameCore::Diplomacy::Deal::Item::Resources::Resources	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Default resource index -1
+0x2c72c40	GameCore::Diplomacy::Deal::Item::Resources::~Resources	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Context and bound resources must outlive item
+0x2c72c80	GameCore::Diplomacy::Deal::Item::Resources::Revoke	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Supplied initialized and valid flags
+0x2c72d90	GameCore::Diplomacy::Deal::Item::Resources::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Supplied game turn and war relation
+0x2c72db0	GameCore::Diplomacy::Deal::Item::Resources::Enact	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResources	implemented	Consumption definitions and live player resources supplied
+0x2c72fd0	GameCore::Diplomacy::Deal::Item::Resources::IsValid	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Timed shortages append a message. A full receiver rejects without a message
+0x2c73110	GameCore::Diplomacy::Deal::Item::Resources::GetRemainingResourceAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Matching resources use definition indices
+0x2c73220	GameCore::Diplomacy::Deal::Item::Resources::Assign	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Resource value represented by index
+0x2c73410	GameCore::Diplomacy::Deal::Item::Resources::Create	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Uses standard ownership
+0x2c73690	GameCore::Diplomacy::Deal::Item::Resources::TranslateValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c73730	GameCore::Diplomacy::Deal::Item::Resources::SetValueType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	Convert through TypedVariant::AsInt before translation.
+0x2c73770	GameCore::Diplomacy::Deal::Item::Resources::GetValueCategory	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c73800	GameCore::Diplomacy::Deal::Item::Resources::IsEquivalent	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Compares parents only for zero duration
+0x2c73860	GameCore::Diplomacy::Deal::Item::Resources::IsMutuallyExclusiveWith	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c738c0	GameCore::Diplomacy::Deal::Item::Resources::GetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c738d0	GameCore::Diplomacy::Deal::Item::Resources::SetAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestSpecificTerms	implemented	-
+0x2c738e0	GameCore::Diplomacy::Deal::Item::Resources::GetMaxAmount	tests/GameCore/Diplomacy/Deal/Instance.cpp TestResourceQuotes	implemented	Consumption definitions supplied
+0x2c73a00	GameCore::Diplomacy::Deal::Item::Instance::GetDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2c73a10	GameCore::Diplomacy::Deal::Item::Resources::GetType	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalTerms	implemented	Registered class hash
+0x2c73a50	GameCore::Diplomacy::Deal::Manager::RemoveDealFromPlayers	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	First match in each list
+0x2c73af0	GameCore::Diplomacy::Deal::Manager::RemoveDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Valid index represents the native erase iterator
+0x2c73b10	GameCore::Diplomacy::Deal::Manager::EraseOwnedDeal	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Erase index represents iterator, requires detached player views
+0x2c73f70	GameCore::Diplomacy::Deal::Manager::GetDealByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Active manager only
+0x2c73fd0	GameCore::Diplomacy::Deal::Manager::GetDealItemByID	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Active manager only
+0x2c74090	GameCore::Diplomacy::Deal::Manager::GetPlayerDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Empty fallback for missing player
+0x2c740f0	GameCore::Diplomacy::Deal::Manager::PlayersHaveDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Non-owning player lists
+0x2c74150	GameCore::Diplomacy::Deal::Manager::EditPlayerDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Returns null for negative player
+0x2c74210	GameCore::Diplomacy::Deal::Manager::GetWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Validity supplied by player bindings
+0x2c742b0	GameCore::Diplomacy::Deal::Manager::EditPlayerWorkingDeals(Int, Int)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Per-pair working slots
+0x2c74350	GameCore::Diplomacy::Deal::Manager::CreateDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	New detached instance with two participants
+0x2c743e0	GameCore::Diplomacy::Deal::Manager::CopyIncomingToOutgoingWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Deep copies through Instance::Assign
+0x2c74420	GameCore::Diplomacy::Deal::Manager::RemoveWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Outgoing and incoming slots only
+0x2c74460	GameCore::Diplomacy::Deal::Manager::ClearWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Working deals only
+0x2c74480	GameCore::Diplomacy::Deal::Manager::AreWorkingDealsEqual	tests/GameCore/Diplomacy/Deal/Instance.cpp TestProposalOwnership	implemented	Incoming and outgoing slots
+0x2c744d0	GameCore::Diplomacy::Deal::Manager::AddDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Enacted IDs supplied before insertion
+0x2c745b0	GameCore::Diplomacy::Deal::Manager::RemoveDealByPointer	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	Pointer path only erases ownership, caller unlinks player views
+0x2c745c0	GameCore::Diplomacy::Deal::Manager::CreateDealItem	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp Factory	implemented	Seven initialized XP2 creators. Unregistered hashes return null
+0x2c74730	GameCore::Diplomacy::Deal::Manager::EnactWorkingDeal	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Supplied diplomacy and reporting calls
+0x2c748c0	GameCore::Diplomacy::Deal::Manager::UpdateDiploModifiers	tests/GameCore/Diplomacy/Deal/Instance.cpp TestModifiers	implemented	Peace exemption lookup with optional override. Evaluations and blackboard changes supplied
+0x2c749e0	GameCore::Diplomacy::Deal::Manager::RemoveExpiredDeals	tests/GameCore/Diplomacy/Deal/Instance.cpp TestRegistry	implemented	Expiration report supplied
+0x2c75470	GameCore::Diplomacy::Deal::Manager::DoTurn	tests/GameCore/Diplomacy/Deal/Instance.cpp TestUpkeep	implemented	Activation caller supplies player and stable manager bindings
+0x2c754d0	GameCore::Diplomacy::Deal::Manager::FindDealItemByType	tests/GameCore/Diplomacy/Deal/Item/Terms.cpp TestActiveLookup	implemented	First match in player list
+0x2c75b90	GameCore::Diplomacy::Deal::Manager::EditPlayerWorkingDeals(Int)	tests/GameCore/Diplomacy/Deal/Instance.cpp TestWorking	implemented	Per-player working list
+0x2ca9910	GameCore::Diplomacy::Deal::Item::Instance::SetFromPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-
+0x2ca9920	GameCore::Diplomacy::Deal::Item::Instance::SetToPlayer	tests/GameCore/Diplomacy/Deal/Instance.cpp TestDealFields	implemented	-

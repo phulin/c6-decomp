@@ -23,7 +23,7 @@ CALLERS = {
 def verify_native(native):
     methods = {r['rva']: r['owner'] + '::' + r['method'] for r in read_tsv(native.folder / 'methods.tsv')}
     for row in read_tsv(ROOT / 'docs/functions/operation_initialization.tsv'):
-        owner = row['implementation'].replace('c6::initialization::Player', 'GameCore::Player::Instance')
+        owner = row['implementation']
         require(methods[row['rva']] == owner, row['rva'])
     edges = {(r['source'], r['target']) for r in read_tsv(native.folder.parent / 'graph/direct.tsv')
              if r['target'] in CALLERS}
@@ -103,7 +103,7 @@ void observations() { Targets targets; ArmyKnowledge army; }
     check(op + '::UpdateEnemyInfo()', 'SwitchToBackupTarget', 'GetTargets', 'GetAliveIDs', 'GetArmyAt',
           'GetKnownCity', 'OwnedBy', 'GetPlotDistance', 'IsMajor', 'GetDefense', 'GetMaxMeleeStrengthTrained',
           '::~vector', '_Unwind_Resume')
-    check('c6::BarbarianManager::StartOperationWithCityTarget(', 'StartMilitaryOperation', 'HasAnalyzedForces',
+    check('GameCore::Barbarian::Manager::StartOperationWithCityTarget(', 'StartMilitaryOperation', 'HasAnalyzedForces',
           'EvaluateNewOps', 'WaitForJobs', 'StartMilitaryOperation', 'SetTargetAndRallyPoints', 'SetEnemyPlayer',
           'FindById', 'GameModifierAnalysis::GameModifierAnalysis', 'AssignTrigger', 'ChangeOwnerName',
           '::~GameModifierAnalysis', '_Unwind_Resume')

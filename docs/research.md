@@ -1,6 +1,6 @@
 # Technology research
 
-`c6::research` takes an initialized technology graph, resolved definition indexes and an independent `PlayerTechs` value for each player. Pass `ScienceInputs` to `DoResearch` for the player calculation. The integer overload takes an already resolved signed Q8 yield including the science rate change. One science equals 256 raw units. The queue setters are low-level operations. Use `CanResearch` to check a current choice separately. No policy selects a technology here.
+`Simulation::Research` takes an initialized technology graph, resolved definition indexes and an independent `GameCore::Player::Techs` value for each player. Pass `ScienceInputs` to `DoResearch` for the player calculation. The integer overload takes an already resolved signed Q8 yield including the science rate change. One science equals 256 raw units. The queue setters are low-level operations. Use `CanResearch` to check a current choice separately. No policy selects a technology here.
 
 ## Linux XP2 evidence
 
@@ -42,7 +42,7 @@ The acquisition path delegates signal recipients, diplomacy checks and unit and 
 
 Both setters notify the player's observer synchronously after mutation. A changed selection sends `0x48062f97` with its ID, followed by the queue event `0x4378a305`. A clear publishes −1. Tail changes alone send the queue event. Equal batches are silent, while unequal batches send the queue event even if all incoming choices overlap. At `0x2b8beb9` append compares the old and new front. [Civic append](civics.md) always sends the progress event for unequal batches.
 
-The first village scan checks the reference count. The second requires a live boost, so an all-null early collection can leave the pool empty. Use `boost_refs` for explicit nullable collections or omit it to derive them from matching rows. Erasure moves full weighted records in order. Random removal ignores weights. Callers stop on exhaustion. Empty direct draws are rejected locally. At `0x2842cd0` an absent reference contributes zero initial cost and a civic reference overrides any technology cost. Link the civic graph through `GameTechs::culture` when providing mixed rows.
+The first village scan checks the reference count. The second requires a live boost, so an all-null early collection can leave the pool empty. Use `boost_refs` for explicit nullable collections or omit it to derive them from matching rows. Erasure moves full weighted records in order. Random removal ignores weights. Callers stop on exhaustion. Empty direct draws are rejected locally. At `0x2842cd0` an absent reference contributes zero initial cost and a civic reference overrides any technology cost. Link the civic graph through `GameCore::Game::Techs::culture` when providing mixed rows.
 
 Random era grants use source 3, all-era grants use 2 and [village effects](village.md) supply their own source. At `0x2b8d680` the signed free-boost counter changes before testing for immediate grants. A positive change with an assigned player era grants that many random boosts in the same era. The modifier read and wrapping change are `0x2b8e860` and `0x2422400`. These checks and the queue event checks use instruction-derived inputs.
 
@@ -96,7 +96,7 @@ components, both initialized graphs, the player's research observers and
 the gameplay stream. Supply the current player era and culture turn inputs
 when needed. The host resolves player interfaces on each invocation.
 `BindOwner` and `BindSubject` adapt an initialized effect to
-`modifiers::DynamicModifier`. The host still selects the effect, resolves
+`GameEffects::Modifiers::DynamicModifier`. The host still selects the effect, resolves
 arguments and supplies the collection. Keep the components and observers
 alive through synchronous callbacks.
 

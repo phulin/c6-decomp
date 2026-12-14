@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
-0x213cfe0	c6::UnitExperience::GetVeteranName	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved name index.
-0x235a860	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Initialize	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	Resolved NoFinishMoves argument.
-0x235a8c0	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Apply	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
-0x235a8f0	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::Remove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
-0x235a920	c6::unit_commands::AdjustUnitPromoteNoFinishMoves::SupportsRemove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
-0x236e800	c6::GrantUnitTypeUnlimitedPromotionChoices::Initialize	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	Resolved UnitType argument.
-0x236e870	c6::GrantUnitTypeUnlimitedPromotionChoices::Apply	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x236e890	c6::GrantUnitTypeUnlimitedPromotionChoices::Remove	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2370e70	c6::PlayerUnitsGrantRandomBasePromotion::Initialize	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Resolved UnitType argument.
-0x2370ee0	c6::PlayerUnitsGrantRandomBasePromotion::Apply	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
-0x2370f00	c6::PlayerUnitsGrantRandomBasePromotion::Remove	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
-0x2422fe0	c6::UnitExperience::ChangePromoteNoFinishMoves	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
-0x2808190	c6::culture_operations::RockBand::GetLevel	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
-0x28081a0	c6::culture_operations::RockBand::IsMaxLevel	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
-0x28081b0	c6::culture_operations::RockBand::IsMaxPromotions	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
-0x2ba4620	c6::initialization::UnitManager::Reset, c6::PlayerPromotions::ResetPromotionChoices	tests/GameCore/Game/StartingGrants.cpp test_unit_reset, test_base_promotions	implemented	Resolved command prerequisites, training traits and definition counts. Map and formation resets belong to separate managers.
-0x2ba4dd0	c6::initialization::UnitManager::InitializeResourceCosts	tests/GameCore/Game/StartingGrants.cpp test_unit_reset	implemented	Uses resolved XP2 costs, including absence, in unit collection order.
-0x2ba6230	c6::PlayerPromotions::AddUnlimitedPromotionChoiceUnitType	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2ba62e0	c6::PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2ba6d00	c6::initialization::GrantPlayer::ChangeBasePromotionCount	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	XP2 stack-copy erase drops the last row. The reverse address order raises a domain error at the invalid cross-allocation move.
-0x2ba6e10	c6::PlayerPromotions::AddRandomBasePromotion	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Initialized definition tables, shared gameplay stream and live owner roster.
-0x2ba6f70	c6::initialization::GrantPlayer::HasBasePromotion	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
-0x2ba6fd0	c6::initialization::StartingGrants::AssignBasePromotionsToUnits	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Roster remains stable during callbacks.
-0x2ba7120	c6::initialization::StartingGrants::GetUnitBasePromotions	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
-0x2ba8ce0	c6::RandomPromotionSelection::LessByCount	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2ba8f00	c6::ProposedPromotion::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2ba8f20	c6::RandomPromotionSelection::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
-0x2c17fe0	c6::UnitExperience::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor resets the bound unit and flags. Sparse promotion membership.
-0x2c18060	c6::UnitExperience::Reset	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved veteran name and sparse promotion membership.
-0x2c18100	c6::UnitExperience::Initialize	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Parent bound at view construction.
-0x2c18be0	c6::UnitExperience::GetExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Supplied government bonus c819e0a3. Also tested through village::Experience.
-0x2c18cc0	c6::UnitExperience::ChangeGeneralExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
-0x2c18d00	c6::UnitExperience::ChangeAttackingExperienceModifier	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
-0x2c18d80	c6::UnitExperience::GetExperienceForLevel	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
-0x2c450d0	c6::culture_operations::RockBand::Reset	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Empty maps represent zeroed definition arrays.
-0x2c451f0	c6::culture_operations::RockBand::Initialize	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Bound to the parent unit through its live experience view.
-0x2ce4520	c6::UnitExperience::SetExperienceLocked	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
-0x2d900d0	c6::UnitExperience::Copy	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named copy constructor binds a separate destination roster and flags. Promotion definitions remain shared.
+0x213cfe0	GameCore::Unit::Experience::GetVeteranName	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved name index.
+0x235a860	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Initialize	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	Resolved NoFinishMoves argument.
+0x235a8c0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Apply	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
+0x235a8f0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Remove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
+0x235a920	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::SupportsRemove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
+0x236e800	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Initialize	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	Resolved UnitType argument.
+0x236e870	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Apply	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x236e890	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Remove	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2370e70	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::Initialize	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Resolved UnitType argument.
+0x2370ee0	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::Apply	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
+0x2370f00	GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion::Remove	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
+0x2422fe0	GameCore::Unit::Experience::ChangePromoteNoFinishMoves	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
+0x2808190	GameCore::Unit::RockBand::GetLevel	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
+0x28081a0	GameCore::Unit::RockBand::IsMaxLevel	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
+0x28081b0	GameCore::Unit::RockBand::IsMaxPromotions	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	-
+0x2ba4620	Simulation::Initialization::UnitManager::Reset, Simulation::PlayerPromotions::ResetPromotionChoices	tests/GameCore/Game/StartingGrants.cpp test_unit_reset, test_base_promotions	implemented	Resolved command prerequisites, training traits and definition counts. Map and formation resets belong to separate managers.
+0x2ba4dd0	Simulation::Initialization::UnitManager::InitializeResourceCosts	tests/GameCore/Game/StartingGrants.cpp test_unit_reset	implemented	Uses resolved XP2 costs, including absence, in unit collection order.
+0x2ba6230	Simulation::PlayerPromotions::AddUnlimitedPromotionChoiceUnitType	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2ba62e0	Simulation::PlayerPromotions::RemoveUnlimitedPromotionChoiceUnitType	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2ba6d00	Simulation::Initialization::GrantPlayer::ChangeBasePromotionCount	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	XP2 stack-copy erase drops the last row. The reverse address order raises a domain error at the invalid cross-allocation move.
+0x2ba6e10	Simulation::PlayerPromotions::AddRandomBasePromotion	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Initialized definition tables, shared gameplay stream and live owner roster.
+0x2ba6f70	Simulation::Initialization::GrantPlayer::HasBasePromotion	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
+0x2ba6fd0	Simulation::Initialization::StartingGrants::AssignBasePromotionsToUnits	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	Roster remains stable during callbacks.
+0x2ba7120	Simulation::Initialization::StartingGrants::GetUnitBasePromotions	tests/GameCore/Game/StartingGrants.cpp test_base_promotions	implemented	-
+0x2ba8ce0	Simulation::RandomPromotionSelection::LessByCount	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2ba8f00	Simulation::ProposedPromotion::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2ba8f20	Simulation::RandomPromotionSelection::Matches	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
+0x2c17fe0	GameCore::Unit::Experience::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor resets the bound unit and flags. Sparse promotion membership.
+0x2c18060	GameCore::Unit::Experience::Reset	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved veteran name and sparse promotion membership.
+0x2c18100	GameCore::Unit::Experience::Initialize	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Parent bound at view construction.
+0x2c18be0	GameCore::Unit::Experience::GetExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Supplied government bonus c819e0a3. Also tested through Simulation::Village::Experience.
+0x2c18cc0	GameCore::Unit::Experience::ChangeGeneralExperienceModifier	tests/GameCore/Unit/Upgrade/Manager.cpp experience, tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
+0x2c18d00	GameCore::Unit::Experience::ChangeAttackingExperienceModifier	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
+0x2c18d80	GameCore::Unit::Experience::GetExperienceForLevel	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
+0x2c450d0	GameCore::Unit::RockBand::Reset	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Empty maps represent zeroed definition arrays.
+0x2c451f0	GameCore::Unit::RockBand::Initialize	tests/GameCore/Unit/RockBand.cpp band_initialization	implemented	Bound to the parent unit through its live experience view.
+0x2ce4520	GameCore::Unit::Experience::SetExperienceLocked	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	-
+0x2d900d0	GameCore::Unit::Experience::Copy	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named copy constructor binds a separate destination roster and flags. Promotion definitions remain shared.

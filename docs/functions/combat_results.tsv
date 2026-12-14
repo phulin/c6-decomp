@@ -1,82 +1,82 @@
 rva	implementation	test	status	limits
-0x21009d0	c6::ranged_operations::Results::GetUnit	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	-
-0x21009e0	c6::ranged_operations::Results::GetCombatMember	tests/GameCore/Combat/Results.cpp slots	implemented	-
-0x2100a00	c6::ranged_operations::Member::GetPlayer	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x2100a10	c6::ranged_operations::Results::GetLocation()	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x21678a0	c6::ranged_operations::Results::GetDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x21678c0	c6::ranged_operations::Results::GetDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x2168330	c6::ranged_operations::Member::GetDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x2168340	c6::ranged_operations::Member::GetDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x21b9920	c6::ranged_operations::Results::SetLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x21b9930	c6::ranged_operations::Results::GetType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x2429c40	c6::ranged_operations::Member::IsUnit	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x2429c70	c6::ranged_operations::Member::GetMaxHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x2429c80	c6::ranged_operations::Member::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x243c650	c6::ranged_operations::Member::IsValid	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x265afe0	c6::ranged_operations::Results::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x26de520	c6::ranged_operations::Results::SetType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0440	c6::ranged_operations::Member::GetFlag	tests/GameCore/Combat/Results.cpp identity	implemented	Indices 0 through 15. Retreat uses bit zero.
-0x28e0490	c6::ranged_operations::Results::SetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0520	c6::ranged_operations::Results::EditCombatMember	tests/GameCore/Combat/Results.cpp slots	implemented	-
-0x28e0540	c6::ranged_operations::Member::GetUnitID	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e05b0	c6::ranged_operations::Member::SetFlag	tests/GameCore/Combat/Results.cpp identity	implemented	Indices 0 through 15. Retreat uses bit zero.
-0x28e05d0	c6::ranged_operations::Member::SetDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e05e0	c6::ranged_operations::Member::SetFinalDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e05f0	c6::ranged_operations::Member::SetDamageFrom	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e0610	c6::ranged_operations::Results::SetDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0630	c6::ranged_operations::Results::SetDamageFrom	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0650	c6::ranged_operations::Results::SetFinalDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0670	c6::ranged_operations::Results::SetCombatStrength	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e0690	c6::ranged_operations::Results::SetStrengthModifier	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e06b0	c6::ranged_operations::Results::SetMaxHitPoints	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e06d0	c6::ranged_operations::Results::SetExperience	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e06f0	c6::ranged_operations::Results::SetAttackerAdvances	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0700	c6::ranged_operations::Results::SetDefenderRetaliates	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0710	c6::ranged_operations::Results::SetDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0730	c6::ranged_operations::Results::SetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0750	c6::ranged_operations::Results::SetDefenseType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0760	c6::ranged_operations::Results::SetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0780	c6::ranged_operations::Results::SetEra	tests/GameCore/Combat/Results.cpp slots	implemented	-
-0x28e07c0	c6::ranged_operations::Results::SetLocationIsPillaged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e07d0	c6::ranged_operations::Results::GetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0820	c6::ranged_operations::Member::GetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e0830	c6::ranged_operations::Member::GetCombatStrength	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e0840	c6::ranged_operations::Member::GetStrengthModifier	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e0970	c6::ranged_operations::Results::GetExperience	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e09d0	c6::ranged_operations::Results::GetDefenseType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e09e0	c6::ranged_operations::Results::GetDamageFrom	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
-0x28e0a00	c6::ranged_operations::Results::GetAttackIsRanged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0a10	c6::ranged_operations::Results::GetAttackIsBombard	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0a20	c6::ranged_operations::Results::GetDefenderRetaliates	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e0a40	c6::ranged_operations::Results::GetLocationIsPillaged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e1320	c6::ranged_operations::Results::GetCombatStrength	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e1340	c6::ranged_operations::Results::GetStrengthModifier	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e1520	c6::ranged_operations::Member::SetCombatStrength	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e1530	c6::ranged_operations::Member::SetStrengthModifier	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
-0x28e1540	c6::ranged_operations::Member::SetMaxHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e1550	c6::ranged_operations::Member::SetExperience	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e1560	c6::ranged_operations::Member::SetDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e1570	c6::ranged_operations::Member::SetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e1580	c6::ranged_operations::Member::SetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e1590	c6::ranged_operations::Member::SetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
-0x28e15a0	c6::ranged_operations::Member::GetExperience	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e15b0	c6::ranged_operations::Member::GetDamageFrom	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e2eb0	c6::ranged_operations::Results::Results	tests/GameCore/Combat/Results.cpp outcome, slots	implemented	Four primary and 50 additional members. Excludes presentation and special payload fields.
-0x28e31b0	c6::ranged_operations::Results::ClearSupportMembers	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Shared unit operation results. The separate city view also clears its two unit pointers.
-0x28e31d0	c6::ranged_operations::Results::SetUnit	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed actor with ID from its StartingUnit and location from its operation state.
-0x28e3280	c6::ranged_operations::Results::GetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	-
-0x28e3290	c6::ranged_operations::Results::SetDamageMemberCount	tests/GameCore/Combat/Results.cpp slots	implemented	Signed count with an upper bound only.
-0x28e3910	c6::ranged_operations::Results::SetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed district with resolved site owner, TurnDistrict ID and plot.
-0x28e3a70	c6::ranged_operations::Results::GetLocation(Slot)	tests/GameCore/Combat/Results.cpp slots	implemented	-
-0x28e3c70	c6::ranged_operations::Member::GetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e3c80	c6::ranged_operations::Member::GetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
-0x28e3cc0	c6::ranged_operations::Member::GetLocation	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3cd0	c6::ranged_operations::Member::GetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3ce0	c6::ranged_operations::Member::GetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
-0x28e3d50	c6::ranged_operations::Member::SetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3d60	c6::ranged_operations::Member::Member	tests/GameCore/Combat/Results.cpp identity, statistics	implemented	Omit preview text. Initialize untouched strength words to zero for deterministic reads.
-0x28e3e10	c6::ranged_operations::Results::SetDefenderCaptured	tests/GameCore/Combat/Results.cpp outcome	implemented	-
-0x28e3e60	c6::ranged_operations::Member::SetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3e70	c6::ranged_operations::Member::SetLocation	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3e80	c6::ranged_operations::Member::IsDistrict	tests/GameCore/Combat/Results.cpp identity	implemented	-
-0x28e3eb0	c6::ranged_operations::Member::GetDistrictID	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x21009d0	GameCore::Combat::Results::GetUnit	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	-
+0x21009e0	GameCore::Combat::Results::GetCombatMember	tests/GameCore/Combat/Results.cpp slots	implemented	-
+0x2100a00	GameCore::Combat::Member::GetPlayer	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x2100a10	GameCore::Combat::Results::GetLocation()	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x21678a0	GameCore::Combat::Results::GetDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x21678c0	GameCore::Combat::Results::GetDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x2168330	GameCore::Combat::Member::GetDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x2168340	GameCore::Combat::Member::GetDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x21b9920	GameCore::Combat::Results::SetLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x21b9930	GameCore::Combat::Results::GetType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x2429c40	GameCore::Combat::Member::IsUnit	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x2429c70	GameCore::Combat::Member::GetMaxHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x2429c80	GameCore::Combat::Member::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x243c650	GameCore::Combat::Member::IsValid	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x265afe0	GameCore::Combat::Results::GetFinalDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x26de520	GameCore::Combat::Results::SetType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0440	GameCore::Combat::Member::GetFlag	tests/GameCore/Combat/Results.cpp identity	implemented	Indices 0 through 15. Retreat uses bit zero.
+0x28e0490	GameCore::Combat::Results::SetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0520	GameCore::Combat::Results::EditCombatMember	tests/GameCore/Combat/Results.cpp slots	implemented	-
+0x28e0540	GameCore::Combat::Member::GetUnitID	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e05b0	GameCore::Combat::Member::SetFlag	tests/GameCore/Combat/Results.cpp identity	implemented	Indices 0 through 15. Retreat uses bit zero.
+0x28e05d0	GameCore::Combat::Member::SetDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e05e0	GameCore::Combat::Member::SetFinalDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e05f0	GameCore::Combat::Member::SetDamageFrom	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e0610	GameCore::Combat::Results::SetDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0630	GameCore::Combat::Results::SetDamageFrom	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0650	GameCore::Combat::Results::SetFinalDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0670	GameCore::Combat::Results::SetCombatStrength	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e0690	GameCore::Combat::Results::SetStrengthModifier	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e06b0	GameCore::Combat::Results::SetMaxHitPoints	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e06d0	GameCore::Combat::Results::SetExperience	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e06f0	GameCore::Combat::Results::SetAttackerAdvances	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0700	GameCore::Combat::Results::SetDefenderRetaliates	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0710	GameCore::Combat::Results::SetDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0730	GameCore::Combat::Results::SetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0750	GameCore::Combat::Results::SetDefenseType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0760	GameCore::Combat::Results::SetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0780	GameCore::Combat::Results::SetEra	tests/GameCore/Combat/Results.cpp slots	implemented	-
+0x28e07c0	GameCore::Combat::Results::SetLocationIsPillaged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e07d0	GameCore::Combat::Results::GetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0820	GameCore::Combat::Member::GetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e0830	GameCore::Combat::Member::GetCombatStrength	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e0840	GameCore::Combat::Member::GetStrengthModifier	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e0970	GameCore::Combat::Results::GetExperience	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e09d0	GameCore::Combat::Results::GetDefenseType	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e09e0	GameCore::Combat::Results::GetDamageFrom	tests/GameCore/Combat/Results.cpp slots	implemented	Signed 16-bit member field.
+0x28e0a00	GameCore::Combat::Results::GetAttackIsRanged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0a10	GameCore::Combat::Results::GetAttackIsBombard	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0a20	GameCore::Combat::Results::GetDefenderRetaliates	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e0a40	GameCore::Combat::Results::GetLocationIsPillaged	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e1320	GameCore::Combat::Results::GetCombatStrength	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e1340	GameCore::Combat::Results::GetStrengthModifier	tests/GameCore/Combat/Results.cpp slots	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e1520	GameCore::Combat::Member::SetCombatStrength	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e1530	GameCore::Combat::Member::SetStrengthModifier	tests/GameCore/Combat/Results.cpp statistics	implemented	Whole signed points. Calculation storage uses Q8.
+0x28e1540	GameCore::Combat::Member::SetMaxHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e1550	GameCore::Combat::Member::SetExperience	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e1560	GameCore::Combat::Member::SetDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e1570	GameCore::Combat::Member::SetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e1580	GameCore::Combat::Member::SetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e1590	GameCore::Combat::Member::SetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
+0x28e15a0	GameCore::Combat::Member::GetExperience	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e15b0	GameCore::Combat::Member::GetDamageFrom	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e2eb0	GameCore::Combat::Results::Results	tests/GameCore/Combat/Results.cpp outcome, slots	implemented	Four primary and 50 additional members. Excludes presentation and special payload fields.
+0x28e31b0	GameCore::Combat::Results::ClearSupportMembers	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Shared unit operation results. The separate city view also clears its two unit pointers.
+0x28e31d0	GameCore::Combat::Results::SetUnit	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed actor with ID from its StartingUnit and location from its operation state.
+0x28e3280	GameCore::Combat::Results::GetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	-
+0x28e3290	GameCore::Combat::Results::SetDamageMemberCount	tests/GameCore/Combat/Results.cpp slots	implemented	Signed count with an upper bound only.
+0x28e3910	GameCore::Combat::Results::SetDistrict	tests/GameCore/Combat/Ranged.cpp member_bindings	implemented	Borrowed district with resolved site owner, TurnDistrict ID and plot.
+0x28e3a70	GameCore::Combat::Results::GetLocation(Slot)	tests/GameCore/Combat/Results.cpp slots	implemented	-
+0x28e3c70	GameCore::Combat::Member::GetFinalDefenseDamageTo	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e3c80	GameCore::Combat::Member::GetMaxDefenseHitPoints	tests/GameCore/Combat/Results.cpp statistics	implemented	Signed 16-bit member field.
+0x28e3cc0	GameCore::Combat::Member::GetLocation	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3cd0	GameCore::Combat::Member::GetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3ce0	GameCore::Combat::Member::GetEra	tests/GameCore/Combat/Results.cpp statistics	implemented	-
+0x28e3d50	GameCore::Combat::Member::SetCombatSubType	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3d60	GameCore::Combat::Member::Member	tests/GameCore/Combat/Results.cpp identity, statistics	implemented	Omit preview text. Initialize untouched strength words to zero for deterministic reads.
+0x28e3e10	GameCore::Combat::Results::SetDefenderCaptured	tests/GameCore/Combat/Results.cpp outcome	implemented	-
+0x28e3e60	GameCore::Combat::Member::SetID	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3e70	GameCore::Combat::Member::SetLocation	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3e80	GameCore::Combat::Member::IsDistrict	tests/GameCore/Combat/Results.cpp identity	implemented	-
+0x28e3eb0	GameCore::Combat::Member::GetDistrictID	tests/GameCore/Combat/Results.cpp identity	implemented	-

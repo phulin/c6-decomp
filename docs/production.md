@@ -1,6 +1,6 @@
 # City production
 
-`CityBuildQueue` handles Build requests, ordered production and completion.
+`GameCore::City::BuildQueue` handles Build requests, ordered production and completion.
 It owns an ordered list of items, separate signed Q8
 progress vectors indexed by definition within each category, district
 building bonuses, shared overflow, deferred salvage and the previous type
@@ -22,7 +22,7 @@ means 1.0. Supply 256 for an inapplicable river multiplier.
 
 ## Queue lifetime
 
-`found_city::World::Create` binds the owning record, production yield and
+`GameCore::City::Placement::Create` binds the owning record, production yield and
 catalog sizes before initializing buildings. This follows the call at
 `0x2892f0c`, where relocation `0x3b0c858` selects YIELD_PRODUCTION. Supply
 building and unit definitions through the founding world and grants,
@@ -36,7 +36,7 @@ The separate founding hook at `0x284de90` does nothing.
 XP2 calls `RemoveAllIncompleteBuildings`, `RemoveAll` and `Reset` in that
 order from the parent-bound destructor at `0x284d620`. Every building
 definition reaches `JustRemoveBuilding`, including rows without a site.
-The standalone city manager calls `found_city::ReleaseBuildQueue` during
+The standalone city manager calls `Simulation::FoundCity::ReleaseBuildQueue` during
 explicit slot removal and roster clearing, while the host bindings are
 live. The final reset uses existing vector lengths. Ordinary C++ scope
 exit only releases storage. Hosts that discard a standalone city directly
@@ -70,11 +70,11 @@ reservations. This component has no direct RNG calls.
   through 16, including the single shared project multiplier in 5 and 6.
   A truncated stream throws after the fields already read. A write with
   mismatched catalog and vector sizes throws.
-* `build_queue::MoveAssign` transfers the queue state into an already
+* `Simulation::BuildQueue::MoveAssign` transfers the queue state into an already
   bound destination while preserving its pending check. XP2 compares the
   inline allocators by address at `0x2860980`, so distinct queues copy
   their order lists. It moves the separate progress and modifier arrays.
-  `build_queue::PushFront` runs the old front removal hook before copying
+  `Simulation::BuildQueue::PushFront` runs the old front removal hook before copying
   the operation. This differs from ordinary insertion at index zero.
 * The [city activation test](city_turn.md) reloads the Granary at 16639
   Q8 progress before round one. It then saves and reloads the external
@@ -147,7 +147,7 @@ accessors, production factors, flat city bonuses and effect handlers. Both
 `IsEmpty` checks its size even when the front has an invalid definition
 index. Direct storage edits bypass order hooks.
 
-Use `production_modifiers::Arguments` with the values returned by the
+Use `Simulation::ProductionModifiers::Arguments` with the values returned by the
 argument processor. Supply resolved definition indices, signed Q8 amounts
 and the original domain and promotion names. A scalar amount defaults to
 zero. List arguments retain order and duplicates up to 32 entries each.
@@ -235,7 +235,7 @@ Automatic registration, requirement evaluation and dispatch are external.
   removal re-enables it. The favored unit yield effect writes the yield
   before adding the percentage. Removal clears the yield and adds the
   negated percentage, preserving separate Q8 rounding. Project and
-  wonder contribution effects update `production_commands::Player`.
+  wonder contribution effects update `Simulation::ProductionCommands::Player`.
 * `GrantProductionInCity` truncates Amount by arithmetic shift, then
   restores whole units to Q8. At `0x236c717` XP2 converts KeepOverflow
   to a second Q8 amount of zero or one whole production, default one.
@@ -342,8 +342,8 @@ The [city records](functions/cities.tsv) list individual entries and tests.
 I used the Linux XP2 instruction stream, the local inventory of calls and the
 archived Linux fixtures below. No original engine process ran for this work.
 
-Bind `CityOperationManager` to the city's owner and the current `Processor`.
-Use the queue owned by `found_city::Record`, also referenced by
+Bind `GameCore::City::Operations::Manager` to the city's owner and the current `Processor`.
+Use the queue owned by `GameCore::City::Instance`, also referenced by
 `CityTurnState`. Supply the pause flag and the four initialized catalogs.
 A standalone `CityBuildOperation` assumes the stock runtime type zero for
 the six direct constructors. Use `manager.build` for live lookup.
@@ -628,7 +628,7 @@ comparison or cost derivation.
 ## Ordinary building completion
 
 Pass a borrowed `BuildingCompletion` to the queue update to connect it to
-the city's `CityBuildings` and optionally game-wide `BuildingStats`. Omitting
+the city's `GameCore::City::Buildings` and optionally game-wide `BuildingStats`. Omitting
 the argument retains the isolated queue accounting path. Size the building
 records, construction plots and progress by building definition and initialize
 unused construction plots to −1. Placement legality is an input.
@@ -720,7 +720,7 @@ construction progress, completion and post-completion handlers.
   these coastal reports. The sea-level event protection query remains external.
 * A 100 percent report precedes the [appeal update](appeal.md) at
   `0x2859971`. Only a transition from unable to able to attack calls
-  `DistrictCombat::Restore` at `0x2859999`. A wall upgrade that leaves
+  `GameCore::District::Combat::Restore` at `0x2859999`. A wall upgrade that leaves
   attacks enabled preserves the district’s remaining attacks.
 * The local reveal state is reported when nonzero and enabled. The
   completion report `0x3182bc8e` precedes the game signal at `0x2859a7b`
@@ -980,7 +980,7 @@ Admission, cost and completion use direct row access at `0x1fe4b10`.
   After the production ban, each effect-only row calls the player's
   `GetSpecialAllowedProject` with the original project index. Base,
   XP1 and XP2 call separately at `0x28536a9`, `0x28536ed` and `0x285373a`.
-  Use `player_effects::Grants::Bind` to share the player's live counts.
+  Use `Simulation::PlayerEffects::Grants::Bind` to share the player's live counts.
   The first denial stops the check. The queue next checks other cities,
   player statistics, prerequisites, district replacements, consumed and required
   buildings, capital eligibility, damage cooldown, pillaging and fallout.

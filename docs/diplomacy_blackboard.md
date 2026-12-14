@@ -91,7 +91,7 @@ promise counts preserves the [retribution](war_declaration.md) turn.
 Explicit Remove only forwards for broken events. All six report false
 from SupportsRemove.
 
-Bind `deals::Context::change_one_sided_value` to the first argument's
+Bind `Simulation::Deals::Context::change_one_sided_value` to the first argument's
 board and pass the second argument and amount to
 `ChangeOneSidedTradeValueTo` with the loaded maximum lopsided deal
 modifier. The upper cap is ten times that rule. The signed total has no

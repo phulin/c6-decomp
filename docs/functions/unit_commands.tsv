@@ -1,110 +1,110 @@
 rva	implementation	test	status	limits
-0x20214d0	c6::unit_commands::Request::Request	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2021b80	c6::unit_commands::Command::Command	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2c184c0	c6::unit_commands::Promotions::Promote	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	Supplied rules, health and subscriber bindings. Selected archived Battlecry fields and RNG.
-0x2d51cb0	c6::unit_commands::Parameters::Parameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d7bed0	c6::unit_commands::Manager::RegisterCommands	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	XP2 pass with 43 registrations. External handlers retain IDs and require bindings.
-0x2d7bfb0	c6::unit_commands::Manager::Manager	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Command registration follows construction.
-0x2d7d1f0	c6::unit_commands::BaseHandler::GetHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d7d200	c6::unit_commands::BaseHandler::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7e720	c6::unit_commands::BaseHandler::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d7e730	c6::unit_commands::BaseHandler::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7e7a0	c6::unit_commands::BaseHandler::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Decoded scalar inputs and handler-specific reader.
-0x2d7e870	c6::unit_commands::BaseHandler::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7f030	c6::unit_commands::Cancel::Cancel	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7f050	c6::unit_commands::Cancel::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7f080	c6::unit_commands::Cancel::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d7f0c0	c6::unit_commands::Cancel::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d8b3c0	c6::unit_commands::Manager::Get	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
-0x2d8b3e0	c6::unit_commands::Manager::Edit	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
-0x2d8b590	c6::unit_commands::Manager::Initialize	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Game-owned registry. XP2 Upgrade follows separately.
-0x2d8b5c0	c6::unit_commands::Manager::Uninitialize	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8b5d0	c6::unit_commands::Manager::Reset	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	No state changes.
-0x2d8b5f0	c6::unit_commands::Manager::UnregisterCommands	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8b650	c6::unit_commands::Manager::GetHandler	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8b680	c6::unit_commands::Manager::GetHandler	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Const overload.
-0x2d8b6b0	c6::unit_commands::Manager::GetHandlerFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8b6e0	c6::unit_commands::Manager::GetHandlerFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Const overload.
-0x2d8b710	c6::unit_commands::Manager::GetHandlerIDFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8b770	c6::unit_commands::Manager::Start	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	-
-0x2d8b7b0	c6::unit_commands::Manager::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
-0x2d8b8d0	c6::unit_commands::Manager::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
-0x2d8b9f0	c6::unit_commands::Manager::Execute	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	-
-0x2d8ba30	c6::unit_commands::Manager::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d8ba80	c6::unit_commands::Manager::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d8bb00	c6::unit_commands::Manager::HoldCycling	tests/GameCore/Unit/Commands/Handlers.cpp cycling	implemented	Loaded hold-cycling definitions supplied by hash.
-0x2d8bc30	c6::unit_commands::Manager::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
-0x2d8ea10	c6::unit_commands::PriorityTarget::Register	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Borrows the command manager's ranged world.
-0x2d8ea90	c6::unit_commands::PriorityTarget::Create	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	-
-0x2d8ead0	c6::unit_commands::PriorityTarget::PriorityTarget	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	-
-0x2d8eaf0	c6::unit_commands::PriorityTarget::CanStart	tests/GameCore/Combat/Ranged.cpp priority_eligibility, priority_targets	implemented	Bound placement, sight and live actors. Nonnegative range for enumeration.
-0x2d8efd0	c6::unit_commands::PriorityTarget::Start	tests/GameCore/Combat/Ranged.cpp priority_start	implemented	Requires location payload. Shared combat world, player movement and command events.
-0x2d8f0d0	c6::unit_commands::PriorityTarget::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Typed helper sets the slot only.
-0x2d8f120	c6::unit_commands::PriorityTarget::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Shared location payload.
-0x2d8f2a0	c6::unit_commands::PriorityTarget::VisitNeighbor	tests/GameCore/Combat/Ranged.cpp priority_targets	implemented	CanStart callback. Supplied map and visibility.
-0x2d8f3d0	c6::unit_commands::PriorityTarget::GetParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Assumes the registered location type.
-0x2d8fa50	c6::unit_commands::Promote::ClassParameters::Read	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d8fa80	c6::unit_commands::Promote::GetCommandType	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d8faa0	c6::unit_commands::Promote::Promote	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d8fac0	c6::unit_commands::Promote::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp promotion_queries	implemented	Definition indices in collection order.
-0x2d8fc70	c6::unit_commands::Promote::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp promotion_queries	implemented	Read-only copy of experience view with shared unit and player.
-0x2d8fe30	c6::unit_commands::Promote::Start	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	Existing operation event sink and movement player.
-0x2d8fef0	c6::unit_commands::Promote::MakeRequests	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Requires registered Promote handler.
-0x2d8ff70	c6::unit_commands::Promote::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
-0x2d90160	c6::unit_commands::Promotions::GetPromoteNoFinishMoves	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	-
-0x2d90180	c6::unit_commands::Promote::ClassParameters::ClassParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Zero-filled allocation modeled with explicit initialization.
-0x2d92120	c6::unit_commands::Wake::Wake	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d92140	c6::unit_commands::Wake::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	Escaping-spy flag supplied.
-0x2d92190	c6::unit_commands::Wake::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
-0x2d94120	c6::unit_commands::Manager::RegisterXP2Upgrade	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Later XP2 registration with supplied Upgrade handler.
-0x2d917b0	c6::unit_commands::Manager::RegisterUpgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d90480	c6::unit_commands::Manager::RegisterRaidClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
-0x2d7fca0	c6::unit_commands::Manager::RegisterDisperseClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
-0x2d91830	c6::unit_commands::Upgrade::Create	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d941a0	c6::unit_commands::XP2Upgrade::Create	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d91870	c6::unit_commands::Upgrade::GetCommandType	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d92030	c6::unit_commands::Upgrade::EditParameters	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x281acb0	c6::unit_commands::Upgrade::Location::SetAsLocation	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d91fa0	c6::unit_commands::Upgrade::MakeParameters	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d91f10	c6::unit_commands::Upgrade::MakeRequests	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
-0x2d90500	c6::unit_commands::RaidClan::Create	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
-0x2d7fd20	c6::unit_commands::DisperseClan::Create	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
-0x2d91890	c6::unit_commands::Upgrade::Upgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Resolved command and improvement definitions.
-0x2d94210	c6::unit_commands::XP2Upgrade::XP2Upgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Resolved command and improvement definitions.
-0x2d90570	c6::unit_commands::RaidClan::RaidClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Resolved command and improvement definitions.
-0x2d7fd90	c6::unit_commands::DisperseClan::DisperseClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Resolved command and improvement definitions.
-0x213d710	c6::unit_commands::Command::operator=(copy)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x263e0c0	c6::unit_commands::Command::operator=(move)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x213d6e0	c6::unit_commands::Request::operator=(copy)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x263d1a0	c6::unit_commands::Request::operator=(move)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d287d0	c6::unit_commands::UnitCommand::GetInstanceName	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d285c0	c6::unit_commands::UnitCommand::UnitCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d28800	c6::unit_commands::UnitCommand::CreateMessage	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d28620	c6::unit_commands::UnitCommand::Init	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d28870	c6::unit_commands::UnitCommand::GetUnreadiesTurn	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d28650	c6::unit_commands::UnitCommand::Execute	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
-0x2806280	c6::unit_commands::Cache::CanStartCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
-0x2806380	c6::unit_commands::Cache::GetCommandResults	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
-0x2806550	c6::unit_commands::Cache::RequestCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
-0x2806630	c6::unit_commands::Cache::RequestCommandImmediate	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
-0x2c93ea0	c6::unit_commands::UnitCommands::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2c93ec0	c6::unit_commands::UnitCommands::Request	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
-0x2d516e0	c6::unit_commands::Codec::IndexToHash	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2c19290	c6::unit_commands::Codec::HashToIndex	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2d51050	c6::unit_commands::Codec::WriteIndexToHash	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2d4ecc0	c6::unit_commands::Codec::WritePromotion	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2d4ecf0	c6::unit_commands::Codec::ReadPromotion	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2d8f9d0	c6::unit_commands::Codec::WritePromote	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2d8fa10	c6::unit_commands::Codec::ReadPromote	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
-0x2c9adc0	c6::unit_commands::Codec::WriteUnitID	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2c9ae20	c6::unit_commands::Codec::ReadUnitID	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d51e50	c6::unit_commands::Codec::WriteUnit	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d51e90	c6::unit_commands::Codec::ReadUnit	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d51ce0	c6::unit_commands::Codec::WriteLocation	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d51d20	c6::unit_commands::Codec::ReadLocation	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d28790	c6::unit_commands::Codec::WriteType	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d287b0	c6::unit_commands::Codec::ReadType	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d28530	c6::unit_commands::Codec::WriteRequest	tests/GameCore/Unit/Commands/Handlers.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload writer. Additional handlers supply their own parameters.
-0x2d28570	c6::unit_commands::Codec::ReadRequest	tests/GameCore/Unit/Commands/Handlers.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload reader. Additional handlers supply their own parameters.
-0x2d28710	c6::unit_commands::Codec::PutInBufferBody	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
-0x2d28740	c6::unit_commands::Codec::SetFromBufferBody	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x20214d0	GameCore::Unit::Commands::Request::Request	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2021b80	GameCore::Unit::Commands::Command::Command	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2c184c0	Simulation::UnitCommands::Promotions::Promote	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	Supplied rules, health and subscriber bindings. Selected archived Battlecry fields and RNG.
+0x2d51cb0	Simulation::UnitCommands::Parameters::Parameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d7bed0	GameCore::XP2::Unit::Commands::Manager::RegisterCommands	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	XP2 pass with 43 registrations. External handlers retain IDs and require bindings.
+0x2d7bfb0	GameCore::XP2::Unit::Commands::Manager::Manager	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Command registration follows construction.
+0x2d7d1f0	GameCore::Unit::Commands::BaseHandler::GetHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d7d200	GameCore::Unit::Commands::BaseHandler::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7e720	GameCore::Unit::Commands::BaseHandler::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d7e730	GameCore::Unit::Commands::BaseHandler::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7e7a0	GameCore::Unit::Commands::BaseHandler::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Decoded scalar inputs and handler-specific reader.
+0x2d7e870	GameCore::Unit::Commands::BaseHandler::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7f030	GameCore::Unit::Commands::Cancel::Cancel	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7f050	GameCore::Unit::Commands::Cancel::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7f080	GameCore::Unit::Commands::Cancel::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d7f0c0	GameCore::Unit::Commands::Cancel::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d8b3c0	GameCore::XP2::Unit::Commands::Manager::Get	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2d8b3e0	GameCore::XP2::Unit::Commands::Manager::Edit	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
+0x2d8b590	GameCore::XP2::Unit::Commands::Manager::Initialize	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Game-owned registry. XP2 Upgrade follows separately.
+0x2d8b5c0	GameCore::XP2::Unit::Commands::Manager::Uninitialize	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8b5d0	GameCore::XP2::Unit::Commands::Manager::Reset	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	No state changes.
+0x2d8b5f0	GameCore::XP2::Unit::Commands::Manager::UnregisterCommands	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8b650	GameCore::XP2::Unit::Commands::Manager::GetHandler	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8b680	GameCore::XP2::Unit::Commands::Manager::GetHandler	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Const overload.
+0x2d8b6b0	GameCore::XP2::Unit::Commands::Manager::GetHandlerFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8b6e0	GameCore::XP2::Unit::Commands::Manager::GetHandlerFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Const overload.
+0x2d8b710	GameCore::XP2::Unit::Commands::Manager::GetHandlerIDFromHash	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8b770	GameCore::XP2::Unit::Commands::Manager::Start	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	-
+0x2d8b7b0	GameCore::XP2::Unit::Commands::Manager::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
+0x2d8b8d0	GameCore::XP2::Unit::Commands::Manager::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	Live processor or resolved turn fields. Registered ID required after gates.
+0x2d8b9f0	GameCore::XP2::Unit::Commands::Manager::Execute	tests/GameCore/Unit/Commands/Handlers.cpp dispatch	implemented	-
+0x2d8ba30	GameCore::XP2::Unit::Commands::Manager::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d8ba80	GameCore::XP2::Unit::Commands::Manager::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d8bb00	GameCore::XP2::Unit::Commands::Manager::HoldCycling	tests/GameCore/Unit/Commands/Handlers.cpp cycling	implemented	Loaded hold-cycling definitions supplied by hash.
+0x2d8bc30	GameCore::XP2::Unit::Commands::Manager::Register	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	-
+0x2d8ea10	GameCore::Unit::Commands::PriorityTarget::Register	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Borrows the command manager's ranged world.
+0x2d8ea90	GameCore::Unit::Commands::PriorityTarget::Create	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	-
+0x2d8ead0	GameCore::Unit::Commands::PriorityTarget::PriorityTarget	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	-
+0x2d8eaf0	GameCore::Unit::Commands::PriorityTarget::CanStart	tests/GameCore/Combat/Ranged.cpp priority_eligibility, priority_targets	implemented	Bound placement, sight and live actors. Nonnegative range for enumeration.
+0x2d8efd0	GameCore::Unit::Commands::PriorityTarget::Start	tests/GameCore/Combat/Ranged.cpp priority_start	implemented	Requires location payload. Shared combat world, player movement and command events.
+0x2d8f0d0	GameCore::Unit::Commands::PriorityTarget::MakeRequest	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Typed helper sets the slot only.
+0x2d8f120	GameCore::Unit::Commands::PriorityTarget::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Shared location payload.
+0x2d8f2a0	GameCore::Unit::Commands::PriorityTarget::VisitNeighbor	tests/GameCore/Combat/Ranged.cpp priority_targets	implemented	CanStart callback. Supplied map and visibility.
+0x2d8f3d0	GameCore::Unit::Commands::PriorityTarget::GetParameters	tests/GameCore/Unit/Commands/Handlers.cpp priority_requests	implemented	Assumes the registered location type.
+0x2d8fa50	GameCore::Unit::Commands::Promote::ClassParameters::Read	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d8fa80	GameCore::Unit::Commands::Promote::GetCommandType	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d8faa0	GameCore::Unit::Commands::Promote::Promote	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d8fac0	GameCore::Unit::Commands::Promote::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp promotion_queries	implemented	Definition indices in collection order.
+0x2d8fc70	GameCore::Unit::Commands::Promote::GetResults	tests/GameCore/Unit/Commands/Handlers.cpp promotion_queries	implemented	Read-only copy of experience view with shared unit and player.
+0x2d8fe30	GameCore::Unit::Commands::Promote::Start	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	Existing operation event sink and movement player.
+0x2d8fef0	GameCore::Unit::Commands::Promote::MakeRequests	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Requires registered Promote handler.
+0x2d8ff70	GameCore::Unit::Commands::Promote::MakeParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	-
+0x2d90160	Simulation::UnitCommands::Promotions::GetPromoteNoFinishMoves	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions, battlecry	implemented	-
+0x2d90180	GameCore::Unit::Commands::Promote::ClassParameters::ClassParameters	tests/GameCore/Unit/Commands/Handlers.cpp requests	implemented	Zero-filled allocation modeled with explicit initialization.
+0x2d92120	GameCore::Unit::Commands::Wake::Wake	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d92140	GameCore::Unit::Commands::Wake::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	Escaping-spy flag supplied.
+0x2d92190	GameCore::Unit::Commands::Wake::Start	tests/GameCore/Unit/Commands/Handlers.cpp queue_commands	implemented	-
+0x2d94120	GameCore::XP2::Unit::Commands::Manager::RegisterXP2Upgrade	tests/GameCore/Unit/Commands/Handlers.cpp registration	implemented	Later XP2 registration with supplied Upgrade handler.
+0x2d917b0	GameCore::XP2::Unit::Commands::Manager::RegisterUpgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d90480	GameCore::XP2::Unit::Commands::Manager::RegisterRaidClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d7fca0	GameCore::XP2::Unit::Commands::Manager::RegisterDisperseClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d91830	GameCore::Unit::Commands::Upgrade::Create	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d941a0	GameCore::Unit::Commands::XP2::Upgrade::Create	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91870	GameCore::Unit::Commands::Upgrade::GetCommandType	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d92030	GameCore::Unit::Commands::Upgrade::EditParameters	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x281acb0	GameCore::Unit::Commands::Upgrade::Location::SetAsLocation	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91fa0	GameCore::Unit::Commands::Upgrade::MakeParameters	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d91f10	GameCore::Unit::Commands::Upgrade::MakeRequests	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Live registry and bound definitions.
+0x2d90500	GameCore::Unit::Commands::RaidClan::Create	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d7fd20	GameCore::Unit::Commands::DisperseClan::Create	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Live registry and bound definitions.
+0x2d91890	GameCore::Unit::Commands::Upgrade::Upgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Resolved command and improvement definitions.
+0x2d94210	GameCore::Unit::Commands::XP2::Upgrade::Upgrade	tests/GameCore/Unit/Upgrade/Manager.cpp archived_command	implemented	Resolved command and improvement definitions.
+0x2d90570	GameCore::Unit::Commands::RaidClan::RaidClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Resolved command and improvement definitions.
+0x2d7fd90	GameCore::Unit::Commands::DisperseClan::DisperseClan	tests/GameCore/Map/Improvement/Entry.cpp registered_clans	implemented	Resolved command and improvement definitions.
+0x213d710	GameCore::Unit::Commands::Command::operator=(copy)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x263e0c0	GameCore::Unit::Commands::Command::operator=(move)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x213d6e0	GameCore::Unit::Commands::Request::operator=(copy)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x263d1a0	GameCore::Unit::Commands::Request::operator=(move)	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d287d0	GameCore::Messages::UnitCommand::GetInstanceName	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d285c0	GameCore::Messages::UnitCommand::UnitCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d28800	GameCore::Messages::UnitCommand::CreateMessage	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d28620	GameCore::Messages::UnitCommand::Init	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d28870	GameCore::Messages::UnitCommand::GetUnreadiesTurn	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d28650	GameCore::Messages::UnitCommand::Execute	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
+0x2806280	GameCore::Cache::Unit::Manager::CanStartCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
+0x2806380	GameCore::Cache::Unit::Manager::GetCommandResults	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
+0x2806550	GameCore::Cache::Unit::Manager::RequestCommand	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
+0x2806630	GameCore::Cache::Unit::Manager::RequestCommandImmediate	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	Host supplies loaded actors and message transport.
+0x2c93ea0	GameCore::Exports::UnitCommands::CanStart	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2c93ec0	GameCore::Exports::UnitCommands::Request	tests/GameCore/Unit/Commands/Handlers.cpp command_messages	implemented	-
+0x2d516e0	Simulation::UnitCommands::Codec::IndexToHash	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2c19290	Simulation::UnitCommands::Codec::HashToIndex	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d51050	Simulation::UnitCommands::Codec::WriteIndexToHash	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d4ecc0	Simulation::UnitCommands::Codec::WritePromotion	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d4ecf0	Simulation::UnitCommands::Codec::ReadPromotion	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d8f9d0	Simulation::UnitCommands::Codec::WritePromote	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2d8fa10	Simulation::UnitCommands::Codec::ReadPromote	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	Supplied promotion type hashes in runtime order.
+0x2c9adc0	Simulation::UnitCommands::Codec::WriteUnitID	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2c9ae20	Simulation::UnitCommands::Codec::ReadUnitID	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d51e50	Simulation::UnitCommands::Codec::WriteUnit	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d51e90	Simulation::UnitCommands::Codec::ReadUnit	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d51ce0	Simulation::UnitCommands::Codec::WriteLocation	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d51d20	Simulation::UnitCommands::Codec::ReadLocation	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d28790	Simulation::UnitCommands::Codec::WriteType	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d287b0	Simulation::UnitCommands::Codec::ReadType	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d28530	Simulation::UnitCommands::Codec::WriteRequest	tests/GameCore/Unit/Commands/Handlers.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload writer. Additional handlers supply their own parameters.
+0x2d28570	Simulation::UnitCommands::Codec::ReadRequest	tests/GameCore/Unit/Commands/Handlers.cpp parameter_dispatch, streams, battlecry	implemented	Virtual payload reader. Additional handlers supply their own parameters.
+0x2d28710	Simulation::UnitCommands::Codec::PutInBufferBody	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-
+0x2d28740	Simulation::UnitCommands::Codec::SetFromBufferBody	tests/GameCore/Unit/Commands/Handlers.cpp streams, battlecry	implemented	-

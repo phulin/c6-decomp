@@ -2,28 +2,28 @@ rva	implementation	test	status	limits
 0x206fd10	Data::TypedVariant::IsArray	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
 0x206fd20	Data::value_type	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
 0x206fd30	Data::TypedVariant::HasFlag	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
-0x238d670	c6::cleanup_orders::PlotHasFallout::OnInitialize	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
-0x238d7b0	c6::cleanup_orders::PlotHasFallout::~PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	-
-0x238d850	c6::cleanup_orders::PlotHasFallout::Test	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied plot and game interfaces.
-0x238d8d0	c6::cleanup_orders::PlotHasFallout::OnFalloutChanged	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied subject plot.
-0x238d930	c6::cleanup_orders::PlotHasFallout::OnUnitMoved	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied context and subject unit IDs.
+0x238d670	GameEffects::Requirements::PlotHasFallout::OnInitialize	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Caller supplies subscriptions. Initialize once.
+0x238d7b0	GameEffects::Requirements::PlotHasFallout::~PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	-
+0x238d850	GameEffects::Requirements::PlotHasFallout::Test	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied plot and game interfaces.
+0x238d8d0	GameEffects::Requirements::PlotHasFallout::OnFalloutChanged	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied subject plot.
+0x238d930	GameEffects::Requirements::PlotHasFallout::OnUnitMoved	tests/GameCore/Player/CleanupOrders.cpp requirement	implemented	Supplied context and subject unit IDs.
 0x263d350	Data::TypedVariant::operator bool	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Supplied type, flags and payload.
-0x290ba60	c6::cleanup_orders::World::ObserverCanSeePlayer	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
-0x2b52e70	c6::cleanup_orders::World::FindProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Plot yield player slots and live player properties.
-0x2b52eb0	c6::cleanup_orders::World::FindDefaultProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Supplied default properties.
-0x2bf19d0	c6::cleanup_orders::World::IsAllowedToWorkFallout	tests/GameCore/Player/CleanupOrders.cpp work	implemented	Live player properties.
-0x2d99bc0	c6::cleanup_orders::ClearContamination::Register	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2d99bf0	c6::cleanup_orders::ClearContamination::Create	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2d99c30	c6::cleanup_orders::ClearContamination::GetOperationType	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2d99c60	c6::cleanup_orders::ClearContamination::ClearContamination	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2d99c90	c6::cleanup_orders::ClearContamination::CanStart	tests/GameCore/Player/CleanupOrders.cpp eligibility	implemented	Missing plot rejected by adapter.
-0x2d99d20	c6::cleanup_orders::ClearContamination::Start	tests/GameCore/Player/CleanupOrders.cpp clear_tile, last_charge	implemented	Placed actor and local visibility required. Signal listeners and final disposal external.
-0x2d99f00	c6::cleanup_orders::ClearContamination::MakeRequest	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2d99f20	c6::cleanup_orders::ClearContamination::GetOperationHash	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2dab1f0	c6::cleanup_orders::Retrain::Register	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2dab220	c6::cleanup_orders::Retrain::Create	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2dab260	c6::cleanup_orders::Retrain::GetOperationType	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2dab290	c6::cleanup_orders::Retrain::Retrain	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
-0x2dab2c0	c6::cleanup_orders::Retrain::CanStart	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Always false.
-0x2dab2d0	c6::cleanup_orders::Retrain::Start	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Direct start requires bound movement services.
-0x2dab330	c6::cleanup_orders::Retrain::GetOperationHash	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x290ba60	Simulation::CleanupOrders::World::ObserverCanSeePlayer	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	-
+0x2b52e70	Simulation::CleanupOrders::World::FindProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Plot yield player slots and live player properties.
+0x2b52eb0	Simulation::CleanupOrders::World::FindDefaultProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Supplied default properties.
+0x2bf19d0	Simulation::CleanupOrders::World::IsAllowedToWorkFallout	tests/GameCore/Player/CleanupOrders.cpp work	implemented	Live player properties.
+0x2d99bc0	GameCore::Unit::Operations::ClearContamination::Register	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2d99bf0	GameCore::Unit::Operations::ClearContamination::Create	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2d99c30	GameCore::Unit::Operations::ClearContamination::GetOperationType	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2d99c60	GameCore::Unit::Operations::ClearContamination::ClearContamination	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2d99c90	GameCore::Unit::Operations::ClearContamination::CanStart	tests/GameCore/Player/CleanupOrders.cpp eligibility	implemented	Missing plot rejected by adapter.
+0x2d99d20	GameCore::Unit::Operations::ClearContamination::Start	tests/GameCore/Player/CleanupOrders.cpp clear_tile, last_charge	implemented	Placed actor and local visibility required. Signal listeners and final disposal external.
+0x2d99f00	GameCore::Unit::Operations::ClearContamination::MakeRequest	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2d99f20	GameCore::Unit::Operations::ClearContamination::GetOperationHash	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2dab1f0	GameCore::Unit::Operations::Retrain::Register	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2dab220	GameCore::Unit::Operations::Retrain::Create	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2dab260	GameCore::Unit::Operations::Retrain::GetOperationType	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2dab290	GameCore::Unit::Operations::Retrain::Retrain	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-
+0x2dab2c0	GameCore::Unit::Operations::Retrain::CanStart	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Always false.
+0x2dab2d0	GameCore::Unit::Operations::Retrain::Start	tests/GameCore/Player/CleanupOrders.cpp disabled_retrain	implemented	Direct start requires bound movement services.
+0x2dab330	GameCore::Unit::Operations::Retrain::GetOperationHash	tests/GameCore/Player/CleanupOrders.cpp registration	implemented	-

@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x1fd0e40	c6::initialization::Player::GetCityManager	tests/GameCore/AI/CityBuild.cpp activation	implemented	Borrowed listener registered with the activation roster.
-0x20bd090	c6::found_city::Record::IsDelayedDeath	tests/GameCore/City/Instance.cpp identifiers, tests/GameCore/City/Transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
-0x241f9a0	c6::found_city::Record::EditGrowth	tests/GameCore/City/Instance.cpp startup	implemented	-
-0x286dd00	c6::map::CityManager::GetCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286dd70	c6::map::CityManager::GetCity(Core, NotificationTarget)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
-0x286de80	c6::map::CityManager::GetCityAt(Core, PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
-0x286dee0	c6::map::CityManager::GetCityAt(Core, Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
-0x286dfc0	c6::map::CityManager::EditCityAt(PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286e040	c6::map::CityManager::EditCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
-0x286e240	c6::district_placement::World::EditDistrict(NotificationTarget)	tests/GameCore/City/Districts.cpp city_roster	implemented	-
-0x286e280	c6::district_placement::World::EditDistrict(Id, Hash)	tests/GameCore/City/Districts.cpp city_roster	implemented	Bind the valid players' district rosters.
-0x286e340	c6::district_placement::World::EditDistrictAt(Hash)	tests/GameCore/City/Districts.cpp city_roster	implemented	Live district IDs and plot owners.
-0x286e3b0	c6::found_city::World::GetAttributes(const Map::Plot*)	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
-0x286e3d0	c6::found_city::World::GetAttributes(Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
-0x286e400	c6::found_city::World::GetAttributes(Id, Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Flat index arithmetic.
-0x286e430	c6::found_city::World::GetAttributes(PlotCoord)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Flat index arithmetic.
-0x286e450	c6::found_city::World::EditAttributes(const Map::Plot*)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a plot.
-0x286e460	c6::found_city::World::EditAttributes(Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid plot index.
-0x286e480	c6::found_city::World::EditAttributes(Id, Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid flat index.
-0x286e4b0	c6::found_city::World::EditAttributes(PlotCoord)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid flat index.
-0x286e590	c6::found_city::World::GetOwnerCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Bind plot rules, player slots and configuration.
-0x286e620	c6::found_city::World::GetName	tests/GameCore/City/Instance.cpp identifiers	implemented	The stored city name always has string storage.
-0x286e710	c6::found_city::World::GetLocation(const Record*)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x286e740	c6::found_city::World::GetLocation(const DistrictWork*, const Map&)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x286e770	c6::found_city::World::GetComponentID(const Record*)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
-0x286e790	c6::found_city::World::GetComponentID(const DistrictWork*, const plot_yield::Rules&)	tests/GameCore/City/Instance.cpp identifiers	implemented	Plot owner determines the district owner.
-0x28870b0	c6::found_city::EventManager::~EventManager	tests/GameCore/City/Founding.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
-0x28870c0	c6::found_city::EventManager::Initialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	Shared resource trade signal.
-0x2887170	c6::found_city::EventManager::Uninitialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	-
-0x2887180	c6::found_city::EventManager::OnResourceTraded	tests/GameCore/City/Founding.cpp test_city_events	implemented	Empty return.
-0x288a270	c6::CityGrowth::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
-0x288a2a0	c6::CityGrowth::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
-0x2892010	c6::found_city::Record::Record(WorkerCityID, PlayerReligion, CityConstruction)	tests/GameCore/City/Founding.cpp test_city_construction, test_city_archive, tests/Serialization/PlayerCitiesStream.cpp loaded_subscriptions	implemented	Ordered registration, component initialization, signal subscriptions, priority 2 and full-payload delta union. Borrowed definitions, local slot key, shared yield owner and transfer lookup by key.
-0x28939b0	c6::found_city::Record::SubscribeToSignals	tests/GameCore/City/Founding.cpp test_city_subscriptions, tests/GameCore/Player/Influence/EnvoyOrders.cpp city_effects, tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
-0x28bdee0	c6::found_city::Record::EditTurnManager	tests/GameCore/City/Instance.cpp startup	implemented	-
-0x28be6a0	c6::CityPower::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
-0x28c0130	c6::CityPower::GetCity	tests/GameCore/City/Instance.cpp startup	implemented	Requires bound parent.
-0x28c8f30	c6::CityTurnManager::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	Borrows the record's turn state.
-0x28c8f40	c6::CityTurnManager::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
-0x28eb270	c6::initialization::Slot::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Supplied configuration string, empty when absent.
-0x2b31ad0	c6::initialization::Player::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Live slot by player ID.
+0x1fd0e40	GameCore::Player::Instance::GetCityManager	tests/GameCore/AI/CityBuild.cpp activation	implemented	Borrowed listener registered with the activation roster.
+0x20bd090	GameCore::City::Instance::IsDelayedDeath	tests/GameCore/City/Instance.cpp identifiers, tests/GameCore/City/Transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
+0x241f9a0	GameCore::City::Instance::EditGrowth	tests/GameCore/City/Instance.cpp startup	implemented	-
+0x286dd00	GameCore::City::CManager::GetCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286dd70	GameCore::City::CManager::GetCity(Core, NotificationTarget)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
+0x286de80	GameCore::City::CManager::GetCityAt(Core, PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
+0x286dee0	GameCore::City::CManager::GetCityAt(Core, Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
+0x286dfc0	GameCore::City::CManager::EditCityAt(PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286e040	GameCore::City::CManager::EditCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
+0x286e240	Simulation::DistrictConstruction::World::EditDistrict(NotificationTarget)	tests/GameCore/City/Districts.cpp city_roster	implemented	-
+0x286e280	Simulation::DistrictConstruction::World::EditDistrict(Id, Hash)	tests/GameCore/City/Districts.cpp city_roster	implemented	Bind the valid players' district rosters.
+0x286e340	Simulation::DistrictConstruction::World::EditDistrictAt(Hash)	tests/GameCore/City/Districts.cpp city_roster	implemented	Live district IDs and plot owners.
+0x286e3b0	GameCore::City::Placement::GetAttributes(const Map::Plot*)	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x286e3d0	GameCore::City::Placement::GetAttributes(Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
+0x286e400	GameCore::City::Placement::GetAttributes(Id, Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Flat index arithmetic.
+0x286e430	GameCore::City::Placement::GetAttributes(PlotCoord)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Flat index arithmetic.
+0x286e450	GameCore::City::Placement::EditAttributes(const Map::Plot*)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a plot.
+0x286e460	GameCore::City::Placement::EditAttributes(Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid plot index.
+0x286e480	GameCore::City::Placement::EditAttributes(Id, Id)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid flat index.
+0x286e4b0	GameCore::City::Placement::EditAttributes(PlotCoord)	tests/GameCore/City/Founding.cpp test_attributes	implemented	Requires a valid flat index.
+0x286e590	GameCore::City::Placement::GetOwnerCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Bind plot rules, player slots and configuration.
+0x286e620	GameCore::City::Placement::GetName	tests/GameCore/City/Instance.cpp identifiers	implemented	The stored city name always has string storage.
+0x286e710	GameCore::City::Placement::GetLocation(const Record*)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x286e740	GameCore::City::Placement::GetLocation(const DistrictWork*, const Map&)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x286e770	GameCore::City::Placement::GetComponentID(const Record*)	tests/GameCore/City/Instance.cpp identifiers	implemented	-
+0x286e790	GameCore::City::Placement::GetComponentID(const DistrictWork*, const GameCore::Map::Improvement::Yields&)	tests/GameCore/City/Instance.cpp identifiers	implemented	Plot owner determines the district owner.
+0x28870b0	GameCore::City::EventManager::~EventManager	tests/GameCore/City/Founding.cpp test_city_events	implemented	Destruction releases the resource-trade handle.
+0x28870c0	GameCore::City::EventManager::Initialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	Shared resource trade signal.
+0x2887170	GameCore::City::EventManager::Uninitialize	tests/GameCore/City/Founding.cpp test_city_events	implemented	-
+0x2887180	GameCore::City::EventManager::OnResourceTraded	tests/GameCore/City/Founding.cpp test_city_events	implemented	Empty return.
+0x288a270	GameCore::City::Growth::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
+0x288a2a0	GameCore::City::Growth::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
+0x2892010	GameCore::City::Instance::Instance(WorkerCityID, PlayerReligion, CityConstruction)	tests/GameCore/City/Founding.cpp test_city_construction, test_city_archive, tests/Serialization/PlayerCitiesStream.cpp loaded_subscriptions	implemented	Ordered registration, component initialization, signal subscriptions, priority 2 and full-payload delta union. Borrowed definitions, local slot key, shared yield owner and transfer lookup by key.
+0x28939b0	GameCore::City::Instance::SubscribeToSignals	tests/GameCore/City/Founding.cpp test_city_subscriptions, tests/GameCore/Player/Influence/EnvoyOrders.cpp city_effects, tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Two game signals. Requires a bound city world and an envoy manager for token processing. Explicit rebind disconnects previous handles locally.
+0x28bdee0	GameCore::City::Instance::EditTurnManager	tests/GameCore/City/Instance.cpp startup	implemented	-
+0x28be6a0	GameCore::City::Power::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	-
+0x28c0130	GameCore::City::Power::GetCity	tests/GameCore/City/Instance.cpp startup	implemented	Requires bound parent.
+0x28c8f30	GameCore::City::TurnManager::Initialize	tests/GameCore/City/Instance.cpp startup	implemented	Borrows the record's turn state.
+0x28c8f40	GameCore::City::TurnManager::DoFoundCity	tests/GameCore/City/Instance.cpp startup	implemented	Empty return.
+0x28eb270	GameCore::Configuration::Player::Instance::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Supplied configuration string, empty when absent.
+0x2b31ad0	GameCore::Player::Instance::GetCivilizationAdjective	tests/GameCore/City/Founding.cpp test_district_owner	implemented	Live slot by player ID.

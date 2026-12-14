@@ -1,6 +1,6 @@
 # Player requirements
 
-The [function records](functions/player_requirements.tsv) map the Linux XP2 routines to [direct tests](../tests/GameEffects/Requirements/Player.cpp). These leaves use the same activation, inversion and state-change machinery as [other requirements](requirements.md). Supply resolved definition indices, numeric arguments in signed Q8 units and the player interfaces associated with each modifier object. Keep the bound player components alive while evaluating a leaf. Forward game events to `PlayerSignals` as the associated state changes.
+The [function records](functions/player_requirements.tsv) map the Linux XP2 routines to [direct tests](../tests/GameEffects/Requirements/Player.cpp). These leaves use the same activation, inversion and state-change machinery as [other requirements](requirements.md). Supply resolved definition indices, numeric arguments in signed Q8 units and the player interfaces associated with each modifier object. Keep the bound player components alive while evaluating a leaf. Forward game events to `Simulation::Requirements::PlayerSignals` as the associated state changes.
 
 ## Research
 
@@ -22,7 +22,7 @@ The Linux symbol tables in the supplied research and the pinned XP2 executable e
 ## Game and configuration checks
 
 `GameConditions` binds the game era manager, player interfaces, configuration,
-map and resolved trait collections. Forward `GameEras::effects.era_changed`
+map and resolved trait collections. Forward `GameCore::Game::Eras::effects.era_changed`
 with the previous and next era. The three era checks compare chronology
 indices, including ties between different definitions. Each callback
 invalidates only on a qualifying destination, so a later nonqualifying

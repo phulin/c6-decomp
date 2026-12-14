@@ -11,8 +11,8 @@ from special_members import Native, compile_probe, objdump, relocated_body
 
 BASE = "AdjacentPlotRequirement"
 PLOT = "GameEffects::Requirements::PlotRequirement"
-HOST = "c6::requirements::"
-ARGUMENTS = "RNS0_14PlotConditionsE"
+PREFIX = "GameEffects::Requirements::"
+ARGUMENTS = "RN10Simulation12Requirements14PlotConditionsE"
 # allocate_shared callers for the four leaves with no additional members.
 FACTORIES = {
     "PlotAdjacentToCoast": "0x253d200",
@@ -25,17 +25,18 @@ FACTORIES = {
 def compile_lifetimes(owners):
     # Compile only the real special members. Keep D1/D2 aliases visible.
     text = (ROOT / "src/GameEffects/Requirements/Plot.cpp").read_text()
-    source = '#include "GameEffects/Requirements/Plot.hpp"\nnamespace c6::requirements {\n'
+    source = '#include "GameEffects/Requirements/Plot.hpp"\nnamespace GameEffects::Requirements {\n'
     for owner in owners:
         name = owner.split("::")[-1]
-        source += f"static_assert(std::is_same_v<{owner}, {name}>);\n"
-        source += f"static_assert(std::is_convertible_v<{name}*, appeal::PlotRequirement*>);\n"
+        require(owner == PREFIX + name, owner)
+        source += f"static_assert(std::is_convertible_v<{name}*, PlotRequirement*>);\n"
         members = re.findall(rf"^{name}::~?{name}\(.*?(?: = default;|{{}}|^}})$", text, re.M | re.S)
         require(len(members) == 1 + (name in FACTORIES or name == BASE), name)
         source += "\n".join(members) + "\n"
         if name in FACTORIES:
             source += f'static_assert(sizeof({name}) == sizeof({BASE}));\n'
-            source += f'extern "C" void init_{name}({name}* p, PlotConditions& d) {{ new (p) {name}(d); }}\n'
+            source += (f'extern "C" void init_{name}({name}* p, Simulation::Requirements::PlotConditions& d) '
+                       f'{{ new (p) {name}(d); }}\n')
     source += """
     extern "C" void end(AdjacentPlotRequirement* p) { p->~AdjacentPlotRequirement(); }
     extern "C" void drop(AdjacentPlotRequirement* p) { delete p; }
@@ -44,7 +45,7 @@ def compile_lifetimes(owners):
     def inspect(path):
         dump = objdump(path, "-r")
         for owner in owners:
-            target = HOST + owner.split("::")[-1]
+            target = PREFIX + owner.split("::")[-1]
             table = dump.split(f"RELOCATION RECORDS FOR [.data.rel.ro.{vtable(target)}]:\n")
             require(len(table) == 2, target)
             entries = table[1].split("\n\n")[0].splitlines()
@@ -97,16 +98,16 @@ def check():
                0x1e55470: symbol("GameEffects::Requirements::" + BASE, "C2")}
     # The simulator destroys its nonvirtual bindings and then transfers the
     # original this pointer to PlotRequirement. XP2 has no bindings subobject.
-    base_cleanup = code[symbol(HOST + BASE, "D2")]
-    require(relocated_body(base_cleanup, {symbol(HOST + "PlotBindings", "D2"): 16,
-                                          symbol("c6::appeal::PlotRequirement", "D2"): 25})
+    base_cleanup = code[symbol(PREFIX + BASE, "D2")]
+    require(relocated_body(base_cleanup, {symbol("Simulation::Requirements::PlotBindings", "D2"): 16,
+                                          symbol("GameEffects::Requirements::PlotRequirement", "D2"): 25})
             == bytes.fromhex("534889fb4881c7f8000000e8000000004889df5be900000000"), BASE)
     with native.image.open("rb") as image:
         for address, impl in records.items():
             owner = methods[address]["owner"]
             name = types[owner]["short_name"]
             target, method = impl.rsplit("::", 1)
-            require(target == HOST + name and method.lstrip("~") == name, address)
+            require(target == PREFIX + name and method.lstrip("~") == name, address)
             parent, = types[owner]["bases"]
             base = PLOT if name == BASE else "GameEffects::Requirements::" + BASE
             require(parent["offset"] == 0 and parent["decl"] == "public " + base, address)
@@ -122,7 +123,7 @@ def check():
                     require(fields == [("m_MinRange", 160), ("m_MaxRange", 161)] and
                             "call 1e05bb0 " in native.body(address)[2] and
                             f"# {got[vtable(owner)]:x} " in native.body(address)[3] and
-                            "PlotRequirementC2ENS0_11PlotQueriesE" in body[12][1] and
+                            "PlotRequirementC2EN10Simulation6Appeal11PlotQueriesE" in body[12][1] and
                             vtable(target) in body[18][1] and
                             body[21][1] == "mov WORD PTR [rbx+0x158],0x101", address)
                     continue
@@ -131,7 +132,7 @@ def check():
                 original = image.read(25)
                 for variant in ("C1", "C2"):
                     entry = symbol(target, variant)[:-1] + ARGUMENTS
-                    require(constructor(code[entry], target, HOST + BASE, pc, 0x1e55470,
+                    require(constructor(code[entry], target, PREFIX + BASE, pc, 0x1e55470,
                                         got[vtable(owner)], arguments=ARGUMENTS) == original, address)
                 entry = symbol(target, "C1")[:-1] + ARGUMENTS
                 require(relocated_body(code["init_" + name], {entry: 5}) == b"\xe9" + bytes(4), address)
@@ -160,7 +161,7 @@ def check():
                         body[stop].startswith("jmp 1fa4eb0 "), address)
                 calls = [ins for _, ins in code[symbol(target, "D2")] if "R_X86_64_PLT32" in ins]
                 cleanup = "DisconnectFeature" if name == "PlotAdjacentFeatureTypeMatches" else "PlotSubscriptions5Clear"
-                require(cleanup in calls[0] and any(symbol(HOST + BASE, "D2") in s for s in calls[1:]), address)
+                require(cleanup in calls[0] and any(symbol(PREFIX + BASE, "D2") in s for s in calls[1:]), address)
                 continue
             require(address == deleting, address)
             body = code[symbol(target, "D0")]

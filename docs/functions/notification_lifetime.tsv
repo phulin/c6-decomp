@@ -1,58 +1,58 @@
 rva	implementation	test	status	limits
-0x2722d50	c6::PlayerNotifications::GetList	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2cd02f0	c6::Notification::GetLocation	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2cd0330	c6::Notification::GetParameters	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Simulator parameter map contains resolved integer values.
-0x2cd0410	c6::Notification::GetAddedTurn	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2cd0420	c6::Notification::GetCount	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2cd0560	c6::Notification::GetPlayerID	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d28f00	c6::notification_pools::AcknowledgeEmergency::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d29150	c6::notification_pools::BoostCivic::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d292f0	c6::notification_pools::BoostTech::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d29530	c6::notification_pools::ChooseArtifactPlayer::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d296f0	c6::notification_pools::ChooseBelief::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d298d0	c6::notification_pools::ChooseCityProduction::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d29aa0	c6::notification_pools::ChooseCivic::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d29cd0	c6::notification_pools::ChooseDragnetPriority::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d29e70	c6::notification_pools::ChooseEscapeRoute::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a020	c6::notification_pools::ChoosePantheon::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a220	c6::notification_pools::ChooseReligion::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a400	c6::notification_pools::ChooseTech::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a5d0	c6::notification_pools::CityRangeAttack::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a760	c6::notification_pools::CivicDiscovered::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2a910	c6::notification_pools::ClaimGreatPerson::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2ab40	c6::notification_pools::CommandUnits::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2ae10	c6::notification_pools::CongressInSession::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2afc0	c6::notification_pools::CongressResults::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2b240	c6::notification_pools::ConsiderCongress::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2b470	c6::notification_pools::ConsiderDisloyalCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2b660	c6::notification_pools::ConsiderGovernmentChange::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2b880	c6::notification_pools::ConsiderRazeCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2ba60	c6::notification_pools::DedicationQuest::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2c480	c6::notification_pools::DiplomacySession::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2c840	c6::notification_pools::EmergencyHappenings::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2ca50	c6::notification_pools::FillCivicSlot::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2cc20	c6::notification_pools::ForeignCityBecameFreeCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2cde0	c6::notification_pools::GiveInfluenceToken::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2cfa0	c6::notification_pools::GovernorAppointment::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2d150	c6::notification_pools::GovernorIdleNotification::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2d310	c6::notification_pools::GovernorOpportunity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2d4d0	c6::notification_pools::GovernorPromotionNotification::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d2de80	c6::Notification::Assign	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Named assignment preserves ordinary C++ value copying for the simulator.
-0x2d2e1e0	c6::Notification::GetPlayer	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Player globals supplied by the active initializer.
-0x2d2e660	c6::Notification::UnregisterDefault	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2e670	c6::NotificationPool::Clear	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2ec40	c6::NotificationManager::Get	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2ec60	c6::NotificationManager::Edit	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2ec80	c6::NotificationManager::RegisterComponent	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2ed00	c6::NotificationManager::CreateComponent	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Uses the simulator manager constructor with initialized player storage.
-0x2d2ef70	c6::NotificationManager::UnregisterNotifications	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
-0x2d2f040	c6::NotificationManager::Send	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Definition span and recipient context replace global lookups.
-0x2d31570	c6::notification_pools::PlayerDefeated::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d31700	c6::notification_pools::PrideMomentRecorded::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d31ca0	c6::notification_pools::PromoteUnit::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d31fc0	c6::notification_pools::ReciprocalPlayer::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d32150	c6::notification_pools::TechDiscovered::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
-0x2d7bd50	c6::NotificationManager::UnregisterXP2Notifications	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Per-game pools in native shutdown order. Unregistered kinds have no storage.
-0x2d4cd70	c6::reporting::Value::Value	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
-0x2d4cdd0	c6::reporting::Value::Value	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
-0x2d4b2b0	c6::reporting::Value::GetValue	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
+0x2722d50	GameCore::Reporting::Notification::PlayerNotifications::GetList	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2cd02f0	GameCore::Reporting::Notification::Instance::GetLocation	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2cd0330	GameCore::Reporting::Notification::Instance::GetParameters	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Simulator parameter map contains resolved integer values.
+0x2cd0410	GameCore::Reporting::Notification::Instance::GetAddedTurn	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2cd0420	GameCore::Reporting::Notification::Instance::GetCount	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2cd0560	GameCore::Reporting::Notification::Instance::GetPlayerID	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d28f00	Simulation::NotificationPools::AcknowledgeEmergency::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29150	Simulation::NotificationPools::BoostCivic::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d292f0	Simulation::NotificationPools::BoostTech::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29530	Simulation::NotificationPools::ChooseArtifactPlayer::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d296f0	Simulation::NotificationPools::ChooseBelief::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d298d0	Simulation::NotificationPools::ChooseCityProduction::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29aa0	Simulation::NotificationPools::ChooseCivic::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29cd0	Simulation::NotificationPools::ChooseDragnetPriority::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d29e70	Simulation::NotificationPools::ChooseEscapeRoute::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a020	Simulation::NotificationPools::ChoosePantheon::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a220	Simulation::NotificationPools::ChooseReligion::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a400	Simulation::NotificationPools::ChooseTech::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a5d0	Simulation::NotificationPools::CityRangeAttack::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a760	Simulation::NotificationPools::CivicDiscovered::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2a910	Simulation::NotificationPools::ClaimGreatPerson::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ab40	Simulation::NotificationPools::CommandUnits::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ae10	Simulation::NotificationPools::CongressInSession::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2afc0	Simulation::NotificationPools::CongressResults::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b240	Simulation::NotificationPools::ConsiderCongress::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b470	Simulation::NotificationPools::ConsiderDisloyalCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b660	Simulation::NotificationPools::ConsiderGovernmentChange::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2b880	Simulation::NotificationPools::ConsiderRazeCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ba60	Simulation::NotificationPools::DedicationQuest::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2c480	Simulation::NotificationPools::DiplomacySession::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2c840	Simulation::NotificationPools::EmergencyHappenings::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2ca50	Simulation::NotificationPools::FillCivicSlot::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cc20	GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cde0	Simulation::NotificationPools::GiveInfluenceToken::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2cfa0	Simulation::NotificationPools::GovernorAppointment::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d150	Simulation::NotificationPools::GovernorIdleNotification::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d310	Simulation::NotificationPools::GovernorOpportunity::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2d4d0	Simulation::NotificationPools::GovernorPromotionNotification::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d2de80	GameCore::Reporting::Notification::Instance::Assign	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Named assignment preserves ordinary C++ value copying for the simulator.
+0x2d2e1e0	GameCore::Reporting::Notification::Instance::GetPlayer	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Player globals supplied by the active initializer.
+0x2d2e660	GameCore::Reporting::Notification::Instance::UnregisterDefault	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2e670	GameCore::Reporting::Notification::PoolType::Clear	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2ec40	GameCore::Reporting::Notification::Manager::Get	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2ec60	GameCore::Reporting::Notification::Manager::Edit	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2ec80	GameCore::Reporting::Notification::Manager::RegisterComponent	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2ed00	GameCore::Reporting::Notification::Manager::CreateComponent	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Uses the simulator manager constructor with initialized player storage.
+0x2d2ef70	GameCore::Reporting::Notification::Manager::UnregisterNotifications	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	-
+0x2d2f040	GameCore::Reporting::Notification::Manager::Send	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Definition span and recipient context replace global lookups.
+0x2d31570	Simulation::NotificationPools::PlayerDefeated::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31700	Simulation::NotificationPools::PrideMomentRecorded::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31ca0	Simulation::NotificationPools::PromoteUnit::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d31fc0	Simulation::NotificationPools::ReciprocalPlayer::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d32150	Simulation::NotificationPools::TechDiscovered::Unregister	tests/GameCore/Reporting/Notification/Manager.cpp test_pools	implemented	Explicit per-game pool replaces static storage.
+0x2d7bd50	GameCore::Reporting::Notification::Manager::UnregisterXP2Notifications	tests/GameCore/Reporting/Notification/Manager.cpp test_forwarding	implemented	Per-game pools in native shutdown order. Unregistered kinds have no storage.
+0x2d4cd70	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
+0x2d4cdd0	GameCore::Reporting::Value::Value	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.
+0x2d4b2b0	GameCore::Reporting::Value::GetValue	tests/GameCore/Reporting/Notification.cpp main	implemented	Owned Data::TypedVariant buffer for the native eight-byte component and coordinate values.

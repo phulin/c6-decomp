@@ -1,119 +1,119 @@
 rva	implementation	test	status	limits
-0x20030c0	c6::WritePlayer	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x1fe5ca0	c6::ReadPlayer	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28090	c6::WriteReason	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d280b0	c6::ReadReason	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d27a80	c6::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d27ac0	c6::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d27b00	c6::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d27b40	c6::PlayerTurnComplete::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28000	c6::PlayerTurnComplete::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28030	c6::PlayerTurnComplete::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28080	c6::PlayerTurnComplete::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d280f0	c6::PlayerTurnComplete::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28130	c6::PlayerTurnComplete::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23230	c6::GameTurnComplete::GameTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d232a0	c6::GameTurnComplete::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23310	c6::GameTurnComplete::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23320	c6::GameTurnComplete::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23350	c6::GameTurnComplete::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23380	c6::GameTurnComplete::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28470	c6::PlayerTurnUnready::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d28480	c6::PlayerTurnUnready::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d284b0	c6::PlayerTurnUnready::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d284e0	c6::PlayerTurnUnready::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x281b720	c6::messages::PauseState::IsPaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2661df0	c6::messages::PauseState::SetPaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d230d0	c6::messages::GamePaused::GamePaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d23100	c6::messages::GamePaused::GamePaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d23140	c6::messages::GamePaused::Execute	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d23170	c6::messages::GamePaused::PutInBufferBody	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d23180	c6::messages::GamePaused::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d231b0	c6::messages::GamePaused::GetInstanceName	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d231e0	c6::messages::GamePaused::CreateMessage	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d23220	c6::messages::GamePaused::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
-0x2d26fb0	c6::messages::PlayerRetire::PlayerRetire	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d26fe0	c6::messages::PlayerRetire::PlayerRetire	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d27020	c6::messages::PlayerRetire::Init	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d27030	c6::messages::PlayerRetire::Execute	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d27060	c6::messages::PlayerRetire::PutInBufferBody	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d27070	c6::messages::PlayerRetire::SetFromBufferBody	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d270a0	c6::messages::PlayerRetire::GetInstanceName	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d270d0	c6::messages::PlayerRetire::CreateMessage	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d27110	c6::messages::PlayerRetire::GetUnreadiesTurn	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
-0x2d233d0	c6::messages::GameUpdate::GameUpdate	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	Undefined payload defaults to player -1, count 0 and force false.
-0x2d23400	c6::messages::GameUpdate::GameUpdate	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23450	c6::messages::GameUpdate::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23470	c6::messages::GameUpdate::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Game update and completion signal. Logging omitted.
-0x2d236b0	c6::messages::GameUpdate::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d236f0	c6::messages::GameUpdate::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23760	c6::messages::GameUpdate::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d23790	c6::messages::GameUpdate::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d237d0	c6::messages::GameUpdate::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
-0x2d21360	c6::messages::BaseMessage::BaseMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
-0x2d25040	c6::messages::BaseMessage::GetHash	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
-0x2d25ba0	c6::messages::MessageEntry::MessageEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
-0x2d26300	c6::messages::MessageEntry::MessageEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
-0x2d23910	c6::messages::Manager::Initialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	All 19 typed factories. Bind gameplay services after setup, including the live deal context.
-0x2d23c80	c6::messages::Manager::Uninitialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	-
-0x2d23d60	c6::messages::Manager::RegisterMessage	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	Host can also supply opaque prototypes and a custom binding.
-0x2d243c0	c6::messages::Manager::ReceiveMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
-0x2d246a0	c6::messages::Manager::QueueMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
-0x2d248a0	c6::messages::Manager::ProcessMessages	tests/GameCore/Messages/Manager.cpp delivery, tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/GameCore/Unit/Operations/Manager.cpp archived_skip	implemented	-
-0x2d24980	c6::messages::Manager::HasPendingMessages	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
-0x2d249c0	c6::messages::Manager::IsExecutingMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
-0x2d249d0	c6::messages::Manager::IsRecording	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d249e0	c6::messages::Manager::SetRecording	tests/GameCore/Messages/Manager.cpp records	implemented	Caller supplies current game turn and signal subscriber.
-0x2d24a20	c6::messages::Manager::ClearRecordingQueue	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24a30	c6::messages::Manager::IsPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24a40	c6::messages::Manager::SetPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24ae0	c6::messages::Manager::HasPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24840	c6::messages::Manager::WriteRecordQueueHeader	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24bf0	c6::messages::WriteRecordQueueEntry	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24880	c6::messages::Manager::WriteLastRecordQueueEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Returns false on an empty queue.
-0x2d24b10	c6::messages::Manager::WriteRecordQueue	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2d24c60	c6::messages::Manager::ReadRecordQueue	tests/GameCore/Messages/Manager.cpp records	implemented	Truncation throws before appending an incomplete entry.
-0x2d24e40	c6::messages::Manager::OnSaveComplete	tests/GameCore/Messages/Manager.cpp records	implemented	-
-0x2c7d310	c6::messages::Context::ReceiveMessage	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d320	c6::messages::Context::QueueMessage	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
-0x2c7d330	c6::messages::Context::ProcessMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
-0x2c7d340	c6::messages::Context::HasPendingMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
-0x2c7d350	c6::messages::Context::SetMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d370	c6::messages::Context::IsMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d380	c6::messages::Context::SetMessagePlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d3a0	c6::messages::Context::IsMessagePlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d3b0	c6::messages::Context::HasMessagesToPlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7d3c0	c6::messages::Context::LoadMessageRecorderState	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2c7e490	c6::messages::Context::Update	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
-0x2d23df0	c6::messages::Context::BroadcastMessage	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
-0x2d24120	c6::messages::Context::SendMessageToLocal	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
-0x2d21440	c6::city_command_requests::Message::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d27770	c6::messages::PlayerSwap::PlayerSwap()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d277b0	c6::messages::PlayerSwap::PlayerSwap(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27980	c6::messages::PlayerSwap::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d279b0	c6::messages::PlayerSwap::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27a00	c6::messages::PlayerSwap::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27a30	c6::messages::PlayerSwap::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27a70	c6::messages::PlayerSwap::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27120	c6::messages::PlayerSnapshotStatus::PlayerSnapshotStatus()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27160	c6::messages::PlayerSnapshotStatus::PlayerSnapshotStatus(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d275e0	c6::messages::PlayerSnapshotStatus::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27630	c6::messages::PlayerSnapshotStatus::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d276b0	c6::messages::PlayerSnapshotStatus::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27720	c6::messages::PlayerSnapshotStatus::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d27760	c6::messages::PlayerSnapshotStatus::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d264f0	c6::messages::PlayerConnectionChange::PlayerConnectionChange()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26530	c6::messages::PlayerConnectionChange::PlayerConnectionChange(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26ae0	c6::messages::PlayerConnectionChange::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26b20	c6::messages::PlayerConnectionChange::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26b90	c6::messages::PlayerConnectionChange::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26bc0	c6::messages::PlayerConnectionChange::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d26c00	c6::messages::PlayerConnectionChange::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
-0x2d57dc0	c6::messages::GetNumberOrHash	tests/GameCore/Player/Processor.cpp test_request_action, tests/GameCore/Messages/Manager.cpp action_requests	implemented	32-bit scalars, strings and arrays. Byte arrays are bounded at their supplied length.
-0x2c7d490	c6::messages::Context::RequestAction(Hash,Id)	tests/GameCore/Player/Processor.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
-0x2c7d4f0	c6::messages::Context::RequestAction(Hash,Id,Parameters)	tests/GameCore/Player/Processor.cpp test_request_action, test_unready_message, tests/GameCore/Messages/Manager.cpp action_requests	implemented	Ten packet branches and five local notices. Host supplies notification delivery and localization. Uses the existing 32-bit variant model.
-0x2d26580	c6::messages::PlayerConnectionChange::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
-0x2d26ac0	c6::messages::PlayerConnectionChange::TriggerAIUpdate	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
-0x2d271c0	c6::messages::PlayerSnapshotStatus::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
-0x2d277f0	c6::messages::PlayerSwap::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
-0x2d213d0	c6::city_command_requests::Message::CreateMessage	tests/GameCore/Messages/Manager.cpp registration	implemented	-
+0x20030c0	Simulation::WritePlayer	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x1fe5ca0	Simulation::ReadPlayer	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28090	Simulation::WriteReason	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d280b0	Simulation::ReadReason	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d27a80	GameCore::Messages::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d27ac0	GameCore::Messages::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d27b00	GameCore::Messages::PlayerTurnComplete::PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d27b40	GameCore::Messages::PlayerTurnComplete::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28000	GameCore::Messages::PlayerTurnComplete::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28030	GameCore::Messages::PlayerTurnComplete::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28080	GameCore::Messages::PlayerTurnComplete::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d280f0	GameCore::Messages::PlayerTurnComplete::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28130	GameCore::Messages::PlayerTurnComplete::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23230	GameCore::Messages::GameTurnComplete::GameTurnComplete	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d232a0	GameCore::Messages::GameTurnComplete::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23310	GameCore::Messages::GameTurnComplete::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23320	GameCore::Messages::GameTurnComplete::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23350	GameCore::Messages::GameTurnComplete::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23380	GameCore::Messages::GameTurnComplete::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28470	GameCore::Messages::PlayerTurnUnready::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d28480	GameCore::Messages::PlayerTurnUnready::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d284b0	GameCore::Messages::PlayerTurnUnready::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d284e0	GameCore::Messages::PlayerTurnUnready::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x281b720	Simulation::Messages::PauseState::IsPaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2661df0	Simulation::Messages::PauseState::SetPaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d230d0	GameCore::Messages::GamePaused::GamePaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d23100	GameCore::Messages::GamePaused::GamePaused	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d23140	GameCore::Messages::GamePaused::Execute	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d23170	GameCore::Messages::GamePaused::PutInBufferBody	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d23180	GameCore::Messages::GamePaused::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d231b0	GameCore::Messages::GamePaused::GetInstanceName	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d231e0	GameCore::Messages::GamePaused::CreateMessage	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d23220	GameCore::Messages::GamePaused::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp pause_messages	implemented	-
+0x2d26fb0	GameCore::Messages::PlayerRetire::PlayerRetire	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d26fe0	GameCore::Messages::PlayerRetire::PlayerRetire	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d27020	GameCore::Messages::PlayerRetire::Init	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d27030	GameCore::Messages::PlayerRetire::Execute	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d27060	GameCore::Messages::PlayerRetire::PutInBufferBody	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d27070	GameCore::Messages::PlayerRetire::SetFromBufferBody	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d270a0	GameCore::Messages::PlayerRetire::GetInstanceName	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d270d0	GameCore::Messages::PlayerRetire::CreateMessage	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d27110	GameCore::Messages::PlayerRetire::GetUnreadiesTurn	tests/GameCore/Game/VictoryManager.cpp CheckDefeat	implemented	-
+0x2d233d0	GameCore::Messages::GameUpdate::GameUpdate	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	Undefined payload defaults to player -1, count 0 and force false.
+0x2d23400	GameCore::Messages::GameUpdate::GameUpdate	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23450	GameCore::Messages::GameUpdate::Init	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23470	GameCore::Messages::GameUpdate::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Game update and completion signal. Logging omitted.
+0x2d236b0	GameCore::Messages::GameUpdate::PutInBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d236f0	GameCore::Messages::GameUpdate::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23760	GameCore::Messages::GameUpdate::GetInstanceName	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d23790	GameCore::Messages::GameUpdate::CreateMessage	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d237d0	GameCore::Messages::GameUpdate::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp turn_bodies	implemented	-
+0x2d21360	GameCore::Messages::BaseMessage::BaseMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
+0x2d25040	GameCore::Messages::BaseMessage::GetHash	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
+0x2d25ba0	GameCore::Messages::MessageEntry::MessageEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
+0x2d26300	GameCore::Messages::MessageEntry::MessageEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
+0x2d23910	Simulation::Messages::Manager::Initialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	All 19 typed factories. Bind gameplay services after setup, including the live deal context.
+0x2d23c80	Simulation::Messages::Manager::Uninitialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	-
+0x2d23d60	Simulation::Messages::Manager::RegisterMessage	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	Host can also supply opaque prototypes and a custom binding.
+0x2d243c0	Simulation::Messages::Manager::ReceiveMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
+0x2d246a0	Simulation::Messages::Manager::QueueMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
+0x2d248a0	Simulation::Messages::Manager::ProcessMessages	tests/GameCore/Messages/Manager.cpp delivery, tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/GameCore/Unit/Operations/Manager.cpp archived_skip	implemented	-
+0x2d24980	Simulation::Messages::Manager::HasPendingMessages	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
+0x2d249c0	Simulation::Messages::Manager::IsExecutingMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	-
+0x2d249d0	Simulation::Messages::Manager::IsRecording	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d249e0	Simulation::Messages::Manager::SetRecording	tests/GameCore/Messages/Manager.cpp records	implemented	Caller supplies current game turn and signal subscriber.
+0x2d24a20	Simulation::Messages::Manager::ClearRecordingQueue	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24a30	Simulation::Messages::Manager::IsPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24a40	Simulation::Messages::Manager::SetPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24ae0	Simulation::Messages::Manager::HasPlayback	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24840	Simulation::Messages::Manager::WriteRecordQueueHeader	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24bf0	Simulation::Messages::WriteRecordQueueEntry	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24880	Simulation::Messages::Manager::WriteLastRecordQueueEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Returns false on an empty queue.
+0x2d24b10	Simulation::Messages::Manager::WriteRecordQueue	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2d24c60	Simulation::Messages::Manager::ReadRecordQueue	tests/GameCore/Messages/Manager.cpp records	implemented	Truncation throws before appending an incomplete entry.
+0x2d24e40	Simulation::Messages::Manager::OnSaveComplete	tests/GameCore/Messages/Manager.cpp records	implemented	-
+0x2c7d310	GameCore::Exports::Context::ReceiveMessage	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d320	GameCore::Exports::Context::QueueMessage	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d330	GameCore::Exports::Context::ProcessMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d340	GameCore::Exports::Context::HasPendingMessages	tests/GameCore/Player/Processor.cpp test_message_context, test_handoffs, trace_handoffs	implemented	-
+0x2c7d350	GameCore::Exports::Context::SetMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d370	GameCore::Exports::Context::IsMessageRecording	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d380	GameCore::Exports::Context::SetMessagePlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d3a0	GameCore::Exports::Context::IsMessagePlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d3b0	GameCore::Exports::Context::HasMessagesToPlayback	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7d3c0	GameCore::Exports::Context::LoadMessageRecorderState	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2c7e490	GameCore::Exports::Context::Update	tests/GameCore/Player/Processor.cpp test_message_context	implemented	-
+0x2d23df0	GameCore::Exports::Context::BroadcastMessage	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
+0x2d24120	GameCore::Exports::Context::SendMessageToLocal	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Host supplies transport. Logging omitted.
+0x2d21440	GameCore::Messages::CityCommand::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d27770	GameCore::Messages::PlayerSwap::PlayerSwap()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d277b0	GameCore::Messages::PlayerSwap::PlayerSwap(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27980	GameCore::Messages::PlayerSwap::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d279b0	GameCore::Messages::PlayerSwap::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27a00	GameCore::Messages::PlayerSwap::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27a30	GameCore::Messages::PlayerSwap::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27a70	GameCore::Messages::PlayerSwap::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27120	GameCore::Messages::PlayerSnapshotStatus::PlayerSnapshotStatus()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27160	GameCore::Messages::PlayerSnapshotStatus::PlayerSnapshotStatus(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d275e0	GameCore::Messages::PlayerSnapshotStatus::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27630	GameCore::Messages::PlayerSnapshotStatus::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d276b0	GameCore::Messages::PlayerSnapshotStatus::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27720	GameCore::Messages::PlayerSnapshotStatus::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d27760	GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d264f0	GameCore::Messages::PlayerConnectionChange::PlayerConnectionChange()	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26530	GameCore::Messages::PlayerConnectionChange::PlayerConnectionChange(fields)	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26ae0	GameCore::Messages::PlayerConnectionChange::PutInBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26b20	GameCore::Messages::PlayerConnectionChange::SetFromBufferBody	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26b90	GameCore::Messages::PlayerConnectionChange::GetInstanceName	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26bc0	GameCore::Messages::PlayerConnectionChange::CreateMessage	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d26c00	GameCore::Messages::PlayerConnectionChange::GetUnreadiesTurn	tests/GameCore/Messages/Manager.cpp session_messages	implemented	-
+0x2d57dc0	Simulation::Messages::GetNumberOrHash	tests/GameCore/Player/Processor.cpp test_request_action, tests/GameCore/Messages/Manager.cpp action_requests	implemented	32-bit scalars, strings and arrays. Byte arrays are bounded at their supplied length.
+0x2c7d490	GameCore::Exports::Context::RequestAction(Hash,Id)	tests/GameCore/Player/Processor.cpp test_request_action, captured_turn	implemented	Empty map forwards to parameterized dispatch.
+0x2c7d4f0	GameCore::Exports::Context::RequestAction(Hash,Id,Parameters)	tests/GameCore/Player/Processor.cpp test_request_action, test_unready_message, tests/GameCore/Messages/Manager.cpp action_requests	implemented	Ten packet branches and five local notices. Host supplies notification delivery and localization. Uses the existing 32-bit variant model.
+0x2d26580	GameCore::Messages::PlayerConnectionChange::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d26ac0	GameCore::Messages::PlayerConnectionChange::TriggerAIUpdate	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d271c0	GameCore::Messages::PlayerSnapshotStatus::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d277f0	GameCore::Messages::PlayerSwap::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
+0x2d213d0	GameCore::Messages::CityCommand::CreateMessage	tests/GameCore/Messages/Manager.cpp registration	implemented	-

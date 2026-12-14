@@ -1,32 +1,32 @@
 rva	implementation	test	status	limits
-0x203b5d0	c6::player_operations::Request::Request	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned local parameter map
-0x2b55ff0	c6::player_operations::BaseHandler::Initialize	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Player and copied parameters
-0x2b56020	c6::player_operations::BaseHandler::MakeRequest	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Base only stores its type
-0x2b56860	c6::player_operations::Registry::RegisterName	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Per-session registry and native MakeHash
-0x2b568f0	c6::player_operations::Registry::GetKeyName	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Borrowed name or null
-0x2b56990	c6::player_operations::Registry::Initialize	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	25 names and six factory bindings. BindScript borrows the Lua host and ClanActions::Bind borrows the clan managers.
-0x2b56c40	c6::player_operations::Registry::RegisterHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Named insertion and replacement
-0x2b56d60	c6::player_operations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp handler_dispatch	implemented	Parameter overload builds a request before the second factory lookup
-0x2b56e20	c6::player_operations::Manager::MakeRequest	tests/GameCore/Player/Operations/Manager.cpp builtins, choices and tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests	implemented	32 builtin hashes and registered handlers, supplied definitions and typed values
-0x2b57540	c6::player_operations::Registry::CreateHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Request overload, calls Initialize on success
-0x2b57570	c6::player_operations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp request_gate	implemented	Request overload with supplied turn and pause state
-0x2b577a0	c6::player_operations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp handler_gate	implemented	Handler overload with optional result map
-0x2b577c0	c6::player_operations::Registry::CreateHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Type overload, missing stock factory bindings throw
-0x2b57830	c6::player_operations::Manager::GetInsertMode	tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests	implemented	Optional resolved scalar
-0x2b57890	c6::player_operations::Manager::Process	tests/GameCore/Player/Operations/Manager.cpp handler_dispatch, choices, appointments, congress_commands, congress_messages, external_calls, works_and_artifacts and tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests, live_operations	implemented	Builtin and handler dispatch with supplied manager queries, effects, typed parameters and reports
-0x2b59510	c6::player_operations::Registry::RegisterHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Hash-only insertion and replacement
-0x2b5a450	c6::player_operations::StartObserverMode::StartObserverMode	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Borrowed map and sight, external observer change
-0x2b5a470	c6::player_operations::StartObserverMode::CanStart	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Unconditional
-0x2b5a480	c6::player_operations::StartObserverMode::Start	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Live visibility increments then supplied observer change
-0x2b5a520	c6::player_operations::StartObserverMode::MakeRequest	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Stores type and copies parameters
-0x2b55fc0	c6::player_operations::BaseHandler::BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Both 32-bit sentinels and an empty owned parameter map. Derived constructors set the operation hash.
-0x26a4d70	c6::player_operations::BaseHandler::~BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned parameter map cleanup. Native deleting entry 0x2b56080 traps and stays pending.
-0x2b55fe0	c6::player_operations::BaseHandler::Initialize	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Parameter overload copies the ordered map after storing the player.
-0x2b56070	c6::player_operations::BaseHandler::GetType	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	32-bit operation hash used in MakeRequest.
-0x2b56090	c6::player_operations::BaseHandler::Start	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native ret. CanStart remains pure virtual.
-0x2b56040	c6::player_operations::BaseHandler::Write	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native success without touching the stream.
-0x2b56050	c6::player_operations::BaseHandler::Read	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native success without touching the stream.
-0x2b56d50	c6::player_operations::Registry::Uninitialize	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Native ret preserves all registered names and creators.
+0x203b5d0	GameCore::Player::Operations::Request::Request	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned local parameter map
+0x2b55ff0	GameCore::Player::Operations::BaseHandler::Initialize	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Player and copied parameters
+0x2b56020	GameCore::Player::Operations::BaseHandler::MakeRequest	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Base only stores its type
+0x2b56860	GameCore::Player::Operations::Manager::RegisterName	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Per-session registry and native MakeHash
+0x2b568f0	GameCore::Player::Operations::Manager::GetKeyName	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Borrowed name or null
+0x2b56990	GameCore::Player::Operations::Manager::Initialize	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	25 names and six factory bindings. BindScript borrows the Lua host and ClanActions::Bind borrows the clan managers.
+0x2b56c40	GameCore::Player::Operations::Manager::RegisterHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Named insertion and replacement
+0x2b56d60	Simulation::PlayerOperations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp handler_dispatch	implemented	Parameter overload builds a request before the second factory lookup
+0x2b56e20	Simulation::PlayerOperations::Manager::MakeRequest	tests/GameCore/Player/Operations/Manager.cpp builtins, choices and tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests	implemented	32 builtin hashes and registered handlers, supplied definitions and typed values
+0x2b57540	GameCore::Player::Operations::Manager::CreateHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Request overload, calls Initialize on success
+0x2b57570	Simulation::PlayerOperations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp request_gate	implemented	Request overload with supplied turn and pause state
+0x2b577a0	Simulation::PlayerOperations::Manager::CanStart	tests/GameCore/Player/Operations/Manager.cpp handler_gate	implemented	Handler overload with optional result map
+0x2b577c0	GameCore::Player::Operations::Manager::CreateHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Type overload, missing stock factory bindings throw
+0x2b57830	Simulation::PlayerOperations::Manager::GetInsertMode	tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests	implemented	Optional resolved scalar
+0x2b57890	Simulation::PlayerOperations::Manager::Process	tests/GameCore/Player/Operations/Manager.cpp handler_dispatch, choices, appointments, congress_commands, congress_messages, external_calls, works_and_artifacts and tests/GameCore/Unit/Operations/FoundReligion.cpp player_requests, live_operations	implemented	Builtin and handler dispatch with supplied manager queries, effects, typed parameters and reports
+0x2b59510	GameCore::Player::Operations::Manager::RegisterHandler	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Hash-only insertion and replacement
+0x2b5a450	GameCore::Player::Operations::StartObserverMode::StartObserverMode	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Borrowed map and sight, external observer change
+0x2b5a470	GameCore::Player::Operations::StartObserverMode::CanStart	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Unconditional
+0x2b5a480	GameCore::Player::Operations::StartObserverMode::Start	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Live visibility increments then supplied observer change
+0x2b5a520	GameCore::Player::Operations::StartObserverMode::MakeRequest	tests/GameCore/Unit/Operations/FoundReligion.cpp live_operations	implemented	Stores type and copies parameters
+0x2b55fc0	GameCore::Player::Operations::BaseHandler::BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Both 32-bit sentinels and an empty owned parameter map. Derived constructors set the operation hash.
+0x26a4d70	GameCore::Player::Operations::BaseHandler::~BaseHandler	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Owned parameter map cleanup. Native deleting entry 0x2b56080 traps and stays pending.
+0x2b55fe0	GameCore::Player::Operations::BaseHandler::Initialize	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Parameter overload copies the ordered map after storing the player.
+0x2b56070	GameCore::Player::Operations::BaseHandler::GetType	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	32-bit operation hash used in MakeRequest.
+0x2b56090	GameCore::Player::Operations::BaseHandler::Start	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native ret. CanStart remains pure virtual.
+0x2b56040	GameCore::Player::Operations::BaseHandler::Write	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native success without touching the stream.
+0x2b56050	GameCore::Player::Operations::BaseHandler::Read	tests/GameCore/Player/Operations/Manager.cpp handler_creation	implemented	Native success without touching the stream.
+0x2b56d50	GameCore::Player::Operations::Manager::Uninitialize	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Native ret preserves all registered names and creators.
 0x2b598f0	GameCore::Player::Operations::HandlerEntry::HandlerEntry	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Default name and empty factory. ID assigned by registration before use.
 0x2b59a30	GameCore::Player::Operations::HandlerEntry::operator=	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Copies ID, name and creator into the mapped value at 0x2b56d11 and 0x2b595ad. Existing registrations replace only the creator.
 0x2b59a70	GameCore::Player::Operations::HandlerEntry::~HandlerEntry	tests/GameCore/Player/Operations/Manager.cpp registration	implemented	Creator destroyed before string by C++ member lifetime, checked in emitted object code.

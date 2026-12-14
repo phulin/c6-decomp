@@ -1,83 +1,83 @@
 rva	implementation	test	status	limits
-0x2336430	c6::requirements::SimpleRequirementSet::SimpleRequirementSet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2336530	c6::requirements::SimpleRequirementSet::RemoveAllRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2336720	c6::requirements::SimpleRequirementSet::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Host supplies definition and named requirement resolution including NEVER_MET
-0x2336eb0	c6::requirements::SimpleRequirementSet::Attach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckLifetime	implemented	Local signal adapter, preserving member order and handle pairing
-0x2337000	c6::requirements::SimpleRequirementSet::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Signals changed state through synchronous adapter
-0x2337080	c6::requirements::SimpleRequirementSet::Detach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337100	c6::requirements::SimpleRequirementSet::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337110	c6::requirements::SimpleRequirementSet::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337120	c6::requirements::SimpleRequirementSet::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337130	c6::requirements::SimpleRequirementSet::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337140	c6::requirements::SimpleRequirementSet::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337150	c6::requirements::SimpleRequirementSet::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337160	c6::requirements::SimpleRequirementSet::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337170	c6::requirements::SimpleRequirementSet::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337180	c6::requirements::SimpleRequirementSet::IsTriggered	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337190	c6::requirements::SimpleRequirementSet::ResetTrigger	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckTrigger	implemented	-
-0x23371a0	c6::requirements::SimpleRequirementSet::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x23371b0	c6::requirements::SimpleRequirementSet::GetRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x23371c0	c6::requirements::SimpleRequirementSet::Has	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337210	c6::requirements::SimpleRequirementSet::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Objects expose resolved instance IDs
-0x23374f0	c6::requirements::SimpleRequirementSet::OnStateInvalid	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
-0x2337510	c6::requirements::SimpleRequirementSet::RequirementChangedState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckTrigger	implemented	Trigger dispatch and conditional reset after retesting
-0x23375b0	c6::requirements::SimpleRequirementSet::RemoveRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckAll	implemented	Swap last child and handle into first matching slot
-0x2337720	c6::requirements::TestAll::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckProgress	implemented	Weighted truncated double percentages over retained children
-0x2337850	c6::requirements::TestAll::Test	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckAll	implemented	Nonpersistent AlwaysMet children removed after scanning
-0x2337a20	c6::requirements::TestAny::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckProgress	implemented	Strict best ratio over retained positive-weight children
-0x2337b60	c6::requirements::TestAny::Test	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckAny	implemented	NeverMet children removed irrespective of persistence
-0x2338cd0	c6::requirements::ConstRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x23396e0	c6::requirements::SimpleRequirement::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	Checks context, subject and supplied nested leaves by instance ID
-0x2339b70	c6::requirements::SimpleRequirement::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233a290	c6::requirements::SimpleRequirement::Invalidate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233a400	c6::requirements::ConstRequirement::ConstRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a4c0	c6::requirements::ConstRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	Native parameters and simulator registries share read-only interface references. Simulator hooks receive the three bindings without an engine instance.
-0x233a5c0	c6::requirements::ConstRequirement::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a5d0	c6::requirements::ConstRequirement::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a5e0	c6::requirements::ConstRequirement::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a5f0	c6::requirements::ConstRequirement::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a600	c6::requirements::ConstRequirement::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a610	c6::requirements::ConstRequirement::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a620	c6::requirements::ConstRequirement::ForceState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a630	c6::requirements::ConstRequirement::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a640	c6::requirements::ConstRequirement::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a670	c6::requirements::ConstRequirement::Activate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a680	c6::requirements::ConstRequirement::Deactivate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a690	c6::requirements::ConstRequirement::IsActive	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a6a0	c6::requirements::ConstRequirement::IsEphemeral	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a6b0	c6::requirements::ConstRequirement::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a6c0	c6::requirements::ConstRequirement::GetInnerRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a6d0	c6::requirements::ConstRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a6e0	c6::requirements::ConstRequirement::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233a7c0	c6::requirements::ConstRequirement::ToString	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckCachedName	implemented	Caches the signed instance ID, colon and definition ID on first access.
-0x233a9f0	c6::requirements::ConstRequirement::Inverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233aa10	c6::requirements::ConstRequirement::OnInitialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
-0x233aae0	c6::requirements::SimpleRequirement::SimpleRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233aba0	c6::requirements::SimpleRequirement::Deactivate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233abc0	c6::requirements::SimpleRequirement::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233abd0	c6::requirements::SimpleRequirement::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233abe0	c6::requirements::SimpleRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger	implemented	Host supplies resolved definition, objects and derived initialization
-0x233ad20	c6::requirements::SimpleRequirement::Activate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ad30	c6::requirements::SimpleRequirement::ForceState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ad40	c6::requirements::SimpleRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	SetState(bool) tests active leaves via their supplied Test method
-0x233ad80	c6::requirements::SimpleRequirement::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ad90	c6::requirements::SimpleRequirement::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ada0	c6::requirements::SimpleRequirement::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233adb0	c6::requirements::SimpleRequirement::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233adc0	c6::requirements::SimpleRequirement::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ade0	c6::requirements::SimpleRequirement::IsActive	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233adf0	c6::requirements::SimpleRequirement::IsEphemeral	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ae00	c6::requirements::SimpleRequirement::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ae10	c6::requirements::SimpleRequirement::GetInnerRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ae20	c6::requirements::SimpleRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233ae30	c6::requirements::SimpleRequirement::ToString	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckCachedName	implemented	Caches the signed instance ID, colon and definition ID on first access.
-0x233b060	c6::requirements::SimpleRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger	implemented	SetState(State, bool) applies inversion then trigger conversion
-0x233b120	c6::requirements::SimpleRequirement::Inverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233b140	c6::requirements::SimpleRequirement::OnInitialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233b6d0	c6::requirements::Definition::GetProgressWeight	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233b6e0	c6::requirements::Definition::IsInverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233b6f0	c6::requirements::Definition::IsPersistent	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233b710	c6::requirements::Definition::IsTriggered	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x23f88b0	c6::requirements::SimpleRequirementSet::~SimpleRequirementSet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
-0x23f8ad0	c6::requirements::SimpleRequirement::~SimpleRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
-0x23f9990	c6::requirements::SimpleRequirementSet::Attach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Attached callback forwards new state only
+0x2336430	GameEffects::RequirementSets::SimpleRequirementSet::SimpleRequirementSet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2336530	GameEffects::RequirementSets::SimpleRequirementSet::RemoveAllRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2336720	GameEffects::RequirementSets::SimpleRequirementSet::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Host supplies definition and named requirement resolution including NEVER_MET
+0x2336eb0	GameEffects::RequirementSets::SimpleRequirementSet::Attach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckLifetime	implemented	Local signal adapter, preserving member order and handle pairing
+0x2337000	GameEffects::RequirementSets::SimpleRequirementSet::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Signals changed state through synchronous adapter
+0x2337080	GameEffects::RequirementSets::SimpleRequirementSet::Detach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337100	GameEffects::RequirementSets::SimpleRequirementSet::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337110	GameEffects::RequirementSets::SimpleRequirementSet::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337120	GameEffects::RequirementSets::SimpleRequirementSet::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337130	GameEffects::RequirementSets::SimpleRequirementSet::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337140	GameEffects::RequirementSets::SimpleRequirementSet::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337150	GameEffects::RequirementSets::SimpleRequirementSet::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337160	GameEffects::RequirementSets::SimpleRequirementSet::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337170	GameEffects::RequirementSets::SimpleRequirementSet::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337180	GameEffects::RequirementSets::SimpleRequirementSet::IsTriggered	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337190	GameEffects::RequirementSets::SimpleRequirementSet::ResetTrigger	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckTrigger	implemented	-
+0x23371a0	GameEffects::RequirementSets::SimpleRequirementSet::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x23371b0	GameEffects::RequirementSets::SimpleRequirementSet::GetRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x23371c0	GameEffects::RequirementSets::SimpleRequirementSet::Has	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337210	GameEffects::RequirementSets::SimpleRequirementSet::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Objects expose resolved instance IDs
+0x23374f0	GameEffects::RequirementSets::SimpleRequirementSet::OnStateInvalid	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	-
+0x2337510	GameEffects::RequirementSets::SimpleRequirementSet::RequirementChangedState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckTrigger	implemented	Trigger dispatch and conditional reset after retesting
+0x23375b0	GameEffects::RequirementSets::SimpleRequirementSet::RemoveRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet, CheckAll	implemented	Swap last child and handle into first matching slot
+0x2337720	GameEffects::RequirementSets::TestAll::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckProgress	implemented	Weighted truncated double percentages over retained children
+0x2337850	GameEffects::RequirementSets::TestAll::Test	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckAll	implemented	Nonpersistent AlwaysMet children removed after scanning
+0x2337a20	GameEffects::RequirementSets::TestAny::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckProgress	implemented	Strict best ratio over retained positive-weight children
+0x2337b60	GameEffects::RequirementSets::TestAny::Test	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckAny	implemented	NeverMet children removed irrespective of persistence
+0x2338cd0	GameEffects::Requirements::ConstRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x23396e0	GameEffects::Requirements::SimpleRequirement::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	Checks context, subject and supplied nested leaves by instance ID
+0x2339b70	GameEffects::Requirements::SimpleRequirement::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233a290	GameEffects::Requirements::SimpleRequirement::Invalidate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233a400	GameEffects::Requirements::ConstRequirement::ConstRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a4c0	GameEffects::Requirements::ConstRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	Native parameters and simulator registries share read-only interface references. Simulator hooks receive the three bindings without an engine instance.
+0x233a5c0	GameEffects::Requirements::ConstRequirement::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a5d0	GameEffects::Requirements::ConstRequirement::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a5e0	GameEffects::Requirements::ConstRequirement::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a5f0	GameEffects::Requirements::ConstRequirement::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a600	GameEffects::Requirements::ConstRequirement::GetSubject	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a610	GameEffects::Requirements::ConstRequirement::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a620	GameEffects::Requirements::ConstRequirement::ForceState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a630	GameEffects::Requirements::ConstRequirement::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a640	GameEffects::Requirements::ConstRequirement::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a670	GameEffects::Requirements::ConstRequirement::Activate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a680	GameEffects::Requirements::ConstRequirement::Deactivate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a690	GameEffects::Requirements::ConstRequirement::IsActive	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a6a0	GameEffects::Requirements::ConstRequirement::IsEphemeral	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a6b0	GameEffects::Requirements::ConstRequirement::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a6c0	GameEffects::Requirements::ConstRequirement::GetInnerRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a6d0	GameEffects::Requirements::ConstRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a6e0	GameEffects::Requirements::ConstRequirement::References	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233a7c0	GameEffects::Requirements::ConstRequirement::ToString	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckCachedName	implemented	Caches the signed instance ID, colon and definition ID on first access.
+0x233a9f0	GameEffects::Requirements::ConstRequirement::Inverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233aa10	GameEffects::Requirements::ConstRequirement::OnInitialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckConstant	implemented	-
+0x233aae0	GameEffects::Requirements::SimpleRequirement::SimpleRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233aba0	GameEffects::Requirements::SimpleRequirement::Deactivate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233abc0	GameEffects::Requirements::SimpleRequirement::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233abd0	GameEffects::Requirements::SimpleRequirement::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233abe0	GameEffects::Requirements::SimpleRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger	implemented	Host supplies resolved definition, objects and derived initialization
+0x233ad20	GameEffects::Requirements::SimpleRequirement::Activate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ad30	GameEffects::Requirements::SimpleRequirement::ForceState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ad40	GameEffects::Requirements::SimpleRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	SetState(bool) tests active leaves via their supplied Test method
+0x233ad80	GameEffects::Requirements::SimpleRequirement::GetDefinition	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ad90	GameEffects::Requirements::SimpleRequirement::GetContext	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ada0	GameEffects::Requirements::SimpleRequirement::GetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233adb0	GameEffects::Requirements::SimpleRequirement::IsMet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233adc0	GameEffects::Requirements::SimpleRequirement::GetProgress	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ade0	GameEffects::Requirements::SimpleRequirement::IsActive	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233adf0	GameEffects::Requirements::SimpleRequirement::IsEphemeral	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ae00	GameEffects::Requirements::SimpleRequirement::GetOnStateChanged	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ae10	GameEffects::Requirements::SimpleRequirement::GetInnerRequirements	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ae20	GameEffects::Requirements::SimpleRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233ae30	GameEffects::Requirements::SimpleRequirement::ToString	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckCachedName	implemented	Caches the signed instance ID, colon and definition ID on first access.
+0x233b060	GameEffects::Requirements::SimpleRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger	implemented	SetState(State, bool) applies inversion then trigger conversion
+0x233b120	GameEffects::Requirements::SimpleRequirement::Inverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233b140	GameEffects::Requirements::SimpleRequirement::OnInitialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233b6d0	GameEffects::SimpleRequirementDefinition::GetProgressWeight	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233b6e0	GameEffects::SimpleRequirementDefinition::IsInverse	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233b6f0	GameEffects::SimpleRequirementDefinition::IsPersistent	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x233b710	GameEffects::SimpleRequirementDefinition::IsTriggered	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
+0x23f88b0	GameEffects::RequirementSets::SimpleRequirementSet::~SimpleRequirementSet	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
+0x23f8ad0	GameEffects::Requirements::SimpleRequirement::~SimpleRequirement	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLifetime	implemented	-
+0x23f9990	GameEffects::RequirementSets::SimpleRequirementSet::Attach	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckSet	implemented	Attached callback forwards new state only

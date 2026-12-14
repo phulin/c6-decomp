@@ -1,31 +1,31 @@
 rva	implementation	test	status	limits
-0x28e4750	c6::initialization::Configuration::GetRuleSet	tests/GameCore/Lua/Properties.cpp configuration	implemented	Borrowed narrow string from GAME_ROOT.
-0x28e4770	c6::initialization::Configuration::SetRuleSet	tests/GameCore/Lua/Properties.cpp configuration	implemented	GAME_ROOT child allocated on first set. Null removes the key.
-0x28e4850	c6::initialization::Configuration::GetTurnTimerType	tests/GameCore/Lua/Properties.cpp configuration	implemented	Signed timer ID in GAME_ROOT.
-0x28e4d20	c6::initialization::Configuration::IsLAN	tests/GameCore/Lua/Properties.cpp configuration	implemented	Unsigned game mode comparison.
-0x28e4e60	c6::initialization::Configuration::GetGameMode	tests/GameCore/Lua/Properties.cpp configuration	implemented	Decoded game mode bits.
-0x28ea3e0	c6::initialization::MapConfiguration::IsRandomMapScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Boolean map option in MAP_ROOT.
-0x28ea460	c6::initialization::MapConfiguration::GetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Direct UTF-16 or translation through 260 code units. Valid UTF input. Host diagnostics excluded.
-0x28ea600	c6::initialization::MapConfiguration::GetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Narrow copy or translation through 260 bytes. Valid UTF input. Host diagnostics and errno excluded.
-0x28ea6c0	c6::initialization::MapConfiguration::SetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	UTF-16 path stored in the live MAP_ROOT.
-0x28ea700	c6::initialization::MapConfiguration::GetMapImportFilename	tests/GameCore/Lua/Properties.cpp configuration	implemented	Narrow copy or translation through 260 bytes. Valid UTF input. Host diagnostics and errno excluded.
-0x28ea7c0	c6::initialization::MapConfiguration::SetMapImportFilename	tests/GameCore/Lua/Properties.cpp configuration	implemented	UTF-16 path stored in the live MAP_ROOT.
-0x28ea820	c6::initialization::MapConfiguration::IsRandomMapSize	tests/GameCore/Lua/Properties.cpp configuration	implemented	Boolean map option in MAP_ROOT.
-0x28eb2f0	c6::initialization::Slot::GetCivilizationLevelTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	Decoded level name. Empty and absent level names share the null result.
-0x28ebf60	c6::initialization::Slot::SetStartingEraTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	UNDEFINED removes the key case-insensitively. Null and empty select the default era.
-0x28ec020	c6::initialization::Slot::GetColor	tests/GameCore/Lua/Properties.cpp configuration	implemented	Missing color decodes to zero. An explicit all-ones color remains -1.
-0x28ec0b0	c6::initialization::Slot::GetStartingEraTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	UNDEFINED at 0x2f25d7a for absent keys and DEFAULT at 0x2f3e33d for empty or untyped values.
-0x2c7e600	c6::initialization::Configuration::GetRootValues	tests/GameCore/Lua/Properties.cpp configuration	implemented	Live root containing the decoded views and raw variant maps.
+0x28e4750	GameCore::Configuration::Game::Instance::GetRuleSet	tests/GameCore/Lua/Properties.cpp configuration	implemented	Borrowed narrow string from GAME_ROOT.
+0x28e4770	GameCore::Configuration::Game::Instance::SetRuleSet	tests/GameCore/Lua/Properties.cpp configuration	implemented	GAME_ROOT child allocated on first set. Null removes the key.
+0x28e4850	GameCore::Configuration::Game::Instance::GetTurnTimerType	tests/GameCore/Lua/Properties.cpp configuration	implemented	Signed timer ID in GAME_ROOT.
+0x28e4d20	GameCore::Configuration::Game::Instance::IsLAN	tests/GameCore/Lua/Properties.cpp configuration	implemented	Unsigned game mode comparison.
+0x28e4e60	GameCore::Configuration::Game::Instance::GetGameMode	tests/GameCore/Lua/Properties.cpp configuration	implemented	Decoded game mode bits.
+0x28ea3e0	GameCore::Configuration::Map::Instance::IsRandomMapScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Boolean map option in MAP_ROOT.
+0x28ea460	GameCore::Configuration::Map::Instance::GetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Direct UTF-16 or translation through 260 code units. Valid UTF input. Host diagnostics excluded.
+0x28ea600	GameCore::Configuration::Map::Instance::GetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	Narrow copy or translation through 260 bytes. Valid UTF input. Host diagnostics and errno excluded.
+0x28ea6c0	GameCore::Configuration::Map::Instance::SetScript	tests/GameCore/Lua/Properties.cpp configuration	implemented	UTF-16 path stored in the live MAP_ROOT.
+0x28ea700	GameCore::Configuration::Map::Instance::GetMapImportFilename	tests/GameCore/Lua/Properties.cpp configuration	implemented	Narrow copy or translation through 260 bytes. Valid UTF input. Host diagnostics and errno excluded.
+0x28ea7c0	GameCore::Configuration::Map::Instance::SetMapImportFilename	tests/GameCore/Lua/Properties.cpp configuration	implemented	UTF-16 path stored in the live MAP_ROOT.
+0x28ea820	GameCore::Configuration::Map::Instance::IsRandomMapSize	tests/GameCore/Lua/Properties.cpp configuration	implemented	Boolean map option in MAP_ROOT.
+0x28eb2f0	GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	Decoded level name. Empty and absent level names share the null result.
+0x28ebf60	GameCore::Configuration::Player::Instance::SetStartingEraTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	UNDEFINED removes the key case-insensitively. Null and empty select the default era.
+0x28ec020	GameCore::Configuration::Player::Instance::GetColor	tests/GameCore/Lua/Properties.cpp configuration	implemented	Missing color decodes to zero. An explicit all-ones color remains -1.
+0x28ec0b0	GameCore::Configuration::Player::Instance::GetStartingEraTypeName	tests/GameCore/Lua/Properties.cpp configuration	implemented	UNDEFINED at 0x2f25d7a for absent keys and DEFAULT at 0x2f3e33d for empty or untyped values.
+0x2c7e600	GameCore::Configuration::Game::Instance::GetRootValues	tests/GameCore/Lua/Properties.cpp configuration	implemented	Live root containing the decoded views and raw variant maps.
 0x2cb2450	GameCore::Lua::IFreeCities::lGetLocation	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
 0x2cb2480	GameCore::Lua::IFreeCities::lGetPlot	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
 0x2cb2500	GameCore::Lua::IFreeCities::lGetIndex	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
 0x2cb2510	GameCore::Lua::IFreeCities::lGetX	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
 0x2cb2520	GameCore::Lua::IFreeCities::lGetY	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
 0x2cb2530	GameCore::Lua::IFreeCities::lGetUrbanDefenses	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped free city, retaining plot identity through the existing map binding.
-0x2cb2630	c6::FreeCity::GetLocation	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
-0x2cb2690	c6::FreeCity::GetIndex	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
-0x2cb26a0	c6::FreeCity::GetX	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
-0x2cb26b0	c6::FreeCity::GetY	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
+0x2cb2630	GameCore::FreeCities::Instance::GetLocation	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
+0x2cb2690	GameCore::FreeCities::Instance::GetIndex	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
+0x2cb26a0	GameCore::FreeCities::Instance::GetX	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
+0x2cb26b0	GameCore::FreeCities::Instance::GetY	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the free city record directly, including inactive records.
 0x2cb7530	GameCore::Lua::IGameConfiguration::GetInstance	tests/GameCore/Lua/Properties.cpp configuration	implemented	Uses the Lua state’s bound game configuration.
 0x2cb7610	GameCore::Lua::IGameConfiguration::lGetValue	tests/GameCore/Lua/Properties.cpp configuration	implemented	Number before name, no results for invalid or missing keys. Loaded variants use the existing Lua property conversion.
 0x2cb76b0	GameCore::Lua::IGameConfiguration::lGetStartTurn	tests/GameCore/Lua/Properties.cpp configuration	implemented	Uses the Lua state’s bound game configuration.
@@ -57,9 +57,9 @@ rva	implementation	test	status	limits
 0x2cd6f50	GameCore::Lua::IPlayerConfiguration::lGetColor	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped live player slot. Signed 32-bit IDs and borrowed names.
 0x2cd6f60	GameCore::Lua::IPlayerConfiguration::lGetSlotStatus	tests/GameCore/Lua/Properties.cpp configuration	implemented	Scoped live player slot. Signed 32-bit IDs and borrowed names.
 0x2ce75d0	Lua::Details::Push	tests/GameCore/Lua/Properties.cpp configuration	implemented	PlotCoord overload. Lowercase x and y at 0x2f567ca and 0x2f5aa0c.
-0x2d0f550	c6::initialization::StartRegions::GetStartPosInfo	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the explicit start tree by plot without insertion.
-0x2d0f5b0	c6::initialization::StartRegions::GetStartPosType	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the explicit start tree by plot without insertion.
-0x2d134e0	c6::initialization::StartPositions::None	tests/GameCore/Lua/Properties.cpp configuration	implemented	Uses the StartPosType constructor with type zero and index -1.
+0x2d0f550	GameCore::Map::StartPositioner::GetStartPosInfo	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the explicit start tree by plot without insertion.
+0x2d0f5b0	GameCore::Map::StartPositioner::GetStartPosType	tests/GameCore/Lua/Properties.cpp configuration	implemented	Reads the explicit start tree by plot without insertion.
+0x2d134e0	GameCore::Map::StartPosInfo::None	tests/GameCore/Lua/Properties.cpp configuration	implemented	Uses the StartPosType constructor with type zero and index -1.
 0x2d478a0	GameCore::Lua::IWorldBuilderPlayerManager::lGetStartPositionInfo	tests/GameCore/Lua/Properties.cpp configuration	implemented	Read-only explicit starts. Jump table 0x2f88aa0 selects player, leader, civilization or random type fields.
 0x2d479f0	GameCore::Lua::IWorldBuilderPlayerManager::lGetStartPositionPlayer	tests/GameCore/Lua/Properties.cpp configuration	implemented	Only player starts return an index. Invalid and other starts yield -1.
 0x2d48240	GameCore::Player::UnitID::Set	tests/GameCore/Lua/Properties.cpp configuration	implemented	Copies the 16-bit owner and 32-bit ID in order, preserving the destination type.

@@ -1,17 +1,17 @@
 rva	implementation	test	status	limits
-0x28ea2c0	c6::initialization::MapConfiguration::MapConfiguration	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Starts unbound.
-0x28ea2d0	c6::initialization::MapConfiguration::Reset	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Clears the nested map in place.
-0x28ea300	c6::initialization::MapConfiguration::Initialize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Parent owns the nested property map. Rejects malformed MAP_ROOT.
-0x28ea3c0	c6::initialization::MapConfiguration::BindEntries	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Only MAP_SIZE has a default.
-0x28ea400	c6::initialization::MapConfiguration::HasScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Tests the variant array flag, count and type.
-0x28ea510	c6::initialization::MapConfiguration::GetScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Valid UTF-8 and UTF-16LE. Host conversion failure and diagnostic callbacks unverified.
-0x28ea6e0	c6::initialization::MapConfiguration::SetScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Narrow string overload. Host key-change notifications omitted.
-0x28ea7e0	c6::initialization::MapConfiguration::GetMapWorldWrap	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Reads MAP_WRAP_ON.
-0x28ea800	c6::initialization::MapConfiguration::SetMapWorldWrap	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Host key-change notifications omitted.
-0x28ea840	c6::initialization::MapConfiguration::IsWorldBuilder	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Explicit flag or case-insensitive .Civ6Map extension in a fixed path buffer.
-0x28ea9b0	c6::initialization::MapConfiguration::SetWorldBuilder	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Writes a Boolean without changing the script.
-0x28ea9d0	c6::initialization::MapConfiguration::GetMapSize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Signed variant conversion.
-0x28ea9f0	c6::initialization::MapConfiguration::SetMapSize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Host key-change notifications omitted.
-0x28eaa10	c6::initialization::MapConfiguration::GetRandomSeed	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Unsigned variant conversion. No RNG draw.
-0x28eaa30	c6::initialization::map_configuration::GetInstance	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Current game configuration supplied explicitly.
-0x2973e40	c6::initialization::MapConfiguration::GetValues	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Borrowed map after initialization.
+0x28ea2c0	GameCore::Configuration::Map::Instance::Instance	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Starts unbound.
+0x28ea2d0	GameCore::Configuration::Map::Instance::Reset	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Clears the nested map in place.
+0x28ea300	GameCore::Configuration::Map::Instance::Initialize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Parent owns the nested property map. Rejects malformed MAP_ROOT.
+0x28ea3c0	GameCore::Configuration::Map::Instance::BindEntries	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Only MAP_SIZE has a default.
+0x28ea400	GameCore::Configuration::Map::Instance::HasScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Tests the variant array flag, count and type.
+0x28ea510	GameCore::Configuration::Map::Instance::GetScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Valid UTF-8 and UTF-16LE. Host conversion failure and diagnostic callbacks unverified.
+0x28ea6e0	GameCore::Configuration::Map::Instance::SetScript	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Narrow string overload. Host key-change notifications omitted.
+0x28ea7e0	GameCore::Configuration::Map::Instance::GetMapWorldWrap	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Reads MAP_WRAP_ON.
+0x28ea800	GameCore::Configuration::Map::Instance::SetMapWorldWrap	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Host key-change notifications omitted.
+0x28ea840	GameCore::Configuration::Map::Instance::IsWorldBuilder	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Explicit flag or case-insensitive .Civ6Map extension in a fixed path buffer.
+0x28ea9b0	GameCore::Configuration::Map::Instance::SetWorldBuilder	tests/GameCore/Configuration/Map/Instance.cpp scripts	implemented	Writes a Boolean without changing the script.
+0x28ea9d0	GameCore::Configuration::Map::Instance::GetMapSize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Signed variant conversion.
+0x28ea9f0	GameCore::Configuration::Map::Instance::SetMapSize	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Host key-change notifications omitted.
+0x28eaa10	GameCore::Configuration::Map::Instance::GetRandomSeed	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Unsigned variant conversion. No RNG draw.
+0x28eaa30	Simulation::Initialization::MapConfiguration::GetInstance	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Current game configuration supplied explicitly.
+0x2973e40	GameCore::Configuration::Map::Instance::GetValues	tests/GameCore/Configuration/Map/Instance.cpp binding	implemented	Borrowed map after initialization.

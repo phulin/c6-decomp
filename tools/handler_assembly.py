@@ -7,10 +7,10 @@ from inventory import ROOT, digest, require
 from special_members import Native, compile_probe, objdump, relocated_body, require_return
 
 SLOTS = "000f2824074ff04f6819c1f305137abab3de22ba873acb8968ee89588f3184db"
-# Native family, simulator namespace, PLT address of D2, complete slot, deleting slot.
+# Native family, PLT address of D2, complete slot, deleting slot.
 FAMILIES = {
-    "Commands": ("unit_commands", 0x1f0bb30, "0x2d7d1c0", "0x2d7e940"),
-    "Operations": ("skip_turn", 0x1ee23e0, "0x2d95620", "0x2d96880"),
+    "Commands": (0x1f0bb30, "0x2d7d1c0", "0x2d7e940"),
+    "Operations": (0x1ee23e0, "0x2d95620", "0x2d96880"),
 }
 DELETE = 0x1e79f60
 
@@ -57,15 +57,15 @@ def check_builder_handlers(native, types, slots):
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
-using Params = c6::skip_turn::Parameters;
+using Params = Simulation::SkipTurn::Parameters;
 extern "C" void release_params(Params* p) { delete p; }
 """
     families = {
-        "BuildRoute": ("c6::builder::RouteParameters", "0x2d99360", "0x2d991f0",
+        "BuildRoute": ("Simulation::Builder::RouteParameters", "0x2d99360", "0x2d991f0",
                        ("0x2d98e70", "0x2d98fc0"), ("0x2dc5450", "0x2dc58f0")),
-        "Pillage": ("c6::unit_operations::PillageParameters", "0x2da5d70", "0x2da5be0",
+        "Pillage": ("Simulation::UnitOperations::PillageParameters", "0x2da5d70", "0x2da5be0",
                     ("0x2da53f0", "0x2da5820"), ("0x2dc6dd0", "0x2da5820")),
-        "Repair": ("c6::unit_operations::RepairParameters", "0x2daa7a0", "0x2daa660",
+        "Repair": ("Simulation::UnitOperations::RepairParameters", "0x2daa7a0", "0x2daa660",
                    ("0x2daa2b0", "0x2daa430"), ("0x2dc7c60", "0x2daa430")),
     }
     for cls, expected in {
@@ -129,14 +129,13 @@ def check():
     base_source = '#include "GameCore/Unit/Commands/Handlers.hpp"\n'
     source = "".join(f'#include "{p}.hpp"\n' for p in sorted({modules[a] for a in records}))
     imports = {DELETE: "_ZdlPv"}
-    for family, (namespace, plt, complete, deleting) in FAMILIES.items():
-        root = f"GameCore::Unit::{family}::BaseHandler"
-        base = f"c6::{namespace}::BaseHandler"
-        check_slots(slots[root], complete, deleting)
-        imports[plt] = symbol(root, "D2")
+    for family, (plt, complete, deleting) in FAMILIES.items():
+        base = f"GameCore::Unit::{family}::BaseHandler"
+        check_slots(slots[base], complete, deleting)
+        imports[plt] = symbol(base, "D2")
         require(native.raw[complete] == [(imports[plt], 1)] and native.body(complete) == ("ret",)
-                and native.raw[deleting] == [(symbol(root, "D0"), 2)] and native.body(deleting) == ("ud2",)
-                and any(r["external"] == "__cxa_pure_virtual" for r in slots[root]), root)
+                and native.raw[deleting] == [(symbol(base, "D0"), 2)] and native.body(deleting) == ("ud2",)
+                and any(r["external"] == "__cxa_pure_virtual" for r in slots[base]), base)
         require(records[complete] == base + "::~BaseHandler", base)
         base_source += f"{base}::~BaseHandler() = default;\n"
         base_source += f'extern "C" void complete_{family}({base}* p) {{ p->~BaseHandler(); }}\n'
@@ -146,16 +145,15 @@ def check():
     for address, impl in records.items():
         owner = methods[address]["owner"]
         family = owner.split("::")[2]
-        namespace, plt, complete, deleting = FAMILIES[family]
-        root = f"GameCore::Unit::{family}::BaseHandler"
-        base = f"c6::{namespace}::BaseHandler"
+        plt, complete, deleting = FAMILIES[family]
+        base = f"GameCore::Unit::{family}::BaseHandler"
         target, method = impl.rsplit("::", 1)
         require(method == "~" + target.split("::")[-1], impl)
         text = (ROOT / "src" / (modules[address] + ".cpp")).read_text()
         require(re.search(rf"// Linux XP2 RVA {address}\n(?:// Linux XP2 RVA 0x\w+\n)?"
                           rf"{method[1:]}::{method}\(\) = default;", text), impl)
-        check_bases(types, owner, root)
-        if owner == root:
+        check_bases(types, owner, base)
+        if owner == base:
             require(target == base, address)
             if address == deleting:
                 require(base_code[symbol(base, "D0")] == ((b"\x0f\x0b", "ud2"),), address)
@@ -170,7 +168,8 @@ def check():
         check_slots(slots[owner], complete, address)
         require(native.raw[address] == [(symbol(owner, "D0"), 18)], address)
         require(methods[address]["declaration"] == "virtual ~" + owner.split("::")[-1] + "();", owner)
-        source += f"static_assert(std::is_same_v<{owner}, {target}> && !std::is_abstract_v<{target}>);\n"
+        require(owner == target, address)
+        source += f"static_assert(!std::is_abstract_v<{target}>);\n"
         source += f"{impl}() = default;\n"
         source += f'extern "C" {base}* cast_{address}({target}* p) {{ return p; }}\n'
         handlers[address] = (target, base, plt)

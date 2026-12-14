@@ -1,76 +1,76 @@
 rva	implementation	test	status	limits
-0x1fe56c0	c6::found_city::CityDistricts::GetList	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
-0x200dd00	c6::found_city::CityDistricts::begin	tests/GameCore/City/Districts.cpp city_roster	implemented	Const iterator used by Transfer.
-0x200dd10	c6::found_city::CityDistricts::end	tests/GameCore/City/Districts.cpp city_roster	implemented	Const iterator used by Transfer.
-0x24200d0	c6::DistrictProduction::ChangeExtraDistricts	tests/GameCore/City/Districts.cpp counts	implemented	Signed 32-bit addition.
-0x2424410	c6::PlayerDistrictProduction::AddFeatureRequiredForSpecialtyDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature vector.
-0x2424430	c6::PlayerDistrictProduction::RemoveFeatureRequiredForSpecialtyDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature vector.
-0x24244f0	c6::PlayerDistrictProduction::AddDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized district vector.
-0x2424510	c6::PlayerDistrictProduction::RemoveDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized district vector.
-0x26ad7d0	c6::district_placement::World::CanBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Resolved collection indices. True indicates a prohibition.
-0x2857780	c6::CityBuildQueue::GetValidFeatureForDistrict	tests/GameCore/City/Districts.cpp modifiers	implemented	-
-0x285c160	c6::CityBuildQueue::SetModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Appends duplicate pairs.
-0x285c180	c6::CityBuildQueue::GetModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	-
-0x285c1a0	c6::CityBuildQueue::RemoveModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Erases all matching pairs.
-0x285c490	c6::CityBuildQueue::RemoveDistrictDependentBuildings	tests/GameCore/City/Districts.cpp district_removal	implemented	Bound building definitions and resolved prerequisite references.
-0x285c510	c6::CityBuildQueue::RemoveDistrictBuildings	tests/GameCore/City/Districts.cpp district_removal	implemented	Initialized construction plots and building definitions.
-0x285cc60	c6::city_transfer::CityRules::RemoveDistrict(instance)	tests/GameCore/City/Districts.cpp district_removal	implemented	Unfinished instance only. Live placement and optional queue observers.
-0x285ccc0	c6::city_transfer::CityRules::OnDistrictRemoved	tests/GameCore/City/Districts.cpp district_removal	implemented	Queue branches for completed and unfinished instances.
-0x285cd30	c6::CityBuildQueue::GetRequiredDistrict	tests/GameCore/City/Districts.cpp district_removal	implemented	Uses resolved definition references.
-0x285fa70	c6::found_city::CityDistricts::Begin	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
-0x285fa80	c6::found_city::CityDistricts::End	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
-0x285fd20	c6::DistrictProduction::GetExtraDistricts	tests/GameCore/City/Districts.cpp counts	implemented	-
-0x285fe70	c6::map_turn::RiverManager::GetRiverForFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
-0x28607a0	c6::CityBuildQueue::SetDistrictPlacement(DistrictWork, PlotCoord)	tests/GameCore/City/Districts.cpp creation	implemented	Delegates to the coordinate overload.
-0x286e2c0	c6::district_placement::World::EditDistrictAt	tests/GameCore/City/Districts.cpp creation, city_roster	implemented	Plot district ID resolves through the player roster. External ID-less fixtures use the city projection.
-0x2884c20	c6::found_city::CityDistricts::InitializeLists	tests/GameCore/City/Districts.cpp city_roster	implemented	Queries definition count when a catalog is bound. No list mutation.
-0x2884c30	c6::found_city::CityDistricts::EditPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
-0x2884d90	c6::found_city::CityDistricts::Initialize	tests/GameCore/City/Districts.cpp city_roster	implemented	Parent and extra district count. Initialized production holds the counter.
-0x2884dd0	c6::found_city::CityDistricts::GetPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
-0x2884e10	c6::district_placement::Construction::Create	tests/GameCore/City/Districts.cpp creation, city_roster	implemented	City and plot store full IDs before completion. Allocation failure can be supplied.
-0x2884ed0	c6::found_city::CityDistricts::EditOwnerDistricts	tests/GameCore/City/Districts.cpp city_roster	implemented	Uses player manager or directly bound roster in isolated production.
-0x2884ee0	c6::district_placement::Construction::Create(x,y)	tests/GameCore/City/Districts.cpp city_roster	implemented	Plot coordinate overload receives flags unchanged.
-0x28850e0	c6::found_city::CityDistricts::RemoveDistrict(type)	tests/GameCore/City/Districts.cpp district_removal	implemented	First type match using the owner's definitions.
-0x2885100	c6::found_city::CityDistricts::RemoveDistrict(instance)	tests/GameCore/City/Districts.cpp district_removal	implemented	Requires live placement. Completed buildings removed before queue and district cleanup.
-0x2885230	c6::found_city::CityDistricts::EditDistrict	tests/GameCore/City/Districts.cpp city_roster	implemented	Skips unoccupied slots and compares exact types.
-0x28852c0	c6::found_city::CityDistricts::Find	tests/GameCore/City/Districts.cpp city_roster	implemented	Recycled player slots, no city membership test.
-0x28852e0	c6::found_city::CityDistricts::GetOwnerDistricts	tests/GameCore/City/Districts.cpp city_roster	implemented	Uses player manager or directly bound roster in isolated production.
-0x28854e0	c6::DistrictProduction::GetNumDistricts	tests/GameCore/City/Districts.cpp counts	implemented	City order with resolved or missing district references.
-0x2885620	c6::DistrictProduction::GetNumAllowedDistricts	tests/GameCore/City/Districts.cpp counts	implemented	Supplied population parameter.
-0x2885670	c6::DistrictProduction::GetNumDistrictsOfType	tests/GameCore/City/Districts.cpp counts	implemented	Initialized definitions and city roster.
-0x2885930	c6::DistrictProduction::IsComplete(DistrictWork*)	tests/GameCore/City/Districts.cpp front_results	implemented	-
-0x28863c0	c6::found_city::CityDistricts::GetDistrictByID	tests/GameCore/City/Districts.cpp city_roster	implemented	Rejects UINT32_MAX, ignores generation.
-0x28863e0	c6::found_city::CityDistricts::EditDistrictByID	tests/GameCore/City/Districts.cpp city_roster	implemented	Rejects UINT32_MAX, ignores generation.
-0x2886400	c6::found_city::CityDistricts::GetDistrictByIndex	tests/GameCore/City/Districts.cpp city_roster	implemented	Bounds checked before owner lookup.
-0x2886450	c6::found_city::CityDistricts::EditDistrictByIndex	tests/GameCore/City/Districts.cpp city_roster	implemented	Bounds checked before owner lookup.
-0x2886570	c6::DistrictProduction::GetNext	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved city district order including null slots.
-0x28869c0	c6::DistrictProduction::GetMatchPillaged	tests/GameCore/City/Districts.cpp public_admission	implemented	-
-0x2886b70	c6::DistrictProduction::GetMatchPillaged predicate	tests/GameCore/City/Districts.cpp public_admission	implemented	-
-0x2886de0	c6::found_city::CityDistricts::GetCity	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized parent.
-0x2886e90	c6::found_city::CityDistricts::EditCity	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized parent.
-0x28b9f30	c6::district_placement::World::RemoveOnePerRiverDistrictFromCities	tests/GameCore/City/Districts.cpp river_conflict	implemented	Requires live river data, player lists and bound placement for competing sites.
-0x28bdc60	c6::CityBuildQueue::SetDistrictPlacement(DistrictWork, x, y)	tests/GameCore/City/Districts.cpp creation, clearing	implemented	City resolved through its district roster. Local visibility and event sinks supplied.
-0x291eb70	c6::DistrictWork::IsSpecialty	tests/GameCore/City/Districts.cpp counts	implemented	Uses production definition population flag.
-0x2a3b570	c6::district_placement::World::SetDistrictType(Id, Id, Id, Id)	tests/GameCore/City/Districts.cpp setter	implemented	Delegates to the plot overload.
-0x2a3b5b0	c6::district_placement::World::SetDistrictType(Plot*, Id, Id)	tests/GameCore/City/Districts.cpp setter, creation, creation_yields	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
-0x2a3b740	c6::district_placement::World::DestroyDistrict	tests/GameCore/City/Districts.cpp setter	implemented	Resolved plot, district and parent city. Calls city destruction with live reporting hooks.
-0x2a3b780	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/GameCore/City/Districts.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
-0x2a3e2c0	c6::map_turn::RiverManager::GetRiverEdgesAtPlot	tests/GameCore/City/Districts.cpp rivers	implemented	-
-0x2a3e2e0	c6::map_turn::RiverManager::HasDistrictOnFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
-0x2a5a6a0	c6::PlayerDistrictProduction::IsCityProductionBanned	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved district production ban list.
-0x2ae1800	c6::PlayerDistrictProduction::AddDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Appends duplicates.
-0x2ae18a0	c6::PlayerDistrictProduction::RemoveDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	First match only.
-0x2ae1a10	c6::PlayerDistrictProduction::AwardDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Supplied player GrantYield. Observer text omitted.
-0x2ae2100	c6::PlayerDistrictProduction::GetDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	-
-0x2ae2130	c6::PlayerDistrictProduction::HasAnyRequiredFeatures	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature counts.
-0x2ae21a0	c6::PlayerDistrictProduction::HasThisRequiredFeatureForSpecialtyDistrict	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature counts and definitions.
-0x2ae2530	c6::district_placement::World::GetNumDistrictsOfType	tests/GameCore/City/Districts.cpp counts, city_roster	implemented	Counts registered player slots. Isolated ID-less fixtures use city projections.
-0x2ae2fb0	c6::DistrictCreateYield::Matches	tests/GameCore/City/Districts.cpp creation_yields	implemented	Yield and district removal predicate.
-0x2bd5920	c6::district_placement::World::CanHaveDistrict(Plot*, Id, Id, Hash)	tests/GameCore/City/Districts.cpp ownership, production	implemented	Live map and player slots. Potential site permissions.
-0x2bd5bc0	c6::district_placement::World::CanHaveCanal	tests/GameCore/City/Districts.cpp water	implemented	Supplied hill and shallow terrain rows.
-0x2bd64d0	c6::district_placement::World::GetCanalDistrict	tests/GameCore/City/Districts.cpp water	implemented	Resolved XP2 indices or base order when omitted.
-0x2bd6610	c6::district_placement::World::IsAdjacentToCanalWonder	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved XP2 canal flags in building collection order.
-0x2de56e0	c6::map_turn::RiverDataModel::GetRiverForFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
-0x2de5bb0	c6::map_turn::RiverDataModel::GetRiverEdgesAtPlot	tests/GameCore/City/Districts.cpp rivers	implemented	Plot pairs from supplied data or live river edge edits.
-0x2de5c40	c6::map_turn::RiverDataModel::CanBeFlooded	tests/GameCore/City/Districts.cpp rivers	implemented	-
-0x2de5c70	c6::map_turn::RiverDataModel::HasDistrictOnFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	Live district. Missing district owner defaults to plot owner.
+0x1fe56c0	Simulation::FoundCity::CityDistricts::GetList	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
+0x200dd00	Simulation::FoundCity::CityDistricts::begin	tests/GameCore/City/Districts.cpp city_roster	implemented	Const iterator used by Transfer.
+0x200dd10	Simulation::FoundCity::CityDistricts::end	tests/GameCore/City/Districts.cpp city_roster	implemented	Const iterator used by Transfer.
+0x24200d0	GameCore::City::Districts::ChangeExtraDistricts	tests/GameCore/City/Districts.cpp counts	implemented	Signed 32-bit addition.
+0x2424410	GameCore::Player::Districts::AddFeatureRequiredForSpecialtyDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature vector.
+0x2424430	GameCore::Player::Districts::RemoveFeatureRequiredForSpecialtyDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature vector.
+0x24244f0	GameCore::Player::Districts::AddDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized district vector.
+0x2424510	GameCore::Player::Districts::RemoveDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized district vector.
+0x26ad7d0	Simulation::DistrictConstruction::World::CanBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	Resolved collection indices. True indicates a prohibition.
+0x2857780	GameCore::City::BuildQueue::GetValidFeatureForDistrict	tests/GameCore/City/Districts.cpp modifiers	implemented	-
+0x285c160	GameCore::City::BuildQueue::SetModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Appends duplicate pairs.
+0x285c180	GameCore::City::BuildQueue::GetModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	-
+0x285c1a0	GameCore::City::BuildQueue::RemoveModifierValidFeatureDistricts	tests/GameCore/City/Districts.cpp modifiers	implemented	Erases all matching pairs.
+0x285c490	GameCore::City::BuildQueue::RemoveDistrictDependentBuildings	tests/GameCore/City/Districts.cpp district_removal	implemented	Bound building definitions and resolved prerequisite references.
+0x285c510	GameCore::City::BuildQueue::RemoveDistrictBuildings	tests/GameCore/City/Districts.cpp district_removal	implemented	Initialized construction plots and building definitions.
+0x285cc60	Simulation::CityTransfer::CityRules::RemoveDistrict(instance)	tests/GameCore/City/Districts.cpp district_removal	implemented	Unfinished instance only. Live placement and optional queue observers.
+0x285ccc0	Simulation::CityTransfer::CityRules::OnDistrictRemoved	tests/GameCore/City/Districts.cpp district_removal	implemented	Queue branches for completed and unfinished instances.
+0x285cd30	GameCore::City::BuildQueue::GetRequiredDistrict	tests/GameCore/City/Districts.cpp district_removal	implemented	Uses resolved definition references.
+0x285fa70	Simulation::FoundCity::CityDistricts::Begin	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
+0x285fa80	Simulation::FoundCity::CityDistricts::End	tests/GameCore/City/Districts.cpp city_roster	implemented	Full IDs in city insertion order.
+0x285fd20	GameCore::City::Districts::GetExtraDistricts	tests/GameCore/City/Districts.cpp counts	implemented	-
+0x285fe70	GameCore::Map::River::Manager::GetRiverForFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
+0x28607a0	GameCore::City::BuildQueue::SetDistrictPlacement(DistrictWork, PlotCoord)	tests/GameCore/City/Districts.cpp creation	implemented	Delegates to the coordinate overload.
+0x286e2c0	Simulation::DistrictConstruction::World::EditDistrictAt	tests/GameCore/City/Districts.cpp creation, city_roster	implemented	Plot district ID resolves through the player roster. External ID-less fixtures use the city projection.
+0x2884c20	Simulation::FoundCity::CityDistricts::InitializeLists	tests/GameCore/City/Districts.cpp city_roster	implemented	Queries definition count when a catalog is bound. No list mutation.
+0x2884c30	Simulation::FoundCity::CityDistricts::EditPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
+0x2884d90	Simulation::FoundCity::CityDistricts::Initialize	tests/GameCore/City/Districts.cpp city_roster	implemented	Parent and extra district count. Initialized production holds the counter.
+0x2884dd0	Simulation::FoundCity::CityDistricts::GetPlayer	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized owner mapping.
+0x2884e10	Simulation::DistrictConstruction::Construction::Create	tests/GameCore/City/Districts.cpp creation, city_roster	implemented	City and plot store full IDs before completion. Allocation failure can be supplied.
+0x2884ed0	Simulation::FoundCity::CityDistricts::EditOwnerDistricts	tests/GameCore/City/Districts.cpp city_roster	implemented	Uses player manager or directly bound roster in isolated production.
+0x2884ee0	Simulation::DistrictConstruction::Construction::Create(x,y)	tests/GameCore/City/Districts.cpp city_roster	implemented	Plot coordinate overload receives flags unchanged.
+0x28850e0	Simulation::FoundCity::CityDistricts::RemoveDistrict(type)	tests/GameCore/City/Districts.cpp district_removal	implemented	First type match using the owner's definitions.
+0x2885100	Simulation::FoundCity::CityDistricts::RemoveDistrict(instance)	tests/GameCore/City/Districts.cpp district_removal	implemented	Requires live placement. Completed buildings removed before queue and district cleanup.
+0x2885230	Simulation::FoundCity::CityDistricts::EditDistrict	tests/GameCore/City/Districts.cpp city_roster	implemented	Skips unoccupied slots and compares exact types.
+0x28852c0	Simulation::FoundCity::CityDistricts::Find	tests/GameCore/City/Districts.cpp city_roster	implemented	Recycled player slots, no city membership test.
+0x28852e0	Simulation::FoundCity::CityDistricts::GetOwnerDistricts	tests/GameCore/City/Districts.cpp city_roster	implemented	Uses player manager or directly bound roster in isolated production.
+0x28854e0	GameCore::City::Districts::GetNumDistricts	tests/GameCore/City/Districts.cpp counts	implemented	City order with resolved or missing district references.
+0x2885620	GameCore::City::Districts::GetNumAllowedDistricts	tests/GameCore/City/Districts.cpp counts	implemented	Supplied population parameter.
+0x2885670	GameCore::City::Districts::GetNumDistrictsOfType	tests/GameCore/City/Districts.cpp counts	implemented	Initialized definitions and city roster.
+0x2885930	GameCore::City::Districts::IsComplete(DistrictWork*)	tests/GameCore/City/Districts.cpp front_results	implemented	-
+0x28863c0	Simulation::FoundCity::CityDistricts::GetDistrictByID	tests/GameCore/City/Districts.cpp city_roster	implemented	Rejects UINT32_MAX, ignores generation.
+0x28863e0	Simulation::FoundCity::CityDistricts::EditDistrictByID	tests/GameCore/City/Districts.cpp city_roster	implemented	Rejects UINT32_MAX, ignores generation.
+0x2886400	Simulation::FoundCity::CityDistricts::GetDistrictByIndex	tests/GameCore/City/Districts.cpp city_roster	implemented	Bounds checked before owner lookup.
+0x2886450	Simulation::FoundCity::CityDistricts::EditDistrictByIndex	tests/GameCore/City/Districts.cpp city_roster	implemented	Bounds checked before owner lookup.
+0x2886570	GameCore::City::Districts::GetNext	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved city district order including null slots.
+0x28869c0	GameCore::City::Districts::GetMatchPillaged	tests/GameCore/City/Districts.cpp public_admission	implemented	-
+0x2886b70	GameCore::City::Districts::GetMatchPillaged predicate	tests/GameCore/City/Districts.cpp public_admission	implemented	-
+0x2886de0	Simulation::FoundCity::CityDistricts::GetCity	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized parent.
+0x2886e90	Simulation::FoundCity::CityDistricts::EditCity	tests/GameCore/City/Districts.cpp city_roster	implemented	Initialized parent.
+0x28b9f30	Simulation::DistrictConstruction::World::RemoveOnePerRiverDistrictFromCities	tests/GameCore/City/Districts.cpp river_conflict	implemented	Requires live river data, player lists and bound placement for competing sites.
+0x28bdc60	GameCore::City::BuildQueue::SetDistrictPlacement(DistrictWork, x, y)	tests/GameCore/City/Districts.cpp creation, clearing	implemented	City resolved through its district roster. Local visibility and event sinks supplied.
+0x291eb70	Simulation::DistrictWork::IsSpecialty	tests/GameCore/City/Districts.cpp counts	implemented	Uses production definition population flag.
+0x2a3b570	Simulation::DistrictConstruction::World::SetDistrictType(Id, Id, Id, Id)	tests/GameCore/City/Districts.cpp setter	implemented	Delegates to the plot overload.
+0x2a3b5b0	Simulation::DistrictConstruction::World::SetDistrictType(Plot*, Id, Id)	tests/GameCore/City/Districts.cpp setter, creation, creation_yields	implemented	Bound city and map. Allocation and destruction subscribers supplied. Optional pillage and creation yield handlers.
+0x2a3b740	Simulation::DistrictConstruction::World::DestroyDistrict	tests/GameCore/City/Districts.cpp setter	implemented	Resolved plot, district and parent city. Calls city destruction with live reporting hooks.
+0x2a3b780	Simulation::DistrictConstruction::World::CanHaveDistrict(Plot*, Id, Id, Permissions, CityRecord*)	tests/GameCore/City/Districts.cpp ownership, modifiers, counts, repair, water, rivers	implemented	Initialized definitions, bound players and cities, supplied river crossings and terrain state.
+0x2a3e2c0	GameCore::Map::River::Manager::GetRiverEdgesAtPlot	tests/GameCore/City/Districts.cpp rivers	implemented	-
+0x2a3e2e0	GameCore::Map::River::Manager::HasDistrictOnFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
+0x2a5a6a0	GameCore::Player::Districts::IsCityProductionBanned	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved district production ban list.
+0x2ae1800	GameCore::Player::Districts::AddDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Appends duplicates.
+0x2ae18a0	GameCore::Player::Districts::RemoveDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	First match only.
+0x2ae1a10	GameCore::Player::Districts::AwardDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Supplied player GrantYield. Observer text omitted.
+0x2ae2100	GameCore::Player::Districts::GetDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	-
+0x2ae2130	GameCore::Player::Districts::HasAnyRequiredFeatures	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature counts.
+0x2ae21a0	GameCore::Player::Districts::HasThisRequiredFeatureForSpecialtyDistrict	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature counts and definitions.
+0x2ae2530	Simulation::DistrictConstruction::World::GetNumDistrictsOfType	tests/GameCore/City/Districts.cpp counts, city_roster	implemented	Counts registered player slots. Isolated ID-less fixtures use city projections.
+0x2ae2fb0	Simulation::DistrictCreateYield::Matches	tests/GameCore/City/Districts.cpp creation_yields	implemented	Yield and district removal predicate.
+0x2bd5920	Simulation::DistrictConstruction::World::CanHaveDistrict(Plot*, Id, Id, Hash)	tests/GameCore/City/Districts.cpp ownership, production	implemented	Live map and player slots. Potential site permissions.
+0x2bd5bc0	Simulation::DistrictConstruction::World::CanHaveCanal	tests/GameCore/City/Districts.cpp water	implemented	Supplied hill and shallow terrain rows.
+0x2bd64d0	Simulation::DistrictConstruction::World::GetCanalDistrict	tests/GameCore/City/Districts.cpp water	implemented	Resolved XP2 indices or base order when omitted.
+0x2bd6610	Simulation::DistrictConstruction::World::IsAdjacentToCanalWonder	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved XP2 canal flags in building collection order.
+0x2de56e0	GameCore::Map::River::RiverDataModel::GetRiverForFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	-
+0x2de5bb0	GameCore::Map::River::RiverDataModel::GetRiverEdgesAtPlot	tests/GameCore/City/Districts.cpp rivers	implemented	Plot pairs from supplied data or live river edge edits.
+0x2de5c40	GameCore::Map::River::RiverDataModel::CanBeFlooded	tests/GameCore/City/Districts.cpp rivers	implemented	-
+0x2de5c70	GameCore::Map::River::RiverDataModel::HasDistrictOnFloodplain	tests/GameCore/City/Districts.cpp rivers	implemented	Live district. Missing district owner defaults to plot owner.

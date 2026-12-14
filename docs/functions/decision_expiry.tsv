@@ -1,66 +1,66 @@
 rva	implementation	test	status	limits
-0x292f160	c6::emergency::Manager::GetNextEmergencyThatNeedsPlayerAttention	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	First incomplete unexamined entry. Outputs preserved on failure.
-0x2c4b1c0	c6::congress::Manager::GetDiscussionsToDecideOn	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Supplied alive major order, directed contacts and session state.
-0x2c4d6e0	c6::congress::Manager::FindDiscussionOptions	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Resolved discussion and emergency definition indices. Requires attached manager.
-0x2cd0660	c6::Notification::IsTargetValid	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Uses component ID validity.
-0x2d28e30	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	AcknowledgeEmergency overrides after base initialization.
-0x2d28e60	c6::decisions::AcknowledgeEmergencyExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Ordered emergency list and examination flags.
-0x2d28ea0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	AcknowledgeEmergency strategic.
-0x2d293c0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseArtifactPlayer overrides after base initialization.
-0x2d293f0	c6::decisions::ChooseArtifactPlayerExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Supplied unit archaeology span in owner order.
-0x2d294d0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseArtifactPlayer tactical.
-0x2d29600	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseBelief overrides after base initialization.
-0x2d29630	c6::decisions::ChooseBeliefExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Live founder lookup and signed earned count.
-0x2d29690	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseBelief strategic.
-0x2d29c10	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseDragnetPriority overrides after base initialization.
-0x2d29c40	c6::decisions::ChooseDragnetPriorityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp spies	implemented	Discard tracking result for human.
-0x2d29c70	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseDragnetPriority strategic.
-0x2d29da0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseEscapeRoute overrides after base initialization.
-0x2d29dd0	c6::decisions::ChooseEscapeRouteExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp spies	implemented	Supplied owner unit views.
-0x2d29e10	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseEscapeRoute strategic.
-0x2d29f40	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChoosePantheon overrides after base initialization.
-0x2d29f70	c6::decisions::ChoosePantheonExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Live faith, pantheon turn and founding rules.
-0x2d29fc0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChoosePantheon strategic.
-0x2d2a0f0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseReligion overrides after base initialization.
-0x2d2a120	c6::decisions::ChooseReligionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Second positive-type lookup cannot arise with a stable founder table.
-0x2d2a1c0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseReligion strategic.
-0x2d2a830	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ClaimGreatPerson overrides after base initialization.
-0x2d2a860	c6::decisions::ClaimGreatPersonExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Present timeline entries.
-0x2d2a8b0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ClaimGreatPerson strategic.
-0x2d2ac10	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CommemorationAvailable overrides after base initialization.
-0x2d2ae20	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressInSession overrides after base initialization.
-0x2d2ae50	c6::decisions::CongressInSessionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Current segment and player completion turn.
-0x2d2ae90	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressInSession all phases.
-0x2d2afd0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressResults overrides after base initialization.
-0x2d2aff0	c6::decisions::CongressResultsExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Always false even after a positive base deadline.
-0x2d2b000	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressResults all phases.
-0x2d2b0d0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderCongress overrides after base initialization.
-0x2d2b100	c6::decisions::ConsiderCongressExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Last consideration and live proposal search.
-0x2d2b1e0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderCongress strategic.
-0x2d2b320	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderDisloyalCity overrides after base initialization.
-0x2d2b350	c6::decisions::ConsiderDisloyalCityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Complete owner roster with borrowed activation markers.
-0x2d2b410	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderDisloyalCity tactical.
-0x2d2cb40	c6::decisions::ForeignCityBecameFreeCityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Resolved city lookup by component supplied.
-0x2d2ccf0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GiveInfluenceToken overrides after base initialization.
-0x2d2cd20	c6::decisions::GiveInfluenceTokenExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp influence_choice	implemented	Live account and supplied recipients.
-0x2d2cd80	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GiveInfluenceToken strategic.
-0x2d2ceb0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorAppointment overrides after base initialization.
-0x2d2cf40	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorAppointment strategic.
-0x2d2d070	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorIdleNotification overrides after base initialization.
-0x2d2d0a0	c6::decisions::GovernorIdleExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Idle query and title consideration flag.
-0x2d2d0f0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorIdleNotification strategic.
-0x2d2d220	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorOpportunity overrides after base initialization.
-0x2d2d250	c6::decisions::GovernorOpportunityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Unspent points and title consideration flag.
-0x2d2d2b0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorOpportunity strategic.
-0x2d2d3e0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorPromotionNotification overrides after base initialization.
-0x2d2d410	c6::decisions::GovernorPromotionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Unspent points and title consideration flag.
-0x2d2d470	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorPromotionNotification strategic.
-0x2d313f0	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PlayerDefeated overrides after base initialization.
-0x2d31420	c6::decisions::PlayerDefeatedExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Reads the separate defeat expiry flag.
-0x2d31430	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PlayerDefeated strategic.
-0x2d31440	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Converted defeated player parameter then base comparison.
-0x2d314a0	c6::Notification::ActivateDefeat	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Session request to local player supplied by callback. Dismiss after optional request.
-0x2d31800	c6::Notification::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PromoteUnit overrides after base initialization.
-0x2d31850	c6::Notification::IsDuplicate	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Base identity then count, independent of promotion group size.
-0x2d31890	c6::decisions::PromoteUnitExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Reads promotion group size.
-0x2d318b0	c6::Notification::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PromoteUnit tactical.
+0x292f160	GameCore::Emergency::Manager::GetNextEmergencyThatNeedsPlayerAttention	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	First incomplete unexamined entry. Outputs preserved on failure.
+0x2c4b1c0	GameCore::Congress::Manager::GetDiscussionsToDecideOn	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Supplied alive major order, directed contacts and session state.
+0x2c4d6e0	GameCore::Congress::Manager::FindDiscussionOptions	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Resolved discussion and emergency definition indices. Requires attached manager.
+0x2cd0660	GameCore::Reporting::Notification::Instance::IsTargetValid	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Uses component ID validity.
+0x2d28e30	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	AcknowledgeEmergency overrides after base initialization.
+0x2d28e60	Simulation::Decisions::AcknowledgeEmergencyExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Ordered emergency list and examination flags.
+0x2d28ea0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	AcknowledgeEmergency strategic.
+0x2d293c0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseArtifactPlayer overrides after base initialization.
+0x2d293f0	Simulation::Decisions::ChooseArtifactPlayerExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Supplied unit archaeology span in owner order.
+0x2d294d0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseArtifactPlayer tactical.
+0x2d29600	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseBelief overrides after base initialization.
+0x2d29630	Simulation::Decisions::ChooseBeliefExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Live founder lookup and signed earned count.
+0x2d29690	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseBelief strategic.
+0x2d29c10	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseDragnetPriority overrides after base initialization.
+0x2d29c40	Simulation::Decisions::ChooseDragnetPriorityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp spies	implemented	Discard tracking result for human.
+0x2d29c70	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseDragnetPriority strategic.
+0x2d29da0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseEscapeRoute overrides after base initialization.
+0x2d29dd0	Simulation::Decisions::ChooseEscapeRouteExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp spies	implemented	Supplied owner unit views.
+0x2d29e10	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseEscapeRoute strategic.
+0x2d29f40	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChoosePantheon overrides after base initialization.
+0x2d29f70	Simulation::Decisions::ChoosePantheonExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Live faith, pantheon turn and founding rules.
+0x2d29fc0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChoosePantheon strategic.
+0x2d2a0f0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseReligion overrides after base initialization.
+0x2d2a120	Simulation::Decisions::ChooseReligionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp religion_choices	implemented	Second positive-type lookup cannot arise with a stable founder table.
+0x2d2a1c0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ChooseReligion strategic.
+0x2d2a830	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ClaimGreatPerson overrides after base initialization.
+0x2d2a860	Simulation::Decisions::ClaimGreatPersonExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Present timeline entries.
+0x2d2a8b0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ClaimGreatPerson strategic.
+0x2d2ac10	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CommemorationAvailable overrides after base initialization.
+0x2d2ae20	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressInSession overrides after base initialization.
+0x2d2ae50	Simulation::Decisions::CongressInSessionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Current segment and player completion turn.
+0x2d2ae90	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressInSession all phases.
+0x2d2afd0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressResults overrides after base initialization.
+0x2d2aff0	Simulation::Decisions::CongressResultsExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Always false even after a positive base deadline.
+0x2d2b000	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	CongressResults all phases.
+0x2d2b0d0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderCongress overrides after base initialization.
+0x2d2b100	Simulation::Decisions::ConsiderCongressExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp emergencies_and_congress	implemented	Last consideration and live proposal search.
+0x2d2b1e0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderCongress strategic.
+0x2d2b320	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderDisloyalCity overrides after base initialization.
+0x2d2b350	Simulation::Decisions::ConsiderDisloyalCityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Complete owner roster with borrowed activation markers.
+0x2d2b410	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	ConsiderDisloyalCity tactical.
+0x2d2cb40	Simulation::Decisions::ForeignCityBecameFreeCityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp city_and_artifact	implemented	Resolved city lookup by component supplied.
+0x2d2ccf0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GiveInfluenceToken overrides after base initialization.
+0x2d2cd20	Simulation::Decisions::GiveInfluenceTokenExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp influence_choice	implemented	Live account and supplied recipients.
+0x2d2cd80	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GiveInfluenceToken strategic.
+0x2d2ceb0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorAppointment overrides after base initialization.
+0x2d2cf40	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorAppointment strategic.
+0x2d2d070	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorIdleNotification overrides after base initialization.
+0x2d2d0a0	Simulation::Decisions::GovernorIdleExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Idle query and title consideration flag.
+0x2d2d0f0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorIdleNotification strategic.
+0x2d2d220	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorOpportunity overrides after base initialization.
+0x2d2d250	Simulation::Decisions::GovernorOpportunityExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Unspent points and title consideration flag.
+0x2d2d2b0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorOpportunity strategic.
+0x2d2d3e0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorPromotionNotification overrides after base initialization.
+0x2d2d410	Simulation::Decisions::GovernorPromotionExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp governors_and_claims	implemented	Unspent points and title consideration flag.
+0x2d2d470	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	GovernorPromotionNotification strategic.
+0x2d313f0	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PlayerDefeated overrides after base initialization.
+0x2d31420	Simulation::Decisions::PlayerDefeatedExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Reads the separate defeat expiry flag.
+0x2d31430	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PlayerDefeated strategic.
+0x2d31440	GameCore::Reporting::Notification::Instance::IsDuplicate	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Converted defeated player parameter then base comparison.
+0x2d314a0	GameCore::Reporting::Notification::Instance::ActivateDefeat	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Session request to local player supplied by callback. Dismiss after optional request.
+0x2d31800	GameCore::Reporting::Notification::Instance::InitializeDecision	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PromoteUnit overrides after base initialization.
+0x2d31850	GameCore::Reporting::Notification::Instance::IsDuplicate	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Base identity then count, independent of promotion group size.
+0x2d31890	Simulation::Decisions::PromoteUnitExpired	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp defeat_and_promotions	implemented	Reads promotion group size.
+0x2d318b0	GameCore::Reporting::Notification::Instance::IsValidForPhase	tests/GameCore/Reporting/Notification/DecisionExpiry.cpp initialization_and_phases	implemented	PromoteUnit tactical.

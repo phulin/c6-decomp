@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits
-0x20e9840	c6::governors::Rules::GetCount	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Delegates to the governor collection size.
-0x20e9850	c6::governors::Rules::At	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Dense value storage assumes populated slots
-0x20e9870	c6::governors::Definition::GetTypeHash	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
-0x20e98f0	c6::governors::Rules::size	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Dense governor values stand in for native pointer slots.
-0x20e9f30	c6::governors::Definition::GetCollectionIndex	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied collection ordinal
-0x2104340	c6::governors::Definition::GetGovernorType	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Borrowed type key supplied separately from name and hash.
-0x2118f20	c6::governors::Definition::IsAssignCityState	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
-0x21192f0	c6::governors::Definition::GetPromotionCollection	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	References use promotion ordinals in definition order
-0x21d5ca0	c6::governors::Definition::GetIdentityPressure	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
-0x27d8130	c6::governors::Definition::GetTransitionStrength	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
-0x29e1300	c6::governors::Definition::GetShortTitle	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied text key
-0x2b0d540	c6::governors::Definition::GetTitle	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied text key
-0x2b0d5d0	c6::governors::Definition::GetTraitType	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Optional type string supplied separately from its hash
-0x2b0d600	c6::governors::Definition::GetTraitTypeHash	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Unset hash uses the cleared SetTraitType value
+0x20e9840	Simulation::Governors::Rules::GetCount	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Delegates to the governor collection size.
+0x20e9850	Simulation::Governors::Rules::At	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Dense value storage assumes populated slots
+0x20e9870	GameCore::Definition::Governor::GetTypeHash	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
+0x20e98f0	Simulation::Governors::Rules::size	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Dense governor values stand in for native pointer slots.
+0x20e9f30	GameCore::Definition::Governor::GetCollectionIndex	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied collection ordinal
+0x2104340	GameCore::Definition::Governor::GetGovernorType	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Borrowed type key supplied separately from name and hash.
+0x2118f20	GameCore::Definition::Governor::IsAssignCityState	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
+0x21192f0	GameCore::Definition::Governor::GetPromotionCollection	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	References use promotion ordinals in definition order
+0x21d5ca0	GameCore::Definition::Governor::GetIdentityPressure	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
+0x27d8130	GameCore::Definition::Governor::GetTransitionStrength	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	-
+0x29e1300	GameCore::Definition::Governor::GetShortTitle	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied text key
+0x2b0d540	GameCore::Definition::Governor::GetTitle	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Supplied text key
+0x2b0d5d0	GameCore::Definition::Governor::GetTraitType	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Optional type string supplied separately from its hash
+0x2b0d600	GameCore::Definition::Governor::GetTraitTypeHash	tests/GameCore/Player/Governors.cpp TestGovernorDefinitions	implemented	Unset hash uses the cleared SetTraitType value

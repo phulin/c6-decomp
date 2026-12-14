@@ -1,6 +1,6 @@
 # Culture, civics and tourism
 
-`c6::civics` takes a resolved civic graph and independent player culture records. IDs are signed collection indexes. One culture is 256 signed Q8 ticks. The `CultureTurn` overload of `DoCulture` takes yield sources, optional policy state and a tourism world for majors. The integer overload retains the earlier civic-only path with final yield and resolved transitions. Use `CanProgress` separately from direct queue edits.
+`Simulation::Civics` takes a resolved civic graph and independent player culture records. IDs are signed collection indexes. One culture is 256 signed Q8 ticks. The `CultureTurn` overload of `DoCulture` takes yield sources, optional policy state and a tourism world for majors. The integer overload retains the earlier civic-only path with final yield and resolved transitions. Use `CanProgress` separately from direct queue edits.
 
 ## Linux XP2 evidence
 
@@ -26,7 +26,7 @@ The entries below are module-relative addresses in Steam build 15296837 of `libG
 
 ## Player initialization and reset
 
-`PlayerCulture::Initialize` at `0x2a71d60` binds a live player before assigning
+`GameCore::Player::Culture::Initialize` at `0x2a71d60` binds a live player before assigning
 the archive ID. Participants use component type `0x17` with instance zero
 and the low 16 bits of the player ID. Other players get `0xffffffff`.
 Both paths call reset. The parent and archive ID survive reset. At
@@ -35,7 +35,7 @@ alive while accessing it through `GetPlayer` or `EditPlayer`. The host
 invokes initialization and owns the policy state. The convenience
 constructor taking a civic graph still allows unbound synthetic fixtures.
 
-`PlayerCulture::Reset` at `0x2a6f5e0` takes the player's separate
+`GameCore::Player::Culture::Reset` at `0x2a6f5e0` takes the player's separate
 [policy state](policies.md) and the two definition sets. The culture
 constructor's archive field registrations identify the purchased policy
 flags, the two alliance caches and the other reset fields. The adoption
@@ -60,7 +60,7 @@ slot addition or current-government modifier adjustment uses this setter.
 
 Both queue setters mutate the queue before calling the player observer. A changed selection sends progress event `0xc5613042` with the front ID, then queue event `0xac2769a3` for the player. Clearing the queue reports −1. Replacing the same front to drop a tail sends only the queue event. Identical batches are silent. For different batches, the append path at `0x2a7424b` always jumps to the progress report at `0x2a74330`, even when overlap removal leaves the original queue intact. [Technology research](research.md) checks the front on append.
 
-Bind `PlayerCulture::effects` and `owner` to each player for acquisition effects. At `0x2a764b0`, active grants send the player and AI signals, request unit and district cost updates, then share inspirations with other alive majors on the same team in manager order. The global acquisition signal follows the team pass. The AI signal is an external subscriber boundary. No strategy is chosen. Keep the borrowed roster and effects alive during nested callbacks.
+Bind `GameCore::Player::Culture::effects` and `owner` to each player for acquisition effects. At `0x2a764b0`, active grants send the player and AI signals, request unit and district cost updates, then share inspirations with other alive majors on the same team in manager order. The global acquisition signal follows the team pass. The AI signal is an external subscriber boundary. No strategy is chosen. Keep the borrowed roster and effects alive during nested callbacks.
 
 At `0x2a76770`, the first matching definition sends event `0x3feaad02` and notification `0xf94c970d` with the civic, pre-trigger whole progress and source. The game signal follows when a game is present. Use the saved Q8 progress to cap the award, even when a callback changes current progress. Modifier changes wrap at 32 bits (`0x2420870`, `0x2a81170`). Team awards use source 6, random era grants use 2 and [village effects](village.md) supply their own source.
 
@@ -69,7 +69,7 @@ The village scan counts null row references for the earliest era, then requires 
 ## Prerequisites and culture bomb triggers
 
 For units and improvements, supply the ordered nullable prerequisite names
-in `GameCulture::unit_civics` and `improvement_civics` plus each civic's
+in `GameCore::Game::Culture::unit_civics` and `improvement_civics` plus each civic's
 type hash. At `0x2a77f50` and `0x2a78150` an absent unit or improvement
 fails. A null prerequisite or unmatched hash succeeds. The first matching
 civic is checked through `HasCivic`, including its graph activity.

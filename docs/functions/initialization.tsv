@@ -1,93 +1,93 @@
 rva	implementation	test	status	limits
-0x1fe4810	c6::initialization::Initializer::GetCurrentGameTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x1fe5240	c6::initialization::Initializer::GetRandNum	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
-0x2661150	c6::initialization::Initializer::InitializeGame	tests/GameCore/Game/Initialization.cpp test_game_setup, test_bound_game_components, tests/GameCore/Player/Elimination.cpp test_new_game_defeat, tests/GameCore/Map/Instance.cpp generation, tests/GameCore/Player/Processor.cpp test_congress	implemented	Optional map, victory, capability and diplomacy managers. Other managers, subscriptions and component bodies supplied.
-0x2661420	c6::initialization::Configuration::CalculateMaxTurn	tests/GameCore/Game/Initialization.cpp test_calendar, test_calendar_initialization	implemented	Dense speed definitions or a supplied pre-resolved turn list.
-0x26614e0	c6::initialization::Initializer::InitializeBaseComponents	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	Game component bodies supplied.
-0x2661930	c6::initialization::Initializer::InitializeLocalPlayer	tests/GameCore/Game/Initialization.cpp test_slots, test_scratch_player	implemented	Engine player supplied. Checks allocation through ID 64.
-0x2661d50	c6::initialization::Initializer::GetGameStartTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x2661d60	c6::initialization::Initializer::GetGameEndTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	Attached game configuration required.
-0x2824790	c6::initialization::Initializer::InitializeAutoplay	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Logging excluded.
-0x28e49c0	c6::initialization::Configuration::SetStartEra	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x28e4cf0	c6::initialization::Configuration::IsAnyMultiplayer	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Reads the configured game mode hash.
-0x28e4d70	c6::initialization::Configuration::IsHotseat	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Reads the configured game mode hash.
-0x28e4fa0	c6::initialization::Configuration::GetFirstAvailablePlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Slot order is ID order.
-0x28e5010	c6::initialization::Configuration::GetFirstNotInUsePlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Slot order is ID order.
-0x28e5420	c6::initialization::Configuration::UpdatePlayerLists	tests/GameCore/Game/Initialization.cpp test_config_participants, test_configuration_load	implemented	Ordered parallel vectors of IDs and pointers into owned slots.
-0x28eb9c0	c6::initialization::Slot::IsMajor	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
-0x28ec1a0	c6::initialization::Slot::IsParticipant	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
-0x28ec1c0	c6::initialization::Slot::IsPossibleParticipant	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
-0x28ec1e0	c6::initialization::Slot::IsAvailable	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
-0x28ec200	c6::initialization::Slot::IsInUse	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
-0x28ec220	c6::initialization::Slot::IsObserver	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
-0x28ec230	c6::initialization::Slot::IsHuman	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
-0x28ec350	c6::initialization::Slot::IsMinor	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
-0x290caf0	c6::initialization::Initializer::InitializeSyncRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	Null stream represents absent game. Logging excluded.
-0x2955310	c6::EraHash	tests/GameCore/Game/Calendar/TurnDates.cpp test_calendar_types	implemented	Dense era definitions in collection order.
-0x2955c30	c6::GameSpeedIndex	tests/GameCore/Game/Calendar/TurnDates.cpp test_calendar_types	implemented	Dense speed definitions in collection order.
-0x29f5390	c6::initialization::Initializer::ResolveScriptPath	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Optional engine resolution and supplied path strings within native limits.
-0x29f5480	c6::initialization::Initializer::OpenWorldBuilderMap	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host database access and file opening.
-0x29f55c0	c6::initialization::Initializer::CloseWorldBuilderMap	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host closes serialization database.
-0x29f55d0	c6::initialization::Configuration::GetStartYear	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x29f5680	c6::initialization::Configuration::GetStartTurn	tests/GameCore/Game/Initialization.cpp test_calendar, test_calendar_initialization	implemented	Live calendar, speed and era rows or an explicit override.
-0x29f56d0	c6::initialization::Configuration::ValidateConfiguration	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x29f5750	c6::initialization::Initializer::InitializeGameInstance	tests/GameCore/Game/Initialization.cpp test_game_setup, test_bound_game_components	implemented	Optional boost reset and research graphs. Other components, indices and analysis supplied.
-0x29f5830	c6::initialization::Initializer::InitializeAISystems	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	AI setup and declaration of war supplied.
-0x29f5a20	c6::initialization::Initializer::InitializeVictoryConditions	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Player/Elimination.cpp test_new_game_defeat	implemented	Live victory requirements or supplied callbacks.
-0x29f5aa0	c6::initialization::Initializer::InitializePlayersFromStartPositions	tests/GameCore/Game/Initialization.cpp test_start_selection, tests/GameCore/Map/Generator.cpp test_script_assignment	implemented	Resolved capital lookup. Live units and grants optional. Lua default assignment or host fallback. AI supplied.
-0x29f60c0	c6::initialization::Initializer::InitializeTeams	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Configuration/Game/Resolver.cpp test_team_pairs	implemented	-
-0x29f62d0	c6::initialization::Initializer::PlaceOnSameTeam	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Player/Discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
-0x29f6380	c6::initialization::Initializer::InitializeNewGame	tests/GameCore/Game/Initialization.cpp test_new_game, test_world_builder_map, tests/GameCore/Map/Generator.cpp test_script_order, tests/GameCore/Player/Elimination.cpp test_new_game_defeat, tests/GameCore/Map/Instance.cpp generation	implemented	Optional live map initialization. Host supplies file and database services, Lua and gameplay scripts.
-0x29f6bb0	c6::initialization::Initializer::InitializePlayers	tests/GameCore/Game/Initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
-0x29f6d10	c6::initialization::Initializer::InitializePlayerHistoricalAgendas	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Historical lookup supplied. Bound AgendaRules installs with visibility zero.
-0x29f6d70	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Requires a valid starting era definition.
-0x29f6df0	c6::initialization::Initializer::IsGenerating	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
-0x29f6f20	c6::initialization::Initializer::InitializePlayer	tests/GameCore/Game/Initialization.cpp test_players	implemented	Player component setup and manager calls supplied.
-0x29f70f0	c6::initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Resolved tags and visibility. Uses bound AgendaRules or host selection.
-0x29f7180	c6::initialization::Initializer::InitializePlayerRandomAgendas	tests/GameCore/Game/Initialization.cpp test_random_agendas, test_agenda_draws	implemented	Ordered resolved agenda and random rows, tags, leader percentages and external preference values. Includes five folded searches. Synthetic RNG checks only.
-0x29f8300	c6::initialization::Initializer::ResolveScriptedValues	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host reads serialized players and copies variant values. Participant IDs populated before entry.
-0x29f8530	c6::initialization::Configuration::FindMatchingPlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Reads current slot values through cached participant IDs.
-0x29f8600	c6::initialization::Initializer::ResolveRandomValues	tests/GameCore/Game/Initialization.cpp test_random_resolution, tests/GameCore/Configuration/Game/Resolver.cpp test_startup	implemented	LeaderSetup binds random players and city-states or caller supplies both.
-0x29f8640	c6::initialization::Initializer::ResolveRandomLeaders	tests/GameCore/Game/Initialization.cpp test_random_resolution, tests/GameCore/Configuration/Game/Resolver.cpp test_startup	implemented	LeaderSetup or supplied pool and resolver.
-0x29fb730	c6::initialization::Initializer::SetCurrentGameTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
-0x29fb890	c6::initialization::MapParameters::MapParameters	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
-0x29fb8c0	c6::initialization::Initializer::DisableVisibilityUpdateMessages	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
-0x29fbd20	c6::initialization::Configuration::EditPlayerConfiguration	tests/GameCore/Game/Initialization.cpp test_scratch_position	implemented	Inline vector storage. Index 64 aliases the fallback. Unsafe edits above 64 throw.
-0x2a0b240	c6::initialization::Initializer::InitializeProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Initial order and AI timestamps live on Processor.
-0x2a54810	c6::initialization::Initializer::InitializePhaseProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Caller sizes segment flags and supplies phase data.
-0x2aee770	c6::initialization::Initializer::SetEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
-0x2aee920	c6::initialization::Initializer::SetStartingEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	-
-0x2b2c810	c6::initialization::Initializer::SetLocation	tests/GameCore/Game/Initialization.cpp test_positioner, test_scratch_position	implemented	-
-0x2b2f4c0	c6::initialization::Initializer::InitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, test_player_parameters, test_scratch_player	implemented	Definition counts, signal service and unregistered manager bodies supplied. Player archive keyed by component ID.
-0x2b30080	c6::initialization::Initializer::InitializeAliveState	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Configuration event supplied.
-0x2b51180	c6::initialization::Initializer::ManagerInitializePlayer	tests/GameCore/Game/Initialization.cpp test_slots, test_visibility_setup	implemented	Optional visibility manager and supplied reporting.
-0x2b51570	c6::initialization::Initializer::ClearLists	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b51770	c6::initialization::Initializer::InitializePlayerManager	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal	implemented	Player slots use the processor and a separate scratch entry. Save loading remains separate.
-0x2b51830	c6::initialization::Initializer::IsPlayerManagerInitialized	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b519d0	c6::initialization::Initializer::AllocateInstance	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal, test_player_components	implemented	Live factory tables when bound. Unbound player components use the host callback.
-0x2b51c10	c6::initialization::Initializer::InitializeLists	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal	implemented	First 64 allocation slots, skipping holes. One ordered ID list per category for both pointer and ID lookups.
-0x2b51f30	c6::initialization::Initializer::EditTeamPlayers	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b527c0	c6::initialization::Initializer::IsBarbarian	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
-0x2b52800	c6::initialization::Initializer::IsFreeCities	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
-0x2b52840	c6::initialization::Initializer::IsMajor	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
-0x2b52880	c6::initialization::Initializer::IsMinor	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
-0x2b528c0	c6::initialization::Initializer::IsHuman	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
-0x2b52940	c6::initialization::Initializer::GetTeamPlayers	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b529b0	c6::initialization::Initializer::GetListTeamID	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
-0x2b52d60	c6::initialization::Initializer::SetLocalPlayer	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
-0x2b5a7b0	c6::initialization::Initializer::InitializePlayerProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	-
-0x2cb53a0	c6::initialization::Initializer::GetRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
-0x2cb5400	c6::initialization::Initializer::SetRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
-0x2d0f1d0	c6::initialization::Initializer::SetPlayerStartPositionConfig	tests/GameCore/Game/Initialization.cpp test_positioner, test_scratch_position	implemented	The host receives the configuration report after any allocated player update.
-0x2d0f2e0	c6::initialization::Initializer::SetStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d0f390	c6::initialization::StartPositioner::GetStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d0f430	c6::initialization::Initializer::ClearStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d0f4e0	c6::initialization::Initializer::SetPlotStartPositionState	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	Plot report supplied.
-0x2d0f610	c6::initialization::StartPositioner::GetStartPositionCount	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d0f6a0	c6::initialization::StartPositioner::GetStartPositionByIndex	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d132f0	c6::initialization::Initializer::ClearPlayerStartPositionConfig	tests/GameCore/Game/Initialization.cpp test_scratch_position	implemented	Configuration and allocated player only. The positioner owns map markers.
-0x2d13500	c6::initialization::StartPosInfo::operator==	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
-0x2d77d80	c6::initialization::Initializer::InitializeComponents	tests/GameCore/Game/Initialization.cpp test_game_setup, test_operation_registration, tests/GameCore/Unit/Operations/Manager.cpp xp2_registration, tests/GameCore/Unit/Upgrade/Manager.cpp archived_command, tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	Bound registries. All 70 operation calls in order. External factories or rejecting slots for unavailable handlers.
-0x2b30de0	c6::initialization::Player::InitializeAgenda	tests/GameCore/Game/Initialization.cpp test_agenda_insertion, test_player_body	implemented	External global AI state and manager notifications. No AI decisions.
-0x2b31780	c6::initialization::Player::IsAgendaAllowed	tests/GameCore/Game/Initialization.cpp test_agenda_insertion	implemented	Supply resolved exclusion collections. Null references represented by -1.
-0x2b318a0	c6::initialization::Player::AddAgenda	tests/GameCore/Game/Initialization.cpp test_agenda_insertion, test_agenda_draws	implemented	Parallel agenda and visibility arrays. Optional host report and live game signal. Archive dirty bookkeeping excluded.
+0x1fe4810	Simulation::Initialization::Initializer::GetCurrentGameTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x1fe5240	Simulation::Initialization::Initializer::GetRandNum	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
+0x2661150	Simulation::Initialization::Initializer::InitializeGame	tests/GameCore/Game/Initialization.cpp test_game_setup, test_bound_game_components, tests/GameCore/Player/Elimination.cpp test_new_game_defeat, tests/GameCore/Map/Instance.cpp generation, tests/GameCore/Player/Processor.cpp test_congress	implemented	Optional map, victory, capability and diplomacy managers. Other managers, subscriptions and component bodies supplied.
+0x2661420	GameCore::Configuration::Game::Instance::CalculateMaxTurn	tests/GameCore/Game/Initialization.cpp test_calendar, test_calendar_initialization	implemented	Dense speed definitions or a supplied pre-resolved turn list.
+0x26614e0	Simulation::Initialization::Initializer::InitializeBaseComponents	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	Game component bodies supplied.
+0x2661930	Simulation::Initialization::Initializer::InitializeLocalPlayer	tests/GameCore/Game/Initialization.cpp test_slots, test_scratch_player	implemented	Engine player supplied. Checks allocation through ID 64.
+0x2661d50	Simulation::Initialization::Initializer::GetGameStartTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x2661d60	Simulation::Initialization::Initializer::GetGameEndTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	Attached game configuration required.
+0x2824790	Simulation::Initialization::Initializer::InitializeAutoplay	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Logging excluded.
+0x28e49c0	GameCore::Configuration::Game::Instance::SetStartEra	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x28e4cf0	GameCore::Configuration::Game::Instance::IsAnyMultiplayer	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Reads the configured game mode hash.
+0x28e4d70	GameCore::Configuration::Game::Instance::IsHotseat	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Reads the configured game mode hash.
+0x28e4fa0	GameCore::Configuration::Game::Instance::GetFirstAvailablePlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Slot order is ID order.
+0x28e5010	GameCore::Configuration::Game::Instance::GetFirstNotInUsePlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Slot order is ID order.
+0x28e5420	GameCore::Configuration::Game::Instance::UpdatePlayerLists	tests/GameCore/Game/Initialization.cpp test_config_participants, test_configuration_load	implemented	Ordered parallel vectors of IDs and pointers into owned slots.
+0x28eb9c0	GameCore::Configuration::Player::Instance::IsMajor	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
+0x28ec1a0	GameCore::Configuration::Player::Instance::IsParticipant	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
+0x28ec1c0	GameCore::Configuration::Player::Instance::IsPossibleParticipant	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
+0x28ec1e0	GameCore::Configuration::Player::Instance::IsAvailable	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
+0x28ec200	GameCore::Configuration::Player::Instance::IsInUse	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
+0x28ec220	GameCore::Configuration::Player::Instance::IsObserver	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
+0x28ec230	GameCore::Configuration::Player::Instance::IsHuman	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
+0x28ec350	GameCore::Configuration::Player::Instance::IsMinor	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	-
+0x290caf0	Simulation::Initialization::Initializer::InitializeSyncRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	Null stream represents absent game. Logging excluded.
+0x2955310	Simulation::EraHash	tests/GameCore/Game/Calendar/TurnDates.cpp test_calendar_types	implemented	Dense era definitions in collection order.
+0x2955c30	Simulation::GameSpeedIndex	tests/GameCore/Game/Calendar/TurnDates.cpp test_calendar_types	implemented	Dense speed definitions in collection order.
+0x29f5390	Simulation::Initialization::Initializer::ResolveScriptPath	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Optional engine resolution and supplied path strings within native limits.
+0x29f5480	Simulation::Initialization::Initializer::OpenWorldBuilderMap	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host database access and file opening.
+0x29f55c0	Simulation::Initialization::Initializer::CloseWorldBuilderMap	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host closes serialization database.
+0x29f55d0	GameCore::Configuration::Game::Instance::GetStartYear	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x29f5680	GameCore::Configuration::Game::Instance::GetStartTurn	tests/GameCore/Game/Initialization.cpp test_calendar, test_calendar_initialization	implemented	Live calendar, speed and era rows or an explicit override.
+0x29f56d0	GameCore::Configuration::Game::Instance::ValidateConfiguration	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x29f5750	Simulation::Initialization::Initializer::InitializeGameInstance	tests/GameCore/Game/Initialization.cpp test_game_setup, test_bound_game_components	implemented	Optional boost reset and research graphs. Other components, indices and analysis supplied.
+0x29f5830	Simulation::Initialization::Initializer::InitializeAISystems	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	AI setup and declaration of war supplied.
+0x29f5a20	Simulation::Initialization::Initializer::InitializeVictoryConditions	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Player/Elimination.cpp test_new_game_defeat	implemented	Live victory requirements or supplied callbacks.
+0x29f5aa0	Simulation::Initialization::Initializer::InitializePlayersFromStartPositions	tests/GameCore/Game/Initialization.cpp test_start_selection, tests/GameCore/Map/Generator.cpp test_script_assignment	implemented	Resolved capital lookup. Live units and grants optional. Lua default assignment or host fallback. AI supplied.
+0x29f60c0	Simulation::Initialization::Initializer::InitializeTeams	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Configuration/Game/Resolver.cpp test_team_pairs	implemented	-
+0x29f62d0	Simulation::Initialization::Initializer::PlaceOnSameTeam	tests/GameCore/Game/Initialization.cpp test_ai_and_teams, tests/GameCore/Player/Discovery.cpp team_sight	implemented	Uses contact manager for alliances and visibility if bound.
+0x29f6380	Simulation::Initialization::Initializer::InitializeNewGame	tests/GameCore/Game/Initialization.cpp test_new_game, test_world_builder_map, tests/GameCore/Map/Generator.cpp test_script_order, tests/GameCore/Player/Elimination.cpp test_new_game_defeat, tests/GameCore/Map/Instance.cpp generation	implemented	Optional live map initialization. Host supplies file and database services, Lua and gameplay scripts.
+0x29f6bb0	Simulation::Initialization::Initializer::InitializePlayers	tests/GameCore/Game/Initialization.cpp test_players	implemented	64 slots in ID order. AI wait and signal subscribers supplied.
+0x29f6d10	Simulation::Initialization::Initializer::InitializePlayerHistoricalAgendas	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Historical lookup supplied. Bound AgendaRules installs with visibility zero.
+0x29f6d70	Simulation::Initialization::Initializer::InitializePlayerRandomAgendas	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Requires a valid starting era definition.
+0x29f6df0	Simulation::Initialization::Initializer::IsGenerating	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
+0x29f6f20	Simulation::Initialization::Initializer::InitializePlayer	tests/GameCore/Game/Initialization.cpp test_players	implemented	Player component setup and manager calls supplied.
+0x29f70f0	Simulation::Initialization::Initializer::InitializePlayerRandomAgendasForEra	tests/GameCore/Game/Initialization.cpp test_ai_and_teams	implemented	Resolved tags and visibility. Uses bound AgendaRules or host selection.
+0x29f7180	Simulation::Initialization::Initializer::InitializePlayerRandomAgendas	tests/GameCore/Game/Initialization.cpp test_random_agendas, test_agenda_draws	implemented	Ordered resolved agenda and random rows, tags, leader percentages and external preference values. Includes five folded searches. Synthetic RNG checks only.
+0x29f8300	Simulation::Initialization::Initializer::ResolveScriptedValues	tests/GameCore/Game/Initialization.cpp test_scripted_values	implemented	Host reads serialized players and copies variant values. Participant IDs populated before entry.
+0x29f8530	GameCore::Configuration::Game::Instance::FindMatchingPlayer	tests/GameCore/Game/Initialization.cpp test_config_participants	implemented	Reads current slot values through cached participant IDs.
+0x29f8600	Simulation::Initialization::Initializer::ResolveRandomValues	tests/GameCore/Game/Initialization.cpp test_random_resolution, tests/GameCore/Configuration/Game/Resolver.cpp test_startup	implemented	LeaderSetup binds random players and city-states or caller supplies both.
+0x29f8640	Simulation::Initialization::Initializer::ResolveRandomLeaders	tests/GameCore/Game/Initialization.cpp test_random_resolution, tests/GameCore/Configuration/Game/Resolver.cpp test_startup	implemented	LeaderSetup or supplied pool and resolver.
+0x29fb730	Simulation::Initialization::Initializer::SetCurrentGameTurn	tests/GameCore/Game/Initialization.cpp test_calendar	implemented	-
+0x29fb890	Simulation::Initialization::MapParameters::MapParameters	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
+0x29fb8c0	Simulation::Initialization::Initializer::DisableVisibilityUpdateMessages	tests/GameCore/Game/Initialization.cpp test_new_game	implemented	-
+0x29fbd20	GameCore::Configuration::Game::Instance::EditPlayerConfiguration	tests/GameCore/Game/Initialization.cpp test_scratch_position	implemented	Inline vector storage. Index 64 aliases the fallback. Unsafe edits above 64 throw.
+0x2a0b240	Simulation::Initialization::Initializer::InitializeProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Initial order and AI timestamps live on Processor.
+0x2a54810	Simulation::Initialization::Initializer::InitializePhaseProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	Caller sizes segment flags and supplies phase data.
+0x2aee770	Simulation::Initialization::Initializer::SetEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	Signals and reports supplied, city order provided.
+0x2aee920	Simulation::Initialization::Initializer::SetStartingEra	tests/GameCore/Game/Initialization.cpp test_players	implemented	-
+0x2b2c810	Simulation::Initialization::Initializer::SetLocation	tests/GameCore/Game/Initialization.cpp test_positioner, test_scratch_position	implemented	-
+0x2b2f4c0	Simulation::Initialization::Initializer::InitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, test_player_parameters, test_scratch_player	implemented	Definition counts, signal service and unregistered manager bodies supplied. Player archive keyed by component ID.
+0x2b30080	Simulation::Initialization::Initializer::InitializeAliveState	tests/GameCore/Game/Initialization.cpp test_slots	implemented	Configuration event supplied.
+0x2b51180	Simulation::Initialization::Initializer::ManagerInitializePlayer	tests/GameCore/Game/Initialization.cpp test_slots, test_visibility_setup	implemented	Optional visibility manager and supplied reporting.
+0x2b51570	Simulation::Initialization::Initializer::ClearLists	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b51770	Simulation::Initialization::Initializer::InitializePlayerManager	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal	implemented	Player slots use the processor and a separate scratch entry. Save loading remains separate.
+0x2b51830	Simulation::Initialization::Initializer::IsPlayerManagerInitialized	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b519d0	Simulation::Initialization::Initializer::AllocateInstance	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal, test_player_components	implemented	Live factory tables when bound. Unbound player components use the host callback.
+0x2b51c10	Simulation::Initialization::Initializer::InitializeLists	tests/GameCore/Game/Initialization.cpp test_slots, test_player_removal	implemented	First 64 allocation slots, skipping holes. One ordered ID list per category for both pointer and ID lookups.
+0x2b51f30	Simulation::Initialization::Initializer::EditTeamPlayers	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b527c0	Simulation::Initialization::Initializer::IsBarbarian	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
+0x2b52800	Simulation::Initialization::Initializer::IsFreeCities	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
+0x2b52840	Simulation::Initialization::Initializer::IsMajor	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
+0x2b52880	Simulation::Initialization::Initializer::IsMinor	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
+0x2b528c0	Simulation::Initialization::Initializer::IsHuman	tests/GameCore/Game/Initialization.cpp test_roster_queries, test_scratch_player	implemented	Allocated slot and live configuration, including the fallback for ID 64.
+0x2b52940	Simulation::Initialization::Initializer::GetTeamPlayers	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b529b0	Simulation::Initialization::Initializer::GetListTeamID	tests/GameCore/Game/Initialization.cpp test_roster_queries	implemented	Ordered ID lists project the allocation slots.
+0x2b52d60	Simulation::Initialization::Initializer::SetLocalPlayer	tests/GameCore/Game/Initialization.cpp test_slots	implemented	-
+0x2b5a7b0	Simulation::Initialization::Initializer::InitializePlayerProcessor	tests/GameCore/Game/Initialization.cpp test_processor	implemented	-
+0x2cb53a0	Simulation::Initialization::Initializer::GetRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
+0x2cb5400	Simulation::Initialization::Initializer::SetRandomSeed	tests/GameCore/Game/Initialization.cpp test_game_setup	implemented	-
+0x2d0f1d0	Simulation::Initialization::Initializer::SetPlayerStartPositionConfig	tests/GameCore/Game/Initialization.cpp test_positioner, test_scratch_position	implemented	The host receives the configuration report after any allocated player update.
+0x2d0f2e0	Simulation::Initialization::Initializer::SetStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d0f390	Simulation::Initialization::StartPositioner::GetStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d0f430	Simulation::Initialization::Initializer::ClearStartPosition	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d0f4e0	Simulation::Initialization::Initializer::SetPlotStartPositionState	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	Plot report supplied.
+0x2d0f610	Simulation::Initialization::StartPositioner::GetStartPositionCount	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d0f6a0	Simulation::Initialization::StartPositioner::GetStartPositionByIndex	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d132f0	Simulation::Initialization::Initializer::ClearPlayerStartPositionConfig	tests/GameCore/Game/Initialization.cpp test_scratch_position	implemented	Configuration and allocated player only. The positioner owns map markers.
+0x2d13500	Simulation::Initialization::StartPosInfo::operator==	tests/GameCore/Game/Initialization.cpp test_positioner	implemented	-
+0x2d77d80	Simulation::Initialization::Initializer::InitializeComponents	tests/GameCore/Game/Initialization.cpp test_game_setup, test_operation_registration, tests/GameCore/Unit/Operations/Manager.cpp xp2_registration, tests/GameCore/Unit/Upgrade/Manager.cpp archived_command, tests/GameCore/Unit/Operations/Pillage.cpp operation_requests	implemented	Bound registries. All 70 operation calls in order. External factories or rejecting slots for unavailable handlers.
+0x2b30de0	GameCore::Player::Instance::InitializeAgenda	tests/GameCore/Game/Initialization.cpp test_agenda_insertion, test_player_body	implemented	External global AI state and manager notifications. No AI decisions.
+0x2b31780	GameCore::Player::Instance::IsAgendaAllowed	tests/GameCore/Game/Initialization.cpp test_agenda_insertion	implemented	Supply resolved exclusion collections. Null references represented by -1.
+0x2b318a0	GameCore::Player::Instance::AddAgenda	tests/GameCore/Game/Initialization.cpp test_agenda_insertion, test_agenda_draws	implemented	Parallel agenda and visibility arrays. Optional host report and live game signal. Archive dirty bookkeeping excluded.

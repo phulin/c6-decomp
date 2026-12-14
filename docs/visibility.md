@@ -32,7 +32,7 @@ Only enabled local observer messages propagate. Viewing contents and resource up
 
 ## Observer changes
 
-Bind `Initializer::map_instance` and call `map::Instance::BindVisibility` on the [autoplay hooks](autoplay.md) used by the processor. The map must outlive those hooks. The processor changes the observer before calling them. A full restore refreshes each known plot in index order with bit 4 cleared, then runs the resource, improvement and route scans in that order. A swap from observer −1 restores the full view. Other swaps compare the two observed states, including changes back to unknown.
+Bind `Initializer::map_instance` and call `GameCore::Map::Instance::BindVisibility` on the [autoplay hooks](autoplay.md) used by the processor. The map must outlive those hooks. The processor changes the observer before calling them. A full restore refreshes each known plot in index order with bit 4 cleared, then runs the resource, improvement and route scans in that order. A swap from observer −1 restores the full view. Other swaps compare the two observed states, including changes back to unknown.
 
 Resource restore requires a deposit and distinguishes an unknown resource from an absent one. A remembered type produces an addition and a visibility report even if the current type differs. Route restore requires an exact match. On swap, resources compare remembered types even without a current deposit. Routes require a current route and compare whether each observer remembers that type. Both swaps also check sight state. Message suppression guards refresh and restoration. The separate comparison passes still report differences on swap. None of these passes rewrites memory.
 

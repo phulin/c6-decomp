@@ -1,51 +1,51 @@
 rva	implementation	test	status	limits
-0x290e8b0	c6::diplomacy::SetWarState::ShowUI	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Bit zero suppresses session requests
-0x2910680	c6::diplomacy::SetWarState::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Human proposals use MakePeace. Nonhuman peace responses supplied
-0x29109f0	c6::diplomacy::SetWarState::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Unconditional
-0x2910a00	c6::diplomacy::SetWarState::TestProcess	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Return value and report keys only, localized text excluded
-0x2910aa0	c6::diplomacy::SetWarState::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Default signed peace sentinel
-0x2910b10	c6::diplomacy::SetWarState::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Explicit war and joint flag
-0x2918ea0	c6::diplomacy::DeclareWar::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	External transport and reporting
-0x2919060	c6::diplomacy::DeclareWar::GetActionType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Shared war action hash
-0x2919070	c6::diplomacy::DeclareWar::ActionRequiresResponse	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	No response required
-0x2919080	c6::diplomacy::DeclareWar::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Unconditional
-0x2919090	c6::diplomacy::DeclareWar::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Unset endpoints
-0x2919100	c6::diplomacy::DeclareWar::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Explicit endpoints
-0x291b480	c6::diplomacy::MakePeace::MakePeace	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Type-only construction leaves both actions absent
-0x291b4a0	c6::diplomacy::MakePeace::MakePeace	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Participant construction embeds a fresh peace action
-0x291b530	c6::diplomacy::MakePeace::FromVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Rebuild missing primary action from initiator. See also TestQueuedPeace
-0x291b580	c6::diplomacy::MakePeace::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Type-only factory
-0x291b5f0	c6::diplomacy::MakePeace::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Explicit players, fixed statement type
-0x291b680	c6::diplomacy::MakePeace::Register	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Static binding to type-only factory
-0x291b900	c6::diplomacy::ProposeAction::ProposeAction	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Empty proposal
-0x291b930	c6::diplomacy::ProposeAction::ProposeAction	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Sender initializes initiator
-0x291b9d0	c6::diplomacy::ProposeAction::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceResponses	implemented	External choices. See tests/GameCore/Diplomacy/Statement/Instance.cpp TestQueuedPeace for human delivery
-0x291bc20	c6::diplomacy::ProposeAction::GetActionType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Absent action returns unsigned -1
-0x291bc40	c6::diplomacy::ProposeAction::ActionRequiresResponse	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Initial statements only
-0x291bc50	c6::diplomacy::ProposeAction::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Bound proposal action validity or supplied predicate
-0x291bc70	c6::diplomacy::ProposeAction::ToVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Both slots write the same key. See tests/GameCore/Diplomacy/Statement/Instance.cpp TestStreams
-0x291bd90	c6::diplomacy::ProposeAction::FromVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Two distinct input keys, stock action codecs
-0x2aa4de0	c6::diplomacy::PlayerDiplomacy::DeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Teams	implemented	Living team order supplied. See also ArchivedSurprise
-0x2aa5010	c6::diplomacy::PlayerDiplomacy::CanDeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Gameplay checks with supplied definitions, caches and managers. See also Causes and BoundManagers
-0x2aa5c00	c6::diplomacy::PlayerDiplomacy::IndividualDeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Supplied city order, expulsion, signal, notification and report subscribers
-0x2aa61d0	c6::diplomacy::PlayerDiplomacy::SetHasDelegationAt	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Signal delivery supplied
-0x2aa6270	c6::diplomacy::PlayerDiplomacy::SetHasEmbassyAt	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Capital plot and visibility binding supplied
-0x2aa6fd0	c6::diplomacy::PlayerDiplomacy::AreTeamsFriendly	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Teams	implemented	Valid roster supplied
-0x2aa7200	c6::diplomacy::WarTypeNeedsDenouncement	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Six exempt types
-0x2aa7240	c6::diplomacy::PlayerDiplomacy::HasBeenDenouncedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Reverse denouncement
-0x2aa72b0	c6::diplomacy::PlayerDiplomacy::HasDefensivePact	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Shared relation
-0x2aa72f0	c6::diplomacy::WarPlayer::GetBannedDiploActions	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Loaded collection indices and ban counts
-0x2aa7340	c6::diplomacy::WarPlayer::GetBannedDiploActionsSpecificCivilizations	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Resolved civilization collection index
-0x2aa73f0	c6::diplomacy::WarPlayer::HasCityConvertedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Conversion cache supplied
-0x2aa7440	c6::diplomacy::WarContext::IsOccupyingOriginalFriendCity	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Occupation cache and living majors supplied
-0x2aa7510	c6::diplomacy::PlayerDiplomacy::IsWarOnAlliedCityState	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Supplied living minors and suzerain state
-0x2aa75c0	c6::diplomacy::WarPlayer::GetEraLeadOver	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Resolved chronology indices
-0x2aa7640	c6::diplomacy::WarContext::AreAdjacentEmpires	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp BoundManagers	implemented	Live city locations and map
-0x2aa77e0	c6::diplomacy::WarContext::HasGoldenAgeWithCommemorationType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp BoundManagers	implemented	Live era manager
-0x2aa7950	c6::diplomacy::PlayerDiplomacy::IsDiplomaticActionValidIgnoringNotifications	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Bound action validator or supplied callback. Forces first and final flags false
-0x2aa99f0	c6::diplomacy::PlayerDiplomacy::IsJointWarTypeAllowed	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Bound or supplied action validation. Owner then partner
-0x2aa9bb0	c6::diplomacy::PlayerDiplomacy::IsThirdPartyWarTypeAllowed	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Existing matching war shortcut. Bound or supplied action validation
-0x2aac690	c6::diplomacy::PlayerDiplomacy::ComputeDOWWarmongerPoints	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp WarmongerPoints	implemented	Loaded diplomatic action percentages, including joint war
-0x2aad2d0	c6::diplomacy::PlayerDiplomacy::GetJointWarPlunderPartners	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp CombatBindings	implemented	Uses the bound combat manager and ordered living majors
-0x2aae920	c6::diplomacy::PlayerDiplomacy::AdjustAnyWarmongerByFriendship	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp WarmongerPoints	implemented	Supplied reduction parameters and valid opponent
-0x2ab6db0	c6::diplomacy::DiplomacyBlackboard::GetBrokenPromiseTurn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Loaded or updated blackboard turns
+0x290e8b0	GameCore::Diplomacy::Action::SetWarState::ShowUI	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Bit zero suppresses session requests
+0x2910680	GameCore::Diplomacy::Action::SetWarState::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Human proposals use MakePeace. Nonhuman peace responses supplied
+0x29109f0	GameCore::Diplomacy::Action::SetWarState::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Unconditional
+0x2910a00	GameCore::Diplomacy::Action::SetWarState::TestProcess	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Return value and report keys only, localized text excluded
+0x2910aa0	GameCore::Diplomacy::Action::SetWarState::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Default signed peace sentinel
+0x2910b10	GameCore::Diplomacy::Action::SetWarState::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Actions	implemented	Explicit war and joint flag
+0x2918ea0	GameCore::Diplomacy::Statement::DeclareWar::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	External transport and reporting
+0x2919060	GameCore::Diplomacy::Statement::DeclareWar::GetActionType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Shared war action hash
+0x2919070	GameCore::Diplomacy::Statement::DeclareWar::ActionRequiresResponse	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	No response required
+0x2919080	GameCore::Diplomacy::Statement::DeclareWar::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Unconditional
+0x2919090	GameCore::Diplomacy::Statement::DeclareWar::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Unset endpoints
+0x2919100	GameCore::Diplomacy::Statement::DeclareWar::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Statements	implemented	Explicit endpoints
+0x291b480	GameCore::Diplomacy::Statement::MakePeace::MakePeace	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Type-only construction leaves both actions absent
+0x291b4a0	GameCore::Diplomacy::Statement::MakePeace::MakePeace	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Participant construction embeds a fresh peace action
+0x291b530	GameCore::Diplomacy::Statement::MakePeace::FromVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Rebuild missing primary action from initiator. See also TestQueuedPeace
+0x291b580	GameCore::Diplomacy::Statement::MakePeace::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Type-only factory
+0x291b5f0	GameCore::Diplomacy::Statement::MakePeace::Create	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Explicit players, fixed statement type
+0x291b680	GameCore::Diplomacy::Statement::MakePeace::Register	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Static binding to type-only factory
+0x291b900	GameCore::Diplomacy::Statement::ProposeAction::ProposeAction	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Empty proposal
+0x291b930	GameCore::Diplomacy::Statement::ProposeAction::ProposeAction	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Sender initializes initiator
+0x291b9d0	GameCore::Diplomacy::Statement::ProposeAction::Process	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceResponses	implemented	External choices. See tests/GameCore/Diplomacy/Statement/Instance.cpp TestQueuedPeace for human delivery
+0x291bc20	GameCore::Diplomacy::Statement::ProposeAction::GetActionType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Absent action returns unsigned -1
+0x291bc40	GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Initial statements only
+0x291bc50	GameCore::Diplomacy::Statement::ProposeAction::IsValid	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceFactories	implemented	Bound proposal action validity or supplied predicate
+0x291bc70	GameCore::Diplomacy::Statement::ProposeAction::ToVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Both slots write the same key. See tests/GameCore/Diplomacy/Statement/Instance.cpp TestStreams
+0x291bd90	GameCore::Diplomacy::Statement::ProposeAction::FromVariants	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp PeaceVariants	implemented	Two distinct input keys, stock action codecs
+0x2aa4de0	GameCore::Player::Diplomacy::DeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Teams	implemented	Living team order supplied. See also ArchivedSurprise
+0x2aa5010	GameCore::Player::Diplomacy::CanDeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Gameplay checks with supplied definitions, caches and managers. See also Causes and BoundManagers
+0x2aa5c00	GameCore::Player::Diplomacy::IndividualDeclareWarOn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Supplied city order, expulsion, signal, notification and report subscribers
+0x2aa61d0	GameCore::Player::Diplomacy::SetHasDelegationAt	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Signal delivery supplied
+0x2aa6270	GameCore::Player::Diplomacy::SetHasEmbassyAt	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Individual	implemented	Capital plot and visibility binding supplied
+0x2aa6fd0	GameCore::Player::Diplomacy::AreTeamsFriendly	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Teams	implemented	Valid roster supplied
+0x2aa7200	Simulation::Diplomacy::WarTypeNeedsDenouncement	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Six exempt types
+0x2aa7240	GameCore::Player::Diplomacy::HasBeenDenouncedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Reverse denouncement
+0x2aa72b0	GameCore::Player::Diplomacy::HasDefensivePact	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Shared relation
+0x2aa72f0	Simulation::Diplomacy::WarPlayer::GetBannedDiploActions	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Loaded collection indices and ban counts
+0x2aa7340	Simulation::Diplomacy::WarPlayer::GetBannedDiploActionsSpecificCivilizations	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Legality	implemented	Resolved civilization collection index
+0x2aa73f0	Simulation::Diplomacy::WarPlayer::HasCityConvertedBy	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Conversion cache supplied
+0x2aa7440	Simulation::Diplomacy::WarContext::IsOccupyingOriginalFriendCity	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Occupation cache and living majors supplied
+0x2aa7510	GameCore::Player::Diplomacy::IsWarOnAlliedCityState	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Supplied living minors and suzerain state
+0x2aa75c0	Simulation::Diplomacy::WarPlayer::GetEraLeadOver	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Resolved chronology indices
+0x2aa7640	Simulation::Diplomacy::WarContext::AreAdjacentEmpires	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp BoundManagers	implemented	Live city locations and map
+0x2aa77e0	Simulation::Diplomacy::WarContext::HasGoldenAgeWithCommemorationType	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp BoundManagers	implemented	Live era manager
+0x2aa7950	GameCore::Player::Diplomacy::IsDiplomaticActionValidIgnoringNotifications	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Bound action validator or supplied callback. Forces first and final flags false
+0x2aa99f0	GameCore::Player::Diplomacy::IsJointWarTypeAllowed	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Bound or supplied action validation. Owner then partner
+0x2aa9bb0	GameCore::Player::Diplomacy::IsThirdPartyWarTypeAllowed	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp JointWarTypes	implemented	Existing matching war shortcut. Bound or supplied action validation
+0x2aac690	GameCore::Player::Diplomacy::ComputeDOWWarmongerPoints	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp WarmongerPoints	implemented	Loaded diplomatic action percentages, including joint war
+0x2aad2d0	GameCore::Player::Diplomacy::GetJointWarPlunderPartners	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp CombatBindings	implemented	Uses the bound combat manager and ordered living majors
+0x2aae920	GameCore::Player::Diplomacy::AdjustAnyWarmongerByFriendship	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp WarmongerPoints	implemented	Supplied reduction parameters and valid opponent
+0x2ab6db0	GameCore::Player::DiplomacyBlackboard::GetBrokenPromiseTurn	tests/GameCore/Diplomacy/Statement/DeclareWar.cpp Causes	implemented	Loaded or updated blackboard turns

@@ -21,7 +21,7 @@ bits. Blocks add eight slots at a time. A new ID combines the next high
 16 bits with the chosen slot. Sites borrow cities by owner and unsigned ID.
 Their ordered map compares ID first, then unsigned 16-bit owner. The city
 component type is constant. Supply the same mutable player as in
-`identity::Context::alive`, all owned cities, eligible foreign cities, and
+`Simulation::Identity::Context::alive`, all owned cities, eligible foreign cities, and
 the resolved rule collections. Keep these references and modifier definition
 order stable. Call `sync()` after importing or directly editing instance state.
 Ordinary manager operations maintain these views themselves.
@@ -148,7 +148,7 @@ The governor resolves the assigned city again at each effect call. A
 reassignment clears the old owner's modifiers while the old city is
 still accessible. Dropping the binding or resetting the roster releases
 the remaining objects. Cross-player global pooling remains external. For mixed object types
-`GovernorObject::Less` at `0x23ec0b0` compares the other GUID against the
+`GameEffects::Objects::Governor::Less` at `0x23ec0b0` compares the other GUID against the
 governor GUID in memory byte order. Concrete modifier classes supply their
 type GUID. Generic untyped objects use a zero GUID.
 

@@ -1,54 +1,54 @@
 rva	implementation	test	status	limits
-0x1fcc1b0	c6::initialization::Initializer::GetPlayer	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Direct non-const lookup, IDs 0 through 64. A clear valid bit represents a null pointer.
-0x1fe5640	c6::initialization::Initializer::GetAliveIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x2003cb0	c6::PlayerTurn::IsAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
-0x2004210	c6::initialization::Initializer::GetAliveMajorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists, test_archived_roster	implemented	-
-0x2004680	c6::initialization::Initializer::GetPlayerToIndex	tests/GameCore/Game/Initialization.cpp test_player_tables, test_archived_roster	implemented	65 slots, including scratch.
-0x2020890	c6::initialization::Player::IsParticipant	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x206d900	c6::initialization::Initializer::GetAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
-0x206deb0	c6::initialization::Initializer::GetAliveMajors	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
-0x206e200	c6::initialization::Initializer::GetAliveMajorsCount	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
-0x208ea10	c6::initialization::Initializer::GetAliveMinorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x20a0d40	c6::initialization::Initializer::GetAliveMinors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
-0x20b9e00	c6::initialization::Initializer::GetWasEverAliveCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x20b9e20	c6::initialization::Initializer::GetAliveFreeCities	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
-0x20b9e30	c6::initialization::Initializer::GetAliveBarbarians	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
-0x20dfd50	c6::initialization::Initializer::GetAliveBarbarianIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x20e0680	c6::initialization::Initializer::GetAliveMinorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x2103f00	c6::initialization::Player::GetStartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2103f10	c6::initialization::StartingValues::GetLocation	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2103ff0	c6::initialization::Player::WasEverAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
-0x2118ef0	c6::initialization::Initializer::GetWasEverAliveMajorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x21e3b30	c6::initialization::Player::IsObserver	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
-0x21e3b40	c6::initialization::Player::IsScratch	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	-
-0x2423740	c6::initialization::Initializer::GetWasEverAliveMajorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x2425460	c6::initialization::Initializer::GetWasEverAliveMinorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x24273f0	c6::initialization::Initializer::GetWasEverAlive	tests/GameCore/Game/Initialization.cpp test_player_lists, test_archived_roster	implemented	Native pointer list represented by IDs in allocation order.
-0x24274a0	c6::initialization::Initializer::GetTeamPlayersMap	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Team members represented by IDs in historical major order.
-0x242d200	c6::initialization::Initializer::GetWasEverAliveMinors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
-0x256d6a0	c6::initialization::Initializer::GetPlayer	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Const lookup, IDs 0 through 64.
-0x263d5d0	c6::initialization::Initializer::GetWasEverAliveMajors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
-0x263d8b0	c6::initialization::PlayerParameters::PlayerParameters	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
-0x263d8d0	c6::initialization::Player::EditStartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x26a8ed0	c6::initialization::Initializer::GetWasEverAliveIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x27aa4e0	c6::initialization::Initializer::GetPlayerToID	tests/GameCore/Game/Initialization.cpp test_player_tables	implemented	65 slots, including scratch.
-0x28205f0	c6::initialization::Initializer::GetAliveFreeCityIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
-0x28e4ea0	c6::initialization::Configuration::GetPlayerConfiguration	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Shared fallback outside the ordinary slots.
-0x28ebce0	c6::initialization::Slot::GetTeam	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Decoded signed team value, absent key represented by -1.
-0x2b2c8e0	c6::initialization::StartingValues::Initialize	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2b2c8f0	c6::initialization::StartingValues::Uninitialize	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2b30480	c6::initialization::Player::IsInitialized	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2b305f0	c6::initialization::Initializer::UninitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, tests/GameCore/Player/EventManager.cpp lifecycle	implemented	Releases player signals after manager shutdown. External strategy provider owns AI state. Lifecycle hooks and unregistered manager bodies supplied.
-0x2b30a70	c6::initialization::Player::SharedClears	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
-0x2b30eb0	c6::initialization::Player::InitializeCivilization	tests/GameCore/Game/Initialization.cpp test_player_startup	implemented	Empty in XP2.
-0x2b30ec0	c6::initialization::Player::InitializeListeners	tests/GameCore/Game/Initialization.cpp test_player_startup, test_players, tests/GameCore/Player/EventManager.cpp lifecycle	implemented	Registers player events before the host listeners step.
-0x2b315e0	c6::initialization::Initializer::GetConfiguration	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Player ID represents the instance.
-0x2b31a80	c6::PlayerTurnManager::UpdateInfluenceMap	tests/GameCore/Player/Processor.cpp test_influence_map, test_player_activation	implemented	Tail call to the external influence-map provider.
-0x2b31af0	c6::initialization::Initializer::GetTeam	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Live configuration by player ID.
-0x2b335b0	c6::initialization::StartingValues::StartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
-0x2b51840	c6::initialization::Initializer::UninitializePlayerManager	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	Ordered instance teardown precedes deallocation.
-0x2b51910	c6::initialization::Initializer::DeallocateInstance	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	Caller supplies the instance for this ID. Slot ownership is represented by the roster.
-0x2b51ec0	c6::initialization::Initializer::UninitializePlayer	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	External removal report after instance teardown and list refresh.
-0x2b529e0	c6::initialization::Initializer::GetScratchPlayer	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	Uses the scratch branch of the partial instance initializer.
-0x2b52a40	c6::initialization::Initializer::ReleaseScratchPlayer	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	-
-0x2cdbbf0	c6::initialization::Initializer::GetAliveBarbariansCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x1fcc1b0	Simulation::Initialization::Initializer::GetPlayer	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Direct non-const lookup, IDs 0 through 64. A clear valid bit represents a null pointer.
+0x1fe5640	Simulation::Initialization::Initializer::GetAliveIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x2003cb0	Simulation::PlayerTurn::IsAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
+0x2004210	Simulation::Initialization::Initializer::GetAliveMajorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists, test_archived_roster	implemented	-
+0x2004680	Simulation::Initialization::Initializer::GetPlayerToIndex	tests/GameCore/Game/Initialization.cpp test_player_tables, test_archived_roster	implemented	65 slots, including scratch.
+0x2020890	GameCore::Player::Instance::IsParticipant	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x206d900	Simulation::Initialization::Initializer::GetAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
+0x206deb0	Simulation::Initialization::Initializer::GetAliveMajors	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Roster IDs in allocation order.
+0x206e200	Simulation::Initialization::Initializer::GetAliveMajorsCount	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
+0x208ea10	Simulation::Initialization::Initializer::GetAliveMinorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x20a0d40	Simulation::Initialization::Initializer::GetAliveMinors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
+0x20b9e00	Simulation::Initialization::Initializer::GetWasEverAliveCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x20b9e20	Simulation::Initialization::Initializer::GetAliveFreeCities	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
+0x20b9e30	Simulation::Initialization::Initializer::GetAliveBarbarians	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
+0x20dfd50	Simulation::Initialization::Initializer::GetAliveBarbarianIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x20e0680	Simulation::Initialization::Initializer::GetAliveMinorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x2103f00	GameCore::Player::Instance::GetStartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2103f10	Simulation::Initialization::StartingValues::GetLocation	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2103ff0	GameCore::Player::Instance::WasEverAlive	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	-
+0x2118ef0	Simulation::Initialization::Initializer::GetWasEverAliveMajorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x21e3b30	GameCore::Player::Instance::IsObserver	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
+0x21e3b40	GameCore::Player::Instance::IsScratch	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	-
+0x2423740	Simulation::Initialization::Initializer::GetWasEverAliveMajorIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x2425460	Simulation::Initialization::Initializer::GetWasEverAliveMinorsCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x24273f0	Simulation::Initialization::Initializer::GetWasEverAlive	tests/GameCore/Game/Initialization.cpp test_player_lists, test_archived_roster	implemented	Native pointer list represented by IDs in allocation order.
+0x24274a0	Simulation::Initialization::Initializer::GetTeamPlayersMap	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Team members represented by IDs in historical major order.
+0x242d200	Simulation::Initialization::Initializer::GetWasEverAliveMinors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
+0x256d6a0	Simulation::Initialization::Initializer::GetPlayer	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Const lookup, IDs 0 through 64.
+0x263d5d0	Simulation::Initialization::Initializer::GetWasEverAliveMajors	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	Native pointer list represented by IDs in allocation order.
+0x263d8b0	Simulation::Initialization::PlayerParameters::PlayerParameters	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
+0x263d8d0	GameCore::Player::Instance::EditStartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x26a8ed0	Simulation::Initialization::Initializer::GetWasEverAliveIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x27aa4e0	Simulation::Initialization::Initializer::GetPlayerToID	tests/GameCore/Game/Initialization.cpp test_player_tables	implemented	65 slots, including scratch.
+0x28205f0	Simulation::Initialization::Initializer::GetAliveFreeCityIDs	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-
+0x28e4ea0	GameCore::Configuration::Game::Instance::GetPlayerConfiguration	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Shared fallback outside the ordinary slots.
+0x28ebce0	GameCore::Configuration::Player::Instance::GetTeam	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Decoded signed team value, absent key represented by -1.
+0x2b2c8e0	Simulation::Initialization::StartingValues::Initialize	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2b2c8f0	Simulation::Initialization::StartingValues::Uninitialize	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2b30480	GameCore::Player::Instance::IsInitialized	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2b305f0	Simulation::Initialization::Initializer::UninitializePlayerInstance	tests/GameCore/Game/Initialization.cpp test_player_lifecycle, tests/GameCore/Player/EventManager.cpp lifecycle	implemented	Releases player signals after manager shutdown. External strategy provider owns AI state. Lifecycle hooks and unregistered manager bodies supplied.
+0x2b30a70	GameCore::Player::Instance::SharedClears	tests/GameCore/Game/Initialization.cpp test_player_parameters	implemented	-
+0x2b30eb0	GameCore::Player::Instance::InitializeCivilization	tests/GameCore/Game/Initialization.cpp test_player_startup	implemented	Empty in XP2.
+0x2b30ec0	GameCore::Player::Instance::InitializeListeners	tests/GameCore/Game/Initialization.cpp test_player_startup, test_players, tests/GameCore/Player/EventManager.cpp lifecycle	implemented	Registers player events before the host listeners step.
+0x2b315e0	Simulation::Initialization::Initializer::GetConfiguration	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Player ID represents the instance.
+0x2b31a80	GameCore::Player::TurnManager::UpdateInfluenceMap	tests/GameCore/Player/Processor.cpp test_influence_map, test_player_activation	implemented	Tail call to the external influence-map provider.
+0x2b31af0	Simulation::Initialization::Initializer::GetTeam	tests/GameCore/Game/Initialization.cpp test_player_lookup	implemented	Live configuration by player ID.
+0x2b335b0	Simulation::Initialization::StartingValues::StartingValues	tests/GameCore/Game/Initialization.cpp test_player_lifecycle	implemented	-
+0x2b51840	Simulation::Initialization::Initializer::UninitializePlayerManager	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	Ordered instance teardown precedes deallocation.
+0x2b51910	Simulation::Initialization::Initializer::DeallocateInstance	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	Caller supplies the instance for this ID. Slot ownership is represented by the roster.
+0x2b51ec0	Simulation::Initialization::Initializer::UninitializePlayer	tests/GameCore/Game/Initialization.cpp test_player_removal	implemented	External removal report after instance teardown and list refresh.
+0x2b529e0	Simulation::Initialization::Initializer::GetScratchPlayer	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	Uses the scratch branch of the partial instance initializer.
+0x2b52a40	Simulation::Initialization::Initializer::ReleaseScratchPlayer	tests/GameCore/Game/Initialization.cpp test_scratch_player	implemented	-
+0x2cdbbf0	Simulation::Initialization::Initializer::GetAliveBarbariansCount	tests/GameCore/Game/Initialization.cpp test_player_lists	implemented	-

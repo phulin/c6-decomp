@@ -1,42 +1,42 @@
 rva	implementation	test	status	limits
-0x2374b60	c6::requirements::CityFollowsPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
-0x2374c90	c6::requirements::CityFollowsPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
-0x2374d10	c6::requirements::CityFollowsPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x2374d90	c6::requirements::CityFollowsReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Bound signal
-0x2374ec0	c6::requirements::CityFollowsReligion::Test	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Live modifier interfaces supplied
-0x2374fd0	c6::requirements::CityFollowsReligion::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
-0x2379c30	c6::requirements::FoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
-0x2379d60	c6::requirements::FoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
-0x2379db0	c6::requirements::FoundedNoReligion::OnReligionFounded	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x237ef30	c6::requirements::PlayerFoundedOurReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Bound signal
-0x237f060	c6::requirements::PlayerFoundedOurReligion::Test	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Live modifier interfaces supplied
-0x237f100	c6::requirements::PlayerFoundedOurReligion::OnCityChangesReligion	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
-0x237f1f0	c6::requirements::PlayerFoundedReligionWithBelief::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Resolved argument supplied
-0x237f380	c6::requirements::PlayerFoundedReligionWithBelief::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
-0x237f440	c6::requirements::PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x2384cc0	c6::requirements::PlayerHasPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
-0x2384df0	c6::requirements::PlayerHasPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
-0x2384e70	c6::requirements::PlayerHasPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x2386c00	c6::requirements::PlayerIsReligionFounder::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
-0x2387400	c6::requirements::PlayerMajorityReligionIsOwner::OnInitialize	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Bound signal
-0x2387530	c6::requirements::PlayerMajorityReligionIsOwner::Test	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Live modifier interfaces supplied
-0x2387620	c6::requirements::PlayerMajorityReligionIsOwner::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
-0x2388800	c6::requirements::PlayerReligionNotReceived::OnInitialize	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Resolved argument supplied
-0x23889b0	c6::requirements::PlayerReligionNotReceived::Test	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Live modifier interfaces supplied
-0x2388b00	c6::requirements::PlayerReligionNotReceived::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
-0x2388b70	c6::requirements::PlayerReligionReceived::OnInitialize	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Bound signal
-0x2388ca0	c6::requirements::PlayerReligionReceived::Test	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Live modifier interfaces supplied
-0x2388db0	c6::requirements::PlayerReligionReceived::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
-0x23baf10	c6::requirements::PlayerFoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
-0x23bb040	c6::requirements::PlayerFoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
-0x23bb090	c6::requirements::PlayerFoundedNoReligion::OnReligionFounded	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x23fd840	c6::requirements::CityFollowsPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x23fd920	c6::requirements::CityFollowsReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
-0x23ff910	c6::requirements::FoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x2400cf0	c6::requirements::PlayerFoundedOurReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
-0x2400dd0	c6::requirements::PlayerFoundedReligionWithBelief::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
-0x2403950	c6::requirements::PlayerHasPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
-0x2404880	c6::requirements::PlayerMajorityReligionIsOwner::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
-0x2404de0	c6::requirements::PlayerReligionNotReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
-0x2404ec0	c6::requirements::PlayerReligionReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
-0x24131f0	c6::requirements::PlayerFoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2374b60	GameEffects::Requirements::CityFollowsPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
+0x2374c90	GameEffects::Requirements::CityFollowsPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
+0x2374d10	GameEffects::Requirements::CityFollowsPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
+0x2374d90	GameEffects::Requirements::CityFollowsReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Bound signal
+0x2374ec0	GameEffects::Requirements::CityFollowsReligion::Test	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	Live modifier interfaces supplied
+0x2374fd0	GameEffects::Requirements::CityFollowsReligion::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
+0x2379c30	GameEffects::Requirements::FoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
+0x2379d60	GameEffects::Requirements::FoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
+0x2379db0	GameEffects::Requirements::FoundedNoReligion::OnReligionFounded	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x237ef30	GameEffects::Requirements::PlayerFoundedOurReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Bound signal
+0x237f060	GameEffects::Requirements::PlayerFoundedOurReligion::Test	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Live modifier interfaces supplied
+0x237f100	GameEffects::Requirements::PlayerFoundedOurReligion::OnCityChangesReligion	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
+0x237f1f0	GameEffects::Requirements::PlayerFoundedReligionWithBelief::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Resolved argument supplied
+0x237f380	GameEffects::Requirements::PlayerFoundedReligionWithBelief::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
+0x237f440	GameEffects::Requirements::PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2384cc0	GameEffects::Requirements::PlayerHasPantheon::OnInitialize	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Bound signal
+0x2384df0	GameEffects::Requirements::PlayerHasPantheon::Test	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	Live modifier interfaces supplied
+0x2384e70	GameEffects::Requirements::PlayerHasPantheon::OnCityChangedPantheon	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
+0x2386c00	GameEffects::Requirements::PlayerIsReligionFounder::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
+0x2387400	GameEffects::Requirements::PlayerMajorityReligionIsOwner::OnInitialize	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Bound signal
+0x2387530	GameEffects::Requirements::PlayerMajorityReligionIsOwner::Test	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	Live modifier interfaces supplied
+0x2387620	GameEffects::Requirements::PlayerMajorityReligionIsOwner::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
+0x2388800	GameEffects::Requirements::PlayerReligionNotReceived::OnInitialize	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Resolved argument supplied
+0x23889b0	GameEffects::Requirements::PlayerReligionNotReceived::Test	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Live modifier interfaces supplied
+0x2388b00	GameEffects::Requirements::PlayerReligionNotReceived::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
+0x2388b70	GameEffects::Requirements::PlayerReligionReceived::OnInitialize	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Bound signal
+0x2388ca0	GameEffects::Requirements::PlayerReligionReceived::Test	tests/GameEffects/Requirements/Religion.cpp reception	implemented	Live modifier interfaces supplied
+0x2388db0	GameEffects::Requirements::PlayerReligionReceived::OnCityChangedReligion	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
+0x23baf10	GameEffects::Requirements::PlayerFoundedNoReligion::OnInitialize	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Bound signal
+0x23bb040	GameEffects::Requirements::PlayerFoundedNoReligion::Test	tests/GameEffects/Requirements/Religion.cpp founders	implemented	Live modifier interfaces supplied
+0x23bb090	GameEffects::Requirements::PlayerFoundedNoReligion::OnReligionFounded	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x23fd840	GameEffects::Requirements::CityFollowsPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
+0x23fd920	GameEffects::Requirements::CityFollowsReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp city_religion	implemented	-
+0x23ff910	GameEffects::Requirements::FoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2400cf0	GameEffects::Requirements::PlayerFoundedOurReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
+0x2400dd0	GameEffects::Requirements::PlayerFoundedReligionWithBelief::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-
+0x2403950	GameEffects::Requirements::PlayerHasPantheon::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp pantheons	implemented	-
+0x2404880	GameEffects::Requirements::PlayerMajorityReligionIsOwner::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp majorities	implemented	-
+0x2404de0	GameEffects::Requirements::PlayerReligionNotReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
+0x2404ec0	GameEffects::Requirements::PlayerReligionReceived::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp reception	implemented	-
+0x24131f0	GameEffects::Requirements::PlayerFoundedNoReligion::OnInitialize callback	tests/GameEffects/Requirements/Religion.cpp founders	implemented	-

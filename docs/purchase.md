@@ -97,7 +97,7 @@ Direct Start calls to these handlers skip XP2's resource debits.
 ## City modifiers and faith permissions
 
 A `CityPurchase` built with a live city queue borrows that record's
-`CityGold` for prices, plot modifiers and district permission. Its lifetime
+`GameCore::City::Gold` for prices, plot modifiers and district permission. Its lifetime
 is bounded by the queue. A standalone queue can use the local modifier
 lists or an explicit `gold` binding. The city's yield view reads the same
 per-citizen gold amount. Only positive amounts add income.
@@ -160,7 +160,7 @@ for the new effects.
 
 ## Governor permissions
 
-Bind `governors::Site::purchase` to the city and
+Bind `Simulation::Governors::Site::purchase` to the city and
 `CityPurchase::governors` to the owner's manager. Both effects read
 `CanPurchase`, defaulting to false. The city effect sets the gold flag
 and removal writes its inverse. The faith effect changes a signed count

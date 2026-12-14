@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
-0x20a2f60	c6::ranged_operations::PromotionClasses::GetCount	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
-0x20a2f70	c6::ranged_operations::PromotionClasses::size	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
-0x20b3dd0	c6::unit_operations::Definition::GetTargetDistrictReference	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x20b4050	c6::unit_operations::Definition::GetTypeName	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x20e9bc0	c6::unit_operations::Definitions::GetCount	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x20e9c30	c6::ranged_operations::PromotionClasses::At	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
-0x26a4db0	c6::player_operations::BaseHandler::CanBeInterrupted	tests/GameCore/Player/Operations/Manager.cpp main	implemented	-
-0x2704a30	c6::unit_operations::Definition::GetOperationType	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x281d600	c6::CityPurchase::SetBuildingParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
-0x281d660	c6::CityPurchase::SetUnitParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
-0x28212b0	c6::CityPurchase::SetDistrictParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
-0x28212d0	c6::CityPurchase::SetDistrictParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
-0x2a0a450	c6::culture_operations::Park::Park	tests/GameCore/Unit/RockBand.cpp main	implemented	-
-0x2a0aac0	c6::culture_operations::Park::Park	tests/GameCore/Unit/RockBand.cpp main	implemented	-
-0x2b56010	c6::player_operations::BaseHandler::Deactivate	tests/GameCore/Player/Operations/Manager.cpp main	implemented	-
-0x2bea350	c6::unit_operations::Definition::GetBaseProbability	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x2bea360	c6::unit_operations::Definition::GetLevelProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x2bea3a0	c6::unit_operations::Definition::GetEnemyProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x2bea3b0	c6::unit_operations::Definition::GetEnemyLevelProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x2c60f70	c6::unit_operations::Definition::GetOperationTypeHash	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
-0x2da5c90	c6::unit_pillage::Pillage::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp main	implemented	-
-0x2da9d90	c6::builder::base::RemoveImprovement::GetOperationType	tests/GameCore/Map/Route/Builder.cpp main	implemented	-
-0x2daa6e0	c6::unit_pillage::Repair::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp main	implemented	-
+0x20a2f60	Simulation::RangedOperations::PromotionClasses::GetCount	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
+0x20a2f70	Simulation::RangedOperations::PromotionClasses::size	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
+0x20b3dd0	GameCore::Definition::UnitOperation::GetTargetDistrictReference	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x20b4050	GameCore::Definition::UnitOperation::GetTypeName	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x20e9bc0	Simulation::UnitOperations::Definitions::GetCount	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x20e9c30	Simulation::RangedOperations::PromotionClasses::At	tests/GameCore/Combat/Ranged.cpp main	implemented	Collection stores the promotion class hashes in row order.
+0x26a4db0	GameCore::Player::Operations::BaseHandler::CanBeInterrupted	tests/GameCore/Player/Operations/Manager.cpp main	implemented	-
+0x2704a30	GameCore::Definition::UnitOperation::GetOperationType	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x281d600	Simulation::CityPurchase::SetBuildingParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
+0x281d660	Simulation::CityPurchase::SetUnitParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
+0x28212b0	Simulation::CityPurchase::SetDistrictParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
+0x28212d0	Simulation::CityPurchase::SetDistrictParameters	tests/GameEffects/ParameterViews.cpp main	implemented	-
+0x2a0a450	GameCore::Game::ParkData::ParkData	tests/GameCore/Unit/RockBand.cpp main	implemented	-
+0x2a0aac0	GameCore::Game::ParkData::ParkData	tests/GameCore/Unit/RockBand.cpp main	implemented	-
+0x2b56010	GameCore::Player::Operations::BaseHandler::Deactivate	tests/GameCore/Player/Operations/Manager.cpp main	implemented	-
+0x2bea350	GameCore::Definition::UnitOperation::GetBaseProbability	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x2bea360	GameCore::Definition::UnitOperation::GetLevelProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x2bea3a0	GameCore::Definition::UnitOperation::GetEnemyProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x2bea3b0	GameCore::Definition::UnitOperation::GetEnemyLevelProbChange	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x2c60f70	GameCore::Definition::UnitOperation::GetOperationTypeHash	tests/GameCore/Unit/Operations/Manager.cpp main	implemented	-
+0x2da5c90	GameCore::Unit::Operations::Pillage::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp main	implemented	-
+0x2da9d90	Simulation::Builder::Base::RemoveImprovement::GetOperationType	tests/GameCore/Map/Route/Builder.cpp main	implemented	-
+0x2daa6e0	GameCore::Unit::Operations::Repair::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp main	implemented	-

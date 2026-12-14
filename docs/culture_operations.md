@@ -4,7 +4,7 @@ The [operation records](functions/culture_operations.tsv) cover 102 Linux XP2 ad
 
 ## Binding
 
-Call `culture_operations::RegisterAvailable(registry, tourism)` after loading operation definitions and before `registry.Bind(context)`. Each registration uses the definition's collection index. The lower-level `DesignatePark::Register` can bind parks alone.
+Call `Simulation::CultureOperations::RegisterAvailable(registry, tourism)` after loading operation definitions and before `registry.Bind(context)`. Each registration uses the definition's collection index. The lower-level `DesignatePark::Register` can bind parks alone.
 
 * Use the same [builder](builder.md), [city store](found_city.md), [unit lifetime manager](unit_lifetime.md) and movement records as the queue. Plot owner, owning city ID, district, improvement, appeal and feature come from the plot yield layer. Supply the builder's mountain flags. Populate both the park list and the matching builder flags when loading existing parks.
 * Supply XP2 unit and building extensions by type hash, concert results in collection order, wonder value, level and promotion limits and park parameters. The caller owns the band records in `Tourism::bands` by player and full unit ID. Initialize and retire them with the corresponding units. Call [RockBand::Initialize](promotions.md) with the unit's live experience for extra promotions. Use `has_name` for a resolved veteran name, otherwise the handler treats an assigned citizen name as nonempty.
@@ -60,13 +60,13 @@ Call `RemovePark` for a tile or `RemoveParks` while the base still belongs to th
 
 Bind `ComputeParkAmenitiesForPlayer` to `ResourceEffects::compute_park_amenities`. The two ranking callbacks compare descending signed appeal and ascending map distance from the base to the candidate city. Both use the same partition order as the tourism sort. The initial order for cities is recycled slot order.
 
-Bind `TourismWorld::parks` to record park tourism after city tourism. This takes precedence over the `record_parks` callback. City tourism queries `GetParkTourismForCity` through `tourism::Rules::parks` or the registered manager. The base tile's current owner receives the credit. Positive appeal totals use the founder's Q8 modifier truncated to an integer multiplier.
+Bind `TourismWorld::parks` to record park tourism after city tourism. This takes precedence over the `record_parks` callback. City tourism queries `GetParkTourismForCity` through `Simulation::Tourism::Rules::parks` or the registered manager. The base tile's current owner receives the credit. Positive appeal totals use the founder's Q8 modifier truncated to an integer multiplier.
 
 ## Concert modifiers and venue search
 
 The caller binds each effect to a live subject. Pass the performing player's `GrantPlayer` for album sales and `tourism.EditRockBand(unit)` for unit effects. `RockBand::GetAlbumSales` at `0x2c45230` adds the current player modifier unless the owner is −1. Removing that effect preserves the band's own sales. Read and write access share the same band record. The simulator does not track native save archive dirtiness.
 
-Supply resolved `rock_band_effects::Arguments` before applying a modifier. The caller resolves `DistrictType`, `ImprovementType` and `YieldType` to collection indices. Missing references default to −1 and initialization succeeds. Apply indexed effects only with valid indices, as the native array access assumes them. The simulator stores these arrays as sparse maps with a default value of zero. Numeric arguments use signed Q8. `AsInt` at `0x1fccdb0` shifts right by eight bits, so a raw −1 becomes −1.
+Supply resolved `Simulation::RockBandEffects::Arguments` before applying a modifier. The caller resolves `DistrictType`, `ImprovementType` and `YieldType` to collection indices. Missing references default to −1 and initialization succeeds. Apply indexed effects only with valid indices, as the native array access assumes them. The simulator stores these arrays as sparse maps with a default value of zero. Numeric arguments use signed Q8. `AsInt` at `0x1fccdb0` shifts right by eight bits, so a raw −1 becomes −1.
 
 Level and tourism additions use independent counters for each venue. The range effect reads `Modifier` then `Range`, and changes the range before the percentage on both apply and removal. An absent or false `Convert` subtracts one from the conversion count. A positive total enables conversion. All these updates use signed 32-bit wrapping arithmetic. The host supplies effect dispatch and the timing of promotion modifiers.
 

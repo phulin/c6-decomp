@@ -7,18 +7,18 @@ and the same [message context](messages.md) as the turn processor.
 
 ## Binding
 
-Call `deal_messages::Bind(context, diplomacy, deals)` after message manager
+Call `Simulation::DealMessages::Bind(context, diplomacy, deals)` after message manager
 initialization. Bind `context.effects.diplomacy` to the same diplomacy
 manager for pending statement processing. Keep all of these objects and
 the deal context alive through receiver destruction. Resource messages
-also require `deals::Context::definitions` pointing to the loaded
-`plot_yield::Definitions`, with resource indices matching the stockpiles.
+also require `Simulation::Deals::Context::definitions` pointing to the loaded
+`GameCore::AI::ValueManager`, with resource indices matching the stockpiles.
 
-Construct `deal_messages::Requests{context, diplomacy, deals}` and a
-`deal_messages::Cache` referring to those requests. Use the outgoing slot
+Construct `Simulation::DealMessages::Requests{context, diplomacy, deals}` and a
+`GameCore::Cache::Diplomacy::Deal::Manager` referring to those requests. Use the outgoing slot
 for terms. The built-in statement factories handle offers, demands and
 replies. The optional `Statements` callbacks override construction and
-receive a borrowed deal. Use `messages::BindDiplomacy` on the same queue
+receive a borrowed deal. Use `Simulation::Messages::BindDiplomacy` on the same queue
 to deliver these statements. Set `diplomacy.deal_report` to observe the
 report fields. Player choices are external.
 

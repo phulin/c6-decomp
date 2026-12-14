@@ -1,6 +1,6 @@
 # Victory manager
 
-`c6::victory::VictoryManager` owns two enablement bit vectors, a winning
+`GameCore::Game::VictoryManager` owns two enablement bit vectors, a winning
 team and type, ordered subscriptions sharing their requirement sets, and
 an ordered vector of saved progress. The host owns the definitions, player
 roster, game signals and gameplay effects. Call `Initialize` before registering

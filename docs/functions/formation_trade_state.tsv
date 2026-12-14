@@ -1,78 +1,78 @@
 rva	implementation	test	status	limits
-0x2021500	c6::movement::Formation::GetUnits()	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x21ac9e0	c6::initialization::StartingUnit::GetTrade	tests/GameCore/Unit/Manager.cpp test_formations, tests/GameCore/Unit/Operations/MakeTradeRoute.cpp recorded_trip	implemented	-
-0x26aeba0	c6::trade::MovementPathFinder::MovementPathFinder	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	Logical default search and owner state.
-0x26aec00	c6::trade::MovementPathFinder::Initialize	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	-
-0x26aec10	c6::trade::MovementPathFinder::Uninitialize	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	-
-0x26aec20	c6::unit_lifetime::MovementNode::Copy	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
-0x26aece0	c6::unit_lifetime::Manager::Get	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26aed00	c6::unit_lifetime::Manager::Edit	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26aed20	c6::unit_lifetime::Manager::RegisterComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Per-game factory index and name hash.
-0x26aeda0	c6::unit_lifetime::Manager::CreateComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
-0x26aee10	c6::unit_lifetime::Manager::Manager	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
-0x26aee60	c6::unit_lifetime::Manager::Initialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26aee70	c6::unit_lifetime::Manager::Uninitialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26aee80	c6::unit_lifetime::Manager::Reset	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26af880	c6::unit_lifetime::Manager::ChangeMovesRemaining	tests/GameCore/Unit/Manager.cpp test_component	implemented	Whole moves converted to wrapping Q8.
-0x26af8b0	c6::unit_lifetime::Manager::FinishMoves	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
-0x26afd90	c6::unit_lifetime::Manager::CreateUnit	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live unit owning the archive.
-0x26afe20	c6::unit_lifetime::Manager::DestroyUnit(NotificationTarget)	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Decoded component identity and immediate kill path.
-0x26afe80	c6::unit_lifetime::Manager::CreateFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live formation owning the archive.
-0x26aff10	c6::unit_lifetime::Manager::DestroyFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Decoded component identity and live player formation storage.
-0x26aff80	c6::unit_lifetime::Manager::GetMoveToPath	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	Supplied TestMoveTo and attack eligibility. Requires indexed map edges, owner visibility and portal state.
-0x26b0cb0	c6::movement::Formation::GetOwner	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x26b0d10	c6::initialization::StartingUnit::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Logical archive identity only.
-0x26b0d30	c6::movement::Formation::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical archive identity only.
-0x26b1660	c6::unit_lifetime::MovementNode::MovementNode	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
-0x2809ce0	c6::trade::Unit::GetLastOriginTradeCity	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
-0x28e1300	c6::movement::Formation::GetLocation	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x293b6f0	c6::movement::Formation::Formation	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical fields only.
-0x293c040	c6::movement::Formation::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x293ce00	c6::movement::Formation::IncludesUnitOfClass	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Requires live members.
-0x293ce70	c6::movement::Formation::IncludesRangedCombatUnits	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x293ce80	c6::movement::Formation::IncludesReligiousCombatUnits	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x293d650	c6::movement::Formation::GetBarbarianTribeIndex	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Requires live members.
-0x293d970	c6::skip_turn::PathCache::GetPathLastPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x293da00	c6::skip_turn::PathCache::GetPathLastNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x293da30	c6::skip_turn::PathCache::GetPathNodeArray	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x293da40	c6::movement::Formation::PostAutoArchiveCreate	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Reattaches logical identity and member links. Synchronization and presentation excluded.
-0x293de70	c6::movement::Formation::GetComponentID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2a54680	c6::movement::Formation::GetID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2b04dd0	c6::movement::Formations::Formations	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2b04df0	c6::movement::Formations::Reset	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2b04e00	c6::movement::Formations::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2b04e10	c6::movement::Formations::Uninitialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2b04ed0	c6::movement::Formations::CreateAt	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Low-word slot reservation. Host supplies decoded formation fields.
-0x2b04f10	c6::movement::Formations::Find	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Unique live slots, lookup ignores the serial.
-0x2ba1840	c6::movement::Formations::End	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2ba1850	c6::movement::Formations::Begin	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2ba54a0	c6::initialization::GrantPlayer::CreateAt	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Slot reservation in the grant roster. Host supplies decoded unit fields.
-0x2beefa0	c6::movement::Formation::CanEmbark	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
-0x2bf84e0	c6::trade::Edge::AttachAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
-0x2bf8520	c6::trade::Vertex::Vertex()	tests/GameCore/Player/Trade.cpp vertices	implemented	Invalid tag. Default payload uses sentinel words where XP2 leaves them unspecified.
-0x2bf8530	c6::trade::Vertex::IsValid	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8540	c6::trade::Vertex::GetHash	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf85e0	c6::trade::Vertex::Vertex(Kind)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8620	c6::trade::Vertex::Vertex(UnitID)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8650	c6::trade::Vertex::Vertex(PlotCoord)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8670	c6::trade::Vertex::Vertex(Kind, Int, Int)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8680	c6::trade::Vertex::GetPlayer	tests/GameCore/Player/Trade.cpp vertices	implemented	Supply a manager for the axial map lookup.
-0x2bf86d0	c6::trade::Vertex::AsCityID	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf86f0	c6::trade::Vertex::AsUnitID	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8710	c6::trade::Vertex::AsPlotCoord	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8730	c6::trade::Vertex::HasActiveTradingPost	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2bf8780	c6::trade::Edge::Edge()	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only.
-0x2bf8cc0	c6::trade::Edge::Edge(const Edge&)	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only. Fresh copy has no archive binding.
-0x2bf9100	c6::trade::Edge::operator=	tests/GameCore/Player/Trade.cpp edge_state	implemented	Delegates to logical field assignment.
-0x2bf9110	c6::trade::Edge::Assign	tests/GameCore/Player/Trade.cpp edge_state	implemented	Copies gameplay fields directly. Target retains archive binding.
-0x2bf91c0	c6::trade::Edge::IsValid	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
-0x2bf92f0	c6::trade::Edge::Initialize	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
-0x2bf9460	c6::trade::Edge::AddNewPath	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
-0x2bf9570	c6::trade::Edge::GetAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
-0x2bfcc80	c6::trade::Edge::GetID	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
-0x2bfe340	c6::trade::Vertex::operator==	tests/GameCore/Player/Trade.cpp vertices	implemented	-
-0x2c283c0	c6::initialization::StartingUnit::PostAutoArchiveCreate	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Reattaches logical identity and formation link. Synchronization and presentation excluded.
-0x2c3e060	c6::trade::Unit::operator=(Unit&&)	tests/GameCore/Player/Trade.cpp trader_state	implemented	The unit projection also transfers plot and parent movement flags.
-0x2c485a0	c6::trade::Unit::Unit	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
-0x2c485f0	c6::trade::Unit::Reset	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
-0x2c48630	c6::trade::Unit::Initialize	tests/GameCore/Player/Trade.cpp trader_state	implemented	Parent represented by owner and unit ID.
+0x2021500	GameCore::Formation::Instance::GetUnits()	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x21ac9e0	GameCore::Unit::Instance::GetTrade	tests/GameCore/Unit/Manager.cpp test_formations, tests/GameCore/Unit/Operations/MakeTradeRoute.cpp recorded_trip	implemented	-
+0x26aeba0	GameCore::Trade::MovementPathFinder::MovementPathFinder	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	Logical default search and owner state.
+0x26aec00	GameCore::Trade::MovementPathFinder::Initialize	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	-
+0x26aec10	GameCore::Trade::MovementPathFinder::Uninitialize	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	-
+0x26aec20	GameCore::Unit::MovementNode::Copy	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
+0x26aece0	GameCore::Unit::Manager::Get	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26aed00	GameCore::Unit::Manager::Edit	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26aed20	GameCore::Unit::Manager::RegisterComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Per-game factory index and name hash.
+0x26aeda0	GameCore::Unit::Manager::CreateComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
+0x26aee10	GameCore::Unit::Manager::Manager	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
+0x26aee60	GameCore::Unit::Manager::Initialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26aee70	GameCore::Unit::Manager::Uninitialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26aee80	GameCore::Unit::Manager::Reset	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26af880	GameCore::Unit::Manager::ChangeMovesRemaining	tests/GameCore/Unit/Manager.cpp test_component	implemented	Whole moves converted to wrapping Q8.
+0x26af8b0	GameCore::Unit::Manager::FinishMoves	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
+0x26afd90	GameCore::Unit::Manager::CreateUnit	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live unit owning the archive.
+0x26afe20	GameCore::Unit::Manager::DestroyUnit(NotificationTarget)	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Decoded component identity and immediate kill path.
+0x26afe80	GameCore::Unit::Manager::CreateFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live formation owning the archive.
+0x26aff10	GameCore::Unit::Manager::DestroyFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Decoded component identity and live player formation storage.
+0x26aff80	GameCore::Unit::Manager::GetMoveToPath	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	Supplied TestMoveTo and attack eligibility. Requires indexed map edges, owner visibility and portal state.
+0x26b0cb0	GameCore::Formation::Instance::GetOwner	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x26b0d10	GameCore::Unit::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Logical archive identity only.
+0x26b0d30	GameCore::Formation::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical archive identity only.
+0x26b1660	GameCore::Unit::MovementNode::MovementNode	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
+0x2809ce0	GameCore::Unit::Trade::GetLastOriginTradeCity	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
+0x28e1300	GameCore::Formation::Instance::GetLocation	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x293b6f0	GameCore::Formation::Instance::Instance	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical fields only.
+0x293c040	GameCore::Formation::Instance::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x293ce00	GameCore::Formation::Instance::IncludesUnitOfClass	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Requires live members.
+0x293ce70	GameCore::Formation::Instance::IncludesRangedCombatUnits	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x293ce80	GameCore::Formation::Instance::IncludesReligiousCombatUnits	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x293d650	GameCore::Formation::Instance::GetBarbarianTribeIndex	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Requires live members.
+0x293d970	GameCore::Pathfinder::ResultNodeArray::GetPathLastPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x293da00	GameCore::Pathfinder::ResultNodeArray::GetPathLastNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x293da30	GameCore::Pathfinder::ResultNodeArray::GetPathNodeArray	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x293da40	GameCore::Formation::Instance::PostAutoArchiveCreate	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Reattaches logical identity and member links. Synchronization and presentation excluded.
+0x293de70	GameCore::Formation::Instance::GetComponentID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2a54680	GameCore::Formation::Instance::GetID	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04dd0	GameCore::Player::Formations::Formations	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04df0	GameCore::Player::Formations::Reset	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04e00	GameCore::Player::Formations::Initialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04e10	GameCore::Player::Formations::Uninitialize	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2b04ed0	GameCore::Player::Formations::CreateAt	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Low-word slot reservation. Host supplies decoded formation fields.
+0x2b04f10	GameCore::Player::Formations::Find	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Unique live slots, lookup ignores the serial.
+0x2ba1840	GameCore::Player::Formations::End	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2ba1850	GameCore::Player::Formations::Begin	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2ba54a0	Simulation::Initialization::GrantPlayer::CreateAt	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Slot reservation in the grant roster. Host supplies decoded unit fields.
+0x2beefa0	GameCore::Formation::Instance::CanEmbark	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
+0x2bf84e0	GameCore::Trade::Edge::AttachAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bf8520	GameCore::Trade::Vertex::Vertex()	tests/GameCore/Player/Trade.cpp vertices	implemented	Invalid tag. Default payload uses sentinel words where XP2 leaves them unspecified.
+0x2bf8530	GameCore::Trade::Vertex::IsValid	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8540	GameCore::Trade::Vertex::GetHash	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf85e0	GameCore::Trade::Vertex::Vertex(Kind)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8620	GameCore::Trade::Vertex::Vertex(UnitID)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8650	GameCore::Trade::Vertex::Vertex(PlotCoord)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8670	GameCore::Trade::Vertex::Vertex(Kind, Int, Int)	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8680	GameCore::Trade::Vertex::GetPlayer	tests/GameCore/Player/Trade.cpp vertices	implemented	Supply a manager for the axial map lookup.
+0x2bf86d0	GameCore::Trade::Vertex::AsCityID	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf86f0	GameCore::Trade::Vertex::AsUnitID	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8710	GameCore::Trade::Vertex::AsPlotCoord	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8730	GameCore::Trade::Vertex::HasActiveTradingPost	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2bf8780	GameCore::Trade::Edge::Edge()	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only.
+0x2bf8cc0	GameCore::Trade::Edge::Edge(const Edge&)	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical fields only. Fresh copy has no archive binding.
+0x2bf9100	GameCore::Trade::Edge::operator=	tests/GameCore/Player/Trade.cpp edge_state	implemented	Delegates to logical field assignment.
+0x2bf9110	GameCore::Trade::Edge::Assign	tests/GameCore/Player/Trade.cpp edge_state	implemented	Copies gameplay fields directly. Target retains archive binding.
+0x2bf91c0	GameCore::Trade::Edge::IsValid	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
+0x2bf92f0	GameCore::Trade::Edge::Initialize	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
+0x2bf9460	GameCore::Trade::Edge::AddNewPath	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
+0x2bf9570	GameCore::Trade::Edge::GetAutoArchive	tests/GameCore/Player/Trade.cpp edge_state	implemented	Logical archive identity only.
+0x2bfcc80	GameCore::Trade::Edge::GetID	tests/GameCore/Player/Trade.cpp edge_state	implemented	-
+0x2bfe340	GameCore::Trade::Vertex::operator==	tests/GameCore/Player/Trade.cpp vertices	implemented	-
+0x2c283c0	GameCore::Unit::Instance::PostAutoArchiveCreate	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Reattaches logical identity and formation link. Synchronization and presentation excluded.
+0x2c3e060	GameCore::Unit::Trade::operator=(Unit&&)	tests/GameCore/Player/Trade.cpp trader_state	implemented	The unit projection also transfers plot and parent movement flags.
+0x2c485a0	GameCore::Unit::Trade::Trade	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
+0x2c485f0	GameCore::Unit::Trade::Reset	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
+0x2c48630	GameCore::Unit::Trade::Initialize	tests/GameCore/Player/Trade.cpp trader_state	implemented	Parent represented by owner and unit ID.

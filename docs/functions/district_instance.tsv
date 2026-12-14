@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits
-0x21a36c0	c6::DistrictWork::GetID	tests/GameCore/District/State.cpp district_identity	implemented	Full unsigned ID from the player roster or loader.
-0x2420cc0	c6::DistrictWork::ChangeAirSlotsModifier	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
-0x2420d50	c6::DistrictWork::ChangeExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420d80	c6::DistrictWork::ChangeExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420db0	c6::DistrictWork::ChangeExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420e80	c6::DistrictWork::ChangeWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
-0x24214e0	c6::CityBuildings::ChangeNumUnitsSupported	tests/GameCore/District/State.cpp building_hooks	implemented	Low 16 bits added in place. Valid building index required.
-0x28602a0	c6::DistrictWork::GetCombat	tests/GameCore/District/State.cpp district_identity	implemented	Placed instances own a stable combat component.
-0x2864540	c6::CityBuildings::GetBuildingsAtLocation	tests/GameCore/District/State.cpp building_hooks	implemented	Ordinary vector overload. Entries span the definition collection.
-0x2865350	c6::CityYields::ChangeYieldModifier	tests/GameCore/District/State.cpp building_hooks	implemented	-
-0x28653f0	c6::CityYields::FindUpdateModifier	tests/GameCore/District/State.cpp building_hooks	implemented	First exact pair.
-0x2865450	c6::CityYields::RemoveYieldModifier	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
-0x2865570	c6::CityYields::ChangeWonderYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	Retains zero entries.
-0x28655e0	c6::CityYields::ChangeYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	-
-0x2865680	c6::CityYields::FindUpdateChange	tests/GameCore/District/State.cpp building_hooks	implemented	Supplied building replacements.
-0x2865710	c6::CityYields::RemoveYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
-0x2865b70	c6::CityYields::ChangeYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	-
-0x2865c10	c6::CityYields::FindUpdateChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Supplied building replacements.
-0x2865ca0	c6::CityYields::RemoveYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
-0x288c750	c6::DistrictWork::GetExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	-
-0x288c760	c6::DistrictWork::GetExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
-0x288c770	c6::DistrictWork::GetExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
-0x28b9400	c6::district_placement::World::SetComplete	tests/GameCore/District/State.cpp production	implemented	Bind route manager for selection, eligibility and placement.
-0x291d3b0	c6::DistrictWork::GetComponentID	tests/GameCore/District/State.cpp district_identity	implemented	Signed 16-bit plot owner, district tag and full ID.
-0x291d4b0	c6::district_placement::Placed::Placed	tests/GameCore/District/State.cpp district_identity	implemented	Placed owns the district, yields, damage and combat views. Native archive registration is external.
-0x291e020	c6::DistrictWork::Initialize	tests/GameCore/District/State.cpp reset	implemented	Live placed component links and definition counts. Archive priority and dirty tracking excluded.
-0x291e670	c6::DistrictWork::GetOwner	tests/GameCore/District/State.cpp district_identity	implemented	Valid district location required.
-0x291e6a0	c6::DistrictWork::IsCityCenter	tests/GameCore/District/State.cpp district_identity	implemented	Live city and district coordinates.
-0x291e6f0	c6::DistrictWork::GetCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
-0x291e730	c6::DistrictWork::GetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x291e740	c6::DistrictWork::EditCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
-0x291e780	c6::DistrictWork::SetComplete	tests/GameCore/District/State.cpp completion, training, production	implemented	Supply signals, definition tables and native hash traversal order for multiple grants. Bind grant managers or recipients.
-0x291eb30	c6::DistrictWork::GetTypeHash	tests/GameCore/District/State.cpp district_identity	implemented	Zero for absent definition.
-0x291f1a0	c6::DistrictYields::AddAppealYieldChange	tests/GameCore/District/State.cpp regional	implemented	Duplicates retained.
-0x291f1d0	c6::DistrictYields::RemoveAppealYieldChange	tests/GameCore/District/State.cpp regional	implemented	First exact triple only.
-0x291f3c0	c6::DistrictWork::SetExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
-0x291f400	c6::DistrictWork::ChangeExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
-0x291f440	c6::DistrictWork::GetExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
-0x291f5c0	c6::DistrictWork::GetDefinition	tests/GameCore/District/State.cpp district_identity	implemented	Collection order supplied.
-0x291f660	c6::district_placement::IsDefensible	tests/GameCore/District/State.cpp regional	implemented	Resolved city center and garrison maximum from placed combat state.
-0x2920ab0	c6::DistrictWork::SetCity	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x2920ae0	c6::DistrictWork::SetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x29d2450	c6::district_placement::World::GreatPersonClassTypeForUnitHash	tests/GameCore/District/State.cpp completion	implemented	Resolved unit hashes in class definition order.
-0x2ae11c0	c6::PlayerDistrictProduction::Create(int, int, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
-0x2ae1280	c6::PlayerDistrictProduction::Create(PlotCoord, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Forwards raw coordinates.
-0x2ae12a0	c6::PlayerDistrictProduction::CreateAt	tests/GameCore/District/State.cpp district_slots	implemented	Loader supplies stable, initialized storage.
-0x2ae12b0	c6::PlayerDistrictProduction::Destroy	tests/GameCore/District/State.cpp player_creation	implemented	Placement owns node destruction after the player slot is released.
-0x2ae3b30	c6::PlayerDistrictProduction::Clear	tests/GameCore/District/State.cpp district_slots	implemented	Retains slot capacity, clears count and peak together. Placement owns storage.
-0x2ae3db0	c6::PlayerDistrictProduction::Add	tests/GameCore/District/State.cpp district_slots	implemented	Initialized storage supplied. Failure reported by boolean so wrapped IDs remain valid.
-0x2ae3f10	c6::DistrictWork::SetLocation	tests/GameCore/District/State.cpp district_identity	implemented	Raw coordinates plus map index for construction.
-0x2ae3f40	c6::DistrictWork::SetType	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x2ae3f60	c6::PlayerDistrictProduction::AddAt	tests/GameCore/District/State.cpp district_slots	implemented	Supplied instance storage and requested ID. Occupied slot returns existing entry.
-0x2ae4190	c6::PlayerDistrictProduction::Remove	tests/GameCore/District/State.cpp district_slots	implemented	Low-word lookup. Placement owns storage.
-0x2ae4bd0	c6::PlayerDistrictProduction::Reserve	tests/GameCore/District/State.cpp district_slots	implemented	Up to 65536 slots.
-0x2ae4cb0	c6::PlayerDistrictProduction::AddBlock	tests/GameCore/District/State.cpp district_slots	implemented	Logical blocks of eight slots. Host allocation failures are exceptions.
-0x2ba6af0	c6::initialization::GrantPlayer::GetAddOnDistrictFounding	tests/GameCore/District/State.cpp completion	implemented	Optional resolved DistrictReplace hash. Exact map takes precedence.
-0x2bea3d0	c6::DistrictWork::GetWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	-
-0x2c9f260	c6::DistrictWork::GetX	tests/GameCore/District/State.cpp district_identity	implemented	-
-0x2c9f270	c6::DistrictWork::GetY	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x21a36c0	Simulation::DistrictWork::GetID	tests/GameCore/District/State.cpp district_identity	implemented	Full unsigned ID from the player roster or loader.
+0x2420cc0	Simulation::DistrictWork::ChangeAirSlotsModifier	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
+0x2420d50	Simulation::DistrictWork::ChangeExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
+0x2420d80	Simulation::DistrictWork::ChangeExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
+0x2420db0	Simulation::DistrictWork::ChangeExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
+0x2420e80	Simulation::DistrictWork::ChangeWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
+0x24214e0	GameCore::City::Buildings::ChangeNumUnitsSupported	tests/GameCore/District/State.cpp building_hooks	implemented	Low 16 bits added in place. Valid building index required.
+0x28602a0	Simulation::DistrictWork::GetCombat	tests/GameCore/District/State.cpp district_identity	implemented	Placed instances own a stable combat component.
+0x2864540	GameCore::City::Buildings::GetBuildingsAtLocation	tests/GameCore/District/State.cpp building_hooks	implemented	Ordinary vector overload. Entries span the definition collection.
+0x2865350	Simulation::CityYields::ChangeYieldModifier	tests/GameCore/District/State.cpp building_hooks	implemented	-
+0x28653f0	Simulation::CityYields::FindUpdateModifier	tests/GameCore/District/State.cpp building_hooks	implemented	First exact pair.
+0x2865450	Simulation::CityYields::RemoveYieldModifier	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
+0x2865570	Simulation::CityYields::ChangeWonderYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	Retains zero entries.
+0x28655e0	Simulation::CityYields::ChangeYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	-
+0x2865680	Simulation::CityYields::FindUpdateChange	tests/GameCore/District/State.cpp building_hooks	implemented	Supplied building replacements.
+0x2865710	Simulation::CityYields::RemoveYieldChange	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
+0x2865b70	Simulation::CityYields::ChangeYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	-
+0x2865c10	Simulation::CityYields::FindUpdateChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Supplied building replacements.
+0x2865ca0	Simulation::CityYields::RemoveYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
+0x288c750	Simulation::DistrictWork::GetExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	-
+0x288c760	Simulation::DistrictWork::GetExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
+0x288c770	Simulation::DistrictWork::GetExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
+0x28b9400	Simulation::DistrictConstruction::World::SetComplete	tests/GameCore/District/State.cpp production	implemented	Bind route manager for selection, eligibility and placement.
+0x291d3b0	Simulation::DistrictWork::GetComponentID	tests/GameCore/District/State.cpp district_identity	implemented	Signed 16-bit plot owner, district tag and full ID.
+0x291d4b0	Simulation::DistrictConstruction::Placed::Placed	tests/GameCore/District/State.cpp district_identity	implemented	Placed owns the district, yields, damage and combat views. Native archive registration is external.
+0x291e020	Simulation::DistrictWork::Initialize	tests/GameCore/District/State.cpp reset	implemented	Live placed component links and definition counts. Archive priority and dirty tracking excluded.
+0x291e670	Simulation::DistrictWork::GetOwner	tests/GameCore/District/State.cpp district_identity	implemented	Valid district location required.
+0x291e6a0	Simulation::DistrictWork::IsCityCenter	tests/GameCore/District/State.cpp district_identity	implemented	Live city and district coordinates.
+0x291e6f0	Simulation::DistrictWork::GetCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
+0x291e730	Simulation::DistrictWork::GetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x291e740	Simulation::DistrictWork::EditCity	tests/GameCore/District/State.cpp district_identity	implemented	Plot owner and low slot of stored city ID.
+0x291e780	Simulation::DistrictWork::SetComplete	tests/GameCore/District/State.cpp completion, training, production	implemented	Supply signals, definition tables and native hash traversal order for multiple grants. Bind grant managers or recipients.
+0x291eb30	Simulation::DistrictWork::GetTypeHash	tests/GameCore/District/State.cpp district_identity	implemented	Zero for absent definition.
+0x291f1a0	Simulation::DistrictYields::AddAppealYieldChange	tests/GameCore/District/State.cpp regional	implemented	Duplicates retained.
+0x291f1d0	Simulation::DistrictYields::RemoveAppealYieldChange	tests/GameCore/District/State.cpp regional	implemented	First exact triple only.
+0x291f3c0	Simulation::DistrictWork::SetExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
+0x291f400	Simulation::DistrictWork::ChangeExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
+0x291f440	Simulation::DistrictWork::GetExtraRegionalYield	tests/GameCore/District/State.cpp regional	implemented	Initialized yield count.
+0x291f5c0	Simulation::DistrictWork::GetDefinition	tests/GameCore/District/State.cpp district_identity	implemented	Collection order supplied.
+0x291f660	Simulation::DistrictConstruction::IsDefensible	tests/GameCore/District/State.cpp regional	implemented	Resolved city center and garrison maximum from placed combat state.
+0x2920ab0	Simulation::DistrictWork::SetCity	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x2920ae0	Simulation::DistrictWork::SetCityID	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x29d2450	Simulation::DistrictConstruction::World::GreatPersonClassTypeForUnitHash	tests/GameCore/District/State.cpp completion	implemented	Resolved unit hashes in class definition order.
+0x2ae11c0	GameCore::Player::Districts::Create(int, int, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Valid plot and type. Placement supplies stable storage and combat inputs.
+0x2ae1280	GameCore::Player::Districts::Create(PlotCoord, ...)	tests/GameCore/District/State.cpp player_creation	implemented	Forwards raw coordinates.
+0x2ae12a0	GameCore::Player::Districts::CreateAt	tests/GameCore/District/State.cpp district_slots	implemented	Loader supplies stable, initialized storage.
+0x2ae12b0	GameCore::Player::Districts::Destroy	tests/GameCore/District/State.cpp player_creation	implemented	Placement owns node destruction after the player slot is released.
+0x2ae3b30	GameCore::Player::Districts::Clear	tests/GameCore/District/State.cpp district_slots	implemented	Retains slot capacity, clears count and peak together. Placement owns storage.
+0x2ae3db0	GameCore::Player::Districts::Add	tests/GameCore/District/State.cpp district_slots	implemented	Initialized storage supplied. Failure reported by boolean so wrapped IDs remain valid.
+0x2ae3f10	Simulation::DistrictWork::SetLocation	tests/GameCore/District/State.cpp district_identity	implemented	Raw coordinates plus map index for construction.
+0x2ae3f40	Simulation::DistrictWork::SetType	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x2ae3f60	GameCore::Player::Districts::AddAt	tests/GameCore/District/State.cpp district_slots	implemented	Supplied instance storage and requested ID. Occupied slot returns existing entry.
+0x2ae4190	GameCore::Player::Districts::Remove	tests/GameCore/District/State.cpp district_slots	implemented	Low-word lookup. Placement owns storage.
+0x2ae4bd0	GameCore::Player::Districts::Reserve	tests/GameCore/District/State.cpp district_slots	implemented	Up to 65536 slots.
+0x2ae4cb0	GameCore::Player::Districts::AddBlock	tests/GameCore/District/State.cpp district_slots	implemented	Logical blocks of eight slots. Host allocation failures are exceptions.
+0x2ba6af0	Simulation::Initialization::GrantPlayer::GetAddOnDistrictFounding	tests/GameCore/District/State.cpp completion	implemented	Optional resolved DistrictReplace hash. Exact map takes precedence.
+0x2bea3d0	Simulation::DistrictWork::GetWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	-
+0x2c9f260	Simulation::DistrictWork::GetX	tests/GameCore/District/State.cpp district_identity	implemented	-
+0x2c9f270	Simulation::DistrictWork::GetY	tests/GameCore/District/State.cpp district_identity	implemented	-

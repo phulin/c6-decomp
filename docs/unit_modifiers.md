@@ -7,14 +7,14 @@ effects with three methods each, and three combat strength queries. The
 ## Shared state
 
 The existing gameplay views own the modifier values. Bind a
-`combat::CombatModifiers` to a ranged actor and the raid and pillage records
+`GameCore::Unit::CombatModifiers` to a ranged actor and the raid and pillage records
 for that **same unit**. The actor supplies its maintenance, turn, health and
 movement records. Reset at `0x2c2c000` clears the combat amounts and flags
 across these records and sets the captured unit type to −1. This includes
 the extra attack count and the direct loyalty damage held by the mover.
 The unit keeps its health, remaining moves, current attacks and other abilities.
 
-`movement::Unit::ResetMovementModifiers` at `0x2c2c050` clears five integers
+`Simulation::Movement::Unit::ResetMovementModifiers` at `0x2c2c050` clears five integers
 and six flags. The numeric amounts, jump range and paradrop flag live on
 `MovementModifiers`. Existing movement, formation and combat callers share
 the other flags on the unit. The reset preserves the resolved embarked,
@@ -94,7 +94,7 @@ initialized arguments.
 
 The city support effect resolves the saved building index against the current
 owner on **both** application and removal. Bind the owner's building manager
-in `city_transfer::World::city_rules`. Training reads the updated signed
+in `Simulation::CityTransfer::World::city_rules`. Training reads the updated signed
 16-bit limit. Range changes reach the roster unit read by the ranged actor.
 Class-specific wall grants use the actor's existing byte counters. District
 damage reads the live player unit manager's class counts when initialized,

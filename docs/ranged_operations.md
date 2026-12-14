@@ -17,7 +17,7 @@ The host binds each movement unit to an `Actor` referencing its operation manage
 
 ## Priority Target
 
-Set `unit_commands::Manager::worlds.ranged` before [command registration](unit_commands.md).
+Set `GameCore::XP2::Unit::Commands::Manager::worlds.ranged` before [command registration](unit_commands.md).
 The handler in slot 37 shares the ranged world's units, placement, sight,
 movement and reporting. Its hash is `0x940a6c81`. Use the manager's scalar
 request path to supply coordinates. The typed `PriorityTarget::MakeRequest`

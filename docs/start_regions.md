@@ -11,8 +11,8 @@ then looks up the selected index in plot order.
 
 ## Using the map
 
-Create one `initialization::StartRegions` per map from its
-`terrain::Builder` during setup. Construction, `Uninitialize` and
+Create one `GameCore::Map::StartPositioner` per map from its
+`GameCore::Map::Terrain::Builder` during setup. Construction, `Uninitialize` and
 `Initialize` clear the shared explicit tree without clearing individual
 plot flags or reporting configuration changes. The same map, terrain
 builder, yield rules, grants and initializer must remain alive. Cached

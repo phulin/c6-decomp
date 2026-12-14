@@ -3,13 +3,13 @@ rva	implementation	test	status	limits
 0x1ff21d0	GameCore::Player::CityID::CityID	tests/GameCore/City/Power.cpp power_snapshot	implemented	Uses the simulator ComponentID base value semantics.
 0x1ff21e0	GameCore::Player::CityID::CityID	tests/GameCore/City/Power.cpp power_snapshot	implemented	Uses the simulator ComponentID base value semantics.
 0x2002e10	GameCore::Player::CityID::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	Uses the simulator ComponentID base value semantics.
-0x208e9e0	c6::PowerCity::IsValidID	tests/GameCore/City/Power.cpp sources	implemented	Same component ID sentinel check as the blocking record. Owner is narrowed to 16 bits.
+0x208e9e0	Simulation::PowerCity::IsValidID	tests/GameCore/City/Power.cpp sources	implemented	Same component ID sentinel check as the blocking record. Owner is narrowed to 16 bits.
 0x20b3ce0	GameCore::Player::CityID::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	Uses the simulator ComponentID base value semantics.
-0x21c1450	c6::PlayerResources::GetPowerResourceDemandPerTurn	tests/GameCore/City/Power.cpp fuel_order	implemented	Dense resource indices. Invalid indices return zero.
-0x23ce540	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/GameCore/City/Power.cpp governor	implemented	Supply the resolved optional Amount argument in Q8.
-0x23ce5c0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Apply	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
-0x23ce5e0	c6::governors::AdjustChangeResourcePowerProvidedGovernor::Remove	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
-0x242b250	c6::governors::Instance::ChangeResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-
+0x21c1450	GameCore::Player::Resources::GetPowerResourceDemandPerTurn	tests/GameCore/City/Power.cpp fuel_order	implemented	Dense resource indices. Invalid indices return zero.
+0x23ce540	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/GameCore/City/Power.cpp governor	implemented	Supply the resolved optional Amount argument in Q8.
+0x23ce5c0	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Apply	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
+0x23ce5e0	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Remove	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
+0x242b250	GameCore::Governor::Instance::ChangeResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-
 0x27181f0	GameCore::Cache::City::Power::Values::Values	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
 0x2718270	GameCore::CityPower::Reflection::Variants1::Variants1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Default construction leaves scalar tags, counts and flags unwritten.
 0x2718470	GameCore::Cache::City::Power::Values::~Values	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
@@ -25,13 +25,13 @@ rva	implementation	test	status	limits
 0x271d1a0	GameCore::CityPower::Reflection::FreePowerSource1::FreePowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Memberwise value transfer, including on move.
 0x271d290	GameCore::CityPower::Reflection::GeneratedPowerSource1::GeneratedPowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Memberwise value transfer, including on move.
 0x271d320	GameCore::Cache::City::Power::Values::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x271d3a0	c6::CityPower::GetFreePowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
+0x271d3a0	GameCore::City::Power::GetFreePowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
 0x271d3d0	GameCore::CityPower::Reflection::FreePowerSource1::FreePowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Default construction leaves scalar tags, counts and flags unwritten.
-0x271d440	c6::CityPower::GetTemporaryPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
+0x271d440	GameCore::City::Power::GetTemporaryPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
 0x271d470	GameCore::CityPower::Reflection::TemporaryPowerSource1::TemporaryPowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Default construction leaves scalar tags, counts and flags unwritten.
-0x271d4e0	c6::CityPower::GetRequiredPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
+0x271d4e0	GameCore::City::Power::GetRequiredPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
 0x271d510	GameCore::CityPower::Reflection::RequiredPowerSource1::RequiredPowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Default construction leaves scalar tags, counts and flags unwritten.
-0x271d570	c6::CityPower::GetGeneratedPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
+0x271d570	GameCore::City::Power::GetGeneratedPowerSources	tests/GameCore/City/Power.cpp power_snapshot	implemented	Borrows the existing simulator vector in source order.
 0x271d5a0	GameCore::CityPower::Reflection::GeneratedPowerSource1::GeneratedPowerSource1	tests/GameCore/City/Power.cpp power_snapshot	implemented	Default construction leaves scalar tags, counts and flags unwritten.
 0x271d600	GameCore::CityPower::Reflection::Variants1::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	Memberwise value transfer, including on move.
 0x271dbe0	GameCore::CityPower::Reflection::FreePowerSource1::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	Memberwise value transfer, including on move.
@@ -55,36 +55,36 @@ rva	implementation	test	status	limits
 0x277ec50	GameCore::Cache::City::Power::GetFreePower	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
 0x277ec70	GameCore::Cache::City::Power::GetTemporaryPower	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
 0x277ec90	GameCore::Cache::City::Power::GetMissingPower	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b6f50	c6::FreePowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b7070	c6::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b7250	c6::TemporaryPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b7380	c6::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b7570	c6::RequiredPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28b7690	c6::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28be540	c6::CityPower::InitializeLists	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28bea80	c6::CityPower::CheckNotifications	tests/GameCore/City/Power.cpp notifications	implemented	Supply the game turn and notification delivery. Excludes localized text.
-0x28bed00	c6::CityPower::GetFreePowerAtPlot	tests/GameCore/City/Power.cpp power_snapshot	implemented	Raw Q8 like GetFreePower. First coordinate match only, even if zero. Tourism caller remains pending.
-0x28bee50	c6::CityPower::ChangeFreePower	tests/GameCore/City/Power.cpp sources	implemented	The caller supplies the free power source type and city context.
-0x28bf0a0	c6::CityPower::ChangeTemporaryPower	tests/GameCore/City/Power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
-0x28bf380	c6::CityPower::ChangeGeneratedPower	tests/GameCore/City/Power.cpp generation	implemented	-
-0x28bf570	c6::CityPower::ResetTemporaryPower	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28bfc40	c6::FreePowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28bfc60	c6::TemporaryPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28bfca0	c6::GeneratedPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28c0170	c6::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28c0200	c6::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28c0480	c6::GeneratedPowerSource::GeneratedPowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
-0x28c0bd0	c6::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c0c20	c6::FreePowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c10a0	c6::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c1240	c6::TemporaryPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c15d0	c6::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c15f0	c6::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x28c1760	c6::RequiredPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
-0x2b6d6c0	c6::PlayerResources::ChangePowerResourceDemandPerTurn	tests/GameCore/City/Power.cpp fuel_order	implemented	Whole changes to signed Q8. Invalid indices ignored.
-0x2b6eeb0	c6::PlayerResources::DoTurnResourceMaintenance	tests/GameCore/City/Power.cpp maintenance	implemented	Ordered building costs supplied by caller. Bind PowerNetwork for power and default building climate consumption.
-0x2b6f150	c6::PlayerResources::SupplementCityPowerWithResources	tests/GameCore/City/Power.cpp regional, filters	implemented	Live ordered roster, joined definitions and district lookup supplied. Visibility and reporting are external. Excludes localized text.
-0x2b6fac0	c6::PlayerResources::ConvertAvailableResourceToPowerCity	tests/GameCore/City/Power.cpp conversion, changed_demand, governor	implemented	Joined Resource_Consumption and optional governor manager. A zero adjusted rate raises a domain error.
-0x2b71900	c6::PlayerResources::PreferPowerFuel	tests/GameCore/City/Power.cpp fuel_order	implemented	-
-0x2b74f10	c6::ConvertResourceResults::ConvertResourceResults	tests/GameCore/City/Power.cpp conversion	implemented	-
-0x2b74f40	c6::governors::Instance::GetResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-
+0x28b6f50	GameCore::City::FreePowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28b7070	GameCore::City::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28b7250	GameCore::City::TemporaryPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28b7380	GameCore::City::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28b7570	GameCore::City::RequiredPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28b7690	GameCore::City::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28be540	GameCore::City::Power::InitializeLists	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28bea80	GameCore::City::Power::CheckNotifications	tests/GameCore/City/Power.cpp notifications	implemented	Supply the game turn and notification delivery. Excludes localized text.
+0x28bed00	GameCore::City::Power::GetFreePowerAtPlot	tests/GameCore/City/Power.cpp power_snapshot	implemented	Raw Q8 like GetFreePower. First coordinate match only, even if zero. Tourism caller remains pending.
+0x28bee50	GameCore::City::Power::ChangeFreePower	tests/GameCore/City/Power.cpp sources	implemented	The caller supplies the free power source type and city context.
+0x28bf0a0	GameCore::City::Power::ChangeTemporaryPower	tests/GameCore/City/Power.cpp temporary	implemented	Generator lookup in the supplied city roster. Signal subscribers are external.
+0x28bf380	GameCore::City::Power::ChangeGeneratedPower	tests/GameCore/City/Power.cpp generation	implemented	-
+0x28bf570	GameCore::City::Power::ResetTemporaryPower	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28bfc40	GameCore::City::FreePowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28bfc60	GameCore::City::TemporaryPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28bfca0	GameCore::City::GeneratedPowerSource::Matches	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28c0170	GameCore::City::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28c0200	GameCore::City::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28c0480	GameCore::City::GeneratedPowerSource::GeneratedPowerSource	tests/GameCore/City/Power.cpp sources	implemented	-
+0x28c0bd0	GameCore::City::FreePowerSource::FreePowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c0c20	GameCore::City::FreePowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c10a0	GameCore::City::TemporaryPowerSource::TemporaryPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c1240	GameCore::City::TemporaryPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c15d0	GameCore::City::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c15f0	GameCore::City::RequiredPowerSource::RequiredPowerSource	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x28c1760	GameCore::City::RequiredPowerSource::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	-
+0x2b6d6c0	GameCore::Player::Resources::ChangePowerResourceDemandPerTurn	tests/GameCore/City/Power.cpp fuel_order	implemented	Whole changes to signed Q8. Invalid indices ignored.
+0x2b6eeb0	GameCore::Player::Resources::DoTurnResourceMaintenance	tests/GameCore/City/Power.cpp maintenance	implemented	Ordered building costs supplied by caller. Bind PowerNetwork for power and default building climate consumption.
+0x2b6f150	GameCore::Player::Resources::SupplementCityPowerWithResources	tests/GameCore/City/Power.cpp regional, filters	implemented	Live ordered roster, joined definitions and district lookup supplied. Visibility and reporting are external. Excludes localized text.
+0x2b6fac0	GameCore::Player::Resources::ConvertAvailableResourceToPowerCity	tests/GameCore/City/Power.cpp conversion, changed_demand, governor	implemented	Joined Resource_Consumption and optional governor manager. A zero adjusted rate raises a domain error.
+0x2b71900	GameCore::Player::Resources::PreferPowerFuel	tests/GameCore/City/Power.cpp fuel_order	implemented	-
+0x2b74f10	Simulation::ConvertResourceResults::ConvertResourceResults	tests/GameCore/City/Power.cpp conversion	implemented	-
+0x2b74f40	GameCore::Governor::Instance::GetResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-

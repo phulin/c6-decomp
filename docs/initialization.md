@@ -46,7 +46,7 @@ game teardown and native context destruction remain outstanding.
 
 For live game, map and rules bindings, see [component startup](game_components.md).
 
-Bind `initialization::Initializer` to a configuration, the [turn processor](turn.md),
+Bind `Simulation::Initialization::Initializer` to a configuration, the [turn processor](turn.md),
 two distinct Random streams and an Effects implementation. Keep these objects
 alive throughout setup. Use a fresh processor and initializer for a fresh game.
 The setup model borrows the generated geometry through `map`. Assign it before
@@ -185,7 +185,7 @@ the selected fields with those keys, without validating registry order or
 loading intervening components.
 
 The XP2 game reader calls `Player::InitializePostLoad` on each historical
-player at `0x2d7b2d3`. Bind a `city_transfer::Roster` for each such player.
+player at `0x2d7b2d3`. Bind a `Simulation::CityTransfer::Roster` for each such player.
 After nine external AI lifecycle calls, the player fills missing sight
 caches on living, placed units. Delayed death alone does not disqualify a
 unit. This pass leaves visibility counts unchanged. For each city, it
@@ -317,7 +317,7 @@ exists when generation begins. Obtain plot references after the script
 dimensions have taken effect.
 
 ```cpp
-c6::initialization::ScriptMap script{*game.EditMap()};
+Simulation::Initialization::ScriptMap script{*game.EditMap()};
 script.SetTerrainType({index, terrain});
 const auto* plot = script.GetPlotByIndex(index);
 if (plot && script.CanHaveFeature(*plot, feature))

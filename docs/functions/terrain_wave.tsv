@@ -1,37 +1,37 @@
 rva	implementation	test	status	limits
-0x1fe8220	c6::terrain::TerritoryStream::FeatureHashToIndex	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Uses supplied feature definitions in collection order.
-0x2126370	c6::terrain::TerritoryStream::WriteFeatureCounts	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Requires a count for each supplied feature definition.
-0x2129a70	c6::terrain::TerritoryStream::ReadFeatureCounts	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Consumes counts for unknown features. Requires storage for known features.
-0x2ccf720	c6::terrain::Territory::GetRiverEdgeCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2ccf730	c6::terrain::Territory::GetTotalNaturalWonders	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2ccf760	c6::terrain::Territory::GetTotalFeatures	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2ccf770	c6::terrain::Territory::GetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
-0x2ccf780	c6::terrain::Territory::GetCentroid	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d03e90	c6::terrain::Territory::Write	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	XP2 version 2. Supplied feature definitions, class hashes and CityStream localized text codec.
-0x2d03fc0	c6::terrain::Territory::Read	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	XP2 version 2 only. Same definitions and text codec as Write. Recomputes centroid for every nonzero count.
-0x2d04130	c6::terrain::Territory::Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Owned members use C++ containers and string. Scalar defaults are local until initialization.
-0x2d04190	c6::terrain::Territory::~Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	C++ member destruction. No native allocator or localization instrumentation.
-0x2d041b0	c6::terrain::Territory::Initialize	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions and resolved terrain class.
-0x2d04210	c6::terrain::Territory::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions. Retains ID, coordinate sum and centroid.
-0x2d04280	c6::terrain::Territory::Uninitialize	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions.
-0x2d04290	c6::terrain::Territory::ChangeCentroid	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d042c0	c6::terrain::Territory::ChangePlotCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d042f0	c6::terrain::Territory::ChangeCoastalPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d04300	c6::terrain::Territory::ChangeCoastalHillMountainCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d04310	c6::terrain::Territory::ChangeRiverEdgeCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d04320	c6::terrain::Territory::ChangeNaturalWonderCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
-0x2d04330	c6::terrain::Territory::GetFeatureCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Feature argument is a resolved definition index.
-0x2d04370	c6::terrain::Territory::ChangeFeatureCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Feature argument is a resolved definition index.
-0x2d043c0	c6::terrain::Territory::SetIsLake	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
-0x2d043e0	c6::terrain::Territory::SetIsSea	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
-0x2d04400	c6::terrain::Territory::SetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
-0x2d04410	c6::terrain::Territory::GetTopAndBottomLatitudes	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map. Vertical wrapping alone selects east and west with the grid height divisor.
-0x2d044f0	c6::terrain::Territory::GetMaxLatitude	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map.
-0x2d04510	c6::terrain::Territory::GetMinLatitude	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map.
-0x2d04540	c6::terrain::TerritoryBoundaries::TerritoryBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
-0x2d1f470	c6::terrain::Territory::Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Value copies of C++ vector and string.
-0x2d4f0b0	c6::terrain::TerritoryStream::WriteClass	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
-0x2d4f0e0	c6::terrain::TerritoryStream::ReadClass	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
-0x2d51170	c6::terrain::TerritoryStream::WriteIndexToHash	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
-0x2d511a0	c6::terrain::TerritoryStream::ClassHashToIndex	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
-0x2d51820	c6::terrain::TerritoryStream::ClassIndexToHash	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x1fe8220	Simulation::Terrain::TerritoryStream::FeatureHashToIndex	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Uses supplied feature definitions in collection order.
+0x2126370	Simulation::Terrain::TerritoryStream::WriteFeatureCounts	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Requires a count for each supplied feature definition.
+0x2129a70	Simulation::Terrain::TerritoryStream::ReadFeatureCounts	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Consumes counts for unknown features. Requires storage for known features.
+0x2ccf720	Simulation::Terrain::Territory::GetRiverEdgeCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2ccf730	Simulation::Terrain::Territory::GetTotalNaturalWonders	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2ccf760	Simulation::Terrain::Territory::GetTotalFeatures	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2ccf770	Simulation::Terrain::Territory::GetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
+0x2ccf780	Simulation::Terrain::Territory::GetCentroid	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d03e90	Simulation::Terrain::Territory::Write	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	XP2 version 2. Supplied feature definitions, class hashes and CityStream localized text codec.
+0x2d03fc0	Simulation::Terrain::Territory::Read	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	XP2 version 2 only. Same definitions and text codec as Write. Recomputes centroid for every nonzero count.
+0x2d04130	Simulation::Terrain::Territory::Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Owned members use C++ containers and string. Scalar defaults are local until initialization.
+0x2d04190	Simulation::Terrain::Territory::~Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	C++ member destruction. No native allocator or localization instrumentation.
+0x2d041b0	Simulation::Terrain::Territory::Initialize	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions and resolved terrain class.
+0x2d04210	Simulation::Terrain::Territory::Reset	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions. Retains ID, coordinate sum and centroid.
+0x2d04280	Simulation::Terrain::Territory::Uninitialize	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Uses supplied feature definitions.
+0x2d04290	Simulation::Terrain::Territory::ChangeCentroid	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d042c0	Simulation::Terrain::Territory::ChangePlotCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d042f0	Simulation::Terrain::Territory::ChangeCoastalPlotCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d04300	Simulation::Terrain::Territory::ChangeCoastalHillMountainCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d04310	Simulation::Terrain::Territory::ChangeRiverEdgeCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d04320	Simulation::Terrain::Territory::ChangeNaturalWonderCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	-
+0x2d04330	Simulation::Terrain::Territory::GetFeatureCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Feature argument is a resolved definition index.
+0x2d04370	Simulation::Terrain::Territory::ChangeFeatureCount	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Feature argument is a resolved definition index.
+0x2d043c0	Simulation::Terrain::Territory::SetIsLake	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
+0x2d043e0	Simulation::Terrain::Territory::SetIsSea	tests/GameCore/Map/Terrain/Builder.cpp territory_counts	implemented	Omits unused terrain class lookup. The store is unconditional.
+0x2d04400	Simulation::Terrain::Territory::SetBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
+0x2d04410	Simulation::Terrain::Territory::GetTopAndBottomLatitudes	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map. Vertical wrapping alone selects east and west with the grid height divisor.
+0x2d044f0	Simulation::Terrain::Territory::GetMaxLatitude	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map.
+0x2d04510	Simulation::Terrain::Territory::GetMinLatitude	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	Uses supplied map.
+0x2d04540	Simulation::Terrain::TerritoryBoundaries::TerritoryBoundaries	tests/GameCore/Map/Terrain/Builder.cpp territory_latitudes	implemented	-
+0x2d1f470	Simulation::Terrain::Territory::Territory	tests/GameCore/Map/Terrain/Builder.cpp territory_lifecycle	implemented	Value copies of C++ vector and string.
+0x2d4f0b0	Simulation::Terrain::TerritoryStream::WriteClass	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d4f0e0	Simulation::Terrain::TerritoryStream::ReadClass	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d51170	Simulation::Terrain::TerritoryStream::WriteIndexToHash	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d511a0	Simulation::Terrain::TerritoryStream::ClassHashToIndex	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.
+0x2d51820	Simulation::Terrain::TerritoryStream::ClassIndexToHash	tests/GameCore/Map/Terrain/Builder.cpp territory_stream	implemented	Supplied terrain class hashes in resolved TerrainClass order.

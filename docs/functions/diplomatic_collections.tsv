@@ -1,85 +1,85 @@
 rva	implementation	test	status	limits
-0x2399290	c6::modifiers::collections::AllianceCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x23992b0	c6::modifiers::collections::AllianceCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399570	c6::modifiers::collections::AllianceCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x23996b0	c6::modifiers::collections::AllianceCities::OnCityBuildOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x2399ab0	c6::modifiers::collections::AllianceDistricts::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x2399ad0	c6::modifiers::collections::AllianceDistricts::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399d10	c6::modifiers::collections::AllianceDistricts::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x2399e50	c6::modifiers::collections::AllianceDistricts::OnDistrictBuiltOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x2399f40	c6::modifiers::collections::AlliancePlayers::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x2399f60	c6::modifiers::collections::AlliancePlayers::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239a0a0	c6::modifiers::collections::AlliancePlayers::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239a1b0	c6::modifiers::collections::AlliancePlayers::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x239ac50	c6::modifiers::collections::AllianceTrainedUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239ac70	c6::modifiers::collections::AllianceTrainedUnits::IsStreamingCollection	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x239ac80	c6::modifiers::collections::AllianceTrainedUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239ad60	c6::modifiers::collections::AllianceTrainedUnits::OnUnitCreated	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x239add0	c6::modifiers::collections::AllianceTrainedUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239ae70	c6::modifiers::collections::AllianceUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239ae90	c6::modifiers::collections::AllianceUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239b130	c6::modifiers::collections::AllianceUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239b270	c6::modifiers::collections::AllianceUnits::OnUnitCreatedOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x239b920	c6::modifiers::collections::EmergencyCapitalCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239b940	c6::modifiers::collections::EmergencyCapitalCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bae0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bc20	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerCapitalCityChanged	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239bc30	c6::modifiers::collections::EmergencyCapitalCities::OnPlayerRemovedFromGame	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239bcd0	c6::modifiers::collections::EmergencyCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239bcf0	c6::modifiers::collections::EmergencyCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239bfb0	c6::modifiers::collections::EmergencyCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239c0f0	c6::modifiers::collections::EmergencyCities::OnCityBuilt	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239c160	c6::modifiers::collections::EmergencyCities::ObjectRelevant	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239c1d0	c6::modifiers::collections::EmergencyCities::OnCityDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239c640	c6::modifiers::collections::EmergencyDistricts::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239c660	c6::modifiers::collections::EmergencyDistricts::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239c920	c6::modifiers::collections::EmergencyDistricts::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239ca60	c6::modifiers::collections::EmergencyDistricts::OnDistrictBuilt	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239cae0	c6::modifiers::collections::EmergencyDistricts::ObjectRelevant	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239cb50	c6::modifiers::collections::EmergencyDistricts::OnDistrictDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239cc50	c6::modifiers::collections::EmergencyPlayers::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239cc70	c6::modifiers::collections::EmergencyPlayers::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239ce00	c6::modifiers::collections::EmergencyPlayers::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239cf10	c6::modifiers::collections::EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239dad0	c6::modifiers::collections::EmergencyUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239daf0	c6::modifiers::collections::EmergencyUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239de50	c6::modifiers::collections::EmergencyUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
-0x239df90	c6::modifiers::collections::EmergencyUnits::OnUnitCreated	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239e030	c6::modifiers::collections::EmergencyUnits::OnUnitDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x239e160	c6::modifiers::collections::PlayerAlliances::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
-0x239e180	c6::modifiers::collections::PlayerAlliances::GetItems	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x239e340	c6::modifiers::collections::MakeAllianceReference	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
-0x239e370	c6::modifiers::collections::PlayerAlliances::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
-0x240b020	c6::modifiers::collections::AllianceCities::OnInitialize lambda built	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240b120	c6::modifiers::collections::AllianceCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240b300	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240b3e0	c6::modifiers::collections::AllianceDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240b4c0	c6::modifiers::collections::AlliancePlayers::OnInitialize lambda player_destroyed/player_initialized	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240be90	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240bf70	c6::modifiers::collections::AllianceUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
-0x240c4b0	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda capital_changed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240c590	c6::modifiers::collections::EmergencyCapitalCities::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240c670	c6::modifiers::collections::EmergencyCities::OnInitialize lambda built	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240c770	c6::modifiers::collections::EmergencyCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240c950	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240ca30	c6::modifiers::collections::EmergencyDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240cb10	c6::modifiers::collections::EmergencyPlayers::OnInitialize lambda player_destroyed/player_initialized	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240d4c0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240d5a0	c6::modifiers::collections::EmergencyUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
-0x240d680	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda declared	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
-0x240d800	c6::modifiers::collections::PlayerAlliances::OnInitialize lambda ended	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
-0x2399200	c6::modifiers::collections::AllianceCities::~AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399270	c6::modifiers::collections::AllianceCities::~AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2561dc0	c6::modifiers::collections::AllianceCities::AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399a20	c6::modifiers::collections::AllianceDistricts::~AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399a90	c6::modifiers::collections::AllianceDistricts::~AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2563120	c6::modifiers::collections::AllianceDistricts::AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399eb0	c6::modifiers::collections::AlliancePlayers::~AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399f20	c6::modifiers::collections::AlliancePlayers::~AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x25639f0	c6::modifiers::collections::AlliancePlayers::AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x239abd0	c6::modifiers::collections::AllianceTrainedUnits::~AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x239ac30	c6::modifiers::collections::AllianceTrainedUnits::~AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2564e20	c6::modifiers::collections::AllianceTrainedUnits::AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Constructor clears all three alliance fields. Missing owner interface retains this cache. See tools/team_collection_assembly.py.
-0x239ade0	c6::modifiers::collections::AllianceUnits::~AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x239ae50	c6::modifiers::collections::AllianceUnits::~AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x25657c0	c6::modifiers::collections::AllianceUnits::AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399290	GameEffects::Collections::AllianceCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x23992b0	GameEffects::Collections::AllianceCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399570	GameEffects::Collections::AllianceCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x23996b0	GameEffects::Collections::AllianceCities::OnCityBuildOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x2399ab0	GameEffects::Collections::AllianceDistricts::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x2399ad0	GameEffects::Collections::AllianceDistricts::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399d10	GameEffects::Collections::AllianceDistricts::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x2399e50	GameEffects::Collections::AllianceDistricts::OnDistrictBuiltOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x2399f40	GameEffects::Collections::AlliancePlayers::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x2399f60	GameEffects::Collections::AlliancePlayers::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239a0a0	GameEffects::Collections::AlliancePlayers::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239a1b0	GameEffects::Collections::AlliancePlayers::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x239ac50	GameEffects::Collections::AllianceTrainedUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239ac70	GameEffects::Collections::AllianceTrainedUnits::IsStreamingCollection	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x239ac80	GameEffects::Collections::AllianceTrainedUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239ad60	GameEffects::Collections::AllianceTrainedUnits::OnUnitCreated	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x239add0	GameEffects::Collections::AllianceTrainedUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239ae70	GameEffects::Collections::AllianceUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239ae90	GameEffects::Collections::AllianceUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239b130	GameEffects::Collections::AllianceUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239b270	GameEffects::Collections::AllianceUnits::OnUnitCreatedOrDestroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x239b920	GameEffects::Collections::EmergencyCapitalCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239b940	GameEffects::Collections::EmergencyCapitalCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bae0	GameEffects::Collections::EmergencyCapitalCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bc20	GameEffects::Collections::EmergencyCapitalCities::OnPlayerCapitalCityChanged	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239bc30	GameEffects::Collections::EmergencyCapitalCities::OnPlayerRemovedFromGame	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239bcd0	GameEffects::Collections::EmergencyCities::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239bcf0	GameEffects::Collections::EmergencyCities::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239bfb0	GameEffects::Collections::EmergencyCities::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239c0f0	GameEffects::Collections::EmergencyCities::OnCityBuilt	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239c160	GameEffects::Collections::EmergencyCities::ObjectRelevant	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239c1d0	GameEffects::Collections::EmergencyCities::OnCityDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239c640	GameEffects::Collections::EmergencyDistricts::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239c660	GameEffects::Collections::EmergencyDistricts::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239c920	GameEffects::Collections::EmergencyDistricts::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239ca60	GameEffects::Collections::EmergencyDistricts::OnDistrictBuilt	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239cae0	GameEffects::Collections::EmergencyDistricts::ObjectRelevant	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239cb50	GameEffects::Collections::EmergencyDistricts::OnDistrictDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239cc50	GameEffects::Collections::EmergencyPlayers::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239cc70	GameEffects::Collections::EmergencyPlayers::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239ce00	GameEffects::Collections::EmergencyPlayers::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239cf10	GameEffects::Collections::EmergencyPlayers::OnPlayerRemovedFromOrAddedToGame	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239dad0	GameEffects::Collections::EmergencyUnits::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239daf0	GameEffects::Collections::EmergencyUnits::GetItems	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239de50	GameEffects::Collections::EmergencyUnits::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	Caller supplies views, wrapper objects and signals.
+0x239df90	GameEffects::Collections::EmergencyUnits::OnUnitCreated	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239e030	GameEffects::Collections::EmergencyUnits::OnUnitDestroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x239e160	GameEffects::Collections::PlayerAlliances::GetTypeName	tests/GameEffects/Collections/Diplomatic.cpp factories	implemented	-
+0x239e180	GameEffects::Collections::PlayerAlliances::GetItems	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x239e340	Simulation::Modifiers::Collections::MakeAllianceReference	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
+0x239e370	GameEffects::Collections::PlayerAlliances::OnInitialize	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	Caller supplies views, wrapper objects and signals.
+0x240b020	GameEffects::Collections::AllianceCities::OnInitialize lambda built	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240b120	GameEffects::Collections::AllianceCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240b300	GameEffects::Collections::AllianceDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240b3e0	GameEffects::Collections::AllianceDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240b4c0	GameEffects::Collections::AlliancePlayers::OnInitialize lambda player_destroyed/player_initialized	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240be90	GameEffects::Collections::AllianceUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240bf70	GameEffects::Collections::AllianceUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Diplomatic.cpp alliances	implemented	-
+0x240c4b0	GameEffects::Collections::EmergencyCapitalCities::OnInitialize lambda capital_changed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240c590	GameEffects::Collections::EmergencyCapitalCities::OnInitialize lambda player_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240c670	GameEffects::Collections::EmergencyCities::OnInitialize lambda built	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240c770	GameEffects::Collections::EmergencyCities::OnInitialize lambda city_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240c950	GameEffects::Collections::EmergencyDistricts::OnInitialize lambda constructed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240ca30	GameEffects::Collections::EmergencyDistricts::OnInitialize lambda district_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240cb10	GameEffects::Collections::EmergencyPlayers::OnInitialize lambda player_destroyed/player_initialized	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240d4c0	GameEffects::Collections::EmergencyUnits::OnInitialize lambda unit_created	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240d5a0	GameEffects::Collections::EmergencyUnits::OnInitialize lambda unit_destroyed	tests/GameEffects/Collections/Diplomatic.cpp emergencies	implemented	-
+0x240d680	GameEffects::Collections::PlayerAlliances::OnInitialize lambda declared	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
+0x240d800	GameEffects::Collections::PlayerAlliances::OnInitialize lambda ended	tests/GameEffects/Collections/Diplomatic.cpp player_alliances	implemented	-
+0x2399200	GameEffects::Collections::AllianceCities::~AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399270	GameEffects::Collections::AllianceCities::~AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2561dc0	GameEffects::Collections::AllianceCities::AllianceCities	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399a20	GameEffects::Collections::AllianceDistricts::~AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399a90	GameEffects::Collections::AllianceDistricts::~AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2563120	GameEffects::Collections::AllianceDistricts::AllianceDistricts	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399eb0	GameEffects::Collections::AlliancePlayers::~AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399f20	GameEffects::Collections::AlliancePlayers::~AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x25639f0	GameEffects::Collections::AlliancePlayers::AlliancePlayers	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x239abd0	GameEffects::Collections::AllianceTrainedUnits::~AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x239ac30	GameEffects::Collections::AllianceTrainedUnits::~AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2564e20	GameEffects::Collections::AllianceTrainedUnits::AllianceTrainedUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Constructor clears all three alliance fields. Missing owner interface retains this cache. See tools/team_collection_assembly.py.
+0x239ade0	GameEffects::Collections::AllianceUnits::~AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x239ae50	GameEffects::Collections::AllianceUnits::~AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x25657c0	GameEffects::Collections::AllianceUnits::AllianceUnits	tests/GameEffects/Collections/Diplomatic.cpp lifetimes	implemented	DiplomaticRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.

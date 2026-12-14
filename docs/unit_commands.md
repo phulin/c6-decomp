@@ -1,6 +1,6 @@
 # Unit commands
 
-The [function records](functions/unit_commands.tsv) cover the XP2 manager, shared request fields, Wake, Cancel, Promote and the underlying promotion effects. Use one `unit_commands::Manager` per game. The actor's starting unit, operation manager, health, movement and optional promotion state must refer to the same live unit.
+The [function records](functions/unit_commands.tsv) cover the XP2 manager, shared request fields, Wake, Cancel, Promote and the underlying promotion effects. Use one `GameCore::XP2::Unit::Commands::Manager` per game. The actor's starting unit, operation manager, health, movement and optional promotion state must refer to the same live unit.
 
 ## Upgrades and clan commands
 
@@ -44,7 +44,7 @@ Manual registration after initialization can still replace a handler.
 * `MakeRequest` writes the ID before testing for a miss. The base handler replaces the shared parameters and reads optional scalar fields at keys `0xc65a8ea6` and `0x97b20a17` before dispatching to the parameter reader. The names of these fields and the extra request byte are local conventions. Inputs are decoded 32-bit values. Generic typed variant conversion remains external.
 * Both `CanStart` and `GetResults` require permission for tactical commands and an active player. A pause blocks human players. Preview bypasses these turn checks. Either way, a nonempty queue must permit interruption by operation ID −1, and dead or delayed-death units fail. The processor supplies phase and player state when bound. Otherwise use the resolved operation context, which also supplies pause state. Both native checks assume a registered ID once the gates pass. Invalid IDs then throw here.
 * `Execute` validates without a results map before `Start`. Direct `Start` skips validation and ignores an unknown ID. Wake clears pending orders and sets activity to awake. Cancel clears orders. Both send the base command event only for the local owner. Command reports use the operation manager's existing component event sink.
-* Load `hold_cycling` by command hash from the active definitions. Bind `skip_turn::Context::command_holds_cycling` to `Manager::HoldCycling(actor)`. The manager visits handlers in registration order and tries only definitions with HoldCycling set. Each attempt uses an empty command with the resolved ID and a fresh results map. It stops at the first successful full check. The cycling test uses synthetic definitions. In the archived rules, Promote, Wake and Cancel all have HoldCycling clear.
+* Load `hold_cycling` by command hash from the active definitions. Bind `Simulation::SkipTurn::Context::command_holds_cycling` to `Manager::HoldCycling(actor)`. The manager visits handlers in registration order and tries only definitions with HoldCycling set. Each attempt uses an empty command with the resolved ID and a fresh results map. It stops at the first successful full check. The cycling test uses synthetic definitions. In the archived rules, Promote, Wake and Cancel all have HoldCycling clear.
 
 ## Command requests
 
@@ -89,7 +89,7 @@ synthetic test changes the roster and handler eligibility after sending.
 
 ## Promotion
 
-Share `UnitExperience` with the [player promotion manager](espionage.md) and the two readiness flags with `UnitStartActor`. Supply the global healing amount, health effects and any notification or signal subscribers. [Unit experience](promotions.md) holds the no-finish-moves count. Bind movement services for finishing movement.
+Share `GameCore::Unit::Experience` with the [player promotion manager](espionage.md) and the two readiness flags with `UnitStartActor`. Supply the global healing amount, health effects and any notification or signal subscribers. [Unit experience](promotions.md) holds the no-finish-moves count. Bind movement services for finishing movement.
 
 Promote requires movement, readiness and no pending orders. With a results map the handler returns all earnable promotion indices in definition order under `0x315247e7`. With no map it checks the selected promotion, read from `0xc8b78a39`. The separate handler `GetResults` checks choices on a copy of the experience view without testing movement, readiness or pending orders. The normal manager gates still apply.
 

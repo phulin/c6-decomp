@@ -1,12 +1,12 @@
 rva	implementation	test	status	limits
-0x1ff7160	c6::message_stream::YieldArrayStream::ReadYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Raw signed Q8. Unknown definitions consume a value without assigning it.
-0x1ff7260	c6::message_stream::YieldArrayStream::YieldIndex	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Supply unique yield hashes in collection order.
-0x1ff74c0	c6::message_stream::YieldArrayStream::WriteYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching dense Q8 array.
-0x2004ba0	c6::initialization::PlayerStatsStream::ReadVersionedYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Fixed-point fallback, supplied dense yield definitions.
-0x2008df0	c6::initialization::PlayerStatsStream::ReadUnits	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Overlays the initialized unit counts in stream order.
-0x2009620	c6::initialization::PlayerStatsStream::WriteUnits	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching construction count array.
-0x2b4a770	c6::initialization::PlayerStatsStream::ReadProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Overlays the initialized project counts in stream order.
-0x2b4a870	c6::initialization::PlayerStatsStream::WriteProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching project count array.
-0x2b7c710	c6::initialization::PlayerStatsStream::WriteStats	tests/Serialization/PlayerStatsStream.cpp versions, failures, archived	implemented	Version 27. Supply the grant and score bindings, definition order and any step label writer.
-0x2b7cb00	c6::initialization::PlayerStatsStream::ReadStats	tests/Serialization/PlayerStatsStream.cpp versions, failures, archived	implemented	Versions 1 through 27. Requires 64 entries per present observation vector. Archive bookkeeping excluded.
-0x2b84dc0	c6::initialization::PlayerStatsStream::ReadVersionedProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Integer fallback, supplied dense project definitions.
+0x1ff7160	Simulation::MessageStream::YieldArrayStream::ReadYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Raw signed Q8. Unknown definitions consume a value without assigning it.
+0x1ff7260	Simulation::MessageStream::YieldArrayStream::YieldIndex	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Supply unique yield hashes in collection order.
+0x1ff74c0	Simulation::MessageStream::YieldArrayStream::WriteYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching dense Q8 array.
+0x2004ba0	Simulation::Initialization::PlayerStatsStream::ReadVersionedYields	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Fixed-point fallback, supplied dense yield definitions.
+0x2008df0	Simulation::Initialization::PlayerStatsStream::ReadUnits	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Overlays the initialized unit counts in stream order.
+0x2009620	Simulation::Initialization::PlayerStatsStream::WriteUnits	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching construction count array.
+0x2b4a770	Simulation::Initialization::PlayerStatsStream::ReadProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Overlays the initialized project counts in stream order.
+0x2b4a870	Simulation::Initialization::PlayerStatsStream::WriteProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Requires a matching project count array.
+0x2b7c710	Simulation::Initialization::PlayerStatsStream::WriteStats	tests/Serialization/PlayerStatsStream.cpp versions, failures, archived	implemented	Version 27. Supply the grant and score bindings, definition order and any step label writer.
+0x2b7cb00	Simulation::Initialization::PlayerStatsStream::ReadStats	tests/Serialization/PlayerStatsStream.cpp versions, failures, archived	implemented	Versions 1 through 27. Requires 64 entries per present observation vector. Archive bookkeeping excluded.
+0x2b84dc0	Simulation::Initialization::PlayerStatsStream::ReadVersionedProjects	tests/Serialization/PlayerStatsStream.cpp arrays	implemented	Integer fallback, supplied dense project definitions.

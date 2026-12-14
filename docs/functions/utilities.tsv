@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x27807f0	GameCore::HashID::HashID	tests/GameCore/Utilities.cpp main	implemented	-
 0x2817890	GameCore::HashID::SetInvalid	tests/GameCore/Utilities.cpp main	implemented	-
 0x2861ac0	GameCore::SharedParameters::Instance::operator=	tests/GameCore/Utilities.cpp main	implemented	-
-0x2976db0	c6::components::Component::InitializeNewGame	tests/GameCore/Utilities.cpp main	implemented	-
+0x2976db0	Simulation::Components::Component::InitializeNewGame	tests/GameCore/Utilities.cpp main	implemented	-
 0x2ce7870	GameCore::luaL_optbool	tests/GameCore/Utilities.cpp main	implemented	Caller supplies the optional converted Lua value.
 0x2d57760	GameCore::Utilities::GetLazyHasher	tests/GameCore/Utilities.cpp main	implemented	-
 0x2d57820	GameCore::Utilities::GetChecksumSeed	tests/GameCore/Utilities.cpp main	implemented	-

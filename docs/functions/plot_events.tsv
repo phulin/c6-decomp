@@ -27,14 +27,14 @@ rva	implementation	test	status	limits
 0x23962e0	GameEffects::Requirements::UnitDeathKilledBySpecificUnitType::OnInitialize	tests/GameEffects/PlotEvents.cpp deaths	implemented	Missing death interface rejects initialization. Invalid unit type is NeverMet.
 0x23963c0	GameEffects::Requirements::UnitDeathKilledByUnit::OnInitialize	tests/GameEffects/PlotEvents.cpp deaths	implemented	Missing death interface rejects initialization. Killer type -1 is NeverMet.
 0x2396460	GameEffects::Requirements::UnitDeathSpecificUnitType::OnInitialize	tests/GameEffects/PlotEvents.cpp deaths	implemented	Missing death interface rejects initialization. Victim matches the exact unit index.
-0x2396540	c6::requirements::UnitDeathXTurnsAgo::OnInitialize	tests/GameEffects/PlotEvents.cpp deaths	implemented	Turns, Scaling and optional ScalingType. Only bound instances subscribe to game turn start.
-0x2396770	c6::requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/GameEffects/PlotEvents.cpp deaths	implemented	Unsubscribes before releasing the base.
-0x23967d0	c6::requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/GameEffects/PlotEvents.cpp deaths	implemented	Unsubscribes before releasing the base.
-0x23967f0	c6::requirements::UnitDeathXTurnsAgo::Test	tests/GameEffects/PlotEvents.cpp deaths	implemented	Exact turn equality. Named scaling uses the bound speed table.
+0x2396540	GameEffects::Requirements::UnitDeathXTurnsAgo::OnInitialize	tests/GameEffects/PlotEvents.cpp deaths	implemented	Turns, Scaling and optional ScalingType. Only bound instances subscribe to game turn start.
+0x2396770	GameEffects::Requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/GameEffects/PlotEvents.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x23967d0	GameEffects::Requirements::UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo	tests/GameEffects/PlotEvents.cpp deaths	implemented	Unsubscribes before releasing the base.
+0x23967f0	GameEffects::Requirements::UnitDeathXTurnsAgo::Test	tests/GameEffects/PlotEvents.cpp deaths	implemented	Exact turn equality. Named scaling uses the bound speed table.
 0x23f9e40	GameEffects::Collections::AllArtifactExtractions::OnInitialize lambda	tests/GameEffects/PlotEvents.cpp artifact	implemented	A non-null plot supplies the saved location and current game turn.
 0x23fa730	GameEffects::Collections::AllUnitDeaths::OnInitialize lambda	tests/GameEffects/PlotEvents.cpp deaths	implemented	GameStats has already counted the delayed death before combat dispatch.
 0x23fac30	GameEffects::Collections::CombatResults::OnInitialize lambda	tests/GameEffects/PlotEvents.cpp district	implemented	Dispatch the borrowed combat record synchronously.
-0x2409830	c6::requirements::UnitDeathXTurnsAgo::OnInitialize lambda	tests/GameEffects/PlotEvents.cpp deaths	implemented	Turn start invalidates the active leaf.
+0x2409830	GameEffects::Requirements::UnitDeathXTurnsAgo::OnInitialize lambda	tests/GameEffects/PlotEvents.cpp deaths	implemented	Turn start invalidates the active leaf.
 0x2431d80	GameEffects::Effects::AdjustGameProperty::~AdjustGameProperty	tests/GameEffects/PlotEvents.cpp deaths	implemented	C++ base and shared owner lifetime.
 0x24345e0	GameEffects::Effects::GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot	tests/GameEffects/PlotEvents.cpp artifact	implemented	C++ base and shared owner lifetime.
 0x2434610	GameEffects::Effects::GrantFreeUnitOnPlot::~GrantFreeUnitOnPlot	tests/GameEffects/PlotEvents.cpp artifact	implemented	C++ base and shared owner lifetime.

@@ -1,6 +1,6 @@
 # Envoy orders and city-state control
 
-Use `c6::influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and their [direct tests](../tests/GameCore/Player/Influence/EnvoyOrders.cpp).
+Use `Simulation::Influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and their [direct tests](../tests/GameCore/Player/Influence/EnvoyOrders.cpp).
 
 ## Binding a game
 

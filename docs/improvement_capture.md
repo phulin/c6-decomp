@@ -1,6 +1,6 @@
 # Improvement capture at player activation
 
-Bind `PlayerTurnManager::improvements` to a player's ordered plot list,
+Bind `GameCore::Player::TurnManager::improvements` to a player's ordered plot list,
 definitions, ground occupants and paired aircraft. Supply a war query and
 keep the plot list stable through the call. Reads use the current layer-zero
 order. Preserve the same unit and plot objects during rebase and kill calls.
@@ -49,7 +49,7 @@ share the same movement and operations objects. Give the manager its live
 formation, path cache, map, movement services and owner visibility query.
 
 * For live units, construct `ImprovementCapture` with the map and
-  `unit_lifetime::Manager::pairings`, then call `BindUnits(manager)`.
+  `GameCore::Unit::Manager::pairings`, then call `BindUnits(manager)`.
   The lifetime and rebase managers now use the same `ObjectPairing`.
   Occupation reads layer zero directly for each query, including after
   placement. A failed rebase notifies the owner before the manager detaches

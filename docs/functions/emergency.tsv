@@ -1,134 +1,134 @@
 rva	implementation	test	status	limits
-0x203bad0	c6::emergency::Manager::At	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
-0x206dd10	c6::congress::Emergency::GetData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	Returned span represents the typed iterator range
-0x206dd30	c6::congress::Emergency::GetDataEnd	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x206dd50	c6::congress::Emergency::GetTarget	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x208e950	c6::congress::Emergency::IsComplete	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x208e960	c6::congress::Emergency::GetType	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2159810	c6::emergency::Manager::Find	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
-0x22c55d0	c6::emergency::Manager::size	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
-0x2427f30	c6::congress::Emergency::GetMemberPlayersEnd	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x242d850	c6::emergency::Manager::FindEmergencyIndex	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Supplied definition indices and unique hashes
-0x2430320	c6::congress::Emergency::GetPlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	64 score slots
-0x272eb70	c6::congress::Emergency::GetStringData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x292a390	c6::emergency::Manager::Get	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
-0x292a4c0	c6::emergency::Manager::Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Supplied Congress and diplomacy managers. Engine logging excluded.
-0x292a6a0	c6::emergency::Manager::Initialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
-0x292b2c0	c6::emergency::Manager::EditParent	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Parent represented by the bound game events.
-0x292b4b0	c6::emergency::Manager::AttachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
-0x292c000	c6::emergency::Manager::Uninitialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x292c1b0	c6::emergency::Manager::DetachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x292c440	c6::emergency::Manager::Reset	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
-0x292c470	c6::emergency::Manager::DoTurn	tests/GameCore/Emergency/Manager.cpp test_turn	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
-0x292d0c0	c6::emergency::Manager::GetParent	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Parent represented by the bound game events.
-0x292d0d0	c6::emergency::Manager::ConfirmEmergency	tests/GameCore/Emergency/Manager.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
-0x292d280	c6::emergency::Manager::ApplyEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
-0x292db40	c6::emergency::Manager::RemoveEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
-0x292e7d0	c6::congress::Emergency::GetNumMembers	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x292e7e0	c6::congress::Emergency::IsGoalCompleted	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x292e830	c6::congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Shared ordered store
-0x292e950	c6::congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292ea00	c6::congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292ea20	c6::congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Shared ordered store
-0x292eb20	c6::congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292ebc0	c6::congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292ebe0	c6::congress::EmergencyStore::GetPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292eca0	c6::congress::Emergency::ContainsPlayerID	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x292ecf0	c6::congress::EmergencyStore::GetPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292edf0	c6::congress::EmergencyStore::GetPlayersCompletedEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292eee0	c6::congress::EmergencyStore::EditPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292efa0	c6::congress::EmergencyStore::GetCurrentEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292f080	c6::congress::EmergencyStore::GetPendingEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
-0x292f240	c6::congress::Emergency::HasPlayerExamined	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	Initialized attention vector for participants
-0x292f2c0	c6::emergency::Manager::FillEmergency	tests/GameCore/Emergency/Manager.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
-0x292f5c0	c6::emergency::Manager::StartEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
-0x292fcb0	c6::emergency::Manager::ApplyBuffs	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
-0x292fe20	c6::emergency::Manager::ApplyPeace	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x292fed0	c6::emergency::Manager::ApplyWar	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x2930050	c6::emergency::Manager::ApplyNotDeclaredFriends	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x29300e0	c6::emergency::Manager::ApplyOpenBorders	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x2930190	c6::emergency::Manager::ApplySharedVis	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x2930220	c6::emergency::Manager::TargetNeedsToLookAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2930290	c6::emergency::Manager::RemoveBuffs	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
-0x2930480	c6::emergency::Manager::ApplyRewards	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
-0x2930760	c6::emergency::Manager::RemoveOpenBorders	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x2930810	c6::emergency::Manager::RemoveSharedVis	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
-0x29308a0	c6::emergency::Manager::MembersNeedToLookAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2930920	c6::emergency::Manager::RejectEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Signal dispatch via callback
-0x29309e0	c6::emergency::Manager::PlayerGlancedAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2930a00	c6::congress::Emergency::GetMemberPlayers	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2930a10	c6::congress::Emergency::IsPlayerInFirstPlace	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
-0x2930ad0	c6::congress::Emergency::IsPlayerInTopScoreBracket	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
-0x2930c30	c6::congress::Emergency::IsPlayerInBottomScoreBracket	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
-0x2930da0	c6::congress::Emergency::SetPlayerExamined	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2930e40	c6::emergency::Manager::ApplyFunctionToMatchingEmergencies	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied callback
-0x2930f20	c6::emergency::Manager::CheckMilitaryAllianceStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931060	c6::emergency::Manager::CheckSettlementAllianceStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x29310f0	c6::emergency::Manager::CheckCityStateStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x29311c0	c6::emergency::Manager::CheckReligiousStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Supplied holy city and founder queries, previous majority models last real religion
-0x2931380	c6::emergency::Manager::CheckSpyingStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931400	c6::emergency::Manager::CheckNuclearStart	tests/GameCore/Emergency/Manager.cpp test_nuclear_start	implemented	Signal producer supplied. Definition reference represented by its collection index.
-0x2931470	c6::emergency::Manager::CheckBackstabStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931520	c6::emergency::Manager::CheckAidRequestStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player manager, configured aid damage minimum
-0x2931630	c6::emergency::Manager::CheckMilitaryAidStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound diplomatic relations and configured minimum grievances
-0x2931710	c6::emergency::Manager::CheckInjectionStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931780	c6::emergency::Manager::CheckMilitaryAllianceGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931800	c6::emergency::Manager::CheckCityStateGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931880	c6::emergency::Manager::CheckReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2931930	c6::emergency::Manager::CheckNewReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied event and founded religion query
-0x29319a0	c6::emergency::Manager::GetLowestLoyaltyCities	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Requires initialized player, activation roster and valid city plots. No direct XP2 caller found.
-0x2931b70	c6::emergency::Manager::OnPlayerTurnStarted	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Reporting via callback
-0x2931cb0	c6::emergency::Manager::OnPlayerDestroyed	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Member removal signal via callback
-0x2931de0	c6::emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
-0x2931ee0	c6::emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
-0x2931fe0	c6::emergency::Manager::ScoreOnProjectComplete	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Resolved project hash and supplied event reporting
-0x29320b0	c6::emergency::Manager::ScoreOnMilitaryInEnemyTerritory	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied ordered unit views and plot ownership query
-0x2932290	c6::emergency::Manager::ScoreOnAttackedEnemyCity	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
-0x2932330	c6::emergency::Manager::ScoreOnKilledEnemy	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
-0x29323f0	c6::emergency::Manager::ScoreOnReligionAttack	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
-0x2932490	c6::emergency::Manager::ScoreOnReligionInEnemyTerritory	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Supplied unit roster, owning city and goal city lookups
-0x2932790	c6::emergency::Manager::ScoreOnGoldPerTurn	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
-0x2932980	c6::congress::Emergency::GetTurnsRemaining	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x29329a0	c6::emergency::Manager::ScoreOnGoldPerTurnReneged	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
-0x2932b20	c6::emergency::Manager::ScoreOnGoldFromDeal	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
-0x2932c10	c6::emergency::Manager::ScoreOnFavorPerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Live stats, listener timing supplied
-0x2932ce0	c6::emergency::Manager::ScoreOnCO2PerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied climate values
-0x2932dd0	c6::emergency::Manager::ScoreOnBadCO2PerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied climate values
-0x2932ee0	c6::emergency::Manager::ScoreOnAtWarPerTurn	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Live major roster and directed war flags
-0x29330f0	c6::emergency::Manager::ScoreOnSacrificedUnit	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Live combat view and resolved score source
-0x2933150	c6::emergency::Manager::ScoreOnGreatPersonPoints	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Resolved Great Person class hash
-0x29331f0	c6::emergency::Manager::ScoreFromBuilding	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Resolved base and replacement indices, live city views
-0x29333a0	c6::emergency::Manager::ScoreFromDistrict	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Resolved base and replacement indices, live district views
-0x2933560	c6::emergency::Manager::PrepareEmergencyForCongress	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
-0x2933580	c6::emergency::Manager::ExpandEmergencyInvitees	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
-0x2933880	c6::congress::Emergency::GetPlayerTier	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
-0x29338f0	c6::congress::Emergency::IsActive	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x29339e0	c6::emergency::Manager::OnOccupation	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x2934050	c6::emergency::Manager::OnDamage	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x29343d0	c6::emergency::Manager::OnOccupationGoal	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x2934840	c6::emergency::Manager::OnTurnStarted	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
-0x2934a10	c6::emergency::Manager::OnMilitaryTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
-0x29354d0	c6::emergency::Manager::OnBuildingTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
-0x29355c0	c6::emergency::Manager::OnDistrictTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
-0x2935a70	c6::emergency::Manager::SetMilitaryData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2935bd0	c6::emergency::Manager::SetSettlementData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2935d00	c6::emergency::Manager::SetCityStateData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2935e60	c6::emergency::Manager::SetReligiousData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936000	c6::emergency::Manager::SetSpyingData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x29360d0	c6::emergency::Manager::SetNuclearData	tests/GameCore/Emergency/Manager.cpp test_nuclear_start	implemented	Start data initializer closure.
-0x29361c0	c6::emergency::Manager::SetBackstabData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936330	c6::emergency::Manager::SetAidData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936450	c6::emergency::Manager::SetMilitaryAidData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936550	c6::emergency::Manager::SetInjectionData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936640	c6::emergency::Manager::MarkMilitaryGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936790	c6::emergency::Manager::MarkCityStateGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x29368d0	c6::emergency::Manager::MarkReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
-0x2936a50	c6::emergency::Manager::CheckReligiousProgress	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied event and founded religion query
-0x2937080	c6::emergency::Manager::LowerLoyalty	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	City comparator closure. Signed Q8 loyalty then signed population.
-0x29379b0	c6::congress::Emergency::HigherTopScore	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2938290	c6::congress::Emergency::HigherBottomScore	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2938820	c6::emergency::Manager::GetCount	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
-0x2939020	c6::emergency::EmergencySignal::EmergencySignal	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	-
-0x2939630	c6::congress::Emergency::GetStartingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2c4f5c0	c6::congress::Emergency::IsExpired	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
-0x2c4f800	c6::congress::Emergency::GetEndingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x203bad0	GameCore::Emergency::Manager::At	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
+0x206dd10	GameCore::Emergency::Instance::GetData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	Returned span represents the typed iterator range
+0x206dd30	GameCore::Emergency::Instance::GetDataEnd	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x206dd50	GameCore::Emergency::Instance::GetTarget	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x208e950	GameCore::Emergency::Instance::IsComplete	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x208e960	GameCore::Emergency::Instance::GetType	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2159810	GameCore::Emergency::Manager::Find	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
+0x22c55d0	GameCore::Emergency::Manager::size	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
+0x2427f30	GameCore::Emergency::Instance::GetMemberPlayersEnd	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x242d850	GameCore::Emergency::Manager::FindEmergencyIndex	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Supplied definition indices and unique hashes
+0x2430320	GameCore::Emergency::Instance::GetPlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	64 score slots
+0x272eb70	GameCore::Emergency::Instance::GetStringData	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x292a390	GameCore::Emergency::Manager::Get	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Per-game registry, missing or mismatched slots return null.
+0x292a4c0	GameCore::Emergency::Manager::Manager	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Supplied Congress and diplomacy managers. Engine logging excluded.
+0x292a6a0	GameCore::Emergency::Manager::Initialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
+0x292b2c0	GameCore::Emergency::Manager::EditParent	tests/GameCore/Emergency/Manager.cpp test_manager_access	implemented	Parent represented by the bound game events.
+0x292b4b0	GameCore::Emergency::Manager::AttachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
+0x292c000	GameCore::Emergency::Manager::Uninitialize	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x292c1b0	GameCore::Emergency::Manager::DetachScoreListeners	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x292c440	GameCore::Emergency::Manager::Reset	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Supplied synchronous events and definition rows
+0x292c470	GameCore::Emergency::Manager::DoTurn	tests/GameCore/Emergency/Manager.cpp test_turn	implemented	Initialized definitions, ordered emergency records, supplied player and city state, external subscribers
+0x292d0c0	GameCore::Emergency::Manager::GetParent	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Parent represented by the bound game events.
+0x292d0d0	GameCore::Emergency::Manager::ConfirmEmergency	tests/GameCore/Emergency/Manager.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
+0x292d280	GameCore::Emergency::Manager::ApplyEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
+0x292db40	GameCore::Emergency::Manager::RemoveEmergency	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Bound stats and player state, external modifier, diplomacy and reporting effects
+0x292e7d0	GameCore::Emergency::Instance::GetNumMembers	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x292e7e0	GameCore::Emergency::Instance::IsGoalCompleted	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x292e830	Simulation::Congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Shared ordered store
+0x292e950	Simulation::Congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292ea00	Simulation::Congress::EmergencyStore::EditEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292ea20	Simulation::Congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Shared ordered store
+0x292eb20	Simulation::Congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292ebc0	Simulation::Congress::EmergencyStore::GetEmergency	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292ebe0	Simulation::Congress::EmergencyStore::GetPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292eca0	GameCore::Emergency::Instance::ContainsPlayerID	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x292ecf0	Simulation::Congress::EmergencyStore::GetPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292edf0	Simulation::Congress::EmergencyStore::GetPlayersCompletedEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292eee0	Simulation::Congress::EmergencyStore::EditPlayersEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292efa0	Simulation::Congress::EmergencyStore::GetCurrentEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292f080	Simulation::Congress::EmergencyStore::GetPendingEmergencies	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Shared ordered store
+0x292f240	GameCore::Emergency::Instance::HasPlayerExamined	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	Initialized attention vector for participants
+0x292f2c0	GameCore::Emergency::Manager::FillEmergency	tests/GameCore/Emergency/Manager.cpp test_confirm_fill	implemented	Supplied city and capital lookups, initialized trigger hashes
+0x292f5c0	GameCore::Emergency::Manager::StartEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
+0x292fcb0	GameCore::Emergency::Manager::ApplyBuffs	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x292fe20	GameCore::Emergency::Manager::ApplyPeace	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x292fed0	GameCore::Emergency::Manager::ApplyWar	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930050	GameCore::Emergency::Manager::ApplyNotDeclaredFriends	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x29300e0	GameCore::Emergency::Manager::ApplyOpenBorders	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930190	GameCore::Emergency::Manager::ApplySharedVis	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930220	GameCore::Emergency::Manager::TargetNeedsToLookAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2930290	GameCore::Emergency::Manager::RemoveBuffs	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x2930480	GameCore::Emergency::Manager::ApplyRewards	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Modifier ownership and execution supplied
+0x2930760	GameCore::Emergency::Manager::RemoveOpenBorders	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x2930810	GameCore::Emergency::Manager::RemoveSharedVis	tests/GameCore/Emergency/Manager.cpp test_relations	implemented	Diplomacy or visibility commands via synchronous callbacks
+0x29308a0	GameCore::Emergency::Manager::MembersNeedToLookAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2930920	GameCore::Emergency::Manager::RejectEmergency	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Signal dispatch via callback
+0x29309e0	GameCore::Emergency::Manager::PlayerGlancedAtEmergency	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2930a00	GameCore::Emergency::Instance::GetMemberPlayers	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2930a10	GameCore::Emergency::Instance::IsPlayerInFirstPlace	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930ad0	GameCore::Emergency::Instance::IsPlayerInTopScoreBracket	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930c30	GameCore::Emergency::Instance::IsPlayerInBottomScoreBracket	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x2930da0	GameCore::Emergency::Instance::SetPlayerExamined	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2930e40	GameCore::Emergency::Manager::ApplyFunctionToMatchingEmergencies	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied callback
+0x2930f20	GameCore::Emergency::Manager::CheckMilitaryAllianceStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931060	GameCore::Emergency::Manager::CheckSettlementAllianceStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x29310f0	GameCore::Emergency::Manager::CheckCityStateStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x29311c0	GameCore::Emergency::Manager::CheckReligiousStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Supplied holy city and founder queries, previous majority models last real religion
+0x2931380	GameCore::Emergency::Manager::CheckSpyingStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931400	GameCore::Emergency::Manager::CheckNuclearStart	tests/GameCore/Emergency/Manager.cpp test_nuclear_start	implemented	Signal producer supplied. Definition reference represented by its collection index.
+0x2931470	GameCore::Emergency::Manager::CheckBackstabStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931520	GameCore::Emergency::Manager::CheckAidRequestStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player manager, configured aid damage minimum
+0x2931630	GameCore::Emergency::Manager::CheckMilitaryAidStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound diplomatic relations and configured minimum grievances
+0x2931710	GameCore::Emergency::Manager::CheckInjectionStart	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931780	GameCore::Emergency::Manager::CheckMilitaryAllianceGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931800	GameCore::Emergency::Manager::CheckCityStateGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931880	GameCore::Emergency::Manager::CheckReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2931930	GameCore::Emergency::Manager::CheckNewReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied event and founded religion query
+0x29319a0	GameCore::Emergency::Manager::GetLowestLoyaltyCities	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	Requires initialized player, activation roster and valid city plots. No direct XP2 caller found.
+0x2931b70	GameCore::Emergency::Manager::OnPlayerTurnStarted	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	Reporting via callback
+0x2931cb0	GameCore::Emergency::Manager::OnPlayerDestroyed	tests/GameCore/Emergency/Manager.cpp test_history	implemented	Member removal signal via callback
+0x2931de0	GameCore::Emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
+0x2931ee0	GameCore::Emergency::Manager::ChangePlayerScore	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Resolved emergency collection index
+0x2931fe0	GameCore::Emergency::Manager::ScoreOnProjectComplete	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Resolved project hash and supplied event reporting
+0x29320b0	GameCore::Emergency::Manager::ScoreOnMilitaryInEnemyTerritory	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied ordered unit views and plot ownership query
+0x2932290	GameCore::Emergency::Manager::ScoreOnAttackedEnemyCity	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
+0x2932330	GameCore::Emergency::Manager::ScoreOnKilledEnemy	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
+0x29323f0	GameCore::Emergency::Manager::ScoreOnReligionAttack	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Valid combat participants, supplied result and versus type
+0x2932490	GameCore::Emergency::Manager::ScoreOnReligionInEnemyTerritory	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Supplied unit roster, owning city and goal city lookups
+0x2932790	GameCore::Emergency::Manager::ScoreOnGoldPerTurn	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
+0x2932980	GameCore::Emergency::Instance::GetTurnsRemaining	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x29329a0	GameCore::Emergency::Manager::ScoreOnGoldPerTurnReneged	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
+0x2932b20	GameCore::Emergency::Manager::ScoreOnGoldFromDeal	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Bound deal terms, current game turn and resolved score source
+0x2932c10	GameCore::Emergency::Manager::ScoreOnFavorPerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Live stats, listener timing supplied
+0x2932ce0	GameCore::Emergency::Manager::ScoreOnCO2PerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied climate values
+0x2932dd0	GameCore::Emergency::Manager::ScoreOnBadCO2PerTurn	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Supplied climate values
+0x2932ee0	GameCore::Emergency::Manager::ScoreOnAtWarPerTurn	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Live major roster and directed war flags
+0x29330f0	GameCore::Emergency::Manager::ScoreOnSacrificedUnit	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Live combat view and resolved score source
+0x2933150	GameCore::Emergency::Manager::ScoreOnGreatPersonPoints	tests/GameCore/Emergency/Manager.cpp test_score_events	implemented	Resolved Great Person class hash
+0x29331f0	GameCore::Emergency::Manager::ScoreFromBuilding	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Resolved base and replacement indices, live city views
+0x29333a0	GameCore::Emergency::Manager::ScoreFromDistrict	tests/GameCore/Emergency/Manager.cpp test_sources	implemented	Resolved base and replacement indices, live district views
+0x2933560	GameCore::Emergency::Manager::PrepareEmergencyForCongress	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
+0x2933580	GameCore::Emergency::Manager::ExpandEmergencyInvitees	tests/GameCore/Emergency/Manager.cpp test_start	implemented	Supplied player and requirement queries
+0x2933880	GameCore::Emergency::Instance::GetPlayerTier	tests/GameCore/Emergency/Manager.cpp test_scores	implemented	Valid player slots, up to 64 members
+0x29338f0	GameCore::Emergency::Instance::IsActive	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x29339e0	GameCore::Emergency::Manager::OnOccupation	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x2934050	GameCore::Emergency::Manager::OnDamage	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x29343d0	GameCore::Emergency::Manager::OnOccupationGoal	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x2934840	GameCore::Emergency::Manager::OnTurnStarted	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals
+0x2934a10	GameCore::Emergency::Manager::OnMilitaryTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
+0x29354d0	GameCore::Emergency::Manager::OnBuildingTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
+0x29355c0	GameCore::Emergency::Manager::OnDistrictTurn	tests/GameCore/Emergency/Manager.cpp test_listeners	implemented	Bound synchronous signals and stable score definitions
+0x2935a70	GameCore::Emergency::Manager::SetMilitaryData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2935bd0	GameCore::Emergency::Manager::SetSettlementData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2935d00	GameCore::Emergency::Manager::SetCityStateData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2935e60	GameCore::Emergency::Manager::SetReligiousData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936000	GameCore::Emergency::Manager::SetSpyingData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x29360d0	GameCore::Emergency::Manager::SetNuclearData	tests/GameCore/Emergency/Manager.cpp test_nuclear_start	implemented	Start data initializer closure.
+0x29361c0	GameCore::Emergency::Manager::SetBackstabData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936330	GameCore::Emergency::Manager::SetAidData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936450	GameCore::Emergency::Manager::SetMilitaryAidData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936550	GameCore::Emergency::Manager::SetInjectionData	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936640	GameCore::Emergency::Manager::MarkMilitaryGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936790	GameCore::Emergency::Manager::MarkCityStateGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x29368d0	GameCore::Emergency::Manager::MarkReligiousGoal	tests/GameCore/Emergency/Manager.cpp test_triggers	implemented	Bound player and city views, configured definition and game queries
+0x2936a50	GameCore::Emergency::Manager::CheckReligiousProgress	tests/GameCore/Emergency/Manager.cpp test_religious	implemented	Supplied event and founded religion query
+0x2937080	GameCore::Emergency::Manager::LowerLoyalty	tests/GameCore/Emergency/Manager.cpp test_loyalty	implemented	City comparator closure. Signed Q8 loyalty then signed population.
+0x29379b0	GameCore::Emergency::Instance::HigherTopScore	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2938290	GameCore::Emergency::Instance::HigherBottomScore	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2938820	GameCore::Emergency::Manager::GetCount	tests/GameCore/Emergency/Manager.cpp test_definition_access	implemented	Supplied dense indices and unique hashes. Linear hash search, UINT32_MAX represents an unset hash.
+0x2939020	GameCore::Emergency::EmergencySignal::EmergencySignal	tests/GameCore/Emergency/Manager.cpp test_effects	implemented	-
+0x2939630	GameCore::Emergency::Instance::GetStartingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2c4f5c0	GameCore::Emergency::Instance::IsExpired	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-
+0x2c4f800	GameCore::Emergency::Instance::GetEndingTurn	tests/GameCore/Emergency/Manager.cpp test_instance	implemented	-

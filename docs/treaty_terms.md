@@ -6,20 +6,21 @@ See [deal ownership](deals.md) and [deal orders](deal_messages.md).
 
 ## Binding the game
 
-Bind each living player's `PlayerDiplomacy` to the same
+Bind each living player's `GameCore::Player::Diplomacy` to the same
 [relations manager](relations.md) used for world upkeep. Supply the living
-major IDs on those players. Populate `deals::Context::players` with player
+major IDs on those players. Populate `Simulation::Deals::Context::players` with player
 validity, team, major status and suzerain. Bind `Treaties::alive` to the
 ordered living roster including minors. Keep these bindings alive until
 all deals have been destroyed.
 
 ```cpp
-using namespace c6::deals;
+using namespace Simulation::Deals;
 Treaties treaties{relations};
 treaties.alive = living_players;
 context.treaties = &treaties;
-Manager manager{context};
+GameCore::Diplomacy::Deal::Manager manager{context};
 auto* offer = manager.GetWorkingDeal(Direction::outgoing, 0, 1);
+using GameCore::Diplomacy::Deal::Item::Agreements;
 offer->Append<Agreements>(0, 1, 30, Agreements::open_borders);
 ```
 
@@ -81,7 +82,7 @@ See the [function records](functions/deal_candidates.tsv).
   peace and pacts have no additional check here. The player check at
   `0x2aa9390` is a distinct function. The item check calls it only for war
   terms. Bind `Treaties::actions` to the shared `WarContext`; the live
-  `PlayerDiplomacy` methods check war types and declaration legality against
+  `GameCore::Player::Diplomacy` methods check war types and declaration legality against
   that state.
 
 ## State changes

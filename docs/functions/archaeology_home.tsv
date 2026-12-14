@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x2c12010	c6::player_operations::Archaeology::Archaeology	tests/GameCore/Game/Archaeology.cpp home_lifecycle	implemented	Empty parent and handle. Simulation supplies safe sentinels for fields XP2 sets at initialization.
-0x2c120f0	c6::player_operations::Archaeology::OnHomeCityDestroyed	tests/GameCore/Game/Archaeology.cpp home_destroyed, home_subscription	implemented	City removal uses the shared building signal and registered unit manager for delayed disposal.
-0x2c121d0	c6::player_operations::Archaeology::GetActivationPlots	tests/GameCore/Game/Archaeology.cpp activation	implemented	Owner visibility and placement queries required. Local range requires a placed unit.
-0x2c12390	c6::player_operations::Archaeology::GetExtractArtifact	tests/GameCore/Game/Archaeology.cpp activation	implemented	Requires shared map, unit roster, placement queries and resource definitions.
-0x2c39e90	c6::player_operations::Archaeology::operator=	tests/GameCore/Game/Archaeology.cpp home_lifecycle	implemented	Transfers the disconnect handle without invoking the old one.
+0x2c12010	GameCore::Unit::Archaeology::Archaeology	tests/GameCore/Game/Archaeology.cpp home_lifecycle	implemented	Empty parent and handle. Simulation supplies safe sentinels for fields XP2 sets at initialization.
+0x2c120f0	GameCore::Unit::Archaeology::OnHomeCityDestroyed	tests/GameCore/Game/Archaeology.cpp home_destroyed, home_subscription	implemented	City removal uses the shared building signal and registered unit manager for delayed disposal.
+0x2c121d0	GameCore::Unit::Archaeology::GetActivationPlots	tests/GameCore/Game/Archaeology.cpp activation	implemented	Owner visibility and placement queries required. Local range requires a placed unit.
+0x2c12390	GameCore::Unit::Archaeology::GetExtractArtifact	tests/GameCore/Game/Archaeology.cpp activation	implemented	Requires shared map, unit roster, placement queries and resource definitions.
+0x2c39e90	GameCore::Unit::Archaeology::operator=	tests/GameCore/Game/Archaeology.cpp home_lifecycle	implemented	Transfers the disconnect handle without invoking the old one.

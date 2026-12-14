@@ -17,7 +17,7 @@ RIP-relative references and local branch destinations left 26 implemented
 factory variants differ in object size and exception cleanup. Plot and
 rock concert constructors also call the payload constructor. A separate
 destructor occurs only for the band name. Factory results use unique_ptr
-and a virtual base destructor for ownership. std::string and c6::PlotCoord
+and a virtual base destructor for ownership. std::string and Simulation::PlotCoord
 provide the corresponding member lifetimes. This changes the ABI. As in
 the listings, callers must fill primitive payload fields before using them.
 

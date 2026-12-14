@@ -1,36 +1,36 @@
 rva	implementation	test	status	limits
-0x29610b0	c6::history::Moment::Moment copy	tests/GameCore/Game/History/Stream.cpp values	implemented	Value copy with independent owned strings and extra data.
-0x2961280	c6::history::Moment::~Moment	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ member destruction.
-0x29d9e40	c6::history::operator<< Manager	tests/GameCore/Game/History/Stream.cpp lifecycle, restore, archived	implemented	Manager v2. No archive synchronization metadata in the game stream.
-0x29d9e90	c6::history::operator>> Manager	tests/GameCore/Game/History/Stream.cpp restore, archived	implemented	Pre-v2 counter defaults to zero. Truncated streams throw locally.
-0x29d9f00	c6::history::Manager::Get	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game registry.
-0x29d9f20	c6::history::Manager::Edit	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game registry.
-0x29d9f40	c6::history::Manager::RegisterComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game index and hash.
-0x29d9fc0	c6::history::Manager::CreateComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Supplied live views and shared variant keys.
-0x29da030	c6::history::Manager::Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound during construction. Logical archive ID and fields only. No sync service.
-0x29da670	c6::history::Manager::FindPlayerTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
-0x29da6d0	c6::history::Manager::FindTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Current moment definitions and live player bonuses. Stable descending weights.
-0x29da860	c6::history::Manager::FindRivalTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Missing observer rejected defensively.
-0x29da8f0	c6::history::Manager::FindGlobalTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
-0x29dafc0	c6::history::Manager::EditParent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound through the era manager.
-0x29db0d0	c6::history::Manager::GetParent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound through the era manager.
-0x29db1b0	c6::history::PlayerMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
-0x29db2c0	c6::history::RivalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Live diplomacy and roster. Missing observer rejected defensively.
-0x29db3e0	c6::history::GlobalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
-0x29dbb20	c6::history::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Releases borrowed signal registrations and detaches the local era view. No sync service.
-0x29dc8a0	c6::history::Archive::ReadMoments	tests/GameCore/Game/History/Stream.cpp moment, restore	implemented	Grows incrementally instead of reserving the declared count.
-0x29dcc40	c6::history::Moment::Moment move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
-0x29dce40	c6::history::Moment::operator= move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
-0x29dcf30	c6::history::Archive::WriteMoments	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
-0x29ddf40	c6::history::Moment::operator= copy	tests/GameCore/Game/History/Stream.cpp values	implemented	-
-0x29df6f0	c6::history::Archive::WriteMoment	tests/GameCore/Game/History/Stream.cpp moment, archived	implemented	Moment v8. Era hashes use bound definitions.
-0x29df7b0	c6::history::Archive::ReadMoment	tests/GameCore/Game/History/Stream.cpp moment, legacy, archived	implemented	Legacy migration uses supplied definitions. Pre-v8 layouts tested synthetically.
-0x29dfe50	c6::history::Moment::SetOtherCityName	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
-0x29dfe60	c6::history::Moment::SetUnitCitizenName	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
-0x29e1150	c6::history::Archive::WriteExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Ordered raw key and signed value pairs.
-0x29e13e0	c6::history::Archive::ReadExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Grows incrementally instead of reserving the declared count.
-0x2d4eda0	c6::history::Archive::WriteEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d4edd0	c6::history::Archive::ReadEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d51080	c6::history::Archive::WriteIndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d510b0	c6::history::Archive::HashToIndex	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d51730	c6::history::Archive::IndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x29610b0	GameCore::Game::History::Moment::Moment copy	tests/GameCore/Game/History/Stream.cpp values	implemented	Value copy with independent owned strings and extra data.
+0x2961280	GameCore::Game::History::Moment::~Moment	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ member destruction.
+0x29d9e40	Simulation::History::operator<< Manager	tests/GameCore/Game/History/Stream.cpp lifecycle, restore, archived	implemented	Manager v2. No archive synchronization metadata in the game stream.
+0x29d9e90	Simulation::History::operator>> Manager	tests/GameCore/Game/History/Stream.cpp restore, archived	implemented	Pre-v2 counter defaults to zero. Truncated streams throw locally.
+0x29d9f00	GameCore::Game::History::Manager::Get	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game registry.
+0x29d9f20	GameCore::Game::History::Manager::Edit	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game registry.
+0x29d9f40	GameCore::Game::History::Manager::RegisterComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game index and hash.
+0x29d9fc0	GameCore::Game::History::Manager::CreateComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Supplied live views and shared variant keys.
+0x29da030	GameCore::Game::History::Manager::Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound during construction. Logical archive ID and fields only. No sync service.
+0x29da670	GameCore::Game::History::Manager::FindPlayerTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
+0x29da6d0	GameCore::Game::History::Manager::FindTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Current moment definitions and live player bonuses. Stable descending weights.
+0x29da860	GameCore::Game::History::Manager::FindRivalTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Missing observer rejected defensively.
+0x29da8f0	GameCore::Game::History::Manager::FindGlobalTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
+0x29dafc0	GameCore::Game::History::Manager::EditParent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound through the era manager.
+0x29db0d0	GameCore::Game::History::Manager::GetParent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound through the era manager.
+0x29db1b0	Simulation::History::PlayerMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
+0x29db2c0	Simulation::History::RivalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Live diplomacy and roster. Missing observer rejected defensively.
+0x29db3e0	Simulation::History::GlobalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
+0x29dbb20	GameCore::Game::History::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Releases borrowed signal registrations and detaches the local era view. No sync service.
+0x29dc8a0	Simulation::History::Archive::ReadMoments	tests/GameCore/Game/History/Stream.cpp moment, restore	implemented	Grows incrementally instead of reserving the declared count.
+0x29dcc40	GameCore::Game::History::Moment::Moment move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
+0x29dce40	GameCore::Game::History::Moment::operator= move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
+0x29dcf30	Simulation::History::Archive::WriteMoments	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
+0x29ddf40	GameCore::Game::History::Moment::operator= copy	tests/GameCore/Game/History/Stream.cpp values	implemented	-
+0x29df6f0	Simulation::History::Archive::WriteMoment	tests/GameCore/Game/History/Stream.cpp moment, archived	implemented	Moment v8. Era hashes use bound definitions.
+0x29df7b0	Simulation::History::Archive::ReadMoment	tests/GameCore/Game/History/Stream.cpp moment, legacy, archived	implemented	Legacy migration uses supplied definitions. Pre-v8 layouts tested synthetically.
+0x29dfe50	GameCore::Game::History::Moment::SetOtherCityName	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
+0x29dfe60	GameCore::Game::History::Moment::SetUnitCitizenName	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
+0x29e1150	Simulation::History::Archive::WriteExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Ordered raw key and signed value pairs.
+0x29e13e0	Simulation::History::Archive::ReadExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Grows incrementally instead of reserving the declared count.
+0x2d4eda0	Simulation::History::Archive::WriteEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d4edd0	Simulation::History::Archive::ReadEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51080	Simulation::History::Archive::WriteIndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d510b0	Simulation::History::Archive::HashToIndex	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51730	Simulation::History::Archive::IndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.

@@ -41,7 +41,7 @@ still use hooks.
 Placement dispatches diplomacy at `0x2c423ad` followed by the unit rules at
 `0x2c423d6`. Starting grants use the discovery binding on game visibility.
 The shared placement routine also uses this binding for operations with
-a live grants roster. `skip_turn::PlacementEffects::discovery` can override
+a live grants roster. `Simulation::SkipTurn::PlacementEffects::discovery` can override
 it. The starting roster test moves a unit from unseen ground into existing
 human sight and checks the opening statement inside the encounter listener.
 The Jump test checks an encounter after the two placement rule listeners.

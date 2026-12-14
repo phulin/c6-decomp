@@ -7,7 +7,7 @@ its queue and retains shared parameter objects across request copies.
 
 ## Connecting a game
 
-1. Construct `unit_operations::Definitions` with the loaded operation hashes
+1. Construct `Simulation::UnitOperations::Definitions` with the loaded operation hashes
    and hold-cycling bits in **collection order**. The loader supplies this
    order. Keep the definitions alive through registry use.
 2. Construct a `Registry` from the definitions and call `Initialize`. Reset
@@ -36,7 +36,7 @@ its queue and retains shared parameter objects across request copies.
    Supply `Worlds::factory` for handlers without a bound implementation.
    Use `RegisterAvailable` on standalone registries to omit unresolved
    handlers, or `Register` for individual handlers.
-4. Call `Bind` on each actor's `skip_turn::Context` after registration.
+4. Call `Bind` on each actor's `Simulation::SkipTurn::Context` after registration.
    The context borrows the registry and a view for older handler helpers.
    Keep registrations and referenced worlds stable through use. Rebind after
    changes. Without a registry, the explicit context IDs and handler map still work.
@@ -107,7 +107,7 @@ definitions. The tests use synthetic definition order and factory results.
 * Preview accepts owners 0 through 63, looks up the live actor, makes a
   request and forwards a resolved plot or null for the current plot.
   The public wrapper always passes null for the plot. Both paths preserve
-  the optional `unit_operations::Results*` through the manager checks.
+  the optional `Simulation::UnitOperations::Results*` through the manager checks.
   Neither wrapper clears the map, even on rejection.
   Request independently checks the cached active turn and broadcasts only
   after successful conversion. It performs no unit or legality lookup.
@@ -136,8 +136,8 @@ can consume RNG.
 
 ## Operation messages and saved queues
 
-Use `message_stream::PutInBuffer` and `SetFromBuffer` with a
-`unit_operations::Codec` and a `skip_turn::UnitOperation`. The caller
+Use `Simulation::MessageStream::PutInBuffer` and `SetFromBuffer` with a
+`Simulation::UnitOperations::Codec` and a `GameCore::Messages::UnitOperation`. The caller
 selects the message class before decoding. The 32-bit message type
 precedes the unit component ID, runtime slot, directive, flags, optional
 parameter body and insertion mode. A request with no parameters has no

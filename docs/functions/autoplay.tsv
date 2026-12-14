@@ -1,20 +1,20 @@
 rva	implementation	test	status	limits
-0x28ebd80	c6::initialization::Slot::SetAsHuman	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Ordinary player slots.
-0x28ebd90	c6::initialization::Slot::SetAsAI	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Ordinary player slots.
-0x2c7d0c0	c6::initialization::Initializer::PostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
-0x290cd80	c6::initialization::Initializer::ContextPostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
-0x2661e30	c6::initialization::Initializer::GamePostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
-0x2a0d490	c6::Processor::PostInitialize	tests/GameCore/Game/Autoplay/Manager.cpp post_initialize	implemented	Normal roster. Reports and visibility use hooks.
-0x2824c20	c6::Autoplay::OnPostGameInitialize	tests/GameCore/Game/Autoplay/Manager.cpp post_initialize	implemented	Script and visibility hooks supplied.
-0x2824820	c6::Autoplay::SetTurns	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
-0x2824860	c6::Autoplay::SetReturnAsPlayer	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
-0x2824870	c6::Autoplay::SetObserveAsPlayer	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
-0x2b5caa0	c6::Processor::PlayerTypeChanged	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52a60	c6::Processor::SetAsHuman	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52af0	c6::Processor::SetAsAI	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52c30	c6::Processor::SetLocalObserverTo	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52c60	c6::Processor::SetLocalPlayerToObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52c80	c6::Processor::SetLocalPlayerTo	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2b52ca0	c6::Processor::SetLocalPlayerAndObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
-0x2824a30	c6::Autoplay::CheckStateChange	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
-0x28249b0	c6::Autoplay::Update	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x28ebd80	GameCore::Configuration::Player::Instance::SetAsHuman	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Ordinary player slots.
+0x28ebd90	GameCore::Configuration::Player::Instance::SetAsAI	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Ordinary player slots.
+0x2c7d0c0	Simulation::Initialization::Initializer::PostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x290cd80	Simulation::Initialization::Initializer::ContextPostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x2661e30	Simulation::Initialization::Initializer::GamePostInitialize	tests/GameCore/Game/Initialization.cpp test_post_initialize	implemented	Attached game and supplied configuration.
+0x2a0d490	GameCore::Phase::Processor::PostInitialize	tests/GameCore/Game/Autoplay/Manager.cpp post_initialize	implemented	Normal roster. Reports and visibility use hooks.
+0x2824c20	GameCore::Game::Autoplay::Manager::OnPostGameInitialize	tests/GameCore/Game/Autoplay/Manager.cpp post_initialize	implemented	Script and visibility hooks supplied.
+0x2824820	GameCore::Game::Autoplay::Manager::SetTurns	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2824860	GameCore::Game::Autoplay::Manager::SetReturnAsPlayer	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2824870	GameCore::Game::Autoplay::Manager::SetObserveAsPlayer	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x2b5caa0	GameCore::Phase::Processor::PlayerTypeChanged	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52a60	GameCore::Phase::Processor::SetAsHuman	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52af0	GameCore::Phase::Processor::SetAsAI	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c30	GameCore::Phase::Processor::SetLocalObserverTo	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c60	GameCore::Phase::Processor::SetLocalPlayerToObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52c80	GameCore::Phase::Processor::SetLocalPlayerTo	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2b52ca0	GameCore::Phase::Processor::SetLocalPlayerAndObserver	tests/GameCore/Game/Autoplay/Manager.cpp control	implemented	Normal roster. Reports and visibility use hooks.
+0x2824a30	GameCore::Game::Autoplay::Manager::CheckStateChange	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.
+0x28249b0	GameCore::Game::Autoplay::Manager::Update	tests/GameCore/Game/Autoplay/Manager.cpp transitions	implemented	Script and visibility hooks supplied.

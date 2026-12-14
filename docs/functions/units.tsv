@@ -1,369 +1,369 @@
 rva	implementation	test	status	limits
-0x1fcce90	c6::PlotCoord::Default	tests/GameCore/Map/IInstance.cpp coordinates	implemented	Named constructor preserves local aggregate initialization
-0x1fe48a0	c6::CityBuildQueue::Front()	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Mutable queue front or null.
-0x1fe4f10	c6::movement::Unit::GetDomain	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Raw runtime domain, including -1.
-0x1fe5090	c6::CityBuildQueue::Front() const	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Const queue front or null.
-0x1fe5510	c6::PlotCoord::SetInvalid	tests/GameCore/Map/IInstance.cpp coordinates	implemented	-
-0x2004610	c6::skip_turn::Operations::IsDelayedDeath	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2021030	c6::PlayerTurn::IsTurnActive	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x20dee90	c6::fortify::IsCombat	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
-0x20f33b0	c6::fortify::GetFortifyTurns	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
-0x213cc90	c6::movement::Unit::GetMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x213d050	c6::movement::Formation::CanCapture	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x213d320	c6::movement::Formation::GetMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x21a3bc0	c6::skip_turn::MoveExecution::TestMoveTo(plot)	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Mutable plot overload, null-safe.
-0x2424340	c6::movement::TurnAround	tests/GameCore/Unit/Movement.cpp CheckUnitControl	implemented	-
-0x2424370	c6::movement::Plot::IsCliffCrossing	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Signed cliff byte and wrapped bit index.
-0x265b300	c6::TurnUnit::GetActivityType	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Live movement record.
-0x2661ba0	c6::Processor::GameUpdate	tests/GameCore/Player/Processor.cpp test_completion_delivery, test_defeated_active_player	implemented	Pending diplomacy provided by the caller.
-0x26ae6c0	c6::movement::Placement::AreOnSameTeam	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Resolved player and team inputs.
-0x26af6c0	c6::movement::Player::RestoreUnitMovement	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
-0x26af7d0	c6::movement::Player::RestoreFormationMovement	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.
-0x26af8c0	c6::movement::Placement::AreTheSameType	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Definition domain and formation class hashes.
-0x26afa40	c6::movement::AreSameFormationClass	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Resolved definition pointers.
-0x26b0c10	c6::movement::Formation::HasMovedIntoZOC	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
-0x26b0c90	c6::TurnUnit::SetEligibleToHeal	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Updates the movement and combat views.
-0x26b0d90	c6::movement::Unit::GetAttacksRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Signed balance.
-0x26b0db0	c6::skip_turn::MoveExecution::TestMoveTo(output&,coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Forwards to the pointer overload using the bound formation.
-0x26b1010	c6::skip_turn::PathNode::GetLocation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x26b1030	c6::movement::Grid::IsAdjacentPlotCoord	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	-
-0x2702cd0	c6::skip_turn::Operations::HasPendingOperations	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
-0x2702e40	c6::movement::Formation::GetDomain	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	-
-0x27b3af0	c6::skip_turn::PathNode::GetTurns	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x28c9e70	c6::movement::Placement::GetBestDefender	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Unit overload. Resolved ordered layer, strengths and visibility.
-0x28cc4c0	c6::movement::Placement::GetEnemyDistrict	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved district and owner identity.
-0x28ce9d0	c6::movement::Placement::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Unit overload with resolved district state and combat values.
-0x28cecc0	c6::movement::Placement::IsUnitVisible	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Supplied location and visibility layers.
-0x28cf040	c6::movement::Placement::IsEnemyCity	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved city owner.
-0x28e04f0	c6::movement::Unit::IsCargo	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant false on this target.
-0x293c3b0	c6::movement::Formation::GetUnits	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Const member links, resolved owner unit map.
-0x293c830	c6::movement::Player::UpdateAttributes	tests/GameCore/Unit/Movement.cpp CheckFormation, CheckAttributeReports	implemented	Complete resolved members, definition flags and combat inputs. Reports reread the balance and end of the list.
-0x293cbd0	c6::skip_turn::FormationState::GetUnits	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	Supplied member lookup.
-0x293cc70	c6::skip_turn::FormationState::GetCombatUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp EntryCaptures	implemented	Requires all visited members.
-0x293ccf0	c6::skip_turn::FormationState::EditCombatUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp EntryCaptures	implemented	Requires all visited members.
-0x293cd80	c6::movement::Formation::IncludesUnitOfDomain	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Requires resolvable member IDs.
-0x293cef0	c6::movement::Player::SetHasMovedIntoZOC	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
-0x293cf50	c6::movement::Player::ChangeFormationMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckExpenditure	implemented	Stable complete member list during reports.
-0x293d100	c6::movement::Formation::CanMove	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x293d130	c6::movement::Formation::GetBaseMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	XP2 forwards domain -1 regardless of requested domain.
-0x293d160	c6::movement::Formation::GetMaxMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x293d190	c6::movement::Player::RestoreMovement	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
-0x293d2c0	c6::movement::Formation::SetHasMoved	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
-0x293d350	c6::movement::Player::FinishFormationMoves	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
-0x293d400	c6::movement::Player::SyncMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation, CheckExpenditure	implemented	Forwards to UpdateAttributes.
-0x293d420	c6::movement::Formation::GetIgnoreCost	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	No-index overload uses the separate unit flag.
-0x293d4d0	c6::movement::Formation::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Terrain overload.
-0x293d590	c6::movement::Formation::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Feature overload.
-0x293d6d0	c6::movement::Formation::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Shore flag.
-0x293d780	c6::movement::Formation::GetIgnoreCliffs	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Resolved member mobility modifiers.
-0x293d830	c6::movement::Formation::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	River flag.
-0x293d8e0	c6::skip_turn::PathCache::ClearPathCache	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x293d910	c6::skip_turn::PathCache::GetPathFirstPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x293d9c0	c6::skip_turn::PathCache::GetPathFirstNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x293daf0	c6::movement::Placement::GetLocationLayer	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	Container lookup or resolved first member layer.
-0x293dba0	c6::movement::Formation::GetReligionType	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	Resolved unit religion.
-0x293e7f0	c6::movement::Formation::GetFormationsMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Domain specialization, resolved member IDs.
-0x293e8d0	c6::movement::formation_moves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Integer reduction checked through GetMaxMoves.
-0x293e9c0	c6::movement::Unit::SetNeedsAttention	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
-0x293e9e0	c6::movement::Unit::GetIgnoreTerrainCost	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	-
-0x293e9f0	c6::movement::Unit::HasEscortMobility	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	Movement modifier stored on Unit.
-0x293eb30	c6::movement::formation_moves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Q8 reduction checked through UpdateAttributes.
-0x29455e0	c6::movement::TwoLayer::PathNodeAdd	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Partial move layer only. Uses supplied mountain and canyon facts.
-0x2945cc0	c6::movement::Values::Values()	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945d40	c6::movement::Values::Values(formation, plots, budget, exit, selector)	tests/GameCore/Unit/Movement.cpp CheckStepValues	implemented	Borrows formation and plot identities. Step supplies resolved rules and spatial facts.
-0x2945de0	c6::movement::Values::GetFinalCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945e70	c6::movement::Values::ChangeRegularCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945e80	c6::movement::Values::UpdateHardMinimumCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945eb0	c6::movement::Values::UpdateSoftMaximumCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945ee0	c6::movement::Values::ChangeToPlotExitCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945ef0	c6::movement::Values::GetToPlotExitCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
-0x2945f10	c6::movement::Movement::Movement	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	Host supplies execution state.
-0x2945f40	c6::movement::Movement::Initialize(map)	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	TwoLayer owns local node arrays with formation callbacks. Host supplies world queries and exclusive access.
-0x2946520	c6::movement::PathSearch::PathCost	tests/GameCore/Unit/Movement.cpp CheckPathCost	implemented	Resolved plot, occupancy, shore and exploration queries.
-0x2947210	c6::movement::PathSearch::PathInitialize	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	Uses supplied player, automation and layer data. Domain scans require resolvable IDs until a match. Supports live sight or prebound queries.
-0x2947500	c6::movement::PathSearch::PathUninitialize	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	No-op.
-0x2947510	c6::movement::PathSearch::PathNodeExtraChildrenCount	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Ordered portal exits supplied.
-0x2947550	c6::movement::PathSearch::PathNodeGetExtraChildren	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Stable portal exits and nonnegative index.
-0x29475d0	c6::movement::Movement::Initialize(options)	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	Host resolves the local unsigned option.
-0x2947610	c6::movement::Movement::SetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x2947670	c6::movement::Movement::GetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x2947680	c6::skip_turn::MoveExecution::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
-0x29482c0	c6::skip_turn::MoveExecution::TestMoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache, LegalRoutes	implemented	Mutable formation overload. Optional bound placement rules.
-0x2948430	c6::movement::Step::MovementCostNoZOC	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
-0x29484e0	c6::movement::Step::MovementCost	tests/GameCore/Unit/Movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
-0x29485a0	c6::skip_turn::MoveExecution::MoveChildren	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren	implemented	Supplied pairings, rebasing and unit placement.
-0x29487d0	c6::skip_turn::MoveExecution::IsInZOC	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren, ControlledStep	implemented	BindPlacement queries current plot with no destination exception.
-0x2948820	c6::skip_turn::MoveExecution::UpdatePathCache	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Owner visibility supplied. Uses the two-layer finder.
-0x2948a30	c6::skip_turn::MoveExecution::TestMoveTo(output,coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Optional caller path, independent of the operation cache.
-0x2948b90	c6::skip_turn::MoveExecution::GeneratePath(output,coord,flags,reuse,turns) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Bound finder, no native pool or locking.
-0x2948ce0	c6::skip_turn::MoveExecution::TestMoveTo(coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	No output chain.
-0x2948d20	c6::skip_turn::MoveExecution::GeneratePath	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache, AlternativeRoutes	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
-0x2948e60	c6::skip_turn::MoveExecution::AddPathMetaData	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Owner visibility supplied.
-0x2949050	c6::movement::Movement::ConsumesAllMoves	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
-0x2949060	c6::movement::Placement::IsSlowedByZOC(cache)	tests/GameCore/Unit/Movement.cpp CheckSlowingQueries	implemented	Path initialization supplies cached attributes. Live occupancy and unit limit.
-0x2949170	c6::movement::Step::MovementCost	tests/GameCore/Unit/Movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
-0x2949740	c6::movement::Placement::IsSlowedByZOC	tests/GameCore/Unit/Movement.cpp CheckSlowingQueries	implemented	Live formation location for layer lookup. Unused native edge source omitted.
-0x2949840	c6::movement::Movement::CostsOnlyOne	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
-0x2949850	c6::movement::Step::ApplyMovementRules	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
-0x2949bf0	c6::movement::TwoLayer::SetScratchPointer1	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294a150	c6::skip_turn::MoveExecution::GeneratePathTo	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Uses the bound two-layer finder and formation queries.
-0x294aab0	c6::movement::TwoLayer::GetWidth	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294aac0	c6::movement::TwoLayer::GetHeight	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294aad0	c6::movement::TwoLayer::SetWrap	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294aae0	c6::movement::TwoLayer::ForceReset	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294ab80	c6::movement::TwoLayer::SetScratchPointer2	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
-0x294aba0	c6::movement::Formation::CanAttack	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x294abb0	c6::movement::Formation::HasMoved	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x294ac00	c6::skip_turn::FormationState::IsEvaluatingOperation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x294ac10	c6::skip_turn::PathNode::GetFlag	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x294acf0	c6::movement::PathSearch::GetOwner	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
-0x294adb0	c6::movement::PathSearch::GetDomainType	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
-0x294ae50	c6::movement::AddClamped	tests/GameCore/Unit/Movement.cpp CheckPathCost	implemented	Signed Q8 raw words and optional overflow flag.
-0x294aed0	c6::movement::Formation::IgnoresZOC	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	-
-0x294aee0	c6::skip_turn::Operations::IsAutomated	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x294af50	c6::movement::PathSearch::IgnoresZOC	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
-0x294af60	c6::movement::PathSearch::GetReligion	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
-0x294af90	c6::skip_turn::PathNode::SetFlag	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2983170	c6::movement::Relations::IsAllied	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Reverse triangular AllianceTypes array.
-0x2983880	c6::movement::Relations::IsPermanentlyAllied	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Separate symmetric bool array.
-0x2983ba0	c6::movement::Relations::IsAtWar	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
-0x2a0b2e0	c6::Processor::SetInitialAIProcessed	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	Live roster or ordered unit predicates. Caller receives local engine requests.
-0x2a0beb0	c6::Processor::SetAIProcessed	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	Engine request delivered by the host.
-0x2a0bef0	c6::Processor::ActivatePlayersAtTurnStart	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	War predicate supplied by diplomacy host.
-0x2a0bf90	c6::Processor::ActivateNextPlayer	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Network priority uses the resolved network flag.
-0x2a0c0c0	c6::Processor::GetPlayersToProcess	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
-0x2a0c2b0	c6::Processor::GetPlayersToDeactivate	tests/GameCore/Player/Processor.cpp test_deactivation_diplomacy	implemented	Live roster or supplied unit queries. Caller supplies AI completion and pending diplomacy.
-0x2a0c430	c6::Processor::IsNewTurn	tests/GameCore/Player/Processor.cpp test_handoffs	implemented	-
-0x2a0c460	c6::Processor::BeginTurn	tests/GameCore/Player/Processor.cpp test_handoffs, test_world_dispatch, test_scheduler_boundaries, test_rejections_and_direct_end, tests/Serialization/GameStream.cpp world_registry	implemented	World upkeep and report subscribers use bound managers or host callbacks.
-0x2a0c750	c6::Processor::EndTurn	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Local admission checks require an exhausted phase. Platform logging excluded.
-0x2a0c9d0	c6::Processor::IsTurnProcessing	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Round completion bit. Also checked in test_end_broadcast.
-0x2a0c9e0	c6::Processor::BeginPhase	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
-0x2a0ca90	c6::Processor::EndPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Phase signal and separate report.
-0x2a0cae0	c6::Processor::DoAutomation	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	Live unit managers or host automation.
-0x2a0cb70	c6::Processor::Update	tests/GameCore/Player/Processor.cpp test_handoffs, test_autoplay_update, test_scheduler_boundaries, test_phase_progression	implemented	Host supplies NPC decisions and job waits. Skips diagnostics and stopwatch instrumentation.
-0x2a0d4a0	c6::Processor::NeedsUpdate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
-0x2a0d4b0	c6::Processor::SetNeedsUpdate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
-0x2a0d4c0	c6::Processor::NeedsTurnAdvance	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	-
-0x2a50940	c6::movement::TwoLayer::GenerateInstancePath	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths, CheckInstanceDelegates	implemented	Formation or caller-supplied delegates, including omitted callbacks. Excludes unused configuration lookup.
-0x2a50d70	c6::movement::TwoLayer::Step	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks and stable world queries.
-0x2a50de0	c6::movement::TwoLayer::GetBest	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
-0x2a50eb0	c6::movement::TwoLayer::CreateChildren	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks with stable portal exits.
-0x2a51150	c6::movement::TwoLayer::LinkChild	tests/GameCore/Unit/Movement.cpp CheckPathPropagation, CheckGeneratedPaths	implemented	Formation or trade cost and add events. Optional heuristic.
-0x2a51490	c6::movement::PathNode::PushChild	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Coordinates truncate to eight bits each.
-0x2a514d0	c6::movement::TwoLayer::UpdateOpenNode	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Requires open node.
-0x2a515b0	c6::movement::TwoLayer::UpdateParents	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Resolved edge queries and retained packed child links.
-0x2a517c0	c6::movement::TwoLayer::AddToOpen	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Formation node events and binary32 distances.
-0x2a51bf0	c6::movement::TwoLayer::Push	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
-0x2a51c50	c6::movement::TwoLayer::Pop	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
-0x2a51c90	c6::skip_turn::PathCache::CopyPath	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2a51d30	c6::skip_turn::MoveExecution::GetPathTurns	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	-
-0x2a51d40	c6::skip_turn::PathCache::GetTurnDest	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2a521f0	c6::movement::TwoLayer::isValid	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
-0x2a52210	c6::movement::PathNode::Clear	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
-0x2a523c0	c6::movement::TwoLayer::yRange	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
-0x2a523f0	c6::movement::TwoLayer::xRange	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
-0x2a52740	c6::skip_turn::PathNode::operator=	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2a54180	c6::movement::TwoLayer::GetPartialMoveNode	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Valid plot coordinates.
-0x2a54220	c6::movement::TwoLayer::GeneratePath	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths	implemented	Explicit application thread and core execution state. Excludes diagnostic logging.
-0x2a545e0	c6::movement::TwoLayer::SetData	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths	implemented	Bound formation identity.
-0x2a54860	c6::Processor::BeginPhaseTurn	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a54870	c6::Processor::EndPhaseTurn	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a54880	c6::Processor::ActivateNextTurnPhase	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	Requires ordered phase definitions and resolved segment indices.
-0x2a54f20	c6::Processor::GetTurnPhases	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a54f30	c6::Processor::IsAllowTacticalCommands	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a54f60	c6::Processor::GetCurrentTurnSegment	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a55010	c6::Processor::CalcPhaseTimeLimit	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	City and unit counts from manager or host, supplied blocker predicates.
-0x2a55220	c6::Processor::GetCurrentPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
-0x2a55230	c6::Processor::GetCurrentPhaseDefinition	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a55260	c6::Processor::IsAllowStrategicCommands	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a55290	c6::Processor::IsAllowTurnUnready	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a552c0	c6::Processor::HasDynamicTurnPhases	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a55320	c6::Processor::GetPhaseTurnMode	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
-0x2a55370	c6::Processor::GetPhaseTimeLimit	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	-
-0x2a5b570	c6::PlayerCities::RemoveUnassignedProductionOverflow	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Queues resolved in owner iteration order.
-0x2a5b640	c6::PlayerCities::DoSetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	-
-0x2aa4bb0	c6::movement::Placement::IsAtWarWith	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Requires resolved target player availability and alive state.
-0x2aa8730	c6::movement::Placement::HasOpenBordersFrom	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Signed directed counts with alliance fallbacks.
-0x2ab1010	c6::movement::PlacementPlayer::IsBlockedEntry	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Requires initialized unit type slots.
-0x2b316a0	c6::PlayerTurn::IsSimultaneousTurns	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	-
-0x2b316e0	c6::PlayerTurn::IsTurnActiveComplete	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
-0x2b31700	c6::PlayerTurn::CanUnreadyTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2b5a8c0	c6::Processor::BeginPlayerTurns	tests/GameCore/Player/Processor.cpp test_scheduler_boundaries	implemented	Bound player managers or injected player upkeep.
-0x2b5aa00	c6::Processor::EndPlayerTurns	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
-0x2b5ab10	c6::Processor::BeginPlayerPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Living human activation requests, all counters and phase report.
-0x2b5ac00	c6::Processor::DoTurnActivate	tests/GameCore/Player/Processor.cpp test_activation_events, test_bound_emergency	implemented	Bound manager and synchronous report recipient.
-0x2b5acb0	c6::Processor::DoTurn	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Player work injected before the live human check.
-0x2b5ad20	c6::Processor::DeactivatePlayer	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
-0x2b5adc0	c6::Processor::SetTurnActive	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
-0x2b5b1a0	c6::Processor::DoAutomation	tests/GameCore/Player/Processor.cpp test_unit_automation, test_phase_automation_and_upkeep, test_live_unit_orders	implemented	Live slot traversal or supplied manager list. Retain the current actor. The engine unready query and permission provider are supplied.
-0x2b5b7d0	c6::PlayerTurn::SetNeedsTurnActivate	tests/GameCore/Player/Processor.cpp test_unit_automation	implemented	-
-0x2b5b7f0	c6::Processor::SetPlayerRevived	tests/GameCore/Player/Processor.cpp test_unit_automation	implemented	-
-0x2b5b840	c6::Processor::SetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.
-0x2b5b8d0	c6::Processor::RequestTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Direct requests resolve ID 64 through a separately bound scratch turn.
-0x2b5bb00	c6::Processor::RequestTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Uses the phase permission and external engine decision.
-0x2b5bb60	c6::PlayerTurn::IsTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5bb80	c6::PlayerTurn::IsGameTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5bba0	c6::PlayerTurn::SetGameTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5bbc0	c6::PlayerTurn::PreviouslyActiveThisTurn	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
-0x2b5bbf0	c6::PlayerTurn::NeedsTurnActivate	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
-0x2b5bc30	c6::PlayerTurn::NeedsTurnActivateUpdate	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
-0x2b5bc70	c6::PlayerTurn::IsTurnActiveAndUpdated	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
-0x2b5bcb0	c6::PlayerTurn::NeedsSimultaneousActivate	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	-
-0x2b5bd10	c6::PlayerTurn::GetPhaseUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5bd30	c6::PlayerTurn::GetTurnUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5bd50	c6::PlayerTurn::GetAITurnUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5be70	c6::Processor::IsHumanFirstActivated	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2b5be80	c6::Processor::SetSimultaneousTurns	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Host receives notification hash. Localization excluded.
-0x2b5c230	c6::PlayerTurn::HasProcessedAutomation	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
-0x2b5c250	c6::Processor::GetUnprocessedAutomationCount	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
-0x2b5c300	c6::Processor::GetUnprocessedAutomationIDList	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
-0x2b5c3c0	c6::Processor::GetPlayerProcessingAutomation	tests/GameCore/Player/Processor.cpp test_automation_queries, test_unit_automation	implemented	-
-0x2b5c610	c6::Processor::GetActivePlayerCount	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2b5c620	c6::Processor::GetActiveAIPlayerCount	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2b5c6a0	c6::Processor::GetActiveHumanPlayerCount	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
-0x2b5c720	c6::Processor::UpdatePlayer	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
-0x2b5c890	c6::Processor::AnyNeedTurnActivate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Scans the living roster.
-0x2b5cb10	c6::movement::Unit::NeedsAttention	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
-0x2ba17b0	c6::PlayerTurnManager::DoSetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Bound player's city collection.
-0x2ba5c70	c6::movement::Placement::CanEmbark(player,type)	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered grants and supplied HasTech and HasCivic.
-0x2ba5e40	c6::movement::PlacementPlayer::HasEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	-
-0x2bc8330	c6::movement::Plot::IsDomainMaskValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Mask overload. Initialized city domain bits.
-0x2bc8350	c6::movement::Plot::IsDomainValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain enum overload.
-0x2bc8370	c6::movement::Plot::GetDomainMask	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain lookup table at 0x2f6b180.
-0x2bc9510	c6::movement::Plot::GetMovementCost	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved definitions and city cost.
-0x2bc9990	c6::movement::Placement::IsAdjacentToLand	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
-0x2bc99f0	c6::movement::Plot::IsShallowWater	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Optional terrain definition flag.
-0x2bc9a70	c6::movement::Placement::IsAdjacentToShallowWater	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
-0x2bdfdb0	c6::movement::IsBetterDefenderThan	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved GetCombat(false).
-0x2be1250	c6::movement::Placement::AreRivalUnits	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Supplied religion IDs and strengths.
-0x2be14e0	c6::movement::Placement::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
-0x2be1780	c6::movement::Placement::HasEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
-0x2becf40	c6::movement::Placement::IsInEnemyZOC	tests/GameCore/Unit/Movement.cpp CheckUnitControl, CheckSlowingQueries, CheckImprovementControl, CheckLayeredControl	implemented	Plot pointer identity for the final destination. Resolved layered occupancy, health, war, district and visibility inputs. Missing IDs have no owner lookup.
-0x2bed340	c6::movement::Placement::IsInEnemyZOC	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	GetPlot(x,y) canonicalizes the final destination before the plot overload. Layer IDs resolve through the bound occupancy query.
-0x2bed3b0	c6::movement::Step::IsRiverCrossing	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
-0x2bed460	c6::movement::Step::IsBridgeBetweenPlots	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
-0x2bed5a0	c6::movement::Step::ToPlotCity	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	-
-0x2bed5f0	c6::movement::Step::ToPlotTerrain	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved terrain definition and ignore flag.
-0x2bed680	c6::movement::Step::ToPlotFeature	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved feature definition and ignore flag.
-0x2bed700	c6::movement::Step::ToPlotImprovement	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved improvement definition.
-0x2bed760	c6::movement::Step::AlongRoute	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
-0x2bed890	c6::movement::Step::CrossingRiver	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved directional river and ignore flags.
-0x2bed8f0	c6::movement::Step::CrossingPortal	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Caller supplies portal connectivity.
-0x2bed9f0	c6::movement::Step::Embarking	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
-0x2bedbb0	c6::movement::Step::Disembarking	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
-0x2bedd70	c6::movement::Placement::CanEmbarkTo	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
-0x2bedeb0	c6::movement::Placement::CanDisembarkTo	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
-0x2beebe0	c6::movement::Placement::CheckImprovementZOC	tests/GameCore/Unit/Movement.cpp CheckImprovementControl	implemented	Supplied definition properties converted to signed integers.
-0x2beefd0	c6::movement::Formation::IsEmbarked	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Reads the cached flag.
-0x2bf5590	c6::movement::Unit::IsEligibleToHeal	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	-
-0x2c12ca0	c6::movement::Unit::IsEmbarked	tests/GameCore/Unit/Movement.cpp CheckUnit, CheckAttributeReports	implemented	Intercept masks the stored flag.
-0x2c12cc0	c6::fortify::IsWaiting	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
-0x2c27140	c6::movement::Unit::GetMaxNumAttacks	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved base attack parameter and bonus.
-0x2c27180	c6::movement::Unit::GetMaxMoves	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved diplomacy, plot cost and starting bonuses.
-0x2c27360	c6::skip_turn::Operations::IsBusy	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2c27740	c6::movement::Unit::GetMovementMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x2c27780	c6::movement::Unit::MovementDisabledThisTurn	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x2c277a0	c6::movement::Player::GetFormationMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x2c277d0	c6::movement::Player::GetFormationMaxMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x2c277f0	c6::movement::Player::ChangeUnitMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckExpenditure	implemented	Stable units and complete formation membership during reports.
-0x2c27930	c6::movement::Unit::CanMove	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x2c27970	c6::movement::Unit::HasAttacked	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x2c27990	c6::movement::Unit::GetBaseMoves	tests/GameCore/Unit/Movement.cpp CheckUnit, tests/GameEffects/Effects/Movement.cpp mobility	implemented	Roster units borrow the live owner bonus. Standalone units supply a resolved bonus.
-0x2c27a90	c6::movement::Placement::CanEmbark(unit)	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Resolved current and original player slots.
-0x2c27b50	c6::movement::Unit::HasMoved	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
-0x2c27c30	c6::movement::Unit::GetInvalidTerrain	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Definition index or -1.
-0x2c27cc0	c6::movement::Unit::GetIgnoreTerrain	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Requires compatible invalid and ignore vector sizes.
-0x2c27d00	c6::movement::Unit::GetIgnoreFeature	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
-0x2c27d40	c6::movement::Player::FinishUnitMoves	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable units and complete formation membership during reports.
-0x2c28020	c6::skip_turn::Manager::IsReadyToMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
-0x2c280f0	c6::skip_turn::Manager::CanCyclePast	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Registered command and operation cycling queries supplied.
-0x2c28180	c6::skip_turn::Manager::IsFormationMemberReadyToMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
-0x2c28200	c6::skip_turn::Manager::HasAdjacentMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Supplied placement legality and integer plot cost.
-0x2c28da0	c6::fortify::IsFortifyable	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
-0x2c28db0	c6::fortify::IsEverFortifyable	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
-0x2c28df0	c6::fortify::NoDefensiveBonus	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
-0x2c28e10	c6::movement::Placement::ExertsZOC	tests/GameCore/Unit/Movement.cpp CheckUnitControl	implemented	Supplied stored exertion flag.
-0x2c29020	c6::fortify::SetFortifyTurns	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
-0x2c2c2c0	c6::skip_turn::Operations::GetOperationTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2c2c4b0	c6::skip_turn::Operations::GetAutomateType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2c41520	c6::skip_turn::MoveExecution::SetUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren, ShorePlacement, tests/GameCore/Unit/Commands/Relocation.cpp move_to_roster	implemented	Shared UnitPlacement::Set for deployed units. Live grants or supplied membership. Supply missing map, visibility and entry queries.
-0x2c424c0	c6::movement::Placement::IsValidLocation	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Supplied FindAlternateLocation, resolved definitions, districts, strengths and clan data. See movement.md.
-0x2c42ab0	c6::skip_turn::Manager::CompleteMovement	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	-
-0x2c42b10	c6::skip_turn::MoveExecution::SetFormation	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren	implemented	Shared placement or the supplied override.
-0x2c43240	c6::movement::Placement::AreUnitsOfSameType	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Stock XP2 Unit Manager dispatch.
-0x2c432a0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(unit)	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Resolved occupancy list in layer order.
-0x2c433f0	c6::movement::Placement::GetFriendlyUnitsOfTypeCount(formation)	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Bound formation and supplied live delayed death query.
-0x2c434b0	c6::movement::Placement::GetVisibleOpposingUnits	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Supplied hidden visibility layer and player validity.
-0x2c437b0	c6::movement::Placement::HasVisibleEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Owner and unit map bound to the formation.
-0x2c438f0	c6::skip_turn::FormationState::CompleteMovement	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	Caller supplies the owner member lookup.
-0x2c439a0	c6::skip_turn::Operations::SetLocation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2c439b0	c6::skip_turn::Operations::SetNeedsMovementCompletion	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2c43a70	c6::skip_turn::Operations::GetNeedsMovementCompletion	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2d232b0	c6::GameTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Game update uses the current scheduler.
-0x2d24090	c6::Processor::HandleSendTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Message property and delivery delegate supplied by caller.
-0x2d27b50	c6::PlayerTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	In-range player objects must be available. Uses the current scheduler.
-0x2d28140	c6::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d28170	c6::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d281b0	c6::PlayerTurnUnready::Init	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d281c0	c6::PlayerTurnUnready::Execute	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d28520	c6::PlayerTurnUnready::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x2d28a00	c6::skip_turn::UnitOperation::Execute	tests/GameCore/Unit/Operations/SkipTurn.cpp MessageDelivery	implemented	Supplied player validity, unit lookup, pending diplomacy and blocking callbacks.
-0x2d95660	c6::skip_turn::BaseHandler::CanBeInterrupted	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d95670	c6::skip_turn::BaseHandler::CheckComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d95690	c6::skip_turn::BaseHandler::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d956a0	c6::skip_turn::BaseHandler::TimerComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d956b0	c6::skip_turn::BaseHandler::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d956c0	c6::skip_turn::BaseHandler::CheckInsert	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d964b0	c6::skip_turn::BaseHandler::CheckAutoStart	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
-0x2d964c0	c6::skip_turn::BaseHandler::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d96520	c6::skip_turn::Manager::IsReadyToSelect	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2d96890	c6::skip_turn::BaseHandler::Update	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2d9dec0	c6::fortify::Handler::CanStart	tests/GameCore/Unit/Operations/Fortify.cpp Placement	implemented	Caller supplies formation presence, friendly count and plot limit.
-0x2d9df90	c6::fortify::Handler::Start	tests/GameCore/Unit/Operations/Fortify.cpp Progress	implemented	Synchronous event callback. No StartData changes.
-0x2d9dfe0	c6::fortify::Handler::Update	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
-0x2d9e020	c6::fortify::Handler::CheckComplete	tests/GameCore/Unit/Operations/Fortify.cpp Progress	implemented	Caller supplies the turn maximum and event subscriber.
-0x2da17e0	c6::skip_turn::Manager::SetAutomateType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2da1840	c6::skip_turn::Manager::SetActivityType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2da18b0	c6::skip_turn::Manager::UpdateAutomation	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Registered queue handlers.
-0x2da19e0	c6::skip_turn::Manager::GetPushNodeDefaults	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	Null actor leaves pre-operation fields unchanged.
-0x2da1a20	c6::skip_turn::Manager::Add	tests/GameCore/Unit/Operations/SkipTurn.cpp AddModes	implemented	Resolved numeric registrations and shared typed parameters. Logging and archive tracking omitted.
-0x2da1cc0	c6::skip_turn::Manager::PopFront	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
-0x2da1d70	c6::skip_turn::Manager::Continue	tests/GameCore/Unit/Operations/SkipTurn.cpp Continuation	implemented	Supplied visibility and optional additional handlers. The stock ShouldShowMoves result excludes observer reporting.
-0x2da20f0	c6::skip_turn::Manager::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied game, phase, player, plot, disabled and script queries. The two built-in handlers ignore optional results.
-0x2da2340	c6::skip_turn::Manager::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp OtherHandlers	implemented	Supplied action visibility at the original location.
-0x2da24d0	c6::skip_turn::Manager::ShouldShowMoves	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	Constant false. The unused configuration read is omitted.
-0x2da24f0	c6::skip_turn::Manager::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
-0x2da25a0	c6::skip_turn::Manager::UpdateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
-0x2da25e0	c6::skip_turn::Manager::InsertAtEnd	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
-0x2da2680	c6::skip_turn::Manager::DeleteNode	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	Match the original slot even after a handler shifts or empties the queue.
-0x2da2710	c6::skip_turn::Manager::Clear	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
-0x2da2790	c6::skip_turn::Manager::Activate	tests/GameCore/Unit/Operations/SkipTurn.cpp ActivationLoop	implemented	Resolved front handlers and signed push turn. Failure logging omitted.
-0x2da29c0	c6::skip_turn::Manager::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2da2a20	c6::skip_turn::Manager::SetTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
-0x2da2a60	c6::skip_turn::Manager::CanCurrentOperationBeInterrupted	tests/GameCore/Unit/Operations/SkipTurn.cpp OtherHandlers	implemented	-
-0x2da2ae0	c6::skip_turn::Manager::IsDoingPartialMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
-0x2da30a0	c6::skip_turn::StartData::StartData	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2da30b0	c6::skip_turn::Node::Node	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2da30d0	c6::skip_turn::FormationState::SetEvaluatingOperation	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	-
-0x2da3200	c6::fortify::ProcessingData	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	Default member initialization shared by both operation components.
-0x2da42e0	c6::skip_turn::MoveTo::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4310	c6::skip_turn::MoveTo::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Owner visibility supplied by the caller.
-0x2da4380	c6::skip_turn::MoveTo::Update	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveUpdate, QueuedMovement, LegalRoutes	implemented	Supplied tutorial, visibility and entry effects. Unit melee can bind the shared combat world.
-0x2da48f0	c6::skip_turn::MoveTo::CheckComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4950	c6::skip_turn::MoveTo::TimerComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4970	c6::skip_turn::MoveTo::GetTargetPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da49d0	c6::skip_turn::MoveTo::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4a50	c6::skip_turn::MoveTo::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Resolved immobility, spy and trade-route definition flags.
-0x2da4b40	c6::skip_turn::MoveTo::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4b70	c6::skip_turn::MoveTo::MakeRequest	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied registration ID. Negative denotes absence.
-0x2da4dc0	c6::skip_turn::MoveTo::GetOperationHash	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
-0x2da4de0	c6::skip_turn::PathNode::GetTurn	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2dac8b0	c6::skip_turn::SkipTurn::SkipTurn	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2dac8e0	c6::skip_turn::SkipTurn::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2dac950	c6::skip_turn::SkipTurn::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts, LegalRoutes	implemented	Live formation count or supplied count. Caller supplies plot limit.
-0x2daca50	c6::skip_turn::SkipTurn::GetOperationHash	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
-0x2be16c0	c6::movement::Placement::HasEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
-0x2be1410	c6::movement::Placement::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
-0x2c43690	c6::movement::Placement::HasVisibleEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
-0x2ba5e90	c6::movement::PlacementPlayer::AddEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
-0x2ba5ec0	c6::movement::PlacementPlayer::RemoveEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
+0x1fcce90	Simulation::PlotCoord::Default	tests/GameCore/Map/IInstance.cpp coordinates	implemented	Named constructor preserves local aggregate initialization
+0x1fe48a0	GameCore::City::BuildQueue::Front()	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Mutable queue front or null.
+0x1fe4f10	Simulation::Movement::Unit::GetDomain	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Raw runtime domain, including -1.
+0x1fe5090	GameCore::City::BuildQueue::Front() const	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Const queue front or null.
+0x1fe5510	Simulation::PlotCoord::SetInvalid	tests/GameCore/Map/IInstance.cpp coordinates	implemented	-
+0x2004610	Simulation::SkipTurn::Operations::IsDelayedDeath	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2021030	Simulation::PlayerTurn::IsTurnActive	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x20dee90	Simulation::Fortify::IsCombat	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
+0x20f33b0	Simulation::Fortify::GetFortifyTurns	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
+0x213cc90	Simulation::Movement::Unit::GetMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x213d050	GameCore::Formation::Instance::CanCapture	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x213d320	GameCore::Formation::Instance::GetMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x21a3bc0	Simulation::SkipTurn::MoveExecution::TestMoveTo(plot)	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Mutable plot overload, null-safe.
+0x2424340	Simulation::Movement::TurnAround	tests/GameCore/Unit/Movement.cpp CheckUnitControl	implemented	-
+0x2424370	Simulation::Movement::Plot::IsCliffCrossing	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Signed cliff byte and wrapped bit index.
+0x265b300	Simulation::TurnUnit::GetActivityType	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Live movement record.
+0x2661ba0	GameCore::Phase::Processor::GameUpdate	tests/GameCore/Player/Processor.cpp test_completion_delivery, test_defeated_active_player	implemented	Pending diplomacy provided by the caller.
+0x26ae6c0	GameCore::Rules::Players::Shared::Instance::AreOnSameTeam	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Resolved player and team inputs.
+0x26af6c0	Simulation::Movement::Player::RestoreUnitMovement	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	Resolved civilization level, movement modifiers and healing ability.
+0x26af7d0	Simulation::Movement::Player::RestoreFormationMovement	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	Stable complete member list during reports.
+0x26af8c0	GameCore::Rules::Players::Shared::Instance::AreTheSameType	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Definition domain and formation class hashes.
+0x26afa40	Simulation::Movement::AreSameFormationClass	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Resolved definition pointers.
+0x26b0c10	GameCore::Formation::Instance::HasMovedIntoZOC	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
+0x26b0c90	Simulation::TurnUnit::SetEligibleToHeal	tests/GameCore/Player/Processor.cpp test_end_unit	implemented	Updates the movement and combat views.
+0x26b0d90	Simulation::Movement::Unit::GetAttacksRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Signed balance.
+0x26b0db0	Simulation::SkipTurn::MoveExecution::TestMoveTo(output&,coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Forwards to the pointer overload using the bound formation.
+0x26b1010	GameCore::Pathfinder::ResultNode::GetLocation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x26b1030	Simulation::Movement::Grid::IsAdjacentPlotCoord	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	-
+0x2702cd0	Simulation::SkipTurn::Operations::HasPendingOperations	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
+0x2702e40	GameCore::Formation::Instance::GetDomain	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	-
+0x27b3af0	GameCore::Pathfinder::ResultNode::GetTurns	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x28c9e70	GameCore::Rules::Players::Shared::Instance::GetBestDefender	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Unit overload. Resolved ordered layer, strengths and visibility.
+0x28cc4c0	GameCore::Rules::Players::Shared::Instance::GetEnemyDistrict	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved district and owner identity.
+0x28ce9d0	GameCore::Rules::Players::Shared::Instance::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Unit overload with resolved district state and combat values.
+0x28cecc0	GameCore::Rules::Players::Shared::Instance::IsUnitVisible	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Supplied location and visibility layers.
+0x28cf040	GameCore::Rules::Players::Shared::Instance::IsEnemyCity	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved city owner.
+0x28e04f0	Simulation::Movement::Unit::IsCargo	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant false on this target.
+0x293c3b0	GameCore::Formation::Instance::GetUnits	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Const member links, resolved owner unit map.
+0x293c830	Simulation::Movement::Player::UpdateAttributes	tests/GameCore/Unit/Movement.cpp CheckFormation, CheckAttributeReports	implemented	Complete resolved members, definition flags and combat inputs. Reports reread the balance and end of the list.
+0x293cbd0	Simulation::SkipTurn::FormationState::GetUnits	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	Supplied member lookup.
+0x293cc70	Simulation::SkipTurn::FormationState::GetCombatUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp EntryCaptures	implemented	Requires all visited members.
+0x293ccf0	Simulation::SkipTurn::FormationState::EditCombatUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp EntryCaptures	implemented	Requires all visited members.
+0x293cd80	GameCore::Formation::Instance::IncludesUnitOfDomain	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Requires resolvable member IDs.
+0x293cef0	Simulation::Movement::Player::SetHasMovedIntoZOC	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
+0x293cf50	Simulation::Movement::Player::ChangeFormationMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckExpenditure	implemented	Stable complete member list during reports.
+0x293d100	GameCore::Formation::Instance::CanMove	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x293d130	GameCore::Formation::Instance::GetBaseMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	XP2 forwards domain -1 regardless of requested domain.
+0x293d160	GameCore::Formation::Instance::GetMaxMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x293d190	Simulation::Movement::Player::RestoreMovement	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
+0x293d2c0	GameCore::Formation::Instance::SetHasMoved	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
+0x293d350	Simulation::Movement::Player::FinishFormationMoves	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable complete member list during reports.
+0x293d400	Simulation::Movement::Player::SyncMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation, CheckExpenditure	implemented	Forwards to UpdateAttributes.
+0x293d420	GameCore::Formation::Instance::GetIgnoreCost	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	No-index overload uses the separate unit flag.
+0x293d4d0	GameCore::Formation::Instance::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Terrain overload.
+0x293d590	GameCore::Formation::Instance::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Feature overload.
+0x293d6d0	GameCore::Formation::Instance::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Shore flag.
+0x293d780	GameCore::Formation::Instance::GetIgnoreCliffs	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Resolved member mobility modifiers.
+0x293d830	GameCore::Formation::Instance::GetIgnores	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	River flag.
+0x293d8e0	GameCore::Pathfinder::ResultNodeArray::ClearPathCache	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x293d910	GameCore::Pathfinder::ResultNodeArray::GetPathFirstPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x293d9c0	GameCore::Pathfinder::ResultNodeArray::GetPathFirstNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x293daf0	GameCore::Rules::Players::Shared::Instance::GetLocationLayer	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	Container lookup or resolved first member layer.
+0x293dba0	GameCore::Formation::Instance::GetReligionType	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	Resolved unit religion.
+0x293e7f0	GameCore::Formation::Instance::GetFormationsMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Domain specialization, resolved member IDs.
+0x293e8d0	Simulation::Movement::formation_moves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Integer reduction checked through GetMaxMoves.
+0x293e9c0	Simulation::Movement::Unit::SetNeedsAttention	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	-
+0x293e9e0	Simulation::Movement::Unit::GetIgnoreTerrainCost	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	-
+0x293e9f0	Simulation::Movement::Unit::HasEscortMobility	tests/GameCore/Unit/Movement.cpp CheckIgnoreCost	implemented	Movement modifier stored on Unit.
+0x293eb30	Simulation::Movement::formation_moves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Q8 reduction checked through UpdateAttributes.
+0x29455e0	GameCore::Pathfinder::TwoLayer::PathNodeAdd	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Partial move layer only. Uses supplied mountain and canyon facts.
+0x2945cc0	Simulation::Movement::Values::Values()	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945d40	Simulation::Movement::Values::Values(formation, plots, budget, exit, selector)	tests/GameCore/Unit/Movement.cpp CheckStepValues	implemented	Borrows formation and plot identities. Step supplies resolved rules and spatial facts.
+0x2945de0	Simulation::Movement::Values::GetFinalCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945e70	Simulation::Movement::Values::ChangeRegularCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945e80	Simulation::Movement::Values::UpdateHardMinimumCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945eb0	Simulation::Movement::Values::UpdateSoftMaximumCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945ee0	Simulation::Movement::Values::ChangeToPlotExitCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945ef0	Simulation::Movement::Values::GetToPlotExitCost	tests/GameCore/Unit/Movement.cpp CheckValues	implemented	-
+0x2945f10	GameCore::Formation::Movement::Movement	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	Host supplies execution state.
+0x2945f40	GameCore::Formation::Movement::Initialize(map)	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	TwoLayer owns local node arrays with formation callbacks. Host supplies world queries and exclusive access.
+0x2946520	Simulation::Movement::PathSearch::PathCost	tests/GameCore/Unit/Movement.cpp CheckPathCost	implemented	Resolved plot, occupancy, shore and exploration queries.
+0x2947210	Simulation::Movement::PathSearch::PathInitialize	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	Uses supplied player, automation and layer data. Domain scans require resolvable IDs until a match. Supports live sight or prebound queries.
+0x2947500	Simulation::Movement::PathSearch::PathUninitialize	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	No-op.
+0x2947510	Simulation::Movement::PathSearch::PathNodeExtraChildrenCount	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Ordered portal exits supplied.
+0x2947550	Simulation::Movement::PathSearch::PathNodeGetExtraChildren	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Stable portal exits and nonnegative index.
+0x29475d0	GameCore::Formation::Movement::Initialize(options)	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	Host resolves the local unsigned option.
+0x2947610	GameCore::Formation::Movement::SetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x2947670	GameCore::Formation::Movement::GetMaxPathFinders	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x2947680	Simulation::SkipTurn::MoveExecution::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp StepExecution, SplitFormation, EntryCaptures	implemented	Supplied combat, placement effects, split and spatial queries. See skip_turn.md.
+0x29482c0	Simulation::SkipTurn::MoveExecution::TestMoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache, LegalRoutes	implemented	Mutable formation overload. Optional bound placement rules.
+0x2948430	GameCore::Rules::Movement::Instance::MovementCostNoZOC	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved step and movement budget.
+0x29484e0	GameCore::Rules::Movement::Instance::MovementCost	tests/GameCore/Unit/Movement.cpp CheckZoneOfControl	implemented	Boolean overload with supplied spatial ZOC result.
+0x29485a0	Simulation::SkipTurn::MoveExecution::MoveChildren	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren	implemented	Supplied pairings, rebasing and unit placement.
+0x29487d0	Simulation::SkipTurn::MoveExecution::IsInZOC	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren, ControlledStep	implemented	BindPlacement queries current plot with no destination exception.
+0x2948820	Simulation::SkipTurn::MoveExecution::UpdatePathCache	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Owner visibility supplied. Uses the two-layer finder.
+0x2948a30	Simulation::SkipTurn::MoveExecution::TestMoveTo(output,coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Optional caller path, independent of the operation cache.
+0x2948b90	Simulation::SkipTurn::MoveExecution::GeneratePath(output,coord,flags,reuse,turns) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	Bound finder, no native pool or locking.
+0x2948ce0	Simulation::SkipTurn::MoveExecution::TestMoveTo(coord,flags) const	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	No output chain.
+0x2948d20	Simulation::SkipTurn::MoveExecution::GeneratePath	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache, AlternativeRoutes	implemented	Caller owns the search and working chain. Excludes native locking and scratch allocation.
+0x2948e60	Simulation::SkipTurn::MoveExecution::AddPathMetaData	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Owner visibility supplied.
+0x2949050	GameCore::Formation::Movement::ConsumesAllMoves	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
+0x2949060	GameCore::Rules::Players::Shared::Instance::IsSlowedByZOC(cache)	tests/GameCore/Unit/Movement.cpp CheckSlowingQueries	implemented	Path initialization supplies cached attributes. Live occupancy and unit limit.
+0x2949170	GameCore::Rules::Movement::Instance::MovementCost	tests/GameCore/Unit/Movement.cpp CheckZoneOfControl	implemented	Mutable Values overload with supplied spatial ZOC result.
+0x2949740	GameCore::Rules::Players::Shared::Instance::IsSlowedByZOC	tests/GameCore/Unit/Movement.cpp CheckSlowingQueries	implemented	Live formation location for layer lookup. Unused native edge source omitted.
+0x2949840	GameCore::Formation::Movement::CostsOnlyOne	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	XP2 xor eax,eax and ret. No formation or plot dereferences.
+0x2949850	GameCore::Rules::Movement::Instance::ApplyMovementRules	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Nine stock rules with resolved plot and unit inputs.
+0x2949bf0	GameCore::Pathfinder::TwoLayer::SetScratchPointer1	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294a150	Simulation::SkipTurn::MoveExecution::GeneratePathTo	tests/GameCore/Unit/Operations/SkipTurn.cpp SearchCache	implemented	Uses the bound two-layer finder and formation queries.
+0x294aab0	GameCore::Pathfinder::TwoLayer::GetWidth	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294aac0	GameCore::Pathfinder::TwoLayer::GetHeight	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294aad0	GameCore::Pathfinder::TwoLayer::SetWrap	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294aae0	GameCore::Pathfinder::TwoLayer::ForceReset	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294ab80	GameCore::Pathfinder::TwoLayer::SetScratchPointer2	tests/GameCore/Unit/Movement.cpp CheckMovementPool	implemented	-
+0x294aba0	GameCore::Formation::Instance::CanAttack	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x294abb0	GameCore::Formation::Instance::HasMoved	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x294ac00	Simulation::SkipTurn::FormationState::IsEvaluatingOperation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x294ac10	GameCore::Pathfinder::ResultNode::GetFlag	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x294acf0	Simulation::Movement::PathSearch::GetOwner	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
+0x294adb0	Simulation::Movement::PathSearch::GetDomainType	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
+0x294ae50	Simulation::Movement::AddClamped	tests/GameCore/Unit/Movement.cpp CheckPathCost	implemented	Signed Q8 raw words and optional overflow flag.
+0x294aed0	GameCore::Formation::Instance::IgnoresZOC	tests/GameCore/Unit/Movement.cpp CheckFormationControl	implemented	-
+0x294aee0	Simulation::SkipTurn::Operations::IsAutomated	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x294af50	Simulation::Movement::PathSearch::IgnoresZOC	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
+0x294af60	Simulation::Movement::PathSearch::GetReligion	tests/GameCore/Unit/Movement.cpp CheckPathInitialize	implemented	-
+0x294af90	GameCore::Pathfinder::ResultNode::SetFlag	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2983170	Simulation::Movement::Relations::IsAllied	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Reverse triangular AllianceTypes array.
+0x2983880	Simulation::Movement::Relations::IsPermanentlyAllied	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Separate symmetric bool array.
+0x2983ba0	Simulation::Movement::Relations::IsAtWar	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Reverse triangular WarTypes array.
+0x2a0b2e0	GameCore::Phase::Processor::SetInitialAIProcessed	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	Live roster or ordered unit predicates. Caller receives local engine requests.
+0x2a0beb0	GameCore::Phase::Processor::SetAIProcessed	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	Engine request delivered by the host.
+0x2a0bef0	GameCore::Phase::Processor::ActivatePlayersAtTurnStart	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	War predicate supplied by diplomacy host.
+0x2a0bf90	GameCore::Phase::Processor::ActivateNextPlayer	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Network priority uses the resolved network flag.
+0x2a0c0c0	GameCore::Phase::Processor::GetPlayersToProcess	tests/GameCore/Player/Processor.cpp test_player_selection	implemented	AI Control supplies out-of-turn work.
+0x2a0c2b0	GameCore::Phase::Processor::GetPlayersToDeactivate	tests/GameCore/Player/Processor.cpp test_deactivation_diplomacy	implemented	Live roster or supplied unit queries. Caller supplies AI completion and pending diplomacy.
+0x2a0c430	GameCore::Phase::Processor::IsNewTurn	tests/GameCore/Player/Processor.cpp test_handoffs	implemented	-
+0x2a0c460	GameCore::Phase::Processor::BeginTurn	tests/GameCore/Player/Processor.cpp test_handoffs, test_world_dispatch, test_scheduler_boundaries, test_rejections_and_direct_end, tests/Serialization/GameStream.cpp world_registry	implemented	World upkeep and report subscribers use bound managers or host callbacks.
+0x2a0c750	GameCore::Phase::Processor::EndTurn	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Local admission checks require an exhausted phase. Platform logging excluded.
+0x2a0c9d0	GameCore::Phase::Processor::IsTurnProcessing	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Round completion bit. Also checked in test_end_broadcast.
+0x2a0c9e0	GameCore::Phase::Processor::BeginPhase	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Host receives previous segment and current phase.
+0x2a0ca90	GameCore::Phase::Processor::EndPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Phase signal and separate report.
+0x2a0cae0	GameCore::Phase::Processor::DoAutomation	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	Live unit managers or host automation.
+0x2a0cb70	GameCore::Phase::Processor::Update	tests/GameCore/Player/Processor.cpp test_handoffs, test_autoplay_update, test_scheduler_boundaries, test_phase_progression	implemented	Host supplies NPC decisions and job waits. Skips diagnostics and stopwatch instrumentation.
+0x2a0d4a0	GameCore::Phase::Processor::NeedsUpdate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
+0x2a0d4b0	GameCore::Phase::Processor::SetNeedsUpdate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
+0x2a0d4c0	GameCore::Phase::Processor::NeedsTurnAdvance	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	-
+0x2a50940	GameCore::Pathfinder::TwoLayer::GenerateInstancePath	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths, CheckInstanceDelegates	implemented	Formation or caller-supplied delegates, including omitted callbacks. Excludes unused configuration lookup.
+0x2a50d70	GameCore::Pathfinder::TwoLayer::Step	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks and stable world queries.
+0x2a50de0	GameCore::Pathfinder::TwoLayer::GetBest	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
+0x2a50eb0	GameCore::Pathfinder::TwoLayer::CreateChildren	tests/GameCore/Unit/Movement.cpp CheckPathExpansion	implemented	Formation or trade callbacks with stable portal exits.
+0x2a51150	GameCore::Pathfinder::TwoLayer::LinkChild	tests/GameCore/Unit/Movement.cpp CheckPathPropagation, CheckGeneratedPaths	implemented	Formation or trade cost and add events. Optional heuristic.
+0x2a51490	GameCore::Pathfinder::WorkingNode::PushChild	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Coordinates truncate to eight bits each.
+0x2a514d0	GameCore::Pathfinder::TwoLayer::UpdateOpenNode	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Requires open node.
+0x2a515b0	GameCore::Pathfinder::TwoLayer::UpdateParents	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Resolved edge queries and retained packed child links.
+0x2a517c0	GameCore::Pathfinder::TwoLayer::AddToOpen	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Formation node events and binary32 distances.
+0x2a51bf0	GameCore::Pathfinder::TwoLayer::Push	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
+0x2a51c50	GameCore::Pathfinder::TwoLayer::Pop	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
+0x2a51c90	GameCore::Pathfinder::ResultNodeArray::CopyPath	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2a51d30	Simulation::SkipTurn::MoveExecution::GetPathTurns	tests/GameCore/Unit/Operations/SkipTurn.cpp PreviewRoutes	implemented	-
+0x2a51d40	GameCore::Pathfinder::ResultNodeArray::GetTurnDest	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2a521f0	GameCore::Pathfinder::TwoLayer::isValid	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
+0x2a52210	GameCore::Pathfinder::WorkingNode::Clear	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	-
+0x2a523c0	GameCore::Pathfinder::TwoLayer::yRange	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
+0x2a523f0	GameCore::Pathfinder::TwoLayer::xRange	tests/GameCore/Unit/Movement.cpp CheckPathOrder	implemented	Positive grid dimensions.
+0x2a52740	GameCore::Pathfinder::ResultNode::operator=	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2a54180	GameCore::Pathfinder::TwoLayer::GetPartialMoveNode	tests/GameCore/Unit/Movement.cpp CheckPathPropagation	implemented	Valid plot coordinates.
+0x2a54220	GameCore::Pathfinder::TwoLayer::GeneratePath	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths	implemented	Explicit application thread and core execution state. Excludes diagnostic logging.
+0x2a545e0	GameCore::Pathfinder::TwoLayer::SetData	tests/GameCore/Unit/Movement.cpp CheckGeneratedPaths	implemented	Bound formation identity.
+0x2a54860	GameCore::Phase::Processor::BeginPhaseTurn	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a54870	GameCore::Phase::Processor::EndPhaseTurn	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a54880	GameCore::Phase::Processor::ActivateNextTurnPhase	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	Requires ordered phase definitions and resolved segment indices.
+0x2a54f20	GameCore::Phase::Processor::GetTurnPhases	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a54f30	GameCore::Phase::Processor::IsAllowTacticalCommands	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a54f60	GameCore::Phase::Processor::GetCurrentTurnSegment	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a55010	GameCore::Phase::Processor::CalcPhaseTimeLimit	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	City and unit counts from manager or host, supplied blocker predicates.
+0x2a55220	GameCore::Phase::Processor::GetCurrentPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	-
+0x2a55230	GameCore::Phase::Processor::GetCurrentPhaseDefinition	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a55260	GameCore::Phase::Processor::IsAllowStrategicCommands	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a55290	GameCore::Phase::Processor::IsAllowTurnUnready	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a552c0	GameCore::Phase::Processor::HasDynamicTurnPhases	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a55320	GameCore::Phase::Processor::GetPhaseTurnMode	tests/GameCore/Player/Processor.cpp test_phase_definitions	implemented	-
+0x2a55370	GameCore::Phase::Processor::GetPhaseTimeLimit	tests/GameCore/Player/Processor.cpp test_phase_progression	implemented	-
+0x2a5b570	Simulation::PlayerCities::RemoveUnassignedProductionOverflow	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Queues resolved in owner iteration order.
+0x2a5b640	Simulation::PlayerCities::DoSetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	-
+0x2aa4bb0	GameCore::Rules::Players::Shared::Instance::IsAtWarWith	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Requires resolved target player availability and alive state.
+0x2aa8730	GameCore::Rules::Players::Shared::Instance::HasOpenBordersFrom	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Signed directed counts with alliance fallbacks.
+0x2ab1010	Simulation::Movement::PlacementPlayer::IsBlockedEntry	tests/GameCore/Unit/Movement.cpp CheckPlacementRelations	implemented	Requires initialized unit type slots.
+0x2b316a0	Simulation::PlayerTurn::IsSimultaneousTurns	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	-
+0x2b316e0	Simulation::PlayerTurn::IsTurnActiveComplete	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
+0x2b31700	Simulation::PlayerTurn::CanUnreadyTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2b5a8c0	GameCore::Phase::Processor::BeginPlayerTurns	tests/GameCore/Player/Processor.cpp test_scheduler_boundaries	implemented	Bound player managers or injected player upkeep.
+0x2b5aa00	GameCore::Phase::Processor::EndPlayerTurns	tests/GameCore/Player/Processor.cpp test_end_broadcast	implemented	Host supplies timer readings and broadcast transport.
+0x2b5ab10	GameCore::Phase::Processor::BeginPlayerPhase	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Living human activation requests, all counters and phase report.
+0x2b5ac00	GameCore::Phase::Processor::DoTurnActivate	tests/GameCore/Player/Processor.cpp test_activation_events, test_bound_emergency	implemented	Bound manager and synchronous report recipient.
+0x2b5acb0	GameCore::Phase::Processor::DoTurn	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Player work injected before the live human check.
+0x2b5ad20	GameCore::Phase::Processor::DeactivatePlayer	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Automation and deactivation effects supplied.
+0x2b5adc0	GameCore::Phase::Processor::SetTurnActive	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	Local player selection uses the configured hotseat flag. Platform logging omitted.
+0x2b5b1a0	GameCore::Phase::Processor::DoAutomation	tests/GameCore/Player/Processor.cpp test_unit_automation, test_phase_automation_and_upkeep, test_live_unit_orders	implemented	Live slot traversal or supplied manager list. Retain the current actor. The engine unready query and permission provider are supplied.
+0x2b5b7d0	Simulation::PlayerTurn::SetNeedsTurnActivate	tests/GameCore/Player/Processor.cpp test_unit_automation	implemented	-
+0x2b5b7f0	GameCore::Phase::Processor::SetPlayerRevived	tests/GameCore/Player/Processor.cpp test_unit_automation	implemented	-
+0x2b5b840	GameCore::Phase::Processor::SetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Bound city queues or supplied synchronous completion hook.
+0x2b5b8d0	GameCore::Phase::Processor::RequestTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Direct requests resolve ID 64 through a separately bound scratch turn.
+0x2b5bb00	GameCore::Phase::Processor::RequestTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Uses the phase permission and external engine decision.
+0x2b5bb60	Simulation::PlayerTurn::IsTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5bb80	Simulation::PlayerTurn::IsGameTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5bba0	Simulation::PlayerTurn::SetGameTurnComplete	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5bbc0	Simulation::PlayerTurn::PreviouslyActiveThisTurn	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
+0x2b5bbf0	Simulation::PlayerTurn::NeedsTurnActivate	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
+0x2b5bc30	Simulation::PlayerTurn::NeedsTurnActivateUpdate	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
+0x2b5bc70	Simulation::PlayerTurn::IsTurnActiveAndUpdated	tests/GameCore/Player/Processor.cpp test_player_predicates	implemented	-
+0x2b5bcb0	Simulation::PlayerTurn::NeedsSimultaneousActivate	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	-
+0x2b5bd10	Simulation::PlayerTurn::GetPhaseUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5bd30	Simulation::PlayerTurn::GetTurnUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5bd50	Simulation::PlayerTurn::GetAITurnUpdateCount	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5be70	GameCore::Phase::Processor::IsHumanFirstActivated	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2b5be80	GameCore::Phase::Processor::SetSimultaneousTurns	tests/GameCore/Player/Processor.cpp test_phase_activation	implemented	Host receives notification hash. Localization excluded.
+0x2b5c230	Simulation::PlayerTurn::HasProcessedAutomation	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	-
+0x2b5c250	GameCore::Phase::Processor::GetUnprocessedAutomationCount	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
+0x2b5c300	GameCore::Phase::Processor::GetUnprocessedAutomationIDList	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
+0x2b5c3c0	GameCore::Phase::Processor::GetPlayerProcessingAutomation	tests/GameCore/Player/Processor.cpp test_automation_queries, test_unit_automation	implemented	-
+0x2b5c610	GameCore::Phase::Processor::GetActivePlayerCount	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2b5c620	GameCore::Phase::Processor::GetActiveAIPlayerCount	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2b5c6a0	GameCore::Phase::Processor::GetActiveHumanPlayerCount	tests/GameCore/Player/Processor.cpp test_automation_queries	implemented	Living roster.
+0x2b5c720	GameCore::Phase::Processor::UpdatePlayer	tests/GameCore/Player/Processor.cpp test_activation_events	implemented	External AI and blocking state. Performance logging omitted.
+0x2b5c890	GameCore::Phase::Processor::AnyNeedTurnActivate	tests/GameCore/Player/Processor.cpp test_phase_reports	implemented	Scans the living roster.
+0x2b5cb10	Simulation::Movement::Unit::NeedsAttention	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
+0x2ba17b0	GameCore::Player::TurnManager::DoSetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Bound player's city collection.
+0x2ba5c70	GameCore::Rules::Players::Shared::Instance::CanEmbark(player,type)	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered grants and supplied HasTech and HasCivic.
+0x2ba5e40	Simulation::Movement::PlacementPlayer::HasEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	-
+0x2bc8330	Simulation::Movement::Plot::IsDomainMaskValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Mask overload. Initialized city domain bits.
+0x2bc8350	Simulation::Movement::Plot::IsDomainValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain enum overload.
+0x2bc8370	Simulation::Movement::Plot::GetDomainMask	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain lookup table at 0x2f6b180.
+0x2bc9510	Simulation::Movement::Plot::GetMovementCost	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved definitions and city cost.
+0x2bc9990	GameCore::Rules::Players::Shared::Instance::IsAdjacentToLand	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
+0x2bc99f0	Simulation::Movement::Plot::IsShallowWater	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Optional terrain definition flag.
+0x2bc9a70	GameCore::Rules::Players::Shared::Instance::IsAdjacentToShallowWater	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Initialized map and plot lookup.
+0x2bdfdb0	Simulation::Movement::IsBetterDefenderThan	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Resolved GetCombat(false).
+0x2be1250	GameCore::Rules::Players::Shared::Instance::AreRivalUnits	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Supplied religion IDs and strengths.
+0x2be14e0	GameCore::Rules::Players::Shared::Instance::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
+0x2be1780	GameCore::Rules::Players::Shared::Instance::HasEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Requires resolved non-null vector.
+0x2becf40	GameCore::Rules::Players::Shared::Instance::IsInEnemyZOC	tests/GameCore/Unit/Movement.cpp CheckUnitControl, CheckSlowingQueries, CheckImprovementControl, CheckLayeredControl	implemented	Plot pointer identity for the final destination. Resolved layered occupancy, health, war, district and visibility inputs. Missing IDs have no owner lookup.
+0x2bed340	GameCore::Rules::Players::Shared::Instance::IsInEnemyZOC	tests/GameCore/Unit/Movement.cpp CheckLayeredControl	implemented	GetPlot(x,y) canonicalizes the final destination before the plot overload. Layer IDs resolve through the bound occupancy query.
+0x2bed3b0	GameCore::Rules::Movement::Instance::IsRiverCrossing	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Caller supplies the directional river query.
+0x2bed460	GameCore::Rules::Movement::Instance::IsBridgeBetweenPlots	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
+0x2bed5a0	GameCore::Rules::Movement::Instance::ToPlotCity	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	-
+0x2bed5f0	GameCore::Rules::Movement::Instance::ToPlotTerrain	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved terrain definition and ignore flag.
+0x2bed680	GameCore::Rules::Movement::Instance::ToPlotFeature	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved feature definition and ignore flag.
+0x2bed700	GameCore::Rules::Movement::Instance::ToPlotImprovement	tests/GameCore/Unit/Movement.cpp CheckPlotCosts	implemented	Resolved improvement definition.
+0x2bed760	GameCore::Rules::Movement::Instance::AlongRoute	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved routes and bridge flags.
+0x2bed890	GameCore::Rules::Movement::Instance::CrossingRiver	tests/GameCore/Unit/Movement.cpp CheckRoutesAndRivers	implemented	Resolved directional river and ignore flags.
+0x2bed8f0	GameCore::Rules::Movement::Instance::CrossingPortal	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Caller supplies portal connectivity.
+0x2bed9f0	GameCore::Rules::Movement::Instance::Embarking	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
+0x2bedbb0	GameCore::Rules::Movement::Instance::Disembarking	tests/GameCore/Unit/Movement.cpp CheckPortalAndShore	implemented	Resolved embark ability, city domain and district data.
+0x2bedd70	GameCore::Rules::Players::Shared::Instance::CanEmbarkTo	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
+0x2bedeb0	GameCore::Rules::Players::Shared::Instance::CanDisembarkTo	tests/GameCore/Unit/Movement.cpp CheckShorePlacement	implemented	Cached formation capability, resolved source and destination.
+0x2beebe0	GameCore::Rules::Players::Shared::Instance::CheckImprovementZOC	tests/GameCore/Unit/Movement.cpp CheckImprovementControl	implemented	Supplied definition properties converted to signed integers.
+0x2beefd0	GameCore::Formation::Instance::IsEmbarked	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Reads the cached flag.
+0x2bf5590	Simulation::Movement::Unit::IsEligibleToHeal	tests/GameCore/Unit/Movement.cpp CheckManagerRestore	implemented	-
+0x2c12ca0	Simulation::Movement::Unit::IsEmbarked	tests/GameCore/Unit/Movement.cpp CheckUnit, CheckAttributeReports	implemented	Intercept masks the stored flag.
+0x2c12cc0	Simulation::Fortify::IsWaiting	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
+0x2c27140	Simulation::Movement::Unit::GetMaxNumAttacks	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved base attack parameter and bonus.
+0x2c27180	Simulation::Movement::Unit::GetMaxMoves	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Resolved diplomacy, plot cost and starting bonuses.
+0x2c27360	Simulation::SkipTurn::Operations::IsBusy	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2c27740	Simulation::Movement::Unit::GetMovementMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x2c27780	Simulation::Movement::Unit::MovementDisabledThisTurn	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x2c277a0	Simulation::Movement::Player::GetFormationMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x2c277d0	Simulation::Movement::Player::GetFormationMaxMoves	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x2c277f0	Simulation::Movement::Player::ChangeUnitMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckExpenditure	implemented	Stable units and complete formation membership during reports.
+0x2c27930	Simulation::Movement::Unit::CanMove	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x2c27970	Simulation::Movement::Unit::HasAttacked	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x2c27990	Simulation::Movement::Unit::GetBaseMoves	tests/GameCore/Unit/Movement.cpp CheckUnit, tests/GameEffects/Effects/Movement.cpp mobility	implemented	Roster units borrow the live owner bonus. Standalone units supply a resolved bonus.
+0x2c27a90	GameCore::Rules::Players::Shared::Instance::CanEmbark(unit)	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Resolved current and original player slots.
+0x2c27b50	Simulation::Movement::Unit::HasMoved	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
+0x2c27c30	Simulation::Movement::Unit::GetInvalidTerrain	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Definition index or -1.
+0x2c27cc0	Simulation::Movement::Unit::GetIgnoreTerrain	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	Requires compatible invalid and ignore vector sizes.
+0x2c27d00	Simulation::Movement::Unit::GetIgnoreFeature	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-
+0x2c27d40	Simulation::Movement::Player::FinishUnitMoves	tests/GameCore/Unit/Movement.cpp CheckFinishAndRestore	implemented	Stable units and complete formation membership during reports.
+0x2c28020	GameCore::Unit::Operations::Manager::IsReadyToMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
+0x2c280f0	GameCore::Unit::Operations::Manager::CanCyclePast	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Registered command and operation cycling queries supplied.
+0x2c28180	GameCore::Unit::Operations::Manager::IsFormationMemberReadyToMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
+0x2c28200	GameCore::Unit::Operations::Manager::HasAdjacentMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Supplied placement legality and integer plot cost.
+0x2c28da0	Simulation::Fortify::IsFortifyable	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
+0x2c28db0	Simulation::Fortify::IsEverFortifyable	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
+0x2c28df0	Simulation::Fortify::NoDefensiveBonus	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	-
+0x2c28e10	GameCore::Rules::Players::Shared::Instance::ExertsZOC	tests/GameCore/Unit/Movement.cpp CheckUnitControl	implemented	Supplied stored exertion flag.
+0x2c29020	Simulation::Fortify::SetFortifyTurns	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
+0x2c2c2c0	Simulation::SkipTurn::Operations::GetOperationTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2c2c4b0	Simulation::SkipTurn::Operations::GetAutomateType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2c41520	Simulation::SkipTurn::MoveExecution::SetUnit	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren, ShorePlacement, tests/GameCore/Unit/Commands/Relocation.cpp move_to_roster	implemented	Shared UnitPlacement::Set for deployed units. Live grants or supplied membership. Supply missing map, visibility and entry queries.
+0x2c424c0	GameCore::Rules::Players::Shared::Instance::IsValidLocation	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Supplied FindAlternateLocation, resolved definitions, districts, strengths and clan data. See movement.md.
+0x2c42ab0	GameCore::Unit::Operations::Manager::CompleteMovement	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	-
+0x2c42b10	Simulation::SkipTurn::MoveExecution::SetFormation	tests/GameCore/Unit/Operations/SkipTurn.cpp PlacementAndChildren	implemented	Shared placement or the supplied override.
+0x2c43240	GameCore::Rules::Players::Shared::Instance::AreUnitsOfSameType	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Stock XP2 Unit Manager dispatch.
+0x2c432a0	GameCore::Rules::Players::Shared::Instance::GetFriendlyUnitsOfTypeCount(unit)	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Resolved occupancy list in layer order.
+0x2c433f0	GameCore::Rules::Players::Shared::Instance::GetFriendlyUnitsOfTypeCount(formation)	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Bound formation and supplied live delayed death query.
+0x2c434b0	GameCore::Rules::Players::Shared::Instance::GetVisibleOpposingUnits	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Supplied hidden visibility layer and player validity.
+0x2c437b0	GameCore::Rules::Players::Shared::Instance::HasVisibleEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Output pointer overload. Owner and unit map bound to the formation.
+0x2c438f0	Simulation::SkipTurn::FormationState::CompleteMovement	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	Caller supplies the owner member lookup.
+0x2c439a0	Simulation::SkipTurn::Operations::SetLocation	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2c439b0	Simulation::SkipTurn::Operations::SetNeedsMovementCompletion	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2c43a70	Simulation::SkipTurn::Operations::GetNeedsMovementCompletion	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2d232b0	GameCore::Messages::GameTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Game update uses the current scheduler.
+0x2d24090	GameCore::Phase::Processor::HandleSendTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	Message property and delivery delegate supplied by caller.
+0x2d27b50	GameCore::Messages::PlayerTurnComplete::Execute	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	In-range player objects must be available. Uses the current scheduler.
+0x2d28140	GameCore::Messages::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d28170	GameCore::Messages::PlayerTurnUnready::PlayerTurnUnready	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d281b0	GameCore::Messages::PlayerTurnUnready::Init	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d281c0	GameCore::Messages::PlayerTurnUnready::Execute	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d28520	GameCore::Messages::PlayerTurnUnready::GetUnreadiesTurn	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
+0x2d28a00	GameCore::Messages::UnitOperation::Execute	tests/GameCore/Unit/Operations/SkipTurn.cpp MessageDelivery	implemented	Supplied player validity, unit lookup, pending diplomacy and blocking callbacks.
+0x2d95660	GameCore::Unit::Operations::BaseHandler::CanBeInterrupted	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d95670	GameCore::Unit::Operations::BaseHandler::CheckComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d95690	GameCore::Unit::Operations::BaseHandler::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d956a0	GameCore::Unit::Operations::BaseHandler::TimerComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d956b0	GameCore::Unit::Operations::BaseHandler::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d956c0	GameCore::Unit::Operations::BaseHandler::CheckInsert	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d964b0	GameCore::Unit::Operations::BaseHandler::CheckAutoStart	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
+0x2d964c0	GameCore::Unit::Operations::BaseHandler::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d96520	GameCore::Unit::Operations::Manager::IsReadyToSelect	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2d96890	GameCore::Unit::Operations::BaseHandler::Update	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2d9dec0	Simulation::Fortify::Handler::CanStart	tests/GameCore/Unit/Operations/Fortify.cpp Placement	implemented	Caller supplies formation presence, friendly count and plot limit.
+0x2d9df90	Simulation::Fortify::Handler::Start	tests/GameCore/Unit/Operations/Fortify.cpp Progress	implemented	Synchronous event callback. No StartData changes.
+0x2d9dfe0	Simulation::Fortify::Handler::Update	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
+0x2d9e020	Simulation::Fortify::Handler::CheckComplete	tests/GameCore/Unit/Operations/Fortify.cpp Progress	implemented	Caller supplies the turn maximum and event subscriber.
+0x2da17e0	GameCore::Unit::Operations::Manager::SetAutomateType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2da1840	GameCore::Unit::Operations::Manager::SetActivityType	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2da18b0	GameCore::Unit::Operations::Manager::UpdateAutomation	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	Registered queue handlers.
+0x2da19e0	GameCore::Unit::Operations::Manager::GetPushNodeDefaults	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	Null actor leaves pre-operation fields unchanged.
+0x2da1a20	GameCore::Unit::Operations::Manager::Add	tests/GameCore/Unit/Operations/SkipTurn.cpp AddModes	implemented	Resolved numeric registrations and shared typed parameters. Logging and archive tracking omitted.
+0x2da1cc0	GameCore::Unit::Operations::Manager::PopFront	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
+0x2da1d70	GameCore::Unit::Operations::Manager::Continue	tests/GameCore/Unit/Operations/SkipTurn.cpp Continuation	implemented	Supplied visibility and optional additional handlers. The stock ShouldShowMoves result excludes observer reporting.
+0x2da20f0	GameCore::Unit::Operations::Manager::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied game, phase, player, plot, disabled and script queries. The two built-in handlers ignore optional results.
+0x2da2340	GameCore::Unit::Operations::Manager::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp OtherHandlers	implemented	Supplied action visibility at the original location.
+0x2da24d0	GameCore::Unit::Operations::Manager::ShouldShowMoves	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	Constant false. The unused configuration read is omitted.
+0x2da24f0	GameCore::Unit::Operations::Manager::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
+0x2da25a0	GameCore::Unit::Operations::Manager::UpdateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
+0x2da25e0	GameCore::Unit::Operations::Manager::InsertAtEnd	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
+0x2da2680	GameCore::Unit::Operations::Manager::DeleteNode	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	Match the original slot even after a handler shifts or empties the queue.
+0x2da2710	GameCore::Unit::Operations::Manager::Clear	tests/GameCore/Unit/Operations/SkipTurn.cpp QueueEdits	implemented	-
+0x2da2790	GameCore::Unit::Operations::Manager::Activate	tests/GameCore/Unit/Operations/SkipTurn.cpp ActivationLoop	implemented	Resolved front handlers and signed push turn. Failure logging omitted.
+0x2da29c0	GameCore::Unit::Operations::Manager::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2da2a20	GameCore::Unit::Operations::Manager::SetTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
+0x2da2a60	GameCore::Unit::Operations::Manager::CanCurrentOperationBeInterrupted	tests/GameCore/Unit/Operations/SkipTurn.cpp OtherHandlers	implemented	-
+0x2da2ae0	GameCore::Unit::Operations::Manager::IsDoingPartialMove	tests/GameCore/Unit/Operations/SkipTurn.cpp Timers	implemented	-
+0x2da30a0	Simulation::SkipTurn::StartData::StartData	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2da30b0	GameCore::Unit::Operations::Node::Node	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2da30d0	Simulation::SkipTurn::FormationState::SetEvaluatingOperation	tests/GameCore/Unit/Operations/SkipTurn.cpp FormationCompletion	implemented	-
+0x2da3200	Simulation::Fortify::ProcessingData	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	Default member initialization shared by both operation components.
+0x2da42e0	GameCore::Unit::Operations::MoveTo::MoveTo	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4310	GameCore::Unit::Operations::MoveTo::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Owner visibility supplied by the caller.
+0x2da4380	GameCore::Unit::Operations::MoveTo::Update	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveUpdate, QueuedMovement, LegalRoutes	implemented	Supplied tutorial, visibility and entry effects. Unit melee can bind the shared combat world.
+0x2da48f0	GameCore::Unit::Operations::MoveTo::CheckComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4950	GameCore::Unit::Operations::MoveTo::TimerComplete	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4970	GameCore::Unit::Operations::MoveTo::GetTargetPlot	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da49d0	GameCore::Unit::Operations::MoveTo::CalculateTimer	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4a50	GameCore::Unit::Operations::MoveTo::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Resolved immobility, spy and trade-route definition flags.
+0x2da4b40	GameCore::Unit::Operations::MoveTo::Deactivate	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4b70	GameCore::Unit::Operations::MoveTo::MakeRequest	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	Supplied registration ID. Negative denotes absence.
+0x2da4dc0	GameCore::Unit::Operations::MoveTo::GetOperationHash	tests/GameCore/Unit/Operations/SkipTurn.cpp MoveHandler	implemented	-
+0x2da4de0	GameCore::Pathfinder::ResultNode::GetTurn	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2dac8b0	GameCore::Unit::Operations::SkipTurn::SkipTurn	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2dac8e0	GameCore::Unit::Operations::SkipTurn::Start	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2dac950	GameCore::Unit::Operations::SkipTurn::CanStart	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts, LegalRoutes	implemented	Live formation count or supplied count. Caller supplies plot limit.
+0x2daca50	GameCore::Unit::Operations::SkipTurn::GetOperationHash	tests/GameCore/Unit/Operations/SkipTurn.cpp HandlerContracts	implemented	-
+0x2be16c0	GameCore::Rules::Players::Shared::Instance::HasEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2be1410	GameCore::Rules::Players::Shared::Instance::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2c43690	GameCore::Rules::Players::Shared::Instance::HasVisibleEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
+0x2ba5e90	Simulation::Movement::PlacementPlayer::AddEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
+0x2ba5ec0	Simulation::Movement::PlacementPlayer::RemoveEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.

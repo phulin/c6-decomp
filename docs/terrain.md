@@ -1,6 +1,6 @@
 # Terrain and feature placement
 
-Use a `terrain::Builder` with a [harvest world](harvest.md) and
+Use a `GameCore::Map::Terrain::Builder` with a [harvest world](harvest.md) and
 [wonder rules](wonders.md) sharing one builder, initialized map and player
 visibility manager. Populate `features` in yield definition order. Supply
 the landmass IDs, sizes, terrain and water fields of the founding plots,
@@ -122,7 +122,7 @@ map generation signal. Both Lua and World Builder completion trigger a
 recalculation if the container is empty. Provide terrain classes in the
 simulator's resolved class order and assign water landmasses first.
 The builder creates lakes in slot order, then visits larger bodies of
-water in descending size order. A single `map::OceanSplitter` handles
+water in descending size order. A single `Simulation::Map::OceanSplitter` handles
 these bodies in turn. Missing landmass references on land are treated as
 nonmatches. Water plots still require valid landmasses.
 
@@ -150,7 +150,7 @@ when the flag is set. Nonpositive ranks return -1 here.
 
 ## Territory discovery
 
-Bind `terrain::Discovery::OnPlotVisibilityChanged` to the player rules
+Bind `Simulation::Terrain::Discovery::OnPlotVisibilityChanged` to the player rules
 visibility signal. The host supplies that signal, the player ID and the
 source component. The routine ignores the origin player and first-reveal
 flag. For a major player it processes volcanic sites, floodplain and

@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
-0x2843570	c6::research::BoostManager::CheckNumBuildings	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Live player building replacement and score city views.
-0x2843620	c6::research::BoostManager::CheckBuildingMountain	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Requires building and district production views, stock terrain indices and initialized map.
-0x2843b50	c6::research::BoostManager::CheckNumThemedBuildings	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Live player statistics. Event type ignored.
-0x2843c30	c6::research::BoostManager::CheckNumWonders	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Player score view with resolved wonder flags. Event type ignored.
-0x2843c90	c6::research::BoostManager::CheckWonderPastEra	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Resolved building, civic, technology and era definitions.
-0x28444b0	c6::research::BoostManager::OnBuildingConstructed	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Owner lookup repeated after matching the player building replacement.
-0x2b80d70	c6::stats::Stats::GetNumThemedBuildings	tests/GameCore/Player/Stats.cpp TestThemedBuildings	implemented	Ordered tourism city views, Great Work definitions and slots. Player culture or explicit city overrides supply automatic themes.
+0x2843570	GameCore::Boost::Manager::CheckNumBuildings	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Live player building replacement and score city views.
+0x2843620	GameCore::Boost::Manager::CheckBuildingMountain	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Requires building and district production views, stock terrain indices and initialized map.
+0x2843b50	GameCore::Boost::Manager::CheckNumThemedBuildings	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Live player statistics. Event type ignored.
+0x2843c30	GameCore::Boost::Manager::CheckNumWonders	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Player score view with resolved wonder flags. Event type ignored.
+0x2843c90	GameCore::Boost::Manager::CheckWonderPastEra	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Resolved building, civic, technology and era definitions.
+0x28444b0	GameCore::Boost::Manager::OnBuildingConstructed	tests/GameCore/Boost/Manager.cpp building_boosts	implemented	Owner lookup repeated after matching the player building replacement.
+0x2b80d70	GameCore::Player::Stats::GetNumThemedBuildings	tests/GameCore/Player/Stats.cpp TestThemedBuildings	implemented	Ordered tourism city views, Great Work definitions and slots. Player culture or explicit city overrides supply automatic themes.

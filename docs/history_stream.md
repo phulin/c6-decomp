@@ -4,7 +4,7 @@ The [function records](functions/history_stream.tsv) cover the [history manager]
 
 ## Integration
 
-The XP2 game registry registers `HistoryManager` at index 22 in the stock order. Supply a factory calling `history::Manager::CreateComponent` with the era manager, city lookup, diplomatic queries and shared variant keys. Keep these dependencies alive until component destruction. Provide moment definitions and the ordered era collection before loading. Standalone managers still accept `Initialize(keys)`.
+The XP2 game registry registers `HistoryManager` at index 22 in the stock order. Supply a factory calling `GameCore::Game::History::Manager::CreateComponent` with the era manager, city lookup, diplomatic queries and shared variant keys. Keep these dependencies alive until component destruction. Provide moment definitions and the ordered era collection before loading. Standalone managers still accept `Initialize(keys)`.
 
 [GameStream](game_stream.md) uses the registered manager for the history section in Game v3 and later. Without one, its existing callback still owns that section. A load replaces the recorded list and restores the next ID without emitting events, awarding score or changing subscriptions. Live scores belong to Eras. The local component retains its logical archive ID and omits synchronization services.
 

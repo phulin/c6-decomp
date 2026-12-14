@@ -1,113 +1,113 @@
 rva	implementation	test	status	limits
-0x2911670	c6::diplomacy::Manager::HasOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Only the second player may be a wildcard
-0x29116f0	c6::diplomacy::Manager::FindOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	First open session by ID
-0x2911740	c6::diplomacy::Manager::HasOpenControlSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Valid endpoints only
-0x29117f0	c6::diplomacy::Manager::HasOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	ID lookup
-0x2911800	c6::diplomacy::Manager::FindOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unordered pair lookup
-0x2911810	c6::diplomacy::Manager::GetOpenSessionCount	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Counts open sessions containing player
-0x2911870	c6::diplomacy::Manager::GetOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Zero-based traversal
-0x29118b0	c6::diplomacy::Manager::FindClosedSession	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	First closed session by ID
-0x2911900	c6::diplomacy::Manager::ProcessPendingSessionStatement	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	True on removal regardless of delivery
-0x29119b0	c6::diplomacy::Manager::ProcessStatement	tests/GameCore/Diplomacy/Manager.cpp TestProcessing, TestMultiplayer	implemented	Supplied local player, configuration, notifications and virtual processing
-0x2911d60	c6::diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Participant and direction query
-0x2911dd0	c6::diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Both participants required, no wildcard
-0x2911e60	c6::diplomacy::Manager::HasPendingControlStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Control -1 bypasses validity check
-0x2911fa0	c6::diplomacy::Manager::RequestSession	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Sender checked for major status, supplied statement processing
-0x2912200	c6::diplomacy::Manager::IsDiplomacyAllowed	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Capability bit supplied
-0x2912a20	c6::diplomacy::Manager::AddStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Remote human ignored before session lookup
-0x2912c20	c6::diplomacy::Manager::GetActiveSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unique IDs within open list
-0x2912c30	c6::diplomacy::Manager::AbandonSession	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Actor authorization, immediate destruction
-0x2912d00	c6::diplomacy::Manager::SetActiveSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unknown ID clears active session
-0x2912d70	c6::diplomacy::Manager::HandleCloseSession	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Actor authorization and supplied reporting
-0x2912eb0	c6::diplomacy::Manager::HasQueuedSession	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Either endpoint
-0x29131c0	c6::diplomacy::Manager::RemovePendingAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Remove first matching action type and directed pair
-0x2913290	c6::diplomacy::Manager::HasPendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Native direction argument discarded
-0x2913300	c6::diplomacy::Manager::CloseAllOpenSessions	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Snapshot IDs before closing
-0x2913420	c6::diplomacy::Manager::Process	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Local player and AI state supplied
-0x2913510	c6::diplomacy::Manager::ProcessPending	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Caller supplies ever-alive order and AI state
-0x2913b70	c6::diplomacy::Manager::SendAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Authority routing. Optional message queue and first-meeting bindings
-0x2913d30	c6::diplomacy::Manager::IsActionAllowed	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Capability and game mode flags supplied
-0x2913ef0	c6::diplomacy::Manager::HasPendingAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Direction and participant filter
-0x2913f90	c6::diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	No-argument overload checks open session count
-0x2913fa0	c6::diplomacy::Manager::HasPendingActions	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Pending vector size
-0x2914aa0	c6::diplomacy::Manager::ValidatePending	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Abandon after scanning all candidate sessions
-0x2914bd0	c6::diplomacy::Manager::OnGameTurnEnded	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Turn signal supplied, logging omitted
-0x2917030	c6::diplomacy::Session::HasPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Direction 2 checks pending list size alone
-0x2917270	c6::diplomacy::Session::RemoveNextPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Remove first outgoing match
-0x2917360	c6::diplomacy::Session::Validate	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Bound war and proposal validation or supplied predicate
-0x2917470	c6::diplomacy::Session::HasQueuedStatements	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Separate from pending list
-0x29176d0	c6::diplomacy::Session::Add	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Broadcast handler supplied, payload already decoded
-0x2917970	c6::diplomacy::Session::Process	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Supplied virtual process handler
-0x29179c0	c6::diplomacy::Session::RemoveMatchingPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Match by sender only
-0x2917ac0	c6::diplomacy::Session::ProcessQueue	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Processes at most one queued statement
-0x2917b10	c6::diplomacy::Session::AddToQueue	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Append non-null statement
-0x2917b40	c6::diplomacy::MakeID	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Signed player order before packing each low half
-0x291af20	c6::diplomacy::DealRequiresResponse	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Proposal actions 3 through 7
-0x291c220	c6::diplomacy::GetPromiseType	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Five supported warning reason hashes
-0x2aa2c70	c6::diplomacy::PlayerDiplomacy::DoTurn	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Bound weariness distribution. Owned blackboard update, optional observer, supplied adjusted denounce limit and direct Casus Belli scan through the bound WarContext
-0x2aa2e80	c6::diplomacy::PlayerDiplomacy::DoWarWearinessDecay	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Supplied alive major order, contact, war status and decay parameters
-0x2aa39f0	c6::diplomacy::PlayerDiplomacy::SendKudoTo	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Supplied war state, statement factory fields and signal consumer
-0x2aa3ae0	c6::diplomacy::PlayerDiplomacy::SendWarningTo	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Supplied alliance and war state, statement factory fields and signal consumer
-0x2aa4c10	c6::diplomacy::PlayerDiplomacy::IsAtWarWithHumans	tests/GameCore/Player/Processor.cpp test_managed_upkeep	implemented	Uses manager-order living IDs and the player war flags.
-0x2aa6e90	c6::diplomacy::PlayerDiplomacy::ChangeWarWearinessFrom	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Wrapped addition clamped at zero, logging omitted
-0x2aa7290	c6::diplomacy::PlayerDiplomacy::HasDenounced	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Nonnegative stamp
-0x2aa8b60	c6::diplomacy::ConvertAIDiplomaticActionID	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Resolved diplomatic action hashes
-0x2aa8d50	c6::diplomacy::Manager::HasPendingNotificationForAction	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Both directional queries, action hashes resolved
-0x2aa8e00	c6::diplomacy::Manager::HasDirectionalNotification	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Notification subclass data and expiry supplied, action hashes resolved
-0x2aa9090	c6::diplomacy::Manager::RemoveDirectionalNotification	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Supplied payload and expiry, optional excluded ID scoped to player
-0x2aa9280	c6::diplomacy::Manager::RemovePendingNotificationsForAction	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Attempt one dismissal in each direction
-0x2aaae30	c6::diplomacy::PlayerDiplomacy::ResetDenouncement	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Ignores -1
-0x2aaae60	c6::diplomacy::PlayerDiplomacy::GetDenouncedTurn	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Valid player index
-0x2aac1f0	c6::diplomacy::PlayerDiplomacy::GetWarWearinessFrom	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Invalid index returns zero
-0x2aaeab0	c6::diplomacy::PlayerDiplomacy::HasFavorFor	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Caller supplies XP2 costs and Congress favor
-0x2b31580	c6::diplomacy::Participant::GetControlType	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Resolved human or AI configuration
-0x2b52900	c6::diplomacy::Manager::IsAI	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Valid player map and configuration
-0x2c74700	c6::diplomacy::SetWorkingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses existing working slots and registered term assignment
-0x2c74fb0	c6::diplomacy::Manager::ProcessDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses registered term assignment, external AI disposition
-0x2c750a0	c6::diplomacy::Manager::RemoveNotifications	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Recipient first if alive, two action hashes
-0x2c75160	c6::diplomacy::Manager::RemovePendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Remove first directed pair
-0x2c757c0	c6::diplomacy::Manager::HasPendingDealBetween	tests/GameCore/Diplomacy/Manager.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications
-0x206f8f0	c6::diplomacy::Action::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x206f920	c6::diplomacy::Action::GetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x206f930	c6::diplomacy::Action::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x208ea80	c6::diplomacy::AiStateInformation::AiStateInformation	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2722f70	c6::diplomacy::Session::GetID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x27814b0	c6::diplomacy::Session::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x27814c0	c6::diplomacy::Session::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e120	c6::diplomacy::Action::Action	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e150	c6::diplomacy::Action::Action	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e180	c6::diplomacy::Action::Action	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e1d0	c6::diplomacy::Action::Process	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e1e0	c6::diplomacy::Action::TestProcess	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e8a0	c6::diplomacy::Action::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e8c0	c6::diplomacy::Action::SetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290e8d0	c6::diplomacy::Action::SetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x290f370	c6::diplomacy::Action::GetAiState	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Value copy of three metadata words.
-0x290f380	c6::diplomacy::Action::SetAiState	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2910570	c6::diplomacy::Action::SetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29110a0	c6::diplomacy::Statement::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29110b0	c6::diplomacy::Statement::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2915110	c6::diplomacy::Session::SetID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2915120	c6::diplomacy::Session::SetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2915130	c6::diplomacy::Session::SetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29151a0	c6::diplomacy::Statement::GetSessionID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29151b0	c6::diplomacy::PendingAction::PendingAction	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29151e0	c6::diplomacy::PendingAction::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29151f0	c6::diplomacy::PendingAction::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2915200	c6::diplomacy::PendingAction::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29155a0	c6::diplomacy::Action::GetFlags	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29155e0	c6::diplomacy::Action::SetFlags	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29156d0	c6::diplomacy::Statement::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29156e0	c6::diplomacy::Statement::GetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2916d10	c6::diplomacy::Session::Session	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Three empty lists. Use sentinels until the endpoint and ID setters run.
-0x2917140	c6::diplomacy::Session::GetPendingStatementCount	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2917490	c6::diplomacy::Session::HasQueuedStatement	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29175a0	c6::diplomacy::Session::GetQueuedStatementCount	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2917d00	c6::diplomacy::Statement::SetSessionID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2918080	c6::diplomacy::Statement::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29180d0	c6::diplomacy::Statement::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2918620	c6::diplomacy::Statement::ProcessResultAction	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Empty base method. First meetings have a separate result override.
-0x2c760b0	c6::diplomacy::PendingDeal::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2c760c0	c6::diplomacy::PendingDeal::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2c760d0	c6::diplomacy::PendingDeal::PendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2a9eae0	c6::diplomacy::PlayerDiplomacy::PlayerDiplomacy	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Gameplay fields and empty signal handles. Archive registration and logging are external.
+0x2911670	GameCore::Diplomacy::Manager::HasOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Only the second player may be a wildcard
+0x29116f0	GameCore::Diplomacy::Manager::FindOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	First open session by ID
+0x2911740	GameCore::Diplomacy::Manager::HasOpenControlSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Valid endpoints only
+0x29117f0	GameCore::Diplomacy::Manager::HasOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	ID lookup
+0x2911800	GameCore::Diplomacy::Manager::FindOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unordered pair lookup
+0x2911810	GameCore::Diplomacy::Manager::GetOpenSessionCount	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Counts open sessions containing player
+0x2911870	GameCore::Diplomacy::Manager::GetOpenSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Zero-based traversal
+0x29118b0	GameCore::Diplomacy::Manager::FindClosedSession	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	First closed session by ID
+0x2911900	GameCore::Diplomacy::Manager::ProcessPendingSessionStatement	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	True on removal regardless of delivery
+0x29119b0	GameCore::Diplomacy::Manager::ProcessStatement	tests/GameCore/Diplomacy/Manager.cpp TestProcessing, TestMultiplayer	implemented	Supplied local player, configuration, notifications and virtual processing
+0x2911d60	GameCore::Diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Participant and direction query
+0x2911dd0	GameCore::Diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Both participants required, no wildcard
+0x2911e60	GameCore::Diplomacy::Manager::HasPendingControlStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Control -1 bypasses validity check
+0x2911fa0	GameCore::Diplomacy::Manager::RequestSession	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Sender checked for major status, supplied statement processing
+0x2912200	GameCore::Diplomacy::Manager::IsDiplomacyAllowed	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Capability bit supplied
+0x2912a20	GameCore::Diplomacy::Manager::AddStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Remote human ignored before session lookup
+0x2912c20	GameCore::Diplomacy::Manager::GetActiveSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unique IDs within open list
+0x2912c30	GameCore::Diplomacy::Manager::AbandonSession	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Actor authorization, immediate destruction
+0x2912d00	GameCore::Diplomacy::Manager::SetActiveSession	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Unknown ID clears active session
+0x2912d70	GameCore::Diplomacy::Manager::HandleCloseSession	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Actor authorization and supplied reporting
+0x2912eb0	GameCore::Diplomacy::Manager::HasQueuedSession	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Either endpoint
+0x29131c0	GameCore::Diplomacy::Manager::RemovePendingAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Remove first matching action type and directed pair
+0x2913290	GameCore::Diplomacy::Manager::HasPendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Native direction argument discarded
+0x2913300	GameCore::Diplomacy::Manager::CloseAllOpenSessions	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Snapshot IDs before closing
+0x2913420	GameCore::Diplomacy::Manager::Process	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Local player and AI state supplied
+0x2913510	GameCore::Diplomacy::Manager::ProcessPending	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Caller supplies ever-alive order and AI state
+0x2913b70	GameCore::Diplomacy::Manager::SendAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Authority routing. Optional message queue and first-meeting bindings
+0x2913d30	GameCore::Diplomacy::Manager::IsActionAllowed	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Capability and game mode flags supplied
+0x2913ef0	GameCore::Diplomacy::Manager::HasPendingAction	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Direction and participant filter
+0x2913f90	GameCore::Diplomacy::Manager::HasPendingSessionStatements	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	No-argument overload checks open session count
+0x2913fa0	GameCore::Diplomacy::Manager::HasPendingActions	tests/GameCore/Diplomacy/Manager.cpp TestActions	implemented	Pending vector size
+0x2914aa0	GameCore::Diplomacy::Manager::ValidatePending	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Abandon after scanning all candidate sessions
+0x2914bd0	GameCore::Diplomacy::Manager::OnGameTurnEnded	tests/GameCore/Diplomacy/Manager.cpp TestProcessing	implemented	Turn signal supplied, logging omitted
+0x2917030	GameCore::Diplomacy::Session::Instance::HasPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Direction 2 checks pending list size alone
+0x2917270	GameCore::Diplomacy::Session::Instance::RemoveNextPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Remove first outgoing match
+0x2917360	GameCore::Diplomacy::Session::Instance::Validate	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Bound war and proposal validation or supplied predicate
+0x2917470	GameCore::Diplomacy::Session::Instance::HasQueuedStatements	tests/GameCore/Diplomacy/Manager.cpp TestValidation	implemented	Separate from pending list
+0x29176d0	GameCore::Diplomacy::Session::Instance::Add	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Broadcast handler supplied, payload already decoded
+0x2917970	GameCore::Diplomacy::Session::Instance::Process	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Supplied virtual process handler
+0x29179c0	GameCore::Diplomacy::Session::Instance::RemoveMatchingPendingStatement	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Match by sender only
+0x2917ac0	GameCore::Diplomacy::Session::Instance::ProcessQueue	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Processes at most one queued statement
+0x2917b10	GameCore::Diplomacy::Session::Instance::AddToQueue	tests/GameCore/Diplomacy/Manager.cpp TestStatements	implemented	Append non-null statement
+0x2917b40	Simulation::Diplomacy::MakeID	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Signed player order before packing each low half
+0x291af20	Simulation::Diplomacy::DealRequiresResponse	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Proposal actions 3 through 7
+0x291c220	Simulation::Diplomacy::GetPromiseType	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Five supported warning reason hashes
+0x2aa2c70	GameCore::Player::Diplomacy::DoTurn	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Bound weariness distribution. Owned blackboard update, optional observer, supplied adjusted denounce limit and direct Casus Belli scan through the bound WarContext
+0x2aa2e80	GameCore::Player::Diplomacy::DoWarWearinessDecay	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Supplied alive major order, contact, war status and decay parameters
+0x2aa39f0	GameCore::Player::Diplomacy::SendKudoTo	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Supplied war state, statement factory fields and signal consumer
+0x2aa3ae0	GameCore::Player::Diplomacy::SendWarningTo	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Supplied alliance and war state, statement factory fields and signal consumer
+0x2aa4c10	GameCore::Player::Diplomacy::IsAtWarWithHumans	tests/GameCore/Player/Processor.cpp test_managed_upkeep	implemented	Uses manager-order living IDs and the player war flags.
+0x2aa6e90	GameCore::Player::Diplomacy::ChangeWarWearinessFrom	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Wrapped addition clamped at zero, logging omitted
+0x2aa7290	GameCore::Player::Diplomacy::HasDenounced	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Nonnegative stamp
+0x2aa8b60	Simulation::Diplomacy::ConvertAIDiplomaticActionID	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Resolved diplomatic action hashes
+0x2aa8d50	GameCore::Diplomacy::Manager::HasPendingNotificationForAction	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Both directional queries, action hashes resolved
+0x2aa8e00	GameCore::Diplomacy::Manager::HasDirectionalNotification	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Notification subclass data and expiry supplied, action hashes resolved
+0x2aa9090	GameCore::Diplomacy::Manager::RemoveDirectionalNotification	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Supplied payload and expiry, optional excluded ID scoped to player
+0x2aa9280	GameCore::Diplomacy::Manager::RemovePendingNotificationsForAction	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Attempt one dismissal in each direction
+0x2aaae30	GameCore::Player::Diplomacy::ResetDenouncement	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Ignores -1
+0x2aaae60	GameCore::Player::Diplomacy::GetDenouncedTurn	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Valid player index
+0x2aac1f0	GameCore::Player::Diplomacy::GetWarWearinessFrom	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Invalid index returns zero
+0x2aaeab0	GameCore::Player::Diplomacy::HasFavorFor	tests/GameCore/Diplomacy/Manager.cpp TestMessages	implemented	Caller supplies XP2 costs and Congress favor
+0x2b31580	Simulation::Diplomacy::Participant::GetControlType	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Resolved human or AI configuration
+0x2b52900	GameCore::Diplomacy::Manager::IsAI	tests/GameCore/Diplomacy/Manager.cpp TestQueries	implemented	Valid player map and configuration
+0x2c74700	Simulation::Diplomacy::SetWorkingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses existing working slots and registered term assignment
+0x2c74fb0	GameCore::Diplomacy::Manager::ProcessDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Uses registered term assignment, external AI disposition
+0x2c750a0	GameCore::Diplomacy::Manager::RemoveNotifications	tests/GameCore/Diplomacy/Manager.cpp TestNotices	implemented	Recipient first if alive, two action hashes
+0x2c75160	GameCore::Diplomacy::Manager::RemovePendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestDeals	implemented	Remove first directed pair
+0x2c757c0	GameCore::Diplomacy::Manager::HasPendingDealBetween	tests/GameCore/Diplomacy/Manager.cpp TestNotices, TestDeals	implemented	Pending pairs followed by live players' notifications
+0x206f8f0	GameCore::Diplomacy::Action::Instance::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x206f920	GameCore::Diplomacy::Action::Instance::GetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x206f930	GameCore::Diplomacy::Action::Instance::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x208ea80	Simulation::Diplomacy::AiStateInformation::AiStateInformation	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2722f70	GameCore::Diplomacy::Session::Instance::GetID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x27814b0	GameCore::Diplomacy::Session::Instance::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x27814c0	GameCore::Diplomacy::Session::Instance::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e120	GameCore::Diplomacy::Action::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e150	GameCore::Diplomacy::Action::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e180	GameCore::Diplomacy::Action::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e1d0	GameCore::Diplomacy::Action::Instance::Process	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e1e0	GameCore::Diplomacy::Action::Instance::TestProcess	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e8a0	GameCore::Diplomacy::Action::Instance::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e8c0	GameCore::Diplomacy::Action::Instance::SetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290e8d0	GameCore::Diplomacy::Action::Instance::SetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x290f370	GameCore::Diplomacy::Action::Instance::GetAiState	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Value copy of three metadata words.
+0x290f380	GameCore::Diplomacy::Action::Instance::SetAiState	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2910570	GameCore::Diplomacy::Action::Instance::SetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29110a0	GameCore::Diplomacy::Statement::Instance::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29110b0	GameCore::Diplomacy::Statement::Instance::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2915110	GameCore::Diplomacy::Session::Instance::SetID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2915120	GameCore::Diplomacy::Session::Instance::SetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2915130	GameCore::Diplomacy::Session::Instance::SetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29151a0	GameCore::Diplomacy::Statement::Instance::GetSessionID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29151b0	Simulation::Diplomacy::PendingAction::PendingAction	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29151e0	Simulation::Diplomacy::PendingAction::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29151f0	Simulation::Diplomacy::PendingAction::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2915200	Simulation::Diplomacy::PendingAction::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29155a0	GameCore::Diplomacy::Action::Instance::GetFlags	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29155e0	GameCore::Diplomacy::Action::Instance::SetFlags	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29156d0	GameCore::Diplomacy::Statement::Instance::GetType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29156e0	GameCore::Diplomacy::Statement::Instance::GetSubType	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2916d10	GameCore::Diplomacy::Session::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Three empty lists. Use sentinels until the endpoint and ID setters run.
+0x2917140	GameCore::Diplomacy::Session::Instance::GetPendingStatementCount	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2917490	GameCore::Diplomacy::Session::Instance::HasQueuedStatement	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29175a0	GameCore::Diplomacy::Session::Instance::GetQueuedStatementCount	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2917d00	GameCore::Diplomacy::Statement::Instance::SetSessionID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2918080	GameCore::Diplomacy::Statement::Instance::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29180d0	GameCore::Diplomacy::Statement::Instance::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2918620	GameCore::Diplomacy::Statement::Instance::ProcessResultAction	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Empty base method. First meetings have a separate result override.
+0x2c760b0	Simulation::Diplomacy::PendingDeal::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2c760c0	Simulation::Diplomacy::PendingDeal::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2c760d0	Simulation::Diplomacy::PendingDeal::PendingDeal	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2a9eae0	GameCore::Player::Diplomacy::Diplomacy	tests/GameCore/Diplomacy/Manager.cpp TestTurn	implemented	Gameplay fields and empty signal handles. Archive registration and logging are external.

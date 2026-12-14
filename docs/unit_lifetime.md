@@ -44,7 +44,7 @@ to update both views on an explicit assignment. Host registration, dirty history
 
 Ordinary removal calls the destructor before unlinking the unit at
 `0x2baa937`. Clearing a roster uses the same release path. Set
-`StartingGrants::unit_validation` to a live `UnitValidation` to bind the
+`StartingGrants::unit_validation` to a live `GameEffects::Validation` to bind the
 game effects pool and log priority. After the modifier cache is cleared,
 priorities of three or higher check each live object in pool order against
 the dying unit by pointer. The first match warns once. Each match reaches
@@ -61,8 +61,8 @@ unchanged gameplay and map RNG. No live comparison isolates these calls.
 
 ## Binding the manager
 
-Construct one `unit_lifetime::Manager` per game with the same
-`found_city::World` used for settlement and builder actions. Provide map
+Construct one `GameCore::Unit::Manager` per game with the same
+`GameCore::City::Placement` used for settlement and builder actions. Provide map
 geometry, indexed plots, layer occupants, roster and formation locations.
 The grant player table supplies the valid players for unit lookup. Each
 starting unit owns its operations and combat health. Creation sets the

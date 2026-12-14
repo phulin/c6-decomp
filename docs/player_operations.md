@@ -1,6 +1,6 @@
 # Player operations
 
-The [function records](functions/player_operations.tsv) cover request construction, validation, handler lookup and execution. Share one `player_operations::Registry` across players in a game. Bind a `Manager` to the acting player, current phase and pause flags, reports and the relevant managers. Refresh these inputs when the turn state changes.
+The [function records](functions/player_operations.tsv) cover request construction, validation, handler lookup and execution. Share one `GameCore::Player::Operations::Manager` across players in a game. Bind a `Manager` to the acting player, current phase and pause flags, reports and the relevant managers. Refresh these inputs when the turn state changes.
 
 ## Dispatch order
 

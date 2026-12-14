@@ -10,7 +10,7 @@ construction, reset and destruction paths.
 Each player owns its dynamic properties and a shared handle to its modifier
 object. Changing the handle releases the previous one. Copies returned by
 the getter can outlive the player. The registered components belong to
-the corresponding slot in `components::PlayerManager`. Teardown visits the
+the corresponding slot in `Simulation::Components::PlayerManager`. Teardown visits the
 second component array before the first, in reverse order within each
 array. The slot can then be reused. The simulator omits the native archive
 and synchronization bookkeeping on property edits.
@@ -96,7 +96,7 @@ strategy and excluded manager categories are omitted.
 
 ## Live managers
 
-Keep one `city_transfer::Roster` alive for each active player. Its
+Keep one `Simulation::CityTransfer::Roster` alive for each active player. Its
 constructor attaches it to the player and its destructor removes that
 binding. The roster borrows the transfer world, owner and starting grants.
 Keep these alive throughout the roster's lifetime. Manager getters and

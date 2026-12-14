@@ -6,7 +6,7 @@ the participant traversal. Keep its configuration, RNG and the supplied
 `LeaderRules` alive for the duration of these calls.
 
 ```cpp
-using namespace c6::initialization;
+using namespace Simulation::Initialization;
 LeaderSetup setup{game, rules};
 game.config.UpdatePlayerLists();
 bool choices = game.ResolveRandomValues(setup.Resolution());
@@ -29,7 +29,7 @@ the live roster.
   row only. This model uses link order to break ties and for each leader's
   civilization references. Supply matching definition indices in
   `config.leaders` and `config.civilizations` for later gameplay lookups.
-* Use `Slot::SetLeaderTypeName` and `SetCivilizationTypeName` to populate
+* Use `GameCore::Configuration::Player::Instance::SetLeaderTypeName` and `SetCivilizationTypeName` to populate
   fixed choices. The duplicate checks read the names on cached participants.
   Numeric IDs alone do not populate these names. An absent civilization
   name permits inferring all links from the leader. An empty string from

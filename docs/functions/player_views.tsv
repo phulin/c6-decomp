@@ -1,65 +1,65 @@
 rva	implementation	test	status	limits
-0x1fcc140	c6::initialization::Player::GetID	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
-0x1fccc20	c6::initialization::Player::GetCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
-0x1fccc70	c6::initialization::Player::GetUnits	tests/GameCore/City/Transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
-0x1fcccd0	c6::initialization::Player::GetDistricts	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied district production manager.
-0x1fcd0f0	c6::initialization::Player::GetTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
-0x1fcd110	c6::initialization::Player::GetTechs	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x1fcd190	c6::initialization::Player::GetResources	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x1fe27b0	c6::initialization::Player::GetStats	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or training statistics.
-0x1fe28b0	c6::initialization::Player::GetCulture	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x1fe4d90	c6::initialization::Player::EditUnits	tests/GameCore/City/Transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
-0x1fe51f0	c6::initialization::Player::GetReligion	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x1fe5670	c6::initialization::Player::GetDiplomacy	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x1ff7290	c6::plot_yield::FindYield	tests/GameCore/City/Transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
-0x2020310	c6::initialization::Player::EditTargets	tests/GameCore/Game/Initialization.cpp test_target_binding	implemented	Borrowed opaque manager supplied externally. No decision logic.
-0x2036930	c6::initialization::Player::GetEras	tests/GameCore/City/Transfer.cpp player_views	implemented	Bound player era manager.
-0x2037910	c6::initialization::Player::EditCulture	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x206da80	c6::initialization::Player::EditDiplomacy	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x206f260	c6::initialization::Player::GetEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x206f340	c6::initialization::Player::GetTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x208ec20	c6::initialization::Player::GetInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x208ec80	c6::initialization::Player::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x20a1090	c6::initialization::Player::GetGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x20a8cb0	c6::initialization::Player::EditCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
-0x20e0980	c6::initialization::Player::GetImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
-0x2189e70	c6::initialization::Player::EditTechs	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
-0x21de240	c6::initialization::Player::GetAgendas	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
-0x241f780	c6::initialization::Player::EditReligion	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x24204c0	c6::initialization::Player::EditTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
-0x24212e0	c6::initialization::Player::EditTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x2421350	c6::initialization::Player::EditGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x24215d0	c6::initialization::Player::EditEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2421650	c6::initialization::Player::EditResources	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2421870	c6::initialization::Player::EditDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Uses the live map and an optional archive change set.
-0x2421a10	c6::initialization::Player::GetDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Read-only access bypasses the archive change set.
-0x2423e20	c6::initialization::Player::EditStats	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or training statistics.
-0x24243d0	c6::initialization::Player::EditDistricts	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied district production manager.
-0x2428ac0	c6::initialization::Player::EditCulturalIdentity	tests/GameCore/City/Transfer.cpp player_views	implemented	Uses the live or inactive identity from the attached city roster. Null when unbound.
-0x263d320	c6::initialization::Player::EditGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp live_entry	implemented	Borrows the village manager attached to live improvement entry. Null when unbound.
-0x263d8e0	c6::initialization::Player::EditEras	tests/GameCore/City/Transfer.cpp player_views	implemented	Bound player era manager.
-0x26b0d20	c6::initialization::Player::EditFormations	tests/GameCore/City/Transfer.cpp player_views	implemented	Movement formation table of the same roster.
-0x27e3600	c6::initialization::Player::GetCulturalIdentity	tests/GameCore/City/Transfer.cpp player_views	implemented	Borrowed from the transfer world, including its inactive roster.
-0x27ffd10	c6::initialization::Player::GetFormations	tests/GameCore/City/Transfer.cpp player_views	implemented	Movement formation table of the same roster.
-0x2907230	c6::initialization::Player::EditScoring	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x299e450	c6::initialization::Player::EditTurnManager	tests/GameCore/City/Transfer.cpp player_views	implemented	Borrowed from the active roster.
-0x2b1c5e0	c6::components::PlayerComponents::PlayerComponents	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
-0x2b1c600	c6::components::PlayerComponents::~PlayerComponents	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
-0x2b2f450	c6::initialization::Player::SetModifierObject	tests/GameCore/Game/Initialization.cpp test_player_ownership	implemented	-
-0x2b315a0	c6::initialization::Player::GetLevel	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.
-0x2b315b0	c6::initialization::Player::IsFreeCities	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.
-0x2b31610	c6::initialization::Player::GetMinorCivBonus	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied base leader collection and XP2 bonus mappings.
-0x2b31770	c6::initialization::Player::GetEra	tests/GameCore/City/Transfer.cpp player_views	implemented	Reads the same player field directly before eras are bound.
-0x2b31a00	c6::initialization::Player::GetVisibilityForAgenda	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Parallel agenda and visibility vectors.
-0x2b31be0	c6::initialization::Player::GetYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
-0x2b31c90	c6::initialization::Player::ChangeYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
-0x2b31d70	c6::initialization::Player::HasFoundAnyNewContinent	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
-0x2b31ef0	c6::initialization::Player::GetVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.
-0x2b31f00	c6::initialization::Player::EditVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.
-0x2b32de0	c6::initialization::Player::GetModifierObject	tests/GameCore/Game/Initialization.cpp test_player_ownership	implemented	-
-0x2b32e10	c6::initialization::Player::GetFavor	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied Congress player table.
-0x2b34bc0	c6::initialization::Player::EditQuests	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2b34bd0	c6::initialization::Player::EditImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
-0x2b35520	c6::plot_yield::FindYieldIndex	tests/GameCore/City/Transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
-0x2b502f0	c6::initialization::Player::GetGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp live_entry	implemented	Same live village manager as mutable access. Null when unbound.
-0x2be2330	c6::initialization::Player::HasCombatAdjacency	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
+0x1fcc140	GameCore::Player::Instance::GetID	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
+0x1fccc20	GameCore::Player::Instance::GetCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
+0x1fccc70	GameCore::Player::Instance::GetUnits	tests/GameCore/City/Transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
+0x1fcccd0	GameCore::Player::Instance::GetDistricts	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied district production manager.
+0x1fcd0f0	GameCore::Player::Instance::GetTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
+0x1fcd110	GameCore::Player::Instance::GetTechs	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x1fcd190	GameCore::Player::Instance::GetResources	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x1fe27b0	GameCore::Player::Instance::GetStats	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or training statistics.
+0x1fe28b0	GameCore::Player::Instance::GetCulture	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x1fe4d90	GameCore::Player::Instance::EditUnits	tests/GameCore/City/Transfer.cpp player_views	implemented	Unit manager represented by the roster’s GrantPlayer.
+0x1fe51f0	GameCore::Player::Instance::GetReligion	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x1fe5670	GameCore::Player::Instance::GetDiplomacy	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x1ff7290	Simulation::PlotYield::FindYield	tests/GameCore/City/Transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
+0x2020310	GameCore::Player::Instance::EditTargets	tests/GameCore/Game/Initialization.cpp test_target_binding	implemented	Borrowed opaque manager supplied externally. No decision logic.
+0x2036930	GameCore::Player::Instance::GetEras	tests/GameCore/City/Transfer.cpp player_views	implemented	Bound player era manager.
+0x2037910	GameCore::Player::Instance::EditCulture	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x206da80	GameCore::Player::Instance::EditDiplomacy	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x206f260	GameCore::Player::Instance::GetEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x206f340	GameCore::Player::Instance::GetTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x208ec20	GameCore::Player::Instance::GetInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x208ec80	GameCore::Player::Instance::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x20a1090	GameCore::Player::Instance::GetGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x20a8cb0	GameCore::Player::Instance::EditCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
+0x20e0980	GameCore::Player::Instance::GetImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
+0x2189e70	GameCore::Player::Instance::EditTechs	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
+0x21de240	GameCore::Player::Instance::GetAgendas	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
+0x241f780	GameCore::Player::Instance::EditReligion	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x24204c0	GameCore::Player::Instance::EditTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
+0x24212e0	GameCore::Player::Instance::EditTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
+0x2421350	GameCore::Player::Instance::EditGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x24215d0	GameCore::Player::Instance::EditEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2421650	GameCore::Player::Instance::EditResources	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2421870	GameCore::Player::Instance::EditDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Uses the live map and an optional archive change set.
+0x2421a10	GameCore::Player::Instance::GetDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Read-only access bypasses the archive change set.
+0x2423e20	GameCore::Player::Instance::EditStats	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or training statistics.
+0x24243d0	GameCore::Player::Instance::EditDistricts	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied district production manager.
+0x2428ac0	GameCore::Player::Instance::EditCulturalIdentity	tests/GameCore/City/Transfer.cpp player_views	implemented	Uses the live or inactive identity from the attached city roster. Null when unbound.
+0x263d320	GameCore::Player::Instance::EditGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp live_entry	implemented	Borrows the village manager attached to live improvement entry. Null when unbound.
+0x263d8e0	GameCore::Player::Instance::EditEras	tests/GameCore/City/Transfer.cpp player_views	implemented	Bound player era manager.
+0x26b0d20	GameCore::Player::Instance::EditFormations	tests/GameCore/City/Transfer.cpp player_views	implemented	Movement formation table of the same roster.
+0x27e3600	GameCore::Player::Instance::GetCulturalIdentity	tests/GameCore/City/Transfer.cpp player_views	implemented	Borrowed from the transfer world, including its inactive roster.
+0x27ffd10	GameCore::Player::Instance::GetFormations	tests/GameCore/City/Transfer.cpp player_views	implemented	Movement formation table of the same roster.
+0x2907230	GameCore::Player::Instance::EditScoring	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x299e450	GameCore::Player::Instance::EditTurnManager	tests/GameCore/City/Transfer.cpp player_views	implemented	Borrowed from the active roster.
+0x2b1c5e0	GameCore::Player::IInstance::IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
+0x2b1c600	GameCore::Player::IInstance::~IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
+0x2b2f450	GameCore::Player::Instance::SetModifierObject	tests/GameCore/Game/Initialization.cpp test_player_ownership	implemented	-
+0x2b315a0	GameCore::Player::Instance::GetLevel	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.
+0x2b315b0	GameCore::Player::Instance::IsFreeCities	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.
+0x2b31610	GameCore::Player::Instance::GetMinorCivBonus	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied base leader collection and XP2 bonus mappings.
+0x2b31770	GameCore::Player::Instance::GetEra	tests/GameCore/City/Transfer.cpp player_views	implemented	Reads the same player field directly before eras are bound.
+0x2b31a00	GameCore::Player::Instance::GetVisibilityForAgenda	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Parallel agenda and visibility vectors.
+0x2b31be0	GameCore::Player::Instance::GetYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
+0x2b31c90	GameCore::Player::Instance::ChangeYieldRate	tests/GameCore/City/Transfer.cpp player_yields	implemented	Bound upkeep sources and callbacks. Faith uses the optional faith binding.
+0x2b31d70	GameCore::Player::Instance::HasFoundAnyNewContinent	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
+0x2b31ef0	GameCore::Player::Instance::GetVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.
+0x2b31f00	GameCore::Player::Instance::EditVisibility	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Supplied visibility manager.
+0x2b32de0	GameCore::Player::Instance::GetModifierObject	tests/GameCore/Game/Initialization.cpp test_player_ownership	implemented	-
+0x2b32e10	GameCore::Player::Instance::GetFavor	tests/GameCore/City/Transfer.cpp player_views	implemented	Supplied Congress player table.
+0x2b34bc0	GameCore::Player::Instance::EditQuests	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2b34bd0	GameCore::Player::Instance::EditImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
+0x2b35520	Simulation::PlotYield::FindYieldIndex	tests/GameCore/City/Transfer.cpp player_yields	implemented	Dense collection with unique yield hashes.
+0x2b502f0	GameCore::Player::Instance::GetGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp live_entry	implemented	Same live village manager as mutable access. Null when unbound.
+0x2be2330	GameCore::Player::Instance::HasCombatAdjacency	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-

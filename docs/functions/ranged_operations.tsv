@@ -1,79 +1,79 @@
 rva	implementation	test	status	limits
-0x20e9c60	c6::ranged_operations::PromotionClasses::Find	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
-0x2167880	c6::ranged_operations::Actor::IsBypassWalls	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
-0x2167890	c6::ranged_operations::Actor::IsEnableWallAttack	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
-0x2355970	c6::ranged_operations::AdjustUnitBypassCombatUnit::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded Bypass argument.
-0x23559e0	c6::ranged_operations::AdjustUnitBypassCombatUnit::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x2355a10	c6::ranged_operations::AdjustUnitBypassCombatUnit::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x23d7e70	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded CanFight argument.
-0x23d7ee0	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x23d7f10	c6::ranged_operations::AdjustUnitFightWhileEmbarked::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x24225d0	c6::ranged_operations::SetBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
-0x242cef0	c6::ranged_operations::SetFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
-0x26b0d90	c6::ranged_operations::Actor::GetAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x26f92d0	c6::ranged_operations::CityWalls::GetPreventBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
-0x26f92e0	c6::ranged_operations::CityWalls::GetPreventMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
-0x28b93e0	c6::ranged_operations::ChangeDamage	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply turn and city end effects.
-0x28c9dd0	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/GameCore/Combat/Ranged.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
-0x28ca120	c6::ranged_operations::World::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/GameCore/Combat/Ranged.cpp dispatch, tests/GameCore/Combat/Melee.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
-0x28cbbe0	c6::ranged_operations::World::ResolveCombat	tests/GameCore/Combat/Ranged.cpp resolution, all_members, district_strike, tests/GameCore/Combat/Melee.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, movement for forced retreats, report, stats and signal consumers.
-0x28cc5a0	c6::ranged_operations::World::RangedAttackInto(Actor&, PlotCoord)	tests/GameCore/Combat/Ranged.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
-0x28cca30	c6::ranged_operations::World::RangedAttackInto(Actor&, Id, Id)	tests/GameCore/Combat/Ranged.cpp update	implemented	-
-0x28cca60	c6::ranged_operations::World::RangedAttackInto(Actor&, Plot*)	tests/GameCore/Combat/Ranged.cpp update	implemented	-
-0x28ccaf0	c6::ranged_operations::World::PriorityTargetAttackInto	tests/GameCore/Combat/Ranged.cpp priority_resolution	implemented	Bound defender selection and combat resolution. Caller tests legality first.
-0x28ccc20	c6::ranged_operations::World::TestPriorityTargetAttackInto	tests/GameCore/Combat/Ranged.cpp priority_rules	implemented	Loaded combat values, ordered occupants and visibility.
-0x28ccce0	c6::ranged_operations::GetCombatType(Unit*, Unit*)	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
-0x28ccde0	c6::ranged_operations::World::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Live placement and pre-bound actors.
-0x28ccf20	c6::ranged_operations::GetCombatType(Unit*, Site*)	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
-0x28cd390	c6::ranged_operations::World::GetCombatTypeFromMembers	tests/GameCore/Combat/Ranged.cpp all_members, district_strike	implemented	Bind the strike district for ordinary district attack inference.
-0x28cdef0	c6::ranged_operations::World::GenerateCombatResults(Results&, Random*, bool)	tests/GameCore/Combat/Ranged.cpp generation, all_members, district_strike, tests/GameCore/Combat/Melee.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat sites, special generator and individual combat rules.
-0x28cf1a0	c6::ranged_operations::World::SetCombatTypeFromMembers	tests/GameCore/Combat/Ranged.cpp all_members	implemented	-
-0x28cf220	c6::ranged_operations::World::GenerateRangedCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28cf290	c6::ranged_operations::World::GenerateBombardCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch	implemented	-
-0x28d08c0	c6::ranged_operations::World::GenerateRangedUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
-0x28d0de0	c6::ranged_operations::World::GenerateRangedUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
-0x28d1750	c6::ranged_operations::World::GenerateBombardUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
-0x28d1b80	c6::ranged_operations::World::GenerateBombardUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
-0x28d5590	c6::ranged_operations::World::ResolveRangedCombat	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
-0x28d89a0	c6::ranged_operations::World::ResolveRangedUnitVsUnitCombat	tests/GameCore/Combat/Ranged.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
-0x28d9280	c6::ranged_operations::World::ResolveRangedUnitVsDistrictCombat	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply district state, city end effects and joint war XP.
-0x28e04e0	c6::ranged_operations::CanBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x28e0500	c6::ranged_operations::CanFightWhileEmbarked(Unit)	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Combat modifier getter.
-0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x295b170	c6::ranged_operations::PromotionClasses::GetTypeIndex	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
-0x2b5fdb0	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
-0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/GameCore/Combat/Melee.cpp wall_damage, district_generation, tests/GameCore/Combat/Ranged.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.
-0x2bd9100	c6::ranged_operations::World::CanBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
-0x2bd91a0	c6::ranged_operations::World::CanAttackTarget(Actor, Site, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs district overload.
-0x2bd9260	c6::ranged_operations::World::CanMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
-0x2bd93b0	c6::ranged_operations::CalculateExperienceEarned	tests/GameCore/Combat/Ranged.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
-0x2be01e0	c6::ranged_operations::World::GetDefenseType	tests/GameCore/Combat/Ranged.cpp districts, tests/GameCore/Combat/Melee.cpp wall_damage	implemented	Live bypass query before damage prevention.
-0x2be0240	c6::ranged_operations::World::CanAttackTarget(player, Site*, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Player vs district overload.
-0x2be0290	c6::ranged_operations::World::CanAttackPlayer	tests/GameCore/Combat/Ranged.cpp legality	implemented	Supply declaration permission and both banned-action queries.
-0x2be0340	c6::ranged_operations::World::CanAttackTarget(Actor, Actor, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
-0x2be0720	c6::ranged_operations::CanAttackDomain	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
-0x2be11f0	c6::ranged_operations::CanFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
-0x2be18e0	c6::ranged_operations::World::TestAdjacentEnemyUnits	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Requires live map container, player rosters, placement diplomacy and actor bindings.
-0x2be1dc0	c6::ranged_operations::World::BypassSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Bypass predicate for one adjacent unit.
-0x2be1ed0	c6::ranged_operations::World::MeleeSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Melee predicate for one adjacent unit.
-0x2be2160	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGamePromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Initialized signed counter by collection index.
-0x2be2180	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligion	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive religion counter.
-0x2be21c0	c6::ranged_operations::Actor::GetIgnoreRangedVsDistrictPenalty	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
-0x2c27e40	c6::ranged_operations::Actor::ChangeAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x2c27f20	c6::ranged_operations::Actor::GetCanAttackAfterMoving	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	Base moves from the loaded definition.
-0x2c281e0	c6::ranged_operations::Actor::GetFormationUnitCount	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x2c289f0	c6::ranged_operations::Actor::GetRange	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
-0x2c29680	c6::ranged_operations::Actor::HasBypassWallsPromotionClass	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
-0x2c29770	c6::ranged_operations::Actor::HasEnableWallAttackPromotionClass	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
-0x2da6c20	c6::ranged_operations::RangeAttack::Register	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da6c50	c6::ranged_operations::RangeAttack::Create	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da6c90	c6::ranged_operations::RangeAttack::GetOperationType	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da6cc0	c6::ranged_operations::RangeAttack::RangeAttack	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da6cf0	c6::ranged_operations::RangeAttack::Update	tests/GameCore/Combat/Ranged.cpp update	implemented	Requires populated SingleLocation data.
-0x2da6d80	c6::ranged_operations::RangeAttack::HasNecessaryVisionOfPlot	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Loaded unit sight and player visibility.
-0x2da6de0	c6::ranged_operations::RangeAttack::CanStart	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Targets represents the two array keys in the output map.
-0x2da7470	c6::ranged_operations::RangeAttack::MakeRequest	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da7530	c6::ranged_operations::RangeAttack::MakeParameters	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
-0x2da76b0	c6::ranged_operations::RangeAttack::VisitRing	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Long-range CanStart visitor.
-0x2da7770	c6::ranged_operations::RangeAttack::GetOperationHash	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x20e9c60	Simulation::RangedOperations::PromotionClasses::Find	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
+0x2167880	Simulation::RangedOperations::Actor::IsBypassWalls	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
+0x2167890	Simulation::RangedOperations::Actor::IsEnableWallAttack	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
+0x2355970	GameEffects::Effects::AdjustUnitBypassCombatUnit::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded Bypass argument.
+0x23559e0	GameEffects::Effects::AdjustUnitBypassCombatUnit::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
+0x2355a10	GameEffects::Effects::AdjustUnitBypassCombatUnit::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
+0x23d7e70	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded CanFight argument.
+0x23d7ee0	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
+0x23d7f10	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
+0x24225d0	Simulation::RangedOperations::SetBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x242cef0	Simulation::RangedOperations::SetFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x26b0d90	Simulation::RangedOperations::Actor::GetAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x26f92d0	Simulation::RangedOperations::CityWalls::GetPreventBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
+0x26f92e0	Simulation::RangedOperations::CityWalls::GetPreventMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
+0x28b93e0	Simulation::RangedOperations::ChangeDamage	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply turn and city end effects.
+0x28c9dd0	GameCore::Combat::Manager::GenerateCombatResults(Type, Actor*, District*, Results&)	tests/GameCore/Combat/Ranged.cpp dispatch	implemented	Unit and district. Default support flags, explicit combat type.
+0x28ca120	GameCore::Combat::Manager::GenerateCombatResults(Type, Actor*, Actor*, Results&)	tests/GameCore/Combat/Ranged.cpp dispatch, tests/GameCore/Combat/Melee.cpp religious_generation	implemented	Unit pair. Default support flags, explicit combat type.
+0x28cbbe0	GameCore::Combat::Manager::ResolveCombat	tests/GameCore/Combat/Ranged.cpp resolution, all_members, district_strike, tests/GameCore/Combat/Melee.cpp religious_order	implemented	Live sight, unit accounting and ordered effects. Supply special combat resolution, movement for forced retreats, report, stats and signal consumers.
+0x28cc5a0	GameCore::Combat::Manager::RangedAttackInto(Actor&, PlotCoord)	tests/GameCore/Combat/Ranged.cpp districts	implemented	Resolved placement, actor and district bindings. Requires stable units through resolution.
+0x28cca30	GameCore::Combat::Manager::RangedAttackInto(Actor&, Id, Id)	tests/GameCore/Combat/Ranged.cpp update	implemented	-
+0x28cca60	GameCore::Combat::Manager::RangedAttackInto(Actor&, Plot*)	tests/GameCore/Combat/Ranged.cpp update	implemented	-
+0x28ccaf0	GameCore::Combat::Manager::PriorityTargetAttackInto	tests/GameCore/Combat/Ranged.cpp priority_resolution	implemented	Bound defender selection and combat resolution. Caller tests legality first.
+0x28ccc20	GameCore::Combat::Manager::TestPriorityTargetAttackInto	tests/GameCore/Combat/Ranged.cpp priority_rules	implemented	Loaded combat values, ordered occupants and visibility.
+0x28ccce0	Simulation::RangedOperations::GetCombatType(Unit*, Unit*)	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
+0x28ccde0	GameCore::Combat::Manager::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Live placement and pre-bound actors.
+0x28ccf20	Simulation::RangedOperations::GetCombatType(Unit*, Site*)	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
+0x28cd390	GameCore::Combat::Manager::GetCombatTypeFromMembers	tests/GameCore/Combat/Ranged.cpp all_members, district_strike	implemented	Bind the strike district for ordinary district attack inference.
+0x28cdef0	GameCore::Combat::Manager::GenerateCombatResults(Results&, Random*, bool)	tests/GameCore/Combat/Ranged.cpp generation, all_members, district_strike, tests/GameCore/Combat/Melee.cpp religious_generation	implemented	Shared type inference and four-member retreat pass. Supply retreat sites, special generator and individual combat rules.
+0x28cf1a0	GameCore::Combat::Manager::SetCombatTypeFromMembers	tests/GameCore/Combat/Ranged.cpp all_members	implemented	-
+0x28cf220	GameCore::Combat::Manager::GenerateRangedCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28cf290	GameCore::Combat::Manager::GenerateBombardCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch	implemented	-
+0x28d08c0	GameCore::Combat::Manager::GenerateRangedUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses. Preview text excluded.
+0x28d0de0	GameCore::Combat::Manager::GenerateRangedUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d1750	GameCore::Combat::Manager::GenerateBombardUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation	implemented	Gameplay fields. Supply proposal and other additive bonuses.
+0x28d1b80	GameCore::Combat::Manager::GenerateBombardUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d5590	GameCore::Combat::Manager::ResolveRangedCombat	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
+0x28d89a0	GameCore::Combat::Manager::ResolveRangedUnitVsUnitCombat	tests/GameCore/Combat/Ranged.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
+0x28d9280	GameCore::Combat::Manager::ResolveRangedUnitVsDistrictCombat	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply district state, city end effects and joint war XP.
+0x28e04e0	Simulation::RangedOperations::CanBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
+0x28e0500	Simulation::RangedOperations::CanFightWhileEmbarked(Unit)	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Combat modifier getter.
+0x28e0800	Simulation::RangedOperations::Actor::GetCanMoveAfterAttacking	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x293d400	Simulation::RangedOperations::Actor::SyncMovesRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x295b170	Simulation::RangedOperations::PromotionClasses::GetTypeIndex	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
+0x2b5fdb0	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
+0x2bd8cc0	GameCore::Combat::Manager::CalculateDamage	tests/GameCore/Combat/Melee.cpp wall_damage, district_generation, tests/GameCore/Combat/Ranged.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.
+0x2bd9100	GameCore::Combat::Manager::CanBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
+0x2bd91a0	GameCore::Combat::Manager::CanAttackTarget(Actor, Site, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs district overload.
+0x2bd9260	GameCore::Combat::Manager::CanMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
+0x2bd93b0	Simulation::RangedOperations::CalculateExperienceEarned	tests/GameCore/Combat/Ranged.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
+0x2be01e0	GameCore::Combat::Manager::GetDefenseType	tests/GameCore/Combat/Ranged.cpp districts, tests/GameCore/Combat/Melee.cpp wall_damage	implemented	Live bypass query before damage prevention.
+0x2be0240	GameCore::Combat::Manager::CanAttackTarget(player, Site*, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Player vs district overload.
+0x2be0290	GameCore::Combat::Manager::CanAttackPlayer	tests/GameCore/Combat/Ranged.cpp legality	implemented	Supply declaration permission and both banned-action queries.
+0x2be0340	GameCore::Combat::Manager::CanAttackTarget(Actor, Actor, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs unit overload. Resolved strengths and formation classes.
+0x2be0720	Simulation::RangedOperations::CanAttackDomain	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
+0x2be11f0	Simulation::RangedOperations::CanFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp legality	implemented	-
+0x2be18e0	GameCore::Combat::Manager::TestAdjacentEnemyUnits	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Requires live map container, player rosters, placement diplomacy and actor bindings.
+0x2be1dc0	GameCore::Combat::Manager::BypassSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Bypass predicate for one adjacent unit.
+0x2be1ed0	GameCore::Combat::Manager::MeleeSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Melee predicate for one adjacent unit.
+0x2be2160	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGamePromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Initialized signed counter by collection index.
+0x2be2180	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGameSameReligion	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive religion counter.
+0x2be21c0	Simulation::RangedOperations::Actor::GetIgnoreRangedVsDistrictPenalty	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
+0x2c27e40	Simulation::RangedOperations::Actor::ChangeAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x2c27f20	Simulation::RangedOperations::Actor::GetCanAttackAfterMoving	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	Base moves from the loaded definition.
+0x2c281e0	Simulation::RangedOperations::Actor::GetFormationUnitCount	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x2c289f0	Simulation::RangedOperations::Actor::GetRange	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
+0x2c29680	Simulation::RangedOperations::Actor::HasBypassWallsPromotionClass	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
+0x2c29770	Simulation::RangedOperations::Actor::HasEnableWallAttackPromotionClass	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Definition lookup and unit table membership. Supply table contents.
+0x2da6c20	GameCore::Unit::Operations::RangeAttack::Register	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da6c50	GameCore::Unit::Operations::RangeAttack::Create	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da6c90	GameCore::Unit::Operations::RangeAttack::GetOperationType	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da6cc0	GameCore::Unit::Operations::RangeAttack::RangeAttack	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da6cf0	GameCore::Unit::Operations::RangeAttack::Update	tests/GameCore/Combat/Ranged.cpp update	implemented	Requires populated SingleLocation data.
+0x2da6d80	GameCore::Unit::Operations::RangeAttack::HasNecessaryVisionOfPlot	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Loaded unit sight and player visibility.
+0x2da6de0	GameCore::Unit::Operations::RangeAttack::CanStart	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Targets represents the two array keys in the output map.
+0x2da7470	GameCore::Unit::Operations::RangeAttack::MakeRequest	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da7530	GameCore::Unit::Operations::RangeAttack::MakeParameters	tests/GameCore/Combat/Ranged.cpp registration	implemented	-
+0x2da76b0	GameCore::Unit::Operations::RangeAttack::VisitRing	tests/GameCore/Combat/Ranged.cpp targeting	implemented	Long-range CanStart visitor.
+0x2da7770	GameCore::Unit::Operations::RangeAttack::GetOperationHash	tests/GameCore/Combat/Ranged.cpp registration	implemented	-

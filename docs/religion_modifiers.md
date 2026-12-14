@@ -74,7 +74,7 @@ checks attribution, wrapping distance, order and unchanged RNG.
 
 The [relic grant](functions/village.tsv) accepts a resolved `RelicSource`
 string and hashes nonempty values. Its default is the invalid hash.
-`village::GrantRelic::Apply` takes the live player and [relic manager](relics.md).
+`GameEffects::Effects::GrantRelic::Apply` takes the live player and [relic manager](relics.md).
 It copies the capital location once and attempts creation for every positive
 counted grant. Both application and removal return false. The [village
 checks](../tests/GameCore/Player/Goody_Hut.cpp) cover missing capital, slot exhaustion and
@@ -93,7 +93,7 @@ penalties into a gain of 640 Q8 faith.
 
 The building and unit effects take a resolved religion type and reject
 a missing record. Both append definition indices, retaining duplicates.
-Use `GameReligion::IsUnitEnabledByThisReligion` for the training predicate
+Use `GameCore::Game::Religion::IsUnitEnabledByThisReligion` for the training predicate
 and `IsEnabledByThisReligion` for buildings. The first enabled building
 of the player's founded religion is its worship building. Bind
 `CityYields::worship` to return a fresh `WorshipYields` view for each query

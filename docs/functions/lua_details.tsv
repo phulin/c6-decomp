@@ -70,7 +70,7 @@ rva	implementation	test	status	limits
 0x2cd6e60	Lua::Details::Push	tests/GameCore/Lua/Properties.cpp stackValues	implemented	Lua_Common.h:453. C string tail call to lua_pushstring. Null pushes nil (0x276d760).
 0x2cd6e70	Lua::Details::Push	tests/GameCore/Lua/Properties.cpp stackValues	implemented	Lua_Common.h:447. Signed int tail call to lua_pushinteger.
 0x2ce1d90	GameCore::Lua::IUnit::lGetLocation	tests/GameCore/Lua/Properties.cpp exercise	implemented	Scoped receiver at 1, push the current location, one result.
-0x2ce1f30	GameCore::Lua::IUnit::lGetComponentID	tests/GameCore/Lua/Properties.cpp exercise	implemented	Scoped receiver at 1, use unit_lifetime::GetComponentID and push a fresh record, one result.
+0x2ce1f30	GameCore::Lua::IUnit::lGetComponentID	tests/GameCore/Lua/Properties.cpp exercise	implemented	Scoped receiver at 1, use Simulation::UnitLifetime::GetComponentID and push a fresh record, one result.
 0x2ce74f0	Lua::Details::Get<GameCore::PlotCoord>	tests/GameCore/Lua/Properties.cpp stackValues	implemented	Lua_Utility.cpp:49. Read x then y via integer conversion (0x27b3cb0, 0x27a0fc0, 0x27a1910). Invalid table gives (0,0). Ordinary LuaJIT tables stand in for external Table::Valid and GetField. Metatable behavior and host locking unverified.
 0x2ce76a0	Lua::Details::Push	tests/GameCore/Lua/Properties.cpp stackValues	implemented	Lua_Utility.cpp:71. Three signed integers in player, type, id order (0x2f51c96, 0x2ea2a67, 0x2dfece3). GetID bits interpreted as signed.
 0x2ce7730	Lua::Details::Push	tests/GameCore/Lua/Properties.cpp stackValues	implemented	Lua_Utility.cpp:93. String::BasicT narrow c_str() then tail call to 0x2ce7750. Simulator property keys use std::string, no allocator or storage ABI.

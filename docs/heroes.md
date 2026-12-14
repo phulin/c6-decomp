@@ -9,8 +9,8 @@ The offline comparison below covers saves with no hero class definitions.
 
 ## Bindings
 
-Bind the same stable `heroes::Manager` to `StartingGrants::hero_manager`,
-`WorldTurnManager::hero_manager` and each `PlayerTurnManager::hero_manager`.
+Bind the same stable `GameCore::Game::HeroesManager` to `StartingGrants::hero_manager`,
+`WorldTurnManager::hero_manager` and each `GameCore::Player::TurnManager::hero_manager`.
 Its `world` borrows the city transfer manager. Use the same gameplay RNG and
 turn processor as the world scheduler. Supply dense class indices, resolved
 unit, project, district and Great Work references, era chronology, integer

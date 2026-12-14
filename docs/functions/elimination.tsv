@@ -1,16 +1,16 @@
 rva	implementation	test	status	limits
-0x2667920	c6::elimination::World::GetLocalPlayer	tests/GameCore/Player/Elimination.cpp test_victory	implemented	Local player held on the live processor
-0x2a59930	c6::elimination::World::GetCapitalCity	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Initializer city order
-0x2af1870	c6::elimination::Captivity::OnPlayerDestroyed	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2af2ac0	c6::elimination::Captivity::AddCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Resolved citizen name index
-0x2af2c00	c6::elimination::Captivity::RemoveCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2af2cc0	c6::elimination::Captivity::GetCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2af2d20	c6::elimination::World::ReturnAllCapturedSpies	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Bind recipient espionage and its creation callback
-0x2af3f00	c6::elimination::CapturedSpy::OwnedBy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2b30140	c6::elimination::World::OnCityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	-
-0x2b30170	c6::elimination::World::OnPlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat	implemented	-
-0x2b304e0	c6::elimination::World::SetAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners
-0x2b52740	c6::elimination::World::IsAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
-0x2b52780	c6::elimination::World::WasEverAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
-0x2bf1460	c6::elimination::World::CityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	Existing palace placement, caller supplies liberation signal
-0x2bf15b0	c6::elimination::World::PlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat, test_victory	implemented	Ordered callbacks for cession and additional destruction subscribers
+0x2667920	Simulation::Elimination::World::GetLocalPlayer	tests/GameCore/Player/Elimination.cpp test_victory	implemented	Local player held on the live processor
+0x2a59930	Simulation::Elimination::World::GetCapitalCity	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Initializer city order
+0x2af1870	Simulation::Elimination::Captivity::OnPlayerDestroyed	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
+0x2af2ac0	Simulation::Elimination::Captivity::AddCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Resolved citizen name index
+0x2af2c00	Simulation::Elimination::Captivity::RemoveCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
+0x2af2cc0	Simulation::Elimination::Captivity::GetCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
+0x2af2d20	Simulation::Elimination::World::ReturnAllCapturedSpies	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Bind recipient espionage and its creation callback
+0x2af3f00	Simulation::Elimination::CapturedSpy::OwnedBy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
+0x2b30140	Simulation::Elimination::World::OnCityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	-
+0x2b30170	Simulation::Elimination::World::OnPlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat	implemented	-
+0x2b304e0	Simulation::Elimination::World::SetAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners
+0x2b52740	Simulation::Elimination::World::IsAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
+0x2b52780	Simulation::Elimination::World::WasEverAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
+0x2bf1460	Simulation::Elimination::World::CityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	Existing palace placement, caller supplies liberation signal
+0x2bf15b0	Simulation::Elimination::World::PlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat, test_victory	implemented	Ordered callbacks for cession and additional destruction subscribers

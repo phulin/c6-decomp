@@ -4,7 +4,7 @@ The [function records](functions/trade_operations.tsv) cover 52 additional nativ
 
 ## Binding
 
-Initialize the [operation registry](unit_operations.md) and [command manager](unit_commands.md), register the other available operations, then call `trade_operations::World::Register(registry, commands)` before binding the operation context. The XP2 handler uses the loaded index of `0x8374d954`. The XP2 command replaces the existing `0x5ea751e8` slot, normally 39. Registration returns the operation registration result. A missing operation definition leaves the command installed.
+Initialize the [operation registry](unit_operations.md) and [command manager](unit_commands.md), register the other available operations, then call `Simulation::TradeOperations::World::Register(registry, commands)` before binding the operation context. The XP2 handler uses the loaded index of `0x8374d954`. The XP2 command replaces the existing `0x5ea751e8` slot, normally 39. Registration returns the operation registration result. A missing operation definition leaves the command installed.
 
 Keep the world and its borrowed objects alive while either registry or the trade callbacks are in use. Supply matching unit, movement and trade rosters, city records, trade graph, current turn, player relations, Congress state, placement queries and yield definitions. Every live layer 1 target needs a trade component. Use the same map and player identities across managers. Trade city centers represent the working city at each origin, and the city vector follows alive player and city iteration order. Set the trade manager's gold index, dense yield count, base duration and non-gold conversion weight from the rules.
 

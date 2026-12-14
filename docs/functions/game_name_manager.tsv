@@ -1,28 +1,28 @@
 rva	implementation	test	status	limits
-0x29ffad0	c6::components::NameManager::Initialize	tests/GameCore/Game/NameManager.cpp lifecycle, archived_catalog	implemented	Catalog in ID order. ASL partition order reconstructed from assembly. Heap fallback ties and database errors unverified.
-0x29ffca0	c6::components::NameManager::Uninitialize	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	-
-0x29ffd10	c6::components::NameManager::Reset	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	Retains the bound world and catalog.
-0x29ffd40	c6::components::NameManager::GenerateCityName(Id, bool, PlotCoord, string&)	tests/GameCore/Game/NameManager.cpp generate, archived_catalog and tests/GameCore/City/Founding.cpp test_founding_names	implemented	Supply resolved configuration names, plot continent indices and matching definitions.
-0x29ffe40	c6::components::NameManager::GenerateCityName(civilization, leader, continent, capital, depth, name)	tests/GameCore/Game/NameManager.cpp generate	implemented	Supplied catalog and ever-alive major list.
-0x29fff70	c6::components::NameManager::FindCapitalCityName	tests/GameCore/Game/NameManager.cpp catalog_queries	implemented	First matching row in supplied order. Missing capital can succeed with an empty key.
-0x2a00150	c6::components::NameManager::MarkCityNamedAsUsed	tests/GameCore/Game/NameManager.cpp usage	implemented	-
-0x2a00190	c6::components::NameManager::GetPossibleCityNames	tests/GameCore/Game/NameManager.cpp catalog_queries	implemented	Requires rows in SortIndex order. Ties follow the supplied catalog.
-0x2a00460	c6::components::NameManager::RemoveDuplicates	tests/GameCore/Game/NameManager.cpp usage	implemented	UnsortedUnique compares distinct element addresses, so equal text survives.
-0x2a004b0	c6::components::NameManager::RemoveCityNamesInUse	tests/GameCore/Game/NameManager.cpp usage	implemented	-
-0x2a00500	c6::components::NameManager::PickWeightedRandomName(names, depth, name)	tests/GameCore/Game/NameManager.cpp weighted	implemented	-
-0x2a00560	c6::components::NameManager::CanUseUnusedCivilizationCityNames	tests/GameCore/Game/NameManager.cpp fallback	implemented	-
-0x2a00570	c6::components::NameManager::GetFirstUnusedCivilizationCityName	tests/GameCore/Game/NameManager.cpp fallback	implemented	Supply civilization definition order. SQLite adapter assumes rowid order.
-0x2a00980	c6::components::NameManager::CityNameWasUsed	tests/GameCore/Game/NameManager.cpp usage	implemented	-
-0x2a00aa0	c6::components::NameManager::MarkCityNamedAsUnused	tests/GameCore/Game/NameManager.cpp usage	implemented	Explicit release. Destruction and rename callers remain external.
-0x2a00b40	c6::components::NameManager::PickWeightedRandomName(names, name)	tests/GameCore/Game/NameManager.cpp weighted	implemented	Descending integer weights and one 16-bit gameplay draw. No native logging delegate.
-0x29ff870	c6::components::NameManager::Get	tests/GameCore/Game/NameManager.cpp registry	implemented	Bound game registry. Null if missing.
-0x29ff890	c6::components::NameManager::Edit	tests/GameCore/Game/NameManager.cpp registry	implemented	Bound game registry. Null if missing.
-0x29ff8b0	c6::components::NameManager::RegisterComponent	tests/GameCore/Game/NameManager.cpp registry	implemented	Component index and hash stored per game.
-0x29ff930	c6::components::NameManager::CreateComponent	tests/GameCore/Game/NameManager.cpp registry	implemented	C++ ownership with borrowed founding world and catalog.
-0x2a00c30	c6::components::NameManager::GetUnitNamePart	tests/GameCore/Game/NameManager.cpp parts	implemented	Bound game required by construction. Roll must return a valid 16-bit index.
-0x2a00d20	c6::components::NameManager::GetUnitNamePrefix	tests/GameCore/Game/NameManager.cpp classes	implemented	Live StartingGrants unit definitions.
-0x2a00da0	c6::components::NameManager::GetUnitNameSuffix	tests/GameCore/Game/NameManager.cpp classes	implemented	Resolved domain indices and promotion class strings.
-0x2a00eb0	c6::components::NameManager::GenerateUnitName(unit, prefix, suffix, out, roll)	tests/GameCore/Game/NameManager.cpp parts	implemented	Builds the localization expression. Rendering remains external.
-0x2a01040	c6::components::NameManager::GenerateUnitName(unit, out, roll)	tests/GameCore/Game/NameManager.cpp parts, veteran, archived_catalog	implemented	AI naming step binds gameplay RNG. Military and Homeland eligibility and scheduling remain pending.
-0x2a02570	c6::components::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	C++ member teardown. No engine sync archive.
-0x2a025b0	c6::components::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	Deleting destructor uses C++ ownership.
+0x29ffad0	GameCore::Game::NameManager::Initialize	tests/GameCore/Game/NameManager.cpp lifecycle, archived_catalog	implemented	Catalog in ID order. ASL partition order reconstructed from assembly. Heap fallback ties and database errors unverified.
+0x29ffca0	GameCore::Game::NameManager::Uninitialize	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	-
+0x29ffd10	GameCore::Game::NameManager::Reset	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	Retains the bound world and catalog.
+0x29ffd40	GameCore::Game::NameManager::GenerateCityName(Id, bool, PlotCoord, string&)	tests/GameCore/Game/NameManager.cpp generate, archived_catalog and tests/GameCore/City/Founding.cpp test_founding_names	implemented	Supply resolved configuration names, plot continent indices and matching definitions.
+0x29ffe40	GameCore::Game::NameManager::GenerateCityName(civilization, leader, continent, capital, depth, name)	tests/GameCore/Game/NameManager.cpp generate	implemented	Supplied catalog and ever-alive major list.
+0x29fff70	GameCore::Game::NameManager::FindCapitalCityName	tests/GameCore/Game/NameManager.cpp catalog_queries	implemented	First matching row in supplied order. Missing capital can succeed with an empty key.
+0x2a00150	GameCore::Game::NameManager::MarkCityNamedAsUsed	tests/GameCore/Game/NameManager.cpp usage	implemented	-
+0x2a00190	GameCore::Game::NameManager::GetPossibleCityNames	tests/GameCore/Game/NameManager.cpp catalog_queries	implemented	Requires rows in SortIndex order. Ties follow the supplied catalog.
+0x2a00460	GameCore::Game::NameManager::RemoveDuplicates	tests/GameCore/Game/NameManager.cpp usage	implemented	UnsortedUnique compares distinct element addresses, so equal text survives.
+0x2a004b0	GameCore::Game::NameManager::RemoveCityNamesInUse	tests/GameCore/Game/NameManager.cpp usage	implemented	-
+0x2a00500	GameCore::Game::NameManager::PickWeightedRandomName(names, depth, name)	tests/GameCore/Game/NameManager.cpp weighted	implemented	-
+0x2a00560	GameCore::Game::NameManager::CanUseUnusedCivilizationCityNames	tests/GameCore/Game/NameManager.cpp fallback	implemented	-
+0x2a00570	GameCore::Game::NameManager::GetFirstUnusedCivilizationCityName	tests/GameCore/Game/NameManager.cpp fallback	implemented	Supply civilization definition order. SQLite adapter assumes rowid order.
+0x2a00980	GameCore::Game::NameManager::CityNameWasUsed	tests/GameCore/Game/NameManager.cpp usage	implemented	-
+0x2a00aa0	GameCore::Game::NameManager::MarkCityNamedAsUnused	tests/GameCore/Game/NameManager.cpp usage	implemented	Explicit release. Destruction and rename callers remain external.
+0x2a00b40	GameCore::Game::NameManager::PickWeightedRandomName(names, name)	tests/GameCore/Game/NameManager.cpp weighted	implemented	Descending integer weights and one 16-bit gameplay draw. No native logging delegate.
+0x29ff870	GameCore::Game::NameManager::Get	tests/GameCore/Game/NameManager.cpp registry	implemented	Bound game registry. Null if missing.
+0x29ff890	GameCore::Game::NameManager::Edit	tests/GameCore/Game/NameManager.cpp registry	implemented	Bound game registry. Null if missing.
+0x29ff8b0	GameCore::Game::NameManager::RegisterComponent	tests/GameCore/Game/NameManager.cpp registry	implemented	Component index and hash stored per game.
+0x29ff930	GameCore::Game::NameManager::CreateComponent	tests/GameCore/Game/NameManager.cpp registry	implemented	C++ ownership with borrowed founding world and catalog.
+0x2a00c30	GameCore::Game::NameManager::GetUnitNamePart	tests/GameCore/Game/NameManager.cpp parts	implemented	Bound game required by construction. Roll must return a valid 16-bit index.
+0x2a00d20	GameCore::Game::NameManager::GetUnitNamePrefix	tests/GameCore/Game/NameManager.cpp classes	implemented	Live StartingGrants unit definitions.
+0x2a00da0	GameCore::Game::NameManager::GetUnitNameSuffix	tests/GameCore/Game/NameManager.cpp classes	implemented	Resolved domain indices and promotion class strings.
+0x2a00eb0	GameCore::Game::NameManager::GenerateUnitName(unit, prefix, suffix, out, roll)	tests/GameCore/Game/NameManager.cpp parts	implemented	Builds the localization expression. Rendering remains external.
+0x2a01040	GameCore::Game::NameManager::GenerateUnitName(unit, out, roll)	tests/GameCore/Game/NameManager.cpp parts, veteran, archived_catalog	implemented	AI naming step binds gameplay RNG. Military and Homeland eligibility and scheduling remain pending.
+0x2a02570	GameCore::Game::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	C++ member teardown. No engine sync archive.
+0x2a025b0	GameCore::Game::NameManager::~NameManager	tests/GameCore/Game/NameManager.cpp registry	implemented	Deleting destructor uses C++ ownership.

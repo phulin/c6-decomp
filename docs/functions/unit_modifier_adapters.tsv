@@ -16,8 +16,8 @@ rva	implementation	test	status	limits
 0x23d7c40	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame::Apply	tests/GameEffects/Effects/World.cpp unit_production	implemented	-
 0x23d7c70	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame::Remove	tests/GameEffects/Effects/World.cpp unit_production	implemented	-
 0x240ed50	GameEffects::Effects::AttachUnitModifier::Remove lambda	tests/GameEffects/PlotEvents.cpp attach_unit	implemented	Compare definition ID and clear only the first match.
-0x24227f0	c6::initialization::StartingUnit::ChangeEraStrengthModifier	tests/GameEffects/Effects/Attachment.cpp combat_adjustments	implemented	32-bit wrap in the serialized live melee field.
-0x242ce60	c6::initialization::UnitManager::ChangeEnableWallAttackWholeGame	tests/GameEffects/Effects/World.cpp unit_production	implemented	Serialized player unit manager count, no clamp.
+0x24227f0	GameCore::Unit::Instance::ChangeEraStrengthModifier	tests/GameEffects/Effects/Attachment.cpp combat_adjustments	implemented	32-bit wrap in the serialized live melee field.
+0x242ce60	Simulation::Initialization::UnitManager::ChangeEnableWallAttackWholeGame	tests/GameEffects/Effects/World.cpp unit_production	implemented	Serialized player unit manager count, no clamp.
 0x2432ce0	GameEffects::Effects::AdjustUnitCombatCapture::~AdjustUnitCombatCapture	tests/GameEffects/Effects/Attachment.cpp combat_adjustments	implemented	C++ destructor and compiler deleting entry. Host allocator.
 0x2432e80	GameEffects::Effects::AdjustUnitEraStrengthModifier::~AdjustUnitEraStrengthModifier	tests/GameEffects/Effects/Attachment.cpp combat_adjustments	implemented	C++ destructor and compiler deleting entry. Host allocator.
 0x2435670	GameEffects::Requirements::UnitFormationClassMatches::~UnitFormationClassMatches	tests/GameEffects/PlotEvents.cpp formation_class	implemented	C++ destructor and compiler deleting entry. Host allocator.
@@ -31,4 +31,4 @@ rva	implementation	test	status	limits
 0x259b510	GameEffects::Effects::AttachUnitModifier::AttachUnitModifier	tests/GameEffects/PlotEvents.cpp attach_unit	implemented	Native base construction with borrowed simulator bindings. Host layout.
 0x25fc450	GameEffects::Effects::AdjustPlayerBanUnitProductionYield::AdjustPlayerBanUnitProductionYield	tests/GameEffects/Effects/World.cpp unit_production	implemented	Native base construction with borrowed simulator bindings. Host layout.
 0x2611dc0	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame::AdjustUnitEnableWallAttackWholeGame	tests/GameEffects/Effects/World.cpp unit_production	implemented	Native base construction with borrowed simulator bindings. Host layout.
-0x2ba5fa0	c6::initialization::UnitManager::SetBannedProductionYield	tests/GameEffects/Effects/World.cpp unit_production	implemented	Write training production state first. Production visits bound parent city queues in slot order and pops noncivilian unit fronts. Missing parent or city roster treated as empty.
+0x2ba5fa0	Simulation::Initialization::UnitManager::SetBannedProductionYield	tests/GameEffects/Effects/World.cpp unit_production	implemented	Write training production state first. Production visits bound parent city queues in slot order and pops noncivilian unit fronts. Missing parent or city roster treated as empty.

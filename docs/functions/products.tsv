@@ -1,21 +1,21 @@
 rva	implementation	test	status	limits
-0x20dfe20	c6::monopolies::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eda0	c6::monopolies::CityGrantRandomResourceProduct::GetTypeName	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235edf0	c6::monopolies::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235ee60	c6::monopolies::CityGrantRandomResourceProduct::Apply	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eea0	c6::monopolies::CityGrantRandomResourceProduct::Remove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eeb0	c6::monopolies::CityGrantRandomResourceProduct::SupportsRemove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x26469b0	c6::monopolies::Manager::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
-0x2646a50	c6::monopolies::Manager::SubscribeToSignals	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
-0x2646e50	c6::monopolies::Manager::Uninitialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
-0x2646ed0	c6::monopolies::Manager::UnsubscribeFromSignals	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
-0x2648440	c6::monopolies::Manager::OnImprovementDestroyedByUnit	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
-0x2648a80	c6::monopolies::Manager::OnCityTransferred	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
-0x2649e50	c6::monopolies::Manager::OnPlotAnnexed	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
-0x264a030	c6::monopolies::Manager::GetPlayerIndustries	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
-0x264a1b0	c6::monopolies::Manager::CityHasResourceCorporation	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Resolved corporation index. Diagnostic uses its localization key.
-0x264ad20	c6::monopolies::Manager::CanCreateNewProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Resolved great work object and resource joins.
-0x264ae20	c6::monopolies::Manager::GrantRandomProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Signal, report and notification sinks supplied. No localized text.
-0x264b5d0	c6::monopolies::Manager::HasAvailableBuildingForProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x2977590	c6::relics::GreatWork::GreatWork	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x2978790	c6::relics::Culture::FindOrAddGreatWork	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x20dfe20	GameEffects::Effects::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x235eda0	GameEffects::Effects::CityGrantRandomResourceProduct::GetTypeName	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x235edf0	GameEffects::Effects::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x235ee60	GameEffects::Effects::CityGrantRandomResourceProduct::Apply	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x235eea0	GameEffects::Effects::CityGrantRandomResourceProduct::Remove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x235eeb0	GameEffects::Effects::CityGrantRandomResourceProduct::SupportsRemove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x26469b0	GameCore::Game::Economic::Manager::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
+0x2646a50	GameCore::Game::Economic::Manager::SubscribeToSignals	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
+0x2646e50	GameCore::Game::Economic::Manager::Uninitialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
+0x2646ed0	GameCore::Game::Economic::Manager::UnsubscribeFromSignals	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
+0x2648440	GameCore::Game::Economic::Manager::OnImprovementDestroyedByUnit	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
+0x2648a80	GameCore::Game::Economic::Manager::OnCityTransferred	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
+0x2649e50	GameCore::Game::Economic::Manager::OnPlotAnnexed	tests/GameCore/Game/Economic/Manager.cpp TestIndustryChanges	implemented	-
+0x264a030	GameCore::Game::Economic::Manager::GetPlayerIndustries	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-
+0x264a1b0	GameCore::Game::Economic::Manager::CityHasResourceCorporation	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Resolved corporation index. Diagnostic uses its localization key.
+0x264ad20	GameCore::Game::Economic::Manager::CanCreateNewProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Resolved great work object and resource joins.
+0x264ae20	GameCore::Game::Economic::Manager::GrantRandomProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	Signal, report and notification sinks supplied. No localized text.
+0x264b5d0	GameCore::Game::Economic::Manager::HasAvailableBuildingForProduct	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x2977590	GameCore::Game::GreatWork::GreatWork	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x2978790	Simulation::Relics::Culture::FindOrAddGreatWork	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-

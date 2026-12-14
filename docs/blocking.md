@@ -1,6 +1,6 @@
 # End-turn decisions
 
-`NotificationManager` owns 64 ordered player lists and per-player unsigned
+`GameCore::Reporting::Notification::Manager` owns 64 ordered player lists and per-player unsigned
 next IDs. For `TurnEffects::EndTurnBlockingState`, call
 `manager.UpdateEndTurnBlockingState(processor.players[id].blocking_state, refresh, decisions, update, effects)`
 and return the result. The scheduler still owns first-update invalidation.
@@ -52,10 +52,10 @@ A ready city keeps the notice alive. This notice has no blocker.
 
 ## Sending gameplay notifications
 
-Bind [reporting::Recipient](../include/GameCore/Reporting/Notification.hpp) to the
+Bind [Simulation::Reporting::Recipient](../include/GameCore/Reporting/Notification.hpp) to the
 same manager, decision inputs, update flags and events used for refresh. Pass
 the complete definition span and a map when a parameter supplies a plot index.
-Call `reporting::Send` from the gameplay observer. Its result identifies the
+Call `Simulation::Reporting::Send` from the gameplay observer. Its result identifies the
 attached record or carries the invalid owner and ID. The plain type overload
 checks the definition before acceptance, creates with player −1 and then
 sends to the recipient. The manager ignores the subtype. All other overloads

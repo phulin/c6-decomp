@@ -1,41 +1,41 @@
 rva	implementation	test	status	limits
-0x1fe5c10	c6::SpyUnit::SetAiController	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
-0x21d63a0	c6::PlayerEspionage::GetNumSpiesOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
-0x2704950	c6::PlayerEspionage::GetNthOffMapSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Valid indices.
-0x2af0700	c6::PlayerEspionage::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
-0x2af1ad0	c6::PlayerEspionage::DoTurn	tests/GameCore/Player/Espionage.cpp turn	implemented	Current turn supplied at activation.
-0x2af1af0	c6::PlayerEspionage::TurnStartExpireSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
-0x2af1bc0	c6::PlayerEspionage::TurnStartReturnSpies	tests/GameCore/Player/Espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.
-0x2af1ec0	c6::PlayerEspionage::CheckNotifications	tests/GameCore/Player/Espionage.cpp turn	implemented	Two send requests. Host supplies notification subclasses and delivery.
-0x2af25f0	c6::PlayerEspionage::MoveSpyOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	Resolved unit hash and name index. Host destroys the unit.
-0x2af27b0	c6::PlayerEspionage::AddReturningSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Host initializes and places the unit. Name by index. Signal and event subscribers supplied.
-0x2af2ea0	c6::PlayerEspionage::AddCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	Resolved Gain Sources operation turns and parameter. Standard Economic speed set.
-0x2af2f60	c6::PlayerEspionage::IsCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
-0x2af2fd0	c6::PlayerEspionage::GetSourceTurnsRemaining	tests/GameCore/Player/Espionage.cpp sources	implemented	-
-0x2af3420	c6::PlayerEspionage::HasEscapingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3540	c6::PlayerEspionage::IsTrackingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3700	c6::PlayerEspionage::GetNextEscapingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2af3810	c6::PlayerEspionage::GetNextPursuedSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
-0x2ba6270	c6::PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba6370	c6::PlayerPromotions::GenerateRandomPromotions	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Class-matched selection rows supplied in native order.
-0x2ba6680	c6::PlayerPromotions::IsProposedPromotion	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba6730	c6::PlayerPromotions::SetPromotionSelected	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba68a0	c6::PlayerPromotions::SwapProposedPromotionUnitID	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba6900	c6::PlayerPromotions::HasProposedPromotions	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
-0x2ba8900	c6::PlayerPromotions::SortByCount	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Ties tested on both sides of the partition boundary. Heap fallback statically traced.
-0x2baac60	c6::PlayerPromotions::RemoveAtRandom	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Nonempty pool, gameplay stream.
-0x2be1880	c6::PlayerPromotions::IsPromotionOfValidClass	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Resolved class hashes.
-0x2c181d0	c6::UnitExperience::CanEarnPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
-0x2c18330	c6::UnitExperience::HasPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Starting unit promotion set.
-0x2c18350	c6::UnitExperience::GetPromotions	tests/GameCore/Player/Espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
-0x2c183d0	c6::UnitExperience::SetPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Signal and report subscribers supplied.
-0x2c18460	c6::UnitExperience::GrantPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	-
-0x2c186f0	c6::UnitExperience::GetExperienceForNextLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied level multiplier.
-0x2c18730	c6::UnitExperience::GetExperiencePoints	tests/GameCore/Player/Espionage.cpp experience	implemented	-
-0x2c18740	c6::UnitExperience::ChangeExperience	tests/GameCore/Player/Espionage.cpp experience	implemented	Excludes floating text. Uses initialized combat and promotion inputs.
-0x2c189e0	c6::UnitExperience::GetLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	-
-0x2c18d30	c6::UnitExperience::SetVeteranName	tests/GameCore/Player/Espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
-0x2c18db0	c6::UnitExperience::SetLevelAndExperience	tests/GameCore/Player/Espionage.cpp experience	implemented	-
-0x2af4a50	c6::OffMapSpy::OffMapSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
-0x2af8800	c6::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
-0x2afe740	c6::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.
+0x1fe5c10	Simulation::SpyUnit::SetAiController	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
+0x21d63a0	GameCore::Player::Espionage::GetNumSpiesOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
+0x2704950	GameCore::Player::Espionage::GetNthOffMapSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Valid indices.
+0x2af0700	GameCore::Player::Espionage::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
+0x2af1ad0	GameCore::Player::Espionage::DoTurn	tests/GameCore/Player/Espionage.cpp turn	implemented	Current turn supplied at activation.
+0x2af1af0	GameCore::Player::Espionage::TurnStartExpireSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
+0x2af1bc0	GameCore::Player::Espionage::TurnStartReturnSpies	tests/GameCore/Player/Espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.
+0x2af1ec0	GameCore::Player::Espionage::CheckNotifications	tests/GameCore/Player/Espionage.cpp turn	implemented	Two send requests. Host supplies notification subclasses and delivery.
+0x2af25f0	GameCore::Player::Espionage::MoveSpyOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	Resolved unit hash and name index. Host destroys the unit.
+0x2af27b0	GameCore::Player::Espionage::AddReturningSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Host initializes and places the unit. Name by index. Signal and event subscribers supplied.
+0x2af2ea0	GameCore::Player::Espionage::AddCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	Resolved Gain Sources operation turns and parameter. Standard Economic speed set.
+0x2af2f60	GameCore::Player::Espionage::IsCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
+0x2af2fd0	GameCore::Player::Espionage::GetSourceTurnsRemaining	tests/GameCore/Player/Espionage.cpp sources	implemented	-
+0x2af3420	GameCore::Player::Espionage::HasEscapingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3540	GameCore::Player::Espionage::IsTrackingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3700	GameCore::Player::Espionage::GetNextEscapingSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2af3810	GameCore::Player::Espionage::GetNextPursuedSpy	tests/GameCore/Player/Espionage.cpp decisions	implemented	Supplied live roster order, spy and escape flags and plot ownership.
+0x2ba6270	Simulation::PlayerPromotions::UnitTypeReceievesUnlimitedPromotionChoices	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
+0x2ba6370	Simulation::PlayerPromotions::GenerateRandomPromotions	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Class-matched selection rows supplied in native order.
+0x2ba6680	Simulation::PlayerPromotions::IsProposedPromotion	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
+0x2ba6730	Simulation::PlayerPromotions::SetPromotionSelected	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
+0x2ba68a0	Simulation::PlayerPromotions::SwapProposedPromotionUnitID	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
+0x2ba6900	Simulation::PlayerPromotions::HasProposedPromotions	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	-
+0x2ba8900	Simulation::PlayerPromotions::SortByCount	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Ties tested on both sides of the partition boundary. Heap fallback statically traced.
+0x2baac60	Simulation::PlayerPromotions::RemoveAtRandom	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Nonempty pool, gameplay stream.
+0x2be1880	Simulation::PlayerPromotions::IsPromotionOfValidClass	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Resolved class hashes.
+0x2c181d0	GameCore::Unit::Experience::CanEarnPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
+0x2c18330	GameCore::Unit::Experience::HasPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Starting unit promotion set.
+0x2c18350	GameCore::Unit::Experience::GetPromotions	tests/GameCore/Player/Espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
+0x2c183d0	GameCore::Unit::Experience::SetPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Signal and report subscribers supplied.
+0x2c18460	GameCore::Unit::Experience::GrantPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	-
+0x2c186f0	GameCore::Unit::Experience::GetExperienceForNextLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied level multiplier.
+0x2c18730	GameCore::Unit::Experience::GetExperiencePoints	tests/GameCore/Player/Espionage.cpp experience	implemented	-
+0x2c18740	GameCore::Unit::Experience::ChangeExperience	tests/GameCore/Player/Espionage.cpp experience	implemented	Excludes floating text. Uses initialized combat and promotion inputs.
+0x2c189e0	GameCore::Unit::Experience::GetLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	-
+0x2c18d30	GameCore::Unit::Experience::SetVeteranName	tests/GameCore/Player/Espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
+0x2c18db0	GameCore::Unit::Experience::SetLevelAndExperience	tests/GameCore/Player/Espionage.cpp experience	implemented	-
+0x2af4a50	GameCore::Player::OffMapSpy::OffMapSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
+0x2af8800	GameCore::Player::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
+0x2afe740	GameCore::Player::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.

@@ -32,11 +32,11 @@ visits every city, including those without a matching order.
   absent value even if an older grant was overwritten. The improvement
   entry path reads this table when the live slot has the corresponding
   definition. Older fixtures can still supply the sparse replacement map.
-* Set `harvest::Player::live` to read the ordered feature rules. Removal
+* Set `Simulation::Harvest::Player::live` to read the ordered feature rules. Removal
   drops every entry for that feature whose ban flag **or** yield matches.
   The two separate equality branches at `0x2b322dc` and `0x2b322e2` both
   skip copying the entry.
-* Set `unit_pillage::Player::live` to read additional plunder amounts.
+* Set `Simulation::UnitPillage::Player::live` to read additional plunder amounts.
   Removal erases the first exact match across type, improvement, district
   and amount. Type queries preserve duplicates and insertion order.
 

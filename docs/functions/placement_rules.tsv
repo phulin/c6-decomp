@@ -1,44 +1,44 @@
 rva	implementation	test	status	limits
-0x26b17d0	c6::skip_turn::PathNode::PathNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x26b17f0	c6::skip_turn::PathNode::Clear	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
-0x2882f20	c6::found_city::ExpelOptions::ExpelOptions	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2a4eb20	c6::components::PlacementRules::ChangeUnitLayer	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Container, zero-layer counts and local layer views share the same roster.
-0x2b5c3d0	c6::Processor::DoOverstackedCheck	tests/GameCore/Rules/Placement/Instance.cpp overstacked	implemented	Explicit call. The stock sharing gate prevents range validation. Nonhuman units run delayed-death cleanup.
-0x2bbab40	c6::visibility::Instance::Layer::MoveCopy	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	Transfers count array ownership. Source retains identifiers and width.
-0x2bbc0d0	c6::visibility::Instance::Layer::Layer(id,index)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
-0x2bbc980	c6::visibility::Instance::Layer::Layer(move)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
-0x2bece60	c6::components::MovementRules::Get	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Game rule manager replaces singleton storage.
-0x2becef0	c6::components::MovementRules::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2becf00	c6::components::MovementRules::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2bedff0	c6::components::MovementRules::GetBestRetreatLocation	tests/GameCore/Rules/Placement/Instance.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.
-0x2bef010	c6::found_city::ExpelOptions::Clear	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2bef1a0	c6::components::PlacementRules::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2bef1b0	c6::components::PlacementRules::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Requires loaded rules version, map and live roster.
-0x2bef360	c6::components::PlacementRules::GetDefaultMapLayer(unit)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
-0x2bef3a0	c6::components::PlacementRules::GetDefaultMapLayer(type)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Loaded unit hashes and CLASS_RELIGIOUS_ALL tag.
-0x2bef410	c6::components::PlacementRules::AwardPostMoveBonuses	tests/GameCore/Rules/Placement/Instance.cpp bonuses	implemented	Live features and charge reports.
-0x2bef4b0	c6::components::PlacementRules::NotifyBarbarianApproach	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	Live city state and alive order. Notification delivery supplied.
-0x2bef6d0	c6::components::PlacementRules::EmbarkedStateChange	tests/GameCore/Rules/Placement/Instance.cpp embarkation, tests/GameCore/Unit/Operations/SkipTurn.cpp ShorePlacement, tests/GameCore/Unit/Operations/TeleportTo.cpp placement	implemented	Uses the current movement modifiers after the embarkation callback.
-0x2befcd0	c6::components::PlacementRules::GetExpelFailedFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befcf0	c6::components::PlacementRules::GetExpelFailedFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befd40	c6::components::PlacementRules::InitializeToDefault	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befd80	c6::components::PlacementRules::GetExpelPlayerTerritoryCheckFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befdc0	c6::components::PlacementRules::GetExpelPlayerTerritoryCheckFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befe10	c6::components::PlacementRules::GetExpelCityTerritoryCheckFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befe50	c6::components::PlacementRules::GetExpelCityTerritoryCheckFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2befea0	c6::components::PlacementRules::ExpelFromPlot	tests/GameCore/Rules/Placement/Instance.cpp expel, expel_city	implemented	Live unit layers, pairing and death. Supply connected operation managers, placement queries and rebase.
-0x2bf0620	c6::components::PlacementRules::ExpelFromCity(options)	tests/GameCore/Rules/Placement/Instance.cpp expel_city	implemented	Purchased plot snapshot from city transfer or the same reverse plot order.
-0x2bf0750	c6::components::PlacementRules::ExpelFromCity(city,reason)	tests/GameCore/Rules/Placement/Instance.cpp expel_city	implemented	-
-0x2bf08e0	c6::components::PlacementRules::ExpelFailed	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Notification delivery supplied.
-0x2bf0a90	c6::components::PlacementRules::CheckPlayer	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Current ownership and foreign-entry ability. Supply team friendship.
-0x2bf0c20	c6::components::PlacementRules::CheckCity	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Current purchased city and foreign-entry ability. Supply team friendship.
-0x2bf0e30	c6::components::PlacementRules::ExpelFilter::operator()	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
-0x2bf0ec0	c6::found_city::Record::GetLastBarbarianInvasionTurn	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	-
-0x2bf0ed0	c6::found_city::Record::SetLastBarbarianInvasionTurn	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	-
-0x2c27ba0	c6::movement::Unit::GetInvalidTerrains	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement, tests/GameCore/Rules/Placement/Instance.cpp activation	implemented	Live unit terrain mask in definition index order.
-0x2c42d50	c6::movement::Placement::Validate	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant placement result 1.
-0x2c42d60	c6::movement::Placement::ValidateRange	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant placement result 1.
-0x2c43290	c6::movement::Placement::CanShareLocation	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant false in Linux XP2.
-0x2c435a0	c6::movement::Placement::GetVisibleOpposingUnits(mutable)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved editable occupants, player validity and hidden visibility layer.
-0x2c43730	c6::movement::Placement::HasVisibleEnemyUnit(player)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved occupants, visibility and war state.
-0x2c43870	c6::movement::Placement::HasVisibleEnemyUnit(player,obstructs)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resets obstruction before testing the visible list. Resolved occupants, visibility and war state.
+0x26b17d0	GameCore::Pathfinder::ResultNode::ResultNode	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x26b17f0	GameCore::Pathfinder::ResultNode::Clear	tests/GameCore/Unit/Operations/SkipTurn.cpp ResultNodes	implemented	-
+0x2882f20	GameCore::Rules::Placement::ExpelOptions::ExpelOptions	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2a4eb20	GameCore::Rules::Placement::Instance::ChangeUnitLayer	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Container, zero-layer counts and local layer views share the same roster.
+0x2b5c3d0	GameCore::Phase::Processor::DoOverstackedCheck	tests/GameCore/Rules/Placement/Instance.cpp overstacked	implemented	Explicit call. The stock sharing gate prevents range validation. Nonhuman units run delayed-death cleanup.
+0x2bbab40	GameCore::Map::Player::Visibility::Instance::Layer::MoveCopy	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	Transfers count array ownership. Source retains identifiers and width.
+0x2bbc0d0	GameCore::Map::Player::Visibility::Instance::Layer::Layer(id,index)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
+0x2bbc980	GameCore::Map::Player::Visibility::Instance::Layer::Layer(move)	tests/GameCore/Map/Player/Visibility/Instance.cpp layer_storage	implemented	-
+0x2bece60	Simulation::Components::MovementRules::Get	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Game rule manager replaces singleton storage.
+0x2becef0	Simulation::Components::MovementRules::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2becf00	Simulation::Components::MovementRules::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2bedff0	Simulation::Components::MovementRules::GetBestRetreatLocation	tests/GameCore/Rules/Placement/Instance.cpp retreat	implemented	Bind owner's district list, city plots and placement queries. Unbound list treated as empty.
+0x2bef010	GameCore::Rules::Placement::ExpelOptions::Clear	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2bef1a0	GameCore::Rules::Placement::Instance::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2bef1b0	GameCore::Rules::Placement::Instance::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Requires loaded rules version, map and live roster.
+0x2bef360	GameCore::Rules::Placement::Instance::GetDefaultMapLayer(unit)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
+0x2bef3a0	GameCore::Rules::Placement::Instance::GetDefaultMapLayer(type)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Loaded unit hashes and CLASS_RELIGIOUS_ALL tag.
+0x2bef410	GameCore::Rules::Placement::Instance::AwardPostMoveBonuses	tests/GameCore/Rules/Placement/Instance.cpp bonuses	implemented	Live features and charge reports.
+0x2bef4b0	GameCore::Rules::Placement::Instance::NotifyBarbarianApproach	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	Live city state and alive order. Notification delivery supplied.
+0x2bef6d0	GameCore::Rules::Placement::Instance::EmbarkedStateChange	tests/GameCore/Rules/Placement/Instance.cpp embarkation, tests/GameCore/Unit/Operations/SkipTurn.cpp ShorePlacement, tests/GameCore/Unit/Operations/TeleportTo.cpp placement	implemented	Uses the current movement modifiers after the embarkation callback.
+0x2befcd0	GameCore::Rules::Placement::Instance::GetExpelFailedFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befcf0	GameCore::Rules::Placement::Instance::GetExpelFailedFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befd40	GameCore::Rules::Placement::Instance::InitializeToDefault	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befd80	GameCore::Rules::Placement::Instance::GetExpelPlayerTerritoryCheckFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befdc0	GameCore::Rules::Placement::Instance::GetExpelPlayerTerritoryCheckFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befe10	GameCore::Rules::Placement::Instance::GetExpelCityTerritoryCheckFunction(reason)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befe50	GameCore::Rules::Placement::Instance::GetExpelCityTerritoryCheckFunction(options)	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2befea0	GameCore::Rules::Placement::Instance::ExpelFromPlot	tests/GameCore/Rules/Placement/Instance.cpp expel, expel_city	implemented	Live unit layers, pairing and death. Supply connected operation managers, placement queries and rebase.
+0x2bf0620	GameCore::Rules::Placement::Instance::ExpelFromCity(options)	tests/GameCore/Rules/Placement/Instance.cpp expel_city	implemented	Purchased plot snapshot from city transfer or the same reverse plot order.
+0x2bf0750	GameCore::Rules::Placement::Instance::ExpelFromCity(city,reason)	tests/GameCore/Rules/Placement/Instance.cpp expel_city	implemented	-
+0x2bf08e0	GameCore::Rules::Placement::Instance::ExpelFailed	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Notification delivery supplied.
+0x2bf0a90	GameCore::Rules::Placement::Instance::CheckPlayer	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Current ownership and foreign-entry ability. Supply team friendship.
+0x2bf0c20	GameCore::Rules::Placement::Instance::CheckCity	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	Current purchased city and foreign-entry ability. Supply team friendship.
+0x2bf0e30	GameCore::Rules::Placement::Instance::ExpelFilter::operator()	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
+0x2bf0ec0	GameCore::City::Instance::GetLastBarbarianInvasionTurn	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	-
+0x2bf0ed0	GameCore::City::Instance::SetLastBarbarianInvasionTurn	tests/GameCore/Rules/Placement/Instance.cpp approach	implemented	-
+0x2c27ba0	Simulation::Movement::Unit::GetInvalidTerrains	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement, tests/GameCore/Rules/Placement/Instance.cpp activation	implemented	Live unit terrain mask in definition index order.
+0x2c42d50	GameCore::Rules::Players::Shared::Instance::Validate	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant placement result 1.
+0x2c42d60	GameCore::Rules::Players::Shared::Instance::ValidateRange	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant placement result 1.
+0x2c43290	GameCore::Rules::Players::Shared::Instance::CanShareLocation	tests/GameCore/Unit/Movement.cpp CheckStacking	implemented	Constant false in Linux XP2.
+0x2c435a0	GameCore::Rules::Players::Shared::Instance::GetVisibleOpposingUnits(mutable)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved editable occupants, player validity and hidden visibility layer.
+0x2c43730	GameCore::Rules::Players::Shared::Instance::HasVisibleEnemyUnit(player)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved occupants, visibility and war state.
+0x2c43870	GameCore::Rules::Players::Shared::Instance::HasVisibleEnemyUnit(player,obstructs)	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resets obstruction before testing the visible list. Resolved occupants, visibility and war state.

@@ -1,61 +1,61 @@
 rva	implementation	test	status	limits
-0x2328730	c6::combat::CombatProposals::ForgetAllCombat	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x23413b0	c6::modifiers::collections::PlayerCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23413d0	c6::modifiers::collections::PlayerCombat::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x2341480	c6::combat::CombatProposals::GetCollection	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x2341490	c6::modifiers::collections::PlayerCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23414d0	c6::modifiers::collections::PlayerCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x2341590	c6::combat::CombatProposals::WhenPlayerCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x23416d0	c6::combat::ProposedCombat::HasPlayer	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
-0x2341740	c6::modifiers::collections::PlayerCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23433c0	c6::modifiers::collections::UnitCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23433e0	c6::modifiers::collections::UnitCombat::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x2343490	c6::modifiers::collections::UnitCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23434f0	c6::modifiers::collections::UnitCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x2343600	c6::combat::CombatProposals::WhenUnitCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x2343720	c6::combat::ProposedCombat::HasUnit	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
-0x2343790	c6::modifiers::collections::UnitCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23997a0	c6::modifiers::collections::AllianceCombats::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23997c0	c6::modifiers::collections::AllianceCombats::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x2399890	c6::combat::CombatProposals::GetCombatProposedEvent	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x23998c0	c6::modifiers::collections::AllianceCombats::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x2399950	c6::modifiers::collections::AllianceCombats::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23999b0	c6::modifiers::collections::AllianceCombats::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x239c2d0	c6::modifiers::collections::EmergencyCombats::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x239c2f0	c6::modifiers::collections::EmergencyCombats::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
-0x239c3d0	c6::modifiers::collections::EmergencyCombats::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x239c460	c6::modifiers::collections::EmergencyCombats::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x239c540	c6::modifiers::collections::EmergencyCombats::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23b4d70	c6::combat::ProposedCombat::GetVersusType	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
-0x23ca1a0	c6::combat::CombatProposals::CombatProposals	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x23ca7c0	c6::combat::CombatProposals::GetModifiers	tests/GameEffects/Collections/Combat.cpp modifier_lifetime	implemented	Caller binds modifier system.
-0x23ca990	c6::combat::StrengthProposal::StrengthProposal(district,unit)	tests/GameEffects/Collections/Combat.cpp participants	implemented	Resolved district owner.
-0x23caa00	c6::combat::StrengthProposal::StrengthProposal(unit,district)	tests/GameEffects/Collections/Combat.cpp participants	implemented	Resolved district owner.
-0x23caa70	c6::combat::StrengthProposal::StrengthProposal(unit,plot)	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
-0x23caae0	c6::combat::StrengthProposal::AdjustOpponentStrengthModifier	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
-0x23ef160	c6::combat::ProposalObject::ProposalObject	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef270	c6::combat::ProposalObject::GetTypeId	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef290	c6::combat::ProposalObject::GetTypeName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef2d0	c6::combat::ProposalObject::GetName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef310	c6::combat::ProposalObject::QueryInterface	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Optional diagnostic callback for unsupported interfaces.
-0x23ef540	c6::combat::ProposalObject::Less	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef5d0	c6::combat::ProposalObject::Equal	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef630	c6::combat::ProposalObject::IsTemporary	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef640	c6::combat::ProposalObject::EditCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef660	c6::combat::ProposalObject::GetCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef680	c6::combat::ProposalObject::EditGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
-0x23ef6a0	c6::combat::ProposalObject::GetGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
-0x23ef6c0	c6::combat::ProposalObject::GetPlot	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef6e0	c6::combat::ProposalObject::GetPlotIndex	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef710	c6::combat::ProposalObject::GetPlotLocation	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef760	c6::combat::ProposalObject::IsFixedLocation	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	-
-0x23fb8d0	c6::modifiers::collections::PlayerCombat::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x23fca90	c6::modifiers::collections::UnitCombat::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x240b220	c6::modifiers::collections::AllianceCombats::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x240c870	c6::modifiers::collections::EmergencyCombats::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
-0x2419690	c6::combat::CombatProposals::CombatProposals lambda player	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x2419860	c6::combat::CombatProposals::CombatProposals lambda unit	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
-0x242ff60	c6::combat::StrengthProposal::StrengthProposal(copy)	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Participant references shared. Both yield vectors copied by value.
-0x2399710	c6::modifiers::collections::AllianceCombats::~AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x2399780	c6::modifiers::collections::AllianceCombats::~AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
-0x25626c0	c6::modifiers::collections::AllianceCombats::AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Factory zeroes both cached player IDs. Only the added proposal handle subscribes. See tools/team_collection_assembly.py.
+0x2328730	GameEffects::CombatProposals::ForgetAllCombat	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x23413b0	GameEffects::Collections::PlayerCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23413d0	GameEffects::Collections::PlayerCombat::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x2341480	GameEffects::CombatProposals::GetCollection	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x2341490	GameEffects::Collections::PlayerCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23414d0	GameEffects::Collections::PlayerCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2341590	GameEffects::CombatProposals::WhenPlayerCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x23416d0	Simulation::Combat::ProposedCombat::HasPlayer	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
+0x2341740	GameEffects::Collections::PlayerCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23433c0	GameEffects::Collections::UnitCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23433e0	GameEffects::Collections::UnitCombat::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x2343490	GameEffects::Collections::UnitCombat::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23434f0	GameEffects::Collections::UnitCombat::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2343600	GameEffects::CombatProposals::WhenUnitCombatProposed	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x2343720	Simulation::Combat::ProposedCombat::HasUnit	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
+0x2343790	GameEffects::Collections::UnitCombat::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23997a0	GameEffects::Collections::AllianceCombats::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23997c0	GameEffects::Collections::AllianceCombats::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x2399890	GameEffects::CombatProposals::GetCombatProposedEvent	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x23998c0	GameEffects::Collections::AllianceCombats::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x2399950	GameEffects::Collections::AllianceCombats::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23999b0	GameEffects::Collections::AllianceCombats::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x239c2d0	GameEffects::Collections::EmergencyCombats::GetTypeName	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x239c2f0	GameEffects::Collections::EmergencyCombats::OnInitialize	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	Caller resolves owner interfaces.
+0x239c3d0	GameEffects::Collections::EmergencyCombats::GetItems	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x239c460	GameEffects::Collections::EmergencyCombats::ObjectRelevant	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x239c540	GameEffects::Collections::EmergencyCombats::OnCombatProposed	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23b4d70	Simulation::Combat::ProposedCombat::GetVersusType	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
+0x23ca1a0	GameEffects::CombatProposals::CombatProposals	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x23ca7c0	GameEffects::CombatProposals::GetModifiers	tests/GameEffects/Collections/Combat.cpp modifier_lifetime	implemented	Caller binds modifier system.
+0x23ca990	GameEffects::ProposedCombat::ProposedCombat(district,unit)	tests/GameEffects/Collections/Combat.cpp participants	implemented	Resolved district owner.
+0x23caa00	GameEffects::ProposedCombat::ProposedCombat(unit,district)	tests/GameEffects/Collections/Combat.cpp participants	implemented	Resolved district owner.
+0x23caa70	GameEffects::ProposedCombat::ProposedCombat(unit,plot)	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
+0x23caae0	GameEffects::ProposedCombat::AdjustOpponentStrengthModifier	tests/GameEffects/Collections/Combat.cpp participants	implemented	-
+0x23ef160	GameEffects::Objects::ProposedCombat::ProposedCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef270	GameEffects::Objects::ProposedCombat::GetTypeId	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef290	GameEffects::Objects::ProposedCombat::GetTypeName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef2d0	GameEffects::Objects::ProposedCombat::GetName	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef310	GameEffects::Objects::ProposedCombat::QueryInterface	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Optional diagnostic callback for unsupported interfaces.
+0x23ef540	GameEffects::Objects::ProposedCombat::Less	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef5d0	GameEffects::Objects::ProposedCombat::Equal	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef630	GameEffects::Objects::ProposedCombat::IsTemporary	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef640	GameEffects::Objects::ProposedCombat::EditCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef660	GameEffects::Objects::ProposedCombat::GetCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef680	GameEffects::Objects::ProposedCombat::EditGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
+0x23ef6a0	GameEffects::Objects::ProposedCombat::GetGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
+0x23ef6c0	GameEffects::Objects::ProposedCombat::GetPlot	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef6e0	GameEffects::Objects::ProposedCombat::GetPlotIndex	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef710	GameEffects::Objects::ProposedCombat::GetPlotLocation	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef760	GameEffects::Objects::ProposedCombat::IsFixedLocation	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	-
+0x23fb8d0	GameEffects::Collections::PlayerCombat::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x23fca90	GameEffects::Collections::UnitCombat::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x240b220	GameEffects::Collections::AllianceCombats::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x240c870	GameEffects::Collections::EmergencyCombats::OnInitialize lambda	tests/GameEffects/Collections/Combat.cpp collections_test	implemented	-
+0x2419690	GameEffects::CombatProposals::CombatProposals lambda player	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x2419860	GameEffects::CombatProposals::CombatProposals lambda unit	tests/GameEffects/Collections/Combat.cpp dispatch	implemented	-
+0x242ff60	GameEffects::ProposedCombat::ProposedCombat(copy)	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Participant references shared. Both yield vectors copied by value.
+0x2399710	GameEffects::Collections::AllianceCombats::~AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x2399780	GameEffects::Collections::AllianceCombats::~AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. See tools/team_collection_assembly.py.
+0x25626c0	GameEffects::Collections::AllianceCombats::AllianceCombats	tests/GameEffects/Collections/Combat.cpp lifetimes	implemented	CombatRoster injects state. RosterCollection owns ordered weak subscriptions in place of native message handles. Factory zeroes both cached player IDs. Only the added proposal handle subscribes. See tools/team_collection_assembly.py.

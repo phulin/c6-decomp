@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x1fe2a10	c6::requirements::Results::Results	tests/GameCore/City/BuildQueue.cpp CheckProductionDiagnostics	implemented	Construction and zoning share the XP2 defaults.
-0x2325c30	c6::modifiers::ArgumentFunction::Add	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
-0x2325c80	c6::modifiers::ArgumentFunction::Remove	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
-0x2325ce0	c6::modifiers::ArgumentFunction::GetFunctions	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
-0x2326200	c6::modifiers::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp	implemented	Host resolves the requirement context to a live modifier object.
-0x2451050	c6::requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2467f50	c6::modifiers::collections::UnitCombat::UnitCombat	tests/GameEffects/Collections/Combat.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2522d50	c6::requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/GameEffects/Requirements/Player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2543620	c6::cleanup_orders::PlotHasFallout::PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x254eea0	c6::requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x2551950	c6::victory::TeamHasHighestScore::TeamHasHighestScore	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
-0x25dba50	c6::victory::TeamDominationVictory::TeamDominationVictory	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x1fe2a10	Simulation::Requirements::Results::Results	tests/GameCore/City/BuildQueue.cpp CheckProductionDiagnostics	implemented	Construction and zoning share the XP2 defaults.
+0x2325c30	GameEffects::ArgumentFunction::Add	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
+0x2325c80	GameEffects::ArgumentFunction::Remove	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
+0x2325ce0	GameEffects::ArgumentFunction::GetFunctions	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
+0x2326200	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp	implemented	Host resolves the requirement context to a live modifier object.
+0x2451050	GameEffects::Requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2467f50	GameEffects::Collections::UnitCombat::UnitCombat	tests/GameEffects/Collections/Combat.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2522d50	GameEffects::Requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/GameEffects/Requirements/Player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2543620	GameEffects::Requirements::PlotHasFallout::PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x254eea0	GameEffects::Requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2551950	GameEffects::Requirements::TeamHasHighestScore::TeamHasHighestScore	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x25dba50	GameEffects::Requirements::TeamDominationVictory::TeamDominationVictory	tests/GameCore/Game/TeamVictory.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.

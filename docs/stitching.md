@@ -3,7 +3,8 @@
 Use the same module path under `include`, `src` and `tests`. Follow the native
 owner's namespace and class where possible. Use PascalCase for class and
 topic files. For example, the game instance uses `GameCore/Game/Instance`
-in all three trees. The hotseat driver lives under `Simulation`. The
+in all three trees. Declare XP2 types in their native namespaces and put
+simulator helpers under `Simulation` with PascalCase namespace names. The
 [runtime worklist](runtime_worklist.md) gives source and test homes from
 pending/test markers or tagged partial definitions and their recorded checks.
 For `scaffold=partial`, inspect the retained assembly and the limits listed in

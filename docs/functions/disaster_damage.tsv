@@ -1,36 +1,36 @@
 rva	implementation	test	status	limits
-0x28647f0	c6::disaster_damage::Manager::GetWonderAtLocation	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Building definitions in collection order.
-0x2920650	c6::disaster_damage::Manager::GetFirstPillagableBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved district hit points and base building costs.
-0x2a0fcb0	c6::disaster_damage::Manager::DealEventDamage	tests/GameCore/Game/RandomEvents/Damage.cpp event	implemented	Resolved definition array, manager bindings and subscriber inputs.
-0x2a102b0	c6::disaster_damage::Manager::PillageImprovement(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a103a0	c6::disaster_damage::Manager::DestroyImprovement(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a10500	c6::disaster_damage::Manager::PillageSpecifiedImprovement	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a10620	c6::disaster_damage::Manager::DestroySpecifiedBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a107f0	c6::disaster_damage::Manager::PillageSpecifiedDistrict	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a10af0	c6::disaster_damage::Manager::DamageSpecifiedUnit	tests/GameCore/Game/RandomEvents/Damage.cpp units, player_effects_in_game	implemented	Immunity and opposing damage read live player state. Retreat rules, health and operation effects supplied.
-0x2a10e40	c6::disaster_damage::Manager::DestroySpecifiedImprovement	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a10f70	c6::disaster_damage::Manager::PillageBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a110f0	c6::disaster_damage::Manager::PillageDistrict(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp structures, repair_progress	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a11380	c6::disaster_damage::Manager::DestroyCity	tests/GameCore/Game/RandomEvents/Damage.cpp cities	implemented	Destruction signal and DestroyCityAndMoveCapital supplied.
-0x2a11440	c6::disaster_damage::Manager::LosePopulation	tests/GameCore/Game/RandomEvents/Damage.cpp cities	implemented	Population effects supplied.
-0x2a114d0	c6::disaster_damage::Manager::KillCivilian	tests/GameCore/Game/RandomEvents/Damage.cpp civilians	implemented	Retreat supplied. Immunity reads live player state. Existing delayed unit lifetime.
-0x2a116e0	c6::disaster_damage::Manager::DamageUnit	tests/GameCore/Game/RandomEvents/Damage.cpp units, player_effects_in_game	implemented	Immunity and opposing damage read live player state. Retreat rules, health and operation effects supplied.
-0x2a11a50	c6::disaster_damage::Manager::DamageGarrison	tests/GameCore/Game/RandomEvents/Damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
-0x2a11bb0	c6::disaster_damage::Manager::DamageOuterDefenses	tests/GameCore/Game/RandomEvents/Damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
-0x2a11d30	c6::disaster_damage::Manager::SpreadEvent	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
-0x2a125c0	c6::disaster_damage::Manager::PillageImprovement(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a125d0	c6::disaster_damage::Manager::DestroyImprovement(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
-0x2a125e0	c6::disaster_damage::Manager::PillageDistrict(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
-0x2a12620	c6::disaster_damage::Manager::IsPossibleEventOkayForTile	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
-0x2a12d70	c6::random_events::DamageByPlayer::DamageByPlayer	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a12df0	c6::random_events::DamageByPlayer::SendSignal	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	Living majors and signal subscribers supplied.
-0x2a12ee0	c6::random_events::DamageByPlayer::GetAffectedTilesCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a12ff0	c6::random_events::DamageByPlayer::GetKilledPopCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a13020	c6::random_events::DamageByPlayer::GetKilledUnitsCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a130b0	c6::random_events::DamageByPlayer::AdjustFertility	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a130e0	c6::random_events::DamageByPlayer::GetFertilityAdded	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a13110	c6::random_events::DamageByPlayer::GetDistrictsPillaged	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
-0x2a131f0	c6::disaster_damage::Manager::CollectSpread	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
-0x2bc9930	c6::disaster_damage::Manager::IsAdjacent	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	-
-0x2de5ee0	c6::disaster_damage::Manager::AvoidsRandomEvent	tests/GameCore/Game/RandomEvents/Damage.cpp player_effects_in_game	implemented	Bound river map, event definitions and live major roster.
-0x2de9340	c6::disaster_damage::Manager::AvoidsRandomEventNotification	tests/GameCore/Game/RandomEvents/Damage.cpp player_effects_in_game	implemented	Reporting service supplies localization and delivery. Bind player visibility.
+0x28647f0	GameCore::Game::RandomEvents::GetWonderAtLocation	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Building definitions in collection order.
+0x2920650	GameCore::Game::RandomEvents::GetFirstPillagableBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved district hit points and base building costs.
+0x2a0fcb0	GameCore::Game::RandomEvents::DealEventDamage	tests/GameCore/Game/RandomEvents/Damage.cpp event	implemented	Resolved definition array, manager bindings and subscriber inputs.
+0x2a102b0	GameCore::Game::RandomEvents::PillageImprovement(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a103a0	GameCore::Game::RandomEvents::DestroyImprovement(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10500	GameCore::Game::RandomEvents::PillageSpecifiedImprovement	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10620	GameCore::Game::RandomEvents::DestroySpecifiedBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a107f0	GameCore::Game::RandomEvents::PillageSpecifiedDistrict	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a10af0	GameCore::Game::RandomEvents::DamageSpecifiedUnit	tests/GameCore/Game/RandomEvents/Damage.cpp units, player_effects_in_game	implemented	Immunity and opposing damage read live player state. Retreat rules, health and operation effects supplied.
+0x2a10e40	GameCore::Game::RandomEvents::DestroySpecifiedImprovement	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a10f70	GameCore::Game::RandomEvents::PillageBuilding	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a110f0	GameCore::Game::RandomEvents::PillageDistrict(Id, Id&)	tests/GameCore/Game/RandomEvents/Damage.cpp structures, repair_progress	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a11380	GameCore::Game::RandomEvents::DestroyCity	tests/GameCore/Game/RandomEvents/Damage.cpp cities	implemented	Destruction signal and DestroyCityAndMoveCapital supplied.
+0x2a11440	GameCore::Game::RandomEvents::LosePopulation	tests/GameCore/Game/RandomEvents/Damage.cpp cities	implemented	Population effects supplied.
+0x2a114d0	GameCore::Game::RandomEvents::KillCivilian	tests/GameCore/Game/RandomEvents/Damage.cpp civilians	implemented	Retreat supplied. Immunity reads live player state. Existing delayed unit lifetime.
+0x2a116e0	GameCore::Game::RandomEvents::DamageUnit	tests/GameCore/Game/RandomEvents/Damage.cpp units, player_effects_in_game	implemented	Immunity and opposing damage read live player state. Retreat rules, health and operation effects supplied.
+0x2a11a50	GameCore::Game::RandomEvents::DamageGarrison	tests/GameCore/Game/RandomEvents/Damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
+0x2a11bb0	GameCore::Game::RandomEvents::DamageOuterDefenses	tests/GameCore/Game/RandomEvents/Damage.cpp defenses	implemented	Shared TurnDistrict maxima and reporting effects supplied.
+0x2a11d30	GameCore::Game::RandomEvents::SpreadEvent	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2a125c0	GameCore::Game::RandomEvents::PillageImprovement(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a125d0	GameCore::Game::RandomEvents::DestroyImprovement(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp improvements	implemented	Governor lookup, resistance and pillage subscribers supplied. Existing builder handles removal.
+0x2a125e0	GameCore::Game::RandomEvents::PillageDistrict(Id)	tests/GameCore/Game/RandomEvents/Damage.cpp structures	implemented	Resolved definitions and district views. Pillage subscribers supplied.
+0x2a12620	GameCore::Game::RandomEvents::IsPossibleEventOkayForTile	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2a12d70	GameCore::Game::PlayerRandomDamageArray::PlayerRandomDamageArray	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a12df0	GameCore::Game::PlayerRandomDamageArray::SendSignal	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	Living majors and signal subscribers supplied.
+0x2a12ee0	GameCore::Game::PlayerRandomDamageArray::GetAffectedTilesCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a12ff0	GameCore::Game::PlayerRandomDamageArray::GetKilledPopCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a13020	GameCore::Game::PlayerRandomDamageArray::GetKilledUnitsCount	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a130b0	GameCore::Game::PlayerRandomDamageArray::AdjustFertility	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a130e0	GameCore::Game::PlayerRandomDamageArray::GetFertilityAdded	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a13110	GameCore::Game::PlayerRandomDamageArray::GetDistrictsPillaged	tests/GameCore/Game/RandomEvents/Damage.cpp counters	implemented	-
+0x2a131f0	GameCore::Game::RandomEvents::CollectSpread	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	Type resolution, weather and initialized feature and river managers.
+0x2bc9930	GameCore::Game::RandomEvents::IsAdjacent	tests/GameCore/Game/RandomEvents/Damage.cpp spread	implemented	-
+0x2de5ee0	GameCore::Game::RandomEvents::AvoidsRandomEvent	tests/GameCore/Game/RandomEvents/Damage.cpp player_effects_in_game	implemented	Bound river map, event definitions and live major roster.
+0x2de9340	GameCore::Game::RandomEvents::AvoidsRandomEventNotification	tests/GameCore/Game/RandomEvents/Damage.cpp player_effects_in_game	implemented	Reporting service supplies localization and delivery. Bind player visibility.

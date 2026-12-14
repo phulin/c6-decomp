@@ -6,7 +6,7 @@ tested Linux XP2 addresses. The unit lookup also appears in discovery, leaving
 
 ## Orders and placement
 
-Register `deploy_operations::Deploy` after Coastal Raid and before ReBase.
+Register `GameCore::Unit::Operations::Deploy` after Coastal Raid and before ReBase.
 Its world borrows the [teleport and rebase world](teleport_operations.md),
 diplomatic relations and the same grants roster, map and parent links used for
 unit placement. Populate feature movement rows by feature index in definition
@@ -28,7 +28,7 @@ and formation location before placement reports.
   movement row must allow passage and destination. Other rows have no effect.
   A foreign unit on the aircraft's layer blocks deployment. A friendly unit
   blocks only if it is a different unit with the same formation class.
-* With no target, pass `unit_operations::Results*` to CanStart. A nonempty list
+* With no target, pass `Simulation::UnitOperations::Results*` to CanStart. A nonempty list
   replaces the array at `0x7341ab55` in center and ring order. Explicit
   coordinates and empty results leave the array alone.
 * Start reports the operation, sets interception, calls formation Move To with

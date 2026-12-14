@@ -10,7 +10,7 @@ subsequent update.
 
 Fill the 64 slots of `Processor::players` by player ID. Keep valid slots for
 eliminated players. Call `Update` to start the game, then process queued
-messages or call `Update` until `messages::Context::PlayerDecisionReady`
+messages or call `Update` until `GameCore::Exports::Context::PlayerDecisionReady`
 permits a human decision. That helper follows the capture driver's decision
 check, which requires the local human's activation to be complete and all
 six processing flags clear. It reads the live message queue and the
@@ -40,7 +40,7 @@ into `Game`, snapshots and the CLI is separate work.
 
 For the five-argument [XP2Game constructor](game_components.md), call
 `owner.state->BindWorldTurn(turns, host)` before updating the owned
-processor. The optional `world::Effects*` supplies missing manager calls,
+processor. The optional `Simulation::World::Effects*` supplies missing manager calls,
 gameplay queries and subscribers. Without a host, missing callbacks do
 nothing, optional lookups return empty and unresolved predicates return
 false. The game supplies the gameplay stream, map component count, current
@@ -54,7 +54,7 @@ while in use. Set up the same Congress instance with
 gameplay RNG for the quest manager and the registered climate manager for
 random events. Register feature and river adapters in the map registry.
 The Route, Terrain, Territories and TerritoryBuilder slots can use
-`components::MapComponent` directly. The pinned Linux XP2 relocations at
+`GameCore::Map::Component::IInstance` directly. The pinned Linux XP2 relocations at
 `0x3ae2518`, `0x3b05678`, `0x3af3dc8` and `0x3af3c58` all select the
 empty base call at `0x2a426a0`. Other unbound map slots use the host.
 
@@ -83,7 +83,7 @@ exit from world upkeep or the Congress phase callback. Intermediate
 archive visibility for those draws remains unverified. These are
 synthetic tests with no original engine comparison.
 
-The [victory checks](victory.md) use `GameSignals::turn_started` after
+The [victory checks](victory.md) use `GameCore::Game::Signals::turn_started` after
 the begin report and `turn_ended` after the end report. The player manager
 dispatches `player_turn_start` once on first activation before calculating
 score. It resolves the owner through the roster or diplomacy state.
@@ -278,7 +278,7 @@ activates next and the order of deactivations. Keep both lists current.
 
 Assign a borrowed `WorldTurnManager` to `TurnEffects::world` for XP2 upkeep.
 Construct it with the game's gameplay `Random` by reference and a
-`world::Effects` implementation. Populate temporary routes, Great People
+`Simulation::World::Effects` implementation. Populate temporary routes, Great People
 timeline status, player religion, quest records, event settings, volcanoes
 and Congress state from the same game. Keep them live across calls. The
 host supplies living majors in manager order, stable during each pass.
@@ -356,7 +356,7 @@ world behavior against a live engine.
 
 ## Ordered player activation
 
-Bind the owner's `PlayerTurnManager` to `TurnEffects::managers[player]`
+Bind the owner's `GameCore::Player::TurnManager` to `TurnEffects::managers[player]`
 or call `DoTurnActivate(first)` from the external activation hook.
 The manager borrows the live
 [unit and formation state](movement.md) and an `ActivationEffects` provider
@@ -448,7 +448,7 @@ world state, all RNG streams and command legality remain unverified.
 
 ## Player manager integration
 
-Bind a `PlayerUpkeep` from `GameCore/Quests/Upkeep.hpp` to `PlayerTurnManager::upkeep`.
+Bind a `PlayerUpkeep` from `GameCore/Quests/Upkeep.hpp` to `GameCore::Player::TurnManager::upkeep`.
 The scheduler sets `turn` before activation. Set it manually for standalone calls. When `scoring` is bound, a first activation
 calculates the [score](score.md) after the begin signal and before the
 barbarian check. The Granary fixture scores seven points, then nine on
@@ -511,7 +511,7 @@ and repeat if the sender is still active after pending diplomacy.
 
 `SetTurnComplete` (`0x2b5b840`) calls the sender's hook once per valid
 slot on true, retesting whether the sender is alive before each call.
-Bind the hook to `PlayerTurnManager::DoSetTurnComplete` (`0x2ba17b0`)
+Bind the hook to `GameCore::Player::TurnManager::DoSetTurnComplete` (`0x2ba17b0`)
 and pass the sender's live `PlayerCities`. The cities hook (`0x2a5b640`)
 only removes unassigned overflow (`0x2a5b570`) for forced and timed-out
 human turns. Pass non-null queues in city order. A null front, including
@@ -567,7 +567,7 @@ The callback `deactivate_ai_control` denotes `DoTurnDeactivate(true)`.
 | `0x2ba16f0` | Record [diplomatic visibility](contact.md#visibility-history) only at major level `0x253718b0`. Then deactivate AI Control, cities and resources, including for barbarians. Successful automation reactivation bypasses this path. |
 | `0x2ba1770` | End units, then cities, then culture. This runs at the global round boundary, after all deactivations. |
 
-Bind `PlayerTurnManager::upkeep` for the stockpile cap at `0x2b70290` and the
+Bind `GameCore::Player::TurnManager::upkeep` for the stockpile cap at `0x2b70290` and the
 culture completion flag reset at `0x2a736c0`. Bind `city_end` and `unit_end`
 independently for the passes below. An unbound dependency invokes the
 corresponding external manager step. Visibility recording, AI policies and

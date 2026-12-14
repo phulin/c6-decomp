@@ -10,7 +10,7 @@ Set `CityCommandContext::range_attack` and `center_district`. Resolve district
 IDs in the command world and the range manager against the same live city.
 A city target selects its center. A district target selects that district.
 Each `District` borrows the city's buildings, combat, defense inputs and the
-`DistrictCombat` restored by [activation](city_turn.md). Keep the owner’s
+`GameCore::District::Combat` restored by [activation](city_turn.md). Keep the owner’s
 trained ranged statistic, district status, definition range, range modifier
 and garrison current. Include the minimum strike strength in the statistic.
 

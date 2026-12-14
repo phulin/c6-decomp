@@ -13,7 +13,7 @@ mode here.
 
 Register the [economic component](functions/economic_component.tsv) under
 `GameEconomic` in the XP2 game. The registration keeps its original slot
-and uses archive ID `0x56ffff`. Bind `monopolies::Manager::world` to the [builder](builder.md) and
+and uses archive ID `0x56ffff`. Bind `GameCore::Game::Economic::Manager::world` to the [builder](builder.md) and
 `cities` to the [transfer manager](city_transfer.md) for the same founding
 world. After loading definitions, `Initialize` subscribes to eight game
 signals when the economic mode is active and then calls `Reset`. The default

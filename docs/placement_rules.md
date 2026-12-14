@@ -23,7 +23,7 @@ specify a nonzero layer. Set the component's loaded version before
 to 3 in map order, preserving the order of each cell's snapshot.
 The caller supplies the loaded state. These rules do not read a save.
 
-Construct `components::PlacementRules` with a live unit lifetime manager,
+Construct `GameCore::Rules::Placement::Instance` with a live unit lifetime manager,
 operation effects and plot yields on one map. Call `Bind` to install its
 two arrival listeners and the [founding](found_city.md) expulsion callback.
 Keep the component alive while these bindings are active.

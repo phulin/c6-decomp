@@ -66,7 +66,7 @@ can populate all four. Execution converts the plot to a city index. The
 inverse index recognizes four rings, while the ordinary worker array holds
 only three and the center.
 
-`CityCitizens::GetPlotWorkers` reads the parent city's current location
+`GameCore::City::Citizens::GetPlotWorkers` reads the parent city's current location
 and the map's wrap flags. Its coordinate overload goes straight to the
 inverse index, even if the target lies outside the map. Its plot overload
 uses the resolved plot's location. Missing worker slots give zero.

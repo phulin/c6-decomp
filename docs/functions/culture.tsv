@@ -1,301 +1,301 @@
 rva	implementation	test	status	limits
-0x2036610	c6::civics::PlayerCulture::GetTurnsLeft	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	Specific civic using supplied culture sources.
-0x203b960	c6::civics::PlayerCulture::EditCivicQueue	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Returns the live queue, without archive tracking.
-0x203f060	c6::civics::PlayerCulture::GetStaycationers	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
-0x20de340	c6::civics::PlayerCulture::IsDominantOver	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
-0x21895d0	c6::research::PlayerTechs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
-0x21d5ae0	c6::policies::PlayerPolicies::GetGovernmentUsageCount	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
-0x2343a00	c6::civics::AddCultureBombTrigger::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
-0x2343b30	c6::civics::AddCultureBombTrigger::Apply	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
-0x2343ba0	c6::civics::AddCultureBombTrigger::Remove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	-
-0x2343bb0	c6::civics::AddCultureBombTrigger::SupportsRemove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	-
-0x234cec0	c6::policies::AdjustGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
-0x234cf30	c6::policies::AdjustGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x234cf50	c6::policies::AdjustGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23aee10	c6::policies::ReplaceGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
-0x23aeef0	c6::policies::ReplaceGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23aef20	c6::policies::ReplaceGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
-0x23d0a50	c6::policies::AdjustGovernmentSlots::Initialize	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
-0x23d0bf0	c6::policies::AdjustGovernmentSlots::Apply	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
-0x23d0cb0	c6::policies::AdjustGovernmentSlots::Remove	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
-0x23d8ae0	c6::civics::AllDistrictsCultureBomb::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	No arguments read.
-0x23d8b00	c6::civics::AllDistrictsCultureBomb::Apply	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
-0x23d8b80	c6::civics::AllDistrictsCultureBomb::Remove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
-0x2420870	c6::civics::PlayerCulture::ChangeModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
-0x2420a90	c6::civics::PlayerCulture::SetCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x24211f0	c6::civics::PlayerCulture::ChangeFreeCivicBoostWonderEra	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Counter only. Wonder completion dispatch remains external.
-0x2421540	c6::civics::PlayerCulture::SetAlwaysFullReligiousTourism	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2421570	c6::civics::PlayerCulture::SetAutoThemedBuilding	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x24217c0	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceMultiplier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Whole delta converted to Q8.
-0x2421810	c6::civics::PlayerCulture::ChangeOtherGovernmentIntoleranceModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2421950	c6::civics::PlayerCulture::ChangeReligiousTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2421b70	c6::civics::PlayerCulture::ChangeExtraTradeRouteTourismModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2422400	c6::research::PlayerTechs::ChangeModifiedBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	-
-0x242ae70	c6::civics::PlayerCulture::ChangeAllGreatWorksTourismReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x242aea0	c6::civics::PlayerCulture::ChangeAllGreatWorksYieldReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x242b050	c6::civics::PlayerCulture::ChangeAutoThemedWondersWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x242b070	c6::civics::PlayerCulture::ChangeAutoThemedBuildingsWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x242c550	c6::civics::PlayerCulture::ChangeOverallTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x27cb400	c6::civics::PlayerCulture::GetLifetimeCulture	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb420	c6::civics::PlayerCulture::IsInAnarchy	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	-
-0x27cb430	c6::civics::PlayerCulture::GetExtraTradeRouteTourismModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x27cb520	c6::civics::PlayerCulture::GetTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
-0x27cb540	c6::civics::PlayerCulture::GetTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x27cb5b0	c6::civics::PlayerCulture::CivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5c0	c6::civics::PlayerCulture::GetCivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5d0	c6::civics::PlayerCulture::GovernmentChangeConsidered	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
-0x27cb5e0	c6::civics::PlayerCulture::GetAutoThemedBuilding	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2842870	c6::research::GameTechs::HasBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
-0x28428c0	c6::civics::GameCulture::HasBoost	tests/GameCore/Player/Culture.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
-0x2842910	c6::civics::PlayerCulture::CanTriggerThisBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Resolved object prerequisite pairs. Bound parent districts supply specialty availability, otherwise use the supplied count.
-0x2842cd0	c6::research::GameTechs::GetBoostValue, c6::civics::GameCulture::GetBoostValue	tests/GameCore/Player/Techs.cpp CheckGrantEffects, CheckBoosts, tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Mixed rows require the linked civic graph. Absent references use -1.
-0x2869c00	c6::civics::PlayerCulture::GetAutoThemedWondersWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2869c10	c6::civics::PlayerCulture::GetAutoThemedBuildingsWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2869d60	c6::civics::PlayerCulture::GetAllGreatWorksYieldReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2978310	c6::civics::GameCulture::HasCivic	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	-
-0x2978330	c6::civics::GameCulture::GetCivicNode	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	-
-0x29783d0	c6::civics::GameCulture::GetCivicCost	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
-0x29785a0	c6::civics::GameCulture::GetCivicPrerequisites	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	Empty range for missing node.
-0x2a2d160	c6::research::GameTechs::HasTech	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	-
-0x2a2d180	c6::research::GameTechs::GetTechNode	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	-
-0x2a2d210	c6::research::GameTechs::GetTechCost	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
-0x2a2d3e0	c6::research::GameTechs::GetTechPrerequisites	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	Empty range for missing node.
-0x2a6f5e0	c6::civics::PlayerCulture::Reset	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	Separate policy storage. Supply tier rows and ordered great work type indexes. Existing ban prefix survives.
-0x2a71d60	c6::civics::PlayerCulture::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Live player and separate policy state. Archive ID retained without sync machinery.
-0x2a71e00	c6::civics::PlayerCulture::Uninitialize	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	-
-0x2a71e10	c6::civics::PlayerCulture::DoCulture	tests/GameCore/Player/Culture.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
-0x2a72100	c6::policies::PlayerPolicies::SetCurrentGovernment	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Rebuilding, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals, reports and notifications supplied.
-0x2a723d0	c6::civics::PlayerCulture::GetCultureYield	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
-0x2a72420	c6::civics::PlayerCulture::GetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast, CheckActivation	implemented	-
-0x2a72450	c6::civics::PlayerCulture::ChangeCulturalProgress	tests/GameCore/Player/Culture.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
-0x2a725c0	c6::civics::PlayerCulture::RecordTourism	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/GameCore/Game/NationalParks.cpp park_tourism.
-0x2a726a0	c6::civics::PlayerCulture::ApplyTourism	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
-0x2a727f0	c6::civics::PlayerCulture::DistributeTourists	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
-0x2a72a70	c6::civics::PlayerCulture::CheckForDominance	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
-0x2a73080	c6::civics::PlayerCulture::GetTouristsTo	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
-0x2a73140	c6::policies::PlayerPolicies::ObsoletePolicies	tests/GameCore/Player/Culture/Policies.cpp Eligibility, ArchivedChoices, tests/GameCore/Player/Culture.cpp CheckActivation	implemented	Player-bound signal and report recipients.
-0x2a734c0	c6::civics::PlayerCulture::CheckGovernmentNotifications	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	Notification recipients supplied.
-0x2a73530	c6::policies::PlayerPolicies::IsPolicyActive	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a73570	c6::policies::PlayerPolicies::IsPolicyObsolete	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
-0x2a73680	c6::policies::PlayerPolicies::SetPolicyActive	tests/GameCore/Player/Culture/Policies.cpp Eligibility, Assignments	implemented	-
-0x2a736c0	c6::civics::PlayerCulture::DoEndTurn	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
-0x2a736e0	c6::civics::PlayerCulture::CalculateCultureYield	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	City, religion, influence, diplomacy and great person values resolved. Localized breakdown omitted.
-0x2a73ba0	c6::civics::PlayerCulture::SetCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	Player-bound synchronous observer.
-0x2a73c00	c6::civics::PlayerCulture::IsProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
-0x2a73c40	c6::civics::PlayerCulture::GetTurnsLeftOnCurrentCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
-0x2a73c60	c6::civics::PlayerCulture::GetTurnsLeft	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
-0x2a73d00	c6::civics::PlayerCulture::GetCultureCost	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
-0x2a73d20	c6::civics::PlayerCulture::GetCulturalProgress	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
-0x2a73d90	c6::civics::PlayerCulture::EstimateTurnsTo	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	Final culture yield supplied. Cyclic graphs rejected locally.
-0x2a73e70	c6::civics::PlayerCulture::HasCivic	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a73ed0	c6::civics::PlayerCulture::SetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
-0x2a74130	c6::civics::PlayerCulture::SetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
-0x2a743f0	c6::policies::PlayerPolicies::CanChangeGovernment	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
-0x2a74440	c6::policies::PlayerPolicies::IsGovernmentUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a74490	c6::policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a74500	c6::policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	-
-0x2a745e0	c6::policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering, Rebuilding	implemented	-
-0x2a746a0	c6::policies::PlayerPolicies::ClearPolicies	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound policy signals and report sink supplied.
-0x2a74880	c6::policies::PlayerPolicies::SetPolicyChangeMade	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	Current turn supplied.
-0x2a748d0	c6::policies::PlayerPolicies::GetAnarchyTurns	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	-
-0x2a74900	c6::policies::PlayerPolicies::PlaceInAnarchy	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	Current turn supplied.
-0x2a74960	c6::policies::PlayerPolicies::BuildSlots	tests/GameCore/Player/Culture/Policies.cpp Rebuilding, ArchivedChoices	implemented	Resolved slot changes and synchronous observer supplied.
-0x2a74d40	c6::policies::PlayerPolicies::AddPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotTypes	implemented	-
-0x2a74d70	c6::policies::PlayerPolicies::RemovePolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotTypes	implemented	-
-0x2a74de0	c6::policies::PlayerPolicies::GetNumPolicySlotsOpen	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
-0x2a74e40	c6::policies::PlayerPolicies::CanPolicyBeSlotted	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	Player era, age flags and dark policy override supplied.
-0x2a75120	c6::policies::PlayerPolicies::GetNumPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
-0x2a75150	c6::policies::PlayerPolicies::GetNumPolicySlotsSpecificType	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
-0x2a751b0	c6::policies::PlayerPolicies::SetModifiedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a75230	c6::civics::PlayerCulture::SetCivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	Player-bound report sink supplied.
-0x2a75290	c6::policies::PlayerPolicies::RemoveModifiedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a75370	c6::policies::PlayerPolicies::SetReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a753e0	c6::policies::PlayerPolicies::RemoveReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
-0x2a754b0	c6::policies::PlayerPolicies::CanFillAllPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a756a0	c6::policies::detail::SlotFillBuffer::SlotFillBuffer	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a756f0	c6::policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a75790	c6::policies::detail::SlotFillBuffer::PushBack	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a757c0	c6::policies::detail::SlotFillBuffer::begin	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a757d0	c6::policies::detail::SlotFillBuffer::end	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a757f0	c6::policies::PlayerPolicies::SetGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
-0x2a758f0	c6::policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
-0x2a759d0	c6::policies::PlayerPolicies::IsPolicyUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
-0x2a75b20	c6::policies::PlayerPolicies::HasPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75b60	c6::policies::PlayerPolicies::HasGovernment	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75ba0	c6::civics::PlayerCulture::DoesLockExist	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a75bb0	c6::civics::PlayerCulture::DoesLockExist	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a75bc0	c6::policies::PlayerPolicies::UnlockPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75c10	c6::policies::PlayerPolicies::LockPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75c60	c6::policies::PlayerPolicies::UnlockGovernment	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75cb0	c6::policies::PlayerPolicies::GetPolicyToUnlock	tests/GameCore/Player/Culture/Policies.cpp BuildingLegacy	implemented	Resolved building tier and government policies supplied.
-0x2a75dd0	c6::policies::PlayerPolicies::GetNumPoliciesUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
-0x2a75e30	c6::policies::PlayerPolicies::GetNumPoliciesEnacted	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
-0x2a75e80	c6::policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a75f10	c6::policies::PlayerPolicies::GetEnactPolicyCost	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a75f20	c6::policies::PlayerPolicies::GetSlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a75f60	c6::policies::PlayerPolicies::GetSlotType	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Rejects negative slots safely.
-0x2a75fa0	c6::policies::PlayerPolicies::CanSlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
-0x2a76080	c6::policies::PlayerPolicies::IsPolicyBanned	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a760c0	c6::policies::PlayerPolicies::SlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments, ArchivedChoices, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects invalid slots safely.
-0x2a761f0	c6::policies::PlayerPolicies::SetPolicyEnacted	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	-
-0x2a76230	c6::policies::PlayerPolicies::ClearPolicySlot	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
-0x2a76320	c6::policies::PlayerPolicies::HasPolicyBeenEnacted	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Assignments	implemented	-
-0x2a76360	c6::policies::PlayerPolicies::SetPolicyBanned	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
-0x2a764b0	c6::civics::PlayerCulture::SetCivic	tests/GameCore/Player/Culture.cpp CheckOwnership, CheckTeamCulture, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit then district costs before teammate boosts. Signals and ordered alive majors supplied. No unit tech updates.
-0x2a76710	c6::civics::PlayerCulture::HasBoostBeenTriggered	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
-0x2a76770	c6::civics::PlayerCulture::TriggerBoost	tests/GameCore/Player/Culture.cpp CheckBoosts, CheckTeamCulture, CheckCapturedCases	implemented	Positive cost. Signal and report handlers supplied. Localized text omitted.
-0x2a76d90	c6::civics::PlayerCulture::SetCulturalProgress	tests/GameCore/Player/Culture.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
-0x2a77240	c6::civics::PlayerCulture::GetTotalTouristsFromMyCiv	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Alive major records and directed contacts supplied.
-0x2a77300	c6::civics::PlayerCulture::CanProgress	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a773d0	c6::civics::PlayerCulture::IsCivicRevealed	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a774c0	c6::civics::PlayerCulture::ChangeCurrentCulturalProgress	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
-0x2a77500	c6::civics::PlayerCulture::GetPercentCompleteAllCivics	tests/GameCore/Player/Culture.cpp CheckOwnership, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumCivics. No TreeManagement depth lookup.
-0x2a77590	c6::civics::PlayerCulture::GetNumCivicsCompleted	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a77600	c6::civics::PlayerCulture::CanTriggerBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
-0x2a776e0	c6::civics::PlayerCulture::ReverseBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Requires a valid index.
-0x2a77740	c6::civics::PlayerCulture::GrantRandomBoostsByEra	tests/GameCore/Player/Culture.cpp CheckDraws, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
-0x2a779e0	c6::civics::PlayerCulture::GrantRandomBoostGoodyHut	tests/GameCore/Player/Culture.cpp CheckDraws, CheckCapturedCases, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
-0x2a77cc0	c6::civics::PlayerCulture::GrantRandomCivics	tests/GameCore/Player/Culture.cpp CheckDraws, CheckGrantEffects	implemented	Policy state, context, tourism and observers supplied by CultureTurn.
-0x2a77e50	c6::civics::PlayerCulture::SetNumFreeCivicBoostOnNewEra	tests/GameCore/Player/Culture.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
-0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a77f50	c6::civics::PlayerCulture::HasCivicsForUnit	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	Supply unit prerequisite names and ordered civic hashes.
-0x2a78050	c6::civics::PlayerCulture::HasCivicsFor	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
-0x2a78150	c6::civics::PlayerCulture::HasCivicsForImprovement	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	Supply improvement prerequisite names and ordered civic hashes.
-0x2a78250	c6::civics::PlayerCulture::HasCivicsFor	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
-0x2a783c0	c6::civics::PlayerCulture::FindFeatureModifiedUnlock	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	Current turn supplied.
-0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	Current turn supplied.
-0x2a78750	c6::civics::PlayerCulture::AddBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a787a0	c6::civics::PlayerCulture::AddDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a787f0	c6::civics::PlayerCulture::AddImprovementCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a78840	c6::civics::PlayerCulture::RemoveBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a788e0	c6::civics::PlayerCulture::RemoveDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a78980	c6::civics::PlayerCulture::RemoveImprovementCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a78a20	c6::civics::PlayerCulture::IsBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2a78aa0	c6::civics::PlayerCulture::IsDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
-0x2a78b50	c6::civics::PlayerCulture::IsImprovementCultureBombTrigger	tests/GameCore/Map/Improvement/Builder.cpp effects	implemented	Shared ordered trigger list.
-0x2a78be0	c6::civics::PlayerCulture::ComputeTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
-0x2a790d0	c6::civics::PlayerCulture::ChangeTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
-0x2a79140	c6::civics::PlayerCulture::RecomputeTourismOn	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
-0x2a791b0	c6::civics::PlayerCulture::ComputeTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
-0x2a792e0	c6::civics::PlayerCulture::ComputeTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a79360	c6::civics::PlayerCulture::GetTurnsUntilVictory	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a79410	c6::civics::PlayerCulture::GetTourismModifier	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
-0x2a79430	c6::civics::PlayerCulture::ChangeTourismModifier	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
-0x2a79450	c6::civics::PlayerCulture::GetTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield, CheckTouristFlows	implemented	-
-0x2a794e0	c6::civics::PlayerCulture::OnPlayerCivicCulturevated	tests/GameCore/Player/Culture.cpp CheckCatchUp, CheckCapturedCases	implemented	Source and recipient categories and alive majors supplied.
-0x2a79760	c6::policies::PlayerPolicies::OnPlayerBuildingDestroyed	tests/GameCore/Player/Culture/Policies.cpp BuildingLegacy	implemented	Caller dispatches destruction with city owner and building. Supply ordered tier references.
-0x2a79960	c6::civics::PlayerCulture::GetTheoreticalTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
-0x2a79c70	c6::civics::PlayerCulture::AddTourismAtPlot	tests/GameCore/Player/Culture.cpp CheckLocations, CheckActivation	implemented	-
-0x2a79df0	c6::civics::PlayerCulture::GetTouristsAt	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	First visitor count as stored by DistributeTourists.
-0x2a7c610	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceMultiplier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Q8.
-0x2a7c630	c6::civics::PlayerCulture::GetOtherGovernmentIntoleranceModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Valid government definitions with slot rows in definition order.
-0x2a7c6a0	c6::civics::PlayerCulture::AddTourismIntoFavor	tests/GameCore/City/Culture.cpp favor	implemented	-
-0x2a7c6f0	c6::civics::PlayerCulture::RemoveTourismIntoFavor	tests/GameCore/City/Culture.cpp favor	implemented	-
-0x2a7c7b0	c6::civics::PlayerCulture::GetTourismIntoFavorCalculated	tests/GameCore/City/Culture.cpp favor	implemented	Live player tourism. Rejects a zero Q8 divisor locally.
-0x2a7c890	c6::policies::PlayerPolicies::SetFavorPerTurnFromPolicy	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
-0x2a7c930	c6::policies::PlayerPolicies::GetFavorPerTurnFromPolicy	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
-0x2a7c9a0	c6::policies::PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
-0x2a7ca10	c6::civics::PlayerCulture::SetFavorPerTurnFromBuilding	tests/GameCore/City/Culture.cpp favor	implemented	-
-0x2a7cab0	c6::civics::PlayerCulture::GetFavorPerTurnFromBuilding	tests/GameCore/City/Culture.cpp favor	implemented	-
-0x2a7cb20	c6::civics::PlayerCulture::CalcFavorPerTurnFromCurrentBuildings	tests/GameCore/City/Culture.cpp favor	implemented	Caller supplies dense building count and player city views.
-0x2a7cc60	c6::civics::PlayerCulture::SetGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2a7ccc0	c6::civics::PlayerCulture::ChangeGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2a7cd90	c6::civics::PlayerCulture::SetGreatWorkObjectNoTourism	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
-0x2a7d210	c6::policies::detail::SlotFillBuffer::DoInsertValue	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ owned storage. Capacity overflow throws.
-0x2a7d2f0	c6::policies::detail::MoveBackward	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d300	c6::policies::detail::SlotFillBuffer::GetNewCapacity	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
-0x2a7d340	c6::policies::detail::UninitializedMovePtr	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d3d0	c6::policies::detail::MoveBackwardGeneric	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3e0	c6::policies::detail::MoveBackwardChooser	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d3f0	c6::policies::detail::MoveBackwardImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
-0x2a7d430	c6::policies::detail::UninitializedMoveStart	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d460	c6::policies::detail::UninitializedMoveImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
-0x2a7d540	c6::civics::PlayerCulture::IsRemainingCivic	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
-0x2a7d590	c6::civics::detail::UnitCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
-0x2a7d5b0	c6::civics::BuildingCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a7d5d0	c6::civics::detail::ImprovementCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
-0x2a7d5f0	c6::civics::DistrictCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a7d610	c6::civics::TourismLocation::MatchesPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a7d620	c6::civics::TourismLocation::Sort	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
-0x2a7dae0	c6::civics::TourismLocation::HigherTourism	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	-
-0x2a7de10	c6::civics::TourismLocation::MatchesVisitorPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a7efa0	c6::civics::GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	-
-0x2a80080	c6::civics::PlayerCulture::GetPlayer	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Requires a bound player.
-0x2a803d0	c6::civics::PlayerCulture::SetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a803f0	c6::civics::PlayerCulture::EndAnarchy	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	-
-0x2a80410	c6::civics::PlayerCulture::SetLastTurnTouristsTo	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a804e0	c6::civics::PlayerCulture::GetCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
-0x2a80560	c6::civics::detail::RemoveByValue	tests/GameCore/Player/Culture.cpp CheckQueueReports	implemented	-
-0x2a80730	c6::civics::detail::Remove	tests/GameCore/Player/Culture.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
-0x2a80c00	c6::civics::PlayerCulture::EditPlayer	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Requires a bound player.
-0x2a81080	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses range length as initial budget.
-0x2a81170	c6::civics::PlayerCulture::GetModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
-0x2a81180	c6::civics::detail::RemoveAtRandom	tests/GameCore/Player/Culture.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
-0x2a812e0	c6::civics::PlayerCulture::GetTurnAdopted	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Separate policy state.
-0x2a81400	c6::civics::PlayerCulture::ChangeStaycationers	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
-0x2a81420	c6::civics::PlayerCulture::GetReligiousTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a81430	c6::civics::PlayerCulture::IsAlwaysFullReligiousTourism	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a814a0	c6::civics::PlayerCulture::GetOverallTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a814b0	c6::civics::PlayerCulture::SetTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a814e0	c6::civics::PlayerCulture::SetDominantOver	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
-0x2a81510	c6::civics::PlayerCulture::GetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
-0x2a81520	c6::civics::PlayerCulture::GetLastTurnTouristsTo	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
-0x2a81530	c6::civics::PlayerCulture::GetFreeCivicBoostWonderEra	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a9a940	c6::policies::detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap, HistoryOrdering	implemented	Explicit signed budget. Trivial heap forwarding wrappers folded into calls.
-0x2a9aa50	c6::policies::detail::PreviousGovernmentPolicySort::Partition	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Nonempty range. Returns indexes bounding the pivot ties.
-0x2a9ad40	c6::policies::detail::PreviousGovernmentPolicySort::InsertionSort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses standard rotation for slot moves.
-0x2a9ae30	c6::policies::detail::PreviousGovernmentPolicySort::Median	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Nonempty range.
-0x2a9aed0	c6::policies::detail::PreviousGovernmentPolicySort::operator()	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Resolved prerequisite references and definition costs.
-0x2a9af80	c6::policies::detail::PreviousGovernmentPolicySort::Med3	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	-
-0x2a9b000	c6::policies::detail::PreviousGovernmentPolicySort::MakeHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
-0x2a9b080	c6::policies::detail::PreviousGovernmentPolicySort::AdjustHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
-0x2a9b130	c6::policies::detail::PreviousGovernmentPolicySort::PushHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
-0x2a9b1c0	c6::policies::detail::PreviousGovernmentPolicySort::SortHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
-0x2a9b290	c6::policies::detail::PreviousGovernmentPolicySort::PopHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
-0x2a9b3b0	c6::civics::detail::Erase	tests/GameCore/Player/Culture.cpp CheckRemoval	implemented	Index in place of native pointer.
-0x2b35540	c6::civics::PlayerCulture::ChangeCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
-0x2b355e0	c6::research::PlayerTechs::ChangeScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
-0x2b3d430	c6::research::PlayerTechs::GetScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
-0x2b8a950	c6::research::PlayerTechs::DoResearch	tests/GameCore/Player/Techs.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
-0x2b8aa00	c6::research::PlayerTechs::GetScienceYield	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
-0x2b8aa50	c6::research::PlayerTechs::GetResearchingTech	tests/GameCore/Player/Techs.cpp CheckReports	implemented	-
-0x2b8aa80	c6::research::PlayerTechs::ChangeResearchProgress	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Player-bound observer.
-0x2b8abe0	c6::research::PlayerTechs::NotifyIfTechChange	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Choose-tech notification recipient supplied.
-0x2b8ac20	c6::research::PlayerTechs::ChangeCurrentResearchProgress	tests/GameCore/Player/Techs.cpp CheckProgress	implemented	-
-0x2b8ac60	c6::research::PlayerTechs::HasTech	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8acb0	c6::research::PlayerTechs::GetResearchCost	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	-
-0x2b8acd0	c6::research::PlayerTechs::SetResearchProgress	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
-0x2b8b010	c6::research::PlayerTechs::MoreToResearch	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8b080	c6::research::PlayerTechs::GetResearchProgress	tests/GameCore/Player/Techs.cpp CheckProgress	implemented	-
-0x2b8b0f0	c6::research::PlayerTechs::SetTech	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit costs, formation tech updates and district costs at 0x2b8b24a, 0x2b8b262 and 0x2b8b27a. Signals, diplomacy and alive majors supplied.
-0x2b8b390	c6::research::PlayerTechs::CalculateScienceYield	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
-0x2b8b830	c6::research::PlayerTechs::SetScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Player-bound observer.
-0x2b8b890	c6::research::PlayerTechs::IsResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueue	implemented	-
-0x2b8b8d0	c6::research::PlayerTechs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	Current queue front.
-0x2b8b8f0	c6::research::PlayerTechs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	-
-0x2b8ba90	c6::research::PlayerTechs::SetResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
-0x2b8bcf0	c6::research::PlayerTechs::SetResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
-0x2b8bfb0	c6::research::PlayerTechs::CanResearch	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8c080	c6::research::PlayerTechs::IsTechRevealed	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8c170	c6::research::PlayerTechs::HasBoostBeenTriggered	tests/GameCore/Player/Techs.cpp CheckBoosts	implemented	-
-0x2b8c1c0	c6::research::PlayerTechs::TriggerBoost	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckBoosts	implemented	Resolved references. Boost reports, game signal and agreement handlers supplied.
-0x2b8cd10	c6::research::PlayerTechs::ReverseBoost	tests/GameCore/Player/Techs.cpp CheckBoosts	implemented	Requires a valid index.
-0x2b8cd70	c6::research::PlayerTechs::GrantRandomBoostsByEra	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
-0x2b8d010	c6::research::PlayerTechs::GrantAllBoostsByEra	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references.
-0x2b8d220	c6::research::PlayerTechs::GrantRandomBoostGoodyHut	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckCapturedBoosts, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
-0x2b8d680	c6::research::PlayerTechs::SetNumFreeTechBoostOnNewEra	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	Resolved player era and gameplay RNG.
-0x2b8d8e0	c6::research::PlayerTechs::GetPercentCompleteAllTechs	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumTechs. No TreeManagement depth lookup.
-0x2b8d970	c6::research::PlayerTechs::GetNumTechsResearched	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8da30	c6::research::PlayerTechs::OnPlayerTechResearched	tests/GameCore/Player/Techs.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
-0x2b8dc20	c6::research::PlayerTechs::IsRemainingTech	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
-0x2b8e360	c6::research::detail::RemoveByValue	tests/GameCore/Player/Techs.cpp CheckQueueReports	implemented	-
-0x2b8e530	c6::research::detail::Remove	tests/GameCore/Player/Techs.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
-0x2b8e860	c6::research::PlayerTechs::GetModifiedBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	-
-0x2b8e870	c6::research::detail::RemoveAtRandom	tests/GameCore/Player/Techs.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
-0x2b92830	c6::research::detail::Erase	tests/GameCore/Player/Techs.cpp CheckRemoval	implemented	Index in place of native pointer.
-0x2be5b40	c6::civics::PlayerCulture::DoesCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
-0x2d2cae0	c6::policies::Rules::PolicyRequireCities	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
-0x2d2caf0	c6::policies::Rules::GovernmentAllowEmptyPolicySlots	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
-0x2d57990	c6::Utilities::ComputeTurnsLeft	tests/GameCore/City/BuildQueue.cpp CheckTurns	implemented	-
-0x2d57aa0	c6::Utilities::ComputePercentComplete	tests/GameCore/City/BuildQueue.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.
+0x2036610	GameCore::Player::Culture::GetTurnsLeft	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	Specific civic using supplied culture sources.
+0x203b960	GameCore::Player::Culture::EditCivicQueue	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Returns the live queue, without archive tracking.
+0x203f060	GameCore::Player::Culture::GetStaycationers	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
+0x20de340	GameCore::Player::Culture::IsDominantOver	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
+0x21895d0	GameCore::Player::Techs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
+0x21d5ae0	Simulation::Policies::PlayerPolicies::GetGovernmentUsageCount	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
+0x2343a00	GameEffects::Effects::AddCultureBombTrigger::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
+0x2343b30	GameEffects::Effects::AddCultureBombTrigger::Apply	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
+0x2343ba0	GameEffects::Effects::AddCultureBombTrigger::Remove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	-
+0x2343bb0	GameEffects::Effects::AddCultureBombTrigger::SupportsRemove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	-
+0x234cec0	GameEffects::Effects::AdjustGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x234cf30	GameEffects::Effects::AdjustGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x234cf50	GameEffects::Effects::AdjustGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23aee10	GameEffects::Effects::ReplaceGovernmentSlotType::Initialize	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Resolved argument processor output supplied.
+0x23aeef0	GameEffects::Effects::ReplaceGovernmentSlotType::Apply	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23aef20	GameEffects::Effects::ReplaceGovernmentSlotType::Remove	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Bound culture and policy state supplied.
+0x23d0a50	GameEffects::Effects::AdjustGovernmentSlots::Initialize	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Resolved argument processor output supplied. Assumes aligned slot types and amounts.
+0x23d0bf0	GameEffects::Effects::AdjustGovernmentSlots::Apply	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d0cb0	GameEffects::Effects::AdjustGovernmentSlots::Remove	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Bound culture and policy state supplied. Assumes aligned slot types and amounts.
+0x23d8ae0	GameEffects::Effects::AllDistrictsCultureBomb::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	No arguments read.
+0x23d8b00	GameEffects::Effects::AllDistrictsCultureBomb::Apply	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
+0x23d8b80	GameEffects::Effects::AllDistrictsCultureBomb::Remove	tests/GameCore/Player/Culture.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
+0x2420870	GameCore::Player::Culture::ChangeModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
+0x2420a90	GameCore::Player::Culture::SetCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x24211f0	GameCore::Player::Culture::ChangeFreeCivicBoostWonderEra	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Counter only. Wonder completion dispatch remains external.
+0x2421540	GameCore::Player::Culture::SetAlwaysFullReligiousTourism	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2421570	GameCore::Player::Culture::SetAutoThemedBuilding	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x24217c0	GameCore::Player::Culture::ChangeOtherGovernmentIntoleranceMultiplier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Whole delta converted to Q8.
+0x2421810	GameCore::Player::Culture::ChangeOtherGovernmentIntoleranceModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2421950	GameCore::Player::Culture::ChangeReligiousTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2421b70	GameCore::Player::Culture::ChangeExtraTradeRouteTourismModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2422400	GameCore::Player::Techs::ChangeModifiedBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	-
+0x242ae70	GameCore::Player::Culture::ChangeAllGreatWorksTourismReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x242aea0	GameCore::Player::Culture::ChangeAllGreatWorksYieldReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x242b050	GameCore::Player::Culture::ChangeAutoThemedWondersWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x242b070	GameCore::Player::Culture::ChangeAutoThemedBuildingsWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x242c550	GameCore::Player::Culture::ChangeOverallTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x27cb400	GameCore::Player::Culture::GetLifetimeCulture	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb420	GameCore::Player::Culture::IsInAnarchy	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	-
+0x27cb430	GameCore::Player::Culture::GetExtraTradeRouteTourismModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x27cb520	GameCore::Player::Culture::GetTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
+0x27cb540	GameCore::Player::Culture::GetTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x27cb5b0	GameCore::Player::Culture::CivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5c0	GameCore::Player::Culture::GetCivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5d0	GameCore::Player::Culture::GovernmentChangeConsidered	tests/GameCore/Player/Culture.cpp CheckStateQueries, CheckProgress	implemented	-
+0x27cb5e0	GameCore::Player::Culture::GetAutoThemedBuilding	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2842870	GameCore::Game::Techs::HasBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
+0x28428c0	GameCore::Game::Culture::HasBoost	tests/GameCore/Player/Culture.cpp CheckGrantEffects	implemented	Resolved collection with nullable row indices, or derived from matching definitions.
+0x2842910	GameCore::Player::Culture::CanTriggerThisBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Resolved object prerequisite pairs. Bound parent districts supply specialty availability, otherwise use the supplied count.
+0x2842cd0	GameCore::Game::Techs::GetBoostValue, GameCore::Game::Culture::GetBoostValue	tests/GameCore/Player/Techs.cpp CheckGrantEffects, CheckBoosts, tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Mixed rows require the linked civic graph. Absent references use -1.
+0x2869c00	GameCore::Player::Culture::GetAutoThemedWondersWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2869c10	GameCore::Player::Culture::GetAutoThemedBuildingsWithXSlots	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2869d60	GameCore::Player::Culture::GetAllGreatWorksYieldReplacement	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2978310	GameCore::Game::Culture::HasCivic	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	-
+0x2978330	GameCore::Game::Culture::GetCivicNode	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	-
+0x29783d0	GameCore::Game::Culture::GetCivicCost	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	Requires resolved era references and a supported speed.
+0x29785a0	GameCore::Game::Culture::GetCivicPrerequisites	tests/GameCore/Player/Culture.cpp CheckGraph	implemented	Empty range for missing node.
+0x2a2d160	GameCore::Game::Techs::HasTech	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	-
+0x2a2d180	GameCore::Game::Techs::GetTechNode	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	-
+0x2a2d210	GameCore::Game::Techs::GetTechCost	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	Requires resolved era references and a supported speed.
+0x2a2d3e0	GameCore::Game::Techs::GetTechPrerequisites	tests/GameCore/Player/Techs.cpp CheckGraphAndCosts	implemented	Empty range for missing node.
+0x2a6f5e0	GameCore::Player::Culture::Reset	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	Separate policy storage. Supply tier rows and ordered great work type indexes. Existing ban prefix survives.
+0x2a71d60	GameCore::Player::Culture::Initialize	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Live player and separate policy state. Archive ID retained without sync machinery.
+0x2a71e00	GameCore::Player::Culture::Uninitialize	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	-
+0x2a71e10	GameCore::Player::Culture::DoCulture	tests/GameCore/Player/Culture.cpp CheckActivation, CheckProgress	implemented	CultureTurn path. Ordered major and policy state supplied. Integer overload retains only civic progress and flags.
+0x2a72100	Simulation::Policies::PlayerPolicies::SetCurrentGovernment	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Rebuilding, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals, reports and notifications supplied.
+0x2a723d0	GameCore::Player::Culture::GetCultureYield	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
+0x2a72420	GameCore::Player::Culture::GetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast, CheckActivation	implemented	-
+0x2a72450	GameCore::Player::Culture::ChangeCulturalProgress	tests/GameCore/Player/Culture.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
+0x2a725c0	GameCore::Player::Culture::RecordTourism	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/GameCore/Game/NationalParks.cpp park_tourism.
+0x2a726a0	GameCore::Player::Culture::ApplyTourism	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
+0x2a727f0	GameCore::Player::Culture::DistributeTourists	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
+0x2a72a70	GameCore::Player::Culture::CheckForDominance	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
+0x2a73080	GameCore::Player::Culture::GetTouristsTo	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
+0x2a73140	Simulation::Policies::PlayerPolicies::ObsoletePolicies	tests/GameCore/Player/Culture/Policies.cpp Eligibility, ArchivedChoices, tests/GameCore/Player/Culture.cpp CheckActivation	implemented	Player-bound signal and report recipients.
+0x2a734c0	GameCore::Player::Culture::CheckGovernmentNotifications	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	Notification recipients supplied.
+0x2a73530	Simulation::Policies::PlayerPolicies::IsPolicyActive	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a73570	Simulation::Policies::PlayerPolicies::IsPolicyObsolete	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Eligibility	implemented	Great person class availability supplied.
+0x2a73680	Simulation::Policies::PlayerPolicies::SetPolicyActive	tests/GameCore/Player/Culture/Policies.cpp Eligibility, Assignments	implemented	-
+0x2a736c0	GameCore::Player::Culture::DoEndTurn	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
+0x2a736e0	GameCore::Player::Culture::CalculateCultureYield	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	City, religion, influence, diplomacy and great person values resolved. Localized breakdown omitted.
+0x2a73ba0	GameCore::Player::Culture::SetCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	Player-bound synchronous observer.
+0x2a73c00	GameCore::Player::Culture::IsProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast, CheckBoosts	implemented	-
+0x2a73c40	GameCore::Player::Culture::GetTurnsLeftOnCurrentCivic	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
+0x2a73c60	GameCore::Player::Culture::GetTurnsLeft	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
+0x2a73d00	GameCore::Player::Culture::GetCultureCost	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	-
+0x2a73d20	GameCore::Player::Culture::GetCulturalProgress	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
+0x2a73d90	GameCore::Player::Culture::EstimateTurnsTo	tests/GameCore/Player/Culture.cpp CheckQueueAndForecast	implemented	Final culture yield supplied. Cyclic graphs rejected locally.
+0x2a73e70	GameCore::Player::Culture::HasCivic	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a73ed0	GameCore::Player::Culture::SetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
+0x2a74130	GameCore::Player::Culture::SetProgressingCivic	tests/GameCore/Player/Culture.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
+0x2a743f0	Simulation::Policies::PlayerPolicies::CanChangeGovernment	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
+0x2a74440	Simulation::Policies::PlayerPolicies::IsGovernmentUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a74490	Simulation::Policies::PlayerPolicies::CanChangeGovernmentAtAll	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a74500	Simulation::Policies::PlayerPolicies::GetAppropriatePreviousGovernmentPolicy	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	-
+0x2a745e0	Simulation::Policies::PlayerPolicies::StorePreviousGovernmentPolicies	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering, Rebuilding	implemented	-
+0x2a746a0	Simulation::Policies::PlayerPolicies::ClearPolicies	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound policy signals and report sink supplied.
+0x2a74880	Simulation::Policies::PlayerPolicies::SetPolicyChangeMade	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	Current turn supplied.
+0x2a748d0	Simulation::Policies::PlayerPolicies::GetAnarchyTurns	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	-
+0x2a74900	Simulation::Policies::PlayerPolicies::PlaceInAnarchy	tests/GameCore/Player/Culture/Policies.cpp Rebuilding	implemented	Current turn supplied.
+0x2a74960	Simulation::Policies::PlayerPolicies::BuildSlots	tests/GameCore/Player/Culture/Policies.cpp Rebuilding, ArchivedChoices	implemented	Resolved slot changes and synchronous observer supplied.
+0x2a74d40	Simulation::Policies::PlayerPolicies::AddPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotTypes	implemented	-
+0x2a74d70	Simulation::Policies::PlayerPolicies::RemovePolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotTypes	implemented	-
+0x2a74de0	Simulation::Policies::PlayerPolicies::GetNumPolicySlotsOpen	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
+0x2a74e40	Simulation::Policies::PlayerPolicies::CanPolicyBeSlotted	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	Player era, age flags and dark policy override supplied.
+0x2a75120	Simulation::Policies::PlayerPolicies::GetNumPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
+0x2a75150	Simulation::Policies::PlayerPolicies::GetNumPolicySlotsSpecificType	tests/GameCore/Player/Culture/Policies.cpp Assignments, Rebuilding	implemented	-
+0x2a751b0	Simulation::Policies::PlayerPolicies::SetModifiedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a75230	GameCore::Player::Culture::SetCivicCompletedThisTurn	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	Player-bound report sink supplied.
+0x2a75290	Simulation::Policies::PlayerPolicies::RemoveModifiedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a75370	Simulation::Policies::PlayerPolicies::SetReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a753e0	Simulation::Policies::PlayerPolicies::RemoveReplacedPolicySlot	tests/GameCore/Player/Culture/Policies.cpp SlotEffects	implemented	Player-bound signals and report sink supplied.
+0x2a754b0	Simulation::Policies::PlayerPolicies::CanFillAllPolicySlots	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a756a0	Simulation::Policies::Detail::SlotFillBuffer::SlotFillBuffer	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a756f0	Simulation::Policies::PlayerPolicies::GetNumPoliciesUnlockedOfType	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a75790	Simulation::Policies::Detail::SlotFillBuffer::PushBack	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a757c0	Simulation::Policies::Detail::SlotFillBuffer::begin	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a757d0	Simulation::Policies::Detail::SlotFillBuffer::end	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a757f0	Simulation::Policies::PlayerPolicies::SetGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
+0x2a758f0	Simulation::Policies::PlayerPolicies::RemoveGovernmentTypeSlotModifier	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Player-bound signals and report sink supplied.
+0x2a759d0	Simulation::Policies::PlayerPolicies::IsPolicyUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
+0x2a75b20	Simulation::Policies::PlayerPolicies::HasPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75b60	Simulation::Policies::PlayerPolicies::HasGovernment	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75ba0	GameCore::Player::Culture::DoesLockExist	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
+0x2a75bb0	GameCore::Player::Culture::DoesLockExist	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
+0x2a75bc0	Simulation::Policies::PlayerPolicies::UnlockPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75c10	Simulation::Policies::PlayerPolicies::LockPolicy	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75c60	Simulation::Policies::PlayerPolicies::UnlockGovernment	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75cb0	Simulation::Policies::PlayerPolicies::GetPolicyToUnlock	tests/GameCore/Player/Culture/Policies.cpp BuildingLegacy	implemented	Resolved building tier and government policies supplied.
+0x2a75dd0	Simulation::Policies::PlayerPolicies::GetNumPoliciesUnlocked	tests/GameCore/Player/Culture/Policies.cpp Eligibility	implemented	-
+0x2a75e30	Simulation::Policies::PlayerPolicies::GetNumPoliciesEnacted	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
+0x2a75e80	Simulation::Policies::PlayerPolicies::GetNumPoliciesEnactedSpecificType	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a75f10	Simulation::Policies::PlayerPolicies::GetEnactPolicyCost	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a75f20	Simulation::Policies::PlayerPolicies::GetSlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a75f60	Simulation::Policies::PlayerPolicies::GetSlotType	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Rejects negative slots safely.
+0x2a75fa0	Simulation::Policies::PlayerPolicies::CanSlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments, ArchivedChoices	implemented	Rejects invalid slot indices locally.
+0x2a76080	Simulation::Policies::PlayerPolicies::IsPolicyBanned	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a760c0	Simulation::Policies::PlayerPolicies::SlotPolicy	tests/GameCore/Player/Culture/Policies.cpp Assignments, ArchivedChoices, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects invalid slots safely.
+0x2a761f0	Simulation::Policies::PlayerPolicies::SetPolicyEnacted	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	-
+0x2a76230	Simulation::Policies::PlayerPolicies::ClearPolicySlot	tests/GameCore/Player/Culture/Policies.cpp Assignments, tests/GameCore/Messages/CivicsCommand.cpp reports	implemented	Player-bound signals and report sink supplied. Rejects negative slots safely.
+0x2a76320	Simulation::Policies::PlayerPolicies::HasPolicyBeenEnacted	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices, Assignments	implemented	-
+0x2a76360	Simulation::Policies::PlayerPolicies::SetPolicyBanned	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	-
+0x2a764b0	GameCore::Player::Culture::SetCivic	tests/GameCore/Player/Culture.cpp CheckOwnership, CheckTeamCulture, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit then district costs before teammate boosts. Signals and ordered alive majors supplied. No unit tech updates.
+0x2a76710	GameCore::Player::Culture::HasBoostBeenTriggered	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
+0x2a76770	GameCore::Player::Culture::TriggerBoost	tests/GameCore/Player/Culture.cpp CheckBoosts, CheckTeamCulture, CheckCapturedCases	implemented	Positive cost. Signal and report handlers supplied. Localized text omitted.
+0x2a76d90	GameCore::Player::Culture::SetCulturalProgress	tests/GameCore/Player/Culture.cpp CheckTouristFlows, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	TourismWorld resolves outgoing tourists, otherwise supplied count. Notification recipients external.
+0x2a77240	GameCore::Player::Culture::GetTotalTouristsFromMyCiv	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Alive major records and directed contacts supplied.
+0x2a77300	GameCore::Player::Culture::CanProgress	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a773d0	GameCore::Player::Culture::IsCivicRevealed	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a774c0	GameCore::Player::Culture::ChangeCurrentCulturalProgress	tests/GameCore/Player/Culture.cpp CheckProgress	implemented	-
+0x2a77500	GameCore::Player::Culture::GetPercentCompleteAllCivics	tests/GameCore/Player/Culture.cpp CheckOwnership, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumCivics. No TreeManagement depth lookup.
+0x2a77590	GameCore::Player::Culture::GetNumCivicsCompleted	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a77600	GameCore::Player::Culture::CanTriggerBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Uses resolved requirements and supplied unique district count.
+0x2a776e0	GameCore::Player::Culture::ReverseBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	Requires a valid index.
+0x2a77740	GameCore::Player::Culture::GrantRandomBoostsByEra	tests/GameCore/Player/Culture.cpp CheckDraws, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
+0x2a779e0	GameCore::Player::Culture::GrantRandomBoostGoodyHut	tests/GameCore/Player/Culture.cpp CheckDraws, CheckCapturedCases, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
+0x2a77cc0	GameCore::Player::Culture::GrantRandomCivics	tests/GameCore/Player/Culture.cpp CheckDraws, CheckGrantEffects	implemented	Policy state, context, tourism and observers supplied by CultureTurn.
+0x2a77e50	GameCore::Player::Culture::SetNumFreeCivicBoostOnNewEra	tests/GameCore/Player/Culture.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
+0x2a77ee0	GameCore::Player::Culture::MoreCivics	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a77f50	GameCore::Player::Culture::HasCivicsForUnit	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	Supply unit prerequisite names and ordered civic hashes.
+0x2a78050	GameCore::Player::Culture::HasCivicsFor	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
+0x2a78150	GameCore::Player::Culture::HasCivicsForImprovement	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	Supply improvement prerequisite names and ordered civic hashes.
+0x2a78250	GameCore::Player::Culture::HasCivicsFor	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
+0x2a783c0	GameCore::Player::Culture::FindFeatureModifiedUnlock	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
+0x2a784d0	Simulation::Policies::PlayerPolicies::PolicyChangeMade	tests/GameCore/Player/Culture/Policies.cpp Assignments	implemented	Current turn supplied.
+0x2a784f0	Simulation::Policies::PlayerPolicies::GovernmentChangeMade	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	Current turn supplied.
+0x2a78750	GameCore::Player::Culture::AddBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a787a0	GameCore::Player::Culture::AddDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a787f0	GameCore::Player::Culture::AddImprovementCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a78840	GameCore::Player::Culture::RemoveBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a788e0	GameCore::Player::Culture::RemoveDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a78980	GameCore::Player::Culture::RemoveImprovementCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a78a20	GameCore::Player::Culture::IsBuildingCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2a78aa0	GameCore::Player::Culture::IsDistrictCultureBombTrigger	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	Uses PlayerDistrictProduction for district replacements.
+0x2a78b50	GameCore::Player::Culture::IsImprovementCultureBombTrigger	tests/GameCore/Map/Improvement/Builder.cpp effects	implemented	Shared ordered trigger list.
+0x2a78be0	GameCore::Player::Culture::ComputeTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield	implemented	Live or supplied city tourism. Resolved government, diplomatic, economic and religious queries.
+0x2a790d0	GameCore::Player::Culture::ChangeTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield, CheckTouristFlows, CheckActivation	implemented	-
+0x2a79140	GameCore::Player::Culture::RecomputeTourismOn	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
+0x2a791b0	GameCore::Player::Culture::ComputeTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
+0x2a792e0	GameCore::Player::Culture::ComputeTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a79360	GameCore::Player::Culture::GetTurnsUntilVictory	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a79410	GameCore::Player::Culture::GetTourismModifier	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
+0x2a79430	GameCore::Player::Culture::ChangeTourismModifier	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
+0x2a79450	GameCore::Player::Culture::GetTourismOn	tests/GameCore/Player/Culture.cpp CheckTourismYield, CheckTouristFlows	implemented	-
+0x2a794e0	GameCore::Player::Culture::OnPlayerCivicCulturevated	tests/GameCore/Player/Culture.cpp CheckCatchUp, CheckCapturedCases	implemented	Source and recipient categories and alive majors supplied.
+0x2a79760	Simulation::Policies::PlayerPolicies::OnPlayerBuildingDestroyed	tests/GameCore/Player/Culture/Policies.cpp BuildingLegacy	implemented	Caller dispatches destruction with city owner and building. Supply ordered tier references.
+0x2a79960	GameCore::Player::Culture::GetTheoreticalTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
+0x2a79c70	GameCore::Player::Culture::AddTourismAtPlot	tests/GameCore/Player/Culture.cpp CheckLocations, CheckActivation	implemented	-
+0x2a79df0	GameCore::Player::Culture::GetTouristsAt	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	First visitor count as stored by DistributeTourists.
+0x2a7c610	GameCore::Player::Culture::GetOtherGovernmentIntoleranceMultiplier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Q8.
+0x2a7c630	GameCore::Player::Culture::GetOtherGovernmentIntoleranceModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Valid government definitions with slot rows in definition order.
+0x2a7c6a0	GameCore::Player::Culture::AddTourismIntoFavor	tests/GameCore/City/Culture.cpp favor	implemented	-
+0x2a7c6f0	GameCore::Player::Culture::RemoveTourismIntoFavor	tests/GameCore/City/Culture.cpp favor	implemented	-
+0x2a7c7b0	GameCore::Player::Culture::GetTourismIntoFavorCalculated	tests/GameCore/City/Culture.cpp favor	implemented	Live player tourism. Rejects a zero Q8 divisor locally.
+0x2a7c890	Simulation::Policies::PlayerPolicies::SetFavorPerTurnFromPolicy	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
+0x2a7c930	Simulation::Policies::PlayerPolicies::GetFavorPerTurnFromPolicy	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
+0x2a7c9a0	Simulation::Policies::PlayerPolicies::CalcFavorPerTurnFromCurrentPolicies	tests/GameCore/Player/Culture/Policies.cpp PolicyFavor	implemented	-
+0x2a7ca10	GameCore::Player::Culture::SetFavorPerTurnFromBuilding	tests/GameCore/City/Culture.cpp favor	implemented	-
+0x2a7cab0	GameCore::Player::Culture::GetFavorPerTurnFromBuilding	tests/GameCore/City/Culture.cpp favor	implemented	-
+0x2a7cb20	GameCore::Player::Culture::CalcFavorPerTurnFromCurrentBuildings	tests/GameCore/City/Culture.cpp favor	implemented	Caller supplies dense building count and player city views.
+0x2a7cc60	GameCore::Player::Culture::SetGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2a7ccc0	GameCore::Player::Culture::ChangeGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2a7cd90	GameCore::Player::Culture::SetGreatWorkObjectNoTourism	tests/GameCore/City/Culture.cpp work_modifiers	implemented	-
+0x2a7d210	Simulation::Policies::Detail::SlotFillBuffer::DoInsertValue	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ owned storage. Capacity overflow throws.
+0x2a7d2f0	Simulation::Policies::Detail::MoveBackward	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d300	Simulation::Policies::Detail::SlotFillBuffer::GetNewCapacity	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	-
+0x2a7d340	Simulation::Policies::Detail::UninitializedMovePtr	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d3d0	Simulation::Policies::Detail::MoveBackwardGeneric	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d3e0	Simulation::Policies::Detail::MoveBackwardChooser	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d3f0	Simulation::Policies::Detail::MoveBackwardImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	Caller observes writes only.
+0x2a7d430	Simulation::Policies::Detail::UninitializedMoveStart	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d460	Simulation::Policies::Detail::UninitializedMoveImpl	tests/GameCore/Player/Culture/Policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
+0x2a7d540	GameCore::Player::Culture::IsRemainingCivic	tests/GameCore/Player/Culture.cpp CheckOwnership	implemented	-
+0x2a7d590	Simulation::Civics::Detail::UnitCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
+0x2a7d5b0	Simulation::Civics::BuildingCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
+0x2a7d5d0	Simulation::Civics::Detail::ImprovementCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
+0x2a7d5f0	Simulation::Civics::DistrictCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
+0x2a7d610	Simulation::Civics::TourismLocation::MatchesPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a7d620	Simulation::Civics::TourismLocation::Sort	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
+0x2a7dae0	Simulation::Civics::TourismLocation::HigherTourism	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	-
+0x2a7de10	Simulation::Civics::TourismLocation::MatchesVisitorPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a7efa0	GameCore::Player::GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	-
+0x2a80080	GameCore::Player::Culture::GetPlayer	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Requires a bound player.
+0x2a803d0	GameCore::Player::Culture::SetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a803f0	GameCore::Player::Culture::EndAnarchy	tests/GameCore/Player/Culture.cpp CheckActivation	implemented	-
+0x2a80410	GameCore::Player::Culture::SetLastTurnTouristsTo	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a804e0	GameCore::Player::Culture::GetCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
+0x2a80560	Simulation::Civics::Detail::RemoveByValue	tests/GameCore/Player/Culture.cpp CheckQueueReports	implemented	-
+0x2a80730	Simulation::Civics::Detail::Remove	tests/GameCore/Player/Culture.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
+0x2a80c00	GameCore::Player::Culture::EditPlayer	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Requires a bound player.
+0x2a81080	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses range length as initial budget.
+0x2a81170	GameCore::Player::Culture::GetModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
+0x2a81180	Simulation::Civics::Detail::RemoveAtRandom	tests/GameCore/Player/Culture.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
+0x2a812e0	GameCore::Player::Culture::GetTurnAdopted	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Separate policy state.
+0x2a81400	GameCore::Player::Culture::ChangeStaycationers	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
+0x2a81420	GameCore::Player::Culture::GetReligiousTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a81430	GameCore::Player::Culture::IsAlwaysFullReligiousTourism	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a814a0	GameCore::Player::Culture::GetOverallTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a814b0	GameCore::Player::Culture::SetTurnsUntilDominant	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a814e0	GameCore::Player::Culture::SetDominantOver	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
+0x2a81510	GameCore::Player::Culture::GetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
+0x2a81520	GameCore::Player::Culture::GetLastTurnTouristsTo	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
+0x2a81530	GameCore::Player::Culture::GetFreeCivicBoostWonderEra	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a9a940	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap, HistoryOrdering	implemented	Explicit signed budget. Trivial heap forwarding wrappers folded into calls.
+0x2a9aa50	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Partition	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Nonempty range. Returns indexes bounding the pivot ties.
+0x2a9ad40	Simulation::Policies::Detail::PreviousGovernmentPolicySort::InsertionSort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses standard rotation for slot moves.
+0x2a9ae30	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Median	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Nonempty range.
+0x2a9aed0	Simulation::Policies::Detail::PreviousGovernmentPolicySort::operator()	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Resolved prerequisite references and definition costs.
+0x2a9af80	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Med3	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	-
+0x2a9b000	Simulation::Policies::Detail::PreviousGovernmentPolicySort::MakeHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
+0x2a9b080	Simulation::Policies::Detail::PreviousGovernmentPolicySort::AdjustHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
+0x2a9b130	Simulation::Policies::Detail::PreviousGovernmentPolicySort::PushHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
+0x2a9b1c0	Simulation::Policies::Detail::PreviousGovernmentPolicySort::SortHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
+0x2a9b290	Simulation::Policies::Detail::PreviousGovernmentPolicySort::PopHeap	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap	implemented	-
+0x2a9b3b0	Simulation::Civics::Detail::Erase	tests/GameCore/Player/Culture.cpp CheckRemoval	implemented	Index in place of native pointer.
+0x2b35540	GameCore::Player::Culture::ChangeCultureRateChange	tests/GameCore/Player/Culture.cpp CheckCultureYield	implemented	-
+0x2b355e0	GameCore::Player::Techs::ChangeScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
+0x2b3d430	GameCore::Player::Techs::GetScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
+0x2b8a950	GameCore::Player::Techs::DoResearch	tests/GameCore/Player/Techs.cpp CheckCapturedPottery	implemented	Science inputs resolved. Subscriber effects supplied.
+0x2b8aa00	GameCore::Player::Techs::GetScienceYield	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	-
+0x2b8aa50	GameCore::Player::Techs::GetResearchingTech	tests/GameCore/Player/Techs.cpp CheckReports	implemented	-
+0x2b8aa80	GameCore::Player::Techs::ChangeResearchProgress	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Player-bound observer.
+0x2b8abe0	GameCore::Player::Techs::NotifyIfTechChange	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Choose-tech notification recipient supplied.
+0x2b8ac20	GameCore::Player::Techs::ChangeCurrentResearchProgress	tests/GameCore/Player/Techs.cpp CheckProgress	implemented	-
+0x2b8ac60	GameCore::Player::Techs::HasTech	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8acb0	GameCore::Player::Techs::GetResearchCost	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	-
+0x2b8acd0	GameCore::Player::Techs::SetResearchProgress	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
+0x2b8b010	GameCore::Player::Techs::MoreToResearch	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8b080	GameCore::Player::Techs::GetResearchProgress	tests/GameCore/Player/Techs.cpp CheckProgress	implemented	-
+0x2b8b0f0	GameCore::Player::Techs::SetTech	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit costs, formation tech updates and district costs at 0x2b8b24a, 0x2b8b262 and 0x2b8b27a. Signals, diplomacy and alive majors supplied.
+0x2b8b390	GameCore::Player::Techs::CalculateScienceYield	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
+0x2b8b830	GameCore::Player::Techs::SetScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Player-bound observer.
+0x2b8b890	GameCore::Player::Techs::IsResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueue	implemented	-
+0x2b8b8d0	GameCore::Player::Techs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	Current queue front.
+0x2b8b8f0	GameCore::Player::Techs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	-
+0x2b8ba90	GameCore::Player::Techs::SetResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
+0x2b8bcf0	GameCore::Player::Techs::SetResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueueReports, tests/GameCore/Player/Operations/Manager.cpp choices	implemented	Synchronous player observer supplied.
+0x2b8bfb0	GameCore::Player::Techs::CanResearch	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c080	GameCore::Player::Techs::IsTechRevealed	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8c170	GameCore::Player::Techs::HasBoostBeenTriggered	tests/GameCore/Player/Techs.cpp CheckBoosts	implemented	-
+0x2b8c1c0	GameCore::Player::Techs::TriggerBoost	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckBoosts	implemented	Resolved references. Boost reports, game signal and agreement handlers supplied.
+0x2b8cd10	GameCore::Player::Techs::ReverseBoost	tests/GameCore/Player/Techs.cpp CheckBoosts	implemented	Requires a valid index.
+0x2b8cd70	GameCore::Player::Techs::GrantRandomBoostsByEra	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references and the gameplay RNG.
+0x2b8d010	GameCore::Player::Techs::GrantAllBoostsByEra	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckGrantEffects	implemented	Requires ordered era references.
+0x2b8d220	GameCore::Player::Techs::GrantRandomBoostGoodyHut	tests/GameCore/Player/Techs.cpp CheckEraGrants, CheckCapturedBoosts, CheckGrantEffects	implemented	Supplied source and ordered references. Archived order and isolated draw position assumed.
+0x2b8d680	GameCore::Player::Techs::SetNumFreeTechBoostOnNewEra	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	Resolved player era and gameplay RNG.
+0x2b8d8e0	GameCore::Player::Techs::GetPercentCompleteAllTechs	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Count acquired entries over GetNumTechs. No TreeManagement depth lookup.
+0x2b8d970	GameCore::Player::Techs::GetNumTechsResearched	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8da30	GameCore::Player::Techs::OnPlayerTechResearched	tests/GameCore/Player/Techs.cpp CheckCatchUp, CheckCapturedPottery	implemented	Source and recipient categories and alive majors supplied.
+0x2b8dc20	GameCore::Player::Techs::IsRemainingTech	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
+0x2b8e360	Simulation::Research::Detail::RemoveByValue	tests/GameCore/Player/Techs.cpp CheckQueueReports	implemented	-
+0x2b8e530	Simulation::Research::Detail::Remove	tests/GameCore/Player/Techs.cpp CheckQueueReports	implemented	Disjoint source and destination queues.
+0x2b8e860	GameCore::Player::Techs::GetModifiedBoost	tests/GameCore/Player/Techs.cpp CheckGrantEffects	implemented	-
+0x2b8e870	Simulation::Research::Detail::RemoveAtRandom	tests/GameCore/Player/Techs.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
+0x2b92830	Simulation::Research::Detail::Erase	tests/GameCore/Player/Techs.cpp CheckRemoval	implemented	Index in place of native pointer.
+0x2be5b40	GameCore::Player::Culture::DoesCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-
+0x2d2cae0	Simulation::Policies::Rules::PolicyRequireCities	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
+0x2d2caf0	Simulation::Policies::Rules::GovernmentAllowEmptyPolicySlots	tests/GameCore/Reporting/Notification/Manager.cpp test_fill_civic_slot	implemented	-
+0x2d57990	Simulation::Utilities::ComputeTurnsLeft	tests/GameCore/City/BuildQueue.cpp CheckTurns	implemented	-
+0x2d57aa0	Simulation::Utilities::ComputePercentComplete	tests/GameCore/City/BuildQueue.cpp CheckPercent	implemented	Rejects positive costs that wrap to zero in Q8.

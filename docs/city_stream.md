@@ -7,7 +7,7 @@ Its debug types identify the members. The writer emits version 51.
 
 ## Bindings and order
 
-`CityStream::State` borrows a stable `found_city::Record`, its transfer
+`CityStream::State` borrows a stable `GameCore::City::Instance`, its transfer
 state and its Great Work slots. Bind the saved owner's religion and live
 `CityYields` before loading. Supply definition hashes in the current
 collection order, including loyalty levels. The caller owns map rules,
@@ -16,7 +16,7 @@ plot and district rosters, player bindings, activation inputs and RNG.
 the expended-person tile bonus, citizens per Great Work and both ordered
 modifier lists. The stream reads these into the existing component and
 keeps its parent binding. The city fresh-water flag lives in
-`CityGrowth`, independently of the player housing bonus.
+`GameCore::City::Growth`, independently of the player housing bonus.
 
 The header covers ownership and transfer, population, the 64 warmonger
 penalties, production and yield modifiers, terrain state and the city
@@ -61,7 +61,7 @@ placeholders.
 
 The Granary replay starts with the 18,669-byte city at offset 747 of
 `linux-granary-growth/native-1/action/before-player-0-0.bin`. The test
-runs `CityTurnManager::DoTurnActivate`, saves the simulated result,
+runs `GameCore::City::TurnManager::DoTurnActivate`, saves the simulated result,
 reloads it into another city, updates the religion forecast, admits
 the external Monument order and runs a second activation. The outputs
 matched all 18,633 and 18,669 bytes at offset 691 of the respective

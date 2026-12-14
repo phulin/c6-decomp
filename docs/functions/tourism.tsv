@@ -1,71 +1,71 @@
 rva	implementation	test	status	limits
-0x21f1570	c6::tourism::NameToTourismSourceType	tests/GameCore/City/Culture.cpp plots	implemented	-
-0x241f8b0	c6::found_city::Record::EditCulture	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x24204f0	c6::CityCulture::SetMinEraEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
-0x2420e50	c6::tourism::District::ChangeTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
-0x2429200	c6::tourism::Player::SetAllianceTourismMultiplier	tests/GameCore/City/Culture.cpp player_totals	implemented	-
-0x242b350	c6::CityCulture::ChangeTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy	implemented	Signed 32-bit addition wraps.
-0x242b370	c6::tourism::City::ChangeImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x242b390	c6::tourism::City::ChangeNationalParkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x242b4f0	c6::tourism::City::ChangeTourismPerFeature	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x26ac310	c6::tourism::Rules::IsGreatWorkReligious	tests/GameCore/City/Culture.cpp great_works	implemented	Property 0xb9bfa949 supplied as a boolean.
-0x2866c60	c6::tourism::City::GetYieldFromGreatWorks	tests/GameCore/City/Culture.cpp work_yields	implemented	Live work slots in building order.
-0x2866cd0	c6::tourism::City::GetBuildingYieldFromGreatWorks	tests/GameCore/City/Culture.cpp work_yields	implemented	Resolved object indices, work yield changes and building columns supplied.
-0x28671a0	c6::tourism::City::GetTourismFromGreatWorks	tests/GameCore/City/Culture.cpp great_works	implemented	Bind the city and global Great Work collections.
-0x2867210	c6::tourism::City::GetBuildingTourismFromGreatWorks	tests/GameCore/City/Culture.cpp great_works	implemented	Supply work and building tourism columns and object indices. Uses live relics slots and theming.
-0x2867670	c6::tourism::City::GetTourismFromWonders	tests/GameCore/City/Culture.cpp wonder_output	implemented	Building rules supplied in collection order.
-0x2867710	c6::tourism::City::GetTourismFromOneWonder	tests/GameCore/City/Culture.cpp wonder_output	implemented	Requires resolved prerequisites and era chronology.
-0x2867840	c6::tourism::City::RecordTourismFromGreatWorks	tests/GameCore/City/Culture.cpp recording	implemented	Bind work and building views.
-0x28678f0	c6::tourism::City::RecordTourismFromWonders	tests/GameCore/City/Culture.cpp recording	implemented	Building and prerequisite rules in collection order.
-0x2869d70	c6::tourism::GetAllGreatWorksTourismReplacement	tests/GameCore/City/Culture.cpp great_works	implemented	-
-0x287fd90	c6::CityCulture::Construct	tests/GameCore/City/Culture.cpp culture_lifetime, tests/GameCore/City/Transfer.cpp transfer_culture	implemented	Aggregate defaults for empty lists, signed Q8 balance, counters and sentinels.
-0x287fe50	c6::CityCulture::~CityCulture	tests/GameCore/City/Culture.cpp culture_lifetime	implemented	Reverse member destruction. Borrowed parent has no release action.
-0x287fe70	c6::CityCulture::Initialize	tests/GameCore/City/Culture.cpp culture_binding	implemented	Borrowed parent bound in Record construction.
-0x287fea0	c6::CityCulture::GetPlayer	tests/GameCore/City/Culture.cpp culture_binding	implemented	Owner looked up in supplied player manager.
-0x287fee0	c6::CityCulture::EditPlayer	tests/GameCore/City/Culture.cpp culture_binding	implemented	Mutable owner looked up in supplied player manager.
-0x2880490	c6::CityCulture::GetCultureYield	tests/GameCore/City/Culture.cpp culture_binding	implemented	Requires live CityYields.
-0x28809c0	c6::tourism::City::GetTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	-
-0x28809e0	c6::tourism::City::GetReligiousTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	Holy city must be registered in the world and religion roster.
-0x2880ac0	c6::tourism::City::GetNonreligiousTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	Optional city sources omitted when unbound.
-0x2880bd0	c6::tourism::City::GetReligiousTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2880c30	c6::tourism::City::GetTourismFromImprovements	tests/GameCore/City/Culture.cpp plots	implemented	Bind plot yields and Improvement_Tourism rules.
-0x2880e50	c6::tourism::City::GetTourismFromFeatures	tests/GameCore/City/Culture.cpp plots	implemented	Bind plot yields.
-0x2880f80	c6::tourism::City::GetTourismFromDistricts	tests/GameCore/City/Culture.cpp power_and_districts	implemented	Ordered district lookups and loaded yield count supplied.
-0x2881060	c6::CityCulture::GetTourismFromGreenEnergy	tests/GameCore/City/Culture.cpp green_energy, power_and_districts	implemented	Reads modified free power from the culture parent for positive rates.
-0x28810d0	c6::tourism::City::RecordTourism	tests/GameCore/City/Culture.cpp recording	implemented	Live city and player bindings. National parks recorded separately by player.
-0x2881120	c6::tourism::City::RecordTourismFromDistricts	tests/GameCore/City/Culture.cpp recording	implemented	Ordered district views with AllowsHolyCity. Bind holy city and roster.
-0x28812b0	c6::tourism::City::RecordTourismFromImprovements	tests/GameCore/City/Culture.cpp recording	implemented	Map and improvement tourism rules supplied.
-0x28814d0	c6::tourism::City::RecordTourismFromFeatures	tests/GameCore/City/Culture.cpp recording	implemented	Bind plot ownership and feature state.
-0x2881610	c6::tourism::City::ChangeTourism	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2881730	c6::tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	Improvement type overload.
-0x2881780	c6::tourism::City::GetGreatWorkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x28817d0	c6::tourism::City::GetWonderTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2881830	c6::CityCulture::ChangeGreatWorkYieldModifier	tests/GameCore/City/Culture.cpp work_yields	implemented	-
-0x2881940	c6::CityCulture::GetGreatWorkYieldModifier	tests/GameCore/City/Culture.cpp work_yields	implemented	-
-0x28819c0	c6::CityCulture::GetGreatWorkYieldChange	tests/GameCore/City/Culture.cpp work_yields	implemented	-
-0x28824a0	c6::tourism::City::GetTourismFromImprovementOnPlot	tests/GameCore/City/Culture.cpp plots	implemented	Caller resolves owning city.
-0x28825a0	c6::tourism::City::GetTourismFromFeatureOnPlot	tests/GameCore/City/Culture.cpp plots	implemented	-
-0x2882cf0	c6::CityCulture::GetCity	tests/GameCore/City/Culture.cpp culture_binding	implemented	Throws locally on an uninitialized component.
-0x2882d70	c6::tourism::City::GetNationalParkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2882fa0	c6::CityCulture::EditCity	tests/GameCore/City/Culture.cpp culture_lifetime, culture_assignment, tests/GameCore/City/Transfer.cpp transfer_culture	implemented	Throws locally on an unbound component.
-0x28830b0	c6::CityCulture::GetTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy, power_and_districts	implemented	-
-0x28831f0	c6::tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	City-wide adjustment.
-0x2883200	c6::tourism::City::GetTourismPerFeature	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2883210	c6::tourism::District::GetTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
-0x28b09d0	c6::CityCulture::Reset	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Culture archive reset assigns a fresh temporary, clearing the parent. Archive dispatch is external.
-0x28b0c50	c6::CityCulture::operator=	tests/GameCore/City/Culture.cpp culture_assignment, tests/Serialization/PlayerCitiesStream.cpp archived	implemented	Member order copies the parent, signed counters, ordered tourism rows, era and rates, then Great Work rows.
-0x291f4b0	c6::tourism::District::GetTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
-0x291f4e0	c6::tourism::District::GetAllCalculatedTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp plot_tourism	implemented	Yield count from the live district yield array. Recalculate positive contributions in order.
-0x291f540	c6::tourism::District::CalculateTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
-0x2a79b40	c6::civics::PlayerCulture::IsEverAutoThemable	tests/GameCore/City/Culture.cpp work_roster	implemented	Valid building index or hash or -1. Ordered player city views supply live slots.
-0x2a79f20	c6::civics::PlayerCulture::GetTourismAt	tests/GameCore/City/Culture.cpp plot_tourism, great_works	implemented	Numeric query with null details. Requires bound plot yields, a valid plot and live city views for its owner. Excludes localization, enhanced era text and historical visitor tooltip.
-0x2a7bee0	c6::civics::PlayerCulture::HasGreatWork	tests/GameCore/City/Culture.cpp work_roster	implemented	Ordered player cities with live slot records. City ID represented by owner and recycled ID. Building and slot outputs depend on the preceding output pointers.
-0x2a7c070	c6::tourism::Player::HasSlotForGreatWork	tests/GameCore/City/Culture.cpp work_roster	implemented	Player city order and live slot views supplied. Valid game work index.
-0x2a7c5c0	c6::tourism::Player::GetGreatWorksInCity	tests/GameCore/City/Culture.cpp work_roster	implemented	Player city order and live slot views supplied.
-0x2a7cd20	c6::tourism::GetGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp great_works	implemented	-
-0x2a7cdf0	c6::tourism::GetGreatWorkObjectNoTourism	tests/GameCore/City/Culture.cpp great_works	implemented	-
-0x2a81450	c6::CityCulture::GetMinEraEnhancedTourism	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
-0x2a81460	c6::CityCulture::GetEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
-0x2aab450	c6::tourism::Player::GetTourismFromAlliances	tests/GameCore/City/Culture.cpp player_totals	implemented	Bind Treaties and a valid-player lookup with city rosters.
-0x2b83350	c6::tourism::Player::CalculateTourism	tests/GameCore/City/Culture.cpp player_totals	implemented	Manager order supplied. Uses the city queue delayed death flag. Localized labels omitted.
-0x2b83580	c6::tourism::Player::GetTourism	tests/GameCore/City/Culture.cpp player_totals	implemented	Signed Q8.
+0x21f1570	Simulation::Tourism::NameToTourismSourceType	tests/GameCore/City/Culture.cpp plots	implemented	-
+0x241f8b0	GameCore::City::Instance::EditCulture	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Marks the corresponding city archive field dirty and returns the live value.
+0x24204f0	GameCore::City::Culture::SetMinEraEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
+0x2420e50	Simulation::Tourism::District::ChangeTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x2429200	Simulation::Tourism::Player::SetAllianceTourismMultiplier	tests/GameCore/City/Culture.cpp player_totals	implemented	-
+0x242b350	GameCore::City::Culture::ChangeTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy	implemented	Signed 32-bit addition wraps.
+0x242b370	Simulation::Tourism::City::ChangeImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x242b390	Simulation::Tourism::City::ChangeNationalParkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x242b4f0	Simulation::Tourism::City::ChangeTourismPerFeature	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x26ac310	Simulation::Tourism::Rules::IsGreatWorkReligious	tests/GameCore/City/Culture.cpp great_works	implemented	Property 0xb9bfa949 supplied as a boolean.
+0x2866c60	Simulation::Tourism::City::GetYieldFromGreatWorks	tests/GameCore/City/Culture.cpp work_yields	implemented	Live work slots in building order.
+0x2866cd0	Simulation::Tourism::City::GetBuildingYieldFromGreatWorks	tests/GameCore/City/Culture.cpp work_yields	implemented	Resolved object indices, work yield changes and building columns supplied.
+0x28671a0	Simulation::Tourism::City::GetTourismFromGreatWorks	tests/GameCore/City/Culture.cpp great_works	implemented	Bind the city and global Great Work collections.
+0x2867210	Simulation::Tourism::City::GetBuildingTourismFromGreatWorks	tests/GameCore/City/Culture.cpp great_works	implemented	Supply work and building tourism columns and object indices. Uses live relics slots and theming.
+0x2867670	Simulation::Tourism::City::GetTourismFromWonders	tests/GameCore/City/Culture.cpp wonder_output	implemented	Building rules supplied in collection order.
+0x2867710	Simulation::Tourism::City::GetTourismFromOneWonder	tests/GameCore/City/Culture.cpp wonder_output	implemented	Requires resolved prerequisites and era chronology.
+0x2867840	Simulation::Tourism::City::RecordTourismFromGreatWorks	tests/GameCore/City/Culture.cpp recording	implemented	Bind work and building views.
+0x28678f0	Simulation::Tourism::City::RecordTourismFromWonders	tests/GameCore/City/Culture.cpp recording	implemented	Building and prerequisite rules in collection order.
+0x2869d70	Simulation::Tourism::GetAllGreatWorksTourismReplacement	tests/GameCore/City/Culture.cpp great_works	implemented	-
+0x287fd90	GameCore::City::Culture::Construct	tests/GameCore/City/Culture.cpp culture_lifetime, tests/GameCore/City/Transfer.cpp transfer_culture	implemented	Aggregate defaults for empty lists, signed Q8 balance, counters and sentinels.
+0x287fe50	GameCore::City::Culture::~Culture	tests/GameCore/City/Culture.cpp culture_lifetime	implemented	Reverse member destruction. Borrowed parent has no release action.
+0x287fe70	GameCore::City::Culture::Initialize	tests/GameCore/City/Culture.cpp culture_binding	implemented	Borrowed parent bound in Record construction.
+0x287fea0	GameCore::City::Culture::GetPlayer	tests/GameCore/City/Culture.cpp culture_binding	implemented	Owner looked up in supplied player manager.
+0x287fee0	GameCore::City::Culture::EditPlayer	tests/GameCore/City/Culture.cpp culture_binding	implemented	Mutable owner looked up in supplied player manager.
+0x2880490	GameCore::City::Culture::GetCultureYield	tests/GameCore/City/Culture.cpp culture_binding	implemented	Requires live CityYields.
+0x28809c0	Simulation::Tourism::City::GetTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	-
+0x28809e0	Simulation::Tourism::City::GetReligiousTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	Holy city must be registered in the world and religion roster.
+0x2880ac0	Simulation::Tourism::City::GetNonreligiousTourism	tests/GameCore/City/Culture.cpp city_totals	implemented	Optional city sources omitted when unbound.
+0x2880bd0	Simulation::Tourism::City::GetReligiousTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2880c30	Simulation::Tourism::City::GetTourismFromImprovements	tests/GameCore/City/Culture.cpp plots	implemented	Bind plot yields and Improvement_Tourism rules.
+0x2880e50	Simulation::Tourism::City::GetTourismFromFeatures	tests/GameCore/City/Culture.cpp plots	implemented	Bind plot yields.
+0x2880f80	Simulation::Tourism::City::GetTourismFromDistricts	tests/GameCore/City/Culture.cpp power_and_districts	implemented	Ordered district lookups and loaded yield count supplied.
+0x2881060	GameCore::City::Culture::GetTourismFromGreenEnergy	tests/GameCore/City/Culture.cpp green_energy, power_and_districts	implemented	Reads modified free power from the culture parent for positive rates.
+0x28810d0	Simulation::Tourism::City::RecordTourism	tests/GameCore/City/Culture.cpp recording	implemented	Live city and player bindings. National parks recorded separately by player.
+0x2881120	Simulation::Tourism::City::RecordTourismFromDistricts	tests/GameCore/City/Culture.cpp recording	implemented	Ordered district views with AllowsHolyCity. Bind holy city and roster.
+0x28812b0	Simulation::Tourism::City::RecordTourismFromImprovements	tests/GameCore/City/Culture.cpp recording	implemented	Map and improvement tourism rules supplied.
+0x28814d0	Simulation::Tourism::City::RecordTourismFromFeatures	tests/GameCore/City/Culture.cpp recording	implemented	Bind plot ownership and feature state.
+0x2881610	Simulation::Tourism::City::ChangeTourism	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2881730	Simulation::Tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	Improvement type overload.
+0x2881780	Simulation::Tourism::City::GetGreatWorkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x28817d0	Simulation::Tourism::City::GetWonderTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2881830	GameCore::City::Culture::ChangeGreatWorkYieldModifier	tests/GameCore/City/Culture.cpp work_yields	implemented	-
+0x2881940	GameCore::City::Culture::GetGreatWorkYieldModifier	tests/GameCore/City/Culture.cpp work_yields	implemented	-
+0x28819c0	GameCore::City::Culture::GetGreatWorkYieldChange	tests/GameCore/City/Culture.cpp work_yields	implemented	-
+0x28824a0	Simulation::Tourism::City::GetTourismFromImprovementOnPlot	tests/GameCore/City/Culture.cpp plots	implemented	Caller resolves owning city.
+0x28825a0	Simulation::Tourism::City::GetTourismFromFeatureOnPlot	tests/GameCore/City/Culture.cpp plots	implemented	-
+0x2882cf0	GameCore::City::Culture::GetCity	tests/GameCore/City/Culture.cpp culture_binding	implemented	Throws locally on an uninitialized component.
+0x2882d70	Simulation::Tourism::City::GetNationalParkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2882fa0	GameCore::City::Culture::EditCity	tests/GameCore/City/Culture.cpp culture_lifetime, culture_assignment, tests/GameCore/City/Transfer.cpp transfer_culture	implemented	Throws locally on an unbound component.
+0x28830b0	GameCore::City::Culture::GetTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy, power_and_districts	implemented	-
+0x28831f0	Simulation::Tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	City-wide adjustment.
+0x2883200	Simulation::Tourism::City::GetTourismPerFeature	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2883210	Simulation::Tourism::District::GetTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x28b09d0	GameCore::City::Culture::Reset	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Culture archive reset assigns a fresh temporary, clearing the parent. Archive dispatch is external.
+0x28b0c50	GameCore::City::Culture::operator=	tests/GameCore/City/Culture.cpp culture_assignment, tests/Serialization/PlayerCitiesStream.cpp archived	implemented	Member order copies the parent, signed counters, ordered tourism rows, era and rates, then Great Work rows.
+0x291f4b0	Simulation::Tourism::District::GetTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x291f4e0	Simulation::Tourism::District::GetAllCalculatedTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp plot_tourism	implemented	Yield count from the live district yield array. Recalculate positive contributions in order.
+0x291f540	Simulation::Tourism::District::CalculateTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x2a79b40	GameCore::Player::Culture::IsEverAutoThemable	tests/GameCore/City/Culture.cpp work_roster	implemented	Valid building index or hash or -1. Ordered player city views supply live slots.
+0x2a79f20	GameCore::Player::Culture::GetTourismAt	tests/GameCore/City/Culture.cpp plot_tourism, great_works	implemented	Numeric query with null details. Requires bound plot yields, a valid plot and live city views for its owner. Excludes localization, enhanced era text and historical visitor tooltip.
+0x2a7bee0	GameCore::Player::Culture::HasGreatWork	tests/GameCore/City/Culture.cpp work_roster	implemented	Ordered player cities with live slot records. City ID represented by owner and recycled ID. Building and slot outputs depend on the preceding output pointers.
+0x2a7c070	Simulation::Tourism::Player::HasSlotForGreatWork	tests/GameCore/City/Culture.cpp work_roster	implemented	Player city order and live slot views supplied. Valid game work index.
+0x2a7c5c0	Simulation::Tourism::Player::GetGreatWorksInCity	tests/GameCore/City/Culture.cpp work_roster	implemented	Player city order and live slot views supplied.
+0x2a7cd20	Simulation::Tourism::GetGreatWorkObjectTourismModifier	tests/GameCore/City/Culture.cpp great_works	implemented	-
+0x2a7cdf0	Simulation::Tourism::GetGreatWorkObjectNoTourism	tests/GameCore/City/Culture.cpp great_works	implemented	-
+0x2a81450	GameCore::City::Culture::GetMinEraEnhancedTourism	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
+0x2a81460	GameCore::City::Culture::GetEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
+0x2aab450	Simulation::Tourism::Player::GetTourismFromAlliances	tests/GameCore/City/Culture.cpp player_totals	implemented	Bind Treaties and a valid-player lookup with city rosters.
+0x2b83350	Simulation::Tourism::Player::CalculateTourism	tests/GameCore/City/Culture.cpp player_totals	implemented	Manager order supplied. Uses the city queue delayed death flag. Localized labels omitted.
+0x2b83580	Simulation::Tourism::Player::GetTourism	tests/GameCore/City/Culture.cpp player_totals	implemented	Signed Q8.

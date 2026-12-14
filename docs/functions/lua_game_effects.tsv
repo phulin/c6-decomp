@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x23289e0	GameEffects::GetObjectPool	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
-0x233ba90	c6::modifiers::TextProvider::GetTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
-0x233bf40	c6::modifiers::TextProvider::GetRequirementTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
+0x233ba90	GameEffects::TextProvider::GetTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
+0x233bf40	GameEffects::TextProvider::GetRequirementTextKeyByContext	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Gameplay SQLite query and first matching row. Missing database, query, text or row produces an empty string.
 0x23ddac0	GameEffects::GetModifierObject	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Pass the active instance explicitly for the native shared pool. FindObject locks the existing weak reference.
 0x2cb7ba0	GameCore::Lua::IGameEffects::GetInstance	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	Lua registry borrows the live gameplay instance in place of the engine singleton.
 0x2cb7f10	GameCore::Lua::IGameEffects::lGetModifierCount	tests/GameCore/Lua/GameEffects.cpp exercise	implemented	ExecuteGameCore protects the gameplay query.

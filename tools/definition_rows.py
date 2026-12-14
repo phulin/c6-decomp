@@ -37,7 +37,7 @@ def decoder(name, body, row, source):
             'mov    r14,rax', 'xor    esi,esi', f'mov    edx,{size:#x}',
             'mov    rdi,r14', 'call   1f59c70 <memset@plt>',
             'mov    rdi,r14', 'call   1e0a470'], name)
-        statements.append('row->technology = c6::research::no_tech;')
+        statements.append('row->technology = Simulation::Research::no_tech;')
     for i, (block, fn, ty) in enumerate(zip(segments[::3], segments[1::3], segments[2::3])):
         expected = 'SetDatabaseRowId' if i == 0 else 'Set' + sql[i]
         kind = ty.removeprefix('GameCore::Optional<').removesuffix('> const&')
@@ -96,7 +96,7 @@ def text_access(owner, method, body, fields):
         target = fields[int(offset, 16)]
         require(target['name'] == field + 'Hash' and target['type'] == 'uint32' and
                 'xor    eax,eax' in body, owner + field)
-        statements.append(f'{field}Hash = {value} ? c6::initialization::MakeHash({value}) : 0;')
+        statements.append(f'{field}Hash = {value} ? Simulation::Initialization::MakeHash({value}) : 0;')
     return statements
 
 

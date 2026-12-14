@@ -1,83 +1,83 @@
 rva	implementation	test	status	limits
-0x2347b50	c6::spy_operations::AdjustCitySpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2347bd0	c6::spy_operations::AdjustCitySpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2347bf0	c6::spy_operations::AdjustCitySpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x234adf0	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234ae70	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x234ae90	c6::spy_operations::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x234b5e0	c6::spy_operations::AdjustEscapeBoost::Initialize	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234b680	c6::spy_operations::AdjustEscapeBoost::Apply	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
-0x234b6a0	c6::spy_operations::AdjustEscapeBoost::Remove	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
-0x234e380	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234e480	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x234e4b0	c6::spy_operations::AdjustPlayerCounterSpyYieldAwardPerLevel::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350070	c6::spy_operations::AdjustPlayerSpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350120	c6::spy_operations::AdjustPlayerSpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350160	c6::spy_operations::AdjustPlayerSpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x23501c0	c6::spy_operations::AdjustPlayerStealTechBoosts::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350240	c6::spy_operations::AdjustPlayerStealTechBoosts::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350260	c6::spy_operations::AdjustPlayerStealTechBoosts::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x23509b0	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350a70	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350a90	c6::spy_operations::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2354370	c6::spy_operations::AdjustSpyOperationChance::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2354460	c6::spy_operations::AdjustSpyOperationChance::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2354490	c6::spy_operations::AdjustSpyOperationChance::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23544e0	c6::spy_operations::AdjustSpyOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23545a0	c6::spy_operations::AdjustSpyOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23545c0	c6::spy_operations::AdjustSpyOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x236d1b0	c6::spy_operations::GrantSpy::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x236d230	c6::spy_operations::GrantSpy::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x236d270	c6::spy_operations::GrantSpy::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x23a8740	c6::spy_operations::AdjustSpyOffensiveOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23a87c0	c6::spy_operations::AdjustSpyOffensiveOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23a8850	c6::spy_operations::AdjustSpyOffensiveOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23aea60	c6::spy_operations::KillEmergencyTargetSpyInCity::Initialize	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
-0x23aeac0	c6::spy_operations::KillEmergencyTargetSpyInCity::Apply	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
-0x23aec60	c6::spy_operations::KillEmergencyTargetSpyInCity::Remove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
-0x23aec70	c6::spy_operations::KillEmergencyTargetSpyInCity::SupportsRemove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
-0x23ce1b0	c6::spy_operations::AdjustBoostAllSpies::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x23ce270	c6::spy_operations::AdjustBoostAllSpies::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23ce2b0	c6::spy_operations::AdjustBoostAllSpies::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2421040	c6::spy_operations::UnitEspionage::ChangeEscapeBoost	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2421980	c6::PlayerEspionage::ChangeGlobalOffenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x24219a0	c6::PlayerEspionage::ChangeGlobalDefenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x24219d0	c6::PlayerEspionage::ChangeExtraStealTechBoosts	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2428e90	c6::unit_operations::Definition::IsOffensive	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Supplied definition flag.
-0x242b1f0	c6::spy_operations::UnitEspionage::ChangeBoostAllSpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x242b200	c6::spy_operations::UnitEspionage::ChangeNerfAllEnemySpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x27cf200	c6::elimination::Captivity::GetNumSpiesCaptured	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-
-0x27cf210	c6::elimination::Captivity::GetNthCapturedSpy	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-
-0x2af0d00	c6::PlayerEspionage::Reset	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Supply the same captivity as the world.
-0x2af0f20	c6::PlayerEspionage::Assign	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Assignment of gameplay state. Captivity passed separately.
-0x2af1000	c6::PlayerEspionage::Initialize	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Supplied owner and captivity, stable pointers. Release subscriptions before rebinding.
-0x2af16b0	c6::PlayerEspionage::OnCityCaptured	tests/GameCore/Unit/Espionage.cpp captured_city	implemented	Host supplies capture signal, roster and operation managers. Manager slot 0x70 is Clear.
-0x2af18f0	c6::PlayerEspionage::OnSpySuccessful	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Bound player and live CityYields. Resolved yield indices.
-0x2af19f0	c6::PlayerEspionage::Uninitialize	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Paired with Initialize.
-0x2af1f30	c6::PlayerEspionage::ChangeSpyCapacity	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Major flag initialized from slot configuration.
-0x2af3060	c6::PlayerEspionage::AddCounterSpyYieldAwardPerLevel	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index.
-0x2af3090	c6::PlayerEspionage::RemoveCounterSpyYieldAwardPerLevel	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index. Remove first row matching any field.
-0x2af3260	c6::PlayerEspionage::ChangeTargetCitySpyYieldPercent	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index. Zero rows retained.
-0x2af3360	c6::PlayerEspionage::GetTargetCitySpyYieldPercent	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index.
-0x2af47c0	c6::PlayerEspionage::GetPlayer	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Initialized parent.
-0x2af4a30	c6::spy_operations::UnitEspionage::GetBoostAllSpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2af4a40	c6::spy_operations::UnitEspionage::GetNerfAllEnemySpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2af4be0	c6::PlayerEspionage::EditPlayer	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Initialized parent.
-0x2be73c0	c6::spy_operations::World::GetEscapeResult	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Gameplay RNG. Configured thresholds with valid dice-table indices.
-0x2be74c0	c6::spy_operations::World::GetEscapeResultsArray	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Configured thresholds with valid dice-table indices.
-0x2be8ba0	c6::spy_operations::World::ResolveEscape	tests/GameCore/Unit/Espionage.cpp escape_resolution	implemented	Externally selected valid route. Requires stable city, spy, capital lookup and delayed removal. Localization excluded.
-0x2be90e0	c6::spy_operations::World::ArePoliceInPosition	tests/GameCore/Unit/Espionage.cpp police_and_loot	implemented	Live districts, supplied travel times. Uses equivalent EventChoices weighted draw.
-0x2be92d0	c6::spy_operations::World::AwardLoot	tests/GameCore/Unit/Espionage.cpp police_and_loot	implemented	Supplied live gold, technology, culture and signal bindings.
-0x2be9920	c6::spy_operations::World::ComputeEscapeNeededDieRoll	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
-0x2bea380	c6::PlayerEspionage::GetGlobalOffenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2bea3c0	c6::PlayerEspionage::GetGlobalDefenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2bea3f0	c6::spy_operations::EscapeRules::BaseChance	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea400	c6::spy_operations::EscapeRules::LevelBoost	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea410	c6::spy_operations::UnitEspionage::GetEscapeBoost	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2bea420	c6::spy_operations::EscapeRules::CounterspyLevelModifier	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
-0x2bea430	c6::spy_operations::EscapeRules::PoliceCorrectModifier	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
-0x2c16000	c6::spy_operations::UnitEspionage::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Unit parent bound at construction.
-0x2c16040	c6::spy_operations::UnitEspionage::Reset	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2c160c0	c6::spy_operations::UnitEspionage::AddEspionageBonus	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2c16140	c6::spy_operations::UnitEspionage::RemoveEspionageBonus	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x2c6e4a0	c6::elimination::Captivity::GetCapturedSpies	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-
+0x2347b50	GameEffects::Effects::AdjustCitySpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2347bd0	GameEffects::Effects::AdjustCitySpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2347bf0	GameEffects::Effects::AdjustCitySpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x234adf0	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234ae70	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x234ae90	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x234b5e0	GameEffects::Effects::AdjustEscapeBoost::Initialize	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234b680	GameEffects::Effects::AdjustEscapeBoost::Apply	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
+0x234b6a0	GameEffects::Effects::AdjustEscapeBoost::Remove	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
+0x234e380	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234e480	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x234e4b0	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2350070	GameEffects::Effects::AdjustPlayerSpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350120	GameEffects::Effects::AdjustPlayerSpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2350160	GameEffects::Effects::AdjustPlayerSpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x23501c0	GameEffects::Effects::AdjustPlayerStealTechBoosts::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350240	GameEffects::Effects::AdjustPlayerStealTechBoosts::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2350260	GameEffects::Effects::AdjustPlayerStealTechBoosts::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x23509b0	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350a70	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2350a90	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2354370	GameEffects::Effects::AdjustSpyOperationChance::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2354460	GameEffects::Effects::AdjustSpyOperationChance::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2354490	GameEffects::Effects::AdjustSpyOperationChance::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x23544e0	GameEffects::Effects::AdjustSpyOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23545a0	GameEffects::Effects::AdjustSpyOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x23545c0	GameEffects::Effects::AdjustSpyOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x236d1b0	GameEffects::Effects::GrantSpy::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x236d230	GameEffects::Effects::GrantSpy::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x236d270	GameEffects::Effects::GrantSpy::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x23a8740	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23a87c0	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x23a8850	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x23aea60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Initialize	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
+0x23aeac0	GameEffects::Effects::KillEmergencyTargetSpyInCity::Apply	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
+0x23aec60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Remove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
+0x23aec70	GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
+0x23ce1b0	GameEffects::Effects::AdjustBoostAllSpies::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23ce270	GameEffects::Effects::AdjustBoostAllSpies::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x23ce2b0	GameEffects::Effects::AdjustBoostAllSpies::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2421040	GameCore::Unit::Espionage::ChangeEscapeBoost	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2421980	GameCore::Player::Espionage::ChangeGlobalOffenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x24219a0	GameCore::Player::Espionage::ChangeGlobalDefenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x24219d0	GameCore::Player::Espionage::ChangeExtraStealTechBoosts	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2428e90	GameCore::Definition::UnitOperation::IsOffensive	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Supplied definition flag.
+0x242b1f0	GameCore::Unit::Espionage::ChangeBoostAllSpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x242b200	GameCore::Unit::Espionage::ChangeNerfAllEnemySpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x27cf200	Simulation::Elimination::Captivity::GetNumSpiesCaptured	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-
+0x27cf210	Simulation::Elimination::Captivity::GetNthCapturedSpy	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-
+0x2af0d00	GameCore::Player::Espionage::Reset	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Supply the same captivity as the world.
+0x2af0f20	GameCore::Player::Espionage::Assign	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Assignment of gameplay state. Captivity passed separately.
+0x2af1000	GameCore::Player::Espionage::Initialize	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Supplied owner and captivity, stable pointers. Release subscriptions before rebinding.
+0x2af16b0	GameCore::Player::Espionage::OnCityCaptured	tests/GameCore/Unit/Espionage.cpp captured_city	implemented	Host supplies capture signal, roster and operation managers. Manager slot 0x70 is Clear.
+0x2af18f0	GameCore::Player::Espionage::OnSpySuccessful	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Bound player and live CityYields. Resolved yield indices.
+0x2af19f0	GameCore::Player::Espionage::Uninitialize	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Paired with Initialize.
+0x2af1f30	GameCore::Player::Espionage::ChangeSpyCapacity	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Major flag initialized from slot configuration.
+0x2af3060	GameCore::Player::Espionage::AddCounterSpyYieldAwardPerLevel	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index.
+0x2af3090	GameCore::Player::Espionage::RemoveCounterSpyYieldAwardPerLevel	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index. Remove first row matching any field.
+0x2af3260	GameCore::Player::Espionage::ChangeTargetCitySpyYieldPercent	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index. Zero rows retained.
+0x2af3360	GameCore::Player::Espionage::GetTargetCitySpyYieldPercent	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved yield index.
+0x2af47c0	GameCore::Player::Espionage::GetPlayer	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Initialized parent.
+0x2af4a30	GameCore::Unit::Espionage::GetBoostAllSpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2af4a40	GameCore::Unit::Espionage::GetNerfAllEnemySpies	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2af4be0	GameCore::Player::Espionage::EditPlayer	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	Initialized parent.
+0x2be73c0	GameCore::Rules::Espionage::Shared::Instance::GetEscapeResult	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Gameplay RNG. Configured thresholds with valid dice-table indices.
+0x2be74c0	GameCore::Rules::Espionage::Shared::Instance::GetEscapeResultsArray	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Configured thresholds with valid dice-table indices.
+0x2be8ba0	GameCore::Rules::Espionage::Shared::Instance::ResolveEscape	tests/GameCore/Unit/Espionage.cpp escape_resolution	implemented	Externally selected valid route. Requires stable city, spy, capital lookup and delayed removal. Localization excluded.
+0x2be90e0	GameCore::Rules::Espionage::Shared::Instance::ArePoliceInPosition	tests/GameCore/Unit/Espionage.cpp police_and_loot	implemented	Live districts, supplied travel times. Uses equivalent EventChoices weighted draw.
+0x2be92d0	GameCore::Rules::Espionage::Shared::Instance::AwardLoot	tests/GameCore/Unit/Espionage.cpp police_and_loot	implemented	Supplied live gold, technology, culture and signal bindings.
+0x2be9920	GameCore::Rules::Espionage::Shared::Instance::ComputeEscapeNeededDieRoll	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
+0x2bea380	GameCore::Player::Espionage::GetGlobalOffenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2bea3c0	GameCore::Player::Espionage::GetGlobalDefenseBonus	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x2bea3f0	Simulation::SpyOperations::EscapeRules::BaseChance	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea400	Simulation::SpyOperations::EscapeRules::LevelBoost	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea410	GameCore::Unit::Espionage::GetEscapeBoost	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2bea420	Simulation::SpyOperations::EscapeRules::CounterspyLevelModifier	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
+0x2bea430	Simulation::SpyOperations::EscapeRules::PoliceCorrectModifier	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Supplied global parameter.
+0x2c16000	GameCore::Unit::Espionage::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Unit parent bound at construction.
+0x2c16040	GameCore::Unit::Espionage::Reset	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2c160c0	GameCore::Unit::Espionage::AddEspionageBonus	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2c16140	GameCore::Unit::Espionage::RemoveEspionageBonus	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
+0x2c6e4a0	Simulation::Elimination::Captivity::GetCapturedSpies	tests/GameCore/Unit/Espionage.cpp player_lifecycle	implemented	-

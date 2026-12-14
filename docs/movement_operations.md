@@ -8,7 +8,7 @@ and [unit queue](skip_turn.md).
 
 Load the operation definitions in collection order. Give
 `Registry::RegisterAvailable` a `Worlds` with `movement` pointing to a
-`movement_operations::World` for Move To Unit and Swap Units. The
+`Simulation::MovementOperations::World` for Move To Unit and Swap Units. The
 `WaitFor::Register(registry, world)` handler uses only the unit lookup.
 `RouteTo::Register(registry)`, Embark and Disembark require no world.
 Bind each unit's context to the registry. Keep the worlds, registry, units
@@ -93,7 +93,7 @@ next effect. There is no rollback.
 
 ## Automate Explore
 
-Bind `Worlds::exploration` to a live `movement_operations::Exploration`.
+Bind `Worlds::exploration` to a live `Simulation::MovementOperations::Exploration`.
 The caller supplies `find_exploration_point` and `get_influence` for the
 owner, and `can_promote` for the live unit. Set the resolved formation class
 and domain on the movement unit. Movement uses the same formation, path

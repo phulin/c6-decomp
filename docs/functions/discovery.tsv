@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x2b31dd0	c6::initialization::Player::HasFoundContinent	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2b31e10	c6::initialization::Player::SetHasFoundContinent	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2b31e60	c6::initialization::Player::GetRevealedFeature	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2b31ea0	c6::initialization::Player::SetRevealedFeature	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2b31f30	c6::initialization::Player::HasEncountered	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2b31f50	c6::initialization::Player::SetHasEncountered	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x242d2b0	c6::initialization::Player::HasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2bc5860	c6::initialization::Player::SetHasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
-0x2a4e530	c6::initialization::UnitContainer::GetLayerCount	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
-0x2424230	c6::initialization::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
-0x2a4e770	c6::initialization::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
-0x20f3320	c6::plot_yield::Plot::GetContinentType	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
-0x2bca550	c6::plot_yield::Plot::IsGoodyNotify	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
-0x2bc5850	c6::religion::PlayerReligion::GetNaturalWonderRelic	tests/GameCore/Player/Discovery.cpp contents	implemented	Live player religion.
-0x2c15810	c6::visibility::Discovery::GetUnit	tests/GameCore/Player/Discovery.cpp units	implemented	Ordinary roster only.
-0x2bf4940	c6::visibility::Discovery::ViewUnit	tests/GameCore/Player/Discovery.cpp units	implemented	Ordinary roster only.
-0x2bf49d0	c6::visibility::Discovery::ViewUnit	tests/GameCore/Player/Discovery.cpp units, clan_movement	implemented	Live clan sightings or supplied callback.
-0x2bc3790	c6::visibility::Manager::ViewPlotContents	tests/GameCore/Player/Discovery.cpp contents, first_contact, wonder_relic, columns	implemented	Live unit and plot state, optional diplomacy and relic managers. Supplied signal recipients.
-0x1fe4df0	c6::initialization::StartingUnit::GetBarbarianTribeIndex	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x263d340	c6::BarbarianManager::GetPlayer	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x282eec0	c6::BarbarianManager::IsPlotBarbarianCamp	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x20a8e70	c6::BarbarianTribe::GetCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2830fe0	c6::BarbarianManager::GetTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2831020	c6::BarbarianManager::EditTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x263cf10	c6::BarbarianManager::GetTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2831070	c6::BarbarianManager::GetTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x28310f0	c6::BarbarianManager::EditTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x263d2a0	c6::BarbarianManager::GetTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x282cbc0	c6::HigherInciteWeight	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
-0x2829c60	c6::StableSortItems	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
-0x2708fc0	c6::BarbarianTribe::GetInciteTargets	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
-0x2828810	c6::BarbarianTribe::AddInciteTarget	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
-0x2828880	c6::BarbarianTribe::GetAvailableInciteTargetsForPlayer	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Current diplomacy records stand for allocated players.
-0x2828950	c6::BarbarianTribe::SelectInciteTarget	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Current diplomacy records stand for allocated players.
-0x2637890	c6::Clans::IsActive	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2639ab0	c6::Clans::OnForeignUnitMovedNearCamp	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2639930	c6::Clans::OnViewForeignUnit	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
-0x2bf53f0	c6::visibility::Discovery::VisitCamp	tests/GameCore/Player/Discovery.cpp clan_movement, placement_and_resources, first_contact	implemented	Live roster, visibility and camp improvements. Prior location unused.
-0x2bf4a70	c6::visibility::Discovery::UnitMoved	tests/GameCore/Player/Discovery.cpp clan_movement, placement_and_resources, first_contact	implemented	Live roster, visibility and camp improvements. Prior location unused.
+0x2b31dd0	GameCore::Player::Instance::HasFoundContinent	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31e10	GameCore::Player::Instance::SetHasFoundContinent	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31e60	GameCore::Player::Instance::GetRevealedFeature	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31ea0	GameCore::Player::Instance::SetRevealedFeature	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31f30	GameCore::Player::Instance::HasEncountered	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2b31f50	GameCore::Player::Instance::SetHasEncountered	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x242d2b0	GameCore::Player::Instance::HasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2bc5860	GameCore::Player::Instance::SetHasCircumnavigatedWorld	tests/GameCore/Player/Discovery.cpp memory	implemented	Definition-sized vectors.
+0x2a4e530	GameCore::Map::UnitContainer::GetLayerCount	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
+0x2424230	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
+0x2a4e770	GameCore::Map::UnitContainer::GetUnitsByIndex	tests/GameCore/Player/Discovery.cpp units	implemented	Sparse layers in insertion order.
+0x20f3320	Simulation::PlotYield::Plot::GetContinentType	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
+0x2bca550	Simulation::PlotYield::Plot::IsGoodyNotify	tests/GameCore/Player/Discovery.cpp memory	implemented	Resolved plot and definition data.
+0x2bc5850	GameCore::Player::Religion::GetNaturalWonderRelic	tests/GameCore/Player/Discovery.cpp contents	implemented	Live player religion.
+0x2c15810	Simulation::Visibility::Discovery::GetUnit	tests/GameCore/Player/Discovery.cpp units	implemented	Ordinary roster only.
+0x2bf4940	Simulation::Visibility::Discovery::ViewUnit	tests/GameCore/Player/Discovery.cpp units	implemented	Ordinary roster only.
+0x2bf49d0	Simulation::Visibility::Discovery::ViewUnit	tests/GameCore/Player/Discovery.cpp units, clan_movement	implemented	Live clan sightings or supplied callback.
+0x2bc3790	GameCore::Map::Player::Visibility::Manager::ViewPlotContents	tests/GameCore/Player/Discovery.cpp contents, first_contact, wonder_relic, columns	implemented	Live unit and plot state, optional diplomacy and relic managers. Supplied signal recipients.
+0x1fe4df0	GameCore::Unit::Instance::GetBarbarianTribeIndex	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x263d340	GameCore::Barbarian::Manager::GetPlayer	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x282eec0	GameCore::Barbarian::Manager::IsPlotBarbarianCamp	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x20a8e70	GameCore::Barbarian::Instance::GetCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2830fe0	GameCore::Barbarian::Manager::GetTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2831020	GameCore::Barbarian::Manager::EditTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x263cf10	GameCore::Barbarian::Manager::GetTribe	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2831070	GameCore::Barbarian::Manager::GetTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x28310f0	GameCore::Barbarian::Manager::EditTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x263d2a0	GameCore::Barbarian::Manager::GetTribeByCampLocation	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x282cbc0	Simulation::HigherInciteWeight	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
+0x2829c60	Simulation::StableSortItems	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
+0x2708fc0	GameCore::Barbarian::Instance::GetInciteTargets	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
+0x2828810	GameCore::Barbarian::Instance::AddInciteTarget	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Signed weights, stable descending order.
+0x2828880	GameCore::Barbarian::Instance::GetAvailableInciteTargetsForPlayer	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Current diplomacy records stand for allocated players.
+0x2828950	GameCore::Barbarian::Instance::SelectInciteTarget	tests/GameCore/Player/Discovery.cpp incite_targets	implemented	Current diplomacy records stand for allocated players.
+0x2637890	GameCore::Barbarian::ClansManager::IsActive	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2639ab0	GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2639930	GameCore::Barbarian::ClansManager::OnViewForeignUnit	tests/GameCore/Player/Discovery.cpp clan_movement	implemented	Live map, clan roster, affiliation and resolved capability.
+0x2bf53f0	Simulation::Visibility::Discovery::VisitCamp	tests/GameCore/Player/Discovery.cpp clan_movement, placement_and_resources, first_contact	implemented	Live roster, visibility and camp improvements. Prior location unused.
+0x2bf4a70	Simulation::Visibility::Discovery::UnitMoved	tests/GameCore/Player/Discovery.cpp clan_movement, placement_and_resources, first_contact	implemented	Live roster, visibility and camp improvements. Prior location unused.

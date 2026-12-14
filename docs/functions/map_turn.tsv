@@ -1,82 +1,82 @@
 rva	implementation	test	status	limits
-0x21d5990	c6::map_turn::RiverManager::GetRiverTypes	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
-0x21d59e0	c6::map_turn::RiverManager::GetRiver	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
-0x2a13560	c6::map_turn::RiverManager::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
-0x2a13670	c6::world::Volcano::GetAffectedPlots	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Initialized affected list
-0x2d61470	c6::plot_yield::River::GetID	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized instance ID.
-0x2d66ff0	c6::plot_yield::River::GetType	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized named river type.
-0x2dd1e90	c6::world::Volcano::StoreVolcanoData	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	Initialized random event rows, configured realism and game speed. Nonzero Q8 divisors.
-0x2dd2150	c6::world::Volcano::GetEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	-
-0x2dd21a0	c6::world::Volcano::SetErupting	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
-0x2dd2410	c6::world::Volcano::DoTurn	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd2670	c6::world::Volcano::IsErupting	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Supplied current turn
-0x2dd26e0	c6::world::NaturalWonderVolcano::GetEruptions	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	-
-0x2dd2730	c6::world::NaturalWonderVolcano::SetErupting	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
-0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Supplied current turn
-0x2dd2a50	c6::map_turn::FeatureManager::Get	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
-0x2dd2a70	c6::map_turn::FeatureManager::Get(const components::Map* parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
-0x2dd2a90	c6::map_turn::FeatureManager::Get(const components::Map& parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
-0x2dd2ab0	c6::map_turn::FeatureManager::Edit	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
-0x2dd2ad0	c6::map_turn::FeatureManager::Edit(components::Map* parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
-0x2dd2af0	c6::map_turn::FeatureManager::Edit(components::Map& parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
-0x2dd2b10	c6::map_turn::FeatureManager::RegisterComponent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Map-local component index and supplied factory.
-0x2dd2ea0	c6::map_turn::VolcanoManager::Initialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2eb0	c6::map_turn::VolcanoManager::Uninitialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd2ec0	c6::map_turn::VolcanoManager::Reset	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd32b0	c6::map_turn::VolcanoManager::RebuildVolcanoMap	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd33f0	c6::map_turn::FeatureManager::CalculateSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
-0x2dd3610	c6::map_turn::FeatureManager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2dd3630	c6::map_turn::FeatureManager::UpdateVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Supplied current turn and reporting subscribers
-0x2dd5c30	c6::world::Volcanoes::MarkErupted	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
-0x2dd5d50	c6::world::Volcanoes::GetVolcano	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd5e00	c6::world::Volcanoes::GetVolcanoTypeAtIndex	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd5e50	c6::map_turn::VolcanoManager::GetVolcanoType	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd5f60	c6::world::Volcanoes::GetVolcanosEffecting	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd6300	c6::world::Volcanoes::GetVolcanoLocation	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Initialized volcano indices
-0x2dd6510	c6::world::Volcanoes::GetTotalVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd65d0	c6::world::Volcanoes::GetNumEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
-0x2dd6680	c6::map_turn::VolcanoManager::CanSufferEruption	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6760	c6::map_turn::VolcanoManager::IsActive	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6790	c6::map_turn::VolcanoManager::IsErupting	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
-0x2dd67e0	c6::map_turn::VolcanoManager::IsAffectedByEruption	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
-0x2dd68f0	c6::map_turn::FeatureManager::GetEruptionSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied revelation query
-0x2dd69a0	c6::map_turn::VolcanoManager::IsTileEruptionSusceptible	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
-0x2dd6a70	c6::world::Volcanoes::GetVolcanicPeriod	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	Nonnegative minimum severity and nonzero stored Q8 periods.
-0x2dd6c90	c6::world::Volcanoes::GetDefaultEruptionDuration	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
-0x2dd6cb0	c6::map_turn::FeatureManager::GetAffectedNaturalWonderPlots	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Live plot rules, wonder footprints of at most six tiles
-0x2dd7f90	c6::world::Volcanoes::GetNaturalWonderVolcanoLocation	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Initialized wonder footprints
-0x2dd8060	c6::world::Volcanoes::MarkEruptedNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
-0x2dd8110	c6::world::Volcanoes::GetNumNaturalWondersEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
-0x2dd86a0	c6::map_turn::StoreVolcanoPlot::operator()	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd86d0	c6::map_turn::NamedVolcano::operator()	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd9250	c6::world::Volcano::Volcano()	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
-0x2dd9610	c6::world::Volcano::GetEruptionPeriods	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd9760	c6::world::NaturalWonderVolcano::NaturalWonderVolcano()	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
-0x2dd9a40	c6::world::Volcano::IsNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd9a80	c6::world::NaturalWonderVolcano::IsNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd9b50	c6::world::Volcanoes::GetNumVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2dd9b60	c6::world::Volcanoes::GetNumNaturalWonderVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
-0x2ddcd40	c6::world::Volcano::Volcano(Volcano&&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
-0x2dde5f0	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(NaturalWonderVolcano&&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
-0x2de2640	c6::world::NaturalWonderVolcano::NaturalWonderVolcano(const NaturalWonderVolcano&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage for site data.
-0x2de2bf0	c6::world::Volcano::Volcano(const Volcano&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage for site data.
-0x2de4290	c6::plot_yield::River::SetFlooded	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Optional reporting subscriber and visibility lookup
-0x2de4450	c6::plot_yield::River::IsFlooded	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Supplied current turn
-0x2de44b0	c6::plot_yield::River::DoTurn	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2de4640	c6::plot_yield::River::IsPlotInFloodplain	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
-0x2de4f50	c6::map_turn::RiverDataModel::GetRiver	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
-0x2de5020	c6::map_turn::RiverDataModel::GetRiverByID	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized instances in model order.
-0x2de50e0	c6::map_turn::RiverDataModel::GetRiverTypes	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
-0x2de5930	c6::map_turn::RiverDataModel::GetFloodplainLocation	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Initialized floodplain indices
-0x2de5b00	c6::map_turn::RiverDataModel::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
-0x2de5b50	c6::map_turn::RiverDataModel::GetRiverInstanceForFloodplain	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	River model order
-0x2de5c50	c6::map_turn::RiverDataModel::IsFlooded	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn
-0x2de67b0	c6::map_turn::RiverManager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
-0x2de67c0	c6::map_turn::RiverManager::UpdateFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn and reporting subscribers
-0x2de92a0	c6::map_turn::RiverManager::MarkFlooded	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
-0x2de95e0	c6::map_turn::RiverManager::DamageAllStructures	tests/GameCore/Unit/Espionage.cpp river_damage	implemented	Bound damage manager on the same map. Requires a valid river type.
-0x2de9780	c6::map_turn::RiverManager::GetDefaultFloodDuration	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
-0x2de9d00	c6::plot_yield::River::IsFloodable	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
-0x2de9d20	c6::plot_yield::River::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
-0x2dea170	c6::map_turn::RiverManager::GetFloodplainLocation	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Initialized floodplain indices
+0x21d5990	GameCore::Map::River::Manager::GetRiverTypes	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
+0x21d59e0	GameCore::Map::River::Manager::GetRiver	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
+0x2a13560	GameCore::Map::River::Manager::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
+0x2a13670	GameCore::Map::Feature::Volcano::GetAffectedPlots	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Initialized affected list
+0x2d61470	GameCore::Map::River::Instance::GetID	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized instance ID.
+0x2d66ff0	GameCore::Map::River::Instance::GetType	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized named river type.
+0x2dd1e90	GameCore::Map::Feature::Volcano::StoreVolcanoData	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	Initialized random event rows, configured realism and game speed. Nonzero Q8 divisors.
+0x2dd2150	GameCore::Map::Feature::Volcano::GetEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	-
+0x2dd21a0	GameCore::Map::Feature::Volcano::SetErupting	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2410	GameCore::Map::Feature::Volcano::DoTurn	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd2670	GameCore::Map::Feature::Volcano::IsErupting	tests/GameCore/Map/Feature/Manager.cpp volcano	implemented	Supplied current turn
+0x2dd26e0	GameCore::Map::Feature::NaturalWonderVolcano::GetEruptions	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	-
+0x2dd2730	GameCore::Map::Feature::NaturalWonderVolcano::SetErupting	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Optional reporting subscriber and visibility lookup
+0x2dd2880	GameCore::Map::Feature::NaturalWonderVolcano::DoTurn	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd29e0	GameCore::Map::Feature::NaturalWonderVolcano::IsErupting	tests/GameCore/Map/Feature/Manager.cpp wonder	implemented	Supplied current turn
+0x2dd2a50	GameCore::Map::Feature::Manager::Get	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2a70	GameCore::Map::Feature::Manager::Get(const Simulation::Components::Map* parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2a90	GameCore::Map::Feature::Manager::Get(const Simulation::Components::Map& parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2ab0	GameCore::Map::Feature::Manager::Edit	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2ad0	GameCore::Map::Feature::Manager::Edit(Simulation::Components::Map* parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2af0	GameCore::Map::Feature::Manager::Edit(Simulation::Components::Map& parent)	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2b10	GameCore::Map::Feature::Manager::RegisterComponent	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Map-local component index and supplied factory.
+0x2dd2ea0	Simulation::MapTurn::VolcanoManager::Initialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd2eb0	Simulation::MapTurn::VolcanoManager::Uninitialize	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd2ec0	Simulation::MapTurn::VolcanoManager::Reset	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd32b0	Simulation::MapTurn::VolcanoManager::RebuildVolcanoMap	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd33f0	GameCore::Map::Feature::Manager::CalculateSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Initialized affected lists and wonder footprints
+0x2dd3610	GameCore::Map::Feature::Manager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2dd3630	GameCore::Map::Feature::Manager::UpdateVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Supplied current turn and reporting subscribers
+0x2dd5c30	Simulation::World::Volcanoes::MarkErupted	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd5d50	Simulation::World::Volcanoes::GetVolcano	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd5e00	Simulation::World::Volcanoes::GetVolcanoTypeAtIndex	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd5e50	Simulation::MapTurn::VolcanoManager::GetVolcanoType	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd5f60	Simulation::World::Volcanoes::GetVolcanosEffecting	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd6300	Simulation::World::Volcanoes::GetVolcanoLocation	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Initialized volcano indices
+0x2dd6510	Simulation::World::Volcanoes::GetTotalVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd65d0	Simulation::World::Volcanoes::GetNumEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
+0x2dd6680	Simulation::MapTurn::VolcanoManager::CanSufferEruption	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6760	Simulation::MapTurn::VolcanoManager::IsActive	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6790	Simulation::MapTurn::VolcanoManager::IsErupting	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
+0x2dd67e0	Simulation::MapTurn::VolcanoManager::IsAffectedByEruption	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers. Current turn supplied.
+0x2dd68f0	GameCore::Map::Feature::Manager::GetEruptionSusceptibleTiles	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Supplied revelation query
+0x2dd69a0	Simulation::MapTurn::VolcanoManager::IsTileEruptionSusceptible	tests/GameCore/Map/Plot/Instance.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
+0x2dd6a70	Simulation::World::Volcanoes::GetVolcanicPeriod	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	Nonnegative minimum severity and nonzero stored Q8 periods.
+0x2dd6c90	Simulation::World::Volcanoes::GetDefaultEruptionDuration	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
+0x2dd6cb0	GameCore::Map::Feature::Manager::GetAffectedNaturalWonderPlots	tests/GameCore/Map/Feature/Manager.cpp susceptible_tiles	implemented	Live plot rules, wonder footprints of at most six tiles
+0x2dd7f90	Simulation::World::Volcanoes::GetNaturalWonderVolcanoLocation	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Initialized wonder footprints
+0x2dd8060	Simulation::World::Volcanoes::MarkEruptedNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	Optional reporting subscriber and visibility lookup
+0x2dd8110	Simulation::World::Volcanoes::GetNumNaturalWondersEruptions	tests/GameCore/Map/Feature/Manager.cpp volcano_history	implemented	-
+0x2dd86a0	Simulation::MapTurn::StoreVolcanoPlot::operator()	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd86d0	Simulation::MapTurn::NamedVolcano::operator()	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd9250	GameCore::Map::Feature::Volcano::Volcano()	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
+0x2dd9610	GameCore::Map::Feature::Volcano::GetEruptionPeriods	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd9760	GameCore::Map::Feature::NaturalWonderVolcano::NaturalWonderVolcano()	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	XP2 initializes owned containers. Local scalar defaults cover fields set by placement.
+0x2dd9a40	GameCore::Map::Feature::Volcano::IsNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd9a80	GameCore::Map::Feature::NaturalWonderVolcano::IsNaturalWonder	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd9b50	Simulation::World::Volcanoes::GetNumVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2dd9b60	Simulation::World::Volcanoes::GetNumNaturalWonderVolcanoes	tests/GameCore/Map/Feature/Manager.cpp volcano_data	implemented	-
+0x2ddcd40	GameCore::Map::Feature::Volcano::Volcano(Volcano&&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2dde5f0	GameCore::Map::Feature::NaturalWonderVolcano::NaturalWonderVolcano(NaturalWonderVolcano&&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage transfer. Moved-from storage unspecified.
+0x2de2640	GameCore::Map::Feature::NaturalWonderVolcano::NaturalWonderVolcano(const NaturalWonderVolcano&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage for site data.
+0x2de2bf0	GameCore::Map::Feature::Volcano::Volcano(const Volcano&)	tests/GameCore/Map/Feature/Manager.cpp volcano_records	implemented	Standard storage for site data.
+0x2de4290	GameCore::Map::River::Instance::SetFlooded	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Optional reporting subscriber and visibility lookup
+0x2de4450	GameCore::Map::River::Instance::IsFlooded	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Supplied current turn
+0x2de44b0	GameCore::Map::River::Instance::DoTurn	tests/GameCore/Map/Feature/Manager.cpp river	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de4640	GameCore::Map::River::Instance::IsPlotInFloodplain	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
+0x2de4f50	GameCore::Map::River::RiverDataModel::GetRiver	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
+0x2de5020	GameCore::Map::River::RiverDataModel::GetRiverByID	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Initialized instances in model order.
+0x2de50e0	GameCore::Map::River::RiverDataModel::GetRiverTypes	tests/GameCore/Map/Feature/Manager.cpp river_types	implemented	Ordered plot IDs from supplied data or live river edge edits.
+0x2de5930	GameCore::Map::River::RiverDataModel::GetFloodplainLocation	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Initialized floodplain indices
+0x2de5b00	GameCore::Map::River::RiverDataModel::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
+0x2de5b50	GameCore::Map::River::RiverDataModel::GetRiverInstanceForFloodplain	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	River model order
+0x2de5c50	GameCore::Map::River::RiverDataModel::IsFlooded	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn
+0x2de67b0	GameCore::Map::River::Manager::DoTurn	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
+0x2de67c0	GameCore::Map::River::Manager::UpdateFloods	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Supplied current turn and reporting subscribers
+0x2de92a0	GameCore::Map::River::Manager::MarkFlooded	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Prevention supplied by caller, optional reporting subscriber
+0x2de95e0	GameCore::Map::River::Manager::DamageAllStructures	tests/GameCore/Unit/Espionage.cpp river_damage	implemented	Bound damage manager on the same map. Requires a valid river type.
+0x2de9780	GameCore::Map::River::Manager::GetDefaultFloodDuration	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	-
+0x2de9d00	GameCore::Map::River::Instance::IsFloodable	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
+0x2de9d20	GameCore::Map::River::Instance::GetNumFloods	tests/GameCore/Map/Feature/Manager.cpp river	implemented	-
+0x2dea170	GameCore::Map::River::Manager::GetFloodplainLocation	tests/GameCore/Map/Feature/Manager.cpp river_manager	implemented	Initialized floodplain indices

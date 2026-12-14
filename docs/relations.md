@@ -76,7 +76,7 @@ rules to Congress. The caller owns the lifetime of all bindings.
 
 ## Bindings
 
-Use one `diplomacy::DiplomaticRelations` per game and bind
+Use one `GameCore::Game::DiplomaticRelations` per game and bind
 `players[id]` to the same [PlayerDiplomacy](diplomacy.md) used for upkeep.
 Pass ordered living major IDs to `DoTurn` and keep `ever_alive_majors`
 current, including eliminated players. Supply valid slots for both lists.
@@ -87,7 +87,7 @@ include declaration turns, defensive pacts, grievances and tension.
 
 Use `SetHasMet` to update both player views. Initial contacts must be
 symmetric since the lower ID's flag supplies the global query. Use
-`PlayerDiplomacy::SetHasAllied` for an ordinary alliance transition.
+`GameCore::Player::Diplomacy::SetHasAllied` for an ordinary alliance transition.
 It updates both alliance flags and handles open border counts. When
 loading existing state, synchronize player war and alliance flags with
 the global table. Movement placement and other consumers that own copies

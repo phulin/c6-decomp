@@ -1,22 +1,22 @@
 rva	implementation	test	status	limits
-0x1fe2430	c6::plot_yield::Plot::GetImprovementType	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x242e6d0	c6::found_city::Plot::GetImprovementOwner	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x1fe2440	c6::plot_yield::Plot::IsImprovementPillaged	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d310	c6::plot_yield::Improvement::IsGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bca510	c6::plot_yield::Plot::IsGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x28325a0	c6::builder::Improvement::IsBarbarianCamp	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bec0e0	c6::builder::Improvement::IsRemoveOnEntry	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263dac0	c6::builder::Improvement::GetDispersalGold	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d1d0	c6::builder::Improvement::GetImprovementOnRemoveHash	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2a3d0b0	c6::builder::World::GetBarbarianCampImprovement	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2c27420	c6::initialization::StartingUnit::IsBarbarian	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x200ddf0	c6::initialization::UnitType::IsMakeTradeRoute	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d2f0	c6::initialization::GrantPlayer::GetModifiedGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263dad0	c6::Treasury::GetGoldDispersalForImprovmenet	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d2e0	c6::religion::PlayerReligion::GetFaithFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d330	c6::initialization::GrantPlayer::GetHealingFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x2bebd00	c6::improvement_entry::Rules::HandleImprovementVisUpdates	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2bebfa0	c6::improvement_entry::Rules::ApplyDamageAt	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2beb550	c6::improvement_entry::Rules::UnitTakeMovementDamage	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
-0x2bea9e0	c6::improvement_entry::Rules::UnitActivateImprovement	tests/GameCore/Map/Improvement/Entry.cpp activation, owner_and_placement, live_entry, annex	implemented	Live village and clan handlers or host callbacks. Optional stats. Localized reports omitted.
-0x2bea990	c6::improvement_entry::Rules::UnitMoved	tests/GameCore/Map/Improvement/Entry.cpp owner_and_placement	implemented	Live roster, activation and damage.
+0x1fe2430	Simulation::PlotYield::Plot::GetImprovementType	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x242e6d0	GameCore::Map::Plot::CityAttributes::GetImprovementOwner	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x1fe2440	Simulation::PlotYield::Plot::IsImprovementPillaged	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d310	Simulation::PlotYield::Improvement::IsGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bca510	Simulation::PlotYield::Plot::IsGoodyHut	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x28325a0	GameCore::Definition::Improvement_XP2::IsBarbarianCamp	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bec0e0	GameCore::Definition::Improvement_XP2::IsRemoveOnEntry	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263dac0	GameCore::Definition::Improvement_XP2::GetDispersalGold	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d1d0	GameCore::Definition::Improvement_XP2::GetImprovementOnRemoveHash	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2a3d0b0	GameCore::Map::Improvement::Builder::GetBarbarianCampImprovement	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2c27420	GameCore::Unit::Instance::IsBarbarian	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x200ddf0	Simulation::Initialization::UnitType::IsMakeTradeRoute	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d2f0	Simulation::Initialization::GrantPlayer::GetModifiedGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263dad0	GameCore::Player::Treasury::GetGoldDispersalForImprovmenet	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d2e0	GameCore::Player::Religion::GetFaithFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d330	Simulation::Initialization::GrantPlayer::GetHealingFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x2bebd00	Simulation::ImprovementEntry::Rules::HandleImprovementVisUpdates	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2bebfa0	Simulation::ImprovementEntry::Rules::ApplyDamageAt	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2beb550	Simulation::ImprovementEntry::Rules::UnitTakeMovementDamage	tests/GameCore/Map/Improvement/Entry.cpp movement_damage	implemented	Live owner, war and property inputs. External effect subscribers.
+0x2bea9e0	Simulation::ImprovementEntry::Rules::UnitActivateImprovement	tests/GameCore/Map/Improvement/Entry.cpp activation, owner_and_placement, live_entry, annex	implemented	Live village and clan handlers or host callbacks. Optional stats. Localized reports omitted.
+0x2bea990	Simulation::ImprovementEntry::Rules::UnitMoved	tests/GameCore/Map/Improvement/Entry.cpp owner_and_placement	implemented	Live roster, activation and damage.

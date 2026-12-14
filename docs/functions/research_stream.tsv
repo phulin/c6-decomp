@@ -1,52 +1,52 @@
 rva	implementation	test	status	limits
-0x2017150	c6::research::stream::HashToIndex	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
-0x20173b0	c6::research::stream::IndexToHash	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
-0x218fd60	c6::research::stream::ReadTechFlags	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x218fe50	c6::research::stream::WriteTechFlags	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x2976e00	c6::research::stream::WriteCivicNode	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
-0x2976e60	c6::research::stream::ReadCivicNode	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
-0x2976ee0	c6::research::stream::WriteGreatWork	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the Great Work hashes. Synthetic records including historical types and names.
-0x2976f40	c6::research::stream::ReadGreatWork	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the Great Work hashes. Synthetic records including historical types and names.
-0x2977030	c6::research::stream::WriteCulture	tests/Serialization/ResearchStream.cpp graph, tests/research_stream.py	implemented	Bind the work store for nonempty collections. Archived v6 graph with no works.
-0x2977090	c6::research::stream::ReadCulture	tests/Serialization/ResearchStream.cpp graph, tests/research_stream.py	implemented	Bind the work store for nonempty collections. Archived v6 graph with no works.
-0x2a6dd30	c6::research::stream::WriteSlot	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6dd60	c6::research::stream::ReadSlot	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6dd90	c6::research::stream::WriteReplacement	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6dde0	c6::research::stream::ReadReplacement	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6de50	c6::research::stream::WriteSlotModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6dea0	c6::research::stream::ReadSlotModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6def0	c6::research::stream::WriteTourists	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6df20	c6::research::stream::ReadTourists	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6df50	c6::research::stream::WriteLocation	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6df90	c6::research::stream::ReadLocation	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6dfd0	c6::research::stream::WriteTrigger	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply building, district and improvement hashes.
-0x2a6e030	c6::research::stream::ReadTrigger	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply building, district and improvement hashes.
-0x2a6e090	c6::research::stream::WriteUnlock	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply feature and civic definitions.
-0x2a6e0d0	c6::research::stream::ReadUnlock	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply feature and civic definitions.
-0x2a6e110	c6::research::stream::WriteTourismFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e150	c6::research::stream::ReadTourismFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e190	c6::research::stream::WriteTourismModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e1e0	c6::research::stream::ReadTourismModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e230	c6::research::stream::WritePolicyFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e270	c6::research::stream::ReadPolicyFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a6e2b0	c6::research::stream::WriteBuildingFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the building hashes.
-0x2a6e2f0	c6::research::stream::ReadBuildingFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the building hashes.
-0x2a6e330	c6::research::stream::WritePlayerCulture	tests/Serialization/ResearchStream.cpp player_culture, tests/research_stream.py	implemented	Supply definitions and live policy state. Assumes 64 tourism entries and empty policy IDs in slot changes.
-0x2a6e880	c6::research::stream::ReadPlayerCulture	tests/Serialization/ResearchStream.cpp player_culture, previous_culture, tests/research_stream.py	implemented	Supply definitions and live policy state. Assumes 64 tourism entries and empty policy IDs in slot changes.
-0x2a7e160	c6::research::stream::WriteSlots	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a7e1d0	c6::research::stream::WriteCivicFlags	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2a7e260	c6::research::stream::WriteCivicProgress	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2a7ea50	c6::research::stream::ReadSlots	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
-0x2a7ead0	c6::research::stream::ReadCivicFlags	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2a7eb70	c6::research::stream::ReadCivicProgress	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2a8a770	c6::research::stream::ReadCivicQueue	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2a8a7e0	c6::research::stream::WriteCivicQueue	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
-0x2b89f90	c6::research::stream::WritePlayerTechs	tests/Serialization/ResearchStream.cpp technology, tests/research_stream.py	implemented	Supply the technology definitions in collection order.
-0x2b8a090	c6::research::stream::ReadPlayerTechs	tests/Serialization/ResearchStream.cpp technology, tests/research_stream.py	implemented	Supply the technology definitions in collection order.
-0x2b8dd50	c6::research::stream::WriteTechProgress	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x2b8de60	c6::research::stream::ReadTechProgress	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x2b8f610	c6::research::stream::ReadTechQueue	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x2b8f680	c6::research::stream::WriteTechQueue	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
-0x2ba09c0	c6::research::stream::ReadTreeManagement	tests/Serialization/ResearchStream.cpp technology	implemented	-
-0x2d4eb70	c6::research::stream::WriteCivic	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
-0x2d4eba0	c6::research::stream::ReadCivic	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x2017150	Simulation::Research::Stream::HashToIndex	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x20173b0	Simulation::Research::Stream::IndexToHash	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x218fd60	Simulation::Research::Stream::ReadTechFlags	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x218fe50	Simulation::Research::Stream::WriteTechFlags	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x2976e00	Simulation::Research::Stream::WriteCivicNode	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x2976e60	Simulation::Research::Stream::ReadCivicNode	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x2976ee0	Simulation::Research::Stream::WriteGreatWork	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the Great Work hashes. Synthetic records including historical types and names.
+0x2976f40	Simulation::Research::Stream::ReadGreatWork	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the Great Work hashes. Synthetic records including historical types and names.
+0x2977030	Simulation::Research::Stream::WriteCulture	tests/Serialization/ResearchStream.cpp graph, tests/research_stream.py	implemented	Bind the work store for nonempty collections. Archived v6 graph with no works.
+0x2977090	Simulation::Research::Stream::ReadCulture	tests/Serialization/ResearchStream.cpp graph, tests/research_stream.py	implemented	Bind the work store for nonempty collections. Archived v6 graph with no works.
+0x2a6dd30	Simulation::Research::Stream::WriteSlot	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6dd60	Simulation::Research::Stream::ReadSlot	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6dd90	Simulation::Research::Stream::WriteReplacement	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6dde0	Simulation::Research::Stream::ReadReplacement	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6de50	Simulation::Research::Stream::WriteSlotModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6dea0	Simulation::Research::Stream::ReadSlotModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6def0	Simulation::Research::Stream::WriteTourists	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6df20	Simulation::Research::Stream::ReadTourists	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6df50	Simulation::Research::Stream::WriteLocation	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6df90	Simulation::Research::Stream::ReadLocation	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6dfd0	Simulation::Research::Stream::WriteTrigger	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply building, district and improvement hashes.
+0x2a6e030	Simulation::Research::Stream::ReadTrigger	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply building, district and improvement hashes.
+0x2a6e090	Simulation::Research::Stream::WriteUnlock	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply feature and civic definitions.
+0x2a6e0d0	Simulation::Research::Stream::ReadUnlock	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply feature and civic definitions.
+0x2a6e110	Simulation::Research::Stream::WriteTourismFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e150	Simulation::Research::Stream::ReadTourismFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e190	Simulation::Research::Stream::WriteTourismModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e1e0	Simulation::Research::Stream::ReadTourismModifier	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e230	Simulation::Research::Stream::WritePolicyFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e270	Simulation::Research::Stream::ReadPolicyFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a6e2b0	Simulation::Research::Stream::WriteBuildingFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the building hashes.
+0x2a6e2f0	Simulation::Research::Stream::ReadBuildingFavor	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the building hashes.
+0x2a6e330	Simulation::Research::Stream::WritePlayerCulture	tests/Serialization/ResearchStream.cpp player_culture, tests/research_stream.py	implemented	Supply definitions and live policy state. Assumes 64 tourism entries and empty policy IDs in slot changes.
+0x2a6e880	Simulation::Research::Stream::ReadPlayerCulture	tests/Serialization/ResearchStream.cpp player_culture, previous_culture, tests/research_stream.py	implemented	Supply definitions and live policy state. Assumes 64 tourism entries and empty policy IDs in slot changes.
+0x2a7e160	Simulation::Research::Stream::WriteSlots	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a7e1d0	Simulation::Research::Stream::WriteCivicFlags	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2a7e260	Simulation::Research::Stream::WriteCivicProgress	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2a7ea50	Simulation::Research::Stream::ReadSlots	tests/Serialization/ResearchStream.cpp culture_fields	implemented	-
+0x2a7ead0	Simulation::Research::Stream::ReadCivicFlags	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2a7eb70	Simulation::Research::Stream::ReadCivicProgress	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2a8a770	Simulation::Research::Stream::ReadCivicQueue	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2a8a7e0	Simulation::Research::Stream::WriteCivicQueue	tests/Serialization/ResearchStream.cpp culture_fields	implemented	Supply the civic definitions in collection order.
+0x2b89f90	Simulation::Research::Stream::WritePlayerTechs	tests/Serialization/ResearchStream.cpp technology, tests/research_stream.py	implemented	Supply the technology definitions in collection order.
+0x2b8a090	Simulation::Research::Stream::ReadPlayerTechs	tests/Serialization/ResearchStream.cpp technology, tests/research_stream.py	implemented	Supply the technology definitions in collection order.
+0x2b8dd50	Simulation::Research::Stream::WriteTechProgress	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x2b8de60	Simulation::Research::Stream::ReadTechProgress	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x2b8f610	Simulation::Research::Stream::ReadTechQueue	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x2b8f680	Simulation::Research::Stream::WriteTechQueue	tests/Serialization/ResearchStream.cpp technology	implemented	Supply the technology definitions in collection order.
+0x2ba09c0	Simulation::Research::Stream::ReadTreeManagement	tests/Serialization/ResearchStream.cpp technology	implemented	-
+0x2d4eb70	Simulation::Research::Stream::WriteCivic	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.
+0x2d4eba0	Simulation::Research::Stream::ReadCivic	tests/Serialization/ResearchStream.cpp graph	implemented	Supply the civic definitions in collection order.

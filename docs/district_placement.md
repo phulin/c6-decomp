@@ -12,11 +12,11 @@ cover the admission, front and creation calls.
 
 ## Binding
 
-Create one `district_placement::World` over the [wonder](wonders.md) and
+Create one `Simulation::DistrictConstruction::World` over the [wonder](wonders.md) and
 [improvement](builder.md) map bindings and the district definition span.
-Keep one `PlayerDistrictProduction` per owner. For every city, keep a
-`district_placement::Construction` referencing the world and city, then call
-`Bind` with that city's `DistrictProduction`. These bindings and the shared
+Keep one `GameCore::Player::Districts` per owner. For every city, keep a
+`Simulation::DistrictConstruction::Construction` referencing the world and city, then call
+`Bind` with that city's `GameCore::City::Districts`. These bindings and the shared
 catalog must stay alive while the queue uses them. Binding initializes the
 modifier vectors, connects population and hazard queries, and installs a
 district cost count if the player has none. Supply definition indices in
@@ -265,7 +265,7 @@ cost and progress values parallel the existing recorded example in
 
 ## Availability and cost
 
-Bind `score::Player::zoning` to the same `PlayerDistrictProduction` that
+Bind `Simulation::Score::Player::zoning` to the same `GameCore::Player::Districts` that
 owns the player's district slots. The [district rules](functions/district_rules.tsv)
 use its definitions, knowledge queries and replacement table.
 `GetNumUniqueDistrictsAvailable` checks technology and civic eligibility
@@ -289,7 +289,7 @@ remain available for isolated queues.
 
 ## Ownership and effects
 
-Bind `found_city::World::lowlands` to the [climate manager](climate.md).
+Bind `GameCore::City::Placement::lowlands` to the [climate manager](climate.md).
 Its terrain and plot views must share the city's map. The ownership listener
 at `0x2bd5360` runs after the new plot owner is visible to yields. If the new
 city resolves, the listener reports any old protection before checking the

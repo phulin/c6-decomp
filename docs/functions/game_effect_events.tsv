@@ -1,23 +1,23 @@
 rva	implementation	test	status	limits
-0x23289f0	c6::modifiers::ObjectPool::ClearObjects	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x2335030	c6::modifiers::ObjectPool::ObjectPool	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23350c0	c6::modifiers::ObjectPool::GetNextInstanceId	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23350d0	c6::modifiers::ObjectPool::SetNextInstanceId	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23350e0	c6::modifiers::ObjectPool::Trim	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23353a0	c6::modifiers::ObjectPool::Share	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x2335530	c6::modifiers::ObjectPool::Append	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x2335770	c6::modifiers::ObjectPool::FindObject	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23357e0	c6::modifiers::ObjectPool::GetObjects	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x238c0a0	c6::modifiers::GameEventHandler::WhenUnitMoves	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
-0x23de2b0	c6::modifiers::events::GameplayEvents::GameplayEvents	tests/GameEffects/GameEvents.cpp registration	implemented	World Builder guard and 48 subscriptions across the split GameEventHandler adapters. Supply movement, roster, city, activation, alliance and commemoration sources. Governor and village signals carry resolved manager context. Bound agenda insertion emits the signal. Game start still requires external dispatch.
-0x23dfe20	c6::modifiers::GameEventHandler::Listen	tests/GameEffects/GameEvents.cpp movement_signals	implemented	-
-0x23e2db0	c6::modifiers::GameEventHandler::OnPlayerAgendaAdded_AttachGameEffects	tests/GameEffects/GameEvents.cpp agenda	implemented	Supply agenda indices and joined AgendaTraits and TraitModifiers rows. Visibility is a signed decimal ReasonVisibility override.
-0x23e6ff0	c6::modifiers::GameEventHandler::OnPrideMomentComplimented_AttachGameEffects	tests/GameEffects/GameEvents.cpp compliment	implemented	Supply Moment lookup by hash or index, commemoration names and ComplimentModifiers rows. Nonempty cases use synthetic rows.
-0x23e77a0	c6::modifiers::GameEventHandler::OnGreatWorkAdded_AttachGameEffects	tests/GameEffects/GameEvents.cpp works	implemented	Supply Great Work indices, hashes and GreatWorkModifiers rows. Nonempty cases use synthetic rows.
-0x23e7a70	c6::modifiers::GameEventHandler::OnGreatWorkRemoved_DetachGameEffects	tests/GameEffects/GameEvents.cpp works	implemented	Supply Great Work indices, hashes and modifier rows. A valid work destroys its city subtype owner even for empty results.
-0x23e7cf0	c6::modifiers::GameEventHandler::~GameEventHandler	tests/GameEffects/GameEvents.cpp movement_signals, registration	implemented	Unsubscribe closures model native handles.
-0x23e7dd0	c6::modifiers::GameEventHandler::WhenPlayerUnitMoves	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
-0x23f94b0	c6::modifiers::ObjectPool::Trim type predicate	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x23f94d0	c6::modifiers::ObjectPool::Trim instance predicate	tests/GameEffects/GameEvents.cpp pool	implemented	-
-0x2419f20	c6::modifiers::GameEventHandler::BindMovement unit callback	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
-0x241a060	c6::modifiers::GameEventHandler::BindMovement owner callback	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x23289f0	GameEffects::ObjectPool::ClearObjects	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x2335030	GameEffects::ObjectPool::ObjectPool	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23350c0	GameEffects::ObjectPool::GetNextInstanceId	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23350d0	GameEffects::ObjectPool::SetNextInstanceId	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23350e0	GameEffects::ObjectPool::Trim	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23353a0	GameEffects::ObjectPool::Share	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x2335530	GameEffects::ObjectPool::Append	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x2335770	GameEffects::ObjectPool::FindObject	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23357e0	GameEffects::ObjectPool::GetObjects	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x238c0a0	Simulation::Modifiers::GameEventHandler::WhenUnitMoves	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x23de2b0	Simulation::Modifiers::Events::GameplayEvents::GameplayEvents	tests/GameEffects/GameEvents.cpp registration	implemented	World Builder guard and 48 subscriptions across the split GameEventHandler adapters. Supply movement, roster, city, activation, alliance and commemoration sources. Governor and village signals carry resolved manager context. Bound agenda insertion emits the signal. Game start still requires external dispatch.
+0x23dfe20	Simulation::Modifiers::GameEventHandler::Listen	tests/GameEffects/GameEvents.cpp movement_signals	implemented	-
+0x23e2db0	Simulation::Modifiers::GameEventHandler::OnPlayerAgendaAdded_AttachGameEffects	tests/GameEffects/GameEvents.cpp agenda	implemented	Supply agenda indices and joined AgendaTraits and TraitModifiers rows. Visibility is a signed decimal ReasonVisibility override.
+0x23e6ff0	Simulation::Modifiers::GameEventHandler::OnPrideMomentComplimented_AttachGameEffects	tests/GameEffects/GameEvents.cpp compliment	implemented	Supply Moment lookup by hash or index, commemoration names and ComplimentModifiers rows. Nonempty cases use synthetic rows.
+0x23e77a0	Simulation::Modifiers::GameEventHandler::OnGreatWorkAdded_AttachGameEffects	tests/GameEffects/GameEvents.cpp works	implemented	Supply Great Work indices, hashes and GreatWorkModifiers rows. Nonempty cases use synthetic rows.
+0x23e7a70	Simulation::Modifiers::GameEventHandler::OnGreatWorkRemoved_DetachGameEffects	tests/GameEffects/GameEvents.cpp works	implemented	Supply Great Work indices, hashes and modifier rows. A valid work destroys its city subtype owner even for empty results.
+0x23e7cf0	Simulation::Modifiers::GameEventHandler::~GameEventHandler	tests/GameEffects/GameEvents.cpp movement_signals, registration	implemented	Unsubscribe closures model native handles.
+0x23e7dd0	Simulation::Modifiers::GameEventHandler::WhenPlayerUnitMoves	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x23f94b0	GameEffects::ObjectPool::Trim type predicate	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x23f94d0	GameEffects::ObjectPool::Trim instance predicate	tests/GameEffects/GameEvents.cpp pool	implemented	-
+0x2419f20	Simulation::Modifiers::GameEventHandler::BindMovement unit callback	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.
+0x241a060	Simulation::Modifiers::GameEventHandler::BindMovement owner callback	tests/GameEffects/GameEvents.cpp movement_signals	implemented	Movement signals use non-null unit references.

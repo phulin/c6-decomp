@@ -1,15 +1,15 @@
 rva	implementation	test	status	limits	assembly
-0x1fcca90	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
-0x1fe58f0	c6::initialization::Player::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
-0x1fccde0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
-0x20f31f0	c6::initialization::Player::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
-0x1fd02a0	c6::initialization::Player::GetSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
-0x200dc90	c6::AIController::GetCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
-0x201cf20	c6::AIController::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
-0x2021440	c6::AIController::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
-0x213c870	c6::AIController::SetRunPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
-0x2018e10	c6::AIControl::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
-0x201e410	c6::AIControl::CreateController	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Sequential controller IDs until native recycled allocation lands.	inline
+0x1fcca90	GameCore::Player::Instance::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fe58f0	GameCore::Player::Instance::GetAiControlManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fccde0	GameCore::Player::Instance::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x20f31f0	GameCore::Player::Instance::GetBehaviorTreeManager	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x1fd02a0	GameCore::Player::Instance::GetSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Borrowed player component.	-
+0x200dc90	GameCore::AI::Control::Instance::GetCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x201cf20	GameCore::AI::Control::Instance::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x2021440	GameCore::AI::Control::Instance::GetRecruitPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x213c870	GameCore::AI::Control::Instance::SetRunPriority	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x2018e10	GameCore::AI::Control::Manager::IsInitialized	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Existing controller view with borrowed virtual callbacks.	-
+0x201e410	GameCore::AI::Control::Manager::CreateController	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Sequential controller IDs until native recycled allocation lands.	inline
 0x213c5d0	GameCore::AI::Control::Callbacks::Callbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Native vptr initialization.	-
 0x213d490	GameCore::AI::Control::Callbacks::GetName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Static empty default name.	-
 0x26b3d20	GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks::BehaviorTreeControlCallbacks	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Base constructed before binding tree.	-
@@ -106,13 +106,13 @@ rva	implementation	test	status	limits	assembly
 0x26b34e0	GameCore::AI::BehaviorTree::BarbarianRecruiter::~BarbarianRecruiter	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Standard tag list destruction.	-
 0x213d500	GameCore::AI::Control::UnitEvaluator::UnitEvaluator	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Virtual base interface constructed by the recruiter.	-
 0x213d5d0	GameCore::AI::Control::UnitEvaluator::IsDoneRecruiting	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Base returns false even on a successful first pass.	-
-0x201f470	c6::AIControl::RecruitUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Supply live views in owner roster order, movement records and player signals. Multi-unit exit uses bound command and formation services. Command execution not exercised here.	-
-0x2827590	c6::BarbarianTribe::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Loaded force counts filtered through tribe HasUnit. Requires bound prerequisites for technology or civic tags.	-
-0x28276a0	c6::BarbarianTribe::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Borrow force references in definition order, name before type. Signed inclusive difficulty range, -1 wildcard.	-
-0x282ea30	c6::BarbarianManager::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Out-of-range slots leave the counts unchanged.	-
-0x282eb00	c6::BarbarianManager::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Null for invalid slot. No alive check.	-
-0x1fcce80	c6::initialization::Player::GetMilitaryAI	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Borrowed military component, m_pkMilitaryAI at +0x688.	-
-0x1fe2640	c6::initialization::Player::GetMilitaryAI	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Borrowed military component, m_pkMilitaryAI at +0x688.	-
+0x201f470	GameCore::AI::Control::Manager::RecruitUnits	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Supply live views in owner roster order, movement records and player signals. Multi-unit exit uses bound command and formation services. Command execution not exercised here.	-
+0x2827590	GameCore::Barbarian::Instance::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Loaded force counts filtered through tribe HasUnit. Requires bound prerequisites for technology or civic tags.	-
+0x28276a0	GameCore::Barbarian::Instance::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Borrow force references in definition order, name before type. Signed inclusive difficulty range, -1 wildcard.	-
+0x282ea30	GameCore::Barbarian::Manager::AdjustForceNeeded	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Out-of-range slots leave the counts unchanged.	-
+0x282eb00	GameCore::Barbarian::Manager::GetAttackForceForTribe	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Recruitment	implemented	Null for invalid slot. No alive check.	-
+0x1fcce80	GameCore::Player::Instance::GetMilitaryAI	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Borrowed military component, m_pkMilitaryAI at +0x688.	-
+0x1fe2640	GameCore::Player::Instance::GetMilitaryAI	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Borrowed military component, m_pkMilitaryAI at +0x688.	-
 0x26b6480	GameCore::AI::BehaviorTree::BehaviorTree::EditOperation	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Null without a manager. Attached managers require a bound player and military component.	-
 0x26b7000	GameCore::AI::BehaviorTree::BehaviorTree::AssignOperation	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	MoveAssignmentDo at 0x26c1470 dirties even repeated writes. Logical archive.	-
 0x26b7030	GameCore::AI::BehaviorTree::BehaviorTree::GetOperation	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Operations	implemented	Calls the mutable player getter and the const military lookup.	-

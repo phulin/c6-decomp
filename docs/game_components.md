@@ -9,7 +9,7 @@ The five-argument constructor binds the component registry to one
 map random stream, parent context and host services must outlive the game.
 
 ```cpp
-components::XP2Game owner(parent, resolve, config, map_random, effects);
+GameCore::XP2::Game::Instance owner(parent, resolve, config, map_random, effects);
 auto& state = *owner.state;
 auto& game = state.game;
 owner.RegisterComponents();
@@ -17,7 +17,7 @@ owner.CreateComponents();
 state.BindWorldTurn(turns);
 // Attach the map, player services and external decisions to game.
 game.InitializeGameInstance();
-initialization::GameStream stream{game, turns, state.pause, deals};
+Simulation::Initialization::GameStream stream{game, turns, state.pause, deals};
 // Bind stream.run and the external records before using the stream.
 stream.Uninitialize();
 ```
@@ -74,16 +74,16 @@ map signal calls, plus synthetic tests. No original engine was run.
 
 ## Standalone registry
 
-Construct `components::XP2Game` with a parent context and a resolver that
+Construct `GameCore::XP2::Game::Instance` with a parent context and a resolver that
 returns a factory for each group and name. Register components, then call
 `CreateComponents`. Bind the resulting game through
-`initialization::Initializer::components` before calling
+`Simulation::Initialization::Initializer::components` before calling
 `InitializeGameInstance`. This path dispatches rule initialization,
 game initialization and the new-game pass. The research graph bindings
 still take precedence at their configured indices. Without a registry,
 the existing Effects calls supply these passes.
 
-The `ECONOMIC` rule factory can return `components::EconomicRules`.
+The `ECONOMIC` rule factory can return `GameCore::Rules::Economic::Instance`.
 The pinned debug type identifies the unsigned last-read version cleared by
 `0x2be2e50`. Post-load leaves it alone. At `0x2be51e0` emergency gold per
 player uses the current era's chronology multiplied by the supplied

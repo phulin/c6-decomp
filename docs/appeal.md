@@ -8,7 +8,7 @@ Linux XP2 addresses with [direct tests](../tests/GameCore/Rules/Appeal/Instance.
 
 ## Bindings
 
-Construct `appeal::Instance` with the [planting manager](builder_operations.md).
+Construct `GameCore::Rules::Appeal::Instance` with the [planting manager](builder_operations.md).
 Use the same terrain, harvest, builder, city and player stores as the rest of
 the map. The yield definitions carry signed whole appeal contributions. The
 plot's district pointer, owner, city slot and building location must reflect
@@ -23,7 +23,7 @@ by owner. An omitted manager represents no assigned governors.
 * `BindWorkers(inputs)` uses the supplied worker locations in city order.
   Assignment refreshes the neighbors before the workability test.
 * Use `CityUpdater()` for the plot-index callbacks in `PillageEffects` and
-  `DistrictProduction`. Building completion, damage and repair first look
+  `GameCore::City::Districts`. Building completion, damage and repair first look
   for the pillage binding and then the district binding. For a plot object,
   call `Update(plot.GetLocation())`. Keep the instance and borrowed objects
   alive and at stable addresses while these bindings are in use.

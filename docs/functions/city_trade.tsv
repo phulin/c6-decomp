@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x20e07c0	c6::trade::Manager::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c77e0	c6::trade::CityTrade::InitializeLists	tests/GameCore/Player/Trade.cpp city_rates	implemented	Supplied yield count.
-0x28c79d0	c6::trade::CityTrade::CityTrade	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7ce0	c6::trade::CityTrade::Initialize	tests/GameCore/Player/Trade.cpp city_rates	implemented	City key represents the parent.
-0x28c7d80	c6::trade::CityTrade::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7de0	c6::trade::CityTrade::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7e30	c6::trade::CityTrade::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7e80	c6::trade::CityTrade::GetFlatYieldBonusToOthersForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7ed0	c6::trade::CityTrade::ChangeFlatYieldBonusToOthersForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7f10	c6::trade::CityTrade::GetFlatYieldBonusToOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7f60	c6::trade::CityTrade::ChangeFlatYieldBonusToOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7fa0	c6::trade::CityTrade::GetFlatYieldBonusFromOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c7ff0	c6::trade::CityTrade::ChangeFlatYieldBonusFromOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8030	c6::trade::CityTrade::GetFlatYieldBonusForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8080	c6::trade::CityTrade::ChangeFlatYieldBonusForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c80c0	c6::trade::CityTrade::GetFlatYieldBonusForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8110	c6::trade::CityTrade::ChangeFlatYieldBonusForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8150	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c81a0	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c81e0	c6::trade::CityTrade::GetYieldPerLocalBonusResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8230	c6::trade::CityTrade::ChangeYieldPerLocalBonusResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8270	c6::trade::CityTrade::GetYieldPerDestinationLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c82c0	c6::trade::CityTrade::ChangeYieldPerDestinationLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8300	c6::trade::CityTrade::GetYieldPerLocalLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8350	c6::trade::CityTrade::ChangeYieldPerLocalLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8390	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c83e0	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8420	c6::trade::CityTrade::GetYieldPerDestinationStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8470	c6::trade::CityTrade::ChangeYieldPerDestinationStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c84b0	c6::trade::CityTrade::GetYieldPerLocalStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8500	c6::trade::CityTrade::ChangeYieldPerLocalStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8540	c6::trade::CityTrade::GetYieldPerMajorTradePartner	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8590	c6::trade::CityTrade::ChangeYieldPerMajorTradePartner	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c87e0	c6::trade::CityTrade::GetNumForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c87f0	c6::trade::CityTrade::ChangeYieldFromForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
-0x28c8b10	c6::trade::CityTrade::GetCity	tests/GameCore/Player/Trade.cpp city_rates	implemented	City key represents the parent.
-0x2bfaa70	c6::trade::Graph::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0b970	c6::trade::Manager::CountOutgoingRoutes(CityID)	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0ba90	c6::trade::Manager::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x20e07c0	GameCore::Trade::Manager::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c77e0	GameCore::City::Trade::InitializeLists	tests/GameCore/Player/Trade.cpp city_rates	implemented	Supplied yield count.
+0x28c79d0	GameCore::City::Trade::Trade	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7ce0	GameCore::City::Trade::Initialize	tests/GameCore/Player/Trade.cpp city_rates	implemented	City key represents the parent.
+0x28c7d80	GameCore::City::Trade::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7de0	GameCore::City::Trade::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7e30	GameCore::City::Trade::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7e80	GameCore::City::Trade::GetFlatYieldBonusToOthersForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7ed0	GameCore::City::Trade::ChangeFlatYieldBonusToOthersForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7f10	GameCore::City::Trade::GetFlatYieldBonusToOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7f60	GameCore::City::Trade::ChangeFlatYieldBonusToOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7fa0	GameCore::City::Trade::GetFlatYieldBonusFromOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c7ff0	GameCore::City::Trade::ChangeFlatYieldBonusFromOthers	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8030	GameCore::City::Trade::GetFlatYieldBonusForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8080	GameCore::City::Trade::ChangeFlatYieldBonusForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c80c0	GameCore::City::Trade::GetFlatYieldBonusForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8110	GameCore::City::Trade::ChangeFlatYieldBonusForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8150	GameCore::City::Trade::GetYieldPerLocalBonusResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c81a0	GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c81e0	GameCore::City::Trade::GetYieldPerLocalBonusResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8230	GameCore::City::Trade::ChangeYieldPerLocalBonusResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8270	GameCore::City::Trade::GetYieldPerDestinationLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c82c0	GameCore::City::Trade::ChangeYieldPerDestinationLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8300	GameCore::City::Trade::GetYieldPerLocalLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8350	GameCore::City::Trade::ChangeYieldPerLocalLuxuryResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8390	GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c83e0	GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForDomestic	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8420	GameCore::City::Trade::GetYieldPerDestinationStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8470	GameCore::City::Trade::ChangeYieldPerDestinationStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c84b0	GameCore::City::Trade::GetYieldPerLocalStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8500	GameCore::City::Trade::ChangeYieldPerLocalStrategicResourceForInternational	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8540	GameCore::City::Trade::GetYieldPerMajorTradePartner	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8590	GameCore::City::Trade::ChangeYieldPerMajorTradePartner	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c87e0	GameCore::City::Trade::GetNumForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c87f0	GameCore::City::Trade::ChangeYieldFromForeignRoutesPassingThrough	tests/GameCore/Player/Trade.cpp city_rates	implemented	-
+0x28c8b10	GameCore::City::Trade::GetCity	tests/GameCore/Player/Trade.cpp city_rates	implemented	City key represents the parent.
+0x2bfaa70	GameCore::Trade::Graph::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x2c0b970	GameCore::Trade::Manager::CountOutgoingRoutes(CityID)	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x2c0ba90	GameCore::Trade::Manager::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.

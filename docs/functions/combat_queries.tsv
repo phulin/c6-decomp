@@ -1,30 +1,30 @@
 rva	implementation	test	status	limits
-0x28cca90	c6::city_range_attack::Manager::RangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Forwards coordinates to the shared simulation handler.
-0x28ccac0	c6::city_range_attack::Manager::RangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Rejects missing plots before dispatch.
-0x28cd070	c6::ranged_operations::World::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Forwards coordinates to the shared simulation handler.
-0x28cd0a0	c6::ranged_operations::World::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Rejects missing plots before dispatch.
-0x28cd0e0	c6::city_range_attack::Manager::TestRangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Forwards coordinates to the shared simulation handler.
-0x28cd110	c6::city_range_attack::Manager::TestRangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Rejects missing plots before dispatch.
-0x28cea90	c6::movement::Placement::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Forwards coordinates to the shared simulation handler.
-0x28ceac0	c6::movement::Placement::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Rejects missing plots before dispatch.
-0x28cedf0	c6::movement::Placement::HasReligiousDefender	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Ordered unit component IDs in placement rosters. Visibility uses the ordinary unit query even with option 0x100.
-0x28cf0e0	c6::district_placement::World::GetDefensibleDistrict	tests/GameCore/City/Districts.cpp city_roster	implemented	Index lookup resolves plot owner and district ID without a city fallback. Missing combat state rejected.
-0x28e27b0	c6::ranged_operations::Member::Clear	tests/GameCore/Combat/Results.cpp outcome	implemented	Component reset preserves the component kind. Preview text excluded.
-0x28e3120	c6::ranged_operations::Results::Clear	tests/GameCore/Combat/Results.cpp outcome	implemented	Constant at 0x2f25470 clears retaliation. Reinitializes simulator context flags. Resets damage count only. Presentation and unsupported strike range excluded.
-0x28e39c0	c6::ranged_operations::Results::GetMemberTypeName	tests/GameCore/Combat/Results.cpp member_names	implemented	Resolves member component through player slots and current definition repository. Missing components return Unknown.
-0x28e3ab0	c6::ranged_operations::Results::GetCombatName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
-0x28e3ac0	c6::ranged_operations::Results::GetCombatName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
-0x28e3b50	c6::ranged_operations::Results::GetDefenseName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
-0x28e3b60	c6::ranged_operations::Results::GetDefenseName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
-0x28e3ba0	c6::ranged_operations::Results::GetCombatVsName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
-0x28e3bb0	c6::ranged_operations::Results::GetCombatVsName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
-0x28e3df0	c6::ranged_operations::Results::SetLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	Pointer overload preserves prior value on null.
-0x28e3e00	c6::ranged_operations::Results::SetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	Pointer overload preserves prior value on null.
-0x2bd8940	c6::combat::StrengthRules::InitializePostLoad	tests/GameCore/Combat/Manager.cpp check_strength_rules	implemented	Empty virtual hook preserves the loaded state.
-0x2bde1a0	c6::combat::StrengthRules::GetPopulationDefenseBoost	tests/GameCore/Combat/Manager.cpp check_strength_rules	implemented	Takes COMBAT_POPULATION_PER_STRENGTH explicitly. Q8 division truncates before float ceiling. A nonzero divisor wrapping to Q8 zero throws instead of trapping.
-0x2be05b0	c6::ranged_operations::World::CanAttackTarget	tests/GameCore/Combat/Ranged.cpp district_strike	implemented	Borrowed district and placement context. Checks CanAttack before domain and formation. Combat type unused.
-0x2be0630	c6::ranged_operations::World::CanAttackTarget	tests/GameCore/Combat/Ranged.cpp legality	implemented	Actor supplies placement for the shared CanAttackPlayer check. Combat type unused.
-0x2be0900	c6::unit_pillage::World::CalculateAdditionalDistrictPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	District overload distinguished by name. Shares research, civic and speed scaling with improvement overload.
-0x2be1310	c6::movement::Placement::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Formation member order followed by component order. Missing units skipped.
-0x2be15f0	c6::movement::Placement::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Both lists resolve ordered unit IDs in live player rosters.
-0x2c283a0	c6::initialization::StartingUnit::GetFormationID	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Returns the live formation ID. Detached and unresolved links return -1.
+0x28cca90	Simulation::CityRangeAttack::Manager::RangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Forwards coordinates to the shared simulation handler.
+0x28ccac0	Simulation::CityRangeAttack::Manager::RangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Rejects missing plots before dispatch.
+0x28cd070	GameCore::Combat::Manager::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Forwards coordinates to the shared simulation handler.
+0x28cd0a0	GameCore::Combat::Manager::TestRangedAttackInto	tests/GameCore/Combat/Ranged.cpp legality	implemented	Rejects missing plots before dispatch.
+0x28cd0e0	Simulation::CityRangeAttack::Manager::TestRangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Forwards coordinates to the shared simulation handler.
+0x28cd110	Simulation::CityRangeAttack::Manager::TestRangedAttackInto	tests/GameCore/City/Commands/RangeAttack.cpp defenders	implemented	Rejects missing plots before dispatch.
+0x28cea90	GameCore::Rules::Players::Shared::Instance::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Forwards coordinates to the shared simulation handler.
+0x28ceac0	GameCore::Rules::Players::Shared::Instance::IsEnemyAt	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Rejects missing plots before dispatch.
+0x28cedf0	GameCore::Rules::Players::Shared::Instance::HasReligiousDefender	tests/GameCore/Unit/Movement.cpp CheckDefenders	implemented	Ordered unit component IDs in placement rosters. Visibility uses the ordinary unit query even with option 0x100.
+0x28cf0e0	Simulation::DistrictConstruction::World::GetDefensibleDistrict	tests/GameCore/City/Districts.cpp city_roster	implemented	Index lookup resolves plot owner and district ID without a city fallback. Missing combat state rejected.
+0x28e27b0	GameCore::Combat::Member::Clear	tests/GameCore/Combat/Results.cpp outcome	implemented	Component reset preserves the component kind. Preview text excluded.
+0x28e3120	GameCore::Combat::Results::Clear	tests/GameCore/Combat/Results.cpp outcome	implemented	Constant at 0x2f25470 clears retaliation. Reinitializes simulator context flags. Resets damage count only. Presentation and unsupported strike range excluded.
+0x28e39c0	GameCore::Combat::Results::GetMemberTypeName	tests/GameCore/Combat/Results.cpp member_names	implemented	Resolves member component through player slots and current definition repository. Missing components return Unknown.
+0x28e3ab0	GameCore::Combat::Results::GetCombatName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
+0x28e3ac0	GameCore::Combat::Results::GetCombatName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
+0x28e3b50	GameCore::Combat::Results::GetDefenseName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
+0x28e3b60	GameCore::Combat::Results::GetDefenseName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
+0x28e3ba0	GameCore::Combat::Results::GetCombatVsName	tests/GameCore/Combat/Results.cpp outcome	implemented	Forwards the current result value.
+0x28e3bb0	GameCore::Combat::Results::GetCombatVsName	tests/GameCore/Combat/Results.cpp outcome	implemented	Pinned .rodata keys and fallback at 0x2dfdf71.
+0x28e3df0	GameCore::Combat::Results::SetLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	Pointer overload preserves prior value on null.
+0x28e3e00	GameCore::Combat::Results::SetAltSourceLocation	tests/GameCore/Combat/Results.cpp outcome	implemented	Pointer overload preserves prior value on null.
+0x2bd8940	Simulation::Combat::StrengthRules::InitializePostLoad	tests/GameCore/Combat/Manager.cpp check_strength_rules	implemented	Empty virtual hook preserves the loaded state.
+0x2bde1a0	Simulation::Combat::StrengthRules::GetPopulationDefenseBoost	tests/GameCore/Combat/Manager.cpp check_strength_rules	implemented	Takes COMBAT_POPULATION_PER_STRENGTH explicitly. Q8 division truncates before float ceiling. A nonzero divisor wrapping to Q8 zero throws instead of trapping.
+0x2be05b0	GameCore::Combat::Manager::CanAttackTarget	tests/GameCore/Combat/Ranged.cpp district_strike	implemented	Borrowed district and placement context. Checks CanAttack before domain and formation. Combat type unused.
+0x2be0630	GameCore::Combat::Manager::CanAttackTarget	tests/GameCore/Combat/Ranged.cpp legality	implemented	Actor supplies placement for the shared CanAttackPlayer check. Combat type unused.
+0x2be0900	Simulation::UnitPillage::World::CalculateAdditionalDistrictPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	District overload distinguished by name. Shares research, civic and speed scaling with improvement overload.
+0x2be1310	GameCore::Rules::Players::Shared::Instance::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Formation member order followed by component order. Missing units skipped.
+0x2be15f0	GameCore::Rules::Players::Shared::Instance::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Both lists resolve ordered unit IDs in live player rosters.
+0x2c283a0	GameCore::Unit::Instance::GetFormationID	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Returns the live formation ID. Detached and unresolved links return -1.

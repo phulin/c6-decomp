@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
 0x1fcc9b0	AutoVariableString::AutoVariableString()	tests/FAutoArchive.cpp strings	implemented	Uses imported EASTL storage and allocator.
-0x1fd0e10	c6::FAutoArchiveHeader::GetID	tests/FAutoArchive.cpp header	implemented	-
+0x1fd0e10	Simulation::FAutoArchiveHeader::GetID	tests/FAutoArchive.cpp header	implemented	-
 0x1fe2b40	AutoVariableString::AutoVariableString(const char*)	tests/FAutoArchive.cpp strings	implemented	Uses imported EASTL allocator and its default name.
-0x1fe5c40	c6::AutoArchive::getHeader	tests/FAutoArchive.cpp header	implemented	Simulator layout differs.
-0x1fe5c50	c6::FAutoArchiveHeader::SetPriority	tests/FAutoArchive.cpp header	implemented	-
+0x1fe5c40	Simulation::AutoArchive::getHeader	tests/FAutoArchive.cpp header	implemented	Simulator layout differs.
+0x1fe5c50	Simulation::FAutoArchiveHeader::SetPriority	tests/FAutoArchive.cpp header	implemented	-
 0x1fe8ae0	AutoVariableString::operator=	tests/FAutoArchive.cpp strings	implemented	Uses imported EASTL storage and allocator.
 0x1fe8dc0	AutoVariableString::AutoVariableString(const AutoVariableString&)	tests/FAutoArchive.cpp strings	implemented	Uses imported EASTL storage and allocator.
-0x1fe9980	c6::AutoArchive::GetID	tests/FAutoArchive.cpp header	implemented	-
+0x1fe9980	Simulation::AutoArchive::GetID	tests/FAutoArchive.cpp header	implemented	-

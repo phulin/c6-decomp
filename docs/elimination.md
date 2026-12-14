@@ -4,7 +4,7 @@
 
 ## Binding a game
 
-Construct `elimination::World` with the live [transfer manager](city_transfer.md)
+Construct `Simulation::Elimination::World` with the live [transfer manager](city_transfer.md)
 and the scheduler's `TurnEffects`. Use it as the host for
 [VictoryManager](victory.md). Keep this host alive until the manager and
 its requirement sets have been released. Supply the enabled definitions

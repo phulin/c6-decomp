@@ -1,60 +1,60 @@
 rva	implementation	test	status	limits
-0x2343800	c6::city_combat::AdjustCityHitPoints::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2343880	c6::city_combat::AdjustCityHitPoints::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23438a0	c6::city_combat::AdjustCityHitPoints::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x2345900	c6::city_combat::AdjustCitiesUrbanDefenses::Initialize	tests/GameCore/City/Combat.cpp urban	implemented	Resolved DefenseValue in Q8.
-0x2345980	c6::city_combat::AdjustCitiesUrbanDefenses::Apply	tests/GameCore/City/Combat.cpp urban	implemented	Supply player city rules and production bindings.
-0x23459a0	c6::city_combat::AdjustCitiesUrbanDefenses::Remove	tests/GameCore/City/Combat.cpp urban	implemented	Supply player city rules and production bindings.
-0x2347190	c6::city_combat::AdjustCityInnerDefense::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2347210	c6::city_combat::AdjustCityInnerDefense::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x2347230	c6::city_combat::AdjustCityInnerDefense::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x2347270	c6::city_combat::AdjustCityOuterDefense::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23472f0	c6::city_combat::AdjustCityOuterDefense::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x2347310	c6::city_combat::AdjustCityOuterDefense::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23478c0	c6::city_combat::AdjustCityRangedStrike::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x2347940	c6::city_combat::AdjustCityRangedStrike::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x2347960	c6::city_combat::AdjustCityRangedStrike::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23a24e0	c6::city_combat::AdjustCityAirDefenseBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23a2560	c6::city_combat::AdjustCityAirDefenseBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23a2580	c6::city_combat::AdjustCityAirDefenseBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23a2aa0	c6::city_combat::AdjustCityAttacksPerTurn::Initialize	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved Amount in Q8.
-0x23a2b20	c6::city_combat::AdjustCityAttacksPerTurn::Apply	tests/GameCore/City/Combat.cpp attacks	implemented	Supply the city center district.
-0x23a2b60	c6::city_combat::AdjustCityAttacksPerTurn::Remove	tests/GameCore/City/Combat.cpp attacks	implemented	Supply the city center district.
-0x23a2c90	c6::city_combat::AdjustCityCombatBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23a2d10	c6::city_combat::AdjustCityCombatBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23a2d30	c6::city_combat::AdjustCityCombatBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23a3b60	c6::city_combat::AdjustCitySiegeProtection::Initialize	tests/GameCore/City/Combat.cpp siege	implemented	Resolved Protected boolean.
-0x23a3bc0	c6::city_combat::AdjustCitySiegeProtection::Apply	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
-0x23a3be0	c6::city_combat::AdjustCitySiegeProtection::Remove	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
-0x23ced80	c6::city_combat::AdjustCityFriendlyCombatBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
-0x23cee00	c6::city_combat::AdjustCityFriendlyCombatBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23cee20	c6::city_combat::AdjustCityFriendlyCombatBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
-0x23cf220	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Initialize	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cf230	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Apply	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cf240	c6::city_combat::AdjustCityPreventBypassOuterDefenses::Remove	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cf270	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Initialize	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cf280	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Apply	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cf290	c6::city_combat::AdjustCityPreventMeleeAttackOuterDefenses::Remove	tests/GameCore/City/Combat.cpp walls	implemented	-
-0x23cfe20	c6::city_combat::AdjustDistrictAttackRange::Initialize	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved Amount in Q8.
-0x23cfea0	c6::city_combat::AdjustDistrictAttackRange::Apply	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved District::EditCity result.
-0x23cfed0	c6::city_combat::AdjustDistrictAttackRange::Remove	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved District::EditCity result.
-0x241f750	c6::found_city::Record::EditCombat	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2420270	c6::CityCombat::ChangeInnerDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2420290	c6::CityCombat::ChangeOuterDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2428440	c6::CityCombat::ChangeAntiAirDefenseBonus	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2428520	c6::CityCombat::ChangeCityCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
-0x242b330	c6::CityCombat::ChangeCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
-0x242b690	c6::CityCombat::ChangeAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2871b60	c6::CityCombat::Initialize	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2871fe0	c6::CityCombat::SetSiegeProtection	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
-0x28720e0	c6::CityCombat::EditCity	tests/GameCore/City/Combat.cpp state	implemented	-
-0x28720f0	c6::CityCombat::GetCity	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2921a70	c6::CityCombat::GetOuterDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2921aa0	c6::CityCombat::GetInnerDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2921ac0	c6::CityCombat::HasSiegeProtection	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2921b00	c6::CityCombat::GetAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2bdbed0	c6::combat::GetCityCombatBonus	tests/GameCore/City/Combat.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
-0x2bdc590	c6::combat::GetCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
-0x2be23a0	c6::CityCombat::GetAntiAirDefenseBonus	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2be23f0	c6::CityCombat::GetCityCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
-0x2be2430	c6::CityCombat::GetCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2343800	GameEffects::Effects::AdjustCityHitPoints::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2343880	GameEffects::Effects::AdjustCityHitPoints::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23438a0	GameEffects::Effects::AdjustCityHitPoints::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x2345900	GameEffects::Effects::AdjustCitiesUrbanDefenses::Initialize	tests/GameCore/City/Combat.cpp urban	implemented	Resolved DefenseValue in Q8.
+0x2345980	GameEffects::Effects::AdjustCitiesUrbanDefenses::Apply	tests/GameCore/City/Combat.cpp urban	implemented	Supply player city rules and production bindings.
+0x23459a0	GameEffects::Effects::AdjustCitiesUrbanDefenses::Remove	tests/GameCore/City/Combat.cpp urban	implemented	Supply player city rules and production bindings.
+0x2347190	GameEffects::Effects::AdjustCityInnerDefense::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2347210	GameEffects::Effects::AdjustCityInnerDefense::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x2347230	GameEffects::Effects::AdjustCityInnerDefense::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x2347270	GameEffects::Effects::AdjustCityOuterDefense::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23472f0	GameEffects::Effects::AdjustCityOuterDefense::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x2347310	GameEffects::Effects::AdjustCityOuterDefense::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23478c0	GameEffects::Effects::AdjustCityRangedStrike::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x2347940	GameEffects::Effects::AdjustCityRangedStrike::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x2347960	GameEffects::Effects::AdjustCityRangedStrike::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23a24e0	GameEffects::Effects::AdjustCityAirDefenseBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23a2560	GameEffects::Effects::AdjustCityAirDefenseBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23a2580	GameEffects::Effects::AdjustCityAirDefenseBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23a2aa0	GameEffects::Effects::AdjustCityAttacksPerTurn::Initialize	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved Amount in Q8.
+0x23a2b20	GameEffects::Effects::AdjustCityAttacksPerTurn::Apply	tests/GameCore/City/Combat.cpp attacks	implemented	Supply the city center district.
+0x23a2b60	GameEffects::Effects::AdjustCityAttacksPerTurn::Remove	tests/GameCore/City/Combat.cpp attacks	implemented	Supply the city center district.
+0x23a2c90	GameEffects::Effects::AdjustCityCombatBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23a2d10	GameEffects::Effects::AdjustCityCombatBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23a2d30	GameEffects::Effects::AdjustCityCombatBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23a3b60	GameEffects::Effects::AdjustCitySiegeProtection::Initialize	tests/GameCore/City/Combat.cpp siege	implemented	Resolved Protected boolean.
+0x23a3bc0	GameEffects::Effects::AdjustCitySiegeProtection::Apply	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
+0x23a3be0	GameEffects::Effects::AdjustCitySiegeProtection::Remove	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
+0x23ced80	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Initialize	tests/GameCore/City/Combat.cpp numeric_effects	implemented	Resolved Amount in Q8.
+0x23cee00	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Apply	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23cee20	GameEffects::Effects::AdjustCityFriendlyCombatBonus::Remove	tests/GameCore/City/Combat.cpp numeric_effects	implemented	-
+0x23cf220	GameEffects::Effects::AdjustCityPreventBypassOuterDefenses::Initialize	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cf230	GameEffects::Effects::AdjustCityPreventBypassOuterDefenses::Apply	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cf240	GameEffects::Effects::AdjustCityPreventBypassOuterDefenses::Remove	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cf270	GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses::Initialize	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cf280	GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses::Apply	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cf290	GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses::Remove	tests/GameCore/City/Combat.cpp walls	implemented	-
+0x23cfe20	GameEffects::Effects::AdjustDistrictAttackRange::Initialize	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved Amount in Q8.
+0x23cfea0	GameEffects::Effects::AdjustDistrictAttackRange::Apply	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved District::EditCity result.
+0x23cfed0	GameEffects::Effects::AdjustDistrictAttackRange::Remove	tests/GameCore/City/Combat.cpp attacks	implemented	Resolved District::EditCity result.
+0x241f750	GameCore::City::Instance::EditCombat	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2420270	GameCore::City::Combat::ChangeInnerDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2420290	GameCore::City::Combat::ChangeOuterDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2428440	GameCore::City::Combat::ChangeAntiAirDefenseBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2428520	GameCore::City::Combat::ChangeCityCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x242b330	GameCore::City::Combat::ChangeCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x242b690	GameCore::City::Combat::ChangeAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2871b60	GameCore::City::Combat::Initialize	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2871fe0	GameCore::City::Combat::SetSiegeProtection	tests/GameCore/City/Combat.cpp siege	implemented	Live center district and siege manager required.
+0x28720e0	GameCore::City::Combat::EditCity	tests/GameCore/City/Combat.cpp state	implemented	-
+0x28720f0	GameCore::City::Combat::GetCity	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2921a70	GameCore::City::Combat::GetOuterDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2921aa0	GameCore::City::Combat::GetInnerDefenseStrengthModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2921ac0	GameCore::City::Combat::HasSiegeProtection	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2921b00	GameCore::City::Combat::GetAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2bdbed0	Simulation::Combat::GetCityCombatBonus	tests/GameCore/City/Combat.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
+0x2bdc590	Simulation::Combat::GetCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp strength_queries	implemented	Live working city. Supply defender plot and relation queries. Preview omitted.
+0x2be23a0	GameCore::City::Combat::GetAntiAirDefenseBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2be23f0	GameCore::City::Combat::GetCityCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
+0x2be2430	GameCore::City::Combat::GetCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-

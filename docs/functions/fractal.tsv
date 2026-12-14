@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
-0x2d32a60	c6::fractal::EstimateDirection	tests/GameCore/Fractal/Instance.cpp ridges	implemented	Duplicate fourth and sixth displacement preserved.
-0x2d32ad0	c6::fractal::Instance::Instance	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Backing samples allocated at initialization.
-0x2d32af0	c6::fractal::Instance::~Instance	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Owned sample storage released by C++.
-0x2d32b00	c6::fractal::Instance::Destroy	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Empty in XP2.
-0x2d32b10	c6::fractal::Instance::Reset	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Retains sample data and scale factors.
-0x2d32b30	c6::fractal::Instance::Initialize	tests/GameCore/Fractal/Instance.cpp lattice, tests/GameCore/Map/Instance.cpp map_queries	implemented	Explicit map stream or live terrain binding. Map scripts external.
-0x2d32b70	c6::fractal::Instance::InitializeInternal	tests/GameCore/Fractal/Instance.cpp hints, lattice	implemented	Positive dimensions and exponents through 7. Negative exponents use XP2 defaults. Short hint buffers rejected.
-0x2d33430	c6::fractal::Instance::InitializeHinted	tests/GameCore/Fractal/Instance.cpp hints, tectonics	implemented	Hint count ignored, polar flag suppressed.
-0x2d33470	c6::fractal::Instance::TectonicAction	tests/GameCore/Fractal/Instance.cpp tectonics	implemented	Requires source samples and valid indices after one horizontal wrap.
-0x2d335d0	c6::fractal::Instance::GetHeight	tests/GameCore/Fractal/Instance.cpp lattice, hints	implemented	-
-0x2d33700	c6::fractal::Instance::GetHeightFromPercent	tests/GameCore/Fractal/Instance.cpp hints	implemented	-
-0x2d33810	c6::fractal::Instance::YieldX	tests/GameCore/Fractal/Instance.cpp tectonics	implemented	-
-0x2d33830	c6::fractal::Instance::RidgeBuilder	tests/GameCore/Fractal/Instance.cpp ridges	implemented	Initialized lattice. Detects impossible retry grids and throws where native loops indefinitely.
+0x2d32a60	Simulation::Fractal::EstimateDirection	tests/GameCore/Fractal/Instance.cpp ridges	implemented	Duplicate fourth and sixth displacement preserved.
+0x2d32ad0	Simulation::Fractal::Instance::Instance	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Backing samples allocated at initialization.
+0x2d32af0	Simulation::Fractal::Instance::~Instance	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Owned sample storage released by C++.
+0x2d32b00	Simulation::Fractal::Instance::Destroy	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Empty in XP2.
+0x2d32b10	Simulation::Fractal::Instance::Reset	tests/GameCore/Fractal/Instance.cpp lifecycle	implemented	Retains sample data and scale factors.
+0x2d32b30	Simulation::Fractal::Instance::Initialize	tests/GameCore/Fractal/Instance.cpp lattice, tests/GameCore/Map/Instance.cpp map_queries	implemented	Explicit map stream or live terrain binding. Map scripts external.
+0x2d32b70	Simulation::Fractal::Instance::InitializeInternal	tests/GameCore/Fractal/Instance.cpp hints, lattice	implemented	Positive dimensions and exponents through 7. Negative exponents use XP2 defaults. Short hint buffers rejected.
+0x2d33430	Simulation::Fractal::Instance::InitializeHinted	tests/GameCore/Fractal/Instance.cpp hints, tectonics	implemented	Hint count ignored, polar flag suppressed.
+0x2d33470	Simulation::Fractal::Instance::TectonicAction	tests/GameCore/Fractal/Instance.cpp tectonics	implemented	Requires source samples and valid indices after one horizontal wrap.
+0x2d335d0	Simulation::Fractal::Instance::GetHeight	tests/GameCore/Fractal/Instance.cpp lattice, hints	implemented	-
+0x2d33700	Simulation::Fractal::Instance::GetHeightFromPercent	tests/GameCore/Fractal/Instance.cpp hints	implemented	-
+0x2d33810	Simulation::Fractal::Instance::YieldX	tests/GameCore/Fractal/Instance.cpp tectonics	implemented	-
+0x2d33830	Simulation::Fractal::Instance::RidgeBuilder	tests/GameCore/Fractal/Instance.cpp ridges	implemented	Initialized lattice. Detects impossible retry grids and throws where native loops indefinitely.

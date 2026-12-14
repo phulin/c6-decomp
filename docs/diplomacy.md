@@ -11,7 +11,7 @@ There is no new live or recorded engine comparison.
 
 ## Session state
 
-Use one `diplomacy::Manager` for the game. Supply the valid player map,
+Use one `GameCore::Diplomacy::Manager` for the game. Supply the valid player map,
 including eliminated players, the ever-alive order and the local player.
 Refresh human or AI configuration, turn activity, alive and major status
 and game mode flags when they change. Control 0 is human and 1 is AI.
@@ -98,7 +98,7 @@ and enactment stamps. Active copies retain destructor effects.
 research, city and war events, territory expulsion, timed modifiers and
 incoming delegation and embassy yields to the gameplay managers.
 
-Use one `PlayerDiplomacy` per owner with the shared manager, ordered living
+Use one `GameCore::Player::Diplomacy` per owner with the shared manager, ordered living
 majors and current relationship state. At `0x2aa2c70` the [owned blackboard](diplomacy_blackboard.md) updates
 before the optional observer, weariness decay and city distribution. Decay only
 affects met majors with positive weariness. Supply the denounce time limit

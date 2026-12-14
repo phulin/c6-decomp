@@ -1,62 +1,62 @@
 rva	implementation	test	status	limits
-0x20e3570	c6::unit_pillage::Route::IsRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x21f1380	c6::unit_pillage::NameToPlunderType	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x242d6a0	c6::unit_pillage::Route::GetRouteType	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x28de530	c6::unit_pillage::World::AwardPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	External joint-war partner selection and unit faith bonuses. No presentation.
-0x28df180	c6::unit_pillage::World::GetPlunderType	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Resolved definition records.
-0x28df210	c6::unit_pillage::World::GetPlunderAmount	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Supplied player percentages.
-0x28df340	c6::unit_pillage::World::GetAdditionalPlunderAmounts	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Supplied player rows and improvement percentage.
-0x28df520	c6::unit_pillage::World::ExecutePostPillageEffects	tests/GameCore/Unit/Operations/Pillage.cpp post_effects	implemented	Converted property, diplomacy and identity inputs. No presentation.
-0x2a39570	c6::unit_pillage::World::SetImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Early improvement listeners, notification and appeal callbacks. No presentation.
-0x2b32980	c6::unit_pillage::Player::GetAdditionalPillagingAmountImprovement	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x2b32a30	c6::unit_pillage::Player::GetAdditionalPillagingAmountDistrict	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x2b709c0	c6::unit_pillage::World::OnImprovementRepaired	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
-0x2b70a40	c6::unit_pillage::World::OnImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
-0x2bcd600	c6::unit_pillage::World::SetRoutePillaged(plot)	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	External connectivity calculation. No observer report.
-0x2bcd910	c6::unit_pillage::World::SetRoutePillaged(coord)	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	Valid coordinates.
-0x2bcea10	c6::unit_pillage::Route::IsRoutePillaged	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2be0760	c6::unit_pillage::World::CalculateDistrictPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
-0x2be0830	c6::unit_pillage::World::CalculateImprovementPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
-0x2be09d0	c6::unit_pillage::World::CalculateAdditionalPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
-0x2be0aa0	c6::unit_pillage::CanPillage	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
-0x2be2480	c6::unit_pillage::Modifiers::GetAdvancedPillaging	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
-0x2da53f0	c6::unit_pillage::Pillage::BaseCanStart	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	Inactive base check. Numeric preview only.
-0x2da5820	c6::unit_pillage::Pillage::Start	tests/GameCore/Unit/Operations/Pillage.cpp post_effects, structures, captures	implemented	Live actor, score and city. External building selector, costs and signal subscribers. No presentation.
-0x2da5ed0	c6::unit_pillage::PillageRoute::PillageRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2da5f00	c6::unit_pillage::PillageRoute::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	Resolved war and tribe state.
-0x2da60e0	c6::unit_pillage::PillageRoute::Start	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2da61f0	c6::unit_pillage::PillageRoute::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2daa2b0	c6::unit_pillage::Repair::BaseCanStart	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks	implemented	Base handler. Resolved valid build rows and suzerain.
-0x2daa430	c6::unit_pillage::Repair::Start	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks, captures, registered_repair	implemented	Inherited XP2 start. Observer before target and local visibility after repair. No presentation.
-0x2daa900	c6::unit_pillage::RepairRoute::RepairRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2daa930	c6::unit_pillage::RepairRoute::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2daa990	c6::unit_pillage::RepairRoute::Start	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
-0x2daaa50	c6::unit_pillage::RepairRoute::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x20e3570	Simulation::UnitPillage::Route::IsRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x21f1380	Simulation::UnitPillage::NameToPlunderType	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
+0x242d6a0	Simulation::UnitPillage::Route::GetRouteType	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x28de530	Simulation::UnitPillage::World::AwardPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	External joint-war partner selection and unit faith bonuses. No presentation.
+0x28df180	Simulation::UnitPillage::World::GetPlunderType	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Resolved definition records.
+0x28df210	Simulation::UnitPillage::World::GetPlunderAmount	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Supplied player percentages.
+0x28df340	Simulation::UnitPillage::World::GetAdditionalPlunderAmounts	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Supplied player rows and improvement percentage.
+0x28df520	Simulation::UnitPillage::World::ExecutePostPillageEffects	tests/GameCore/Unit/Operations/Pillage.cpp post_effects	implemented	Converted property, diplomacy and identity inputs. No presentation.
+0x2a39570	Simulation::UnitPillage::World::SetImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Early improvement listeners, notification and appeal callbacks. No presentation.
+0x2b32980	Simulation::UnitPillage::Player::GetAdditionalPillagingAmountImprovement	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
+0x2b32a30	Simulation::UnitPillage::Player::GetAdditionalPillagingAmountDistrict	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
+0x2b709c0	Simulation::UnitPillage::World::OnImprovementRepaired	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
+0x2b70a40	Simulation::UnitPillage::World::OnImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
+0x2bcd600	Simulation::UnitPillage::World::SetRoutePillaged(plot)	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	External connectivity calculation. No observer report.
+0x2bcd910	Simulation::UnitPillage::World::SetRoutePillaged(coord)	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	Valid coordinates.
+0x2bcea10	Simulation::UnitPillage::Route::IsRoutePillaged	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2be0760	Simulation::UnitPillage::World::CalculateDistrictPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be0830	Simulation::UnitPillage::World::CalculateImprovementPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be09d0	Simulation::UnitPillage::World::CalculateAdditionalPlunder	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Initialized tech and civic graphs and speed.
+0x2be0aa0	Simulation::UnitPillage::CanPillage	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
+0x2be2480	Simulation::UnitPillage::Modifiers::GetAdvancedPillaging	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
+0x2da53f0	GameCore::Unit::Operations::Pillage::BaseCanStart	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	Inactive base check. Numeric preview only.
+0x2da5820	GameCore::Unit::Operations::Pillage::Start	tests/GameCore/Unit/Operations/Pillage.cpp post_effects, structures, captures	implemented	Live actor, score and city. External building selector, costs and signal subscribers. No presentation.
+0x2da5ed0	GameCore::Unit::Operations::PillageRoute::PillageRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2da5f00	GameCore::Unit::Operations::PillageRoute::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	Resolved war and tribe state.
+0x2da60e0	GameCore::Unit::Operations::PillageRoute::Start	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2da61f0	GameCore::Unit::Operations::PillageRoute::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2daa2b0	GameCore::Unit::Operations::Repair::BaseCanStart	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks	implemented	Base handler. Resolved valid build rows and suzerain.
+0x2daa430	GameCore::Unit::Operations::Repair::Start	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks, captures, registered_repair	implemented	Inherited XP2 start. Observer before target and local visibility after repair. No presentation.
+0x2daa900	GameCore::Unit::Operations::RepairRoute::RepairRoute	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2daa930	GameCore::Unit::Operations::RepairRoute::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2daa990	GameCore::Unit::Operations::RepairRoute::Start	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
+0x2daaa50	GameCore::Unit::Operations::RepairRoute::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	-
 0x2dc6da0	GameCore::Unit::Operations::XP2::Pillage::Pillage	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
 0x2dc6dd0	GameCore::Unit::Operations::XP2::Pillage::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	XP2. Numeric preview and resolved diplomacy and clan state.
 0x2dc7280	GameCore::Unit::Operations::XP2::Pillage::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp pillage_checks	implemented	-
 0x2dc7c30	GameCore::Unit::Operations::XP2::Repair::Repair	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks	implemented	-
 0x2dc7c60	GameCore::Unit::Operations::XP2::Repair::CanStart	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks	implemented	XP2. Supplied valid build flags. Numeric drought failure.
 0x2dc7ed0	GameCore::Unit::Operations::XP2::Repair::GetOperationHash	tests/GameCore/Unit/Operations/Pillage.cpp repair_checks	implemented	-
-0x2da5ea0	c6::unit_pillage::PillageRoute::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
-0x2daa8d0	c6::unit_pillage::RepairRoute::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
-0x2daa0c0	c6::unit_pillage::Repair::Register	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Base registration only. InitializeComponents calls XP2::Repair::Register at 0x2d77e7b.
-0x2daa0f0	c6::unit_pillage::Repair::Create	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Registry ownership with injected live pillage world. Local allocator.
-0x2daa130	c6::unit_pillage::Repair::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
-0x2daa280	c6::unit_pillage::Repair::Repair	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
-0x2daa590	c6::unit_pillage::Repair::MakeRequest	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Lookup before writes. Virtual factory, shared replacement then typed payload edit. Requires registered Repair family.
-0x2daa220	c6::unit_operations::RepairParameters::toString	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Signed improvement, catalog name and unsigned modifiers. Local string storage.
-0x2daa710	c6::unit_operations::RepairParameters::RepairParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Improvement starts at -1. Simulator retains resolved catalog.
-0x2daa7a0	c6::unit_operations::RepairParameters::~RepairParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
+0x2da5ea0	GameCore::Unit::Operations::PillageRoute::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
+0x2daa8d0	GameCore::Unit::Operations::RepairRoute::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
+0x2daa0c0	GameCore::Unit::Operations::Repair::Register	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Base registration only. InitializeComponents calls XP2::Repair::Register at 0x2d77e7b.
+0x2daa0f0	GameCore::Unit::Operations::Repair::Create	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Registry ownership with injected live pillage world. Local allocator.
+0x2daa130	GameCore::Unit::Operations::Repair::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
+0x2daa280	GameCore::Unit::Operations::Repair::Repair	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
+0x2daa590	GameCore::Unit::Operations::Repair::MakeRequest	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Lookup before writes. Virtual factory, shared replacement then typed payload edit. Requires registered Repair family.
+0x2daa220	Simulation::UnitOperations::RepairParameters::toString	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Signed improvement, catalog name and unsigned modifiers. Local string storage.
+0x2daa710	Simulation::UnitOperations::RepairParameters::RepairParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Improvement starts at -1. Simulator retains resolved catalog.
+0x2daa7a0	Simulation::UnitOperations::RepairParameters::~RepairParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
 0x2dc7c00	GameCore::Unit::Operations::XP2::Repair::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_repair	implemented	Bound context.
-0x2da51e0	c6::unit_pillage::Pillage::Register	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Base slot precedes XP2 replacement.
-0x2da5210	c6::unit_pillage::Pillage::Create	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
-0x2da5250	c6::unit_pillage::Pillage::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
-0x2da53c0	c6::unit_pillage::Pillage::Pillage	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
-0x2da5bb0	c6::unit_pillage::Pillage::GetRequestImprovementType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
-0x2da5bd0	c6::unit_pillage::Pillage::SetAsRequestImprovementType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
-0x2da5c70	c6::unit_pillage::Pillage::MakeRequest	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Resolves the loaded ID and creates an empty request. AI callers remain separate.
+0x2da51e0	GameCore::Unit::Operations::Pillage::Register	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Base slot precedes XP2 replacement.
+0x2da5210	GameCore::Unit::Operations::Pillage::Create	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2da5250	GameCore::Unit::Operations::Pillage::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2da53c0	GameCore::Unit::Operations::Pillage::Pillage	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2da5bb0	GameCore::Unit::Operations::Pillage::GetRequestImprovementType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2da5bd0	GameCore::Unit::Operations::Pillage::SetAsRequestImprovementType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	-
+0x2da5c70	GameCore::Unit::Operations::Pillage::MakeRequest	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Resolves the loaded ID and creates an empty request. AI callers remain separate.
 0x2dc6d70	GameCore::Unit::Operations::XP2::Pillage::GetOperationType	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Bound context.
-0x2da5360	c6::unit_operations::PillageParameters::toString	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Loaded improvement names. Format at 0x2f94f63.
-0x2da5ce0	c6::unit_operations::PillageParameters::PillageParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Factory supplies zero improvement. Local catalog reference and layout differ.
-0x2da5d70	c6::unit_operations::PillageParameters::~PillageParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Shared reference release and tools/handler_assembly.py deletion probe. Local storage differs.
+0x2da5360	Simulation::UnitOperations::PillageParameters::toString	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Loaded improvement names. Format at 0x2f94f63.
+0x2da5ce0	Simulation::UnitOperations::PillageParameters::PillageParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Factory supplies zero improvement. Local catalog reference and layout differ.
+0x2da5d70	Simulation::UnitOperations::PillageParameters::~PillageParameters	tests/GameCore/Unit/Operations/Pillage.cpp registered_pillage	implemented	Shared reference release and tools/handler_assembly.py deletion probe. Local storage differs.

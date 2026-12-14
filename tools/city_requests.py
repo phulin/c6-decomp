@@ -61,7 +61,7 @@ def verify_native(native):
 
 
 def verify_host(code):
-    base = "_ZN2c69ai_cities8Contract"
+    base = "_ZN8GameCore2AI7Control8Contract"
     request = "_ZN8GameCore2AI7Control19UnitRequestContract"
     ordered(code["releaseRequest"], "jmp QWORD PTR [rax+0x8]")
     ordered(code["destroyRequest"], request + "D1Ev")

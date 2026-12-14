@@ -1,178 +1,178 @@
 rva	implementation	test	status	limits
-0x217a2a0	c6::combat::MeleeUnit::GetNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2355280	c6::combat::AdjustUnitAdvancedPillaging::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23552e0	c6::combat::AdjustUnitAdvancedPillaging::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355300	c6::combat::AdjustUnitAdvancedPillaging::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23555d0	c6::combat::AdjustUnitBarbarianCombat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2355650	c6::combat::AdjustUnitBarbarianCombat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355670	c6::combat::AdjustUnitBarbarianCombat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355a60	c6::combat::AdjustUnitBypassWalls::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2355ac0	c6::combat::AdjustUnitBypassWalls::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355ae0	c6::combat::AdjustUnitBypassWalls::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355b30	c6::combat::AdjustUnitCannotAttack::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2355b90	c6::combat::AdjustUnitCannotAttack::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355bb0	c6::combat::AdjustUnitCannotAttack::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2355c00	c6::movement::AdjustUnitClearTerrainStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x2355c80	c6::movement::AdjustUnitClearTerrainStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2355ca0	c6::movement::AdjustUnitClearTerrainStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2355e60	c6::combat::AdjustUnitCombatStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23560a0	c6::combat::AdjustUnitCombatStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2356120	c6::combat::AdjustUnitCombatStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2356e20	c6::combat::AdjustUnitEnableWallAttack::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2356e90	c6::combat::AdjustUnitEnableWallAttack::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2356ec0	c6::combat::AdjustUnitEnableWallAttack::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2357060	c6::movement::AdjustUnitEnterForeignLands::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x23570c0	c6::movement::AdjustUnitEnterForeignLands::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x23570e0	c6::movement::AdjustUnitEnterForeignLands::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2357240	c6::movement::AdjustUnitEscortMobility::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x23572a0	c6::movement::AdjustUnitEscortMobility::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x23572c0	c6::movement::AdjustUnitEscortMobility::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2357860	c6::combat::AdjustUnitForceRetreat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23578c0	c6::combat::AdjustUnitForceRetreat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23578e0	c6::combat::AdjustUnitForceRetreat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2357a10	c6::combat::AdjustUnitFriendlyTerritoryCombat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2357a90	c6::combat::AdjustUnitFriendlyTerritoryCombat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2357ab0	c6::combat::AdjustUnitFriendlyTerritoryCombat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2357af0	c6::movement::AdjustUnitFriendlyTerritoryStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x2357b70	c6::movement::AdjustUnitFriendlyTerritoryStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2357b90	c6::movement::AdjustUnitFriendlyTerritoryStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2358790	c6::combat::AdjustUnitHolyCitiesCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2358810	c6::combat::AdjustUnitHolyCitiesCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2358830	c6::combat::AdjustUnitHolyCitiesCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2358870	c6::movement::AdjustUnitIgnoreCliffWalls::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x23588d0	c6::movement::AdjustUnitIgnoreCliffWalls::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x23588f0	c6::movement::AdjustUnitIgnoreCliffWalls::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2358a60	c6::movement::AdjustUnitIgnoreRivers::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x2358ad0	c6::movement::AdjustUnitIgnoreRivers::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2358b00	c6::movement::AdjustUnitIgnoreRivers::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2358b50	c6::movement::AdjustUnitIgnoreShores::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x2358bb0	c6::movement::AdjustUnitIgnoreShores::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2358bd0	c6::movement::AdjustUnitIgnoreShores::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2359810	c6::combat::AdjustUnitMilitaryPoliciesCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2359890	c6::combat::AdjustUnitMilitaryPoliciesCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23598b0	c6::combat::AdjustUnitMilitaryPoliciesCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23599b0	c6::movement::AdjustUnitMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x2359a30	c6::movement::AdjustUnitMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2359a50	c6::movement::AdjustUnitMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x2359b70	c6::combat::AdjustUnitNeighborCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2359bf0	c6::combat::AdjustUnitNeighborCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359c10	c6::combat::AdjustUnitNeighborCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359d20	c6::combat::AdjustUnitNoReductionForDamage::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2359d90	c6::combat::AdjustUnitNoReductionForDamage::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359db0	c6::combat::AdjustUnitNoReductionForDamage::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359e00	c6::combat::AdjustUnitNumAttacks::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x2359e80	c6::combat::AdjustUnitNumAttacks::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359ea0	c6::combat::AdjustUnitNumAttacks::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x2359f90	c6::combat::AdjustUnitPerLuxuryAttackModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x235a010	c6::combat::AdjustUnitPerLuxuryAttackModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235a030	c6::combat::AdjustUnitPerLuxuryAttackModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235a070	c6::combat::AdjustUnitPlunderYields::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x235a0f0	c6::combat::AdjustUnitPlunderYields::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235a110	c6::combat::AdjustUnitPlunderYields::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235b790	c6::combat::AdjustUnitStrengthReductionForDamageModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x235b810	c6::combat::AdjustUnitStrengthReductionForDamageModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235b830	c6::combat::AdjustUnitStrengthReductionForDamageModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235bfe0	c6::combat::AdjustUnitWMDProtection::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x235c0b0	c6::combat::AdjustUnitWMDProtection::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235c0f0	c6::combat::AdjustUnitWMDProtection::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235c1a0	c6::combat::AdjustUnitWaterProtection::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x235c220	c6::combat::AdjustUnitWaterProtection::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x235c240	c6::combat::AdjustUnitWaterProtection::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23a9220	c6::combat::AdjustUnitDiploVizCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23a92d0	c6::combat::AdjustUnitDiploVizCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23a9310	c6::combat::AdjustUnitDiploVizCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23cd070	c6::combat::AdjustAdjacentLevyCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23cd0f0	c6::combat::AdjustAdjacentLevyCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23cd110	c6::combat::AdjustAdjacentLevyCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d2380	c6::combat::AdjustNumberAlliesCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23d2400	c6::combat::AdjustNumberAlliesCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d2420	c6::combat::AdjustNumberAlliesCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d76f0	c6::combat::AdjustUnitAgainstDistrictCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23d7770	c6::combat::AdjustUnitAgainstDistrictCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d7790	c6::combat::AdjustUnitAgainstDistrictCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d77d0	c6::combat::AdjustUnitAntiAirStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23d7850	c6::combat::AdjustUnitAntiAirStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d7870	c6::combat::AdjustUnitAntiAirStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d7d90	c6::movement::AdjustUnitEnemyTerritoryStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
-0x23d7e10	c6::movement::AdjustUnitEnemyTerritoryStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x23d7e30	c6::movement::AdjustUnitEnemyTerritoryStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
-0x23d7f60	c6::combat::AdjustUnitIgnoreRangedVsDistrictPenalty::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23d7fc0	c6::combat::AdjustUnitIgnoreRangedVsDistrictPenalty::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d7fe0	c6::combat::AdjustUnitIgnoreRangedVsDistrictPenalty::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d8320	c6::combat::AdjustUnitPerUnusedMovementCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
-0x23d83a0	c6::combat::AdjustUnitPerUnusedMovementCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x23d83c0	c6::combat::AdjustUnitPerUnusedMovementCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
-0x24224e0	c6::combat::SetAdvancedPillaging	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422530	c6::combat::MeleeUnit::ChangeVersusBarbarian	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24225f0	c6::combat::SetBypassWalls	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422610	c6::combat::SetCannotAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422640	c6::movement::MovementModifiers::ChangeClearTerrainStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422660	c6::combat::SetCaptureCombatUnits	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422670	c6::combat::MeleeUnit::SetCapturedCombatUnitType	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24226b0	c6::combat::MeleeUnit::ChangeBombardStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24226c0	c6::combat::ChangeAntiAirStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422740	c6::combat::SetEnableWallAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24227d0	c6::movement::Unit::SetEnterForeignLands	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422820	c6::movement::Unit::SetEscortMobility	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422900	c6::combat::SetForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422940	c6::combat::MeleeUnit::ChangeFriendlyTerritoryCombatMod	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422960	c6::movement::MovementModifiers::ChangeFriendlyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422a40	c6::combat::MeleeUnit::ChangeNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422a60	c6::movement::Unit::SetIgnoreCliffs	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422ab0	c6::movement::Unit::SetIgnoreRivers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422ad0	c6::movement::Unit::SetIgnoreShores	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422c70	c6::combat::MeleeUnit::ChangeNumberMilitaryPoliciesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422cc0	c6::movement::MovementModifiers::ChangeExtraMoves	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422d00	c6::combat::MeleeUnit::ChangeNumberNeighborCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422d40	c6::combat::MeleeUnit::SetNoReductionForDamage	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422d60	c6::movement::Unit::ChangeBonusAttacks	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422d90	c6::combat::MeleeUnit::ChangePerLuxuryAttackModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422db0	c6::combat::MeleeUnit::ChangePlunderYieldModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2423120	c6::combat::MeleeUnit::ChangeStrengthReductionForDamageModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24231b0	c6::combat::MeleeUnit::ChangeWMDBlastResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24231c0	c6::combat::ChangeWMDFalloutResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24231e0	c6::combat::ChangeWaterDamageResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2428f30	c6::combat::MeleeUnit::ChangeHigherDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2428f50	c6::combat::MeleeUnit::ChangeEachDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x242ae20	c6::combat::MeleeUnit::ChangeAdjacentLevyCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x242bfe0	c6::combat::MeleeUnit::ChangeNumberAlliesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x242cdf0	c6::combat::MeleeUnit::ChangeCombatBonusAgainstDistrict	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x242ced0	c6::movement::MovementModifiers::ChangeEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x242cf10	c6::combat::SetIgnoreRangedVsDistrictPenalty	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x242cf90	c6::combat::MeleeUnit::ChangePerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x26ac710	c6::combat::GetNumberHolyCitiesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses, tests/GameCore/Player/Religion.cpp holy_city_strength	implemented	Live game and ever-alive players or resolved religion and count
-0x26ac8d0	c6::combat::GetNeighborCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Uses the combat map or resolved neighbor occurrences.
-0x26acb90	c6::combat::GetNumberMilitaryPoliciesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Resolved military slot definition and live policy state.
-0x26acd30	c6::combat::MeleeUnit::GetNumberNeighborCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x26acd40	c6::combat::MeleeUnit::GetNumberMilitaryPoliciesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x28e07a0	c6::combat::MeleeUnit::GetStrengthReductionForDamageModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x28e07b0	c6::combat::MeleeUnit::IsNoReductionForDamage	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x28e0810	c6::combat::CanForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x28e0ed0	c6::combat::MeleeUnit::GetWMDBlastResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2907720	c6::combat::MeleeUnit::GetPerLuxuryAttackModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x293ea00	c6::movement::Unit::CanIgnoreShores	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x293ea10	c6::movement::Unit::CanIgnoreCliffs	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x293ea20	c6::movement::Unit::CanIgnoreRivers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2ad8180	c6::movement::Unit::IsEnterForeignLands	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2be22c0	c6::combat::MeleeUnit::GetVersusBarbarian	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be22d0	c6::combat::MeleeUnit::GetFriendlyTerritoryCombatMod	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2350	c6::combat::MeleeUnit::GetFlankingBonusModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2370	c6::combat::MeleeUnit::GetSupportBonusModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be23d0	c6::combat::MeleeUnit::GetEachDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be23e0	c6::combat::MeleeUnit::GetHigherDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2400	c6::combat::MeleeUnit::GetAdjacentLevyCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2410	c6::combat::MeleeUnit::GetNumberAlliesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2420	c6::combat::MeleeUnit::GetPerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2be2440	c6::combat::MeleeUnit::GetCombatBonusAgainstDistrict	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c0d5e0	c6::combat::MeleeUnit::GetPlunderYieldModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c2c000	c6::combat::CombatModifiers::Reset	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	Bind the actor, raid and pillage views for the same unit.
-0x2c2c050	c6::movement::Unit::ResetMovementModifiers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	Flags on Unit, numeric bonuses and jump properties on MovementModifiers.
-0x2c2c390	c6::movement::MovementModifiers::GetExtraMoves	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2c2c3a0	c6::movement::MovementModifiers::GetClearTerrainStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2c2c3b0	c6::movement::MovementModifiers::GetFriendlyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2c2c3c0	c6::movement::MovementModifiers::GetEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2c2c490	c6::movement::Unit::GetBonusAttacks	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c2c4d0	c6::combat::MeleeUnit::GetCombatStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c2c4e0	c6::combat::GetRangedStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c2c4f0	c6::combat::MeleeUnit::GetBombardStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2c2c520	c6::combat::GetAntiAirStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x217a2a0	Simulation::Combat::MeleeUnit::GetNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2355280	GameEffects::Effects::AdjustUnitAdvancedPillaging::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23552e0	GameEffects::Effects::AdjustUnitAdvancedPillaging::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355300	GameEffects::Effects::AdjustUnitAdvancedPillaging::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23555d0	GameEffects::Effects::AdjustUnitBarbarianCombat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2355650	GameEffects::Effects::AdjustUnitBarbarianCombat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355670	GameEffects::Effects::AdjustUnitBarbarianCombat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355a60	GameEffects::Effects::AdjustUnitBypassWalls::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2355ac0	GameEffects::Effects::AdjustUnitBypassWalls::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355ae0	GameEffects::Effects::AdjustUnitBypassWalls::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355b30	GameEffects::Effects::AdjustUnitCannotAttack::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2355b90	GameEffects::Effects::AdjustUnitCannotAttack::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355bb0	GameEffects::Effects::AdjustUnitCannotAttack::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2355c00	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x2355c80	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2355ca0	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2355e60	GameEffects::Effects::AdjustUnitCombatStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23560a0	GameEffects::Effects::AdjustUnitCombatStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2356120	GameEffects::Effects::AdjustUnitCombatStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2356e20	GameEffects::Effects::AdjustUnitEnableWallAttack::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2356e90	GameEffects::Effects::AdjustUnitEnableWallAttack::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2356ec0	GameEffects::Effects::AdjustUnitEnableWallAttack::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2357060	GameEffects::Effects::AdjustUnitEnterForeignLands::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x23570c0	GameEffects::Effects::AdjustUnitEnterForeignLands::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x23570e0	GameEffects::Effects::AdjustUnitEnterForeignLands::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2357240	GameEffects::Effects::AdjustUnitEscortMobility::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x23572a0	GameEffects::Effects::AdjustUnitEscortMobility::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x23572c0	GameEffects::Effects::AdjustUnitEscortMobility::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2357860	GameEffects::Effects::AdjustUnitForceRetreat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23578c0	GameEffects::Effects::AdjustUnitForceRetreat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23578e0	GameEffects::Effects::AdjustUnitForceRetreat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2357a10	GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2357a90	GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2357ab0	GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2357af0	GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x2357b70	GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2357b90	GameEffects::Effects::AdjustUnitFriendlyTerritoryStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2358790	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2358810	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2358830	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2358870	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x23588d0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x23588f0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2358a60	GameEffects::Effects::AdjustUnitIgnoreRivers::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x2358ad0	GameEffects::Effects::AdjustUnitIgnoreRivers::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2358b00	GameEffects::Effects::AdjustUnitIgnoreRivers::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2358b50	GameEffects::Effects::AdjustUnitIgnoreShores::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x2358bb0	GameEffects::Effects::AdjustUnitIgnoreShores::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2358bd0	GameEffects::Effects::AdjustUnitIgnoreShores::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2359810	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2359890	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23598b0	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23599b0	GameEffects::Effects::AdjustUnitMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x2359a30	GameEffects::Effects::AdjustUnitMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2359a50	GameEffects::Effects::AdjustUnitMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x2359b70	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2359bf0	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359c10	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359d20	GameEffects::Effects::AdjustUnitNoReductionForDamage::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2359d90	GameEffects::Effects::AdjustUnitNoReductionForDamage::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359db0	GameEffects::Effects::AdjustUnitNoReductionForDamage::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359e00	GameEffects::Effects::AdjustUnitNumAttacks::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x2359e80	GameEffects::Effects::AdjustUnitNumAttacks::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359ea0	GameEffects::Effects::AdjustUnitNumAttacks::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x2359f90	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x235a010	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235a030	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235a070	GameEffects::Effects::AdjustUnitPlunderYields::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x235a0f0	GameEffects::Effects::AdjustUnitPlunderYields::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235a110	GameEffects::Effects::AdjustUnitPlunderYields::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235b790	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x235b810	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235b830	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235bfe0	GameEffects::Effects::AdjustUnitWMDProtection::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x235c0b0	GameEffects::Effects::AdjustUnitWMDProtection::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235c0f0	GameEffects::Effects::AdjustUnitWMDProtection::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235c1a0	GameEffects::Effects::AdjustUnitWaterProtection::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x235c220	GameEffects::Effects::AdjustUnitWaterProtection::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x235c240	GameEffects::Effects::AdjustUnitWaterProtection::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23a9220	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23a92d0	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23a9310	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23cd070	GameEffects::Effects::AdjustAdjacentLevyCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23cd0f0	GameEffects::Effects::AdjustAdjacentLevyCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23cd110	GameEffects::Effects::AdjustAdjacentLevyCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d2380	GameEffects::Effects::AdjustNumberAlliesCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23d2400	GameEffects::Effects::AdjustNumberAlliesCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d2420	GameEffects::Effects::AdjustNumberAlliesCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d76f0	GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23d7770	GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d7790	GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d77d0	GameEffects::Effects::AdjustUnitAntiAirStrength::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23d7850	GameEffects::Effects::AdjustUnitAntiAirStrength::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d7870	GameEffects::Effects::AdjustUnitAntiAirStrength::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d7d90	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Initialize	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	Resolved arguments.
+0x23d7e10	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Apply	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x23d7e30	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Remove	tests/GameCore/Unit/CombatModifiers.cpp movement_effects	implemented	-
+0x23d7f60	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23d7fc0	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d7fe0	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d8320	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Initialize	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	Resolved arguments.
+0x23d83a0	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Apply	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x23d83c0	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Remove	tests/GameCore/Unit/CombatModifiers.cpp combat_effects	implemented	-
+0x24224e0	Simulation::Combat::SetAdvancedPillaging	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422530	Simulation::Combat::MeleeUnit::ChangeVersusBarbarian	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24225f0	Simulation::Combat::SetBypassWalls	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422610	Simulation::Combat::SetCannotAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422640	GameCore::Unit::MovementModifiers::ChangeClearTerrainStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422660	Simulation::Combat::SetCaptureCombatUnits	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422670	Simulation::Combat::MeleeUnit::SetCapturedCombatUnitType	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24226b0	Simulation::Combat::MeleeUnit::ChangeBombardStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24226c0	Simulation::Combat::ChangeAntiAirStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422740	Simulation::Combat::SetEnableWallAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24227d0	Simulation::Movement::Unit::SetEnterForeignLands	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422820	Simulation::Movement::Unit::SetEscortMobility	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422900	Simulation::Combat::SetForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422940	Simulation::Combat::MeleeUnit::ChangeFriendlyTerritoryCombatMod	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422960	GameCore::Unit::MovementModifiers::ChangeFriendlyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422a40	Simulation::Combat::MeleeUnit::ChangeNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422a60	Simulation::Movement::Unit::SetIgnoreCliffs	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422ab0	Simulation::Movement::Unit::SetIgnoreRivers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422ad0	Simulation::Movement::Unit::SetIgnoreShores	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422c70	Simulation::Combat::MeleeUnit::ChangeNumberMilitaryPoliciesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422cc0	GameCore::Unit::MovementModifiers::ChangeExtraMoves	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2422d00	Simulation::Combat::MeleeUnit::ChangeNumberNeighborCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422d40	Simulation::Combat::MeleeUnit::SetNoReductionForDamage	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422d60	Simulation::Movement::Unit::ChangeBonusAttacks	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422d90	Simulation::Combat::MeleeUnit::ChangePerLuxuryAttackModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422db0	Simulation::Combat::MeleeUnit::ChangePlunderYieldModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2423120	Simulation::Combat::MeleeUnit::ChangeStrengthReductionForDamageModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24231b0	Simulation::Combat::MeleeUnit::ChangeWMDBlastResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24231c0	Simulation::Combat::ChangeWMDFalloutResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24231e0	Simulation::Combat::ChangeWaterDamageResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2428f30	Simulation::Combat::MeleeUnit::ChangeHigherDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2428f50	Simulation::Combat::MeleeUnit::ChangeEachDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242ae20	Simulation::Combat::MeleeUnit::ChangeAdjacentLevyCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242bfe0	Simulation::Combat::MeleeUnit::ChangeNumberAlliesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242cdf0	Simulation::Combat::MeleeUnit::ChangeCombatBonusAgainstDistrict	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242ced0	GameCore::Unit::MovementModifiers::ChangeEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x242cf10	Simulation::Combat::SetIgnoreRangedVsDistrictPenalty	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242cf90	Simulation::Combat::MeleeUnit::ChangePerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x26ac710	Simulation::Combat::GetNumberHolyCitiesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses, tests/GameCore/Player/Religion.cpp holy_city_strength	implemented	Live game and ever-alive players or resolved religion and count
+0x26ac8d0	Simulation::Combat::GetNeighborCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Uses the combat map or resolved neighbor occurrences.
+0x26acb90	Simulation::Combat::GetNumberMilitaryPoliciesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Resolved military slot definition and live policy state.
+0x26acd30	Simulation::Combat::MeleeUnit::GetNumberNeighborCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x26acd40	Simulation::Combat::MeleeUnit::GetNumberMilitaryPoliciesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x28e07a0	Simulation::Combat::MeleeUnit::GetStrengthReductionForDamageModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x28e07b0	Simulation::Combat::MeleeUnit::IsNoReductionForDamage	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x28e0810	Simulation::Combat::CanForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x28e0ed0	Simulation::Combat::MeleeUnit::GetWMDBlastResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2907720	Simulation::Combat::MeleeUnit::GetPerLuxuryAttackModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x293ea00	Simulation::Movement::Unit::CanIgnoreShores	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x293ea10	Simulation::Movement::Unit::CanIgnoreCliffs	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x293ea20	Simulation::Movement::Unit::CanIgnoreRivers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2ad8180	Simulation::Movement::Unit::IsEnterForeignLands	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2be22c0	Simulation::Combat::MeleeUnit::GetVersusBarbarian	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be22d0	Simulation::Combat::MeleeUnit::GetFriendlyTerritoryCombatMod	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2350	Simulation::Combat::MeleeUnit::GetFlankingBonusModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2370	Simulation::Combat::MeleeUnit::GetSupportBonusModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be23d0	Simulation::Combat::MeleeUnit::GetEachDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be23e0	Simulation::Combat::MeleeUnit::GetHigherDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2400	Simulation::Combat::MeleeUnit::GetAdjacentLevyCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2410	Simulation::Combat::MeleeUnit::GetNumberAlliesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2420	Simulation::Combat::MeleeUnit::GetPerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2be2440	Simulation::Combat::MeleeUnit::GetCombatBonusAgainstDistrict	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c0d5e0	Simulation::Combat::MeleeUnit::GetPlunderYieldModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c2c000	GameCore::Unit::CombatModifiers::Reset	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	Bind the actor, raid and pillage views for the same unit.
+0x2c2c050	Simulation::Movement::Unit::ResetMovementModifiers	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	Flags on Unit, numeric bonuses and jump properties on MovementModifiers.
+0x2c2c390	GameCore::Unit::MovementModifiers::GetExtraMoves	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2c2c3a0	GameCore::Unit::MovementModifiers::GetClearTerrainStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2c2c3b0	GameCore::Unit::MovementModifiers::GetFriendlyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2c2c3c0	GameCore::Unit::MovementModifiers::GetEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
+0x2c2c490	Simulation::Movement::Unit::GetBonusAttacks	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c2c4d0	Simulation::Combat::MeleeUnit::GetCombatStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c2c4e0	Simulation::Combat::GetRangedStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c2c4f0	Simulation::Combat::MeleeUnit::GetBombardStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2c2c520	Simulation::Combat::GetAntiAirStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-

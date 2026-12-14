@@ -4,7 +4,7 @@
 
 ## Executing an order
 
-Set the finder on the attacker's `skip_turn::MoveServices`, call `BindPlacement` with that formation's live placement rules, then call `combat_world.BindMoveTo(moves)`. This installs the two attack tests and the execution callback used by `MoveTo::Update` at `0x2da4506`, `0x2da4651` and `0x2da467e`. Use the normal Move To request with parameter modifier bit 0x10. The world, actors, operations and formations must stay alive through resolution, including after a delayed kill.
+Set the finder on the attacker's `Simulation::SkipTurn::MoveServices`, call `BindPlacement` with that formation's live placement rules, then call `combat_world.BindMoveTo(moves)`. This installs the two attack tests and the execution callback used by `MoveTo::Update` at `0x2da4506`, `0x2da4651` and `0x2da467e`. Use the normal Move To request with parameter modifier bit 0x10. The world, actors, operations and formations must stay alive through resolution, including after a delayed kill.
 
 * Supply the same actor bindings as for ranged attacks. Movement holds resolved strengths for targeting and XP. Health contains the [base strength inputs](combat.md), formation class, owner, component ID, major status and wound state. Keep both views current. The placement queries must see immediate changes to occupancy after each kill. Bind health effects to the [unit lifetime manager](unit_lifetime.md) to remove delayed deaths from the map.
 * Supply the layer IDs in map order in `World::layers`. An empty list models one layer. The defender count ignores the player argument and includes all live combat units across layers. It can optionally count units with religious strength. Defender selection for a physical attack uses the attacker's layer.
@@ -79,7 +79,7 @@ defender must die. Bind the shared `World::people` and each player's
   and movement subscribers. Keep actors alive until resolution ends.
 
 These branches have synthetic tests against the pinned Linux instructions.
-Bind `melee_operations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
+Bind `Simulation::MeleeOperations::War` to update the two players' diplomacy counters for unit combat. It requires declaration points, era warmonger value and player multipliers. Without the binding the weariness step remains external. Capture, joint-war awards, proposals, notification delivery and signal subscribers require host services. No strategy, animation or final disposal is modeled here.
 
 ### Retreat searches and forced movement
 
@@ -134,7 +134,7 @@ engine run or whole-state comparison was performed.
 
 ## Religious combat
 
-Bind `World::religious` to a `melee_operations::ReligiousCombat` with the
+Bind `World::religious` to a `Simulation::MeleeOperations::ReligiousCombat` with the
 [religious action rules](religious_actions.md) for the same live roster,
 map, city plots, players and gameplay RNG. The Move To path uses
 `GetBestReligiousDefender` and skips civilian capture even when the target

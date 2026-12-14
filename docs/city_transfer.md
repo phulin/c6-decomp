@@ -153,7 +153,7 @@ They have no separate implementation or coverage credit. These range
 tests are independent of the ordinary vector's allocation strategy.
 
 Bind the recipient's production, [district placement](district_placement.md)
-and [wonder](wonders.md) managers during `found_city::Step::initialized`.
+and [wonder](wonders.md) managers during `Simulation::FoundCity::Step::initialized`.
 Supply the district capture-removal set and first resolved base district
 for each replacement. District reconstruction checks duplicate restrictions,
 recipient replacements, base fallback, eligibility and creation success.
@@ -247,15 +247,15 @@ Both the command manager and the message update the original owner's
 
 ## Binding the managers
 
-* Create a stable `city_transfer::World` with the founding world and an
-  optional `eras::GameEras*`. Call `RefreshViews()` after founding or other
+* Create a stable `Simulation::CityTransfer::World` with the founding world and an
+  optional `GameCore::Game::Eras*`. Call `RefreshViews()` after founding or other
   external roster changes. The transfer world must outlive uses of its
   borrowed views by the founding, era and religion managers. Populate the
   initializer's living and ever-living lists, civilization levels, turn
   states and city orders first. The call imports existing loyalty inputs
   on first binding. Apply further policy, diplomacy, contact, governor and
   pressure inputs to the transfer world's live players and context.
-* Bind `city_transfer::Player{world, owner}` to the owner's era and turn
+* Bind `Simulation::CityTransfer::Player{world, owner}` to the owner's era and turn
   managers. Use `world.FindCity(owner, id)` for activation records. The
   [city turn](city_turn.md) writes its pending target into this record.
   Rebuild any other borrowed city lists, including governor and yield

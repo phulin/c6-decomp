@@ -1,6 +1,6 @@
 # Player luxury assignment
 
-`PlayerResources` borrows the resource definitions in collection order. It owns
+`GameCore::Player::Resources` borrows the resource definitions in collection order. It owns
 the player's [stockpile](stockpile.md) and the ordered list of city ID and resource
 index pairs. The definitions-only constructor uses Standard speed and no
 consumption rows. For mixed resources, supply the economic rules, consumption

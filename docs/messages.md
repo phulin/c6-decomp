@@ -7,7 +7,7 @@ bound gameplay code.
 
 ## Running a queue
 
-Give each game its own `messages::Manager`. Assign its address to
+Give each game its own `Simulation::Messages::Manager`. Assign its address to
 `Initializer::messages` before setup or call `Initialize` directly.
 Initialization releases old receivers and both queues, then registers
 19 typed message instances in XP2 order. Each prototype is temporary.
@@ -25,9 +25,9 @@ and needs a live one before decoding proposals.
 | `BindTurns` | Complete a player or game turn, unready a player, run game updates |
 | `BindPlayerOperations` | Find the live player manager and process orders such as research |
 | `BindSession` | Update configured player slots and emit connection and snapshot signals |
-| `civics_commands::Bind` | Change government and policy slots |
-| `messages::BindDiplomacy` | Dispatch actions, sessions and statements |
-| `deal_messages::Bind` | Deliver diplomatic deals to the same diplomacy manager |
+| `Simulation::CivicsCommands::Bind` | Change government and policy slots |
+| `Simulation::Messages::BindDiplomacy` | Dispatch actions, sessions and statements |
+| `Simulation::DealMessages::Bind` | Deliver diplomatic deals to the same diplomacy manager |
 | `BindPause` | Toggle a shared pause state and notify subscribers |
 | `BindRetirement` | Resolve retirement through the victory manager |
 | `BindUnitOperations` | Decode [unit orders](unit_operations.md) and update the unit's queue |
@@ -41,7 +41,7 @@ update outside a new turn. Swaps update even at a turn boundary.
 Decision-making remains external. Localized strings are omitted.
 
 Use the same pause state for the `BindTurns` pause query. For a cache
-broadcast, encode the message with `messages::Encode` and the corresponding
+broadcast, encode the message with `Simulation::Messages::Encode` and the corresponding
 codec, then call `QueueMessage(sender, bytes)`. The default codec works for
 turn messages, retirement, pause and outgoing city commands. A sender ID
 is separate from the player ID in the packet. Network admission and
@@ -63,7 +63,7 @@ leave partially decoded fields on the instance.
 
 ## Sending and processing
 
-`messages::Context` connects the manager and the turn processor. Supply
+`GameCore::Exports::Context` connects the manager and the turn processor. Supply
 the broadcast and local send callbacks. The selected transport receives
 an approved unready message before an action that unreadies the sender.
 The action is sent even when unready approval fails. Its receiver checks

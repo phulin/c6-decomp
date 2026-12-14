@@ -13,9 +13,9 @@ either graph. The loader opens the file read-only and closes it before
 returning. Each manager owns its definitions and era lists.
 
 ```cpp
-c6::research::GameTechs techs;
-c6::civics::GameCulture culture;
-c6::research::LoadResearchCatalog(path, techs, culture);
+GameCore::Game::Techs techs;
+GameCore::Game::Culture culture;
+Simulation::Research::LoadResearchCatalog(path, techs, culture);
 culture.InitializeNewGame(gameplay);
 techs.InitializeNewGame(gameplay);
 ```
@@ -143,13 +143,13 @@ resolves to `Game::Instance::GetRandNum`. All bounds narrow to 16 bits.
 ## Culture lifecycle
 
 The game registry stores the `Culture` index and name hash on each game.
-`GameCulture::Get` and `Edit` look up that live component. The game
+`GameCore::Game::Culture::Get` and `Edit` look up that live component. The game
 archive uses type 5, owner −1 and instance zero. Starting grants bind
 player culture to the live player before the separate initialization
 step assigns a participant archive ID. Policy state remains separate.
 Archive synchronization and property resolution are outside this adapter.
 
-The registered `Culture` factory can return a `civics::GameCulture` bound
+The registered `Culture` factory can return a `GameCore::Game::Culture` bound
 to `works` (the [Great Work manager](relics.md) with the game RNG),
 `slot_index` and `object_index`. XP2 initialization at `0x29778d0` clears
 Great Works, then resolves nine slot and ten object hashes. The simulator
@@ -173,10 +173,10 @@ activity analysis. The [culture stream](research_stream.md) loads the saved grap
 
 ## Boosts and starting grants
 
-The `BoostManager` factory can return a `research::BoostManager`. Use
-`BoostManager::Get` or `Edit` for the registered instance. Both the culture
+The `BoostManager` factory can return a `GameCore::Boost::Manager`. Use
+`GameCore::Boost::Manager::Get` or `Edit` for the registered instance. Both the culture
 and boost accessors return null before creation or for an incompatible
-factory. Bind a `research::BoostWorld` to both game managers. Provide the ordered
+factory. Bind a `Simulation::Research::BoostWorld` to both game managers. Provide the ordered
 resolved `BoostRule` rows and a player lookup. For [starting grants](starting_grants.md)
 set `world.player` to call `grants.FindBoostPlayer(id)` and assign
 `grants.boost_manager` before first accessing a player's state. Initialize
@@ -221,7 +221,7 @@ Otherwise provide the district plot index and pass improvements by reference
 from the builder's plot array. Shared signals also deliver war, continent,
 Great Person, unit allocation and government events. Bind `world.religions`
 before initialization to subscribe to majority changes and supply the
-founder's `score::Player::faith`. Set `world.policies` and
+founder's `Simulation::Score::Player::faith`. Set `world.policies` and
 `government_tier_hashes` for tier resolution. Supply `world.relations` and
 forward alliance declarations and level changes to the corresponding local
 signals with both player IDs. The XP2 wrapper at `0x2846bb0` forwards the new religion ID.
@@ -237,7 +237,7 @@ queue to the owner's building production and district views. Supply stock
 terrain indices and resolved civic, technology and era definitions. The
 score view supplies the building and wonder counts.
 
-Forward `relics::Culture::themed` to `manager.signals.building_themed` with
+Forward `Simulation::Relics::Culture::themed` to `manager.signals.building_themed` with
 the owning city record and building type. Bind `Stats::congress.visitor_stats`
 to the player's ordered tourism cities and supply the Great Work catalog
 in building definition order. Bind the player for automatic theming or
@@ -316,8 +316,8 @@ component, graph stream, player binding, prerequisites and boost effects.
 The instructions come from the pinned Linux module described in
 [research](research.md). Registration stores the component index and
 name hash on each game. A resolver for `Techs` can return
-`GameTechs::CreateComponent(&gameplay)`. Obtain the live graph through
-`GameTechs::Get` or `GameTechs::Edit` after creation. The host supplies
+`GameCore::Game::Techs::CreateComponent(&gameplay)`. Obtain the live graph through
+`GameCore::Game::Techs::Get` or `GameCore::Game::Techs::Edit` after creation. The host supplies
 the definition tables and keeps the stream alive. The game component
 uses archive type 0x51, owner −1 and instance zero. An initialized player
 manager uses type 0x22 and instance zero for participants, or the

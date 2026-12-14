@@ -1,27 +1,27 @@
 rva	implementation	test	status	limits
-0x203e0b0	c6::player_operations::Request::Request	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Copy of owned gameplay parameters
-0x203e150	c6::player_operations::Request::Request	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Move of owned gameplay parameters
-0x26a4d60	c6::player_operations::Request::EditParameters	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
-0x271c950	c6::player_operations::Cache::GetPlayer	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Supplied cached turn table, missing slots return null
-0x2b56060	c6::player_operations::Request::GetParameters	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
-0x2c7e2f0	c6::player_operations::RequestPlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bound player, supplied turn cache and synchronous broadcast
-0x2c7e3b0	c6::player_operations::CanStartPlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bound player and live handlers
-0x2d26c10	c6::player_operations::WriteRequest	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Host adapter supports integer words, arrays and char8 with supplied names
-0x2d26c50	c6::player_operations::ReadRequest	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Host adapter supports integer words, arrays and char8 without global name registration
-0x2d26c90	c6::player_operations::Message::Message	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Local owner sentinel until initialized
-0x2d26ce0	c6::player_operations::Message::Message	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Owned request copy
-0x2d26d60	c6::player_operations::Message::Init	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
-0x2d26d70	c6::player_operations::Message::Execute	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bind the live manager for the message owner
-0x2d26d80	c6::player_operations::Message::PutInBufferBody	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Synthetic request bytes
-0x2d26db0	c6::player_operations::Message::SetFromBufferBody	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Synthetic request bytes
-0x2d26e60	c6::player_operations::WriteOperation	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
-0x2d26e80	c6::player_operations::WriteMode	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
-0x2d26ea0	c6::player_operations::ReadOperation	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
-0x2d26ec0	c6::player_operations::ReadMode	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
-0x2d26ee0	c6::player_operations::Message::GetInstanceName	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
-0x2d26ef0	c6::player_operations::Request::operator=	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Copies the local parameter subset
-0x2d26f30	c6::player_operations::Message::CreateMessage	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Uses ordinary allocation
-0x2d26fa0	c6::player_operations::Message::GetUnreadiesTurn	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
-0x203b620	c6::player_operations::Request::~Request	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Releases owned parameter storage via C++ member lifetime.
-0x203b5f0	c6::player_operations::Message::~Message	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Request cleanup. Native base destructor 0x203bd50 is ret. Local message has no engine vtable.
-0x2d26f10	c6::player_operations::Message::~Message	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Deleting path via CreateMessage unique_ptr. Emitted clan_actions caller destroys the message before sized delete.
+0x203e0b0	GameCore::Player::Operations::Request::Request	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Copy of owned gameplay parameters
+0x203e150	GameCore::Player::Operations::Request::Request	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Move of owned gameplay parameters
+0x26a4d60	GameCore::Player::Operations::Request::EditParameters	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
+0x271c950	GameCore::Cache::Player::Manager::GetPlayer	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Supplied cached turn table, missing slots return null
+0x2b56060	GameCore::Player::Operations::Request::GetParameters	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
+0x2c7e2f0	Simulation::PlayerOperations::RequestPlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bound player, supplied turn cache and synchronous broadcast
+0x2c7e3b0	Simulation::PlayerOperations::CanStartPlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bound player and live handlers
+0x2d26c10	Simulation::PlayerOperations::WriteRequest	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Host adapter supports integer words, arrays and char8 with supplied names
+0x2d26c50	Simulation::PlayerOperations::ReadRequest	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Host adapter supports integer words, arrays and char8 without global name registration
+0x2d26c90	GameCore::Messages::PlayerOperation::PlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Local owner sentinel until initialized
+0x2d26ce0	GameCore::Messages::PlayerOperation::PlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Owned request copy
+0x2d26d60	GameCore::Messages::PlayerOperation::Init	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
+0x2d26d70	GameCore::Messages::PlayerOperation::Execute	tests/GameCore/Messages/PlayerOperation.cpp dispatch	implemented	Bind the live manager for the message owner
+0x2d26d80	GameCore::Messages::PlayerOperation::PutInBufferBody	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Synthetic request bytes
+0x2d26db0	GameCore::Messages::PlayerOperation::SetFromBufferBody	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	Synthetic request bytes
+0x2d26e60	Simulation::PlayerOperations::WriteOperation	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
+0x2d26e80	Simulation::PlayerOperations::WriteMode	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
+0x2d26ea0	Simulation::PlayerOperations::ReadOperation	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
+0x2d26ec0	Simulation::PlayerOperations::ReadMode	tests/GameCore/Messages/PlayerOperation.cpp streams	implemented	-
+0x2d26ee0	GameCore::Messages::PlayerOperation::GetInstanceName	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
+0x2d26ef0	GameCore::Player::Operations::Request::operator=	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Copies the local parameter subset
+0x2d26f30	GameCore::Messages::PlayerOperation::CreateMessage	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	Uses ordinary allocation
+0x2d26fa0	GameCore::Messages::PlayerOperation::GetUnreadiesTurn	tests/GameCore/Messages/PlayerOperation.cpp ownership	implemented	-
+0x203b620	GameCore::Player::Operations::Request::~Request	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Releases owned parameter storage via C++ member lifetime.
+0x203b5f0	GameCore::Messages::PlayerOperation::~PlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Request cleanup. Native base destructor 0x203bd50 is ret. Local message has no engine vtable.
+0x2d26f10	GameCore::Messages::PlayerOperation::~PlayerOperation	tests/GameCore/Messages/PlayerOperation.cpp ownership and tests/GameCore/Player/Operations/ClanActions.cpp dispatch	implemented	Deleting path via CreateMessage unique_ptr. Emitted clan_actions caller destroys the message before sized delete.

@@ -57,23 +57,23 @@ rva	implementation	test	status	limits
 0x21d6600	GameCore::AI::CityPlanner::GetTurnsSinceLastCityFounding	tools/leaf_methods.py verify	implemented	Direct m_turnsSinceCityFounding at XP2 +0xc. Local layout checked separately.
 0x21d6670	GameCore::AI::CityKnowledge::IsOriginalCapitalCity	tools/leaf_methods.py verify	implemented	Direct m_isOriginalCapital at XP2 +0x14. Local layout checked separately.
 0x21d6680	GameCore::AI::CityKnowledge::IsCapitalCity	tools/leaf_methods.py verify	implemented	Direct m_isCapital at XP2 +0x15. Local layout checked separately.
-0x2327220	c6::modifiers::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2327230	c6::modifiers::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2327d50	c6::modifiers::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2327d60	c6::modifiers::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2333610	c6::modifiers::DynamicModifier::CheckIntegrity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2349b90	c6::research_effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2349ba0	c6::research_effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x234bb00	c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x234bb10	c6::production_modifiers::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x234bf50	c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x234bf60	c6::production_modifiers::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2350970	c6::combat::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2350980	c6::combat::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x23547b0	c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x23547c0	c6::research_effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x235a820	c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x235a830	c6::production_modifiers::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327220	GameEffects::Collections::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327230	GameEffects::Collections::SimpleCollection::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327d50	GameEffects::Effects::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2327d60	GameEffects::Effects::BaseEffect::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2333610	GameEffects::Modifiers::DynamicModifier::CheckIntegrity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2349b90	GameEffects::Effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2349ba0	GameEffects::Effects::AdjustCivicBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bb00	GameEffects::Effects::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bb10	GameEffects::Effects::AdjustExtraUnitCopy::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bf50	GameEffects::Effects::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x234bf60	GameEffects::Effects::AdjustExtraUnitCopyTag::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2350970	GameEffects::Effects::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2350980	GameEffects::Effects::AdjustPlayerStrengthModifier::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23547b0	GameEffects::Effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23547c0	GameEffects::Effects::AdjustTechnologyBoost::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x235a820	GameEffects::Effects::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x235a830	GameEffects::Effects::AdjustUnitProduction::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2360ab0	GameEffects::Effects::DiplomacyAgendaAyyubidDynasty::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2360fc0	GameEffects::Effects::DiplomacyAgendaBlackQueen::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x23614b0	GameEffects::Effects::DiplomacyAgendaBushido::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
@@ -83,10 +83,10 @@ rva	implementation	test	status	limits
 0x23645b0	GameEffects::Effects::DiplomacyAgendaParanoid::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2364d10	GameEffects::Effects::DiplomacyAgendaQueenNile::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2365bd0	GameEffects::Effects::DiplomacyAgendaZealot::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x236c1d0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x236c1e0	c6::research_effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x23d8640	c6::combat::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x23d8650	c6::combat::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x236c1d0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x236c1e0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23d8640	GameEffects::Effects::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x23d8650	GameEffects::Effects::AdjustUnitPostCombatYield::GetMetaDataValue	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x23da260	GameEffects::Effects::DiplomacyAgendaAngevinEmpire::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x23da5b0	GameEffects::Effects::DiplomacyAgendaCanadianExpeditionary::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x23da8b0	GameEffects::Effects::DiplomacyAgendaFlatEarther::Remove	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
@@ -99,14 +99,14 @@ rva	implementation	test	status	limits
 0x26d7510	GameCore::AI::BehaviorTree::NearestCityJob::GetNeedsGreatWorkBuilding	tools/leaf_methods.py verify	implemented	Direct m_needsGreatWorkBuilding at XP2 +0x3c. Local layout checked separately.
 0x26f4a60	GameCore::AI::Operation::OperationTeam::HasEnemiesInArea	tools/leaf_methods.py verify	implemented	Direct m_hasEnemiesNear at XP2 +0x90. Local layout checked separately.
 0x288cf10	GameCore::City::IInstance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x28c2d40	c6::religion::CityReligion::DoFoundCity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x294bbc0	c6::FreeCity::InitializeSignals	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2a47f30	c6::map::Instance::Setup	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x28c2d40	GameCore::City::Religion::DoFoundCity	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x294bbc0	GameCore::FreeCities::Instance::InitializeSignals	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2a47f30	GameCore::Map::Instance::Setup	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2a4da90	GameCore::Map::Team::Attributes::Destroy	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2a4daa0	GameCore::Map::Team::Attributes::Initialize	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2bd3580	c6::appeal::Instance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2bd3580	GameCore::Rules::Appeal::Instance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2bd3e00	GameCore::Rules::IInstance::InitializePostLoad	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2c28e00	c6::initialization::StartingUnit::GetNoDefensiveBonusCount	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2c28e00	GameCore::Unit::Instance::GetNoDefensiveBonusCount	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2c96120	GameCore::Quests::Logic::ClearBarbarianCamp::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2c967c0	GameCore::Quests::Logic::ConvertCapitalToReligion::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2c96f90	GameCore::Quests::Logic::RecruitGreatPersonClass::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
@@ -115,5 +115,5 @@ rva	implementation	test	status	limits
 0x2c993a0	GameCore::Quests::Logic::TriggerCivicBoost::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2c99d00	GameCore::Quests::Logic::TriggerTechBoost::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2c9a540	GameCore::Quests::Logic::ZoneDistrictType::CancelQuest_Impl	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
-0x2d02890	c6::regions::Instance::Reset	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
+0x2d02890	GameCore::Map::Region::Instance::Reset	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.
 0x2d23900	GameCore::Messages::GenericUnitMessage::GetUnreadiesTurn	tools/leaf_methods.py verify	implemented	No state access. Dispatch and caller behavior outside this check.

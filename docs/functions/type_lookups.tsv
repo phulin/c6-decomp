@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x21e39f0	c6::research::Technology::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	-
-0x21e3a50	c6::civics::Civic::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	-
+0x21e39f0	GameCore::Definition::Technology::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	-
+0x21e3a50	GameCore::Definition::Civic::GetName	tests/GameCore/Types/Functions.cpp catalog	implemented	-
 0x264cc90	GameCore::Types::GetIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x276d0a0	GameCore::Types::GetIndexT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.
 0x2780760	GameCore::Types::GetHashT	tests/GameCore/Types/Functions.cpp catalog	implemented	Synthetic rows in the context repository.

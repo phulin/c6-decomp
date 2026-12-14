@@ -39,4 +39,4 @@ rva	implementation	test	status	limits
 0x2cd2b20	GameCore::Lua::IPlayer::lIsMajor	tests/GameCore/Lua/Roster.cpp players	implemented	Reads live player, configuration and processor state. Missing player returns false.
 0x2cd2b80	GameCore::Lua::IPlayer::lGetEra	tests/GameCore/Lua/Roster.cpp players	implemented	Reads the live era. Missing player returns -1.
 0x2cd2b50	GameCore::Lua::IPlayer::lGetScore	tests/GameCore/Lua/Roster.cpp players	implemented	Current turn and live scoring component. Missing player returns zero. Unbound scoring raises a host error.
-0x2cd3630	c6::initialization::Player::GetComponentID	tests/GameCore/Lua/Roster.cpp players	implemented	XP2 constructs a player key from owner, object zero and type 0x12.
+0x2cd3630	GameCore::Player::Instance::GetComponentID	tests/GameCore/Lua/Roster.cpp players	implemented	XP2 constructs a player key from owner, object zero and type 0x12.

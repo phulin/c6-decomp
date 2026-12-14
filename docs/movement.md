@@ -53,7 +53,7 @@ exceptions, round-to-nearest and subnormal support.
 
 ## Accounting
 
-`movement::Player` owns unit and formation maps keyed by stable IDs. The reporter
+`Simulation::Movement::Player` owns unit and formation maps keyed by stable IDs. The reporter
 is synchronous. It receives local IDs and event values, and can change state
 during delivery. A subscriber failure interrupts the operation after the writes
 already completed. The supported scope keeps ownership, IDs, referenced objects
@@ -194,7 +194,7 @@ no gameplay randomness.
 
 ## Unit placement, stacking and shores
 
-`movement::Placement` binds one map, formation, owner unit map and movement
+`GameCore::Rules::Players::Shared::Instance` binds one map, formation, owner unit map and movement
 layer. Use `BindPath` on a finder's queries or
 [`MoveServices::BindPlacement`](skip_turn.md) to install the same rules
 for both search and execution. These bindings borrow the rules object.
@@ -282,7 +282,7 @@ draws randomness directly. Supplied callees may have effects.
 
 ## Two-layer formation search
 
-`movement::Movement` starts with capacity for one finder. The options
+`GameCore::Formation::Movement` starts with capacity for one finder. The options
 initializer at `0x29475d0` only applies a nonzero setting. The explicit setter
 clamps to at least one. Map initialization at `0x2945f40` trims the pool
 first, removes incompatible dimensions, updates wrap flags and requests a
@@ -293,7 +293,7 @@ finders therefore search without it. A standalone `TwoLayer` retains the
 optional heuristic for direct callback work. Use a finder from the
 initialized pool in `MoveServices::finder` and rebind after map changes.
 
-`movement::TwoLayer` owns a normal and a partial node per plot. Give it the
+`GameCore::Pathfinder::TwoLayer` owns a normal and a partial node per plot. Give it the
 grid once, supply the host execution state, and bind `path.queries` to the
 formation, its owner, location layer and destination. Call `GeneratePath`
 with the formation's current location. Keep the grid, members, map and

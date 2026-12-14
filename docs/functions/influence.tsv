@@ -1,56 +1,56 @@
 rva	implementation	test	status	limits
-0x208ec40	c6::influence::PlayerInfluence::GetTokensToGive	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x208ec50	c6::influence::PlayerInfluence::GetTokensPerThreshold	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x208ec70	c6::influence::PlayerInfluence::GetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x20dec50	c6::influence::PlayerInfluence::GetPointsThreshold	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2420f40	c6::influence::PlayerInfluence::ChangeDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2420f80	c6::influence::PlayerInfluence::ChangeDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2420fc0	c6::influence::PlayerInfluence::ChangeDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2421460	c6::influence::PlayerInfluence::ChangeBasePointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
-0x2421aa0	c6::influence::PlayerInfluence::ChangeTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2421ae0	c6::influence::PlayerInfluence::ChangeTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2423e90	c6::influence::PlayerInfluence::ChangeTokensToGive	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x24287f0	c6::influence::PlayerInfluence::SetNotEarningPoints	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
-0x2428900	c6::influence::PlayerInfluence::ChangeDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x243ada0	c6::influence::PlayerInfluence::GetDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x243adb0	c6::influence::PlayerInfluence::GetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x243adc0	c6::influence::PlayerInfluence::GetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x243b470	c6::influence::PlayerInfluence::GetTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x243b480	c6::influence::PlayerInfluence::GetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x27de9c0	c6::influence::PlayerInfluence::GetPointsEarned	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2aab950	c6::influence::GetEnvoyPointsBonusFromAlliances	tests/GameCore/Player/Influence.cpp:Rates	implemented	Resolved ally and points per tributary supplied
-0x2b1f5f0	c6::influence::PlayerInfluence::PlayerInfluence	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Constructor aliases counted once. Shared fields tested in tests/GameCore/Player/Influence/EnvoyOrders.cpp:lifecycle. Archive bookkeeping excluded.
-0x2b20960	c6::influence::CanGiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
-0x2b20a00	c6::influence::PlayerInfluence::GetPointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	Government bonus and alliance inputs supplied
-0x2b20ae0	c6::influence::PlayerInfluence::CheckForTokensEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	Wrapped zero Q8 divisor raises domain_error
-0x2b20be0	c6::influence::PlayerInfluence::CheckSendTokenNotification	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Observer handles notification delivery
-0x2b20f90	c6::influence::CanGiveTokensToAnyPlayer	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	Live roster supplied
-0x2b21000	c6::influence::CanGiveTokensToPlayer	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	Contact and player facts supplied
-0x2b210a0	c6::influence::CanReceiveInfluenceFrom	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
-0x2b21140	c6::influence::PlayerInfluence::GiveTokenToPlayer	tests/GameCore/Player/Influence.cpp:PaidToken and tests/GameCore/Player/Influence/EnvoyOrders.cpp:operation	implemented	EnvoyOrders or custom effects, sender observers supplied
-0x2b21180	c6::influence::PlayerInfluence::GiveFreeTokenToPlayer	tests/GameCore/Player/Influence.cpp:FreeToken and tests/GameCore/Player/Influence/EnvoyOrders.cpp:operation	implemented	EnvoyOrders or custom effects, log sink supplied
-0x2b21660	c6::influence::CountTributaries	tests/GameCore/Player/Influence.cpp:Rates	implemented	Live suzerain IDs supplied
-0x2b216f0	c6::influence::PlayerInfluence::SetBasePointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
-0x2b21770	c6::influence::PlayerInfluence::SetTokensToGive	tests/GameCore/Player/Influence.cpp:Awards	implemented	Notification and report observers supplied
-0x2b217f0	c6::influence::PlayerInfluence::SetGivingTokensConsidered	tests/GameCore/Player/Influence.cpp:Awards	implemented	Notification and blocking observers supplied
-0x2b21830	c6::influence::PlayerInfluence::SetDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21870	c6::influence::PlayerInfluence::SetTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b218b0	c6::influence::PlayerInfluence::SetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b218f0	c6::influence::PlayerInfluence::SetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21930	c6::influence::PlayerInfluence::SetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21970	c6::influence::PlayerInfluence::SetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21ec0	c6::influence::CanReceiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
-0x2b22680	c6::influence::PlayerInfluence::IsGivingTokensConsidered	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	-
-0x2b234a0	c6::influence::PlayerInfluence::OnGovernmentEnacted	tests/GameCore/Player/Influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
-0x2b23570	c6::influence::PlayerInfluence::OnGovernmentRetracted	tests/GameCore/Player/Influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
-0x2b24310	c6::influence::PlayerInfluence::SetPointsEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b243a0	c6::influence::PlayerInfluence::SetPointsThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b24400	c6::influence::PlayerInfluence::SetTokensPerThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b25010	c6::influence::PlayerInfluence::GetPlayer	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Parent identity represented by slot ID
-0x2b25800	c6::influence::PlayerInfluence::ChangePointsEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b25a40	c6::influence::Government::GetInfluencePointsPerTurn	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
-0x2b25a50	c6::influence::Government::GetInfluencePointsThreshold	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
-0x2b25a60	c6::influence::PlayerInfluence::ChangePointsThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b25a90	c6::influence::PlayerInfluence::ChangeTokensPerThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
-0x2b25ac0	c6::influence::Government::GetInfluenceTokensPerThreshold	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
-0x2b25870	c6::influence::PlayerInfluence::EditPlayer	tests/GameCore/Player/Influence/EnvoyOrders.cpp city_effects, tests/GameCore/City/Transfer.cpp player_views, tests/GameCore/Player/Influence.cpp ConstructionAndNotification	implemented	Live parent supplied by player initialization or game binding. Unbound access raises a local error.
+0x208ec40	GameCore::Player::Influence::GetTokensToGive	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x208ec50	GameCore::Player::Influence::GetTokensPerThreshold	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x208ec70	GameCore::Player::Influence::GetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x20dec50	GameCore::Player::Influence::GetPointsThreshold	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2420f40	GameCore::Player::Influence::ChangeDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2420f80	GameCore::Player::Influence::ChangeDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2420fc0	GameCore::Player::Influence::ChangeDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2421460	GameCore::Player::Influence::ChangeBasePointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
+0x2421aa0	GameCore::Player::Influence::ChangeTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2421ae0	GameCore::Player::Influence::ChangeTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2423e90	GameCore::Player::Influence::ChangeTokensToGive	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x24287f0	GameCore::Player::Influence::SetNotEarningPoints	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
+0x2428900	GameCore::Player::Influence::ChangeDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x243ada0	GameCore::Player::Influence::GetDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x243adb0	GameCore::Player::Influence::GetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x243adc0	GameCore::Player::Influence::GetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x243b470	GameCore::Player::Influence::GetTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x243b480	GameCore::Player::Influence::GetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x27de9c0	GameCore::Player::Influence::GetPointsEarned	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2aab950	Simulation::Influence::GetEnvoyPointsBonusFromAlliances	tests/GameCore/Player/Influence.cpp:Rates	implemented	Resolved ally and points per tributary supplied
+0x2b1f5f0	GameCore::Player::Influence::Influence	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Constructor aliases counted once. Shared fields tested in tests/GameCore/Player/Influence/EnvoyOrders.cpp:lifecycle. Archive bookkeeping excluded.
+0x2b20960	Simulation::Influence::CanGiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
+0x2b20a00	GameCore::Player::Influence::GetPointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	Government bonus and alliance inputs supplied
+0x2b20ae0	GameCore::Player::Influence::CheckForTokensEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	Wrapped zero Q8 divisor raises domain_error
+0x2b20be0	GameCore::Player::Influence::CheckSendTokenNotification	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Observer handles notification delivery
+0x2b20f90	Simulation::Influence::CanGiveTokensToAnyPlayer	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	Live roster supplied
+0x2b21000	Simulation::Influence::CanGiveTokensToPlayer	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	Contact and player facts supplied
+0x2b210a0	Simulation::Influence::CanReceiveInfluenceFrom	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
+0x2b21140	GameCore::Player::Influence::GiveTokenToPlayer	tests/GameCore/Player/Influence.cpp:PaidToken and tests/GameCore/Player/Influence/EnvoyOrders.cpp:operation	implemented	EnvoyOrders or custom effects, sender observers supplied
+0x2b21180	GameCore::Player::Influence::GiveFreeTokenToPlayer	tests/GameCore/Player/Influence.cpp:FreeToken and tests/GameCore/Player/Influence/EnvoyOrders.cpp:operation	implemented	EnvoyOrders or custom effects, log sink supplied
+0x2b21660	Simulation::Influence::CountTributaries	tests/GameCore/Player/Influence.cpp:Rates	implemented	Live suzerain IDs supplied
+0x2b216f0	GameCore::Player::Influence::SetBasePointsPerTurn	tests/GameCore/Player/Influence.cpp:Rates	implemented	-
+0x2b21770	GameCore::Player::Influence::SetTokensToGive	tests/GameCore/Player/Influence.cpp:Awards	implemented	Notification and report observers supplied
+0x2b217f0	GameCore::Player::Influence::SetGivingTokensConsidered	tests/GameCore/Player/Influence.cpp:Awards	implemented	Notification and blocking observers supplied
+0x2b21830	GameCore::Player::Influence::SetDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b21870	GameCore::Player::Influence::SetTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b218b0	GameCore::Player::Influence::SetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b218f0	GameCore::Player::Influence::SetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b21930	GameCore::Player::Influence::SetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b21970	GameCore::Player::Influence::SetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b21ec0	Simulation::Influence::CanReceiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
+0x2b22680	GameCore::Player::Influence::IsGivingTokensConsidered	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	-
+0x2b234a0	GameCore::Player::Influence::OnGovernmentEnacted	tests/GameCore/Player/Influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
+0x2b23570	GameCore::Player::Influence::OnGovernmentRetracted	tests/GameCore/Player/Influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied
+0x2b24310	GameCore::Player::Influence::SetPointsEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b243a0	GameCore::Player::Influence::SetPointsThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b24400	GameCore::Player::Influence::SetTokensPerThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b25010	GameCore::Player::Influence::GetPlayer	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	Parent identity represented by slot ID
+0x2b25800	GameCore::Player::Influence::ChangePointsEarned	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b25a40	GameCore::Definition::Government::GetInfluencePointsPerTurn	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
+0x2b25a50	GameCore::Definition::Government::GetInfluencePointsThreshold	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
+0x2b25a60	GameCore::Player::Influence::ChangePointsThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b25a90	GameCore::Player::Influence::ChangeTokensPerThreshold	tests/GameCore/Player/Influence.cpp:Awards	implemented	-
+0x2b25ac0	GameCore::Definition::Government::GetInfluenceTokensPerThreshold	tests/Simulation/Hotseat/Policies.cpp definitions	implemented	Resolved government row.
+0x2b25870	GameCore::Player::Influence::EditPlayer	tests/GameCore/Player/Influence/EnvoyOrders.cpp city_effects, tests/GameCore/City/Transfer.cpp player_views, tests/GameCore/Player/Influence.cpp ConstructionAndNotification	implemented	Live parent supplied by player initialization or game binding. Unbound access raises a local error.

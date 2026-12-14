@@ -87,4 +87,4 @@ rva	implementation	test	status	limits
 0x2cc9850	GameCore::Lua::IMapPlot::lIsAdjacentOwned	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
 0x2cc9860	GameCore::Lua::IMapPlot::lIsAdjacentPlayer	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Scoped method wrapper. Enum values represented by signed integer IDs.
 0x2cc9870	GameCore::Lua::IMapPlot::lGetAppeal	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	Requires the existing appeal calculation for unowned plots.
-0x2cc9890	c6::plot_views::Instance::GetComponentID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	XP2 -1 player, plot index, component kind 0x4e.
+0x2cc9890	GameCore::Map::Plot::Instance::GetComponentID	tests/GameCore/Lua/ScriptMap.cpp exercise	implemented	XP2 -1 player, plot index, component kind 0x4e.

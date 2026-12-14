@@ -1,63 +1,63 @@
 rva	implementation	test	status	limits
-0x213d020	c6::unit_progression::EditExperience	tests/GameCore/Unit/Progression.cpp experience	implemented	Bound unit experience store. Archive bookkeeping omitted.
-0x21f15f0	c6::unit_progression::NameToMilitaryFormationType	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2349bd0	c6::unit_progression::AdjustCorpsArmyPrereq::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
-0x2349d20	c6::unit_progression::AdjustCorpsArmyPrereq::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2349d90	c6::unit_progression::AdjustCorpsArmyPrereq::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2349da0	c6::unit_progression::AdjustCorpsArmyPrereq::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2355410	c6::unit_progression::AdjustUnitAttackExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2355490	c6::unit_progression::AdjustUnitAttackExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x23554b0	c6::unit_progression::AdjustUnitAttackExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2355690	c6::unit_progression::AdjustUnitBuildCharges::Initialize	tests/GameCore/Unit/Progression.cpp charges	implemented	Resolved arguments and retained owner query. Builder fallback uses live definition table.
-0x23557d0	c6::unit_progression::AdjustUnitBuildCharges::AttachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
-0x2355830	c6::unit_progression::AdjustUnitBuildCharges::DetachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
-0x23558b0	c6::unit_progression::AdjustUnitBuildCharges::Apply	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
-0x2355900	c6::unit_progression::AdjustUnitBuildCharges::Remove	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
-0x23574b0	c6::unit_progression::AdjustUnitExperienceLevel::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2357530	c6::unit_progression::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable unit experience view. Report listener supplied.
-0x2357580	c6::unit_progression::AdjustUnitExperienceLevel::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2357590	c6::unit_progression::AdjustUnitExperienceLevel::SupportsRemove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x23575c0	c6::unit_progression::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2357640	c6::unit_progression::AdjustUnitExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2357660	c6::unit_progression::AdjustUnitExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2357bd0	c6::village::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Resolved effect arguments.
-0x2357cd0	c6::village::AdjustUnitGrantExperience::Remove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
-0x2357ce0	c6::village::AdjustUnitGrantExperience::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
-0x2359700	c6::unit_progression::AdjustUnitMilitaryFormation::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
-0x23597b0	c6::unit_progression::AdjustUnitMilitaryFormation::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	Formation signal subscribers supplied.
-0x23597d0	c6::unit_progression::AdjustUnitMilitaryFormation::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x23597e0	c6::unit_progression::AdjustUnitMilitaryFormation::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x2359a90	c6::unit_progression::AdjustUnitNWDeferredCharges::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
-0x2359b10	c6::unit_progression::AdjustUnitNWDeferredCharges::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x2359b30	c6::unit_progression::AdjustUnitNWDeferredCharges::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x2359ee0	c6::unit_progression::AdjustUnitOwner::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Optional ID represents the resolved player interface.
-0x2359f10	c6::unit_progression::AdjustUnitOwner::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Bound ownership and placement services.
-0x2359f50	c6::unit_progression::AdjustUnitOwner::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x2359f60	c6::unit_progression::AdjustUnitOwner::SupportsRemove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x235afc0	c6::unit_progression::AdjustUnitRelicUponDeath::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
-0x235b0c0	c6::unit_progression::AdjustUnitRelicUponDeath::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x235b0e0	c6::unit_progression::AdjustUnitRelicUponDeath::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x235be40	c6::village::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Resolved effect arguments.
-0x235bf10	c6::village::AdjustUnitUpgradeGoodyHut::Remove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
-0x235bf20	c6::village::AdjustUnitUpgradeGoodyHut::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
-0x2369930	c6::unit_progression::GrantAbility::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
-0x23699a0	c6::unit_progression::GrantAbility::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
-0x23699c0	c6::unit_progression::GrantAbility::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
-0x236c7c0	c6::unit_progression::GrantPromotion::Initialize	tests/GameCore/Unit/Progression.cpp promotions	implemented	Resolved promotion indices in argument order, up to 32.
-0x236c890	c6::unit_progression::GrantPromotion::Apply	tests/GameCore/Unit/Progression.cpp promotions	implemented	Bound promotion definitions and experience.
-0x236c900	c6::unit_progression::GrantPromotion::Remove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
-0x236c910	c6::unit_progression::GrantPromotion::SupportsRemove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
-0x236e960	c6::unit_progression::GrantUnitWithExperience::Initialize	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Resolved effect arguments.
-0x236ea50	c6::unit_progression::GrantUnitWithExperience::Apply	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Bind the source owner’s stats, unit experience store, map and creation signal. Missing plot treated as invalid.
-0x236ebb0	c6::unit_progression::GrantUnitWithExperience::Remove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
-0x236ebc0	c6::unit_progression::GrantUnitWithExperience::SupportsRemove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
-0x23a41b0	c6::unit_progression::AdjustCorpsArmyModifiedStrength::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
-0x23a42e0	c6::unit_progression::AdjustCorpsArmyModifiedStrength::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x23a4310	c6::unit_progression::AdjustCorpsArmyModifiedStrength::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x23d9800	c6::unit_progression::ChangeUnitOperationAvailable::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
-0x23d98a0	c6::unit_progression::ChangeUnitOperationAvailable::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
-0x23d98c0	c6::unit_progression::ChangeUnitOperationAvailable::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
-0x241fee0	c6::unit_progression::EditReligion	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Live religion component. Archive bookkeeping omitted.
-0x2c18140	c6::unit_progression::GetPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2c18180	c6::unit_progression::EditPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2c2c130	c6::unit_progression::GetInitialLevel	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x213d020	Simulation::UnitProgression::EditExperience	tests/GameCore/Unit/Progression.cpp experience	implemented	Bound unit experience store. Archive bookkeeping omitted.
+0x21f15f0	Simulation::UnitProgression::NameToMilitaryFormationType	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x2349bd0	GameEffects::Effects::AdjustCorpsArmyPrereq::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
+0x2349d20	GameEffects::Effects::AdjustCorpsArmyPrereq::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x2349d90	GameEffects::Effects::AdjustCorpsArmyPrereq::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x2349da0	GameEffects::Effects::AdjustCorpsArmyPrereq::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x2355410	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
+0x2355490	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x23554b0	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2355690	GameEffects::Effects::AdjustUnitBuildCharges::Initialize	tests/GameCore/Unit/Progression.cpp charges	implemented	Resolved arguments and retained owner query. Builder fallback uses live definition table.
+0x23557d0	GameEffects::Effects::AdjustUnitBuildCharges::AttachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
+0x2355830	GameEffects::Effects::AdjustUnitBuildCharges::DetachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
+0x23558b0	GameEffects::Effects::AdjustUnitBuildCharges::Apply	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
+0x2355900	GameEffects::Effects::AdjustUnitBuildCharges::Remove	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
+0x23574b0	GameEffects::Effects::AdjustUnitExperienceLevel::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
+0x2357530	GameEffects::Effects::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable unit experience view. Report listener supplied.
+0x2357580	GameEffects::Effects::AdjustUnitExperienceLevel::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2357590	GameEffects::Effects::AdjustUnitExperienceLevel::SupportsRemove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x23575c0	GameEffects::Effects::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
+0x2357640	GameEffects::Effects::AdjustUnitExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2357660	GameEffects::Effects::AdjustUnitExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2357bd0	GameEffects::Effects::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Resolved effect arguments.
+0x2357cd0	GameEffects::Effects::AdjustUnitGrantExperience::Remove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
+0x2357ce0	GameEffects::Effects::AdjustUnitGrantExperience::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
+0x2359700	GameEffects::Effects::AdjustUnitMilitaryFormation::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
+0x23597b0	GameEffects::Effects::AdjustUnitMilitaryFormation::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	Formation signal subscribers supplied.
+0x23597d0	GameEffects::Effects::AdjustUnitMilitaryFormation::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x23597e0	GameEffects::Effects::AdjustUnitMilitaryFormation::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x2359a90	GameEffects::Effects::AdjustUnitNWDeferredCharges::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
+0x2359b10	GameEffects::Effects::AdjustUnitNWDeferredCharges::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x2359b30	GameEffects::Effects::AdjustUnitNWDeferredCharges::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x2359ee0	GameEffects::Effects::AdjustUnitOwner::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Optional ID represents the resolved player interface.
+0x2359f10	GameEffects::Effects::AdjustUnitOwner::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Bound ownership and placement services.
+0x2359f50	GameEffects::Effects::AdjustUnitOwner::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x2359f60	GameEffects::Effects::AdjustUnitOwner::SupportsRemove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x235afc0	GameEffects::Effects::AdjustUnitRelicUponDeath::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
+0x235b0c0	GameEffects::Effects::AdjustUnitRelicUponDeath::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x235b0e0	GameEffects::Effects::AdjustUnitRelicUponDeath::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
+0x235be40	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Resolved effect arguments.
+0x235bf10	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Remove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
+0x235bf20	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
+0x2369930	GameEffects::Effects::GrantAbility::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
+0x23699a0	GameEffects::Effects::GrantAbility::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
+0x23699c0	GameEffects::Effects::GrantAbility::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
+0x236c7c0	GameEffects::Effects::GrantPromotion::Initialize	tests/GameCore/Unit/Progression.cpp promotions	implemented	Resolved promotion indices in argument order, up to 32.
+0x236c890	GameEffects::Effects::GrantPromotion::Apply	tests/GameCore/Unit/Progression.cpp promotions	implemented	Bound promotion definitions and experience.
+0x236c900	GameEffects::Effects::GrantPromotion::Remove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
+0x236c910	GameEffects::Effects::GrantPromotion::SupportsRemove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
+0x236e960	GameEffects::Effects::GrantUnitWithExperience::Initialize	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Resolved effect arguments.
+0x236ea50	GameEffects::Effects::GrantUnitWithExperience::Apply	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Bind the source owner’s stats, unit experience store, map and creation signal. Missing plot treated as invalid.
+0x236ebb0	GameEffects::Effects::GrantUnitWithExperience::Remove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
+0x236ebc0	GameEffects::Effects::GrantUnitWithExperience::SupportsRemove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
+0x23a41b0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
+0x23a42e0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x23a4310	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
+0x23d9800	GameEffects::Effects::ChangeUnitOperationAvailable::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
+0x23d98a0	GameEffects::Effects::ChangeUnitOperationAvailable::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
+0x23d98c0	GameEffects::Effects::ChangeUnitOperationAvailable::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
+0x241fee0	Simulation::UnitProgression::EditReligion	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Live religion component. Archive bookkeeping omitted.
+0x2c18140	Simulation::UnitProgression::GetPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2c18180	Simulation::UnitProgression::EditPlayer	tests/GameCore/Unit/Progression.cpp experience	implemented	-
+0x2c2c130	Simulation::UnitProgression::GetInitialLevel	tests/GameCore/Unit/Progression.cpp experience	implemented	-

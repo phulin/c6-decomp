@@ -119,11 +119,11 @@ rva	implementation	test	status	limits
 0x2c7c630	GameCore::Interfaces::ICityReligion1::GetInterfaceId	tests/GameCore/Exports/Lifetimes.cpp	implemented	-
 0x2c7c650	GameCore::Exports::CityReligion::IncrementReference	tests/GameCore/Exports/Lifetimes.cpp	implemented	-
 0x2c7c660	GameCore::Exports::CityReligion::DecrementReference	tests/GameCore/Exports/Lifetimes.cpp	implemented	-
-0x2c7c690	c6::messages::Context::Free	tests/GameCore/Exports/Definitions.cpp	implemented	-
-0x2c7c6b0	c6::messages::Context::Allocate	tests/GameCore/Exports/Definitions.cpp	implemented	-
-0x2c7cf10	c6::messages::Context::GetCalendar	tests/GameCore/Exports/Definitions.cpp	implemented	-
-0x2c7cf50	c6::messages::Context::GetDefinitions	tests/GameCore/Exports/Definitions.cpp	implemented	-
-0x2c7cf90	c6::messages::Context::GetDiplomacyManager	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7c690	GameCore::Exports::Context::Free	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7c6b0	GameCore::Exports::Context::Allocate	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf10	GameCore::Exports::Context::GetCalendar	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf50	GameCore::Exports::Context::GetDefinitions	tests/GameCore/Exports/Definitions.cpp	implemented	-
+0x2c7cf90	GameCore::Exports::Context::GetDiplomacyManager	tests/GameCore/Exports/Definitions.cpp	implemented	-
 0x2c7ea40	GameCore::Exports::Definitions::operator delete	tests/GameCore/Exports/Definitions.cpp	implemented	-
 0x2c7ea50	GameCore::Exports::Definitions::operator new	tests/GameCore/Exports/Definitions.cpp	implemented	-
 0x2c7eaa0	GameCore::Exports::Definitions::QueryInterface	tests/GameCore/Exports/Definitions.cpp	implemented	-

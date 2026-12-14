@@ -1,40 +1,40 @@
 rva	implementation	test	status	limits
-0x2338c90	c6::requirements::AlwaysMetRequirement::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2338cc0	c6::requirements::AlwaysMetRequirement::OnInitialize	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2338d00	c6::requirements::CollectionAllMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2338d20	c6::requirements::CollectionAllMet::GetProgress	tests/GameEffects/Requirements/Collection.cpp progress	implemented	-
-0x2338e40	c6::requirements::CollectionRequirement::GetRequirements	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x2338e50	c6::requirements::CollectionAllMet::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2338ee0	c6::requirements::CollectionAllMet::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2338f50	c6::requirements::CollectionAnyMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2338f70	c6::requirements::CollectionAnyMet::GetProgress	tests/GameEffects/Requirements/Collection.cpp progress	implemented	XP2 requires non-null child sets for progress. The adapter skips absent sets.
-0x23390c0	c6::requirements::CollectionAnyMet::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2339110	c6::requirements::CollectionCountAtLeast::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2339130	c6::requirements::CollectionCountAtLeast::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x23391c0	c6::requirements::CollectionCountAtLeast::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2339270	c6::requirements::CollectionCountEquals::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2339290	c6::requirements::CollectionCountEquals::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2339320	c6::requirements::CollectionCountEquals::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x23393d0	c6::requirements::CollectionCountEquals::GetProgress	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x23393e0	c6::requirements::CollectionCountGreaterThan::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x2339400	c6::requirements::CollectionCountGreaterThan::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2339490	c6::requirements::CollectionCountGreaterThan::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
-0x2339550	c6::requirements::CollectionRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x2339660	c6::requirements::CollectionRequirement::References	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23397d0	c6::requirements::CollectionRequirement::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23397e0	c6::requirements::CollectionRequirement::OnInitialize	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	Caller supplies factory registry, subject binding and resolved arguments.
-0x2339bc0	c6::requirements::CollectionRequirement::UpdateRequirements	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	Use shared ownership when listening for child state changes.
-0x233a270	c6::requirements::CollectionRequirement::OnCollectionUpdated	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x233a2a0	c6::requirements::CollectionRequirement::OnRequirementStateChanged	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x233aa60	c6::requirements::NeverMetRequirement::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x233aa90	c6::requirements::NeverMetRequirement::OnInitialize	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x23911d0	c6::requirements::RequirementSetIsMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
-0x23911f0	c6::requirements::RequirementSetIsMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
-0x2391450	c6::requirements::RequirementSetIsMet::Test	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
-0x2391470	c6::requirements::RequirementSetIsMet::References	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
-0x23f99b0	c6::requirements::CollectionRequirement::OnInitialize lambda factory	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23f9aa0	c6::requirements::CollectionRequirement::OnInitialize lambda change	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23f9b80	c6::requirements::CollectionRequirement::OnInitialize lambda membership	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23f9b90	c6::requirements::CollectionRequirement::UpdateRequirements lambda removed	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x23f9cf0	c6::requirements::CollectionRequirement::UpdateRequirements lambda state	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
-0x2407c80	c6::requirements::RequirementSetIsMet::OnInitialize lambda state	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
+0x2338c90	GameEffects::Requirements::AlwaysMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2338cc0	GameEffects::Requirements::AlwaysMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2338d00	GameEffects::Requirements::CollectionAllMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2338d20	GameEffects::Requirements::CollectionAllMet::GetProgress	tests/GameEffects/Requirements/Collection.cpp progress	implemented	-
+0x2338e40	GameEffects::Requirements::CollectionRequirement::GetRequirements	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x2338e50	GameEffects::Requirements::CollectionAllMet::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2338ee0	GameEffects::Requirements::CollectionAllMet::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2338f50	GameEffects::Requirements::CollectionAnyMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2338f70	GameEffects::Requirements::CollectionAnyMet::GetProgress	tests/GameEffects/Requirements/Collection.cpp progress	implemented	XP2 requires non-null child sets for progress. The adapter skips absent sets.
+0x23390c0	GameEffects::Requirements::CollectionAnyMet::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2339110	GameEffects::Requirements::CollectionCountAtLeast::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2339130	GameEffects::Requirements::CollectionCountAtLeast::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x23391c0	GameEffects::Requirements::CollectionCountAtLeast::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2339270	GameEffects::Requirements::CollectionCountEquals::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2339290	GameEffects::Requirements::CollectionCountEquals::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2339320	GameEffects::Requirements::CollectionCountEquals::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x23393d0	GameEffects::Requirements::CollectionCountEquals::GetProgress	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x23393e0	GameEffects::Requirements::CollectionCountGreaterThan::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x2339400	GameEffects::Requirements::CollectionCountGreaterThan::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2339490	GameEffects::Requirements::CollectionCountGreaterThan::Test	tests/GameEffects/Requirements/Collection.cpp counts	implemented	-
+0x2339550	GameEffects::Requirements::CollectionRequirement::GetInnerRequirementSets	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x2339660	GameEffects::Requirements::CollectionRequirement::References	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23397d0	GameEffects::Requirements::CollectionRequirement::CollectionRequirement_OnInitialize	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23397e0	GameEffects::Requirements::CollectionRequirement::OnInitialize	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	Caller supplies factory registry, subject binding and resolved arguments.
+0x2339bc0	GameEffects::Requirements::CollectionRequirement::UpdateRequirements	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	Use shared ownership when listening for child state changes.
+0x233a270	GameEffects::Requirements::CollectionRequirement::OnCollectionUpdated	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x233a2a0	GameEffects::Requirements::CollectionRequirement::OnRequirementStateChanged	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x233aa60	GameEffects::Requirements::NeverMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x233aa90	GameEffects::Requirements::NeverMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x23911d0	GameEffects::Requirements::RequirementSetIsMet::GetTypeName	tests/GameEffects/Requirements/Collection.cpp registration	implemented	-
+0x23911f0	GameEffects::Requirements::RequirementSetIsMet::OnInitialize	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
+0x2391450	GameEffects::Requirements::RequirementSetIsMet::Test	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
+0x2391470	GameEffects::Requirements::RequirementSetIsMet::References	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-
+0x23f99b0	GameEffects::Requirements::CollectionRequirement::OnInitialize lambda factory	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23f9aa0	GameEffects::Requirements::CollectionRequirement::OnInitialize lambda change	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23f9b80	GameEffects::Requirements::CollectionRequirement::OnInitialize lambda membership	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23f9b90	GameEffects::Requirements::CollectionRequirement::UpdateRequirements lambda removed	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x23f9cf0	GameEffects::Requirements::CollectionRequirement::UpdateRequirements lambda state	tests/GameEffects/Requirements/Collection.cpp subscriptions	implemented	-
+0x2407c80	GameEffects::Requirements::RequirementSetIsMet::OnInitialize lambda state	tests/GameEffects/Requirements/Collection.cpp nested	implemented	-

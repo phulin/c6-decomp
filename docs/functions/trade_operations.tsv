@@ -1,52 +1,52 @@
 rva	implementation	test	status	limits
-0x242aff0	c6::trade::Player::ChangeAnyonePlunderFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
-0x242b020	c6::trade::Player::ChangeAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
-0x242c870	c6::trade_operations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
-0x281fc00	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x281fc10	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x29548f0	c6::trade_operations::Resources::GetTypeIndex	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	Loaded resource definitions in collection order.
-0x2c071a0	c6::trade::Manager::PlunderTrader	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
-0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.
-0x2c487d0	c6::trade::Unit::IsImmuneToPlunder	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
-0x2c487f0	c6::trade::Unit::IncrementPlunderImmunity	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
-0x2c48810	c6::trade::Unit::DecrementPlunderImmunity	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
-0x2d8e360	c6::trade_operations::PlunderTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d8e3e0	c6::trade_operations::PlunderTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d8e420	c6::trade_operations::PlunderTradeRoute::PlunderTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d8e440	c6::trade_operations::PlunderTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
-0x2d8e780	c6::trade_operations::PlunderTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
-0x2d8e9a0	c6::trade_operations::PlunderTradeRoute::MakeRequest	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d939b0	c6::trade_operations::XP2PlunderTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d93a30	c6::trade_operations::XP2PlunderTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d93aa0	c6::trade_operations::XP2PlunderTradeRoute::XP2PlunderTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2d93ac0	c6::trade_operations::XP2PlunderTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
-0x2d93e40	c6::trade_operations::XP2PlunderTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
-0x2d940e0	c6::trade::Player::IsAnyonePlunder	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
-0x2d940f0	c6::trade::Player::GetAnyonePlunderFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
-0x2da0420	c6::trade_operations::MakeTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2da0450	c6::trade_operations::MakeTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2da0490	c6::trade_operations::MakeTradeRoute::GetOperationType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2da0580	c6::trade_operations::MakeTradeRoute::ClassParameters::Read	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	Loaded resource definitions in collection order.
-0x2da0670	c6::trade_operations::MakeTradeRoute::MakeTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2da06a0	c6::trade_operations::MakeTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	-
-0x2da0920	c6::trade_operations::MakeTradeRoute::CanBeInterrupted	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	-
-0x2da0930	c6::trade_operations::MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
-0x2da0da0	c6::trade_operations::MakeTradeRoute::Deactivate	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation	implemented	Bound placement and optional operation reset effect.
-0x2da0ec0	c6::trade_operations::MakeTradeRoute::MakeRequest	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da0fc0	c6::trade_operations::MakeTradeRoute::MakeParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da1040	c6::trade_operations::MakeTradeRoute::GetOperationHash	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2da1090	c6::trade_operations::MakeTradeRoute::ClassParameters::GetResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da10a0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation0	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da10b0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetAsLocation1	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da10c0	c6::trade_operations::MakeTradeRoute::ClassParameters::SetResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da10d0	c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da11c0	c6::trade_operations::MakeTradeRoute::EditParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2da11d0	c6::trade_operations::MakeTradeRoute::GetParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
-0x2dc6900	c6::trade_operations::XP2MakeTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc6930	c6::trade_operations::XP2MakeTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc69a0	c6::trade_operations::XP2MakeTradeRoute::GetOperationType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc69d0	c6::trade_operations::XP2MakeTradeRoute::XP2MakeTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc6a00	c6::trade_operations::XP2MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
-0x2dc6c70	c6::trade_operations::XP2MakeTradeRoute::GetOperationHash	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
-0x2dc6c80	c6::trade::Player::GetAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
-0x2dc6c90	c6::trade_operations::BonusFavor::GetSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x242aff0	GameCore::Player::Trade::ChangeAnyonePlunderFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
+0x242b020	GameCore::Player::Trade::ChangeAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x242c870	Simulation::TradeOperations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x281fc00	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x281fc10	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x29548f0	Simulation::TradeOperations::Resources::GetTypeIndex	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	Loaded resource definitions in collection order.
+0x2c071a0	GameCore::Trade::Manager::PlunderTrader	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
+0x2c08270	GameCore::Trade::Manager::FindPotentialRouteDestinations	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.
+0x2c487d0	GameCore::Unit::Trade::IsImmuneToPlunder	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
+0x2c487f0	GameCore::Unit::Trade::IncrementPlunderImmunity	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
+0x2c48810	GameCore::Unit::Trade::DecrementPlunderImmunity	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission	implemented	-
+0x2d8e360	GameCore::Unit::Commands::PlunderTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d8e3e0	GameCore::Unit::Commands::PlunderTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d8e420	GameCore::Unit::Commands::PlunderTradeRoute::PlunderTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d8e440	GameCore::Unit::Commands::PlunderTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
+0x2d8e780	GameCore::Unit::Commands::PlunderTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
+0x2d8e9a0	GameCore::Unit::Commands::PlunderTradeRoute::MakeRequest	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d939b0	GameCore::Unit::Commands::XP2::PlunderTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d93a30	GameCore::Unit::Commands::XP2::PlunderTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d93aa0	GameCore::Unit::Commands::XP2::PlunderTradeRoute::PlunderTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2d93ac0	GameCore::Unit::Commands::XP2::PlunderTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_admission, plunder_execution	implemented	Live layer 1, trade components and resolved war state. Reports localization keys.
+0x2d93e40	GameCore::Unit::Commands::XP2::PlunderTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	Initialized game and map, stable roster. Snapshot layer IDs for delayed removal. Observer report omitted.
+0x2d940e0	GameCore::Player::Trade::IsAnyonePlunder	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
+0x2d940f0	GameCore::Player::Trade::GetAnyonePlunderFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp plunder_execution	implemented	-
+0x2da0420	GameCore::Unit::Operations::MakeTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2da0450	GameCore::Unit::Operations::MakeTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2da0490	GameCore::Unit::Operations::MakeTradeRoute::GetOperationType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2da0580	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::Read	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	Loaded resource definitions in collection order.
+0x2da0670	GameCore::Unit::Operations::MakeTradeRoute::MakeTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2da06a0	GameCore::Unit::Operations::MakeTradeRoute::CanStart	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	-
+0x2da0920	GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp admission	implemented	-
+0x2da0930	GameCore::Unit::Operations::MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
+0x2da0da0	GameCore::Unit::Operations::MakeTradeRoute::Deactivate	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp continuation	implemented	Bound placement and optional operation reset effect.
+0x2da0ec0	GameCore::Unit::Operations::MakeTradeRoute::MakeRequest	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da0fc0	GameCore::Unit::Operations::MakeTradeRoute::MakeParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da1040	GameCore::Unit::Operations::MakeTradeRoute::GetOperationHash	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2da1090	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::GetResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da10a0	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::SetAsLocation0	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da10b0	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::SetAsLocation1	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da10c0	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::SetResource	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da10d0	GameCore::Unit::Operations::MakeTradeRoute::ClassParameters::ClassParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da11c0	GameCore::Unit::Operations::MakeTradeRoute::EditParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2da11d0	GameCore::Unit::Operations::MakeTradeRoute::GetParameters	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp parameters	implemented	-
+0x2dc6900	GameCore::Unit::Operations::XP2::MakeTradeRoute::Register	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2dc6930	GameCore::Unit::Operations::XP2::MakeTradeRoute::Create	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2dc69a0	GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2dc69d0	GameCore::Unit::Operations::XP2::MakeTradeRoute::MakeTradeRoute	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2dc6a00	GameCore::Unit::Operations::XP2::MakeTradeRoute::Start	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	Live city and trade components. Camera and visibility-only reports omitted.
+0x2dc6c70	GameCore::Unit::Operations::XP2::MakeTradeRoute::GetOperationHash	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp registration	implemented	-
+0x2dc6c80	GameCore::Player::Trade::GetAnyoneTradeToFavor	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-
+0x2dc6c90	Simulation::TradeOperations::BonusFavor::GetSendTradeRouteFavorByBonusType	tests/GameCore/Unit/Operations/MakeTradeRoute.cpp starts	implemented	-

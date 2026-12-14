@@ -1138,5 +1138,5 @@ rva	implementation	test	status	limits
 0x231f7d0	GameCore::Definition::Resolution::SetEffects	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Copies the option and modifier of each resolved effect in collection order.
 0x2323800	GameCore::Definition::TurnPhaseActiveSegmentPropertyBuilder::AssignProperty	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view stores the active segment by value.
 0x2323820	GameCore::Definition::TurnPhase::SetActiveSegment	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	Gameplay view stores the active segment by value.
-0x2322680	c6::research::Technology::SetPrereqTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
-0x22930a0	c6::plot_yield::Feature::SetFeatureRemoveCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
+0x2322680	GameCore::Definition::Technology::SetPrereqTechCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-
+0x22930a0	GameCore::Definition::Feature::SetFeatureRemoveCollection	tests/GameCore/Definition/PropertyAssignments.cpp main	implemented	-

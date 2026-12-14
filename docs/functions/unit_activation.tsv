@@ -1,29 +1,29 @@
 rva	implementation	test	status	limits
-0x21ac9a0	c6::UnitMaintenance::HasHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Underlying ability and temporary forfeiture.
-0x2422a80	c6::UnitMaintenance::SetIgnoreResourceMaintenance	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
-0x26b0cc0	c6::UnitMaintenance::SetHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Refresh movement's effective visibility.
-0x28e0460	c6::UnitMaintenance::SetForfeitHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Refresh movement's effective visibility.
-0x296be00	c6::ResourceClimate::ConsumeResource	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	Resolved resource definitions, major and reduction inputs. Optional report subscriber.
-0x296c310	c6::ResourceClimate::ResetPlayerTurnResourceConsumption	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	-
-0x2b32e30	c6::ResourceClimate::GetCO2GenerationReduction	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	Absent player data denotes zero reductions.
-0x2b74960	c6::UnitActivation::GetResourceDemandPerTurn	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Requires valid resource index.
-0x2ba7360	c6::UnitActivation::DoTurnActivate	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Resolved definition joins and observer. Stable roster for each pass. External subscribers.
-0x2bab290	c6::UnitMaintenance::GetIgnoreResourceMaintenance	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
-0x2bab2f0	c6::UnitMaintenance::SetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
-0x2be2270	c6::UnitMaintenance::GetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
-0x2c181c0	c6::UnitStartActor::CanPromote	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
-0x2c18a40	c6::UnitStart::CheckPromoteNotification	tests/GameCore/Unit/Activation.cpp promotions, tests/GameCore/Player/Processor.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
-0x2cd0300	c6::PromoteUnit::GetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
-0x2d28ff0	c6::PromoteUnit::SetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.
-0x2d2f7d0	c6::NotificationManager::Register	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Logical creator map per manager. Duplicate insert keeps the first binding.
-0x2d318c0	c6::PromoteUnit::AddPromotableUnit	tests/GameCore/Unit/Activation.cpp promotions	implemented	Gameplay identity and target only. Localization excluded.
-0x2d31b70	c6::PromoteUnit::Create	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Automatic scan requires the live unit roster and XP provider. Variant arguments ignored.
-0x2d31c70	c6::PromoteUnit::Register	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Stock creator and per-manager notification pool.
-0x2d95680	c6::UnitStartActor::BaseTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	-
-0x2d959e0	c6::UnitStartActor::AlertTurnStartCheck	tests/GameCore/Unit/Activation.cpp alert_sight	implemented	Visibility and diplomacy inputs supplied.
-0x2d95a70	c6::UnitStartActor::IsEnemyVisible	tests/GameCore/Unit/Activation.cpp alert_sight	implemented	Resolved sight indices, layer-zero occupants, visibility and war queries.
-0x2d9fe90	c6::UnitStartActor::HealTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	-
-0x2d9fee0	c6::UnitStartActor::HealCannotHealThisTerritory	tests/GameCore/Unit/Activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
-0x2da1960	c6::UnitStart::TurnStartCheck	tests/GameCore/Unit/Activation.cpp operations, live_counts, tests/GameCore/Player/Processor.cpp test_live_unit_orders	implemented	Registry slots and hashes. Additional overrides via callback. PopFront requires stable nodes during deactivation.
-0x2dab0c0	c6::UnitStartActor::RestRepairTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	XP2 inherited implementation.
-0x2dab130	c6::UnitStartActor::RestRepairCannotHealThisTerritory	tests/GameCore/Unit/Activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
+0x21ac9a0	Simulation::UnitMaintenance::HasHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Underlying ability and temporary forfeiture.
+0x2422a80	Simulation::UnitMaintenance::SetIgnoreResourceMaintenance	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
+0x26b0cc0	Simulation::UnitMaintenance::SetHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Refresh movement's effective visibility.
+0x28e0460	Simulation::UnitMaintenance::SetForfeitHiddenVisibility	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Refresh movement's effective visibility.
+0x296be00	Simulation::ResourceClimate::ConsumeResource	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	Resolved resource definitions, major and reduction inputs. Optional report subscriber.
+0x296c310	Simulation::ResourceClimate::ResetPlayerTurnResourceConsumption	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	-
+0x2b32e30	Simulation::ResourceClimate::GetCO2GenerationReduction	tests/GameCore/Unit/Activation.cpp climate_accounting	implemented	Absent player data denotes zero reductions.
+0x2b74960	Simulation::UnitActivation::GetResourceDemandPerTurn	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Requires valid resource index.
+0x2ba7360	Simulation::UnitActivation::DoTurnActivate	tests/GameCore/Unit/Activation.cpp maintenance	implemented	Resolved definition joins and observer. Stable roster for each pass. External subscribers.
+0x2bab290	Simulation::UnitMaintenance::GetIgnoreResourceMaintenance	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
+0x2bab2f0	Simulation::UnitMaintenance::SetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
+0x2be2270	Simulation::UnitMaintenance::GetFuelStrengthReductionModifier	tests/GameCore/Unit/Activation.cpp maintenance	implemented	-
+0x2c181c0	Simulation::UnitStartActor::CanPromote	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
+0x2c18a40	Simulation::UnitStart::CheckPromoteNotification	tests/GameCore/Unit/Activation.cpp promotions, tests/GameCore/Player/Processor.cpp test_live_unit_orders	implemented	Live XP, owner configuration and grouped manager delivery. Definition and subscribers supplied.
+0x2cd0300	GameCore::Reporting::Notification::PromoteUnit::GetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	-
+0x2d28ff0	GameCore::Reporting::Notification::PromoteUnit::SetTarget	tests/GameCore/Unit/Activation.cpp promotions	implemented	Stock PromoteUnit vtable binding.
+0x2d2f7d0	GameCore::Reporting::Notification::Manager::Register	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Logical creator map per manager. Duplicate insert keeps the first binding.
+0x2d318c0	GameCore::Reporting::Notification::PromoteUnit::AddPromotableUnit	tests/GameCore/Unit/Activation.cpp promotions	implemented	Gameplay identity and target only. Localization excluded.
+0x2d31b70	GameCore::Reporting::Notification::PromoteUnit::Create	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Automatic scan requires the live unit roster and XP provider. Variant arguments ignored.
+0x2d31c70	GameCore::Reporting::Notification::PromoteUnit::Register	tests/GameCore/Unit/Activation.cpp promotion_creation	implemented	Stock creator and per-manager notification pool.
+0x2d95680	Simulation::UnitStartActor::BaseTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	-
+0x2d959e0	Simulation::UnitStartActor::AlertTurnStartCheck	tests/GameCore/Unit/Activation.cpp alert_sight	implemented	Visibility and diplomacy inputs supplied.
+0x2d95a70	Simulation::UnitStartActor::IsEnemyVisible	tests/GameCore/Unit/Activation.cpp alert_sight	implemented	Resolved sight indices, layer-zero occupants, visibility and war queries.
+0x2d9fe90	Simulation::UnitStartActor::HealTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	-
+0x2d9fee0	Simulation::UnitStartActor::HealCannotHealThisTerritory	tests/GameCore/Unit/Activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.
+0x2da1960	Simulation::UnitStart::TurnStartCheck	tests/GameCore/Unit/Activation.cpp operations, live_counts, tests/GameCore/Player/Processor.cpp test_live_unit_orders	implemented	Registry slots and hashes. Additional overrides via callback. PopFront requires stable nodes during deactivation.
+0x2dab0c0	Simulation::UnitStartActor::RestRepairTurnStartCheck	tests/GameCore/Unit/Activation.cpp operations	implemented	XP2 inherited implementation.
+0x2dab130	Simulation::UnitStartActor::RestRepairCannotHealThisTerritory	tests/GameCore/Unit/Activation.cpp operations	implemented	Current territory and owner prohibitions supplied in healing context.

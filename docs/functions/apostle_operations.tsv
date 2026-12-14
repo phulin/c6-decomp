@@ -2,36 +2,36 @@ rva	implementation	test	status	limits
 0x213cce0	GameCore::Definition::Unit::IsEvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x2273880	GameCore::Definition::Unit::SetIsEvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x2273950	GameCore::Definition::Unit::SetIsLaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23568d0	c6::apostle_operations::AdjustUnitConvertsBarbarians::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
-0x2356940	c6::apostle_operations::AdjustUnitConvertsBarbarians::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x2356970	c6::apostle_operations::AdjustUnitConvertsBarbarians::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a5520	c6::apostle_operations::AdjustInquisitionStartCharges::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
-0x23a55b0	c6::apostle_operations::AdjustInquisitionStartCharges::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a55d0	c6::apostle_operations::AdjustInquisitionStartCharges::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x23a55f0	c6::apostle_operations::AdjustInquisitionStartCharges::SupportsRemove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x24289b0	c6::religion::PlayerReligion::SetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x23568d0	GameEffects::Effects::AdjustUnitConvertsBarbarians::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x2356940	GameEffects::Effects::AdjustUnitConvertsBarbarians::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x2356970	GameEffects::Effects::AdjustUnitConvertsBarbarians::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x23a5520	GameEffects::Effects::AdjustInquisitionStartCharges::Initialize	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x23a55b0	GameEffects::Effects::AdjustInquisitionStartCharges::Apply	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x23a55d0	GameEffects::Effects::AdjustInquisitionStartCharges::Remove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x23a55f0	GameEffects::Effects::AdjustInquisitionStartCharges::SupportsRemove	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x24289b0	GameCore::Player::Religion::SetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
 0x26d76c0	GameCore::Definition::Unit::IsLaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x2b61290	c6::religion::PlayerReligion::HasLaunchedInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x2b612a0	c6::religion::PlayerReligion::SetLaunchedInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
-0x2d9b280	c6::apostle_operations::ConvertBarbarians::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9b2b0	c6::apostle_operations::ConvertBarbarians::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9b2f0	c6::apostle_operations::ConvertBarbarians::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9b320	c6::apostle_operations::ConvertBarbarians::ConvertBarbarians	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9b350	c6::apostle_operations::ConvertBarbarians::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp conversion	implemented	Layer zero and allocated players
-0x2d9b500	c6::apostle_operations::ConvertBarbarians::Start	tests/GameCore/Unit/Operations/Apostle.cpp conversion, requests	implemented	Supplied visibility and subscribers, unit ownership placement subset
-0x2d9b900	c6::apostle_operations::ConvertBarbarians::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9ccd0	c6::apostle_operations::EvangelizeBelief::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9cd00	c6::apostle_operations::EvangelizeBelief::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9cd40	c6::apostle_operations::EvangelizeBelief::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9cd70	c6::apostle_operations::EvangelizeBelief::EvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9cda0	c6::apostle_operations::EvangelizeBelief::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp admission	implemented	Supplied unit definition flags, untranslated failure reasons
-0x2d9cf40	c6::apostle_operations::EvangelizeBelief::Start	tests/GameCore/Unit/Operations/Apostle.cpp evangelism, requests	implemented	Supplied visibility and subscribers
-0x2d9d090	c6::apostle_operations::EvangelizeBelief::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9ffa0	c6::apostle_operations::LaunchInquisition::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2d9ffd0	c6::apostle_operations::LaunchInquisition::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2da0010	c6::apostle_operations::LaunchInquisition::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2da0040	c6::apostle_operations::LaunchInquisition::LaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2da0070	c6::apostle_operations::LaunchInquisition::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp admission	implemented	Supplied unit definition flags, untranslated failure reasons
-0x2da0200	c6::apostle_operations::LaunchInquisition::Start	tests/GameCore/Unit/Operations/Apostle.cpp inquisition, requests	implemented	Supplied visibility and subscribers
-0x2da03e0	c6::apostle_operations::LaunchInquisition::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
-0x2da03f0	c6::religion::PlayerReligion::GetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x2b61290	GameCore::Player::Religion::HasLaunchedInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x2b612a0	GameCore::Player::Religion::SetLaunchedInquisition	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x2d9b280	GameCore::Unit::Operations::ConvertBarbarians::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9b2b0	GameCore::Unit::Operations::ConvertBarbarians::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9b2f0	GameCore::Unit::Operations::ConvertBarbarians::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9b320	GameCore::Unit::Operations::ConvertBarbarians::ConvertBarbarians	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9b350	GameCore::Unit::Operations::ConvertBarbarians::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp conversion	implemented	Layer zero and allocated players
+0x2d9b500	GameCore::Unit::Operations::ConvertBarbarians::Start	tests/GameCore/Unit/Operations/Apostle.cpp conversion, requests	implemented	Supplied visibility and subscribers, unit ownership placement subset
+0x2d9b900	GameCore::Unit::Operations::ConvertBarbarians::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9ccd0	GameCore::Unit::Operations::EvangelizeBelief::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9cd00	GameCore::Unit::Operations::EvangelizeBelief::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9cd40	GameCore::Unit::Operations::EvangelizeBelief::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9cd70	GameCore::Unit::Operations::EvangelizeBelief::EvangelizeBelief	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9cda0	GameCore::Unit::Operations::EvangelizeBelief::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp admission	implemented	Supplied unit definition flags, untranslated failure reasons
+0x2d9cf40	GameCore::Unit::Operations::EvangelizeBelief::Start	tests/GameCore/Unit/Operations/Apostle.cpp evangelism, requests	implemented	Supplied visibility and subscribers
+0x2d9d090	GameCore::Unit::Operations::EvangelizeBelief::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9ffa0	GameCore::Unit::Operations::LaunchInquisition::Register	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2d9ffd0	GameCore::Unit::Operations::LaunchInquisition::Create	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2da0010	GameCore::Unit::Operations::LaunchInquisition::GetOperationType	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2da0040	GameCore::Unit::Operations::LaunchInquisition::LaunchInquisition	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2da0070	GameCore::Unit::Operations::LaunchInquisition::CanStart	tests/GameCore/Unit/Operations/Apostle.cpp admission	implemented	Supplied unit definition flags, untranslated failure reasons
+0x2da0200	GameCore::Unit::Operations::LaunchInquisition::Start	tests/GameCore/Unit/Operations/Apostle.cpp inquisition, requests	implemented	Supplied visibility and subscribers
+0x2da03e0	GameCore::Unit::Operations::LaunchInquisition::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
+0x2da03f0	GameCore::Player::Religion::GetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-

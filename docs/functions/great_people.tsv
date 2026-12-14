@@ -1,90 +1,90 @@
 rva	implementation	test	status	limits
 0x205b730	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::GetCount	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Delegates to the indexed collection size.
 0x205b740	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::size	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Includes null definition slots.
-0x20a10a0	c6::great_people::GreatPeoplePoints::GetPointsEarnedThisTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x24220a0	c6::great_people::GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
-0x2428560	c6::great_people::CityView::ChangeGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2428860	c6::great_people::District::ChangeGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x24288a0	c6::great_people::District::ChangeGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x26adcb0	c6::great_people::GreatPeople::GetLastEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Era definition order
-0x26add40	c6::great_people::GreatPeople::GetNextEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes
-0x26ade70	c6::great_people::GetMaxEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes, ties return first
-0x2897f00	c6::great_people::CityView::GetCityHappinessGreatPersonModifier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x291f320	c6::great_people::District::ChangeGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x291f370	c6::great_people::District::GetGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x29ce2b0	c6::plot_yield::TimelineEntry::IsValid	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29ce530	c6::great_people::Timeline::Timeline	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
-0x29ce8c0	c6::great_people::GreatPeople::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
-0x29ce8e0	c6::great_people::GreatPeople::SubscribeToSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	Registered GameEras presence selects the era callback.
-0x29ceb30	c6::great_people::GreatPeople::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
-0x29ceb50	c6::great_people::GreatPeople::UnsubscribeFromSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
-0x29ceb80	c6::great_people::GreatPeople::IsClassAvailable	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29ceba0	c6::great_people::GreatPeople::GetAvailablePersonForClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cebe0	c6::great_people::GreatPeople::GetAvailablePersonByClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cec10	c6::great_people::GreatPeople::GetAvailablePersonEraByClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cecb0	c6::great_people::GreatPeople::GetNumActiveClaims	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29ced00	c6::great_people::GreatPeople::CanClaimPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
-0x29ced60	c6::great_people::GreatPeople::GetAvailablePerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cedb0	c6::great_people::GreatPeople::CanRecruitPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
-0x29cee30	c6::great_people::GreatPeople::GetRecruitCost	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cee80	c6::great_people::GreatPeople::CanEverEarnIndividual	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved individual definition, excludes localized reasons
-0x29cf040	c6::great_people::GreatPeople::GetClassOfIndividual	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved definition index
-0x29cf080	c6::great_people::GreatPeople::GetRejectCost	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cf0e0	c6::great_people::GreatPeople::CanRejectPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
-0x29cf4e0	c6::great_people::GreatPeople::InitializeTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Borrowed initialization flag, sized class slots, excludes logging
-0x29cf880	c6::great_people::GreatPeople::CheckLapsedClaims	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Claimants resolved through alive player bindings
-0x29cf8f0	c6::great_people::GreatPeople::ClaimPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Notification and event subscribers supplied
-0x29cf9a0	c6::great_people::GreatPeople::EditAvailablePerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29cf9f0	c6::great_people::GreatPeople::RecruitPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Individual index or hash, live grant or isolated callback
-0x29cfe60	c6::great_people::GreatPeople::RejectPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Alive player and ID lists share manager order
-0x29d00f0	c6::great_people::GreatPeople::RemoveAndReplacePerson	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Includes native untrimmed rejection tail
-0x29d0530	c6::great_people::GreatPeople::EditAvailablePersonForClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29d05c0	c6::great_people::GreatPeople::CanEverEarnClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved traits, live spawn selection or supplied query, excludes localized reasons
-0x29d2500	c6::great_people::GreatPeople::IsPersonAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Uses complete timeline entries
-0x29d2580	c6::great_people::GreatPeople::IsPersonClaimedAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Uses complete timeline entries
-0x29d2620	c6::great_people::GreatPeople::CountPeopleAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Valid past and present entries
-0x29d26f0	c6::great_people::GreatPeople::GetMaximumPeopleAllowedInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Resolved map limits, class unit and belief class indexes
-0x29d28d0	c6::great_people::GreatPeople::FindNewPeopleCandidates	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Resolved definition order, equal weights
-0x29d2a30	c6::great_people::GreatPeople::RollNewPerson	tests/GameCore/Game/GreatPeople.cpp candidates, tests/Serialization/GameStream.cpp world_registry	implemented	Initialized rules and gameplay RNG
-0x29d2bb0	c6::great_people::GreatPeople::CalculatePersonCost	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era references, supported speed percentages and positive divisor
-0x29d2d30	c6::great_people::GreatPeople::CalculateNewPersonEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	-
-0x29d2d50	c6::great_people::GreatPeople::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, world_guarantee	implemented	One empty indexed slot per class.
-0x29d2e60	c6::great_people::GreatPeople::OnGreatPersonPointsChanged	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Alive players supplied in manager order
-0x29d2fc0	c6::great_people::GreatPeople::OnGameEraChanged	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
-0x29d2fe0	c6::great_people::GreatPeople::OnPlayerEraChanged	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
-0x29d3580	c6::great_people::Rejection::MatchesIndividual	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	-
-0x29d3be0	c6::great_people::GreatPeoplePoints::GetFreeGreatPersonPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x29d4220	c6::great_people::ChooseAtRandom	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Nonempty list, supplied gameplay stream
-0x2b11290	c6::great_people::GreatPeoplePoints::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
-0x2b11850	c6::great_people::GreatPeoplePoints::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
-0x2b11a80	c6::great_people::GreatPeoplePoints::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
-0x2b11b20	c6::great_people::GreatPeoplePoints::DoTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Initialized class definitions in collection order
-0x2b11c10	c6::great_people::GreatPeoplePoints::CanEarnPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Civilization level lookup supplied
-0x2b11cb0	c6::great_people::GreatPeoplePoints::CalculatePointsPerTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Borrowed city views, resolved happiness and district plot indexes, optional AI cache
-0x2b12350	c6::great_people::GreatPeoplePoints::ChangePointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b123f0	c6::great_people::GreatPeoplePoints::GetPointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b12460	c6::great_people::GreatPeoplePoints::SetPointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Claim subscriber included, other signal and report subscribers supplied
-0x2b125d0	c6::great_people::GreatPeoplePoints::GetBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b12620	c6::great_people::GreatPeoplePoints::SetBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b12680	c6::great_people::GreatPeoplePoints::ChangeBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b126f0	c6::great_people::GreatPeoplePoints::GetBonusPointsPerTurnPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Government bonus supplied
-0x2b12750	c6::great_people::GreatPeoplePoints::ChangeBonusPointsPerTurnPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b127d0	c6::great_people::GreatPeoplePoints::ChangeFreeGreatPersonPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Report subscriber supplied
-0x2b12830	c6::great_people::GreatPeoplePoints::GetPointsRefundPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b12840	c6::great_people::GreatPeoplePoints::ChangePointsRefundPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
-0x2b12a00	c6::great_people::GreatPeoplePoints::IsGreatPersonClassNoPoints	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b12a50	c6::great_people::GreatPeoplePoints::GetCachedPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Initialized city AI cache and resolved happiness
-0x2b12c20	c6::great_people::GreatPeoplePoints::GetFaithFromUnusedGreatPeoplePoints	tests/GameCore/Game/GreatPeople.cpp yields	implemented	Uses last recorded class earnings
-0x2b12d50	c6::great_people::GreatPeoplePoints::GetYieldModifierFromEarnedGreatPeople	tests/GameCore/Game/GreatPeople.cpp yields	implemented	Shared plot yield timeline and game cap
-0x2b12e50	c6::great_people::GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
-0x2b12ea0	c6::great_people::GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
-0x2b131b0	c6::great_people::GreatPeoplePoints::OnProjectAdvanced	tests/GameCore/Player/EventManager.cpp project_points	implemented	Supplied project reference rows and progression model indexes. Uses roster or bound city views.
-0x2b134e0	c6::great_people::GreatPeoplePoints::OnGreatPersonCreated	tests/GameCore/Game/GreatPeople/Grants.cpp earned_boosts	implemented	Uses live upkeep and gameplay RNG.
-0x2b13610	c6::great_people::GreatPeoplePoints::GetGreatPersonEarnedBoosts	tests/GameCore/Game/GreatPeople/Grants.cpp earned_boosts	implemented	-
-0x2b137e0	c6::great_people::GreatPeoplePoints::SetGreatPersonClassNoPoints	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b13940	c6::great_people::GreatPeoplePoints::GetPlayer	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Borrowed parent
-0x2b145d0	c6::great_people::GreatPeoplePoints::EditPlayer	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed parent.
-0x2b14610	c6::great_people::District::GetGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b14620	c6::great_people::District::GetGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b146b0	c6::great_people::CityView::GetGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2be38b0	c6::great_people::GreatPeople::AdjustForGameSpeed	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Whole cost overload delegates to Economic
+0x20a10a0	GameCore::Player::GreatPeoplePoints::GetPointsEarnedThisTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x24220a0	GameCore::Player::GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
+0x2428560	Simulation::GreatPeople::CityView::ChangeGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2428860	Simulation::GreatPeople::District::ChangeGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x24288a0	Simulation::GreatPeople::District::ChangeGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x26adcb0	GameCore::Game::GreatPeople::GetLastEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Era definition order
+0x26add40	GameCore::Game::GreatPeople::GetNextEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes
+0x26ade70	Simulation::GreatPeople::GetMaxEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes, ties return first
+0x2897f00	Simulation::GreatPeople::CityView::GetCityHappinessGreatPersonModifier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x291f320	Simulation::GreatPeople::District::ChangeGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x291f370	Simulation::GreatPeople::District::GetGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x29ce2b0	Simulation::PlotYield::TimelineEntry::IsValid	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29ce530	Simulation::GreatPeople::Timeline::Timeline	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
+0x29ce8c0	GameCore::Game::GreatPeople::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
+0x29ce8e0	GameCore::Game::GreatPeople::SubscribeToSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	Registered GameEras presence selects the era callback.
+0x29ceb30	GameCore::Game::GreatPeople::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
+0x29ceb50	GameCore::Game::GreatPeople::UnsubscribeFromSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
+0x29ceb80	GameCore::Game::GreatPeople::IsClassAvailable	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29ceba0	GameCore::Game::GreatPeople::GetAvailablePersonForClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cebe0	GameCore::Game::GreatPeople::GetAvailablePersonByClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cec10	GameCore::Game::GreatPeople::GetAvailablePersonEraByClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cecb0	GameCore::Game::GreatPeople::GetNumActiveClaims	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29ced00	GameCore::Game::GreatPeople::CanClaimPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
+0x29ced60	GameCore::Game::GreatPeople::GetAvailablePerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cedb0	GameCore::Game::GreatPeople::CanRecruitPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
+0x29cee30	GameCore::Game::GreatPeople::GetRecruitCost	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cee80	GameCore::Game::GreatPeople::CanEverEarnIndividual	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved individual definition, excludes localized reasons
+0x29cf040	GameCore::Game::GreatPeople::GetClassOfIndividual	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved definition index
+0x29cf080	GameCore::Game::GreatPeople::GetRejectCost	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cf0e0	GameCore::Game::GreatPeople::CanRejectPerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved player points
+0x29cf4e0	GameCore::Game::GreatPeople::InitializeTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Borrowed initialization flag, sized class slots, excludes logging
+0x29cf880	GameCore::Game::GreatPeople::CheckLapsedClaims	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Claimants resolved through alive player bindings
+0x29cf8f0	GameCore::Game::GreatPeople::ClaimPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Notification and event subscribers supplied
+0x29cf9a0	GameCore::Game::GreatPeople::EditAvailablePerson	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29cf9f0	GameCore::Game::GreatPeople::RecruitPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Individual index or hash, live grant or isolated callback
+0x29cfe60	GameCore::Game::GreatPeople::RejectPerson	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Alive player and ID lists share manager order
+0x29d00f0	GameCore::Game::GreatPeople::RemoveAndReplacePerson	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Includes native untrimmed rejection tail
+0x29d0530	GameCore::Game::GreatPeople::EditAvailablePersonForClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
+0x29d05c0	GameCore::Game::GreatPeople::CanEverEarnClass	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	Resolved traits, live spawn selection or supplied query, excludes localized reasons
+0x29d2500	GameCore::Game::GreatPeople::IsPersonAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Uses complete timeline entries
+0x29d2580	GameCore::Game::GreatPeople::IsPersonClaimedAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Uses complete timeline entries
+0x29d2620	GameCore::Game::GreatPeople::CountPeopleAnywhereInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Valid past and present entries
+0x29d26f0	GameCore::Game::GreatPeople::GetMaximumPeopleAllowedInTimeline	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Resolved map limits, class unit and belief class indexes
+0x29d28d0	GameCore::Game::GreatPeople::FindNewPeopleCandidates	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Resolved definition order, equal weights
+0x29d2a30	GameCore::Game::GreatPeople::RollNewPerson	tests/GameCore/Game/GreatPeople.cpp candidates, tests/Serialization/GameStream.cpp world_registry	implemented	Initialized rules and gameplay RNG
+0x29d2bb0	GameCore::Game::GreatPeople::CalculatePersonCost	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era references, supported speed percentages and positive divisor
+0x29d2d30	GameCore::Game::GreatPeople::CalculateNewPersonEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	-
+0x29d2d50	GameCore::Game::GreatPeople::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, world_guarantee	implemented	One empty indexed slot per class.
+0x29d2e60	GameCore::Game::GreatPeople::OnGreatPersonPointsChanged	tests/GameCore/Game/GreatPeople.cpp claims	implemented	Alive players supplied in manager order
+0x29d2fc0	GameCore::Game::GreatPeople::OnGameEraChanged	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
+0x29d2fe0	GameCore::Game::GreatPeople::OnPlayerEraChanged	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
+0x29d3580	Simulation::GreatPeople::Rejection::MatchesIndividual	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	-
+0x29d3be0	GameCore::Player::GreatPeoplePoints::GetFreeGreatPersonPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x29d4220	Simulation::GreatPeople::ChooseAtRandom	tests/GameCore/Game/GreatPeople.cpp candidates	implemented	Nonempty list, supplied gameplay stream
+0x2b11290	GameCore::Player::GreatPeoplePoints::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11850	GameCore::Player::GreatPeoplePoints::Reset	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11a80	GameCore::Player::GreatPeoplePoints::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed owner and optional plot resource modifier storage. Archive tracking external.
+0x2b11b20	GameCore::Player::GreatPeoplePoints::DoTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Initialized class definitions in collection order
+0x2b11c10	GameCore::Player::GreatPeoplePoints::CanEarnPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Civilization level lookup supplied
+0x2b11cb0	GameCore::Player::GreatPeoplePoints::CalculatePointsPerTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Borrowed city views, resolved happiness and district plot indexes, optional AI cache
+0x2b12350	GameCore::Player::GreatPeoplePoints::ChangePointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b123f0	GameCore::Player::GreatPeoplePoints::GetPointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b12460	GameCore::Player::GreatPeoplePoints::SetPointsTotal	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Claim subscriber included, other signal and report subscribers supplied
+0x2b125d0	GameCore::Player::GreatPeoplePoints::GetBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b12620	GameCore::Player::GreatPeoplePoints::SetBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b12680	GameCore::Player::GreatPeoplePoints::ChangeBonusPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b126f0	GameCore::Player::GreatPeoplePoints::GetBonusPointsPerTurnPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Government bonus supplied
+0x2b12750	GameCore::Player::GreatPeoplePoints::ChangeBonusPointsPerTurnPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b127d0	GameCore::Player::GreatPeoplePoints::ChangeFreeGreatPersonPoints	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Report subscriber supplied
+0x2b12830	GameCore::Player::GreatPeoplePoints::GetPointsRefundPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b12840	GameCore::Player::GreatPeoplePoints::ChangePointsRefundPercent	tests/GameCore/Game/GreatPeople.cpp balances	implemented	-
+0x2b12a00	GameCore::Player::GreatPeoplePoints::IsGreatPersonClassNoPoints	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2b12a50	GameCore::Player::GreatPeoplePoints::GetCachedPointsPerTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	Initialized city AI cache and resolved happiness
+0x2b12c20	GameCore::Player::GreatPeoplePoints::GetFaithFromUnusedGreatPeoplePoints	tests/GameCore/Game/GreatPeople.cpp yields	implemented	Uses last recorded class earnings
+0x2b12d50	GameCore::Player::GreatPeoplePoints::GetYieldModifierFromEarnedGreatPeople	tests/GameCore/Game/GreatPeople.cpp yields	implemented	Shared plot yield timeline and game cap
+0x2b12e50	GameCore::Player::GreatPeoplePoints::GetYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
+0x2b12ea0	GameCore::Player::GreatPeoplePoints::SetYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
+0x2b131b0	GameCore::Player::GreatPeoplePoints::OnProjectAdvanced	tests/GameCore/Player/EventManager.cpp project_points	implemented	Supplied project reference rows and progression model indexes. Uses roster or bound city views.
+0x2b134e0	GameCore::Player::GreatPeoplePoints::OnGreatPersonCreated	tests/GameCore/Game/GreatPeople/Grants.cpp earned_boosts	implemented	Uses live upkeep and gameplay RNG.
+0x2b13610	GameCore::Player::GreatPeoplePoints::GetGreatPersonEarnedBoosts	tests/GameCore/Game/GreatPeople/Grants.cpp earned_boosts	implemented	-
+0x2b137e0	GameCore::Player::GreatPeoplePoints::SetGreatPersonClassNoPoints	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2b13940	GameCore::Player::GreatPeoplePoints::GetPlayer	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Borrowed parent
+0x2b145d0	GameCore::Player::GreatPeoplePoints::EditPlayer	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed parent.
+0x2b14610	Simulation::GreatPeople::District::GetGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2b14620	Simulation::GreatPeople::District::GetGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2b146b0	Simulation::GreatPeople::CityView::GetGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2be38b0	GameCore::Game::GreatPeople::AdjustForGameSpeed	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Whole cost overload delegates to Economic

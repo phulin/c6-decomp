@@ -1,6 +1,6 @@
 # Influence points and envoy grants
 
-`c6::influence::PlayerInfluence` holds one player's signed Q8 progress and base rate, the earning switch, whole-point cost, envoys per award, available envoys, whether the player has considered sending them and six signed bonuses for free or duplicate envoys. A token here means one envoy. `Context` supplies player and civilization-level facts, city count, alliance inputs, the total government bonus, government rows indexed by ID and the speed cost percentage. Use −1 for an absent player, ally or government. The default speed percentage of 100 also covers an absent speed definition.
+`GameCore::Player::Influence` holds one player's signed Q8 progress and base rate, the earning switch, whole-point cost, envoys per award, available envoys, whether the player has considered sending them and six signed bonuses for free or duplicate envoys. A token here means one envoy. `Context` supplies player and civilization-level facts, city count, alliance inputs, the total government bonus, government rows indexed by ID and the speed cost percentage. Use −1 for an absent player, ally or government. The default speed percentage of 100 also covers an absent speed definition.
 
 ## Evidence
 
@@ -25,9 +25,9 @@ Linux XP2 Steam build 15296837, `libGameCore_XP2.so` SHA-256 `a0b6611f45ed28fa7b
 
 ## Component lifetime and notifications
 
-The GNU constructor symbols share RVA `0x2b1f5f0`. The default `PlayerInfluence`, [EnvoyPlayer](envoy_orders.md) and levy records together represent one component. The parent starts absent, the suzerain and levy counter start at −1, and the considered flag starts true. The simulation keeps fixed storage for the 64 player slots and sizes three Q8 yield vectors from the loaded definition count. Archive registration and memory layout are outside the simulation.
+The GNU constructor symbols share RVA `0x2b1f5f0`. The default `GameCore::Player::Influence`, [EnvoyPlayer](envoy_orders.md) and levy records together represent one component. The parent starts absent, the suzerain and levy counter start at −1, and the considered flag starts true. The simulation keeps fixed storage for the 64 player slots and sizes three Q8 yield vectors from the loaded definition count. Archive registration and memory layout are outside the simulation.
 
-`PlayerInfluence::EditPlayer` returns the player instance bound during
+`GameCore::Player::Influence::EditPlayer` returns the player instance bound during
 player initialization, envoy game binding or hotseat setup. Standalone
 influence snapshots can still use the numeric owner ID. Accessing an
 unbound parent raises a local error.

@@ -6,7 +6,7 @@ rva	implementation	test	status	limits	assembly
 0x21c2b10	GameCore::AI::UnitEfficiencyInfo::operator=	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
 0x1ffb550	GameCore::AI::UnitEfficiencyInfo::UnitEfficiencyInfo	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Empty per-player vector. Other combat fields require producer initialization.	-
 0x1fe4760	GameCore::AI::GrandStrategic::GetUnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the embedded unit production manager.	-
-0x1fcc8d0	c6::initialization::Player::GetGrandStrategicAI	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the player manager.	-
+0x1fcc8d0	GameCore::Player::Instance::GetGrandStrategicAI	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the player manager.	-
 0x21bde90	GameCore::AI::UnitProduction::UnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Owned empty offense vector and no player binding.	-
 0x21bdec0	GameCore::AI::UnitProduction::~UnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Release offense vector with its per-player efficiencies.	-
 0x21bdee0	GameCore::AI::UnitProduction::Initialize	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the player for resource checks.	-
