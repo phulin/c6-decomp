@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWork_ImprovementTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/GreatWork_ImprovementType.hpp"
 
 namespace GameCore::Definition {

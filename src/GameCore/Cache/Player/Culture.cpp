@@ -1,6 +1,6 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
-#include "c6/map/instance.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 

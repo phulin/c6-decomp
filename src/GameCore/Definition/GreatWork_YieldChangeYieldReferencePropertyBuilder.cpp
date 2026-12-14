@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWork_YieldChangeYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_work_yield_change.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

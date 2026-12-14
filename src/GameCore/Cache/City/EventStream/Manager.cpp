@@ -11,12 +11,12 @@
 #include "GameCore/Cache/PlayerTreasury/EventStream/Manager.hpp"
 #include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "GameCore/Reporting/Event/functions.hpp"
-#include "c6/city_operation_requests.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/map/instance.hpp"
-#include "c6/teleport_operations/teleport_operations.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include <EASTL/list.h>
 #include <optional>
 

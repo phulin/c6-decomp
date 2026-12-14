@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Terrain_YieldChangeYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/terrain_yield_change.hpp"
+#include "GameCore/Definition/Terrain_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

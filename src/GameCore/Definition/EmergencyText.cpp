@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyText.hpp"
-#include "c6/initialization/make_hash.hpp"
+#include "GameCore/Types/MakeHash.hpp"
 
 namespace GameCore::Definition {
 

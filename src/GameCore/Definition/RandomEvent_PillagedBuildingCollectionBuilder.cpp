@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_PillagedBuildingCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_pillaged_building.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_PillagedBuilding.hpp"
 
 namespace GameCore::Definition {
 

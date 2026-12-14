@@ -1,6 +1,6 @@
 #include "GameCore/Definition/EraCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/era.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Era.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
-#include "c6/modifiers/events/object_interfaces.hpp"
-#include "c6/modifiers/plot_units.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
+#include "GameEffects/Objects/PlotUnits.hpp"
 
 namespace GameEffects::Effects {
 namespace mod = c6::modifiers;

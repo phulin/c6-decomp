@@ -62,4 +62,9 @@ PrideMomentRecorded::~PrideMomentRecorded() {
     xp2::unimplemented(0x2d31790);
 }
 
+// Linux XP2 RVA 0x2d31640
+bool PrideMomentRecorded::IsDuplicate(const Instance& candidate, const Instance& other) {
+    return candidate.BaseDuplicate(other) && candidate.Integer(0x68081e66) == other.Integer(0x68081e66);
+}
+
 } // namespace GameCore::Reporting::Notification

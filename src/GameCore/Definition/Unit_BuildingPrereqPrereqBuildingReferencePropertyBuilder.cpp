@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Unit_BuildingPrereqPrereqBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_building_prereq.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereq.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GameCore/Lua/api.hpp"
-#include "xp2/types.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "XP2/Types.hpp"
 
 namespace c6::fractal { struct Instance; }
 

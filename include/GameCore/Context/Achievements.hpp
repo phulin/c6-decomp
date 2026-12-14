@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/blocking.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 #include <map>
 #include <vector>

@@ -1,7 +1,7 @@
-#include "c6/terrain/terrain.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
-#include "c6/player_signals.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 

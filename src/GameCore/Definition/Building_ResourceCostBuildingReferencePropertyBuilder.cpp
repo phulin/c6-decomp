@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_ResourceCostBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_resource_cost.hpp"
+#include "GameCore/Definition/Building_ResourceCost.hpp"
 
 namespace GameCore::Definition {
 

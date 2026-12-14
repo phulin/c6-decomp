@@ -1,10 +1,10 @@
 #pragma once
 
-#include "c6/geometry.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
-#include "c6/blocking.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::AI::Operation {
 

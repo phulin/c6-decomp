@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartingBuildingDifficultyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/starting_building.hpp"
+#include "GameCore/Definition/StartingBuilding.hpp"
 
 namespace GameCore::Definition {
 

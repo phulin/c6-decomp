@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustAccumulatingBonus.hpp"
 
-#include "effect_owner_fixture.hpp"
+#include "EffectOwnerFixture.hpp"
 
 void CheckAdjustAccumulatingBonus() {
     OwnerFixture f;

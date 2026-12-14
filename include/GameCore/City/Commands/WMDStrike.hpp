@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/City/Commands/BaseHandler.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
+#include "GameCore/SharedParameters.hpp"
 #include "GameCore/SharedParameters/Location0.hpp"
 #include "GameCore/SharedParameters/Location1.hpp"
 

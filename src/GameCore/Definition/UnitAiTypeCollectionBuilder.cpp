@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitAiTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 
 namespace GameCore::Definition {

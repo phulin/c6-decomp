@@ -3,9 +3,9 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "c6/map/instance.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {

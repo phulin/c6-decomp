@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/requirements/scenario.hpp"
-#include "c6/fixed_point.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Requirements/Scenario.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameEffects::Requirements {
 

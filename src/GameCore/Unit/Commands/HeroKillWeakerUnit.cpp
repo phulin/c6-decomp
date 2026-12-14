@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Commands/HeroKillWeakerUnit.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/fortify/fortify.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
 
 namespace GameCore::Unit::Commands {
 

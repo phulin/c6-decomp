@@ -62,4 +62,9 @@ BoostTech::~BoostTech() {
     xp2::unimplemented(0x2d29380);
 }
 
+// Linux XP2 RVA 0x2d29230
+bool BoostTech::IsDuplicate(const Instance& candidate, const Instance& other) {
+    return candidate.type == other.type && candidate.Integer(0x772a31a3) == other.Integer(0x772a31a3);
+}
+
 } // namespace GameCore::Reporting::Notification

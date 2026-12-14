@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivicRandomCostCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/civic_random_cost.hpp"
+#include "GameCore/Definition/CivicRandomCost.hpp"
 
 namespace GameCore::Definition {
 

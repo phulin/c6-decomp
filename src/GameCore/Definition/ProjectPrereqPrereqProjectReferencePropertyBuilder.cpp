@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ProjectPrereqPrereqProjectReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/project_prereq.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
 
 namespace GameCore::Definition {
 

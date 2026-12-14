@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_TourismPrereqCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_tourism.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
 
 namespace GameCore::Definition {
 

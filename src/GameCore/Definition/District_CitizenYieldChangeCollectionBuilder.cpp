@@ -1,6 +1,6 @@
 #include "GameCore/Definition/District_CitizenYieldChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/district_citizen_yield_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/District_CitizenYieldChange.hpp"
 
 namespace GameCore::Definition {
 

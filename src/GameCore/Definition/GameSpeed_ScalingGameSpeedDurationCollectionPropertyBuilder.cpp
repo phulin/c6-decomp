@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GameSpeed_ScalingGameSpeedDurationCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/game_speed_scaling.hpp"
+#include "GameCore/Definition/GameSpeed_Scaling.hpp"
 
 namespace GameCore::Definition {
 

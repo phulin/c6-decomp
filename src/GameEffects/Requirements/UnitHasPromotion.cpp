@@ -1,11 +1,11 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/unit_promotion.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "c6/espionage.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/modifiers/modifier_arguments.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameEffects::Requirements {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BonusMinorStartingUnitDifficultyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/bonus_minor_starting_unit.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnit.hpp"
 
 namespace GameCore::Definition {
 

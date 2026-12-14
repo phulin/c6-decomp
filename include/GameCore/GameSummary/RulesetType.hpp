@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/GameSummary/InternedString.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::GameSummary {
 

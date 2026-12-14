@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TechnologyPrereqTechnologyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/technology_prereq.hpp"
+#include "GameCore/Definition/TechnologyPrereq.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "c6/auto_variable.hpp"
+#include "FAutoVariable.hpp"
 #include <EASTL/vector.h>
 #include "GameCore/Map/Terrain/CoastalLowland.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Map::Terrain {
 

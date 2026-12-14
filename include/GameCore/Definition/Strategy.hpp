@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/Definition/i_properties.hpp"
-#include "GameCore/Definition/references.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/References.hpp"
 
 #include <optional>
 #include <string>

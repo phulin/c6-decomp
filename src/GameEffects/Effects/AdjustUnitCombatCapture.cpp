@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
 
-#include "c6/coastal_raid/coastal_raid.hpp"
-#include "c6/movement/unit_modifiers.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
 
 namespace GameEffects::Effects {
 

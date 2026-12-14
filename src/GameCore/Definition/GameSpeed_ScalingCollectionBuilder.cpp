@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GameSpeed_ScalingCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/game_speed_scaling.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GameSpeed_Scaling.hpp"
 
 namespace GameCore::Definition {
 

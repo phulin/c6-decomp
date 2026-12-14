@@ -1,9 +1,9 @@
 #pragma once
 
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/diplomacy/relations.hpp"
-#include "c6/heroes.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
 
 namespace GameCore::Unit::Commands {
 template<class Handler>

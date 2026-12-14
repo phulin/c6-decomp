@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/growth.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/City/Growth.hpp"
 #include <memory>
 #include "GameCore/Definition/ProjectCollectionBuilder.hpp"
 

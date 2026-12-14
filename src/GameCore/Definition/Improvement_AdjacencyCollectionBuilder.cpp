@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_AdjacencyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_adjacency.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/civic_random_cost.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/CivicRandomCost.hpp"
 #include <memory>
 #include "GameCore/Definition/CivicRandomCostCollectionBuilder.hpp"
 

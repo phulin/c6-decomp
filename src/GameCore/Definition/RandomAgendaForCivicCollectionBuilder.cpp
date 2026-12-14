@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomAgendaForCivicCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_agenda_for_civic.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomAgendaForCivic.hpp"
 
 namespace GameCore::Definition {
 

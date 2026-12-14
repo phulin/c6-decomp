@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedLakeCivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_lake_civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedLakeCivilization.hpp"
 
 namespace GameCore::Definition {
 

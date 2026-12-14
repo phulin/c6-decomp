@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GovernmentTierCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/government_tier.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
 
 namespace GameCore::Definition {
 

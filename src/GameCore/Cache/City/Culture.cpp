@@ -1,7 +1,7 @@
 #include "GameCore/Cache/City/Culture.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "c6/found_city/found_city.hpp"
-#include "c6/tourism/tourism.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Culture.hpp"
 
 namespace GameCore::Cache::City {
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/geometry.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 namespace c6 {
 struct CityBuildQueue;

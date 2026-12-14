@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedLakeCivilizationNamedLakeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/named_lake_civilization.hpp"
+#include "GameCore/Definition/NamedLakeCivilization.hpp"
 
 namespace GameCore::Definition {
 

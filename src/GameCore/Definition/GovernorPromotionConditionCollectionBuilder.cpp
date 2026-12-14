@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GovernorPromotionConditionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/governor_promotion_condition.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GovernorPromotionCondition.hpp"
 
 namespace GameCore::Definition {
 

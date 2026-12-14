@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI::Control {
 

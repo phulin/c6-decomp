@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Hex/functions.hpp"
+#include "Hex/Functions.hpp"
 #include "Platform/Allocator.hpp"
 
 namespace Hex {

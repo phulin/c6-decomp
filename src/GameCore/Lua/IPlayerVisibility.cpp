@@ -1,7 +1,7 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/visibility/visibility.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerVisibility.hpp"
 

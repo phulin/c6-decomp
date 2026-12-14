@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AdjustPlayerGainTilesEnRoute.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/trade/trade.hpp"
-#include "c6/fixed_point.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameEffects::Effects {
 

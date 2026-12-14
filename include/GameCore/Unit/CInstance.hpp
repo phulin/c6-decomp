@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/auto_variable.hpp"
-#include "xp2/types.hpp"
+#include "FAutoVariable.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Unit/IInstance.hpp"
 
 namespace GameCore::Unit {

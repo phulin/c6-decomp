@@ -5,7 +5,7 @@
 #include "GameCore/GameSummary/Object.hpp"
 #include "GameCore/GameSummary/RulesetType.hpp"
 #include "GameCore/Optional.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 #include <deque>
 #include <set>

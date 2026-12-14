@@ -1,6 +1,6 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/components/world_turn.hpp"
-#include "c6/trade/trade.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/IPlayerTrade.hpp"
 
 namespace GameCore::Lua {

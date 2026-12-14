@@ -1,6 +1,6 @@
 #include "GameCore/Definition/CivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 
 namespace GameCore::Definition {
 

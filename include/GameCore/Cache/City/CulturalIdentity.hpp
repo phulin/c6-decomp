@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/CityCulturalIdentity/Reflection/CityIdentityPressure.hpp"
 #include "GameCore/CityCulturalIdentity/Reflection/GovernorIdentityPressure.hpp"
 #include "GameCore/CityCulturalIdentity/Reflection/GreatWorkIdentityPressure.hpp"

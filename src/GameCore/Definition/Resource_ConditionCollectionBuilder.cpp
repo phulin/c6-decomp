@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Resource_ConditionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/resource_condition.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Resource_Condition.hpp"
 
 namespace GameCore::Definition {
 

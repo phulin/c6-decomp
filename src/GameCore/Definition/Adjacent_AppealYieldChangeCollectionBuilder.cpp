@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Adjacent_AppealYieldChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/adjacent_appeal_yield_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
 
 namespace GameCore::Definition {
 

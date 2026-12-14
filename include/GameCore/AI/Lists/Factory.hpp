@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Database/interfaces.hpp"
-#include "xp2/types.hpp"
+#include "Database/Interfaces.hpp"
+#include "XP2/Types.hpp"
 
 #include <memory>
 

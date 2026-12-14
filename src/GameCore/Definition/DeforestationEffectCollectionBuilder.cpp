@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DeforestationEffectCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/deforestation_effect.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DeforestationEffect.hpp"
 
 namespace GameCore::Definition {
 

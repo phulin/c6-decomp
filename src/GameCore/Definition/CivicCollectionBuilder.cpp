@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/civics/civics.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include <memory>
 #include "GameCore/Definition/CivicCollectionBuilder.hpp"
 

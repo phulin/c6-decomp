@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GameSpeedGameSpeedTurnCollectionPropertyBuilder.hpp"
-#include "c6/policies/policies.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
 
 namespace GameCore::Definition {
 

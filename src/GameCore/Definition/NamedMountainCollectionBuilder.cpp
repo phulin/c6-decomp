@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedMountainCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_mountain.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedMountain.hpp"
 
 namespace GameCore::Definition {
 

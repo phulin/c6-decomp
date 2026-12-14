@@ -1,9 +1,9 @@
 #include "GameCore/Unit/Commands/HeroForceLevyMilitary.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/influence/envoy_orders.hpp"
-#include "c6/dismissal_commands/dismissal_commands.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 
 namespace GameCore::Unit::Commands {
 

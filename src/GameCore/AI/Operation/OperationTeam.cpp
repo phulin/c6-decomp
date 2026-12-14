@@ -4,17 +4,17 @@
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/unit.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/formation_commands/formation_commands.hpp"
-#include "c6/npc.hpp"
-#include "c6/regions/map_analysis.hpp"
-#include "c6/stats/stats.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Map/MapAnalysis.hpp"
+#include "GameCore/Player/Stats.hpp"
 
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/recycled_id_container.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/RecycledIDContainer.hpp"
 #include <algorithm>
 
 namespace GameCore::AI::Operation {

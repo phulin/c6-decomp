@@ -1,0 +1,713 @@
+#include "CostGroupFixture.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "ConstructionFixture.hpp"
+
+#include <iostream>
+#include <sstream>
+#include <stdexcept>
+#include <type_traits>
+
+namespace {
+using namespace c6::components;
+using c6::initialization::MakeHash;
+using Log = std::vector<std::string>;
+
+void check(bool value, const char* why) {
+    if (!value) throw std::runtime_error(why);
+}
+
+struct Recorder final : Component {
+    Log& log;
+    std::string name;
+    Recorder(Log& log, std::string name) : log(log), name(name) { log.push_back("+" + name); }
+    ~Recorder() override { log.push_back("-" + name); }
+    void Initialize() override { log.push_back("init " + name); }
+    void InitializePostLoad() override { log.push_back("load " + name); }
+    void Uninitialize() override { log.push_back("end " + name); }
+};
+
+struct Parent : XP2Context {
+    std::vector<Hash> groups;
+    void RegisterComponents(Hash type) override {
+        Context::RegisterComponents(type);
+        XP2Context::RegisterComponents(type);
+        groups.push_back(type);
+    }
+};
+
+struct Fixture {
+    Log log;
+    std::vector<Group> groups;
+    Parent parent;
+    Resolve resolve = [&](Group kind, std::string_view name) -> Factory {
+        groups.push_back(kind);
+        return [&, text = std::string(name)] { return std::make_unique<Recorder>(log,text); };
+    };
+};
+
+void economic_rules() {
+    namespace defs = GameCore::Definitions;
+    namespace rows = GameCore::Definition;
+    using Shared = GameCore::Rules::Economic::Shared::Instance;
+    using GameCore::DistrictTypes;
+    using GameCore::UnitTypes;
+    using GameCore::BuildingTypes;
+    using GameCore::Utilities::ScaleByPercentageInvertedClamped;
+    c6::test::DefinitionContext fixture;
+    fixture.context.Initialize({}, {});
+    fixture.context.m_pkDefinitions = std::make_unique<rows::Repository>();
+    EconomicRules rules;
+    auto& districts = const_cast<rows::DistrictCollection&>(defs::GetDistrictDefinitions());
+    auto& buildings = const_cast<rows::BuildingCollection&>(defs::GetBuildingDefinitions());
+    auto& units = const_cast<rows::UnitCollection&>(defs::GetUnitDefinitions());
+    auto& speeds = const_cast<rows::GameSpeedCollection&>(defs::GetGameSpeedDefinitions());
+    auto district_row = std::make_unique<rows::District>();
+    auto building_row = std::make_unique<rows::Building>();
+    auto unit_row = std::make_unique<rows::Unit>();
+    auto& district = *district_row;
+    auto& building = *building_row;
+    auto& unit = *unit_row;
+    district.SetDistrictType("DISTRICT_TEST");
+    building.SetBuildingType("BUILDING_TEST");
+    unit.SetUnitType("UNIT_TEST");
+    districts.push_back(std::move(district_row));
+    buildings.push_back(std::move(building_row));
+    units.push_back(std::move(unit_row));
+    const auto type = DistrictTypes(0);
+    check(!Shared::GetDistrictCostGroup(type) && !Shared::GetBuildingCostGroup(BuildingTypes(0)) &&
+          !Shared::GetUnitCostGroup(UnitTypes(0)), "absent cost properties");
+    c6::test::ResolveCostGroup(district, "Alpha");
+    c6::test::ResolveCostGroup(building, "Beta");
+    c6::test::ResolveCostGroup(unit, "COST_GROUP_HERO_CLAIM_PROJECTS");
+    check(Shared::GetDistrictCostGroup(type) == 0xeedee991 &&
+          Shared::GetBuildingCostGroup(BuildingTypes(0)) == 0xd05c54a2 &&
+          Shared::GetUnitCostGroup(UnitTypes(0)) == 0xe044c835, "independent property lookups by collection");
+
+    district.SetIsRequiresPopulation(true);
+    check(!rules.IsPopulationDistrict(type) && !rules.IsPopulationDistrict(DistrictTypes(-1)) &&
+          !rules.IsPopulationDistrict(DistrictTypes(1)), "population requirement and missing rows");
+    district.SetHousing(1);
+    check(rules.IsPopulationDistrict(type), "positive housing");
+    district.SetHousing(-1);
+    check(!rules.IsPopulationDistrict(type), "negative housing");
+    district.SetIsAqueduct(true);
+    check(rules.IsPopulationDistrict(type), "aqueduct");
+    district.SetIsAqueduct(false);
+    district.SetIsCityCenter(true);
+    check(rules.IsPopulationDistrict(type), "city center");
+
+    speeds.push_back(std::make_unique<rows::GameSpeed>());
+    auto fast = std::make_unique<rows::GameSpeed>();
+    fast->SetGameSpeedType("GAMESPEED_TEST");
+    fast->SetCollectionIndex(1);
+    fast->cost_multiplier = 150;
+    fixture.config.EditGameValues().speed = fast->GetTypeHash();
+    speeds.push_back(std::move(fast));
+    check(rules.AdjustForGameSpeedInverted(-257) == -171 && rules.AdjustForGameSpeedInverted(257) == 171,
+          "configured speed hash resolves to index before signed truncation");
+    fixture.config.EditGameValues().speed = 1;
+    auto& multiplier = speeds.m_Definitions[1]->cost_multiplier;
+    multiplier = 1;
+    check(rules.AdjustForGameSpeedInverted(INT32_MIN) == -INT32_MAX &&
+          rules.AdjustForGameSpeedInverted(INT32_MAX) == INT32_MAX, "64-bit numerator and symmetric clamp");
+    multiplier = 0;
+    check(rules.AdjustForGameSpeedInverted(INT32_MIN) == INT32_MIN, "zero multiplier bypasses clamp");
+    multiplier = -50;
+    check(rules.AdjustForGameSpeedInverted(9) == 9 && ScaleByPercentageInvertedClamped(9,-50) == -18 &&
+          ScaleByPercentageInvertedClamped(INT32_MIN,0) == -INT32_MAX, "rule guard versus direct helper");
+}
+
+void emergency_favor() {
+    using GameCore::Context::Globals;
+    using GameCore::PlayerTypes;
+    constexpr auto player = PlayerTypes(3);
+    EconomicRules rules;
+    check(!Globals::GetParameters() && rules.GetPlayerFavorForTargetSucceedEmergency(PlayerTypes(-1)) == 0,
+          "absent target exits before reading global parameters");
+    c6::test::DefinitionContext context;
+    GameCore::Game::GlobalParameters parameters;
+    Globals::ms_pkParameters = &parameters;
+    Context parent;
+    Game game(parent, {});
+    context.game.components = &game;
+    context.gameplay.Initialize(77);
+    check(rules.GetFavorForEmergency() == 50 &&
+          rules.GetPlayerFavorForMemberSucceedEmergency(PlayerTypes(-1)) == 50 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(player) == 50, "base favor without player manager");
+
+    c6::congress::Manager session;
+    game.players.SetInstance(new PlayerManager);
+    auto& roster = *game.players.Edit();
+    c6::congress::Player::Register(roster, "Congress", [&] {
+        return std::make_unique<c6::congress::PlayerBinding>(session);
+    });
+    auto& owner = roster.roster[3];
+    owner.AddComponent(roster.entries.at(roster.congress_index).create());
+    owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
+    auto& ballot = session.players.at(3);
+    ballot.ChangeEmergencyMemberFavorModifier(15);
+    ballot.ChangeEmergencyTargetFavorModifier(-125);
+    check(rules.GetPlayerFavorForMemberSucceedEmergency(player) == 57 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(player) == -12,
+          "separate live modifiers truncate toward zero");
+    ballot.ChangeEmergencyMemberFavorModifier(0x40000000 - 115);
+    check(rules.GetPlayerFavorForMemberSucceedEmergency(player) == -21474836 &&
+          rules.GetPlayerFavorForTargetSucceedEmergency(PlayerTypes(-1)) == 0 &&
+          !ballot.favor && context.gameplay.seed == 77 && !context.gameplay.calls,
+          "32-bit product wraps before signed division, queries do not pay favor or draw");
+    Globals::ms_pkParameters = nullptr;
+    context.game.components = nullptr;
+}
+
+void registry_copies() {
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    auto& players = game.CreatePlayerManager();
+    const auto make = f.resolve(Group::game, "copy");
+    game.RegisterComponent("original", make);
+    players.RegisterComponent("original", make);
+    players.RegisterAIComponent("original", make);
+    auto& rules = RuleManager::Get(game);
+    rules.Register("original", make);
+    rules.CreateRules();
+    const auto verify = [&](auto& source) {
+        const auto copy = source;
+        source.name.clear();
+        source.hash = 0;
+        source.create = {};
+        check(copy.hash == MakeHash("original") && copy.name == "original" && copy.create,
+              "registration keeps a separate name and factory");
+        auto product = copy.create();
+        product->DoTurn();
+        product->Update();
+        check(f.log.back() == "+copy", "default turn and update leave the component alone");
+    };
+    verify(game.factories.front());
+    verify(players.entries.front());
+    verify(players.ai_entries.front());
+    verify(rules.entries.front());
+    {
+        const RuleEntry copy = rules.entries.front();
+        check(copy.instance && copy.instance == rules.entries.front().instance,
+              "rule entry points at the existing instance");
+    }
+    f.log.clear();
+    RuleManager::Set(game, &rules);
+    check(&RuleManager::Get(game) == &rules && f.log.empty(), "same rules remain installed");
+    auto* replacement = new RuleManager;
+    RuleManager::Set(game, replacement);
+    check(f.log == Log{"-copy"} && &RuleManager::Get(game) == replacement, "replacement releases old rules");
+    RuleManager::Set(game, nullptr);
+    RuleManager::Set(game, nullptr);
+    check(!game.rules, "detached rule manager");
+}
+
+void rules() {
+    UnitRules units;
+    units.last_read_version = UINT32_MAX;
+    units.Initialize();
+    check(!units.last_read_version, "fresh unit rules clear the version");
+    const auto version = [](auto rule) {
+        rule.last_read_version = 42;
+        rule.InitializePostLoad();
+        check(rule.last_read_version == 42, "post-load preserves the version");
+        rule.Initialize();
+        check(!rule.last_read_version, "fresh rules clear the last read version");
+    };
+    version(EconomicRules{});
+    version(DistrictRules{});
+    version(ImprovementRules{});
+    version(YieldRules{});
+
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    auto& builtin = RuleManager::Get(game);
+    check(&builtin == game.rules.get() && !UnitRules::Get(builtin), "rule services belong to their game");
+    for (auto* name : {"DISTRICTS", "ECONOMIC", "IMPROVEMENT", "UNITS", "YIELDS"})
+        builtin.Register(name, {});
+    builtin.CreateRules();
+    check(DistrictRules::Get(builtin) && DistrictRules::Get(builtin) == builtin.GetRules(MakeHash("DISTRICTS")),
+          "DISTRICTS rule instance");
+    check(EconomicRules::Get(builtin) && EconomicRules::Get(builtin) == builtin.GetRules(MakeHash("ECONOMIC")),
+          "ECONOMIC rule instance");
+    check(ImprovementRules::Get(builtin) && ImprovementRules::Get(builtin) == builtin.GetRules(MakeHash("IMPROVEMENT")),
+          "IMPROVEMENT rule instance");
+    check(UnitRules::Get(builtin) && UnitRules::Get(builtin) == builtin.GetRules(MakeHash("UNITS")),
+          "UNITS rule instance");
+    check(YieldRules::Get(builtin) && YieldRules::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
+          "YIELDS rule instance");
+    builtin.UninitializeRules();
+    check(!UnitRules::Get(builtin), "cleared rule service");
+
+    RuleManager rules;
+    const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
+    rules.Register(nullptr, {});
+    rules.Register("A", make("old"));
+    rules.Register("B", [] { return std::unique_ptr<Component>{}; });
+    rules.Register("C", make("C"));
+    rules.Register("A", make("A"));
+    check(rules.entries.size() == 3 && !rules.GetRules(MakeHash("A")) &&
+          !rules.GetRules(MakeHash("none")), "uncreated and unknown rules");
+    rules.CreateRules();
+    check(f.log == Log{"+A","+C"} && rules.GetRules(MakeHash("A")) == rules.entries[0].instance.get() &&
+          !rules.GetRules(MakeHash("B")), "create in registration order including empty return");
+    rules.InitializeRules();
+    rules.InitializePostLoad();
+    rules.UninitializeRules();
+    check(f.log == Log{"+A","+C","init A","init C","load A","load C","end A","end C","-C","-A"} &&
+          rules.entries.empty(), "forward callbacks and reverse destruction");
+    f.log.clear();
+    rules.Register("X", make("X"));
+    rules.Register("Y", make("Y"));
+    rules.Initialize();
+    rules.Uninitialize();
+    check(f.log == Log{"+X","+Y","init X","init Y","end X","end Y","-Y","-X"},
+          "all factories before initialization");
+}
+
+void game_container() {
+    Log log;
+    {
+        GameComponents components;
+        check(components.live.empty() && !components.GetComponentByName("missing"), "empty container");
+        auto add = [&](const char* name, const char* tag) {
+            components.AddComponent(std::make_unique<Recorder>(log, tag), name);
+        };
+        add(nullptr, "anonymous");
+        add("A", "first");
+        add("A", "second");
+        const std::string prefix(255, 'x'), full = prefix + 'y';
+        add(full.c_str(), "long");
+        components.AddComponent(nullptr, "absent");
+        add("absent", "shadowed");
+        const auto& live = components.live;
+        check(live.size() == 6 && !live[0].hash && live[0].name == "Unknown" &&
+              components.GetComponentByName("Unknown") == live[0].instance.get() &&
+              components.GetComponentByName("A") == live[1].instance.get() &&
+              live[2].hash == MakeHash("A"), "append duplicates and find the first");
+        check(!components.GetComponentByName(nullptr) && !components.GetComponentByName("a") &&
+              !components.GetComponentByName("absent") && !components.GetComponentByName(full.c_str()) &&
+              components.GetComponentByName(prefix.c_str()) == live[3].instance.get() &&
+              live[3].hash == MakeHash(full.c_str()), "nulls, exact name and untruncated hash");
+        components.live[1].name = std::string("A\0suffix", 8);
+        check(components.GetComponentByName("A") == live[1].instance.get(),
+              "native component name stops at the first NUL");
+        log.clear();
+    }
+    check(log == Log{"-shadowed", "-long", "-second", "-first", "-anonymous"},
+          "container releases owned components in reverse");
+}
+
+struct SyncTrace : c6::ArchiveSync {
+    Log trace;
+    std::size_t reject = 0;
+    struct Rejected {};
+
+    void Attach(c6::AutoArchive& archive) override {
+        check(archive.owner && archive.variables.empty(), "empty game archive at registration");
+        trace.emplace_back(archive.getHeader().m_typeName.c_str());
+    }
+    void Register(c6::AutoArchive& archive, const c6::AutoArchive::Variable& field) override {
+        if (archive.variables.size() == reject) throw Rejected{};
+        check(field.value && !field.dirty, "archive field bound before edits");
+        trace.emplace_back(field.name);
+    }
+    void SetID(c6::AutoArchive& archive) override {
+        check(archive.GetID() == 0x4ffff && archive.variables.size() == 6 &&
+              archive.variables[2].dirty, "archive identity follows RNG edit");
+        trace.emplace_back("ID");
+        if (reject == 7) throw Rejected{};
+    }
+    void Release(c6::AutoArchive&, const c6::AutoArchive::Variable& field) noexcept override {
+        trace.push_back("-" + std::string(field.name));
+    }
+    void Detach(c6::AutoArchive& archive) noexcept override {
+        trace.emplace_back(archive.variables.empty() ? "detach" : "still registered");
+    }
+};
+
+void archive_lifetime() {
+    c6::test::ConstructionFixture host;
+    SyncTrace sync;
+    Context parent;
+    parent.sync = &sync;
+    host.map_rng.Initialize(143);
+    const Log names{"m_iCurrentTurn", "m_iMaxTurns", "m_kSyncRandom", "m_kKeyedParameters",
+                    "m_kProperties", "m_gamePaused"};
+    {
+        Game owner(parent, {}, host.config, host.map_rng, host);
+        auto& state = *owner.state;
+        const auto& fields = state.archive.variables;
+        check(state.archive.owner == &owner && state.archive.header.m_typeName == "Game::Instance" &&
+              fields[0].value == &state.processor.turn && fields[1].value == &state.game.max_turns &&
+              fields[2].value == &state.gameplay && fields[3].value == &state.keyed_parameters &&
+              fields[4].value == &state.game.properties && fields[5].value == &state.pause.paused &&
+              state.processor.turn == 1 && state.game.max_turns == 0 && state.keyed_parameters.empty() &&
+              state.game.properties.empty() && !state.pause.paused && state.gameplay.sync &&
+              !state.gameplay.calls, "ordered archive binds live game fields without a draw");
+        state.gameplay_changed = false;
+        check(!fields[2].dirty, "gameplay dirty bit belongs to the registered field");
+        c6::initialization::EditGameplay(state.game);
+        check(fields[2].dirty && !fields[3].dirty && !state.gameplay.calls, "editing marks only RNG");
+        auto payload = [&](std::string label) {
+            return std::shared_ptr<c6::plot_yield::PropertyMap>(new c6::plot_yield::PropertyMap,
+                [&, label](auto* map) { delete map; sync.trace.push_back(label); });
+        };
+        state.keyed_parameters.scalars[7].Set(123);
+        state.keyed_parameters.arrays[7].entries = payload("keyed");
+        check(&state.keyed_parameters.manager == &state.default_variants &&
+              state.keyed_parameters.scalars[7].bits == 123 && state.keyed_parameters.arrays[7].entries,
+              "ordinary scalar and array values can share the same key");
+        state.game.properties[1].entries = payload("typed");
+        owner.AddComponent(std::make_unique<Recorder>(sync.trace, "component"), "live");
+    }
+    check(sync.trace == Log{"Game::Instance", "m_iCurrentTurn", "m_iMaxTurns", "m_kSyncRandom",
+          "m_kKeyedParameters", "m_kProperties", "m_gamePaused", "ID", "+component",
+          "-m_gamePaused", "-m_kProperties", "typed", "-m_kKeyedParameters", "keyed",
+          "-m_kSyncRandom", "-m_iMaxTurns", "-m_iCurrentTurn", "detach", "-component"},
+          "release each registration before its payload and detach before base components");
+    for (std::size_t fail = 1; fail <= 7; ++fail) {
+        sync.trace.clear();
+        sync.reject = fail;
+        try {
+            Game owner(parent, {}, host.config, host.map_rng, host);
+            throw std::runtime_error("constructor ignored registration rejection");
+        } catch (SyncTrace::Rejected) {}
+        Log expected{"Game::Instance"};
+        for (std::size_t i = 0; i < fail - 1; ++i) expected.push_back(names[i]);
+        if (fail == 7) expected.push_back("ID");
+        for (std::size_t i = fail - 1; i; --i) expected.push_back("-" + names[i - 1]);
+        expected.push_back("detach");
+        check(sync.trace == expected, "failed construction unwinds only completed registrations");
+    }
+    check(host.map_rng.seed == 143 && !host.map_rng.calls, "map RNG remains external");
+}
+
+void manager_storage() {
+    c6::test::ConstructionFixture host;
+    Context parent;
+    Log log;
+    Game owner(parent, {}, host.config, host.map_rng, host);
+    auto& game = owner.state->game;
+    auto* manager = new PlayerManager;
+    const auto& data = *manager->storage;
+    check(!data.initialized && data.allocation.empty() && data.defaults.empty() &&
+          data.lists.alive.empty() && data.lists.ever_alive.empty() && data.lists.majors.empty() &&
+          data.lists.ever_majors.empty() && data.lists.minors.empty() && data.lists.ever_minors.empty() &&
+          data.lists.barbarians.empty() && data.lists.free.empty() && data.lists.teams.empty(),
+          "player manager starts with empty allocation, membership and default properties");
+    manager->storage->defaults[9].Set(13);
+    owner.players.SetInstance(manager);
+    game.InitializePlayerManager();
+    check(manager->storage->defaults.at(9).bits == 13 &&
+          &manager->storage->players == &game.players && &manager->storage->scratch == &game.scratch_player &&
+          &manager->storage->lists == &game.lists && &manager->storage->allocation == &game.allocation &&
+          manager->storage->to_index.data() == game.GetPlayerToIndex() &&
+          manager->storage->to_id.data() == game.GetPlayerToID(), "initializer views manager storage");
+    for (Id id : {5, 6, 64, 2}) {
+        game.AllocateInstance(id);
+        manager->roster[id].AddComponent(std::make_unique<Recorder>(log, std::to_string(id)));
+    }
+    game.DeallocateInstance(6, game.GetPlayer(6));
+    game.lists.alive = game.processor.alive_order = {5, 2};
+    game.lists.teams[1] = {2};
+    game.player_lifecycle.destroy = [&](auto kind, auto& player) {
+        if (kind == c6::initialization::PlayerManagerKind::trade)
+            log.push_back(game.lists.alive.empty() && game.lists.teams.empty() &&
+                          game.GetPlayerToIndex()[player.id] == -1
+                          ? "destroy " + std::to_string(player.id) : "stale membership");
+    };
+    manager->storage->defaults[5].entries = std::shared_ptr<c6::plot_yield::PropertyMap>(
+        new c6::plot_yield::PropertyMap, [&](auto* map) {
+            delete map;
+            log.push_back(owner.players.HasInstance() ? "installed" : "defaults");
+        });
+    manager->RegisterComponent("A", [hold = std::make_shared<Recorder>(log, "factory")] {
+        return std::unique_ptr<Component>{};
+    });
+    log.clear();
+    delete manager;
+    check(!owner.players.HasInstance() && log == Log{"defaults", "-factory", "destroy 2", "-2",
+          "destroy 64", "-64", "destroy 5", "-5"}, "detach, properties, factories, reverse player slots");
+    check(!game.manager_initialized && game.allocation.empty() && game.processor.alive_order.empty() &&
+          !game.GetPlayer(5) && !game.GetPlayer(64) && !game.GetPlayer(2) && !game.gameplay.calls,
+          "manager destruction leaves no players in the live view and consumes no RNG");
+
+    owner.players.SetInstance(new PlayerManager);
+    auto* replacement = owner.players.GetInstance();
+    { PlayerManager other; }
+    check(owner.players.GetInstance() == replacement, "uninstalled manager preserves the current instance");
+
+    using c6::initialization::Initializer;
+    static_assert(!std::is_copy_constructible_v<Initializer> && !std::is_move_constructible_v<Initializer>);
+    Game registry(parent, {});
+    auto& external = registry.CreatePlayerManager();
+    std::weak_ptr<c6::initialization::EventManager> events;
+    {
+        Initializer temporary{host.config, host.processor, host.gameplay, host.map_rng, host};
+        temporary.components = &registry;
+        temporary.InitializePlayerManager();
+        events = temporary.AllocateInstance(4)->events;
+    }
+    check(!external.storage->view && !events.expired(), "registry owns players after the view expires");
+    registry.base_player_manager.reset();
+    check(events.expired(), "detached teardown releases players without entering an expired view");
+}
+
+void player_lifetime() {
+    CorePlayerComponent core;
+    check(!core.parent && core.active, "standalone core starts active without a parent");
+    c6::initialization::Player owner;
+    owner.id = 7;
+    {
+        PlayerComponent component;
+        check(!component.parent && component.active, "player component uses core defaults");
+        component.parent = &owner;
+        component.active = false;
+    }
+    check(owner.GetID() == 7, "component destruction leaves the borrowed parent alive");
+    PlayerSlot slot;
+    check(!slot.Get() && !slot.EditInstance() && !slot.Edit(), "no manager installed");
+    Log log;
+    auto* manager = new PlayerManager;
+    check(!manager->allocated && manager->entries.empty() && manager->ai_entries.empty() &&
+          !manager->roster.at(64).GetComponentCount(), "empty manager before initialization");
+    slot.SetInstance(manager);
+    check(slot.Get() == manager && slot.EditInstance() == manager && slot.Edit() == manager,
+          "read and edit views share the installed manager");
+    auto bind = [&](const char* name) {
+        auto record = std::make_shared<Recorder>(log, name);
+        return [record] { return std::unique_ptr<Component>{}; };
+    };
+    manager->RegisterComponent("A", bind("A"));
+    manager->RegisterComponent("B", bind("B"));
+    manager->RegisterAIComponent("C", bind("C"));
+    manager->roster[0].AddComponent(std::make_unique<Recorder>(log, "live"));
+    log.clear();
+    slot.SetInstance(nullptr);
+    check(!slot.Get() && log == Log{"-C", "-B", "-A", "-live"},
+          "factory registries release in reverse order before owned player components");
+}
+
+void base() {
+    Fixture f;
+    Game game(f.parent,f.resolve);
+    check(&game.EditParent() == &f.parent && &game.GetParent() == &f.parent, "parent views");
+    game.RegisterComponents();
+    auto& manager = game.CreatePlayerManager();
+    check(manager.entries.empty() && manager.ai_entries.empty(), "base player manager");
+    check(manager.RegisterComponent("a",{}) == 0 && manager.RegisterComponent("b",{}) == 1 &&
+          manager.RegisterComponent("b",{}) == 1 && manager.RegisterAIComponent("a",{}) == 0 &&
+          manager.RegisterAIComponent(nullptr,{}) == -1, "independent player tables");
+    manager.CreateComponents();
+    check(!manager.roster[0].GetComponentCount(), "player creation deferred");
+    check(!game.players.HasInstance() && !game.players.GetInstance(), "base factory does not set the singleton");
+    auto* installed = new PlayerManager;
+    installed->RegisterComponent("one",{});
+    game.players.SetInstance(installed);
+    game.players.SetInstance(installed);
+    check(game.players.HasInstance() && game.players.GetInstance() == installed && installed->entries.size() == 1,
+          "setting same manager preserves storage");
+    game.players.SetInstance(new PlayerManager);
+    check(game.players.GetInstance()->entries.empty(), "new manager replaces old");
+    game.players.SetInstance(nullptr);
+    check(!game.players.HasInstance() && !game.players.GetInstance(), "player teardown");
+    {
+        Map registry(game);
+        const auto& grid = registry.Geometry();
+        check(!grid.GetGridWidth() && !grid.GetGridHeight() && !grid.GetPlotCount() &&
+              !grid.IsWrapX() && !grid.IsWrapY() && grid.GetTopLatitude() == 90 &&
+              grid.GetBottomLatitude() == -90 && grid.GetMapSize() == UINT32_MAX &&
+              !grid.IsPlot(0u), "interface defaults before a grid exists");
+        registry.RegisterBaseComponents();
+        check(&registry.parent == &game && registry.entries.empty(), "interface has no stock bindings");
+        registry.RegisterComponent("test", [&](Map&) { return std::make_unique<Recorder>(f.log,"test"); });
+        registry.CreateComponents();
+        std::stringstream buffer;
+        registry.WriteComponents(buffer, [&](const Map& map, std::ostream& out) {
+            check(&registry == &map, "writer receives live registry");
+            out << map.entries[0].name;
+        });
+        registry.ReadComponents(buffer, [&](Map& map, std::istream& in) {
+            std::string name;
+            in >> name;
+            check(&registry == &map && name == "test", "reader receives stream and live registry");
+        });
+    }
+    check(f.log == Log{"+test","-test"}, "registry owns and releases components");
+    {
+        Map registry(game);
+        for (const auto* name : {"X", "Y"}) {
+            auto held = std::make_shared<Recorder>(f.log, std::string("factory ") + name);
+            registry.RegisterComponent(name, [&, held, name](Map&) {
+                return std::make_unique<Recorder>(f.log, name);
+            });
+        }
+        registry.CreateComponents();
+        f.log.clear();
+    }
+    check(f.log == Log{"-factory Y", "-factory X", "-Y", "-X"}, "map factories precede live entries");
+    f.log.clear();
+    auto map = game.CreateMap();
+    map->RegisterComponents();
+    check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&
+          map->entries.size() == 1 && map->entries[0].name == "Route", "base map registration");
+    check(map->RegisterComponent("Route",[&](Map& receiver) {
+              check(&receiver == map.get(), "map factory receiver");
+              return std::make_unique<Recorder>(f.log,"new route");
+          }) == 0 &&
+          map->RegisterComponent(nullptr,{}) == -1, "replace map binding");
+    map->CreateComponents();
+    check(f.log == Log{"+new route"}, "map creation");
+    game.UninitializeComponents();
+    check(game.RegisterComponent(nullptr,{}) == -1 &&
+          game.RegisterComponent("x",f.resolve(Group::game,"old")) == 0 &&
+          game.RegisterComponent("y",f.resolve(Group::game,"y")) == 1 &&
+          game.RegisterComponent("x",f.resolve(Group::game,"x")) == 0, "stable component indices");
+    f.log.clear();
+    game.CreateComponents();
+    check(f.log == Log{"+GlobalParameters","+x","+y","+Route","+GlobalAi","+VictoryManager",
+                       "+Analysis","+GameSummary"}, "startup order");
+    check(game.GetComponentCount() == 2 && game.EditComponentByIndex(0) == game.live.front().instance.get() &&
+          !game.EditComponentByIndex(2) && !game.EditComponentByIndex(UINT32_MAX), "live bounds");
+    f.log.clear();
+    game.UninitializeComponents();
+    check(f.log == Log{"end y","end x"}, "reverse game shutdown");
+}
+
+void expansion() {
+    Fixture f;
+    XP2Game game(f.parent,f.resolve);
+    game.RegisterComponents();
+    game.RegisterComponents();
+    check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
+          game.factories[9].name == "Culture" && game.factories[25].name == "Techs" &&
+          game.factories.back().name == "BoostManager" && game.rules->entries.size() == 20 &&
+          game.rules->entries[7].name == "DISTRICTS" && game.rules->entries.back().name == "YIELDS" &&
+          f.log.empty(), "XP2 registrations retain indices without construction");
+    check(f.groups.size() == 108 && f.groups[33] == Group::game && f.groups[34] == Group::rule,
+          "game registrations precede rules");
+    auto& players = game.CreatePlayerManager();
+    check(game.players.GetInstance() == &players && players.entries.size() == 3 &&
+          players.entries[0].name == "Bonuses" && players.entries[1].name == "Governors" &&
+          players.entries[2].name == "Congress" && players.ai_entries.size() == 1 &&
+          players.ai_entries[0].name == "AIGovernors", "player registrations");
+    game.resolve_map = [&](std::string_view name) {
+        return [&, text = std::string(name)](Map& receiver) {
+            check(&receiver.parent == &game, "map factory bound to game");
+            return std::make_unique<Recorder>(f.log,text);
+        };
+    };
+    auto map = game.CreateMap();
+    check(dynamic_cast<XP2Map*>(map.get()) && &map->parent == &game, "XP2 map constructor");
+    map->RegisterComponents();
+    map->CreateComponents();
+    check(f.log == Log{"+Route","+Feature","+River","+Terrain","+Territories","+TerritoryBuilder"},
+          "XP2 map factories");
+    f.log.clear();
+    game.CreateComponents();
+    check(game.GetComponentCount() == 34 && f.log[1] == "+UnitManager" &&
+          f.log[34] == "+BoostManager" && f.log[35] == "+Route" && f.log[40] == "+TerritoryBuilder" &&
+          f.log.back() == "+GameSummary", "XP2 creation through base game");
+}
+} // namespace
+
+int main() {
+    try {
+        economic_rules();
+        emergency_favor();
+        registry_copies();
+        rules();
+        game_container();
+        archive_lifetime();
+        manager_storage();
+        player_lifetime();
+        base();
+        expansion();
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
+
+// XP2 test 0x2a65390 IInstance::~IInstance
+
+// XP2 test 0x2b1c630 IInstance::~IInstance
+
+// XP2 test 0x2be2c20 Instance::IsKindOf
+// XP2 test 0x2be2c40 Instance::IsFinalKindOf
+// XP2 test 0x2be2c50 Instance::Instance
+// XP2 test 0x2be2c80 Instance::Read
+// XP2 test 0x2be2c90 Instance::Write
+// XP2 test 0x2be2cc0 Instance::Uninitialize
+// XP2 test 0x2be2d50 Instance::~Instance
+// XP2 test 0x2be2d70 Instance::GetID
+
+// XP2 test 0x2be2de0 Instance::IsKindOf
+// XP2 test 0x2be2e00 Instance::IsFinalKindOf
+// XP2 test 0x2be2e10 Instance::Instance
+// XP2 test 0x2be2e30 Instance::Read
+// XP2 test 0x2be2e40 Instance::Write
+// XP2 test 0x2be2e70 Instance::Uninitialize
+// XP2 test 0x2be5c70 Instance::~Instance
+// XP2 test 0x2be5c90 Instance::GetID
+
+// XP2 test 0x2bea8c0 Instance::IsKindOf
+// XP2 test 0x2bea8e0 Instance::IsFinalKindOf
+// XP2 test 0x2bea8f0 Instance::Instance
+// XP2 test 0x2bea920 Instance::Read
+// XP2 test 0x2bea930 Instance::Write
+// XP2 test 0x2bea960 Instance::Uninitialize
+// XP2 test 0x2bec190 Instance::~Instance
+// XP2 test 0x2bec1b0 Instance::GetID
+
+// XP2 test 0x2bec250 Manager::~Manager
+// XP2 test 0x2bec2a0 Manager::~Manager
+// XP2 test 0x2bec650 Manager::Create
+// XP2 test 0x2bec830 Manager::Manager
+// XP2 test 0x2bec7e0 Entry::Entry
+// XP2 test 0x2bec810 Entry::~Entry
+// XP2 test 0x2becb40 Entry::Entry
+
+// XP2 test 0x2bf3fb0 Instance::IsKindOf
+// XP2 test 0x2bf3fd0 Instance::IsFinalKindOf
+// XP2 test 0x2bf3fe0 Instance::Instance
+// XP2 test 0x2bf4010 Instance::Read
+// XP2 test 0x2bf4020 Instance::Write
+// XP2 test 0x2bf4040 Instance::InitializePostLoad
+// XP2 test 0x2bf4050 Instance::Uninitialize
+// XP2 test 0x2bf56c0 Instance::~Instance
+// XP2 test 0x2bf56e0 Instance::GetID
+
+// XP2 test 0x2bf5a00 Instance::IsKindOf
+// XP2 test 0x2bf5a20 Instance::IsFinalKindOf
+// XP2 test 0x2bf5a30 Instance::Instance
+// XP2 test 0x2bf5a60 Instance::Read
+// XP2 test 0x2bf5a70 Instance::Write
+// XP2 test 0x2bf5aa0 Instance::Uninitialize
+// XP2 test 0x2bf6ba0 Instance::~Instance
+// XP2 test 0x2bf6bc0 Instance::GetID
+
+// XP2 test 0x2d769b0 Instance::Instance
+// XP2 test 0x2d769d0 Instance::CreateGame
+// XP2 test 0x2d76a50 Instance::CreateCacheContext
+// XP2 test 0x2d76ad0 Instance::GetDLLGUID
+// XP2 test 0x2d76ae0 Instance::GetDLLVersion
+// XP2 test 0x2d76af0 Instance::GetSerializationVersion
+// XP2 test 0x2d76b50 Instance::~Instance
+
+// XP2 test 0x2d787c0 Instance::~Instance
+
+// XP2 test 0x2d7b7c0 Instance::~Instance

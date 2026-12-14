@@ -1,9 +1,9 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameAttribute.hpp"
 #include "Types/Vector.hpp"
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 #include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
 
 #include <string>

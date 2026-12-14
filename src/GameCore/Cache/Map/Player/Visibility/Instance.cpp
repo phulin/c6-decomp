@@ -1,4 +1,4 @@
-#include "c6/visibility/visibility.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include <algorithm>
 

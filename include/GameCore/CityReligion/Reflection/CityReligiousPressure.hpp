@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/fixed_point.hpp"
+#include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::CityReligion::Reflection {

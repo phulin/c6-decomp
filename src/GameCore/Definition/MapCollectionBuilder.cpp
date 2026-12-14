@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MapCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/map.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Map.hpp"
 
 namespace GameCore::Definition {
 

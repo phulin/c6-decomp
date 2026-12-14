@@ -1,5 +1,5 @@
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/world/fallout.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Lua/IGameFalloutManager.hpp"
 
 namespace GameCore::Lua {

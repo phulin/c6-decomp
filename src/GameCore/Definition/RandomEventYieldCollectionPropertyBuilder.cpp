@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomEventYieldCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/random_event.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
 
 namespace GameCore::Definition {
 

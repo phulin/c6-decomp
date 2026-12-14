@@ -1,8 +1,8 @@
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/modifiers/events/objects/unit_death.hpp"
-#include "c6/stats/game_stats.hpp"
-#include "c6/ranged_operations/ranged_operations.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Objects/UnitDeath.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 
 namespace GameEffects::Collections {
 

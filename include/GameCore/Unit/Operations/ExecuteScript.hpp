@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GameCore/Interfaces/script_system.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "GameCore/Interfaces/ScriptSystem.hpp"
+#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 namespace c6::initialization { struct Initializer; }
 

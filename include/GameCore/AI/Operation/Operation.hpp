@@ -5,9 +5,9 @@
 #include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
-#include "xp2/types.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include <vector>
 

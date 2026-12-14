@@ -7,14 +7,14 @@
 // XP2 test 0x2d9d1b0 ClassParameters::Read
 
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
-#include "c6/fortify/fortify.hpp"
-#include "c6/unit_activation.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
-#include "construction_fixture.hpp"
-#include "c6/player_operations/order_roundtrip.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameCore/Messages/OrderRoundtrip.hpp"
 
 #include <stdexcept>
 

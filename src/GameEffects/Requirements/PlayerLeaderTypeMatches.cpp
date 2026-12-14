@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/PlayerLeaderTypeMatches.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/requirements/scenario.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Requirements/Scenario.hpp"
 
 namespace GameEffects::Requirements {
 

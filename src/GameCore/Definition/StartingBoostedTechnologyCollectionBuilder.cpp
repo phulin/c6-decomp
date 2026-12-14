@@ -1,6 +1,6 @@
 #include "GameCore/Definition/StartingBoostedTechnologyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/starting_boosted_technology.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/StartingBoostedTechnology.hpp"
 
 namespace GameCore::Definition {
 

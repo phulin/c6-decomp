@@ -2,8 +2,8 @@
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/KeyedBlockContainer.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"
 
 namespace GameCore::Cache::CityCitizens::EventStream {

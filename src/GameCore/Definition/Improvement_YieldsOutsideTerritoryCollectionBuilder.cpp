@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_YieldsOutsideTerritoryCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_yields_outside_territory.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_YieldsOutsideTerritory.hpp"
 
 namespace GameCore::Definition {
 

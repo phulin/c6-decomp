@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/fixed_point.hpp"
+#include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 #include "Types/Vector.hpp"
 
 namespace GameCore::PlayerGreatPeoplePoints::Reflection {

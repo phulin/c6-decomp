@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWorkSlotTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_work_slot_type.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
 
 namespace GameCore::Definition {
 

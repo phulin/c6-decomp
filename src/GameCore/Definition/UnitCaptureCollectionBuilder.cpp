@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitCaptureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_capture.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/UnitCapture.hpp"
 
 namespace GameCore::Definition {
 

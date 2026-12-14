@@ -1,9 +1,9 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 #include <EASTL/vector.h>
 
 namespace GameCore::AI {

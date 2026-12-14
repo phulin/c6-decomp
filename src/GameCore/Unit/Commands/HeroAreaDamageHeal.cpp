@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Commands/HeroAreaDamageHeal.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/combat.hpp"
+#include "GameCore/Combat/Manager.hpp"
 
 namespace GameCore::Unit::Commands {
 

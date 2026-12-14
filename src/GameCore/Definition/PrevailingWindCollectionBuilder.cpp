@@ -1,6 +1,6 @@
 #include "GameCore/Definition/PrevailingWindCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/prevailing_wind.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/PrevailingWind.hpp"
 
 namespace GameCore::Definition {
 

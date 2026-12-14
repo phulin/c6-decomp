@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomAgenda_XP2AgendaReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/random_agenda_xp2.hpp"
+#include "GameCore/Definition/RandomAgenda_XP2.hpp"
 
 namespace GameCore::Definition {
 

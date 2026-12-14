@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace c6::builder { struct Preview; }
 

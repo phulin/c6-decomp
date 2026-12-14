@@ -1,15 +1,15 @@
-#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/Lua/IFreeCities.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Lua/IMapAreaBuilder.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/IMapResourceBuilder.hpp"
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
-#include "c6/initialization/map_generation.hpp"
-#include "c6/trade_operations/trade_operations.hpp"
+#include "GameCore/Map/Generator.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 
 namespace GameCore::Lua {
 namespace {

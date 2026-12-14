@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnitUnitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_valid_build_unit.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 
 namespace GameCore::Definition {
 

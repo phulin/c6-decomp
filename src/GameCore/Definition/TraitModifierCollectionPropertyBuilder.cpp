@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TraitModifierCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/trait.hpp"
+#include "GameCore/Definition/Trait.hpp"
 
 namespace GameCore::Definition {
 

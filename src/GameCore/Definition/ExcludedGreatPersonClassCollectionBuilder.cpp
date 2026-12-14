@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ExcludedGreatPersonClassCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/excluded_great_person_class.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
 
 namespace GameCore::Definition {
 

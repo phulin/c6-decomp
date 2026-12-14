@@ -2,7 +2,7 @@
 
 #include "GameCore/Optional.hpp"
 #include "Localization/String.hpp"
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 
 #include <iosfwd>
 #include <tuple>

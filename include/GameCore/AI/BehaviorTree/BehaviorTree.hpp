@@ -5,13 +5,13 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTreeControlCallbacks.hpp"
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "c6/initialization/map_signal.hpp"
+#include "GameCore/Map/Signal.hpp"
 
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
-#include "c6/fixed_point.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "FixedPointT.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

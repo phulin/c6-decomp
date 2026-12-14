@@ -1,10 +1,10 @@
 #pragma once
 
 #include <EASTL/vector.h>
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include <vector>
 
 namespace GameCore::Player {

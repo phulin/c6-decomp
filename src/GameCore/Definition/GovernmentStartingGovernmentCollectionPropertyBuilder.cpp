@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernmentStartingGovernmentCollectionPropertyBuilder.hpp"
-#include "c6/influence/influence.hpp"
+#include "GameCore/Player/Influence.hpp"
 
 namespace GameCore::Definition {
 

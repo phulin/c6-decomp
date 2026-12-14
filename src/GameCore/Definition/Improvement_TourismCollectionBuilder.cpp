@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_TourismCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_tourism.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
 
 namespace GameCore::Definition {
 

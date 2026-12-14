@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_YieldPerEraCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_yield_per_era.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Building_YieldPerEra.hpp"
 
 namespace GameCore::Definition {
 

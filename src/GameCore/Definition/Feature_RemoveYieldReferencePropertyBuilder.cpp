@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Feature_RemoveYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/feature_remove.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
 
 namespace GameCore::Definition {
 

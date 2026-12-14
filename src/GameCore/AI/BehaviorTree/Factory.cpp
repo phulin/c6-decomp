@@ -1,6 +1,6 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/Collections.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

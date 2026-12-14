@@ -1,8 +1,8 @@
 #include "GameAttribute.hpp"
 
-#include "Serialization/array.hpp"
-#include "c6/attribute.hpp"
-#include "c6/message_stream/tracked.hpp"
+#include "Serialization/Array.hpp"
+#include "TrackedAttributes.hpp"
+#include "Serialization/Tracked.hpp"
 
 // Linux XP2 RVA 0x1fe7290
 c6::FixedPointT<8> TrackedValue::Value() const {

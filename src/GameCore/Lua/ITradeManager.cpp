@@ -1,6 +1,6 @@
-#include "GameCore/Lua/functions.hpp"
+#include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "c6/trade/trade.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
 
 namespace GameCore::Lua {

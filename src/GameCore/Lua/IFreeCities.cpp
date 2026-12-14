@@ -1,8 +1,8 @@
 #include "GameCore/Lua/IFreeCities.hpp"
 
-#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 namespace GameCore::Lua {
 

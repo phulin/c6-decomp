@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/plot_yield/plot_yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include <memory>
 #include "GameCore/Definition/ResourceCollectionBuilder.hpp"
 

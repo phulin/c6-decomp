@@ -1,9 +1,9 @@
 #include "GameEffects/Effects/AddBelief.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
-#include "c6/fixed_point.hpp"
-#include "c6/terrain/terrain.hpp"
-#include "c6/religion/found_religion.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Unit/Operations/FoundReligion.hpp"
 
 namespace GameEffects::Effects {
 

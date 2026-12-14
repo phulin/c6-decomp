@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Feature_AdjacentYieldCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/feature_adjacent_yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Feature_AdjacentYield.hpp"
 
 namespace GameCore::Definition {
 

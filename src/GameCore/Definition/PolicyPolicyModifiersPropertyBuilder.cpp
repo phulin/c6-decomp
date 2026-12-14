@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PolicyPolicyModifiersPropertyBuilder.hpp"
-#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/Policy.hpp"
 
 namespace GameCore::Definition {
 

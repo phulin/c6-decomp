@@ -1,6 +1,6 @@
 #include "GameCore/Definition/District_CitizenGreatPersonPointCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/district_citizen_great_person_point.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/District_CitizenGreatPersonPoint.hpp"
 
 namespace GameCore::Definition {
 

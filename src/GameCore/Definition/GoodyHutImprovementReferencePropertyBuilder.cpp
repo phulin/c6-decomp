@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GoodyHutImprovementReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/goody_hut.hpp"
+#include "GameCore/Definition/GoodyHut.hpp"
 
 namespace GameCore::Definition {
 

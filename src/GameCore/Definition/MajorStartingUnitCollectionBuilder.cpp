@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MajorStartingUnitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/major_starting_unit.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/MajorStartingUnit.hpp"
 
 namespace GameCore::Definition {
 

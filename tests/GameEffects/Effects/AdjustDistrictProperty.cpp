@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustDistrictProperty.hpp"
 
-#include "effect_owner_fixture.hpp"
+#include "EffectOwnerFixture.hpp"
 
 void CheckAdjustDistrictProperty() {
     OwnerFixture f;

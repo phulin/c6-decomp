@@ -1,6 +1,6 @@
 #include "GameCore/Definition/HappinessCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/happiness.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Happiness.hpp"
 
 namespace GameCore::Definition {
 

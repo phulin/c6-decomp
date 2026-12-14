@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Feature_FloodplainCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/feature_floodplain.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Feature_Floodplain.hpp"
 
 namespace GameCore::Definition {
 

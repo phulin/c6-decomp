@@ -29,18 +29,18 @@
 // XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/npc.hpp"
-#include "construction_fixture.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/target_type.hpp"
-#include "c6/rules/rules_catalog.hpp"
-#include "c6/stats/stats.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include <source_location>
 
 namespace {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MinorCivBonusCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/minor_civ_bonus.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/MinorCivBonus.hpp"
 
 namespace GameCore::Definition {
 

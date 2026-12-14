@@ -1,7 +1,7 @@
 #include "GameCore/Cache/City/Growth.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "c6/found_city/found_city.hpp"
-#include "c6/treasury.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Player/Treasury.hpp"
 
 namespace GameCore::Cache::City {
 

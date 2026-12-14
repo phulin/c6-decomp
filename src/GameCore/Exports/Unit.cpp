@@ -1,6 +1,6 @@
 #include "GameCore/Exports/Unit.hpp"
 #include "GameCore/Player/UnitID.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Exports {
 

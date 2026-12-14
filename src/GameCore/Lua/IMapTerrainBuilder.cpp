@@ -1,8 +1,8 @@
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/climate/climate.hpp"
-#include "c6/rivers.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 
 namespace GameCore::Lua {
 

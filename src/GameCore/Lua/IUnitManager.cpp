@@ -2,9 +2,9 @@
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/rebase.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Rebase.hpp"
 
 namespace GameCore::Lua {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitUpgradeUnitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_upgrade.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
 
 namespace GameCore::Definition {
 

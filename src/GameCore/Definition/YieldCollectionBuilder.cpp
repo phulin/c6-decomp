@@ -1,6 +1,6 @@
 #include "GameCore/Definition/YieldCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Yield.hpp"
 
 namespace GameCore::Definition {
 

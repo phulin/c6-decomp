@@ -1,6 +1,6 @@
 #include "GameCore/Cache/City/CulturalIdentity.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/City/Founding.hpp"
 
 namespace GameCore::Cache::City {
 

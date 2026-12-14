@@ -1,9 +1,9 @@
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/great_person_individual.hpp"
-#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Lua/IUnitGreatPerson.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::Lua {
 

@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 
-#include "c6/fortify/fortify.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::Unit::Operations {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Cache/City/Citizens.hpp"
-#include "c6/growth.hpp"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {

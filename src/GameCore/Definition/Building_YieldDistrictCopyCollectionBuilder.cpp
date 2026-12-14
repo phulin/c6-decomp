@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_YieldDistrictCopyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_yield_district_copy.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
 
 namespace GameCore::Definition {
 

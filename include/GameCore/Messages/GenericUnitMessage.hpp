@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/blocking.hpp"
-#include "c6/messages/messages.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Messages {
 

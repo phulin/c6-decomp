@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_DamagedUnitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_damaged_unit.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_DamagedUnit.hpp"
 
 namespace GameCore::Definition {
 

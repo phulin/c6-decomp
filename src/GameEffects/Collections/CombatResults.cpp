@@ -1,7 +1,7 @@
 #include "GameEffects/Collections/CombatResults.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/modifiers/events/objects/combat_results.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Objects/CombatResults.hpp"
 
 namespace GameEffects::Collections {
 

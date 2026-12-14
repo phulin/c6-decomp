@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustDistrictProperty.hpp"
 
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameEffects::Effects {
 

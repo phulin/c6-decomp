@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Route_ResourceCostResourceReferencePropertyBuilder.hpp"
-#include "c6/builder/builder_operations.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 
 namespace GameCore::Definition {
 

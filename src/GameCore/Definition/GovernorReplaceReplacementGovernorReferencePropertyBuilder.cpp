@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorReplaceReplacementGovernorReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/governor_replace.hpp"
+#include "GameCore/Definition/GovernorReplace.hpp"
 
 namespace GameCore::Definition {
 

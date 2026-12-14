@@ -1,6 +1,6 @@
 #include "GameCore/Cache/City/Buildings.hpp"
 
-#include "c6/production.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 
 namespace GameCore::Cache::City {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorPromotionSetCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/GovernorPromotionSet.hpp"
 
 namespace GameCore::Definition {

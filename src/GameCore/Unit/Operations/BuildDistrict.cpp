@@ -1,11 +1,11 @@
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
 
-#include "c6/city_operation_requests.hpp"
-#include "c6/district_placement.hpp"
-#include "c6/message_stream/message_stream.hpp"
-#include "c6/pillage.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
-#include "c6/visibility/visibility.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 namespace GameCore::Unit::Operations {
 namespace ops = c6::skip_turn;

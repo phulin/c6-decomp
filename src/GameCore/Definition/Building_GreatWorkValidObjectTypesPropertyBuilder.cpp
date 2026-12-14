@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_GreatWorkValidObjectTypesPropertyBuilder.hpp"
-#include "GameCore/Definition/building_great_work.hpp"
+#include "GameCore/Definition/Building_GreatWork.hpp"
 
 namespace GameCore::Definition {
 

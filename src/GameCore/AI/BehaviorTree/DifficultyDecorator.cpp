@@ -1,7 +1,7 @@
 #include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
-#include "GameCore/Definition/difficulty.hpp"
-#include "c6/initialization/initialization.hpp"
-#include "c6/initialization/make_hash.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Types/MakeHash.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {

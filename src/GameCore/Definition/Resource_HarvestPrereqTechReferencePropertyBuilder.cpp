@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_HarvestPrereqTechReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/resource_harvest.hpp"
+#include "GameCore/Definition/Resource_Harvest.hpp"
 
 namespace GameCore::Definition {
 

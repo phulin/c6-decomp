@@ -1,5 +1,5 @@
 #include "GameCore/Definition/District_TradeRouteYieldDistrictReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/district_trade_route_yield.hpp"
+#include "GameCore/Definition/District_TradeRouteYield.hpp"
 
 namespace GameCore::Definition {
 

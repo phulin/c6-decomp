@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/unit.hpp"
+#include "XP2/Types.hpp"
+#include "GameEffects/Requirements/Unit.hpp"
 
 namespace GameEffects::Requirements {
 

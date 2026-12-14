@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
 
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Unit::Commands {
 

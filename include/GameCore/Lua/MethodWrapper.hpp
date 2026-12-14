@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Lua/Args/functions.hpp"
+#include "GameCore/Lua/Args/Functions.hpp"
 
 #include <tuple>
 #include <utility>

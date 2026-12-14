@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/policies/policies.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Culture/Policies.hpp"
 #include <memory>
 #include "GameCore/Definition/GameSpeedCollectionBuilder.hpp"
 

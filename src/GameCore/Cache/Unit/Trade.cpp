@@ -1,7 +1,7 @@
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"
-#include "c6/trade/trade_unit.hpp"
+#include "GameCore/Unit/Trade.hpp"
 
 namespace GameCore::Cache::Unit {
 

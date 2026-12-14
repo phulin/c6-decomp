@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GameCore/Lua/api.hpp"
-#include "c6/initialization/map_script.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Map/Script.hpp"
 
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"
 

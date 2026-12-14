@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ContinentCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/continent.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Continent.hpp"
 
 namespace GameCore::Definition {
 

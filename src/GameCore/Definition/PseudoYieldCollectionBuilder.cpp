@@ -1,6 +1,6 @@
 #include "GameCore/Definition/PseudoYieldCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/pseudo_yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
 
 namespace GameCore::Definition {
 

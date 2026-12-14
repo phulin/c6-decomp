@@ -1,10 +1,10 @@
 #include "GameCore/Unit/Commands/HeroNavalGoldRaid.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/fortify/fortify.hpp"
-#include "c6/clan_entry.hpp"
-#include "c6/improvement_entry.hpp"
-#include "c6/builder/builder.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 
 namespace GameCore::Unit::Commands {
 

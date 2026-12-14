@@ -1,16 +1,16 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
-#include "c6/growth.hpp"
+#include "GameCore/City/Growth.hpp"
 #include <deque>
 #include <map>
 
 namespace c6::initialization { struct StartingGrants; }
 
-#include "c6/auto_archive.hpp"
-#include "Database/interfaces.hpp"
+#include "FAutoArchive.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 #include <memory>
 

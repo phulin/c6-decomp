@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomEvent_DamageRandomEventReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/random_event_damage.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.hpp"
 
 namespace GameCore::Definition {
 

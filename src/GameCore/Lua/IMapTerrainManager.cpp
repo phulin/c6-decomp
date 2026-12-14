@@ -1,7 +1,7 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/climate/climate.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Lua/IMapTerrainManager.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 

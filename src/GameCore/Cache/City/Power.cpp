@@ -1,7 +1,7 @@
 #include "GameCore/Cache/City/Power.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 
-#include "c6/city_turn.hpp"
+#include "GameCore/City/Turn.hpp"
 
 #include <algorithm>
 

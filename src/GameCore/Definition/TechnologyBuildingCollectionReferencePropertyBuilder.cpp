@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TechnologyBuildingCollectionReferencePropertyBuilder.hpp"
-#include "c6/research/research.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {
 

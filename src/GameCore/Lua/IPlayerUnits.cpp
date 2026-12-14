@@ -1,7 +1,7 @@
 #include "GameCore/Lua/IPlayerUnits.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
-#include "c6/initialization/promotions.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 
 namespace GameCore::Lua {
 

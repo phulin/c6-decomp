@@ -1,7 +1,7 @@
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace c6::player_operations {
 

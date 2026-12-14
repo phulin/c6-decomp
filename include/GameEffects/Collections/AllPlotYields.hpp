@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers/modifiers.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 namespace c6::found_city { struct World; }
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Interfaces/IWorldBuilder1.hpp"
 
 namespace GameCore::Exports {

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GameCore/Interfaces/script_system.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Interfaces/ScriptSystem.hpp"
+#include "GameCore/SharedParameters.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 namespace GameCore::Unit::Commands {
 

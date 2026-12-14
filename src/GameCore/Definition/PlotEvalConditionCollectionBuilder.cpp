@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PlotEvalConditionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 
 namespace GameCore::Definition {

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartingBoostedCivicEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/starting_boosted_civic.hpp"
+#include "GameCore/Definition/StartingBoostedCivic.hpp"
 
 namespace GameCore::Definition {
 

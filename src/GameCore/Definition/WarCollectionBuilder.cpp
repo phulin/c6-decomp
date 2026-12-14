@@ -1,6 +1,6 @@
 #include "GameCore/Definition/WarCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/war.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/War.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/LoyaltyLevelCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/loyalty_level.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/LoyaltyLevel.hpp"
 
 namespace GameCore::Definition {
 

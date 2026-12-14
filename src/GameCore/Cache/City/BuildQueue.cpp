@@ -1,13 +1,13 @@
 #include "GameCore/Cache/City/BuildQueue.hpp"
 
 #include "GameCore/Cache/CityBuildQueue/EventStream/Entry.hpp"
-#include "GameCore/Definition/building.hpp"
-#include "GameCore/Definition/district.hpp"
-#include "GameCore/Definition/unit.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "GameCore/Types/functions.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include <cstring>
 

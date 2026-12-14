@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/skip_turn/skip_turn.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 namespace c6::harvest { struct World; }
 

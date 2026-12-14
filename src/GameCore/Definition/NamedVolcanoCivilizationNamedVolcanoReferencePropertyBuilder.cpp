@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedVolcanoCivilizationNamedVolcanoReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/named_volcano_civilization.hpp"
+#include "GameCore/Definition/NamedVolcanoCivilization.hpp"
 
 namespace GameCore::Definition {
 

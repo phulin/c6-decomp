@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustPlayerNoOccupationPenalties.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameEffects::Effects {
 

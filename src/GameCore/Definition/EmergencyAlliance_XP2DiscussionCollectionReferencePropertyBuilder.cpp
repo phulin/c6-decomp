@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyAlliance_XP2DiscussionCollectionReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/emergency_alliance_xp2.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 
 namespace GameCore::Definition {
 

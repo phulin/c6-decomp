@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CongressAiChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/CongressAiChange.hpp"
 
 namespace GameCore::Definition {

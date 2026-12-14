@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_SeaStrategicCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Resource_SeaStrategic.hpp"
 
 namespace GameCore::Definition {

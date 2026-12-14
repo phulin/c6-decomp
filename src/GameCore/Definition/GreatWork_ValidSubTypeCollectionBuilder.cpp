@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWork_ValidSubTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_work_valid_sub_type.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
 
 namespace GameCore::Definition {
 

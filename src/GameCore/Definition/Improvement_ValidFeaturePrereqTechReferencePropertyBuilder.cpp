@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_ValidFeaturePrereqTechReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_valid_feature.hpp"
+#include "GameCore/Definition/Improvement_ValidFeature.hpp"
 
 namespace GameCore::Definition {
 

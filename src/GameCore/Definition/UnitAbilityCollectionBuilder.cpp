@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitAbilityCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_ability.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
 
 namespace GameCore::Definition {
 

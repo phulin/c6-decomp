@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AiScoutUseCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/ai_scout_use.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/AiScoutUse.hpp"
 
 namespace GameCore::Definition {
 

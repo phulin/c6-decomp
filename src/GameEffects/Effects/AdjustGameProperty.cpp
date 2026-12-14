@@ -1,9 +1,9 @@
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
-#include "c6/components/archaeology.hpp"
-#include "c6/found_city/found_city.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/initialization/make_hash.hpp"
-#include "c6/modifiers/events/object_interfaces.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Types/MakeHash.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
 
 namespace GameEffects::Effects {
 

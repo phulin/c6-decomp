@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ObsoletePolicyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/obsolete_policy.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/ObsoletePolicy.hpp"
 
 namespace GameCore::Definition {
 

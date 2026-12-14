@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MajorStartingUnitUnitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/major_starting_unit.hpp"
+#include "GameCore/Definition/MajorStartingUnit.hpp"
 
 namespace GameCore::Definition {
 

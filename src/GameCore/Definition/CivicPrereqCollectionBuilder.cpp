@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/civic_prereq.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/CivicPrereq.hpp"
 #include <memory>
 #include "GameCore/Definition/CivicPrereqCollectionBuilder.hpp"
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomAgendaForCivicCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/random_agenda_for_civic.hpp"
+#include "GameCore/Definition/RandomAgendaForCivic.hpp"
 
 namespace GameCore::Definition {
 

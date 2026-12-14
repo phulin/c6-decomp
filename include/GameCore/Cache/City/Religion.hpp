@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/CityReligion/Reflection/CityReligiousPressure.hpp"
 #include "GameCore/CityReligion/Reflection/ReligionInCity1.hpp"
 #include <EASTL/vector.h>

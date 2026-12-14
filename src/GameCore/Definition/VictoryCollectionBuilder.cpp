@@ -1,6 +1,6 @@
 #include "GameCore/Definition/VictoryCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/victory.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Victory.hpp"
 
 namespace GameCore::Definition {
 

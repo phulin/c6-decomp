@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 #include <memory>
 #include "GameCore/Definition/UnitOperationCollectionBuilder.hpp"
 

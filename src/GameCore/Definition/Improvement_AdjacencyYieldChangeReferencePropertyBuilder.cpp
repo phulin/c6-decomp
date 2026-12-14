@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_AdjacencyYieldChangeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_adjacency.hpp"
+#include "GameCore/Definition/Improvement_Adjacency.hpp"
 
 namespace GameCore::Definition {
 

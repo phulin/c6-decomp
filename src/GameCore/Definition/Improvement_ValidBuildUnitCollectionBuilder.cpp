@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_valid_build_unit.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,12 +1,12 @@
-#include "GameCore/Reporting/Event/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ICityReligion.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/modifiers/events/effect_owners.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 namespace GameCore::Lua {
 

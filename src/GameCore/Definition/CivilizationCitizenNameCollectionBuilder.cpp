@@ -1,6 +1,6 @@
 #include "GameCore/Definition/CivilizationCitizenNameCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/civilization_citizen_name.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/CivilizationCitizenName.hpp"
 
 namespace GameCore::Definition {
 

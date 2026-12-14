@@ -1,4 +1,4 @@
-#include "c6/diplomacy/relations.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Lua/IGameDiplomacy.hpp"
 
 namespace GameCore::Lua {

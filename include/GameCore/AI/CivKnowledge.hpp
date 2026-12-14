@@ -7,9 +7,9 @@
 namespace c6::initialization { struct Initializer; }
 namespace GameCore::Game { class GlobalParameters; }
 
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
-#include "c6/fixed_point.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 #include <vector>
 
 namespace GameCore::AI {

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CommemorationTypeCommemorationCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/commemoration_type.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
 
 namespace GameCore::Definition {
 

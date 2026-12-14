@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_YieldDistrictCopyOldYieldTypeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_yield_district_copy.hpp"
+#include "GameCore/Definition/Building_YieldDistrictCopy.hpp"
 
 namespace GameCore::Definition {
 

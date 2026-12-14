@@ -1,5 +1,5 @@
 #include "GameCore/City/Commands/Destroy.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameCore::City::Commands {
 namespace {

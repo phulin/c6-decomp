@@ -1,9 +1,9 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
-#include "c6/npc.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/recycled_id_container.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/RecycledIDContainer.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

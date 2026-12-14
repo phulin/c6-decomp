@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticVisibilitySource_XP1TradePostTraitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/diplomatic_visibility_source_xp1.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
 
 namespace GameCore::Definition {
 

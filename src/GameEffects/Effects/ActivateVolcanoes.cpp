@@ -1,6 +1,6 @@
-#include "c6/fixed_point.hpp"
-#include "c6/terrain/terrain.hpp"
-#include "c6/random_events/random_events.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Game/RandomEvents.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 
 namespace GameEffects::Effects {

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ResolutionEffectsPropertyBuilder.hpp"
-#include "c6/congress/congress.hpp"
+#include "GameCore/Congress/Manager.hpp"
 
 namespace GameCore::Definition {
 

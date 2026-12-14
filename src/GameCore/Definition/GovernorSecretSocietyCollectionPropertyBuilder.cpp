@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorSecretSocietyCollectionPropertyBuilder.hpp"
-#include "c6/governors/governors.hpp"
+#include "GameCore/Player/Governors.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MapTemperatureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/MapTemperature.hpp"
 
 namespace GameCore::Definition {

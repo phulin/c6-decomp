@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_ValidResourceResourceReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_valid_resource.hpp"
+#include "GameCore/Definition/Improvement_ValidResource.hpp"
 
 namespace GameCore::Definition {
 

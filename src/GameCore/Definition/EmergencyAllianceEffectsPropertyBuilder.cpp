@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyAllianceEffectsPropertyBuilder.hpp"
-#include "GameCore/Definition/emergency_alliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
 
 namespace GameCore::Definition {
 

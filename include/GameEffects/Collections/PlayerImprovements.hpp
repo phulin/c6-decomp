@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers/events/societies.hpp"
+#include "GameEffects/Objects/Societies.hpp"
 
 namespace GameEffects::Collections {
 

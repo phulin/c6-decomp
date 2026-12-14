@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
-#include "xp2/types.hpp"
-#include "c6/map/instance.hpp"
+#include "FAutoArchive.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 #include <iosfwd>
 

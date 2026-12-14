@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BuildingPrereqCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/BuildingPrereq.hpp"
 
 namespace GameCore::Definition {

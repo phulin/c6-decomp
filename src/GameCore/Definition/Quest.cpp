@@ -1,0 +1,77 @@
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Types/MakeHash.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x22079c0
+void Quest::SetDescription(const char* description) {
+    m_Description = description ? description : "";
+}
+
+// Linux XP2 RVA 0x22079e0
+void Quest::SetIconString(const char* iconString) {
+    m_IconString = iconString ? iconString : "";
+}
+
+// Linux XP2 RVA 0x2207a00
+void Quest::SetInstanceDescription(const char* instanceDescription) {
+    if (instanceDescription) m_InstanceDescription = instanceDescription;
+    else m_InstanceDescription.reset();
+}
+
+// Linux XP2 RVA 0x2207a60
+void Quest::SetInstanceName(const char* instanceName) {
+    if (instanceName) m_InstanceName = instanceName;
+    else m_InstanceName.reset();
+}
+
+// Linux XP2 RVA 0x2207ac0
+void Quest::SetInstanceReward(const char* instanceReward) {
+    if (instanceReward) m_InstanceReward = instanceReward;
+    else m_InstanceReward.reset();
+}
+
+// Linux XP2 RVA 0x2207b20
+void Quest::SetName(const char* name) {
+    m_Name = name ? name : "";
+}
+
+// Linux XP2 RVA 0x2207b40
+void Quest::SetQuestType(const char* questType) {
+    m_QuestType = questType ? questType : "";
+    m_QuestTypeHash = questType ? c6::initialization::MakeHash(questType) : 0;
+}
+
+// Linux XP2 RVA 0x2207b80
+void Quest::SetReward(const char* reward) {
+    m_Reward = reward ? reward : "";
+}
+
+// Linux XP2 RVA 0x2244210
+Quest::Quest() = default;
+
+// Linux XP2 RVA 0x227f050
+// Linux XP2 RVA 0x227f0c0
+Quest::~Quest() = default;
+
+// Linux XP2 RVA 0x231d840
+void Quest::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231d870
+const char* Quest::GetTypeName() const {
+    return m_QuestType.c_str();
+}
+
+// Linux XP2 RVA 0x2c95770
+const char* Quest::GetDescription() const {
+    return m_Description.c_str();
+}
+
+// Linux XP2 RVA 0x2c970a0
+const char* Quest::GetInstanceDescription() const {
+    return m_InstanceDescription ? m_InstanceDescription->c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

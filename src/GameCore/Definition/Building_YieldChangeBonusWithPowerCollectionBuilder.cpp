@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_YieldChangeBonusWithPowerCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_yield_change_bonus_with_power.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
 
 namespace GameCore::Definition {
 

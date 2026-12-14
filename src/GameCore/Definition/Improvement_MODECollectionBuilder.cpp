@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_MODECollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_mode.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_MODE.hpp"
 
 namespace GameCore::Definition {
 

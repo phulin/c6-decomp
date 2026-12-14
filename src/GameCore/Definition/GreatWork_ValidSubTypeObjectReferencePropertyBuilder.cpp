@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWork_ValidSubTypeObjectReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_work_valid_sub_type.hpp"
+#include "GameCore/Definition/GreatWork_ValidSubType.hpp"
 
 namespace GameCore::Definition {
 

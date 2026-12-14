@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MutuallyExclusiveBuildingBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/mutually_exclusive_building.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 
 namespace GameCore::Definition {
 

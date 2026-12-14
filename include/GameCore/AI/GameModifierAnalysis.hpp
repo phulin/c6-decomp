@@ -1,9 +1,9 @@
 #pragma once
 
 #include "GameCore/AI/CollectionIndexData.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 

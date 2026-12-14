@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ImprovementCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 
 namespace GameCore::Definition {
 

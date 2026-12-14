@@ -1,6 +1,6 @@
 #include "GameCore/Exports/MapCityPlots.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Exports {
 

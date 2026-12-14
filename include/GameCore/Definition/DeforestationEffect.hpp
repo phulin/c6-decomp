@@ -1,0 +1,49 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+
+#include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+
+#include <optional>
+#include <string>
+
+namespace GameCore::Definition {
+class DeforestationEffect : public IProperties {
+public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_DeforestationEffectTypeHash{};
+    std::int32_t m_CO2PercentModifier{};
+    float m_MaxAverageDeforestation{};
+    std::string m_DeforestationEffectType{};
+    std::optional<std::string> m_Name{};
+
+    // Linux XP2 RVA 0x222b700
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x295e640
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+    // Linux XP2 RVA 0x22bc320
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x22bc850
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_DeforestationEffectTypeHash; }
+    // Linux XP2 RVA 0x222b710
+    void SetCO2PercentModifier(std::int32_t cO2PercentModifier) { m_CO2PercentModifier = cO2PercentModifier; }
+    // Linux XP2 RVA 0x222b720
+    void SetMaxAverageDeforestation(float maxAverageDeforestation) { m_MaxAverageDeforestation = maxAverageDeforestation; }
+
+    // Linux XP2 RVA 0x29743d0
+    [[nodiscard]] float GetMaxAverageDeforestation() const { return m_MaxAverageDeforestation; }
+
+    // Linux XP2 RVA 0x29743e0
+    [[nodiscard]] std::int32_t GetCO2PercentModifier() const { return m_CO2PercentModifier; }
+
+    void SetDeforestationEffectType(const char * deforestationEffectType);
+    void SetName(const char * name);
+    DeforestationEffect();
+    ~DeforestationEffect() override;
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    const char * GetTypeName() const;
+    const char * GetName() const;
+};
+}

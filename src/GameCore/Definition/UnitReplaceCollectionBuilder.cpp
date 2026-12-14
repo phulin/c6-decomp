@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitReplaceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_replace.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/UnitReplace.hpp"
 
 namespace GameCore::Definition {
 

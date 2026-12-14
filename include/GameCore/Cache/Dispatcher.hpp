@@ -1,9 +1,9 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Events/CacheEventStreamID.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 #include <functional>
 
 namespace GameCore::Cache {

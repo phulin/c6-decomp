@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Localization/String.hpp"
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/AiDiplomatic/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::AI {

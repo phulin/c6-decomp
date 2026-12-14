@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
-#include "c6/world/fallout.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
 #include <EASTL/vector.h>
 
 namespace GameCore::Cache::Game::Fallout {

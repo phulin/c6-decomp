@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidFeatureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_valid_feature.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_ValidFeature.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,13 +1,13 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
-#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
-#include "GameCore/Definition/unit.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "c6/initialization/initialization.hpp"
-#include "c6/quests/upkeep.hpp"
-#include "c6/weighted/utilities_weighted_vector.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
 #include <algorithm>
 
 namespace GameCore::AI {

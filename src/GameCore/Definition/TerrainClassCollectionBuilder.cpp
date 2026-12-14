@@ -1,6 +1,6 @@
 #include "GameCore/Definition/TerrainClassCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/terrain_class.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorPromotionPrereqGovernorPromotionsPropertyBuilder.hpp"
-#include "GameCore/Definition/governor_promotion.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Lua/IBarbarianTribes.hpp"
-#include "c6/builder/builder.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 namespace GameCore::Lua {
 

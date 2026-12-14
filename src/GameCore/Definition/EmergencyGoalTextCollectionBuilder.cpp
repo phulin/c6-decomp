@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyGoalTextCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/EmergencyGoalText.hpp"
 
 namespace GameCore::Definition {

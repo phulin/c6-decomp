@@ -1,6 +1,6 @@
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Message/Signal.hpp"
-#include "c6/player_signals.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 
 #include <memory>
 #include <stdexcept>

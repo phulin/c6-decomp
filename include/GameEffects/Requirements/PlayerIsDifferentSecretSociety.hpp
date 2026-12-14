@@ -1,8 +1,8 @@
 #pragma once
 
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "XP2/Types.hpp"
+#include "GameEffects/Requirements/SimpleRequirement.hpp"
 
 namespace GameEffects::Requirements {
 

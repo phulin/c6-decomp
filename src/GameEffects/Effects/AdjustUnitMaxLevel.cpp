@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 
-#include "c6/fixed_point.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/City/Founding.hpp"
 
 namespace GameEffects::Effects {
 

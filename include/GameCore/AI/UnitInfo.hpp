@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/geometry.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 

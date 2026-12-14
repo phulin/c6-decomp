@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/initialization/initialization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include <memory>
 #include "GameCore/Definition/StartEraCollectionBuilder.hpp"
 

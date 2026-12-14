@@ -2,8 +2,8 @@
 #include "GameCore/AI/BehaviorTree/BarbarianRecruiter.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

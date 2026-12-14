@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GameSpeed_TurnCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/game_speed_turn.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GameSpeed_Turn.hpp"
 
 namespace GameCore::Definition {
 

@@ -2,7 +2,7 @@
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Player/CityID.hpp"
 
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameCore::Cache::City {
 

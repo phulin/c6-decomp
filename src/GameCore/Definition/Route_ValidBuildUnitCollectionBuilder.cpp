@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Route_ValidBuildUnitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/route_valid_build_unit.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnit.hpp"
 
 namespace GameCore::Definition {
 

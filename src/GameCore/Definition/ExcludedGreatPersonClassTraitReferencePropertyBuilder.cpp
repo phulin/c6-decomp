@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ExcludedGreatPersonClassTraitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/excluded_great_person_class.hpp"
+#include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
 
 namespace GameCore::Definition {
 

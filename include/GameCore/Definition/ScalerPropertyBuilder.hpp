@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 
 #include <memory>
 

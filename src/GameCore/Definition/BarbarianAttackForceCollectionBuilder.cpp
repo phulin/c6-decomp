@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianAttackForceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
 
 namespace GameCore::Definition {

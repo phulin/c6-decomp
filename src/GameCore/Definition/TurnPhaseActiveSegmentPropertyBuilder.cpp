@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TurnPhaseActiveSegmentPropertyBuilder.hpp"
-#include "c6/turn.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 namespace GameCore::Definition {
 

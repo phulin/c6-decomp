@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivicGovernmentCollectionPropertyBuilder.hpp"
-#include "c6/civics/civics.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameCore::Definition {
 

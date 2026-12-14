@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ExcludedAdjacencyTraitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/excluded_adjacency.hpp"
+#include "GameCore/Definition/ExcludedAdjacency.hpp"
 
 namespace GameCore::Definition {
 

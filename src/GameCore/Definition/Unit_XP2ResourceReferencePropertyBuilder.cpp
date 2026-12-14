@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Unit_XP2ResourceReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_xp2.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
 
 namespace GameCore::Definition {
 

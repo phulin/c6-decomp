@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ResourceCorporationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/ResourceCorporation.hpp"
 
 namespace GameCore::Definition {

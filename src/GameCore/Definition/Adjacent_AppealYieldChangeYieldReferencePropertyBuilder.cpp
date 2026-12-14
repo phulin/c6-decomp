@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Adjacent_AppealYieldChangeYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/adjacent_appeal_yield_change.hpp"
+#include "GameCore/Definition/Adjacent_AppealYieldChange.hpp"
 
 namespace GameCore::Definition {
 

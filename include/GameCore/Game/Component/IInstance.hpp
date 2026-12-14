@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/components/game_components.hpp"
+#include "GameCore/Game/Components.hpp"
 
 namespace GameCore::Game::Component {
 

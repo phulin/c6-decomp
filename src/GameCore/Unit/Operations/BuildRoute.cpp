@@ -1,9 +1,9 @@
-#include "c6/visibility/visibility.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Unit/Operations/BuildRoute.hpp"
-#include "c6/builder/builder_operations.hpp"
-#include "c6/fortify/fortify.hpp"
-#include "c6/unit_activation.hpp"
-#include "c6/unit_pillage/unit_pillage.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
 
 namespace GameCore::Unit::Operations {
 namespace ops = c6::skip_turn;

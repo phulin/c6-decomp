@@ -1,7 +1,7 @@
 #include "GameCore/Cache/City/Religion.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
-#include "c6/religion/religion.hpp"
+#include "GameCore/Player/Religion.hpp"
 
 namespace GameCore::Cache::City {
 

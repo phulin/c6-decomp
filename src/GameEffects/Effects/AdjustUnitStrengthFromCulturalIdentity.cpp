@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 
-#include "c6/modifiers/events/effect_owners.hpp"
-#include "c6/religion/combat_strength.hpp"
-#include "c6/teleport_operations/teleport_operations.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 #include <algorithm>
 

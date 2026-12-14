@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticVisibilitySourcePrereqTechReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/diplomatic_visibility_source.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 
 namespace GameCore::Definition {
 

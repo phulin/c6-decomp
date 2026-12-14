@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AgendaPreferredLeaderCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/agenda_preferred_leader.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/AgendaPreferredLeader.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedRiverCivilizationNamedRiverReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/named_river_civilization.hpp"
+#include "GameCore/Definition/NamedRiverCivilization.hpp"
 
 namespace GameCore::Definition {
 

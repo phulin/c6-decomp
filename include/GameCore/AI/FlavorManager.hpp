@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
-#include "xp2/types.hpp"
-#include "c6/auto_variable.hpp"
+#include "FAutoArchive.hpp"
+#include "XP2/Types.hpp"
+#include "FAutoVariable.hpp"
 #include <vector>
 
 namespace GameCore::AI {

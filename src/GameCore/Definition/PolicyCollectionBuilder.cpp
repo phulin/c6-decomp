@@ -1,6 +1,6 @@
 #include "GameCore/Definition/PolicyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/policy.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Policy.hpp"
 
 namespace GameCore::Definition {
 

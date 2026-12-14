@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
 
 namespace GameCore::WorldBuilder::Player {

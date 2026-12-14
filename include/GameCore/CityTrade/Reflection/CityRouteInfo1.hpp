@@ -1,10 +1,10 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 #include <EASTL/vector.h>
 
 namespace GameCore::CityTrade::Reflection {

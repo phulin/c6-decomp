@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/turn.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include <memory>
 #include "GameCore/Definition/TurnPhaseCollectionBuilder.hpp"
 

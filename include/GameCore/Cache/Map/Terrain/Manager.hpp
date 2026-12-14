@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 

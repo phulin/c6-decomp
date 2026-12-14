@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/combat/combat_effects.hpp"
+#include "XP2/Types.hpp"
+#include "GameEffects/Effects/Combat.hpp"
 
 namespace GameEffects::Effects {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticStartStateCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 
 namespace GameCore::Definition {

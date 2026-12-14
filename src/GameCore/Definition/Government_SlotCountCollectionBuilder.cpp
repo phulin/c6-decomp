@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Government_SlotCountCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/government_slot_count.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Government_SlotCount.hpp"
 
 namespace GameCore::Definition {
 

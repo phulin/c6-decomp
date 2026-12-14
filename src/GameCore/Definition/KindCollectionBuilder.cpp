@@ -1,5 +1,5 @@
 #include "GameCore/Definition/KindCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Kind.hpp"
 
 namespace GameCore::Definition {

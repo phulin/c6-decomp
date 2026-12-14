@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BarbarianTribeNameCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/barbarian_tribe_name.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/BarbarianTribeName.hpp"
 
 namespace GameCore::Definition {
 

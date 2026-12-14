@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_YieldChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_yield_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

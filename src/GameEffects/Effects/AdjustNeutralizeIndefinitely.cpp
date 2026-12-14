@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
 
-#include "c6/governors/governors.hpp"
-#include "c6/initialization/initialization.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 namespace GameEffects::Effects {
 namespace mod = c6::modifiers;

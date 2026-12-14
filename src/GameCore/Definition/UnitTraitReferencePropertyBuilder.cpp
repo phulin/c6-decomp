@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitTraitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/Unit.hpp"
 
 namespace GameCore::Definition {
 

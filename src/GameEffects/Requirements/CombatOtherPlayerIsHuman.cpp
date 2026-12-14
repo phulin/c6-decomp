@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/CombatOtherPlayerIsHuman.hpp"
-#include "c6/religion/combat_strength.hpp"
+#include "GameEffects/ProposedCombat.hpp"
 
 namespace GameEffects::Requirements {
 

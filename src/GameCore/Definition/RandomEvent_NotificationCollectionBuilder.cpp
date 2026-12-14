@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_NotificationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_notification.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_Notification.hpp"
 
 namespace GameCore::Definition {
 

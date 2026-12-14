@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_FrequencyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_frequency.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_Frequency.hpp"
 
 namespace GameCore::Definition {
 

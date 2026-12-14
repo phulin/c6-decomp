@@ -2,8 +2,8 @@
 
 #include "Localization/String.hpp"
 
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::City {
 

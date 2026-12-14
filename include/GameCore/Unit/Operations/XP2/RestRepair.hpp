@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/rest_repair/rest_repair.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Unit/Operations/RestRepair.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 

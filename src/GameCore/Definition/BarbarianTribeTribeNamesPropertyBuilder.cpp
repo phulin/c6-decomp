@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribeTribeNamesPropertyBuilder.hpp"
-#include "GameCore/Definition/barbarian_tribe.hpp"
+#include "GameCore/Definition/BarbarianTribe.hpp"
 
 namespace GameCore::Definition {
 

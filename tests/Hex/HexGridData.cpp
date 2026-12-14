@@ -1,5 +1,5 @@
-#include "c6/map/territory_builder.hpp"
-#include "c6/regions/regions.hpp"
+#include "GameCore/Map/Territory/Builder.hpp"
+#include "GameCore/Map/Region/RegionSplitter.hpp"
 
 #include <stdexcept>
 

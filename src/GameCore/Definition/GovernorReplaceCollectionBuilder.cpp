@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GovernorReplaceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/governor_replace.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GovernorReplace.hpp"
 
 namespace GameCore::Definition {
 

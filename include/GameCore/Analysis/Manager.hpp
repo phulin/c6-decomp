@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Analysis {
 

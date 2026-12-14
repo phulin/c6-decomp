@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/Lua/api.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Lua/API.hpp"
 
 namespace GameCore::Scripting {
 

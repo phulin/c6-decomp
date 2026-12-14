@@ -2,7 +2,7 @@
 
 #include "Localization/String.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Unit/Ability.hpp"
 #include "GameCore/Cache/Unit/Archaeology.hpp"
 #include "GameCore/Cache/Unit/Experience.hpp"
@@ -11,7 +11,7 @@
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "GameCore/Unit/Reflection/Constants1.hpp"
 #include "GameCore/Unit/Reflection/Variants1.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 
 #include <EASTL/vector.h>
 

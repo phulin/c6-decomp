@@ -1,5 +1,5 @@
 #include "GameCore/Definition/AllianceActionCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/alliance.hpp"
+#include "GameCore/Definition/Alliance.hpp"
 
 namespace GameCore::Definition {
 

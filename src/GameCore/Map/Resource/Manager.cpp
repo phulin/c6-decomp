@@ -1,9 +1,9 @@
 #include "GameCore/Map/Resource/Manager.hpp"
 
-#include "GameCore/Definition/civilization_level.hpp"
-#include "c6/harvest/harvest.hpp"
-#include "c6/rules/rules_catalog.hpp"
-#include "c6/wonders/wonders.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/City/BuildQueue/Wonders.hpp"
 
 #include <algorithm>
 #include <stdexcept>

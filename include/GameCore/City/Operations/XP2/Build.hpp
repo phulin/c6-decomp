@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/production.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 
 namespace GameCore::City::Operations {
 

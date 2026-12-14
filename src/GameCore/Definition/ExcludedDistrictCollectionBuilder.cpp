@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ExcludedDistrictCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/excluded_district.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/ExcludedDistrict.hpp"
 
 namespace GameCore::Definition {
 

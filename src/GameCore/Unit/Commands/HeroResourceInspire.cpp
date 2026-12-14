@@ -1,9 +1,9 @@
 #include "GameCore/Unit/Commands/HeroResourceInspire.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/harvest/harvest.hpp"
-#include "c6/diplomacy/diplomacy.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 
 namespace GameCore::Unit::Commands {
 

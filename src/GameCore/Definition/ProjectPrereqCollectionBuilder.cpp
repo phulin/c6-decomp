@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ProjectPrereqCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/project_prereq.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Feature_AdjacentYieldYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/feature_adjacent_yield.hpp"
+#include "GameCore/Definition/Feature_AdjacentYield.hpp"
 
 namespace GameCore::Definition {
 

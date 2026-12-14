@@ -1,5 +1,5 @@
 #include "GameCore/Optional.hpp"
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 
 #include <stdexcept>
 #include <string>

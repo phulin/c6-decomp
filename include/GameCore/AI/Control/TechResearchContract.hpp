@@ -1,8 +1,8 @@
 #pragma once
 
-#include "c6/auto_variable.hpp"
-#include "xp2/types.hpp"
-#include "c6/ai_cities/ai_cities.hpp"
+#include "FAutoVariable.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 
 namespace GameCore::AI::Control {
 

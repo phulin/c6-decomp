@@ -1,9 +1,9 @@
 #include "GameCore/Lua/IPlayerCities.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/elimination/elimination.hpp"
-#include "c6/teleport_operations/teleport_operations.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 namespace GameCore::Lua {
 

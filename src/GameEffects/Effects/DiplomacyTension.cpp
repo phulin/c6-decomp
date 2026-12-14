@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/DiplomacyTension.hpp"
 
-#include "c6/diplomacy/relations.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 
 namespace GameEffects::Effects {
 

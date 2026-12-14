@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/functions.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
 
 #include <mutex>
 

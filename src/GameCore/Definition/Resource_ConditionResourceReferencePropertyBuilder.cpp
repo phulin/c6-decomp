@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_ConditionResourceReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/resource_condition.hpp"
+#include "GameCore/Definition/Resource_Condition.hpp"
 
 namespace GameCore::Definition {
 

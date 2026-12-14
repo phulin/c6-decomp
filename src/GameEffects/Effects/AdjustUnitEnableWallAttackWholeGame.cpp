@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.hpp"
 
-#include "c6/initialization/promotions.hpp"
-#include "c6/terrain/terrain.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace GameEffects::Effects {
 

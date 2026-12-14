@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BoostNameCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/boost_name.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/BoostName.hpp"
 
 namespace GameCore::Definition {
 

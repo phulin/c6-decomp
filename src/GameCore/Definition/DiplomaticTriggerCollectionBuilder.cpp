@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticTriggerCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
 
 namespace GameCore::Definition {

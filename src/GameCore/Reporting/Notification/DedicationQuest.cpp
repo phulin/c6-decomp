@@ -62,4 +62,14 @@ DedicationQuest::~DedicationQuest() {
     xp2::unimplemented(0x2d2baf0);
 }
 
+// Linux XP2 RVA 0x2d2b950
+bool DedicationQuest::IsDuplicate(const Instance& candidate, const Instance& other) {
+    if (candidate.type != other.type) return false;
+    const auto first = candidate.Integer(0xf06a2af2);
+    const auto second = candidate.Integer(0x876d1a64);
+    const auto a = other.Integer(0xf06a2af2);
+    const auto b = other.Integer(0x876d1a64);
+    return first == a && second == b;
+}
+
 } // namespace GameCore::Reporting::Notification

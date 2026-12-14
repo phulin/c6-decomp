@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribe_MapConditionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 
 namespace GameCore::Definition {

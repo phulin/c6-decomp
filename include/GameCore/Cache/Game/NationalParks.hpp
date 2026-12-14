@@ -2,7 +2,7 @@
 
 #include "Localization/String.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/GameNationalParks/Reflection/ParkData1.hpp"
 
 #include <EASTL/vector.h>

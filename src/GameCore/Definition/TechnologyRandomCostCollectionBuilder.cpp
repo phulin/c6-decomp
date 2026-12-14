@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/technology_random_cost.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/TechnologyRandomCost.hpp"
 #include <memory>
 #include "GameCore/Definition/TechnologyRandomCostCollectionBuilder.hpp"
 

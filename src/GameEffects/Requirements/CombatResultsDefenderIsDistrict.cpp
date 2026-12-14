@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/CombatResultsDefenderIsDistrict.hpp"
-#include "c6/modifiers/events/objects/combat_results.hpp"
+#include "GameEffects/Objects/CombatResults.hpp"
 
 namespace GameEffects::Requirements {
 

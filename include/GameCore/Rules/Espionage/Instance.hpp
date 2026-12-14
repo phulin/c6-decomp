@@ -2,8 +2,8 @@
 
 #include "Localization/String.hpp"
 
-#include "xp2/types.hpp"
-#include "c6/spy_operations.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 
 namespace GameCore::Rules::Espionage {

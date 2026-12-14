@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrainTerrainReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_valid_adjacent_terrain.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrain.hpp"
 
 namespace GameCore::Definition {
 

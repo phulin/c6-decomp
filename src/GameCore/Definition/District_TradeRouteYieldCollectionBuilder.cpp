@@ -1,6 +1,6 @@
 #include "GameCore/Definition/District_TradeRouteYieldCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/district_trade_route_yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/District_TradeRouteYield.hpp"
 
 namespace GameCore::Definition {
 

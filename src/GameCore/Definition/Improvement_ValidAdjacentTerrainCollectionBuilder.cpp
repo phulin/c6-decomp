@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentTerrainCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_valid_adjacent_terrain.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentTerrain.hpp"
 
 namespace GameCore::Definition {
 

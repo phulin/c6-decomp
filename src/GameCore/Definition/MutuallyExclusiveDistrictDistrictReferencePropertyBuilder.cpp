@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MutuallyExclusiveDistrictDistrictReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/mutually_exclusive_district.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Project_YieldConversionProjectReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/project_yield_conversion.hpp"
+#include "GameCore/Definition/Project_YieldConversion.hpp"
 
 namespace GameCore::Definition {
 

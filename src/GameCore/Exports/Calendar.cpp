@@ -1,5 +1,5 @@
 #include "GameCore/Exports/Calendar.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Exports {
 

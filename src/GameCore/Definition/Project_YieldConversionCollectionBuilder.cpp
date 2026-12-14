@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Project_YieldConversionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/project_yield_conversion.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Project_YieldConversion.hpp"
 
 namespace GameCore::Definition {
 

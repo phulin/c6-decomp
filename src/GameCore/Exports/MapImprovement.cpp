@@ -1,6 +1,6 @@
 #include "GameCore/Exports/MapImprovement.hpp"
-#include "c6/plot_yield/plot_yield.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::Exports {
 

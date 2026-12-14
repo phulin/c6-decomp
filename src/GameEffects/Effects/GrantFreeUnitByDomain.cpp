@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 
-#include "c6/initialization/promotions.hpp"
-#include "c6/training.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/City/Training.hpp"
 
 namespace GameEffects::Effects {
 

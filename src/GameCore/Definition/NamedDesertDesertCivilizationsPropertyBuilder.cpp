@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedDesertDesertCivilizationsPropertyBuilder.hpp"
-#include "GameCore/Definition/named_desert.hpp"
+#include "GameCore/Definition/NamedDesert.hpp"
 
 namespace GameCore::Definition {
 

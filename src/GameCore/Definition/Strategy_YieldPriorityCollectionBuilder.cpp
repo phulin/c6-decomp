@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Strategy_YieldPriorityCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Strategy_YieldPriority.hpp"
 
 namespace GameCore::Definition {

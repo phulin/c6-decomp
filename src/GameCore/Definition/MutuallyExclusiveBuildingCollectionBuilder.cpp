@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MutuallyExclusiveBuildingCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/mutually_exclusive_building.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 
 namespace GameCore::Definition {
 

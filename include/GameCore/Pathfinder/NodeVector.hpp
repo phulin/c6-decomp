@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/movement/movement.hpp"
+#include "GameCore/Unit/Movement.hpp"
 
 #include <algorithm>
 #include <cstdint>

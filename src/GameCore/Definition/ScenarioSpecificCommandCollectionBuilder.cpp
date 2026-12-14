@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ScenarioSpecificCommandCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/ScenarioSpecificCommand.hpp"
 
 namespace GameCore::Definition {

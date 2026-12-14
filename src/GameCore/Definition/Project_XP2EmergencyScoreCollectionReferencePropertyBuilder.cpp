@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Project_XP2EmergencyScoreCollectionReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/project_xp2.hpp"
+#include "GameCore/Definition/Project_XP2.hpp"
 
 namespace GameCore::Definition {
 

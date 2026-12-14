@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
 #include "HeroCommandState.hpp"
-#include "c6/great_people/great_people.hpp"
-#include "c6/initialization/make_hash.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Types/MakeHash.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 #include <array>
 

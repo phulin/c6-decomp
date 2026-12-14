@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ProjectYieldConversionsCollectionReferencePropertyBuilder.hpp"
-#include "c6/growth.hpp"
+#include "GameCore/City/Growth.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomAgendaInEraCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_agenda_in_era.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomAgendaInEra.hpp"
 
 namespace GameCore::Definition {
 

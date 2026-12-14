@@ -1,6 +1,6 @@
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
-#include "c6/initialization/initialization.hpp"
-#include "c6/player_signals.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {

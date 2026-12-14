@@ -1,5 +1,5 @@
 #include "GameCore/Definition/HeroClassUnitCommandCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/HeroClassUnitCommand.hpp"
 
 namespace GameCore::Definition {

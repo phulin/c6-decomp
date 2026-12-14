@@ -1,6 +1,6 @@
 #include "GameCore/GameSummary/Repository.hpp"
 #include "GameCore/GameSummary/InternedString.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::GameSummary {
 

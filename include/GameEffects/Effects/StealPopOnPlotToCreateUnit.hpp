@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/modifiers/events/plot_events.hpp"
-#include "c6/modifiers/attachment_effects.hpp"
+#include "GameEffects/Objects/PlotEvents.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 
 namespace GameEffects::Effects {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RealismSettingCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/realism_setting.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RealismSetting.hpp"
 
 namespace GameCore::Definition {
 

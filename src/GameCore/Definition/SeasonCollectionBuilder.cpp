@@ -1,6 +1,6 @@
 #include "GameCore/Definition/SeasonCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/season.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Season.hpp"
 
 namespace GameCore::Definition {
 

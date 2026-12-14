@@ -1,7 +1,7 @@
 #include "GameCore/Definition/Resource_ConsumptionTechnologyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/reference_indices.hpp"
-#include "c6/research/research.hpp"
-#include "c6/stockpile.hpp"
+#include "GameCore/Definition/ReferenceIndices.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Resources.hpp"
 
 namespace GameCore::Definition {
 

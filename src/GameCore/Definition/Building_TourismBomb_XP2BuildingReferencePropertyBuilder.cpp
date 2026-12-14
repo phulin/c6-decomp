@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_TourismBomb_XP2BuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_tourism_bomb_xp2.hpp"
+#include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
 
 namespace GameCore::Definition {
 

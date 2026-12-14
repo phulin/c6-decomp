@@ -1,7 +1,7 @@
 #include "GameCore/Cache/Game/Eras.hpp"
 
 #include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
-#include "c6/eras/eras.hpp"
+#include "GameCore/Game/Eras.hpp"
 
 namespace GameCore::Cache::Game {
 namespace {

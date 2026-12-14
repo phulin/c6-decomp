@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DeforestationLevelCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/deforestation_level.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DeforestationLevel.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MutuallyExclusiveDistrictCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/mutually_exclusive_district.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 
 namespace GameCore::Definition {
 

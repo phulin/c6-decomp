@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GovernmentBonusNameCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/government_bonus_name.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GovernmentBonusName.hpp"
 
 namespace GameCore::Definition {
 

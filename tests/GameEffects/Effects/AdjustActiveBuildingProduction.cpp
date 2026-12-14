@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 
-#include "effect_owner_fixture.hpp"
+#include "EffectOwnerFixture.hpp"
 
 void CheckAdjustActiveBuildingProduction() {
     OwnerFixture f;

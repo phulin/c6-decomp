@@ -1,9 +1,9 @@
 #pragma once
 
 #include "GameCore/Game/Gossip/GossipTypes.hpp"
-#include "Serialization/enums.hpp"
-#include "c6/message_stream/message_stream.hpp"
-#include "c6/message_stream/string_stream.hpp"
+#include "Serialization/Enums.hpp"
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/StringStream.hpp"
 
 #include <algorithm>
 #include <span>

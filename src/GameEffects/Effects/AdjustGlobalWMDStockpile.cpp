@@ -1,5 +1,5 @@
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Effects {
 

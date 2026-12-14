@@ -1,7 +1,7 @@
 #include "GameEffects/Collections/PlayerImprovements.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/builder/builder.hpp"
-#include "c6/modifiers/events/external_types.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameEffects/ExternalTypes.hpp"
 
 namespace GameEffects::Collections {
 namespace ev = c6::modifiers::events;

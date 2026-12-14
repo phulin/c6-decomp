@@ -1,5 +1,5 @@
 #include "GameEffects/Effects/StealPopOnPlotToCreateUnit.hpp"
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameEffects::Effects {
 

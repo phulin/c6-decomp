@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Database/interfaces.hpp"
-#include "c6/fixed_point.hpp"
-#include "xp2/types.hpp"
+#include "Database/Interfaces.hpp"
+#include "FixedPointT.hpp"
+#include "XP2/Types.hpp"
 
 #include <EASTL/vector.h>
 #include <functional>

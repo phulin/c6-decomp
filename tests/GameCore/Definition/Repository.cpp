@@ -1,9 +1,9 @@
-#include "Database/sqlite.hpp"
-#include "c6/game.hpp"
-#include "definition_context.hpp"
-#include "GameCore/Definition/agenda.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "GameCore/Definitions/functions.hpp"
+#include "Database/Sqlite.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include <cstddef>
 #include <stdexcept>
@@ -38,7 +38,7 @@ struct RepositoryTest {
         check(reinterpret_cast<std::uintptr_t>(&repo.Get##Row##Definitions()) == base + Offset && \
               &repo.Get##Row##Definitions() == &Definitions::Get##Row##Definitions() && \
               repo.Get##Row##Definitions().GetCount() == 0, #Row);
-#include "collections.inc"
+#include "Collections.inc"
 #undef CHECK_COLLECTION
         initialization_switch(fixture.stream, repo);
         context.m_pkDefinitions.reset();

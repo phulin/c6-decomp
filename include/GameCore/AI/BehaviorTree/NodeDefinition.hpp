@@ -3,7 +3,7 @@
 #include "GameCore/AI/BehaviorTree/SharedData.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

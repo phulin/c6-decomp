@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/UnitDeathKilledByUnit.hpp"
-#include "c6/modifiers/events/objects/unit_death.hpp"
+#include "GameEffects/Objects/UnitDeath.hpp"
 
 namespace GameEffects::Requirements {
 

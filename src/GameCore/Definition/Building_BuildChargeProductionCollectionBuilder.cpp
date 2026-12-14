@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_BuildChargeProductionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_build_charge_production.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Building_BuildChargeProduction.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MomentCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/moment.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Moment.hpp"
 
 namespace GameCore::Definition {
 

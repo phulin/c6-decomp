@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/diplomacy/effects.hpp"
+#include "XP2/Types.hpp"
+#include "GameEffects/Effects/Diplomacy.hpp"
 
 namespace GameEffects::Effects {
 

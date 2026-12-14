@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 namespace c6 {
 struct PlayerTurnManager;

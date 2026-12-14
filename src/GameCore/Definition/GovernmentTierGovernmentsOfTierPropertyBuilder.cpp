@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernmentTierGovernmentsOfTierPropertyBuilder.hpp"
-#include "GameCore/Definition/government_tier.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
 
 namespace GameCore::Definition {
 

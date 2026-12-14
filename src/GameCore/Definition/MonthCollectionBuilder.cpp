@@ -1,6 +1,6 @@
 #include "GameCore/Definition/MonthCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/month.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Month.hpp"
 
 namespace GameCore::Definition {
 

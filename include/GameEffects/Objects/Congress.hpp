@@ -1,0 +1,38 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/EventInterfaces.hpp"
+
+#include <string>
+
+namespace c6::modifiers::events {
+
+struct CongressObject final : ModifierObject, GameInterface {
+    explicit CongressObject(Objects& objects);
+    ObjectTypeId GetTypeId() const override;
+    bool Equal(const ModifierObject& other) const override;
+    bool IsTemporary() const;
+    ObjectInterface* QueryInterface(const ObjectTypeId& type, bool report);
+    Game* EditGame() override;
+    const Game* GetGame() const override;
+private:
+    Objects& objects;
+
+public:
+    // XP2 declaration 0x23e9a00
+    void Destruct();
+    // XP2 declaration 0x23e9a40
+    // DWARF: virtual std::__1::string GetTypeName() const;
+    std::string GetTypeName() const;
+    // XP2 declaration 0x23e9a80
+    // DWARF: virtual std::__1::string GetName() const;
+    std::string GetName() const;
+    // XP2 declaration 0x23e9b50
+    // DWARF: virtual std::__1::string ToString() const;
+    std::string ToString() const;
+    // XP2 declaration 0x23e9ca0
+    bool operator<(const GameEffects::IModifierObject & rhs) const;
+};
+
+} // namespace c6::modifiers::events

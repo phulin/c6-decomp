@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ReligionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/religion.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Religion.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PolicyModifierCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/PolicyModifier.hpp"
 
 namespace GameCore::Definition {

@@ -1,6 +1,6 @@
 #include "GameCore/Lua/IUnitRockBand.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
-#include "c6/culture_operations/culture_operations.hpp"
+#include "GameCore/Unit/RockBand.hpp"
 
 namespace GameCore::Lua {
 

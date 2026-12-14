@@ -1,7 +1,7 @@
 #include "GameCore/AI/CivKnowledge.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/rules/rules_catalog.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 
 namespace GameCore::AI {

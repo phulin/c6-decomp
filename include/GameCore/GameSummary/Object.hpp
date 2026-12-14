@@ -1,8 +1,8 @@
 #pragma once
 
 #include "GameCore/GameSummary/InternedString.hpp"
-#include "c6/blocking.hpp"
-#include "xp2/types.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::GameSummary {
 

@@ -1,6 +1,6 @@
-#include "c6/terrain/terrain.hpp"
-#include "c6/random_events/random_events.hpp"
-#include "GameCore/Definition/realism_setting.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Definition/RealismSetting.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 
 namespace GameEffects::Effects {

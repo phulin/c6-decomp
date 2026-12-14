@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiscussionAiChangeCollectionReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/discussion.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 
 namespace GameCore::Definition {
 

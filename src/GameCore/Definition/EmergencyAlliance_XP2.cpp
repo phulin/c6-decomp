@@ -1,0 +1,43 @@
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Types/MakeHash.hpp"
+
+namespace GameCore::Definition {
+
+// Linux XP2 RVA 0x21f6270
+void EmergencyAlliance_XP2::SetEmergencyType(const char* emergencyType) {
+    if (emergencyType) m_EmergencyType = emergencyType;
+    else m_EmergencyType.reset();
+    m_EmergencyTypeHash = emergencyType ? c6::initialization::MakeHash(emergencyType) : 0;
+}
+
+// Linux XP2 RVA 0x21f62f0
+void EmergencyAlliance_XP2::SetUIBackgroundPrefix(const char* uIBackgroundPrefix) {
+    if (uIBackgroundPrefix) m_UIBackgroundPrefix = uIBackgroundPrefix;
+    else m_UIBackgroundPrefix.reset();
+}
+
+// Linux XP2 RVA 0x21f6350
+void EmergencyAlliance_XP2::SetUIType(const char* uIType) {
+    if (uIType) m_UIType = uIType;
+    else m_UIType.reset();
+    m_UITypeHash = uIType ? c6::initialization::MakeHash(uIType) : 0;
+}
+
+// Linux XP2 RVA 0x2231550
+EmergencyAlliance_XP2::EmergencyAlliance_XP2() = default;
+
+// Linux XP2 RVA 0x227b460
+// Linux XP2 RVA 0x227b4b0
+EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;
+
+// Linux XP2 RVA 0x231bbc0
+void EmergencyAlliance_XP2::ResolveProperties(Database::IDatabaseQuery1* query) {
+    _ResolveProperties(query, GetTypeName());
+}
+
+// Linux XP2 RVA 0x231bbf0
+const char* EmergencyAlliance_XP2::GetTypeName() const {
+    return m_EmergencyType ? m_EmergencyType->c_str() : nullptr;
+}
+
+} // namespace GameCore::Definition

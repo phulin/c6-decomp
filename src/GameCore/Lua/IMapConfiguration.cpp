@@ -1,6 +1,6 @@
 #include "GameCore/Lua/IMapConfiguration.hpp"
 
-#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 
 namespace GameCore::Lua {

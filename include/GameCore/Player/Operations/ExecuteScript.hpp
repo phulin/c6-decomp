@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GameCore/Interfaces/script_system.hpp"
-#include "c6/player_operations/player_operations.hpp"
+#include "GameCore/Interfaces/ScriptSystem.hpp"
+#include "GameCore/Player/Operations/Manager.hpp"
 
 namespace GameCore::Player::Operations {
 

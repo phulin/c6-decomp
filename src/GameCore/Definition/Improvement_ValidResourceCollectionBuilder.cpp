@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidResourceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_valid_resource.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_ValidResource.hpp"
 
 namespace GameCore::Definition {
 

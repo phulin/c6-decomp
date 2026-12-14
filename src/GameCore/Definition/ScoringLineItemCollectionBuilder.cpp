@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/victory/team_victory.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Game/TeamVictory.hpp"
 #include <memory>
 #include "GameCore/Definition/ScoringLineItemCollectionBuilder.hpp"
 

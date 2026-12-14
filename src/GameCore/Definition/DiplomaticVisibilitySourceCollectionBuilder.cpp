@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/diplomatic_visibility_source.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 
 namespace GameCore::Definition {
 

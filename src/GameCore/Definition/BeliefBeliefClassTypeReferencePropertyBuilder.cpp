@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BeliefBeliefClassTypeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/Belief.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartBiasRiverCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/StartBiasRiver.hpp"
 
 namespace GameCore::Definition {

@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/research/research.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include <memory>
 #include "GameCore/Definition/BoostCollectionBuilder.hpp"
 

@@ -1,12 +1,13 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/blocking.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::Reporting::Notification {
 
 class TechDiscovered : public GameCore::Reporting::Notification::Instance {
 public:
+    static bool IsDuplicate(const Instance& candidate, const Instance& other);
     // XP2 declaration 0x2d32070
     TechDiscovered();
 protected:

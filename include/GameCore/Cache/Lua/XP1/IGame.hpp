@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Lua/IGame.hpp"
 
 namespace GameCore::Cache::Lua::XP1 {

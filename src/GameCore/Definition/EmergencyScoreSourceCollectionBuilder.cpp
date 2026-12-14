@@ -1,6 +1,6 @@
 #include "GameCore/Definition/EmergencyScoreSourceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/emergency_score_source.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/EmergencyScoreSource.hpp"
 
 namespace GameCore::Definition {
 

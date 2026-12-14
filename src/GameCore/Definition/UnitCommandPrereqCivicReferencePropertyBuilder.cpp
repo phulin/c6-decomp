@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitCommandPrereqCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_command.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
 
 namespace GameCore::Definition {
 

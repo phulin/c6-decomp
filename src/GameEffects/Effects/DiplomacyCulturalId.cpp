@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 
-#include "c6/diplomacy/relations.hpp"
-#include "c6/diplomacy/state.hpp"
-#include "c6/stats/stats.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 #include <algorithm>
 

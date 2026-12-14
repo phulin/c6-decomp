@@ -1,7 +1,7 @@
 #include "GameCore/AI/BehaviorTree/BarbarianRecruiter.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "c6/initialization/starting_grants.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 #include <algorithm>
 

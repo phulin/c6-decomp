@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedRiverCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_river.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedRiver.hpp"
 
 namespace GameCore::Definition {
 

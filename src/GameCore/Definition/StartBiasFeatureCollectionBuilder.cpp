@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartBiasFeatureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/StartBiasFeature.hpp"
 
 namespace GameCore::Definition {

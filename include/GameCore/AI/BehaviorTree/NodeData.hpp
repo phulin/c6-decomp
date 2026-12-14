@@ -1,10 +1,10 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/SharedData.hpp"
 #include <variant>
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

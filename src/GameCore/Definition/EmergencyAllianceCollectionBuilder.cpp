@@ -1,6 +1,6 @@
 #include "GameCore/Definition/EmergencyAllianceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/emergency_alliance.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
 
 namespace GameCore::Definition {
 

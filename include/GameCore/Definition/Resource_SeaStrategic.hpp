@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/Definition/i_properties.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Definition/IProperties.hpp"
 
 #include <optional>
 

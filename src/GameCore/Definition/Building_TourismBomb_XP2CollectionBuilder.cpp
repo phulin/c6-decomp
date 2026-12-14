@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Building_TourismBomb_XP2CollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_tourism_bomb_xp2.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Building_TourismBomb_XP2.hpp"
 
 namespace GameCore::Definition {
 

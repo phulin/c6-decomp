@@ -1,6 +1,6 @@
 #include "GameCore/Definition/QuestCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/quest.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Quest.hpp"
 
 namespace GameCore::Definition {
 

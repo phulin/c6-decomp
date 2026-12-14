@@ -1,9 +1,9 @@
 #include "GameEffects/Effects/AssignGameProperty.hpp"
 
-#include "c6/modifiers/property_effects.hpp"
-#include "c6/found_city/found_city.hpp"
-#include "c6/components/archaeology.hpp"
-#include "c6/modifiers/events/object_interfaces.hpp"
+#include "GameEffects/Effects/Property.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
 
 namespace GameEffects::Effects {
 

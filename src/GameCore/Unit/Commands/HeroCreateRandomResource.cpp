@@ -1,10 +1,10 @@
 #include "GameCore/Unit/Commands/HeroCreateRandomResource.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/harvest/harvest.hpp"
-#include "c6/monopolies/monopolies.hpp"
-#include "c6/weighted/utilities_weighted_vector.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
 
 namespace GameCore::Unit::Commands {
 

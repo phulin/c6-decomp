@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/civic_xp2.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Civic_XP2.hpp"
 #include <memory>
 #include "GameCore/Definition/Civic_XP2CollectionBuilder.hpp"
 

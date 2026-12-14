@@ -1,6 +1,6 @@
 #include "GameCore/Definition/VisibilityCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/visibility.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Visibility.hpp"
 
 namespace GameCore::Definition {
 

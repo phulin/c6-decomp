@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivilizationStartBiasFeatureCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/civilization.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 
 namespace GameCore::Definition {
 

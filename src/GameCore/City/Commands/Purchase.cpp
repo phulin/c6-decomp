@@ -1,5 +1,5 @@
 #include "GameCore/City/Commands/Purchase.hpp"
-#include "c6/purchase.hpp"
+#include "GameCore/City/Gold.hpp"
 
 namespace GameCore::City::Commands {
 

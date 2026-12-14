@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Rules/Combat/Shared/Instance.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 

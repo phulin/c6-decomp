@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DiplomaticStateCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/diplomatic_state.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DiplomaticState.hpp"
 
 namespace GameCore::Definition {
 

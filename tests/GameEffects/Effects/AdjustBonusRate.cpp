@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustBonusRate.hpp"
 
-#include "effect_owner_fixture.hpp"
+#include "EffectOwnerFixture.hpp"
 
 void CheckAdjustBonusRate() {
     OwnerFixture f;

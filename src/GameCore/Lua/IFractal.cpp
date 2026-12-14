@@ -1,7 +1,7 @@
 #include "GameCore/Lua/IFractal.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/functions.hpp"
-#include "c6/fractal/fractal.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Fractal/Instance.hpp"
 
 #include <memory>
 

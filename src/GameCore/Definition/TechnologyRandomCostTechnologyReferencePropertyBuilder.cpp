@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TechnologyRandomCostTechnologyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/technology_random_cost.hpp"
+#include "GameCore/Definition/TechnologyRandomCost.hpp"
 
 namespace GameCore::Definition {
 

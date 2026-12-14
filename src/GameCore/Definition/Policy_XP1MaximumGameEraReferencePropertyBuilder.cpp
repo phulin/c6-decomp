@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Policy_XP1MaximumGameEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/policy_xp1.hpp"
+#include "GameCore/Definition/Policy_XP1.hpp"
 
 namespace GameCore::Definition {
 

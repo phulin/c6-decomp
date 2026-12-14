@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitUpgradeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_upgrade.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
 
 namespace GameCore::Definition {
 

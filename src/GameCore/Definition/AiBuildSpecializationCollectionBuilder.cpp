@@ -1,5 +1,5 @@
 #include "GameCore/Definition/AiBuildSpecializationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 
 namespace GameCore::Definition {

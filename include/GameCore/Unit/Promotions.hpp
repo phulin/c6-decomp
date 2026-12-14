@@ -1,0 +1,60 @@
+#pragma once
+
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+
+namespace c6::initialization {
+
+// Prerequisite lookups for UNITCOMMAND_FORM_CORPS and UNITCOMMAND_FORM_ARMY.
+struct FormationUnlock {
+    Id civic = -1, tech = -1;
+};
+
+// Borrowed by a live manager for player startup and reset.
+struct UnitManagerRules {
+    TrainingTraits traits;
+    BuildingCosts era;
+    std::size_t resources, promotion_classes;
+    FormationUnlock corps{}, army{};
+};
+
+// One manager per player. The training and promotion definitions must have
+// the same order. The owner, training and promotion stores remain live.
+struct UnitManager {
+    GrantPlayer& owner;
+    UnitTraining& training;
+    PlayerPromotions& promotions;
+    bool& no_settling = owner.no_settling;
+    bool no_foreign_heal = false, no_neutral_heal = false;
+    Id extra_build = 0, extra_spread = 0, upgrade_on_conquest = 0;
+    Id& embarked_modifier = owner.embarked_modifier;
+    Id wall_attack = 0;
+    Id& upgrade_cost_q8 = owner.upgrade_cost_q8;
+    std::vector<Id> fuel_demands{}, embark_passes{};
+    std::vector<Id>& extra_build_by_type = owner.extra_build_by_type;
+    std::vector<Id>& wall_attack_by_class = owner.wall_attack_by_class;
+
+    Player* parent = nullptr;
+    std::uint64_t archive_id = none;
+    const UnitManagerRules* rules = nullptr;
+    void Construct();
+    void Destroy();
+    void Initialize(Player&, const TrainingTraits&, const BuildingCosts&, std::size_t resources,
+                    std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
+    static void Clear(GrantPlayer&);
+    void Uninitialize();
+    void RecomputeAllCosts();
+    void UpdateTechUnlocks(Hash formation, movement::Reporter&);
+    void DoTechUpdates(movement::Reporter&);
+    void Reset(const TrainingTraits&, const BuildingCosts&, std::size_t resources,
+               std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
+    void InitializeResourceCosts();
+    static UnitManager& ForPlayer(const StartingGrants&, Id owner);
+    void ChangeEnableWallAttackWholeGame(Id delta);
+    void SetBannedProductionYield(PurchaseYield yield);
+    void ChangeFreePass(Id type);
+    void RemoveFreePass(Id type);
+};
+
+} // namespace c6::initialization

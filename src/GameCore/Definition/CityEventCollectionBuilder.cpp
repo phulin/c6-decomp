@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CityEventCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/CityEvent.hpp"
 
 namespace GameCore::Definition {

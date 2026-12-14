@@ -1,7 +1,7 @@
 #include "GameCore/Lua/IPlayerStats.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/stats/stats.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::Lua {
 

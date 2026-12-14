@@ -1,5 +1,5 @@
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
-#include "c6/melee_operations/melee_operations.hpp"
+#include "GameCore/Combat/Melee.hpp"
 #include <stdexcept>
 
 namespace GameEffects::Effects {

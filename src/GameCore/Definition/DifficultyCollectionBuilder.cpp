@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DifficultyCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/difficulty.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
 
 namespace GameCore::Definition {
 

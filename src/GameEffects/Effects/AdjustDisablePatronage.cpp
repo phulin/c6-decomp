@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustDisablePatronage.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/great_people/great_people.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 
 namespace GameEffects::Effects {
 

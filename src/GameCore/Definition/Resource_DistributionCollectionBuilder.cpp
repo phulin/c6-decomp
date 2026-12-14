@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_DistributionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Resource_Distribution.hpp"
 
 namespace GameCore::Definition {

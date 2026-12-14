@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/CityPower/Reflection/FreePowerSource1.hpp"
 #include "GameCore/CityPower/Reflection/GeneratedPowerSource1.hpp"
 #include "GameCore/CityPower/Reflection/RequiredPowerSource1.hpp"

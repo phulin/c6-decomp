@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DistrictBuildingCollectionReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/District.hpp"
 
 namespace GameCore::Definition {
 

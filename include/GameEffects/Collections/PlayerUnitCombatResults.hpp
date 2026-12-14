@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/modifiers/events/plot_events.hpp"
-#include "c6/ranged_operations/combat_results.hpp"
+#include "GameEffects/Objects/PlotEvents.hpp"
+#include "GameCore/Combat/Results.hpp"
 
 namespace GameEffects::Collections {
 

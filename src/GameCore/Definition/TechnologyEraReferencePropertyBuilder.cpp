@@ -1,7 +1,7 @@
 #include "GameCore/Definition/TechnologyEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/era.hpp"
-#include "GameCore/Definition/reference_indices.hpp"
-#include "c6/research/research.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/ReferenceIndices.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {
 

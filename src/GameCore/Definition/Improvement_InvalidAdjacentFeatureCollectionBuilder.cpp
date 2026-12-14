@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeatureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_invalid_adjacent_feature.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeature.hpp"
 
 namespace GameCore::Definition {
 

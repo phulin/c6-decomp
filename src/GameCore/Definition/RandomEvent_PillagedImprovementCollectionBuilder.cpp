@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_PillagedImprovementCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_pillaged_improvement.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AppealHousingChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/appeal_housing_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/AppealHousingChange.hpp"
 
 namespace GameCore::Definition {
 

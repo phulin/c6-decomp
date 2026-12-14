@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ExclusiveAgendaCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/ExclusiveAgenda.hpp"
 
 namespace GameCore::Definition {

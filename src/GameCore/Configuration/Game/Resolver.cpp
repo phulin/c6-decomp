@@ -1,0 +1,606 @@
+#include "GameCore/Configuration/Game/Resolver.hpp"
+#include "GameCore/District/Pillage.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+
+namespace c6::utilities {
+
+// Linux XP2 RVA 0x28e8a90
+void ShuffleArray(std::uint32_t* values, std::int32_t count, Random& stream) {
+    for (std::int32_t i = 0; i < count; ++i) {
+        const auto offset = stream.Get(static_cast<std::uint16_t>(count - i));
+        if (offset) std::swap(values[i], values[i + offset]);
+    }
+}
+
+} // namespace c6::utilities
+
+namespace c6::initialization {
+namespace {
+
+constexpr Hash random_type = 0x193ce2ac;
+
+bool keyword(std::string_view value, std::string_view upper) {
+    return std::ranges::equal(value, upper, [](char ch, char expected) {
+        return (ch >= 'a' && ch <= 'z' ? ch - 'a' + 'A' : ch) == expected;
+    });
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x28eb7a0
+void Slot::SetLeaderTypeName(const char* name) {
+    const std::string_view value = name ? name : "";
+    const auto pool = keyword(value, "RANDOM_POOL1") ? random_pool1 :
+                      keyword(value, "RANDOM_POOL2") ? random_pool2 : 0;
+    if (value.empty() || keyword(value, "RANDOM") || pool) {
+        leader_name = "";
+        leader = none;
+        leader_pool = pool;
+        return;
+    }
+    if (keyword(value, "UNDEFINED")) {
+        leader_name.reset();
+        leader = 0;
+    } else {
+        leader_name = name;
+        leader = MakeHash(leader_name->c_str());
+    }
+    leader_pool = 0;
+}
+
+// Linux XP2 RVA 0x28eb0d0
+void Slot::SetCivilizationTypeName(const char* name) {
+    const std::string_view value = name ? name : "";
+    if (value.empty() || keyword(value, "RANDOM")) {
+        civilization_name = "";
+        civilization = none;
+    } else if (keyword(value, "UNDEFINED")) {
+        civilization_name.reset();
+        civilization = 0;
+    } else {
+        civilization_name = name;
+        civilization = MakeHash(civilization_name->c_str());
+    }
+}
+
+// Linux XP2 RVA 0x28e4da0
+bool Configuration::IsPlayByCloud() const noexcept {
+    return game_mode == 0x10ff95a6;
+}
+
+// Linux XP2 RVA 0x28eafc0
+void Slot::SetSlotStatus(Id value, Configuration* owner) {
+    status = value;
+    if (!owner) return;
+    if (owner->IsPlayByCloud() && value != 3) human_required = value == 0;
+    owner->UpdatePlayerLists();
+}
+
+// Linux XP2 RVA 0x28ec2a0
+bool Slot::IsHidden() const noexcept {
+    return IsParticipant() && hidden;
+}
+
+// Linux XP2 RVA 0x28e4ed0
+Hash Configuration::GetParticipatingPlayerCount(bool majors_only) const noexcept {
+    Hash count = 0;
+    for (const auto& slot : slots) {
+        if (slot.IsParticipant() && (!majors_only || slot.IsMajor())) ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x28e5170
+Hash Configuration::GetHiddenPlayerCount() const noexcept {
+    return static_cast<Hash>(std::ranges::count_if(slots, &Slot::IsHidden));
+}
+
+// Linux XP2 RVA 0x28ebd10
+void Slot::SetTeam(Id value) noexcept {
+    team = value;
+}
+
+// Linux XP2 RVA 0x28e4dd0
+bool Configuration::IsTeamInUse(Id team) const noexcept {
+    return std::ranges::any_of(slots, [team](const Slot& slot) {
+        return slot.IsParticipant() && slot.GetTeam() == team;
+    });
+}
+
+// Linux XP2 RVA 0x28e55a0
+void Configuration::UpdateMissingTeams() {
+    Id next = 0;
+    for (Slot& slot : slots) {
+        if (!slot.IsParticipant() || slot.GetTeam() != -1) continue;
+        while (IsTeamInUse(next)) ++next;
+        slot.SetTeam(next++);
+    }
+}
+
+// Linux XP2 RVA 0x28ebda0
+void Slot::SetHandicapTypeID(Hash value, const Configuration& config) {
+    if (value == none) {
+        handicap = none;
+    } else if (value < config.difficulties.size()) {
+        const auto it = std::ranges::find(config.difficulties, static_cast<Id>(value),
+                                         &std::pair<const Hash, Id>::second);
+        handicap = it != config.difficulties.end() ? it->first : none;
+    } else {
+        handicap = IsHash(value) ? value : none;
+    }
+}
+
+// Linux XP2 RVA 0x29f8870
+void LeaderSetup::GetAllPossibleLeaders(Pool& out) const {
+    if (!rules.links_available) return;
+    for (const auto& leader : rules.leaders) {
+        if (leader.is_barbarian) continue;
+        for (const auto& [name, civ] : rules.civilization_leaders) {
+            if (name != leader.name) continue;
+            const auto it = std::ranges::find(rules.civilizations, civ, &LeaderRules::Civilization::name);
+            if (it != rules.civilizations.end() && it->level == major) out.emplace_back(name, civ);
+        }
+    }
+}
+
+// XP2 uses find_last_of("::"), so even a single colon discards the prefix.
+// Linux XP2 RVA 0x29faa40
+std::string LeaderSetup::LeaderValue(const std::string& value) {
+    const auto colon = value.rfind(':');
+    return colon == std::string::npos ? value : value.substr(colon + 1);
+}
+
+// Linux XP2 RVA 0x29f94e0
+bool LeaderSetup::GetPossibleValuesForPlayer(const Slot& slot, Pool& out) const {
+    if (!slot.leader_values || !rules.links_available) return false;
+    const auto& text = *slot.leader_values;
+    std::size_t begin = 0;
+    for (;;) {
+        const auto end = text.find(',', begin);
+        const auto name = LeaderValue(text.substr(begin, end - begin));
+        for (const auto& row : rules.civilization_leaders) {
+            if (row.first == name) out.push_back(row);
+        }
+        if (end == std::string::npos) return true;
+        begin = end + 1;
+    }
+}
+
+namespace {
+
+bool matches(const std::string& candidate, const std::string& selected, const LeaderSetup::Pool& aliases) {
+    if (candidate == selected) return true;
+    for (const auto& [a, b] : aliases) {
+        if ((a == candidate && b == selected) || (a == selected && b == candidate)) return true;
+    }
+    return false;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x29fac30
+bool LeaderSetup::LeaderInUse(const std::string& candidate) const {
+    for (Id id : game.config.participants) {
+        const auto& slot = game.config.GetPlayerConfiguration(id);
+        if (slot.leader_name && matches(candidate, *slot.leader_name, rules.duplicate_leaders)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29fad60
+bool LeaderSetup::CivilizationInUse(const std::string& candidate) const {
+    for (Id id : game.config.participants) {
+        const auto& slot = game.config.GetPlayerConfiguration(id);
+        if (slot.civilization_name) {
+            if (matches(candidate, *slot.civilization_name, rules.duplicate_civilizations)) return true;
+        } else if (slot.leader_name && rules.links_available) {
+            for (const auto& [leader, civ] : rules.civilization_leaders) {
+                if (leader == *slot.leader_name && matches(candidate, civ, rules.duplicate_civilizations))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
+namespace {
+
+// All weights in these three selectors are one. ChooseByWeight always draws,
+// including for empty and singleton vectors. Empty index vectors return zero.
+std::uint32_t draw(Initializer& game, std::size_t size) {
+    return game.GetRandNum(static_cast<std::uint16_t>(size));
+}
+
+template<class T>
+void sort_unique(std::vector<T>& values) {
+    std::ranges::sort(values);
+    values.erase(std::unique(values.begin(), values.end()), values.end());
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x29fa8c0
+void LeaderSetup::PickRandomLeader(const Pool& pool, std::uint32_t& index) const {
+    index = draw(game, pool.size());
+}
+
+// Linux XP2 RVA 0x29fb0c0
+std::string LeaderSetup::CandidateCivilization(const Pool& pool, std::uint32_t index) {
+    return pool.at(index).second;
+}
+
+// Linux XP2 RVA 0x29fb280
+bool LeaderSetup::CandidateLeaderInUse(const Pool::value_type& row) const {
+    return LeaderInUse(row.first);
+}
+
+// Linux XP2 RVA 0x29fb2a0
+std::string LeaderSetup::CandidateLeader(const Pool::value_type& row) {
+    return row.first;
+}
+
+// Linux XP2 RVA 0x29f9970
+bool LeaderSetup::PickRandomLeader_DistinctCivilization(const Pool& pool, std::uint32_t& index) const {
+    Indices available;
+    std::vector<std::string> civilizations;
+    for (std::uint32_t i = 0; i < pool.size(); ++i) {
+        const auto& [leader, civ] = pool[i];
+        if (LeaderInUse(leader) || CivilizationInUse(civ)) continue;
+        available.push_back(i);
+        civilizations.push_back(CandidateCivilization(pool, i));
+    }
+    if (available.empty()) return false;
+    sort_unique(civilizations);
+    const auto& chosen = civilizations[draw(game, civilizations.size())];
+    std::erase_if(available, [&](auto i) { return pool[i].second != chosen; });
+    index = available[draw(game, available.size())];
+    return true;
+}
+
+// Linux XP2 RVA 0x29fa300
+bool LeaderSetup::PickRandomLeader_DistinctLeader(const Pool& pool, std::uint32_t& index) const {
+    std::vector<std::string> leaders;
+    for (const auto& row : pool) {
+        if (!CandidateLeaderInUse(row)) leaders.push_back(CandidateLeader(row));
+    }
+    if (leaders.empty()) return false;
+    sort_unique(leaders);
+    const auto& chosen = leaders[draw(game, leaders.size())];
+    Indices matches;
+    for (std::uint32_t i = 0; i < pool.size(); ++i) {
+        if (pool[i].first == chosen) matches.push_back(i);
+    }
+    index = matches[draw(game, matches.size())];
+    return true;
+}
+
+namespace {
+
+void set_level(Slot& slot, const LeaderRules::Civilization& civ) {
+    slot.SetCivilizationLevelTypeName(civ.level_name.c_str());
+    if (civ.level_name.empty()) slot.level = civ.level;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x28eb3b0
+bool LeaderSetup::SetCivilizationDefaults(Slot& slot) const {
+    if (!slot.civilization) {
+        if (slot.leader == none || slot.leader == random_type || !slot.leader_name) {
+            slot.SetCivilizationTypeName(nullptr);
+        } else if (rules.links_available) {
+            const auto row = std::ranges::find(rules.civilization_leaders, *slot.leader_name,
+                                               &Pool::value_type::first);
+            if (row != rules.civilization_leaders.end()) slot.SetCivilizationTypeName(row->second.c_str());
+        }
+    }
+    if (slot.civilization == none || !slot.civilization) {
+        slot.SetLeaderTypeName(slot.civilization == none ? "RANDOM" : "UNDEFINED");
+        slot.SetAgendaTypeName(nullptr);
+    } else {
+        if (!slot.leader || slot.leader == none || slot.leader == random_type) {
+            if (!rules.links_available) throw std::logic_error("civilization defaults need leader links");
+            const std::string* first = nullptr;
+            for (const auto& [leader, civ] : rules.civilization_leaders) {
+                if (slot.civilization_name == civ && (!first || leader < *first)) first = &leader;
+            }
+            if (first) slot.SetLeaderTypeName(first->c_str());
+            if (slot.IsMajor() && (!slot.leader_name || slot.leader_name->empty())) {
+                if (rules.leaders.empty()) throw std::logic_error("missing fallback leader definition");
+                slot.SetLeaderTypeName(rules.leaders.front().name.c_str());
+            }
+        }
+        for (const auto& civ : rules.civilizations) {
+            if (MakeHash(civ.name.c_str()) == slot.civilization) {
+                set_level(slot, civ);
+                if (slot.GetCivilizationDescription().empty())
+                    slot.SetCivilizationDescription(civ.description.c_str());
+                if (slot.GetCivilizationShortDescription().empty())
+                    slot.SetCivilizationShortDescription(civ.short_description.c_str());
+                if (slot.GetCivilizationAdjective().empty())
+                    slot.SetCivilizationAdjective(civ.adjective.c_str());
+                break;
+            }
+        }
+        slot.SetColor(none);
+    }
+    slot.SetLeaderDefaults(game.config);
+    return true;
+}
+
+LeaderSetup::Pool LeaderSetup::candidates(const Slot& slot, const Pool& all) const {
+    Pool result;
+    if (!GetPossibleValuesForPlayer(slot, result) || result.empty()) return all;
+    return result;
+}
+
+void LeaderSetup::select(Slot& slot, const Pool& pool, std::uint32_t index) const {
+    // The native unchecked access happens after the draw, even when the pool is empty.
+    if (index >= pool.size()) throw std::logic_error("no leader pair to assign");
+    slot.SetLeaderTypeName(pool[index].first.c_str());
+    slot.SetCivilizationTypeName(pool[index].second.c_str());
+    SetCivilizationDefaults(slot);
+}
+
+// Linux XP2 RVA 0x29f8e70
+bool LeaderSetup::ResolveRandomLeaderForPlayerFromCustomPool(Id id, const Pool& all, Hash pool_id) const {
+    Slot& slot = game.config.EditPlayerConfiguration(id);
+    if (!slot.IsMajor()) return true;
+    auto pool = candidates(slot, all);
+    if (pool_id != random_pool1 && pool_id != random_pool2) return false;
+    const auto it = game.config.leader_pools.find(pool_id);
+    if (it == game.config.leader_pools.end()) return false;
+    const auto& excluded = it->second;
+    std::erase_if(pool, [&](const auto& row) {
+        return std::ranges::find(excluded, row.first) != excluded.end();
+    });
+    std::uint32_t index = 0;
+    if (!PickRandomLeader_DistinctCivilization(pool, index) && !PickRandomLeader_DistinctLeader(pool, index)) {
+        if (game.config.no_duplicate_leaders.value_or(true)) return false;
+        PickRandomLeader(pool, index);
+    }
+    select(slot, pool, index);
+    return true;
+}
+
+// Linux XP2 RVA 0x29f89d0
+bool LeaderSetup::ResolveRandomLeaderForPlayer(Id id, const Pool& all) const {
+    Slot& slot = game.config.EditPlayerConfiguration(id);
+    if (!slot.IsMajor()) return true;
+    if (slot.leader_pool && ResolveRandomLeaderForPlayerFromCustomPool(id, all, slot.leader_pool))
+        return true;
+    if (slot.leader != none && slot.leader != random_type) return true;
+    const auto pool = candidates(slot, all);
+    std::uint32_t index = 0;
+    if (!PickRandomLeader_DistinctCivilization(pool, index) && !PickRandomLeader_DistinctLeader(pool, index))
+        PickRandomLeader(pool, index);
+    select(slot, pool, index);
+    return true;
+}
+
+// Linux XP2 RVA 0x29f8df0
+bool LeaderSetup::ResolveRandomLeader(Id id) const {
+    Pool pool;
+    GetAllPossibleLeaders(pool);
+    return ResolveRandomLeaderForPlayer(id, pool);
+}
+
+// Linux XP2 RVA 0x28e8960
+bool LeaderSetup::ExcludedCityState(const std::set<std::uint32_t>& excluded, std::uint32_t index) {
+    return excluded.contains(index);
+}
+
+// Linux XP2 RVA 0x28e7a60
+void LeaderSetup::GetPossibleCityStates(Indices& out) const {
+    out.clear();
+    const auto resolve = [&](const std::string& name) -> std::optional<std::uint32_t> {
+        const auto& rows = rules.civilizations;
+        const auto it = std::ranges::find(rows, name, &LeaderRules::Civilization::name);
+        if (it == rows.end()) return std::nullopt;
+        return static_cast<std::uint32_t>(it - rows.begin());
+    };
+    for (const auto& name : rules.map_city_states) {
+        if (auto index = resolve(name); index && (!rules.targeted_map || rules.civilizations[*index].allowed))
+            out.push_back(*index);
+    }
+
+    std::map<Hash, std::uint32_t> plots;
+    const auto add_starts = [&](const LeaderRules::MapStarts& source, bool serialized) {
+        const auto add = [&](Hash plot, const std::string& name) {
+            auto index = resolve(name);
+            if (!index) return;
+            const auto& civ = rules.civilizations[*index];
+            if (civ.level != religion::minor_level) return;
+            if (serialized) {
+                if (!rules.targeted_map || civ.allowed) plots.emplace(plot, *index);
+            } else {
+                plots[plot] = *index;
+            }
+        };
+        if (!serialized) {
+            for (Hash plot : source.cleared) plots.erase(plot);
+        }
+        for (const auto& [plot, leader] : source.leaders) {
+            if (std::ranges::find(rules.leaders, leader, &LeaderRules::Leader::name) == rules.leaders.end())
+                continue;
+            for (const auto& [name, civ] : rules.civilization_leaders) {
+                if (name == leader) add(plot, civ);
+            }
+        }
+        for (const auto& [plot, civ] : source.civilizations) add(plot, civ);
+    };
+    add_starts(rules.serialized_starts, true);
+    add_starts(rules.configuration_starts, false);
+    add_starts(rules.gameplay_starts, false);
+    for (const auto& [plot, index] : plots) out.push_back(index);
+
+    if (out.empty()) {
+        for (std::uint32_t i = 0; i < rules.civilizations.size(); ++i) {
+            const auto& civ = rules.civilizations[i];
+            if (civ.level == religion::minor_level && civ.allowed) out.push_back(i);
+        }
+    }
+    sort_unique(out);
+    std::set<std::uint32_t> excluded;
+    for (const auto& name : game.config.exclude_city_states) {
+        if (auto index = resolve(name)) excluded.insert(*index);
+    }
+    std::erase_if(out, [&](auto i) { return ExcludedCityState(excluded, i); });
+}
+
+void LeaderSetup::ShuffleArray(Indices& indices, Random& stream) {
+    utilities::ShuffleArray(indices.data(), static_cast<Id>(indices.size()), stream);
+}
+
+// Linux XP2 RVA 0x28e7690
+void LeaderSetup::GetShuffledAvailableCityStates(Indices& out) const {
+    Indices possible;
+    GetPossibleCityStates(possible);
+    out.clear();
+    for (auto i : possible) {
+        const auto type = MakeHash(rules.civilizations[i].name.c_str());
+        const bool used = std::ranges::any_of(game.config.slots, [type](const Slot& s) {
+            return s.IsInUse() && s.IsMinor() && s.civilization == type;
+        });
+        if (!used) out.push_back(i);
+    }
+    if (game.game_attached) ShuffleArray(out, game.gameplay);
+}
+
+void LeaderSetup::assign_city_state(Slot& slot, const LeaderRules::Civilization& civ,
+                                    Id status, bool reset_team) const {
+    slot.SetSlotStatus(status, &game.config);
+    if (reset_team) slot.SetTeam(-1);
+    slot.SetLeaderTypeName(nullptr);
+    slot.SetCivilizationTypeName(nullptr);
+    slot.SetCivilizationTypeName(civ.name.c_str());
+    slot.hidden = true;
+    SetCivilizationDefaults(slot);
+}
+
+// Linux XP2 RVA 0x28e72b0
+void LeaderSetup::AddCityStates(std::uint32_t count) const {
+    Indices available;
+    GetShuffledAvailableCityStates(available);
+    for (std::uint32_t i = 0; i < available.size(); ++i) {
+        const Id id = game.config.GetFirstNotInUsePlayer();
+        if (id == -1) break;
+        assign_city_state(game.config.slots[id], rules.civilizations[available[i]], i < count ? 1 : 5, true);
+    }
+}
+
+// Linux XP2 RVA 0x28e7460
+bool LeaderSetup::RandomCityStates() const {
+    Indices available;
+    GetShuffledAvailableCityStates(available);
+    auto it = available.begin();
+    for (auto& slot : game.config.slots) {
+        if (!slot.IsInUse() || !slot.IsMinor()) continue;
+        if (slot.civilization != none && slot.civilization != random_type) continue;
+        if (it == available.end()) {
+            slot.SetSlotStatus(2, &game.config);
+        } else {
+            assign_city_state(slot, rules.civilizations[*it++], 1, false);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x28e7180
+bool LeaderSetup::CITY_STATE_COUNT() const {
+    const auto& config = game.config;
+    if (config.world_builder) return true;
+    Id count = config.city_state_count;
+    if (count == -1) {
+        const auto visible = config.GetParticipatingPlayerCount(false) - config.GetHiddenPlayerCount();
+        count = config.GetMapConfiguration().IsWorldBuilder() ? 0 : static_cast<Id>(visible * 150u / 100u);
+    }
+    for (const auto& slot : config.slots) {
+        if (slot.IsInUse() && slot.IsMinor()) return true;
+    }
+    if (count > 0) AddCityStates(static_cast<std::uint32_t>(count));
+    return true;
+}
+
+namespace {
+
+// Both global slots search the cached participants first and allocate from the high end.
+Slot* add_global_player(Configuration& config, const LeaderRules& rules, const char* name,
+                        bool copy_adjective) {
+    const auto type = MakeHash(name);
+    for (const auto* slot : config.GetParticipants()) {
+        if (slot->GetCivilizationTypeID() == type) return nullptr;
+    }
+    const auto civ = std::ranges::find(rules.civilizations, name, &LeaderRules::Civilization::name);
+    if (civ == rules.civilizations.end()) return nullptr;
+    for (auto it = config.slots.rbegin(); it != config.slots.rend(); ++it) {
+        if (it->IsInUse()) continue;
+        it->SetSlotStatus(1, &config);
+        it->SetCivilizationTypeName(name);
+        it->SetHidden(true);
+        it->SetCivilizationDescription(civ->description.c_str());
+        it->SetCivilizationShortDescription(civ->short_description.c_str());
+        set_level(*it, *civ);
+        if (copy_adjective) it->SetCivilizationAdjective(civ->adjective.c_str());
+        return &*it;
+    }
+    return nullptr;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x28e6f60
+bool LeaderSetup::NO_BARBARIANS() const {
+    if (auto* slot = add_global_player(game.config, rules, "CIVILIZATION_BARBARIAN", true)) {
+        slot->SetAgendaTypeName(game.config.GetGameValues().no_barbarians ? "NO_BARBARIAN_TRIBES" : nullptr);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x28e7840
+bool LeaderSetup::FREE_CITIES() const {
+    if (auto* slot = add_global_player(game.config, rules, "CIVILIZATION_FREE_CITIES", false)) {
+        slot->SetLeaderTypeName("LEADER_FREE_CITIES");
+        slot->SetAgendaTypeName(game.config.GetGameValues().no_free_cities ? "NO_FREE_CITIES" : nullptr);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x29f8760
+bool LeaderSetup::ResolveDependentValues() const {
+    auto& config = game.config;
+    config.start_year = config.GetStartYear();
+    config.resolved_start_turn = config.GetStartTurn();
+    for (auto& slot : config.slots) {
+        if (slot.IsParticipant()) SetCivilizationDefaults(slot);
+        if (!config.IsAnyMultiplayer()) slot.SetHandicapTypeID(config.handicap, config);
+    }
+    bool success = NO_BARBARIANS();
+    success &= FREE_CITIES();
+    success &= CITY_STATE_COUNT();
+    config.UpdateMissingTeams();
+    return success;
+}
+
+RandomResolution LeaderSetup::Resolution() const {
+    return {
+        [*this] {
+            Pool pool;
+            GetAllPossibleLeaders(pool);
+            return pool;
+        },
+        [*this](Id id, Configuration& config, const Pool& pool) {
+            if (&config != &game.config) throw std::logic_error("leader configuration mismatch");
+            return ResolveRandomLeaderForPlayer(id, pool);
+        },
+        [*this](Configuration& config) {
+            if (&config != &game.config) throw std::logic_error("city-state configuration mismatch");
+            return RandomCityStates();
+        }
+    };
+}
+
+} // namespace c6::initialization

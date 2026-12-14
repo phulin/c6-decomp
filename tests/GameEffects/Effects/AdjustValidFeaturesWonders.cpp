@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 
-#include "effect_owner_fixture.hpp"
+#include "EffectOwnerFixture.hpp"
 
 void CheckAdjustValidFeaturesWonders() {
     OwnerFixture f;

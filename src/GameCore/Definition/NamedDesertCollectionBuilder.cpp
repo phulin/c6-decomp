@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedDesertCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_desert.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedDesert.hpp"
 
 namespace GameCore::Definition {
 

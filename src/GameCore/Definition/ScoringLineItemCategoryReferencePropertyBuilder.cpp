@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ScoringLineItemCategoryReferencePropertyBuilder.hpp"
-#include "c6/victory/team_victory.hpp"
+#include "GameCore/Game/TeamVictory.hpp"
 
 namespace GameCore::Definition {
 

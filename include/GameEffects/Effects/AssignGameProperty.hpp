@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/modifiers/world_effects.hpp"
+#include "XP2/Types.hpp"
+#include "GameEffects/Effects/World.hpp"
 
 #include <string>
 

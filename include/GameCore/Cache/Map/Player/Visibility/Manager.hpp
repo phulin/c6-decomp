@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
-#include "c6/geometry.hpp"
+#include "GameCore/Map/IInstance.hpp"
 #include <memory>
 #include <vector>
 

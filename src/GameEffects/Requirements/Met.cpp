@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/Met.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Requirements {
 

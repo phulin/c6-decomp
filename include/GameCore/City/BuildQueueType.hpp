@@ -1,9 +1,9 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
-#include "GameCore/Utilities/queue.hpp"
-#include "c6/production.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Utilities/Queue.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 
 namespace GameCore::City {
 

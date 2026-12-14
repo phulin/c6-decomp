@@ -1,0 +1,52 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+
+#include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+
+#include <optional>
+#include <string>
+
+namespace GameCore::Definition {
+class ScoringCategory : public IProperties {
+public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::uint32_t m_CategoryTypeHash{};
+    float m_Multiplier{};
+    std::string m_CategoryType{};
+    std::string m_Name{};
+    DefinitionReferenceCollection<ScoringLineItem> m_ScoringLineItemCollection{};
+
+    // Linux XP2 RVA 0x2320b40
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x226dd10
+    void SetDatabaseRowId(std::int32_t rowId) { m_DatabaseRowId = rowId; }
+    // Linux XP2 RVA 0x2302bf0
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x2303120
+    [[nodiscard]] std::uint32_t GetTypeHash() const { return m_CategoryTypeHash; }
+    // Linux XP2 RVA 0x226dd20
+    void SetMultiplier(float multiplier) { m_Multiplier = multiplier; }
+    // Linux XP2 RVA 0x2320e20
+    void SetScoringLineItemCollection(ScoringLineItemReferenceCollection&& scoringLineItemCollection) { m_ScoringLineItemCollection = std::move(scoringLineItemCollection); }
+
+    // Linux XP2 RVA 0x2b7c560
+    [[nodiscard]] const char* GetCategoryType() const { return m_CategoryType.c_str(); }
+    // Linux XP2 RVA 0x2b7c580
+    [[nodiscard]] float GetMultiplier() const { return m_Multiplier; }
+    // Linux XP2 RVA 0x2b7c590
+    [[nodiscard]] const DefinitionReferenceCollection<ScoringLineItem>& GetScoringLineItemCollection() const { return m_ScoringLineItemCollection; }
+
+    // Linux XP2 RVA 0x2b7c570
+    [[nodiscard]] std::uint32_t GetCollectionIndex() const { return m_CollectionIndex; }
+
+    void SetCategoryType(const char * categoryType);
+    void SetName(const char * name);
+    ScoringCategory();
+    ~ScoringCategory() override;
+    void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
+    const char * GetTypeName() const;
+};
+}

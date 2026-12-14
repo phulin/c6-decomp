@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GossipCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Gossip.hpp"
 
 namespace GameCore::Definition {

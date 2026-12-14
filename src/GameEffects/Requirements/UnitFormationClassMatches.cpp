@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/UnitFormationClassMatches.hpp"
 
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
 
 namespace GameEffects::Requirements {
 

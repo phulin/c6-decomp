@@ -1,4 +1,4 @@
-#include "c6/unit_operations/unit_operations.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {

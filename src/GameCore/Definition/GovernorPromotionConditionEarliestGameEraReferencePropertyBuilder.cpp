@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GovernorPromotionConditionEarliestGameEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/governor_promotion_condition.hpp"
+#include "GameCore/Definition/GovernorPromotionCondition.hpp"
 
 namespace GameCore::Definition {
 

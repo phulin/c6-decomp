@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Map_GreatPersonClassMapSizeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/map_great_person_class.hpp"
+#include "GameCore/Definition/Map_GreatPersonClass.hpp"
 
 namespace GameCore::Definition {
 

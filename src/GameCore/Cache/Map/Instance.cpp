@@ -2,7 +2,7 @@
 
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
-#include "c6/map/instance.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"

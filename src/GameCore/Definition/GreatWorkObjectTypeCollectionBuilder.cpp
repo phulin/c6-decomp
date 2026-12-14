@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWorkObjectTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_work_object_type.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
 
 namespace GameCore::Definition {
 

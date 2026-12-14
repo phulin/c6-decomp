@@ -1,7 +1,7 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/components/world_turn.hpp"
-#include "c6/trade/trade.hpp"
-#include "c6/congress/congress.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
 
 namespace GameCore::Lua::XP2 {

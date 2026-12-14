@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedOceanOceanCivilizationsPropertyBuilder.hpp"
-#include "GameCore/Definition/named_ocean.hpp"
+#include "GameCore/Definition/NamedOcean.hpp"
 
 namespace GameCore::Definition {
 

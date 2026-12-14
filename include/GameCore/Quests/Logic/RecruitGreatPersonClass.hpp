@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Quests/Logic/BaseQuest.hpp"
 
 namespace GameCore::Quests::Logic {

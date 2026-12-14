@@ -1,11 +1,11 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
-#include "c6/message_stream/yield_array_stream.hpp"
-#include "xp2/types.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "GameCore/index_list.hpp"
+#include "AutoVariableString.hpp"
+#include "Serialization/YieldArrayStream.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
 
 #include <EASTL/vector.h>
 #include <vector>

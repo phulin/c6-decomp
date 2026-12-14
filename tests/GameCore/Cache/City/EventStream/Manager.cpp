@@ -16,11 +16,11 @@
 #include "GameCore/Cache/Player/Cities.hpp"
 #include "GameCore/Cache/System/EventStream/EntryStatus.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "GameCore/Reporting/Event/functions.hpp"
-#include "c6/city_operation_requests.hpp"
-#include "c6/map/fixture.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Map/Fixture.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include <EASTL/list.h>
 
 namespace {

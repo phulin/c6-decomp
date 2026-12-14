@@ -5,10 +5,10 @@
 #include "GameCore/Player/RandomPromotionSelection.hpp"
 #include "GameCore/Player/ProposedPromotion.hpp"
 #include "GameCore/Player/BasePromotion.hpp"
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
-#include "c6/fixed_point.hpp"
-#include "xp2/types.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "FixedPointT.hpp"
+#include "XP2/Types.hpp"
 #include <vector>
 
 namespace GameCore::Player {

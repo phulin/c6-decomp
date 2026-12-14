@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitOperationPrereqCivicReferencePropertyBuilder.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace GameCore::Definition {
 

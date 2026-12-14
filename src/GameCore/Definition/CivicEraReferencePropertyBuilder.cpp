@@ -1,7 +1,7 @@
 #include "GameCore/Definition/CivicEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/era.hpp"
-#include "GameCore/Definition/reference_indices.hpp"
-#include "c6/civics/civics.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/ReferenceIndices.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameCore::Definition {
 

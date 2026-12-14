@@ -1,6 +1,6 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/teleport_operations/teleport_operations.hpp"
-#include "c6/world/fallout.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Lua/XP2/IGameFalloutManager.hpp"
 
 namespace GameCore::Lua::XP2 {

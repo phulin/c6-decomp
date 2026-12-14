@@ -1,5 +1,5 @@
 #include "GameCore/Definition/LeaderPreferredAgendaCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/leader.hpp"
+#include "GameCore/Definition/Leader.hpp"
 
 namespace GameCore::Definition {
 

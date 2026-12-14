@@ -62,4 +62,9 @@ TechDiscovered::~TechDiscovered() {
     xp2::unimplemented(0x2d321e0);
 }
 
+// Linux XP2 RVA 0x2d32090
+bool TechDiscovered::IsDuplicate(const Instance& candidate, const Instance& other) {
+    return candidate.type == other.type && candidate.Integer(0x772a31a3) == other.Integer(0x772a31a3);
+}
+
 } // namespace GameCore::Reporting::Notification

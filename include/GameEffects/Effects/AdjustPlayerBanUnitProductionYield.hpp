@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers/world_effects.hpp"
+#include "GameEffects/Effects/World.hpp"
 
 namespace GameEffects::Effects {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/StartingGovernmentCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/starting_government.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/StartingGovernment.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/AdjustUnitProperty.hpp"
 
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/City/Founding.hpp"
 
 namespace GameEffects::Effects {
 

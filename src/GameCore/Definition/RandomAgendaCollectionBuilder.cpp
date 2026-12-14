@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomAgendaCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_agenda.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomAgenda.hpp"
 
 namespace GameCore::Definition {
 

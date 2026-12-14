@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EraStartingCivicCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/era.hpp"
+#include "GameCore/Definition/Era.hpp"
 
 namespace GameCore::Definition {
 

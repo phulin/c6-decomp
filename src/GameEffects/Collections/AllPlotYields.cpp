@@ -1,6 +1,6 @@
 #include "GameEffects/Collections/AllPlotYields.hpp"
-#include "c6/found_city/found_city_effects.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 namespace GameEffects::Collections {
 

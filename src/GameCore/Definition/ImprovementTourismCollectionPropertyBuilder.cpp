@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ImprovementTourismCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/improvement.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 
 namespace GameCore::Definition {
 

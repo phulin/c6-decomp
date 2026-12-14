@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::District::Reflection {
 

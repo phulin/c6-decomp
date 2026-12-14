@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DistrictReplaceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/district_replace.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
 
 namespace GameCore::Definition {
 

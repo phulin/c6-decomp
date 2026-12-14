@@ -1,15 +1,15 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
-#include "c6/fixed_point.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "FixedPointT.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"
 #include <EASTL/fixed_vector.h>
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "c6/recycled_id_container.hpp"
+#include "GameCore/RecycledIDContainer.hpp"
 #include <deque>
 #include <map>
 #include <vector>

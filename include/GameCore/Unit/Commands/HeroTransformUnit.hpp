@@ -2,7 +2,7 @@
 
 #include "Localization/String.hpp"
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
 
 namespace GameCore::Unit::Commands {

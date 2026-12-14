@@ -1,5 +1,5 @@
 #include "GameCore/Definition/TerrainClassTerrainsPropertyBuilder.hpp"
-#include "GameCore/Definition/terrain_class.hpp"
+#include "GameCore/Definition/TerrainClass.hpp"
 
 namespace GameCore::Definition {
 

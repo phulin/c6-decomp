@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "Data/typed_variant.hpp"
+#include "XP2/Types.hpp"
+#include "Data/TypedVariant.hpp"
 
 namespace GameCore::WorldBuilder {
 

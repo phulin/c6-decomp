@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/message_stream/message_stream.hpp"
+#include "XP2/Types.hpp"
+#include "Serialization/MessageStream.hpp"
 
 #include <algorithm>
 #include <span>

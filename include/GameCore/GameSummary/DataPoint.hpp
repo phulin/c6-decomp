@@ -2,7 +2,7 @@
 
 #include "GameCore/GameSummary/InternedString.hpp"
 #include "GameCore/Optional.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::GameSummary {
 

@@ -1,0 +1,46 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+
+#include "GameCore/Definition/References.hpp"
+#include "GameCore/Definition/IProperties.hpp"
+
+namespace GameCore::Definition {
+class TechnologyPrereq : public IProperties {
+public:
+    std::int32_t m_DatabaseRowId{};
+    std::uint32_t m_CollectionIndex{};
+    std::string m_PrereqTech{};
+    std::string m_Technology{};
+    const Technology* m_PrereqTechReference{};
+    const Technology* m_TechnologyReference{};
+
+    // Linux XP2 RVA 0x2322440
+    [[nodiscard]] std::int32_t GetDatabaseRowId() const { return m_DatabaseRowId; }
+    // Linux XP2 RVA 0x230ae90
+    void SetCollectionIndex(std::uint32_t index) { m_CollectionIndex = index; }
+    // Linux XP2 RVA 0x23227a0
+    void SetPrereqTechReference(const Technology* prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
+    // Linux XP2 RVA 0x23227d0
+    void SetTechnologyReference(const Technology* technologyReference) { m_TechnologyReference = technologyReference; }
+
+    // Linux XP2 RVA 0x22198e0
+    void SetPrereqTech(const char* value) {
+        m_PrereqTech = value ? value : "";
+    }
+    // Linux XP2 RVA 0x2219900
+    void SetTechnology(const char* value) {
+        m_Technology = value ? value : "";
+    }
+    TechnologyPrereq();
+
+    // Linux XP2 RVA 0x252ad50
+    [[nodiscard]] const Technology* GetPrereqTechReference() const { return m_PrereqTechReference; }
+
+    // Linux XP2 RVA 0x2271b00
+    void SetDatabaseRowId(std::int32_t value) { m_DatabaseRowId = value; }
+
+    ~TechnologyPrereq() override;
+    void ResolveProperties(Database::IDatabaseQuery1 * db);
+};
+}

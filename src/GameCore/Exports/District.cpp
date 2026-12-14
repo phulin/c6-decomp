@@ -1,7 +1,7 @@
 #include "GameCore/Exports/District.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Messages/Manager.hpp"
 
 namespace GameCore::Exports {
 

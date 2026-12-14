@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DistrictReplaceReplacementDistrictReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/district_replace.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,9 +1,9 @@
 #include "GameEffects/Effects/AdjustPlayerBanPolicy.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "GameCore/Definition/policy.hpp"
-#include "c6/quests/upkeep.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameEffects::Effects {
 

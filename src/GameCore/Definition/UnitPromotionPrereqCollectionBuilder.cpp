@@ -1,6 +1,6 @@
 #include "GameCore/Definition/UnitPromotionPrereqCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_promotion_prereq.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/UnitPromotionPrereq.hpp"
 
 namespace GameCore::Definition {
 

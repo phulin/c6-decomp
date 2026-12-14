@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
 namespace GameCore::Map::Route::Portal { class AreaInstance; }

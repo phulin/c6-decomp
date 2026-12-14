@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/civics/civics.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Culture.hpp"
 
 namespace GameEffects::Effects {
 

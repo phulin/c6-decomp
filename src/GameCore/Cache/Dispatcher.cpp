@@ -1,7 +1,7 @@
 #include "GameCore/Cache/Entry.hpp"
 #include <EASTL/hash_map.h>
 #include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
-#include "c6/initialization/make_hash.hpp"
+#include "GameCore/Types/MakeHash.hpp"
 #include <cstring>
 #include <list>
 #include <memory>

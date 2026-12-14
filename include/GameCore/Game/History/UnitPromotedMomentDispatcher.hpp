@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/history/history.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Game/History/Manager.hpp"
 
 namespace GameCore::Game::History {
 

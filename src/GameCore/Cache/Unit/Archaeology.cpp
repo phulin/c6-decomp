@@ -1,6 +1,6 @@
 #include "GameCore/Cache/Unit/Archaeology.hpp"
 #include "GameCore/Cache/UnitArchaeology/EventStream/Entry.hpp"
-#include "c6/player_operations/player_operations.hpp"
+#include "GameCore/Player/Operations/Manager.hpp"
 
 namespace GameCore::Cache::Unit {
 

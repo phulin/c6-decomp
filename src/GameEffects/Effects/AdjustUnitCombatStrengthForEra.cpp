@@ -1,10 +1,10 @@
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 
-#include "c6/found_city/found_city.hpp"
-#include "c6/components/world_turn.hpp"
-#include "c6/eras/eras.hpp"
-#include "c6/movement/unit_modifiers.hpp"
-#include "c6/ranged_operations/ranged_operations.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 
 namespace GameEffects::Effects {
 

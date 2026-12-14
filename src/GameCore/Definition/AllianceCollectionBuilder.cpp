@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AllianceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/alliance.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Alliance.hpp"
 
 namespace GameCore::Definition {
 

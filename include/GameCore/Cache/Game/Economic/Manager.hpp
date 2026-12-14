@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/monopolies/monopolies.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
 #include <EASTL/vector.h>
 
 namespace GameCore::Cache::Game::Economic {

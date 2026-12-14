@@ -1,8 +1,8 @@
 #include "GameCore/Cache/Trade/Manager.hpp"
 
 #include "GameCore/ExecuteGameCore.hpp"
-#include "c6/components/world_turn.hpp"
-#include "c6/trade/trade.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Player/Trade.hpp"
 
 namespace GameCore::Cache::Trade {
 

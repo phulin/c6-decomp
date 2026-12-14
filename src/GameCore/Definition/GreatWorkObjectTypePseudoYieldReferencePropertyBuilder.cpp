@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWorkObjectTypePseudoYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_work_object_type.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
 
 namespace GameCore::Definition {
 

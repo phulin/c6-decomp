@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_TerrainCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_terrain.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_Terrain.hpp"
 
 namespace GameCore::Definition {
 

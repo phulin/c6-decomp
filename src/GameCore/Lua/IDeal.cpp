@@ -1,8 +1,8 @@
 #include "GameCore/Lua/IDeal.hpp"
 
 #include "GameCore/Lua/IDealItem.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/deals/deals.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
 
 namespace GameCore::Lua {
 

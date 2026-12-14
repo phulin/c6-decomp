@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DealItemCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/deal_item.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/DealItem.hpp"
 
 namespace GameCore::Definition {
 

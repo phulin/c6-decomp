@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MomentCommemorationReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/moment.hpp"
+#include "GameCore/Definition/Moment.hpp"
 
 namespace GameCore::Definition {
 

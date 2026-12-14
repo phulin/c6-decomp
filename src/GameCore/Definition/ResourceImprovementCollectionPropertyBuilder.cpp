@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ResourceImprovementCollectionPropertyBuilder.hpp"
-#include "c6/plot_yield/plot_yield.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 
 namespace GameCore::Definition {
 

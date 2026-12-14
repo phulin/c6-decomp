@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/city_command_requests/city_command_requests.hpp"
+#include "GameCore/Messages/CityCommand.hpp"
 
 namespace GameCore::City::Commands {
 

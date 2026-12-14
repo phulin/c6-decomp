@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/CulturalIdentity.hpp"
 #include "GameCore/Cache/City/Culture.hpp"
@@ -11,7 +11,7 @@
 #include "GameCore/Cache/City/Power.hpp"
 #include "GameCore/Cache/City/Religion.hpp"
 #include "GameCore/Cache/City/Trade.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 
 namespace GameCore::Cache::City::EventStream {
 

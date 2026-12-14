@@ -1,5 +1,5 @@
 #include "GameCore/Definition/District_CitizenYieldChangeYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/district_citizen_yield_change.hpp"
+#include "GameCore/Definition/District_CitizenYieldChange.hpp"
 
 namespace GameCore::Definition {
 

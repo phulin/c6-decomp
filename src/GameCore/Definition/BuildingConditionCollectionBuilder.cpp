@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BuildingConditionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/building_condition.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/BuildingCondition.hpp"
 
 namespace GameCore::Definition {
 

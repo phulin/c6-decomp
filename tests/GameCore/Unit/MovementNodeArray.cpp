@@ -1,6 +1,6 @@
 #include "GameCore/Unit/MovementNodeArray.hpp"
 #include "GameCore/Cache/Unit/MovementNodeArray.hpp"
-#include "c6/congress/congress.hpp"
+#include "GameCore/Congress/Manager.hpp"
 
 #include <stdexcept>
 #include <utility>

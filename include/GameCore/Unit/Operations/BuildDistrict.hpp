@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 namespace c6::district_placement { struct World; }
 

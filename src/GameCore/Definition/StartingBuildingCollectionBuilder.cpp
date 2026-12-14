@@ -1,6 +1,6 @@
 #include "GameCore/Definition/StartingBuildingCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/starting_building.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/StartingBuilding.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NodeDefinitionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/NodeDefinition.hpp"
 
 namespace GameCore::Definition {

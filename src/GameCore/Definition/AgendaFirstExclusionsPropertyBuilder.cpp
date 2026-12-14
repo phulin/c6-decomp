@@ -1,5 +1,5 @@
 #include "GameCore/Definition/AgendaFirstExclusionsPropertyBuilder.hpp"
-#include "GameCore/Definition/agenda.hpp"
+#include "GameCore/Definition/Agenda.hpp"
 
 namespace GameCore::Definition {
 

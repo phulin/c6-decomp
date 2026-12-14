@@ -1,7 +1,7 @@
 #include "GameCore/AI/BehaviorTree/BarbarianSpawnRateNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

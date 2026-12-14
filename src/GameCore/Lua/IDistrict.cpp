@@ -1,11 +1,11 @@
-#include "GameCore/Reporting/Event/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/production.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/district_placement.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Districts.hpp"
 
 namespace GameCore::Lua {
 

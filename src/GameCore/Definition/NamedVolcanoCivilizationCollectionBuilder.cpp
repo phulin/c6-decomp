@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedVolcanoCivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_volcano_civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedVolcanoCivilization.hpp"
 
 namespace GameCore::Definition {
 

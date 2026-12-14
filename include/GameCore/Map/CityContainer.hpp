@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/geometry.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 #include <variant>
 
 namespace c6::plot_yield { struct Rules; }

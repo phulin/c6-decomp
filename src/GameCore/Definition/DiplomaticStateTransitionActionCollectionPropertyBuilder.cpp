@@ -1,5 +1,5 @@
 #include "GameCore/Definition/DiplomaticStateTransitionActionCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/diplomatic_state.hpp"
+#include "GameCore/Definition/DiplomaticState.hpp"
 
 namespace GameCore::Definition {
 

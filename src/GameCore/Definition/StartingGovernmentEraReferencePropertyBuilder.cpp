@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartingGovernmentEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/starting_government.hpp"
+#include "GameCore/Definition/StartingGovernment.hpp"
 
 namespace GameCore::Definition {
 

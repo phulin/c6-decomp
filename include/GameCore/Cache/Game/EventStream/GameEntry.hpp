@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 
 namespace GameCore::Cache::Game::EventStream {
 

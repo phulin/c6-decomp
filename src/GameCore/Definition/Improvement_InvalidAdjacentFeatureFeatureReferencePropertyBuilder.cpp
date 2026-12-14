@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_InvalidAdjacentFeatureFeatureReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_invalid_adjacent_feature.hpp"
+#include "GameCore/Definition/Improvement_InvalidAdjacentFeature.hpp"
 
 namespace GameCore::Definition {
 

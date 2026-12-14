@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PropertyManagerAccessor.hpp"
-#include "GameCore/Utilities/utilities.hpp"
+#include "GameCore/Utilities.hpp"
 
 namespace GameCore::Definition {
 

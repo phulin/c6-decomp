@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedSeaCivilizationNamedSeaReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/named_sea_civilization.hpp"
+#include "GameCore/Definition/NamedSeaCivilization.hpp"
 
 namespace GameCore::Definition {
 

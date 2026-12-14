@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/CityRemoveOtherReligions.hpp"
 
-#include "c6/terrain/terrain.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace GameEffects::Effects {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BuildingConditionBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_condition.hpp"
+#include "GameCore/Definition/BuildingCondition.hpp"
 
 namespace GameCore::Definition {
 

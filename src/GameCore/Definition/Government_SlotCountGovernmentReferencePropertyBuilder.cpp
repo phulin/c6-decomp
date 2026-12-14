@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Government_SlotCountGovernmentReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/government_slot_count.hpp"
+#include "GameCore/Definition/Government_SlotCount.hpp"
 
 namespace GameCore::Definition {
 

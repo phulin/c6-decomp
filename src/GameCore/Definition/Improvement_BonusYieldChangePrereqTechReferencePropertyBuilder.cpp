@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_BonusYieldChangePrereqTechReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_bonus_yield_change.hpp"
+#include "GameCore/Definition/Improvement_BonusYieldChange.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustPlayerScienceVP.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/stats/stats.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 namespace GameEffects::Effects {
 

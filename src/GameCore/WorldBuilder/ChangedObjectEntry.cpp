@@ -1,5 +1,5 @@
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
-#include "c6/blocking.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::WorldBuilder {
 

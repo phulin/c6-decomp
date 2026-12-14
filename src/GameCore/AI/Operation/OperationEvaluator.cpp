@@ -1,7 +1,7 @@
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "c6/initialization/initialization.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::AI::Operation {
 

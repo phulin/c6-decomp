@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Game/Gossip/Manager.hpp"
 #include <vector>
 #include "GameCore/Cache/Barbarian/Manager.hpp"
@@ -17,12 +17,12 @@
 #include "GameCore/Cache/Game/Religion.hpp"
 #include "GameCore/Cache/Game/Techs.hpp"
 #include "GameCore/Cache/ObjectPairing/Manager.hpp"
-#include "c6/player_operations/player_operation_requests.hpp"
+#include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Cache/Quests/Manager.hpp"
 #include "GameCore/Cache/Trade/Manager.hpp"
 #include "GameCore/Game/Reflection/Constants1.hpp"
 #include "GameCore/Game/Reflection/Variants1.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 #include "GameCore/Game/IInstance.hpp"
 
 namespace GameCore::Cache::Game {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_YieldCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_yield.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_Yield.hpp"
 
 namespace GameCore::Definition {
 

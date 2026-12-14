@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWork_YieldChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_work_yield_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

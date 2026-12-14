@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustHealCharges.hpp"
 
-#include "c6/fixed_point.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameEffects::Effects {
 

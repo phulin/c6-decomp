@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ObsoletePolicyObsoletePolicyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/obsolete_policy.hpp"
+#include "GameCore/Definition/ObsoletePolicy.hpp"
 
 namespace GameCore::Definition {
 

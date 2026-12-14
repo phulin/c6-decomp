@@ -1,12 +1,12 @@
 #include "GameCore/Lua/IGameEffects.hpp"
 
 #include "GameCore/ExecuteGameCore.hpp"
-#include "GameCore/Lua/api.hpp"
+#include "GameCore/Lua/API.hpp"
 #include <optional>
-#include "GameEffects/functions.hpp"
-#include "c6/modifiers/instance.hpp"
-#include "c6/modifiers/modifier_arguments.hpp"
-#include "c6/modifiers/events/effect_owners.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 namespace GameCore::Lua {
 

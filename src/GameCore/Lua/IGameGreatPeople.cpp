@@ -1,10 +1,10 @@
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/era.hpp"
-#include "GameCore/Definition/great_person_class.hpp"
-#include "GameCore/Definition/great_person_individual.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/great_people/great_grants.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 
 namespace GameCore::Lua {

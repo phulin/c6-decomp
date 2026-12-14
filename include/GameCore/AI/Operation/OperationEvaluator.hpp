@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/fixed_point.hpp"
-#include "c6/geometry.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::AI::Operation {
 

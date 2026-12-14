@@ -62,4 +62,9 @@ CivicDiscovered::~CivicDiscovered() {
     xp2::unimplemented(0x2d2a7f0);
 }
 
+// Linux XP2 RVA 0x2d2a6a0
+bool CivicDiscovered::IsDuplicate(const Instance& candidate, const Instance& other) {
+    return candidate.type == other.type && candidate.Integer(0xe4d94f18) == other.Integer(0xe4d94f18);
+}
+
 } // namespace GameCore::Reporting::Notification

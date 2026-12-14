@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DefeatCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/defeat.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Defeat.hpp"
 
 namespace GameCore::Definition {
 

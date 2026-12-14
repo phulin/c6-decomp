@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ExcludedDistrictTraitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/excluded_district.hpp"
+#include "GameCore/Definition/ExcludedDistrict.hpp"
 
 namespace GameCore::Definition {
 

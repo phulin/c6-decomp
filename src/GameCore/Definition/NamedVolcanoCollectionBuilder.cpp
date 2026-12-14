@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedVolcanoCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_volcano.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedVolcano.hpp"
 
 namespace GameCore::Definition {
 

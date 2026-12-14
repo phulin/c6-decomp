@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/technology_prereq.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/TechnologyPrereq.hpp"
 #include <memory>
 #include "GameCore/Definition/TechnologyPrereqCollectionBuilder.hpp"
 

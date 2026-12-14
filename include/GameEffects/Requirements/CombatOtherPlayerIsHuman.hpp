@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers/events/plot_events.hpp"
+#include "GameEffects/Objects/PlotEvents.hpp"
 
 namespace GameEffects::Requirements {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GameSpeed_DurationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/game_speed_duration.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GameSpeed_Duration.hpp"
 
 namespace GameCore::Definition {
 

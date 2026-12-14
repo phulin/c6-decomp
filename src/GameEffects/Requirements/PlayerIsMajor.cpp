@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/PlayerIsMajor.hpp"
-#include "c6/initialization/player_events.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
 namespace GameEffects::Requirements {
 namespace ev = c6::modifiers::events;

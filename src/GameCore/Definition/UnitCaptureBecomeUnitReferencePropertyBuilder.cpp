@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitCaptureBecomeUnitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_capture.hpp"
+#include "GameCore/Definition/UnitCapture.hpp"
 
 namespace GameCore::Definition {
 

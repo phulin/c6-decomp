@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CityNameCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/CityName.hpp"
 
 namespace GameCore::Definition {

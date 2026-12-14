@@ -1,8 +1,8 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/message_stream/string_stream.hpp"
+#include "FixedPointT.hpp"
+#include "Serialization/StringStream.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

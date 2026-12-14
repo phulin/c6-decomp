@@ -1,11 +1,11 @@
 #include "GameEffects/Effects/AdjustGovernorUseFavor.hpp"
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/governors/governors.hpp"
-#include "c6/quests/upkeep.hpp"
-#include "c6/spy_operations.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Espionage.hpp"
 
 namespace GameEffects::Effects {
 

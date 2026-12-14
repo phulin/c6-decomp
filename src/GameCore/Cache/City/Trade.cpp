@@ -1,8 +1,8 @@
 #include "GameCore/Cache/City/Trade.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 
-#include "c6/trade/trade.hpp"
-#include "c6/initialization/initialization.hpp"
+#include "GameCore/Player/Trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::Cache::City {
 

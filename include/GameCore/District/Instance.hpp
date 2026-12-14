@@ -1,13 +1,13 @@
 #pragma once
 
 #include <EASTL/vector.h>
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "GameCore/District/AppealYieldChange.hpp"
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
-#include "xp2/types.hpp"
-#include "Data/typed_variant.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
+#include "XP2/Types.hpp"
+#include "Data/TypedVariant.hpp"
 
 namespace GameCore::District {
 

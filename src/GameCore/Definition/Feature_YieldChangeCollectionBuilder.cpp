@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Feature_YieldChangeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/feature_yield_change.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Feature_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

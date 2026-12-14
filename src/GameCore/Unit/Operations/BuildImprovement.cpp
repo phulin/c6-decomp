@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 
-#include "c6/builder/builder.hpp"
-#include "c6/builder/resource_stream.hpp"
-#include "c6/message_stream/message_stream.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "Serialization/MapResources.hpp"
+#include "Serialization/MessageStream.hpp"
 
 namespace GameCore::Unit::Operations {
 namespace ops = c6::skip_turn;

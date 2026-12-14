@@ -1,0 +1,136 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+
+namespace c6::relocation_commands {
+
+using unit_commands::Actor;
+using unit_commands::BaseHandler;
+using unit_commands::Command;
+using unit_commands::Hash;
+using unit_commands::Int;
+using unit_commands::Manager;
+using unit_commands::Parameters;
+using unit_commands::Request;
+using unit_commands::Values;
+using Unit = initialization::StartingUnit;
+using Location = unit_commands::Upgrade::Location;
+using Targets = std::vector<Int>;
+
+inline constexpr Hash airlift = 0x2a50a9d8, jump = 0x9ff82652, paradrop = 0xd854f833;
+inline constexpr Hash targets = 0x7341ab55, failures = 0x87150719;
+inline constexpr Hash jump_activity = 0xbc050f9a;
+
+// Linux XP2 RVA 0x2436580
+struct AdjustUnitParadropAbility {
+    bool enabled = false;
+    bool Initialize(std::optional<bool> can_drop);
+    bool Apply(movement::Unit&) const;
+    bool Remove(movement::Unit&) const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x25958a0
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x2438610
+struct AdjustUnitJumpAbility {
+    Int range = 0;
+    bool Initialize(std::optional<Int> range_q8);
+    bool Apply(movement::Unit&) const;
+    bool Remove(movement::Unit&) const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2614360
+    static void Construct();
+};
+
+// Register after Manager::Initialize. Keep this state and the manager alive
+// while handlers are installed. The queries resolve the current owner's views.
+struct State {
+    unit_lifetime::Manager& lifetime;
+    Manager& registry;
+    Int short_range, long_range;
+    unit_upgrade::Territory territory{};
+    std::function<const ImprovementCapture&(Int owner)> fields{};
+    std::function<const movement::Placement&(const Actor&)> placement{};
+    // Rebind the manager's formation and path cache after a split.
+    std::function<void(skip_turn::Manager&)> refresh{};
+    std::function<void(Hash command, Unit&, PlotCoord)> signal{};
+    std::vector<std::string_view> building_prereqs{};
+    std::map<Int, Int> improvement_property{}; // plot -> property 0x65eb5c0d
+
+    void Register();
+    [[nodiscard]] bool CanDropOnLocation(const Actor&, PlotCoord) const;
+    // Optional MoveServices::placement binding for deployed land units.
+    Int SetLandUnit(skip_turn::Manager&, PlotCoord, Hash options, Hash validate);
+};
+
+struct Airlift final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    State& state;
+    explicit Airlift(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Airlift> Create(State&);
+    static Int GetCommandType(const Manager&);
+    static bool MakeRequests(const Manager&, PlotCoord, Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    void InspectSite(const Actor&, Int building, const Map::Plot&, bool& found) const;
+    bool IsValidAirliftLocation(const Actor&, PlotCoord, Int building) const;
+    void InspectDistrictTarget(const Actor&, const Map::Plot&, Targets&) const;
+    void InspectImprovementTarget(const Actor&, const Map::Plot&, Targets&) const;
+    bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
+    void Start(Actor&, const Command&) override;
+
+public:
+    ~Airlift() override;
+};
+
+struct Paradrop final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    State& state;
+    explicit Paradrop(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Paradrop> Create(State&);
+    static Int GetCommandType(const Manager&);
+    static bool MakeRequests(const Manager&, PlotCoord, Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    void InspectAirfield(const Actor&, const Map::Plot&, bool& found) const;
+    bool IsDepartingFromAirfield(const Actor&, PlotCoord) const;
+    void InspectTarget(const Actor&, const Map::Plot&, Targets&) const;
+    bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
+    void Start(Actor&, const Command&) override;
+
+public:
+    ~Paradrop() override;
+};
+
+struct Jump final : BaseHandler {
+    static relocation_commands::Location* EditParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    static const relocation_commands::Location* GetParameters(const std::shared_ptr<unit_commands::Parameters>&);
+    State& state;
+    explicit Jump(State&);
+    static void Register(Manager&, State&);
+    static std::unique_ptr<Jump> Create(State&);
+    static Int GetCommandType(const Manager&);
+    static bool MakeRequests(const Manager&, PlotCoord, Request&);
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    void InspectTarget(const Actor&, const Map::Plot&, Targets&) const;
+    bool CanStart(const Actor&, const Command&, bool preview, Values*) override;
+    void Start(Actor&, const Command&) override;
+
+public:
+    ~Jump() override;
+};
+
+} // namespace c6::relocation_commands

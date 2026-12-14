@@ -1,7 +1,7 @@
 #include "GameEffects/Memory/Allocator.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/initialization/map_signal.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Map/Signal.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include <array>
 #include <stdexcept>

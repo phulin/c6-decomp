@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitAbilityUnitAbilityModifierCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/unit_ability.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivicPrereqCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/civic_prereq.hpp"
+#include "GameCore/Definition/CivicPrereq.hpp"
 
 namespace GameCore::Definition {
 

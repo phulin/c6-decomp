@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BuildingReplaceBaseBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_replace.hpp"
+#include "GameCore/Definition/BuildingReplace.hpp"
 
 namespace GameCore::Definition {
 

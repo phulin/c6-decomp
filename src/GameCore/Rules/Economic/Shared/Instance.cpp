@@ -1,10 +1,10 @@
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
-#include "GameCore/Definition/building.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definition/district.hpp"
-#include "GameCore/Definition/unit.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "c6/initialization/make_hash.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/MakeHash.hpp"
 
 namespace GameCore::Rules::Economic::Shared {
 

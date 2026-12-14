@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameAttribute.hpp"
-#include "c6/found_city/building_yield_row.hpp"
+#include "GameCore/City/Instance/BuildingYields.hpp"
 
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
@@ -18,7 +18,7 @@
 #include "GameCore/Cache/City/Trade.hpp"
 #include "GameCore/City/Reflection/Constants1.hpp"
 #include "GameCore/City/Reflection/Variants1.hpp"
-#include "Data/typed_variant.hpp"
+#include "Data/TypedVariant.hpp"
 
 #include <string>
 #include <vector>

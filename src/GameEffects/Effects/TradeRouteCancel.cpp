@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/TradeRouteCancel.hpp"
 
-#include "c6/trade/trade.hpp"
+#include "GameCore/Player/Trade.hpp"
 
 namespace GameEffects::Effects {
 

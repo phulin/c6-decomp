@@ -1,8 +1,8 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/religion/found_religion.hpp"
-#include "c6/builder/builder_operations.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Unit/Operations/FoundReligion.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Lua/IPlayerReligion.hpp"
 
 namespace GameCore::Lua {

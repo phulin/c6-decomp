@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
 
-#include "c6/player_effects/player_effects.hpp"
-#include "c6/terrain/terrain.hpp"
+#include "GameEffects/Effects/Player.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace GameEffects::Effects {
 namespace mod = c6::modifiers;

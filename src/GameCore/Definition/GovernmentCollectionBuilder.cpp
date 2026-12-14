@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/influence/influence.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include <memory>
 #include "GameCore/Definition/GovernmentCollectionBuilder.hpp"
 

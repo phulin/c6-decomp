@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/unit_lifetime/unit_lifetime.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 #include <vector>
 

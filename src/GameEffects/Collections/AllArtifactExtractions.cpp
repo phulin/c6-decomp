@@ -1,6 +1,6 @@
 #include "GameEffects/Collections/AllArtifactExtractions.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/modifiers/events/objects/artifact_extraction.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/Objects/ArtifactExtraction.hpp"
 
 namespace GameEffects::Collections {
 

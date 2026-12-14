@@ -1,9 +1,9 @@
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/fortify/fortify.hpp"
-#include "c6/formation_commands/formation_commands.hpp"
-#include "c6/unit_lifetime/unit_lifetime.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 namespace GameCore::Unit::Commands {
 

@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/builder/builder.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include <memory>
 #include "GameCore/Definition/Improvement_XP2CollectionBuilder.hpp"
 

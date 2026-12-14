@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartingBoostedTechnologyTechnologyReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/starting_boosted_technology.hpp"
+#include "GameCore/Definition/StartingBoostedTechnology.hpp"
 
 namespace GameCore::Definition {
 

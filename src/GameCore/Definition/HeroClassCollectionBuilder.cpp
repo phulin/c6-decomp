@@ -1,5 +1,5 @@
 #include "GameCore/Definition/HeroClassCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 
 namespace GameCore::Definition {

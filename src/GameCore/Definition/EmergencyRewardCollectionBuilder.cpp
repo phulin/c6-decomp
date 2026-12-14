@@ -1,6 +1,6 @@
 #include "GameCore/Definition/EmergencyRewardCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/emergency_reward.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/EmergencyReward.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BeliefCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/belief.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Belief.hpp"
 
 namespace GameCore::Definition {
 

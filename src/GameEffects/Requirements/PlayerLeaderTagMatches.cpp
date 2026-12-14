@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/PlayerLeaderTagMatches.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/requirements/scenario.hpp"
-#include "GameCore/Definition/leader.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Requirements/Scenario.hpp"
+#include "GameCore/Definition/Leader.hpp"
 
 namespace GameEffects::Requirements {
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/District/Reflection/Variants1.hpp"
 #include "GameCore/District/Reflection/Constants1.hpp"
 #include "Types/Vector.hpp"

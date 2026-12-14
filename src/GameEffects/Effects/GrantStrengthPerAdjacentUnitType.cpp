@@ -4,10 +4,10 @@
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierObject.hpp"
-#include "c6/combat/combat_effects.hpp"
-#include "c6/modifiers/events/effect_owners.hpp"
-#include "c6/recycled_id_container.hpp"
-#include "c6/religion/combat_strength.hpp"
+#include "GameEffects/Effects/Combat.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/RecycledIDContainer.hpp"
+#include "GameEffects/ProposedCombat.hpp"
 
 namespace {
 // The native factory owns interface references. Keep the same shared gameplay

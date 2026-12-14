@@ -1,5 +1,5 @@
 #include "GameCore/Definition/AgendaTagRandomAgendaCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/agenda_tag.hpp"
+#include "GameCore/Definition/AgendaTag.hpp"
 
 namespace GameCore::Definition {
 

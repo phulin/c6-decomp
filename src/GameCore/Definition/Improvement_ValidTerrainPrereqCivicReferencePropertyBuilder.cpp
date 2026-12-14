@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Improvement_ValidTerrainPrereqCivicReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/improvement_valid_terrain.hpp"
+#include "GameCore/Definition/Improvement_ValidTerrain.hpp"
 
 namespace GameCore::Definition {
 

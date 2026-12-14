@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_YieldChangeYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_yield_change.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
 
 namespace GameCore::Definition {
 

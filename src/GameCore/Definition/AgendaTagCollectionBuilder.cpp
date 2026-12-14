@@ -1,6 +1,6 @@
 #include "GameCore/Definition/AgendaTagCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/agenda_tag.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/AgendaTag.hpp"
 
 namespace GameCore::Definition {
 

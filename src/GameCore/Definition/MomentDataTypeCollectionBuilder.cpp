@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MomentDataTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/MomentDataType.hpp"
 
 namespace GameCore::Definition {

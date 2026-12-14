@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/GameIsMultiplayer.hpp"
-#include "c6/requirements/scenario.hpp"
+#include "GameEffects/Requirements/Scenario.hpp"
 
 namespace GameEffects::Requirements {
 

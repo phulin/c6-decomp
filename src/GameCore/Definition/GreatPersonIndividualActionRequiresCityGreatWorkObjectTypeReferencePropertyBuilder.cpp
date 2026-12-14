@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatPersonIndividualActionRequiresCityGreatWorkObjectTypeReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
 
 namespace GameCore::Definition {
 

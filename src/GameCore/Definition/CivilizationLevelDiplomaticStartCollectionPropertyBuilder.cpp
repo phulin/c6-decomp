@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivilizationLevelDiplomaticStartCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/civilization_level.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 
 namespace GameCore::Definition {
 

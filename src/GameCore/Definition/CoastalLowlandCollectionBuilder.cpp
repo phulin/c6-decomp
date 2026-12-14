@@ -1,6 +1,6 @@
 #include "GameCore/Definition/CoastalLowlandCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/coastal_lowland.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/CoastalLowland.hpp"
 
 namespace GameCore::Definition {
 

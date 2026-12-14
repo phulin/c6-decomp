@@ -1,7 +1,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
-#include "GameCore/Interfaces/functions.hpp"
-#include "c6/initialization/game_stream.hpp"
+#include "GameCore/Interfaces/Functions.hpp"
+#include "Serialization/GameStream.hpp"
 
 namespace GameCore::Context {
 

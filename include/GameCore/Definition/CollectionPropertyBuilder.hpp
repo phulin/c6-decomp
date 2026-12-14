@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/references.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/References.hpp"
 
 #include <memory>
 #include <utility>

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedSeaCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_sea.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedSea.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/UnitPromotionPrereqUnitPromotionReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/unit_promotion_prereq.hpp"
+#include "GameCore/Definition/UnitPromotionPrereq.hpp"
 
 namespace GameCore::Definition {
 

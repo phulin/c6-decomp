@@ -1,8 +1,8 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
-#include "c6/fixed_point.hpp"
+#include "FixedPointT.hpp"
 #include <EASTL/vector.h>
 #include <functional>
 

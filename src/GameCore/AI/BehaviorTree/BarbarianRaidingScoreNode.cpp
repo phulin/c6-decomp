@@ -1,6 +1,6 @@
 #include "GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/npc.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {

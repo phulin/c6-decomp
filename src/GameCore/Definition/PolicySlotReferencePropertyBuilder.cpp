@@ -1,5 +1,5 @@
 #include "GameCore/Definition/PolicySlotReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/policy.hpp"
+#include "GameCore/Definition/Policy.hpp"
 
 namespace GameCore::Definition {
 

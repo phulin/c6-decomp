@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/unit_upgrade/unit_upgrade.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace GameCore::Lua {
 

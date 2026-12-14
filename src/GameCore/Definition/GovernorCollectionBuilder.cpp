@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/governors/governors.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Governors.hpp"
 #include <memory>
 #include "GameCore/Definition/GovernorCollectionBuilder.hpp"
 

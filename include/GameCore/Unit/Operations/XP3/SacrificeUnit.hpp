@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace GameCore::Unit::Operations::XP3 {
 

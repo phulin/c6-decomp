@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Unit_BuildingPrereqCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_building_prereq.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Unit_BuildingPrereq.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,11 +1,11 @@
 #include "GameCore/AI/Military.hpp"
-#include "c6/stats/stats.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "c6/initialization/initialization.hpp"
-#include "c6/diplomacy/state.hpp"
-#include "c6/map/instance.hpp"
-#include "c6/requirements/player.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/Requirements/Player.hpp"
 #include <algorithm>
 
 namespace GameCore::AI {

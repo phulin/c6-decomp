@@ -1,6 +1,6 @@
 #include "GameCore/Definition/BonusMinorStartingUnitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/bonus_minor_starting_unit.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/BonusMinorStartingUnit.hpp"
 
 namespace GameCore::Definition {
 

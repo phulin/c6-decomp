@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GameSpeed_TurnGameSpeedReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/game_speed_turn.hpp"
+#include "GameCore/Definition/GameSpeed_Turn.hpp"
 
 namespace GameCore::Definition {
 

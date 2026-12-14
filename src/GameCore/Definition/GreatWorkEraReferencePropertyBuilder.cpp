@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatWorkEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_work.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
 
 namespace GameCore::Definition {
 

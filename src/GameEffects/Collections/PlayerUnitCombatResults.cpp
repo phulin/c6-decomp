@@ -1,9 +1,9 @@
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/modifiers/events/external_types.hpp"
-#include "c6/modifiers/events/objects/combat_results.hpp"
-#include "c6/ranged_operations/ranged_operations.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ExternalTypes.hpp"
+#include "GameEffects/Objects/CombatResults.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 
 namespace GameEffects::Collections {
 

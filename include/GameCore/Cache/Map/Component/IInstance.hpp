@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/components/world_turn.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
 
 namespace GameCore::Cache::Map::Component {
 

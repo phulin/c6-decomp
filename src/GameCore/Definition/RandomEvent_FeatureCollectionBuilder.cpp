@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_FeatureCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_feature.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_Feature.hpp"
 
 namespace GameCore::Definition {
 

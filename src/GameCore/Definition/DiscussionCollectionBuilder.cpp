@@ -1,6 +1,6 @@
 #include "GameCore/Definition/DiscussionCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/discussion.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Discussion.hpp"
 
 namespace GameCore::Definition {
 

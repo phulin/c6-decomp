@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Project_MODECollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/project_mode.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Project_MODE.hpp"
 
 namespace GameCore::Definition {
 

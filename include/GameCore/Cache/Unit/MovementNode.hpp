@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/skip_turn/path_cache.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Pathfinder/PathCache.hpp"
 
 namespace GameCore::Cache::Unit {
 

@@ -1,9 +1,9 @@
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/belief.hpp"
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/religion/found_religion.hpp"
+#include "GameCore/Unit/Operations/FoundReligion.hpp"
 #include "GameCore/Lua/IGameReligion.hpp"
 
 namespace GameCore::Lua {

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/District_AdjacencyCollectionBuilder.hpp"
 
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/district_adjacency.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/District_Adjacency.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_ConsumptionResourceReferencePropertyBuilder.hpp"
-#include "c6/stockpile.hpp"
+#include "GameCore/Player/Resources.hpp"
 
 namespace GameCore::Definition {
 

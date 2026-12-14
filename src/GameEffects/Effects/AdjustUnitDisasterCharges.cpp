@@ -1,5 +1,5 @@
-#include "c6/fixed_point.hpp"
-#include "c6/unit_lifetime/unit_lifetime.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 
 namespace GameEffects::Effects {

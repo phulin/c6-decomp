@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
 
-#include "c6/harvest/harvest.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/unit_operations/unit_operations.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 namespace GameCore::Unit::Operations {
 namespace ops = c6::skip_turn;

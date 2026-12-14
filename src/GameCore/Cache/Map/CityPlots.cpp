@@ -2,7 +2,7 @@
 #include "GameCore/Player/CityID.hpp"
 
 #include "GameCore/Cache/Map/Instance.hpp"
-#include "c6/found_city/found_city.hpp"
+#include "GameCore/City/Founding.hpp"
 
 namespace GameCore::Cache::Map {
 namespace {

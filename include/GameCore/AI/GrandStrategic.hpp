@@ -1,14 +1,14 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
-#include "GameCore/AI/region_evaluator.hpp"
-#include "xp2/types.hpp"
-#include "c6/fixed_point.hpp"
+#include "GameCore/AI/RegionEvaluator.hpp"
+#include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
 #include <string>
 #include <utility>
 #include <vector>

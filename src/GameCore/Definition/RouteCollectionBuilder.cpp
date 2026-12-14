@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/builder/builder_operations.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include <memory>
 #include "GameCore/Definition/RouteCollectionBuilder.hpp"
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Improvement_ValidAdjacentResourceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/improvement_valid_adjacent_resource.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Improvement_ValidAdjacentResource.hpp"
 
 namespace GameCore::Definition {
 

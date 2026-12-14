@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ProposalBlockerCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/ProposalBlocker.hpp"
 
 namespace GameCore::Definition {

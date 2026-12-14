@@ -1,8 +1,8 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/functions.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/weather/weather.hpp"
-#include "c6/disaster_damage/disaster_damage.hpp"
+#include "GameCore/Lua/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Lua/IGameClimate.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 

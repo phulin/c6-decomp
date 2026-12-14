@@ -1,13 +1,13 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Cache/Map/CityContainer.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Cache/Map/UnitContainer.hpp"
 #include "GameCore/Map/Reflection/Counts1.hpp"
 #include "GameCore/Map/Reflection/Resources1.hpp"
-#include "c6/geometry.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::Cache::Map {
 

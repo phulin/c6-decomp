@@ -1,5 +1,5 @@
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
-#include "c6/message_stream/message_stream.hpp"
+#include "Serialization/MessageStream.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 

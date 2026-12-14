@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Project_ResourceCostCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/project_resource_cost.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Project_ResourceCost.hpp"
 
 namespace GameCore::Definition {
 

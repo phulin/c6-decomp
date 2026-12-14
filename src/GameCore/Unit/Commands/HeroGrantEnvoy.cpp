@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Commands/HeroGrantEnvoy.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/influence/envoy_orders.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
 
 namespace GameCore::Unit::Commands {
 

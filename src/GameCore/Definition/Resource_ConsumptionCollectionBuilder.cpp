@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/stockpile.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include <memory>
 #include "GameCore/Definition/Resource_ConsumptionCollectionBuilder.hpp"
 

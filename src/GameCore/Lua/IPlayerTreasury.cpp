@@ -1,6 +1,6 @@
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/builder/builder_operations.hpp"
-#include "c6/quests/upkeep.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Lua/IPlayerTreasury.hpp"
 
 namespace GameCore::Lua {

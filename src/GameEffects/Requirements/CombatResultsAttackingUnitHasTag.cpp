@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/CombatResultsAttackingUnitHasTag.hpp"
-#include "c6/modifiers/events/objects/combat_results.hpp"
-#include "c6/ranged_operations/ranged_operations.hpp"
+#include "GameEffects/Objects/CombatResults.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 
 namespace GameEffects::Requirements {
 

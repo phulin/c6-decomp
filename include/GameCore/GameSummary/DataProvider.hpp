@@ -1,7 +1,7 @@
 #pragma once
 
-#include "c6/initialization/map_signal.hpp"
-#include "xp2/types.hpp"
+#include "GameCore/Map/Signal.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/GameSummary/IDataProvider.hpp"
 
 #include <vector>

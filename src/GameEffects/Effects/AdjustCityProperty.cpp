@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AdjustCityProperty.hpp"
 
-#include "c6/found_city/found_city.hpp"
-#include "c6/terrain/terrain.hpp"
-#include "c6/initialization/player_events.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
 namespace GameEffects::Effects {
 

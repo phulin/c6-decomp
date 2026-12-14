@@ -1,6 +1,6 @@
 #pragma once
 
-#include "c6/modifiers/collections/roster.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 
 namespace c6::found_city { struct Record; }
 

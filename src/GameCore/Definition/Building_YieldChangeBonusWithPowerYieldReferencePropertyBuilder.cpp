@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Building_YieldChangeBonusWithPowerYieldReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/building_yield_change_bonus_with_power.hpp"
+#include "GameCore/Definition/Building_YieldChangeBonusWithPower.hpp"
 
 namespace GameCore::Definition {
 

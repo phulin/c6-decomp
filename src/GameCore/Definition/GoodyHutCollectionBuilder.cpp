@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GoodyHutCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/goody_hut.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GoodyHut.hpp"
 
 namespace GameCore::Definition {
 

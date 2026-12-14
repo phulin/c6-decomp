@@ -1,7 +1,7 @@
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "c6/city_commands.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameCore::Lua {
 

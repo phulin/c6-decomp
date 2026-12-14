@@ -1,10 +1,10 @@
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/religious_actions/religious_actions.hpp"
-#include "c6/visibility/visibility.hpp"
-#include "c6/turn.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Unit/Operations/ReligiousActions.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 namespace GameCore::Unit::Commands {
 

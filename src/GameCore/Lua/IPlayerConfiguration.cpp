@@ -1,7 +1,7 @@
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
 
-#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::Lua {
 

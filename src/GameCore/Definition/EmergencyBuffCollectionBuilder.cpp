@@ -1,6 +1,6 @@
 #include "GameCore/Definition/EmergencyBuffCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/emergency_buff.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/EmergencyBuff.hpp"
 
 namespace GameCore::Definition {
 

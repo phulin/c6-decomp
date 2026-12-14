@@ -1,5 +1,5 @@
 #include "GameCore/Definition/GreatPersonClassUnitReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/great_person_class.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 
 namespace GameCore::Definition {
 

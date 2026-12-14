@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 namespace GameCore::Unit::Operations {
 

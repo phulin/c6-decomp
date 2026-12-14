@@ -1,5 +1,5 @@
 #include "GameCore/Lua/IMapFeature.hpp"
-#include "c6/plot_yield/plot_views.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 
 namespace GameCore::Lua {
 

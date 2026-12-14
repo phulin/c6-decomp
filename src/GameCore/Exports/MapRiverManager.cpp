@@ -1,5 +1,5 @@
 #include "GameCore/Exports/MapRiverManager.hpp"
-#include "c6/messages/messages.hpp"
+#include "GameCore/Messages/Manager.hpp"
 #include <EASTL/vector.h>
 
 namespace GameCore::Exports {

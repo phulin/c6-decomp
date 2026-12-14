@@ -1,5 +1,5 @@
 #include "GameCore/Definition/RandomAgendaInEraEraReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/random_agenda_in_era.hpp"
+#include "GameCore/Definition/RandomAgendaInEra.hpp"
 
 namespace GameCore::Definition {
 

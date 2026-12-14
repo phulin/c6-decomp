@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/ai_cities/ai_cities.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 
 namespace GameCore::AI::Control {
 

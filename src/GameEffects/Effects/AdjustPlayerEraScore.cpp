@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
-#include "c6/components/world_turn.hpp"
-#include "c6/eras/eras.hpp"
-#include "c6/terrain/terrain.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include <stdexcept>
 
 namespace GameEffects::Effects {

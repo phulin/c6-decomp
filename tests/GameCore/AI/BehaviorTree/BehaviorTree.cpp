@@ -24,16 +24,16 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
-#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/AI/BehaviorTree/NotNode.hpp"
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
 #include "GameCore/AI/BehaviorTree/PriorityNode.hpp"
 #include "GameCore/AI/BehaviorTree/SequenceNode.hpp"
 #include "GameCore/AI/BehaviorTree/TurnLimitDecorator.hpp"
-#include "GameCore/Definition/difficulty.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/npc.hpp"
-#include "construction_fixture.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "ConstructionFixture.hpp"
 
 #include <source_location>
 

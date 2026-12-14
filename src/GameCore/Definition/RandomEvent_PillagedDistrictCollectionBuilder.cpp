@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_PillagedDistrictCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_pillaged_district.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_PillagedDistrict.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/congress/congress.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include <array>
 #include <string>
 #include <vector>

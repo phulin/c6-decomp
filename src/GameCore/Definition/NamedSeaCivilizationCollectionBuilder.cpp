@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedSeaCivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_sea_civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedSeaCivilization.hpp"
 
 namespace GameCore::Definition {
 

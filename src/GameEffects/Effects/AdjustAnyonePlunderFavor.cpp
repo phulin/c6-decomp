@@ -1,8 +1,8 @@
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
 
-#include "c6/initialization/initialization.hpp"
-#include "c6/fixed_point.hpp"
-#include "c6/trade/trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Player/Trade.hpp"
 
 namespace GameEffects::Effects {
 

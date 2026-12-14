@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 
 #include <memory>

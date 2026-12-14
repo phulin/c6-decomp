@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartingBuildingBuildingReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/starting_building.hpp"
+#include "GameCore/Definition/StartingBuilding.hpp"
 
 namespace GameCore::Definition {
 

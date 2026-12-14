@@ -1,6 +1,6 @@
 #include "GameCore/Definition/CommemorationTypeCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/commemoration_type.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
 
 namespace GameCore::Definition {
 

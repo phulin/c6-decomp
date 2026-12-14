@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Resource_SeaLuxuryCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Resource_SeaLuxury.hpp"
 
 namespace GameCore::Definition {

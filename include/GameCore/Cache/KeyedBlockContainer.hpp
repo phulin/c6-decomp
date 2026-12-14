@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 
 #include <algorithm>
 #include <functional>

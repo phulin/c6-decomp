@@ -1,5 +1,5 @@
 #include "GameCore/Definition/StartEraEraReferencePropertyBuilder.hpp"
-#include "c6/initialization/initialization.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 namespace GameCore::Definition {
 

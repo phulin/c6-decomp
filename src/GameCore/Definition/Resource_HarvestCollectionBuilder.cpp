@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Resource_HarvestCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/resource_harvest.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Resource_Harvest.hpp"
 
 namespace GameCore::Definition {
 

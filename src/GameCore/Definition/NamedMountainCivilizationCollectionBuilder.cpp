@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedMountainCivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_mountain_civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedMountainCivilization.hpp"
 
 namespace GameCore::Definition {
 

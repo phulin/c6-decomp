@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/AiCityBuild/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::AI {

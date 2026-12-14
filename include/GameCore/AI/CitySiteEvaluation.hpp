@@ -1,9 +1,9 @@
 #pragma once
 
-#include "GameCore/Definition/collections.hpp"
-#include "GameCore/Definitions/functions.hpp"
-#include "c6/auto_variable_string.hpp"
-#include "xp2/types.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 #include <string>
 #include <vector>
 

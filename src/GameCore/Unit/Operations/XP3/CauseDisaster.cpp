@@ -1,4 +1,4 @@
-#include "c6/disaster_damage/operations.hpp"
+#include "GameCore/Game/RandomEvents/Operations.hpp"
 #include <algorithm>
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/Types/TypeHash.hpp"

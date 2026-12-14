@@ -2,9 +2,9 @@
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/district_placement.hpp"
-#include "c6/growth_effects/growth_effects.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameEffects/Effects/Growth.hpp"
 
 namespace GameCore::Lua {
 

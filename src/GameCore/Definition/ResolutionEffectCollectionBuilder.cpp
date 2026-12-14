@@ -1,6 +1,6 @@
 #include "GameCore/Definition/ResolutionEffectCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/resolution_effect.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/ResolutionEffect.hpp"
 
 namespace GameCore::Definition {
 

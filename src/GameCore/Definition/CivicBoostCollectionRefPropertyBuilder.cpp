@@ -1,7 +1,7 @@
 #include "GameCore/Definition/CivicBoostCollectionRefPropertyBuilder.hpp"
-#include "GameCore/Definition/reference_indices.hpp"
-#include "c6/civics/civics.hpp"
-#include "c6/research/research.hpp"
+#include "GameCore/Definition/ReferenceIndices.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameCore::Definition {
 

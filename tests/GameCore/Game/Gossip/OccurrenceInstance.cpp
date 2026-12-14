@@ -72,7 +72,7 @@
 // XP2 test 0x29c2ca0 OccurrenceInstance::SendGossipToAi
 // XP2 test 0x29c2ed0 OccurrenceInstance::GetDescription
 
-#include "c6/initialization/initialization.hpp"
+#include "GameCore/Game/Initialization.hpp"
 
 #include <sstream>
 

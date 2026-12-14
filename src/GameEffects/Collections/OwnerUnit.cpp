@@ -1,7 +1,7 @@
 #include "GameEffects/Collections/OwnerUnit.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/modifiers/events/external_types.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ExternalTypes.hpp"
 
 namespace GameEffects::Collections {
 

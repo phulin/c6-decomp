@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatPersonClassCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_person_class.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 
 namespace GameCore::Definition {
 

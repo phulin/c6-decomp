@@ -1,5 +1,5 @@
 #include "GameCore/Definition/EmergencyBuffEmergencyRefPropertyBuilder.hpp"
-#include "GameCore/Definition/emergency_buff.hpp"
+#include "GameCore/Definition/EmergencyBuff.hpp"
 
 namespace GameCore::Definition {
 

@@ -1,9 +1,9 @@
 #pragma once
 
-#include "c6/auto_archive.hpp"
-#include "c6/auto_variable.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include <vector>
 

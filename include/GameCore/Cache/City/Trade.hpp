@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include <array>
 #include "GameCore/CityTrade/Reflection/CityRouteInfo1.hpp"
 #include <EASTL/vector.h>

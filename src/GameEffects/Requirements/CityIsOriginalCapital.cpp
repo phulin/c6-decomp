@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/CityIsOriginalCapital.hpp"
 
-#include "c6/requirements/scenario.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
+#include "GameEffects/Requirements/Scenario.hpp"
+#include "GameCore/City/Transfer.hpp"
 
 namespace GameEffects::Requirements {
 

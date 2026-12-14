@@ -1,5 +1,5 @@
-#include "Database/interfaces.hpp"
-#include "c6/congress/congress.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Congress/Manager.hpp"
 #include <memory>
 #include "GameCore/Definition/ResolutionCollectionBuilder.hpp"
 

@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/RandomValueLessThan.hpp"
-#include "c6/initialization/make_hash.hpp"
-#include "c6/modifiers/events/interfaces_objects.hpp"
-#include "c6/fixed_point.hpp"
+#include "GameCore/Types/MakeHash.hpp"
+#include "GameEffects/EventInterfaces.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameEffects::Requirements {
 

@@ -1,5 +1,5 @@
 #include "GameCore/Lua/IMapArea.hpp"
-#include "c6/map/instance.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameCore::Lua {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/GreatWork_MODECollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/great_work_mode.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/GreatWork_MODE.hpp"
 
 namespace GameCore::Definition {
 

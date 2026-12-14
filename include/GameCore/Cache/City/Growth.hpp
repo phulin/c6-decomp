@@ -1,6 +1,6 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/CityGrowth/Reflection/Variants1.hpp"
 
 namespace c6 { class Economic; }

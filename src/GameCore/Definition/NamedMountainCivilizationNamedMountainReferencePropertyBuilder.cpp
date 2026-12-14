@@ -1,5 +1,5 @@
 #include "GameCore/Definition/NamedMountainCivilizationNamedMountainReferencePropertyBuilder.hpp"
-#include "GameCore/Definition/named_mountain_civilization.hpp"
+#include "GameCore/Definition/NamedMountainCivilization.hpp"
 
 namespace GameCore::Definition {
 

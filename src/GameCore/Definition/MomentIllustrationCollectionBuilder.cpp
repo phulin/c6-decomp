@@ -1,5 +1,5 @@
 #include "GameCore/Definition/MomentIllustrationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/MomentIllustration.hpp"
 
 namespace GameCore::Definition {

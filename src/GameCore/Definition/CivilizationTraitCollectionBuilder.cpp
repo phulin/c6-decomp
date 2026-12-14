@@ -1,5 +1,5 @@
 #include "GameCore/Definition/CivilizationTraitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/CivilizationTrait.hpp"
 
 namespace GameCore::Definition {

@@ -29,13 +29,13 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
-#include "GameCore/Definition/unit.hpp"
-#include "c6/city_transfer/city_transfer.hpp"
-#include "c6/initialization/player_events.hpp"
-#include "c6/npc.hpp"
-#include "c6/stats/stats.hpp"
-#include "construction_fixture.hpp"
-#include "definition_context.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
 #include <source_location>
 
 namespace {

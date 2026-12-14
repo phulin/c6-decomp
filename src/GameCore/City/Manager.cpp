@@ -1,6 +1,6 @@
 #include "GameCore/City/Manager.hpp"
 
-#include "c6/found_city/player_cities_stream.hpp"
+#include "Serialization/PlayerCitiesStream.hpp"
 
 namespace GameCore::City {
 namespace {

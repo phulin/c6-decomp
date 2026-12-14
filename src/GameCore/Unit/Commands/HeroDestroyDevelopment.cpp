@@ -1,8 +1,8 @@
 #include "GameCore/Unit/Commands/HeroDestroyDevelopment.hpp"
-#include "c6/unit_commands/unit_commands.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
 
 #include "HeroCommandState.hpp"
-#include "c6/harvest/harvest.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
 
 namespace GameCore::Unit::Commands {
 

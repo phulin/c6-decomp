@@ -3,8 +3,8 @@
 #include "GameEffects/Factories/Factory.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/IRequirementFactory.hpp"
-#include "GameEffects/type_info.hpp"
-#include "c6/modifiers/argument_definition.hpp"
+#include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
 
 #include <algorithm>
 

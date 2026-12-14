@@ -1,0 +1,9 @@
+#pragma once
+
+#include "XP2/Types.hpp"
+
+namespace GameCore::YieldMonitor {
+
+// XP2 declaration 0x2c66930
+const GameCore::YieldMonitor::Instance & GetInstance();
+} // namespace GameCore::YieldMonitor

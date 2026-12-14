@@ -1,5 +1,5 @@
 #include "GameCore/Definition/AgendaTraitCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/AgendaTrait.hpp"
 
 namespace GameCore::Definition {

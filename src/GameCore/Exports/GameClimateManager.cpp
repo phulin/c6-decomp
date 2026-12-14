@@ -1,7 +1,7 @@
 #include "GameCore/Exports/GameClimateManager.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/StormID.hpp"
-#include "c6/weather/weather.hpp"
+#include "GameCore/Game/Climate/ClimateData.hpp"
 
 namespace GameCore::Exports {
 

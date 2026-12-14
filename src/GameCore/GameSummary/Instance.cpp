@@ -1,5 +1,5 @@
 #include "GameCore/GameSummary/Instance.hpp"
-#include "c6/initialization/map_signal.hpp"
+#include "GameCore/Map/Signal.hpp"
 
 namespace GameCore::GameSummary {
 

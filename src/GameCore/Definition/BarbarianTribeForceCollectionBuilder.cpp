@@ -1,5 +1,5 @@
 #include "GameCore/Definition/BarbarianTribeForceCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/BarbarianTribeForce.hpp"
 
 namespace GameCore::Definition {

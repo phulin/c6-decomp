@@ -1,6 +1,6 @@
 #include "GameCore/Definition/RandomEvent_ImprovementPlacementCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/random_event_improvement_placement.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/RandomEvent_ImprovementPlacement.hpp"
 
 namespace GameCore::Definition {
 

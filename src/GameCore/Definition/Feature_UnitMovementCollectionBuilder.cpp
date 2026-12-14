@@ -1,5 +1,5 @@
 #include "GameCore/Definition/Feature_UnitMovementCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
+#include "Database/Interfaces.hpp"
 #include "GameCore/Definition/Feature_UnitMovement.hpp"
 
 namespace GameCore::Definition {

@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Feature_RemoveCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/feature_remove.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
 
 namespace GameCore::Definition {
 

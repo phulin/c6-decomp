@@ -1,5 +1,5 @@
 #include "GameCore/Definition/ScoringCategoryScoringLineItemCollectionPropertyBuilder.hpp"
-#include "GameCore/Definition/scoring_category.hpp"
+#include "GameCore/Definition/ScoringCategory.hpp"
 
 namespace GameCore::Definition {
 

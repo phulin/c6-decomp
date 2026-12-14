@@ -1,6 +1,6 @@
 #include "GameCore/Definition/NamedOceanCivilizationCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/named_ocean_civilization.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/NamedOceanCivilization.hpp"
 
 namespace GameCore::Definition {
 

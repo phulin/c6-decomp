@@ -1,6 +1,6 @@
 #include "GameCore/Definition/Unit_RebellionTagCollectionBuilder.hpp"
-#include "Database/interfaces.hpp"
-#include "GameCore/Definition/unit_rebellion_tag.hpp"
+#include "Database/Interfaces.hpp"
+#include "GameCore/Definition/Unit_RebellionTag.hpp"
 
 namespace GameCore::Definition {
 

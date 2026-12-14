@@ -1,7 +1,7 @@
 #include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
 
-#include "c6/initialization/promotions.hpp"
-#include "c6/purchase.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/City/Gold.hpp"
 
 #include <algorithm>
 

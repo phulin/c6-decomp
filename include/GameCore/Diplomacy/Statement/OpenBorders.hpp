@@ -2,8 +2,8 @@
 
 #include "Localization/String.hpp"
 
-#include "xp2/types.hpp"
-#include "c6/diplomacy/war_declaration.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 namespace GameCore::Diplomacy::Statement {
 
