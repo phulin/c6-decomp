@@ -3,11 +3,12 @@
 #include "xp2/types.hpp"
 
 #include "c6/civics/civics.hpp"
+#include "c6/geometry.hpp"
 #include "c6/requirements/requirements.hpp"
 
 namespace c6::builder { struct World; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::initialization { struct GrantPlayer; struct Initializer; }
+namespace c6::initialization { struct GrantPlayer; struct Initializer; struct StartingUnit; }
 namespace c6::visibility { struct Manager; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::policies { struct Rules; }
@@ -43,6 +44,7 @@ struct BoostRule {
     std::string requirement_set{};
     std::int32_t building = -1;
     std::optional<std::uint32_t> government_tier_hash{};
+    std::int32_t government_slot_type = -1; // Resolved by exact slot name, like policies::Policy::type.
 };
 
 // Resolved signal inputs. A missing combat member is different from a
@@ -83,7 +85,7 @@ struct BoostPlayer {
     [[nodiscard]] std::int32_t GetNumUniqueDistrictsCompleted(bool specialty) const;
 };
 
-// Signals whose remaining Boost::Manager callbacks need host bindings.
+// Host bindings for worlds without game signals.
 enum class BoostSignal {
     gold_changed,
     unit_created, unit_promoted, policy_enacted,
@@ -236,21 +238,17 @@ public:
     static GameCore::Boost::Manager * CreateComponent();
     // XP2 declaration 0x2842390
     void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
-    // XP2 declaration 0x2843050
-    void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
+    void CheckGoldAndUnit(std::int32_t owner, const BoostRule& row) const;
     void CheckGoldProfit(std::int32_t owner, const BoostRule&) const;
     void CheckNumPolicies(const BoostPlayer* player, const BoostRule&) const;
-    // XP2 declaration 0x2843d60
-    void CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost);
+    void CheckUnitLevel(const initialization::StartingUnit* unit, std::int32_t promotion, const BoostRule& row) const;
     void CheckNumCityStatesSuzerain(const BoostPlayer* player, const BoostRule&) const;
-    // XP2 declaration 0x2844070
-    void CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost);
+    void CheckNationalPark(std::int32_t owner, PlotCoord, const BoostRule& row) const;
     void CheckTurnNumber(std::int32_t owner, const BoostRule&) const;
     void CheckResourceRevealed(std::int32_t owner, const BoostRule&) const;
-    // XP2 declaration 0x28447e0
-    void OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844c20
-    void OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost);
+    void OnResearchAgreement(const initialization::Player* first, const initialization::Player* second,
+                             const BoostRule& row) const;
+    void OnPolicyEnacted(const BoostPlayer* player, std::int32_t policy, const BoostRule& row) const;
     void OnHaveMajorityReligion(std::int32_t owner, const BoostRule&) const;
     // XP2 declaration 0x2849d10
     // XP2 declaration 0x2849d40

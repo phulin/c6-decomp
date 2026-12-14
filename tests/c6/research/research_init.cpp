@@ -1,4 +1,5 @@
 #include "c6/research/research_init.hpp"
+#include "c6/espionage.hpp"
 #include "c6/research/research_catalog.hpp"
 #include "c6/diplomacy/relations.hpp"
 #include "c6/relics/relics.hpp"
@@ -1402,6 +1403,117 @@ void scenario_boosts() {
     expect(f.lookups.empty(), "detach scenario listeners");
 }
 
+void event_boosts() {
+    test::ConstructionFixture game;
+    auto& signals = game.game.GetSignals();
+    auto& grants = game.grants;
+    auto& techs = game.techs;
+    techs.definitions.resize(53, {40});
+    for (int id : {15, 23, 24, 40, 50, 51, 52}) techs.boosts.push_back({id, 50});
+    techs.InitializeNewGame(game.gameplay);
+    game.policies.policies = {{.type = 0}, {.type = 1}};
+    game.policies.allows_any = {true, false};
+    auto policy = rule(40);
+    policy.government_slot_type = 1;
+    const auto gold = rule(15, 20, 0);
+    BoostManager manager;
+    BoostWorld world{techs, game.culture, {gold, rule(23, 3), rule(24, 3), policy, rule(50), rule(51)}};
+    world.game_signals = &signals;
+    world.policies = &game.policies;
+    IDs lookups, awards;
+    world.player = [&](int id) {
+        lookups.push_back(id);
+        return grants.FindBoostPlayer(id);
+    };
+    grants.boost_manager = &manager;
+    for (int id : {1, 2}) {
+        game.game.players[id].id = id;
+        game.processor.players[id].valid = true;
+        game.config.slots[id].level = initialization::major;
+        grants.State(id).research_effects.boost = [&, id](BoostReport report, int tech, int, int) {
+            if (report == BoostReport::triggered) awards.push_back(id == 1 ? tech : -tech);
+        };
+    }
+    auto& first = game.game.players[1];
+    auto& second = game.game.players[2];
+    auto& a = grants.State(1);
+    auto& b = grants.State(2);
+    manager.Initialize(&world);
+    const auto draws = game.gameplay.GetCallCount();
+    a.build_units = {1};
+    auto& unit = a.units.emplace(4, initialization::StartingUnit{1, 0, 4}).first->second;
+    a.treasury.SetGoldBalance(21 * 256);
+    manager.CheckGoldAndUnit(1, gold);
+    expect(awards.empty(), "original type does not satisfy a replaced unit requirement");
+    a.units.emplace(5, initialization::StartingUnit{1, 1, 5});
+    a.treasury.SetGoldBalance(21 * 256 - 1);
+    signals.player_treasury_changed.Emit(1, 99);
+    expect(awards.empty(), "whole balance must strictly exceed threshold");
+    a.treasury.SetGoldBalance(21 * 256);
+    signals.unit_created.Emit(&unit, nullptr);
+    expect(awards == IDs{15}, "creation checks all units of the owner's replacement type");
+    b.build_units = {0};
+    b.units.emplace(4, initialization::StartingUnit{2, 0, 4});
+    b.treasury.SetGoldBalance(21 * 256);
+    signals.player_treasury_changed.Emit(2, -1);
+    expect(awards == IDs{15, -15}, "treasury signal uses owner balance, ignoring event amount");
+
+    PlayerPromotions promotions{game.gameplay, 5, {}, {}};
+    bool ready = false, notify = false;
+    auto xp = UnitExperience::Create(unit, promotions, ready, notify);
+    grants.experience = [&](initialization::StartingUnit& subject) -> UnitExperience& {
+        expect(&subject == &unit, "experience belongs to event unit");
+        return xp;
+    };
+    auto& moving = a.movement.units[unit.id];
+    moving.domain = 2;
+    xp.SetLevelAndExperience(2, 0);
+    manager.CheckUnitLevel(&unit, 99, rule(23, 3));
+    xp.SetLevelAndExperience(3, 0);
+    signals.unit_promoted.Emit(&unit, 3);
+    moving.domain = 1;
+    signals.unit_promotion_earned.Emit(&unit, 99);
+    expect(awards.size() == 2, "level threshold, distinct promotion signal and air exclusion");
+    moving.domain = 2;
+    signals.unit_promotion_earned.Emit(&unit, 0);
+    expect(awards.back() == 23 && !a.techs.boost_triggered[24], "land at level threshold");
+    moving.domain = 0;
+    signals.unit_promotion_earned.Emit(&unit, 0);
+    expect(awards.back() == 24, "naval domain");
+
+    const auto owner = grants.FindBoostPlayer(1);
+    manager.OnPolicyEnacted(nullptr, 1, policy);
+    manager.OnPolicyEnacted(&*owner, -1, policy);
+    manager.OnPolicyEnacted(&*owner, 2, policy);
+    manager.OnPolicyEnacted(&*owner, 1, rule(40));
+    signals.policy_enacted.Emit(&first, 0);
+    expect(!a.techs.boost_triggered[40], "missing policy, unresolved slot and wildcard mismatch");
+    signals.policy_enacted.Emit(&first, 1);
+    expect(awards.back() == 40, "policy definition slot matches");
+
+    lookups.clear();
+    signals.research_agreement_declared.Emit(&first, &second);
+    game.config.slots[2].level = 0;
+    manager.OnResearchAgreement(&first, &second, rule(50));
+    manager.OnResearchAgreement(&second, &first, rule(50));
+    expect(lookups == IDs{1, 2, 2, 1} && awards.back() == 40, "resolve both, then require two majors");
+    game.config.slots[2].level = initialization::major;
+    signals.research_agreement_ended.Emit(&second, &first);
+    signals.research_agreement_ended.Emit(&second, &first);
+    manager.CheckNationalPark(1, {-1, -1}, rule(52));
+    signals.park_constructed.Emit(2, {0, 0});
+    expect(awards == IDs{15, -15, 23, 24, 40, -50, 50, 52, -51}, "agreement order, deduplication and park owner");
+    for (int award : awards) {
+        const auto& player = award > 0 ? a : b;
+        expect(player.techs.progress_q8[std::abs(award)] == 20 * 256, "owner receives half the research cost");
+    }
+    manager.Uninitialize();
+    expect(game.gameplay.GetCallCount() == draws && signals.unit_created.Empty() &&
+           signals.player_treasury_changed.Empty() && signals.unit_promotion_earned.Empty() &&
+           signals.policy_enacted.Empty() && signals.research_agreement_ended.Empty() &&
+           signals.park_constructed.Empty(), "no gameplay draws and all six signals detached");
+}
+
 void registration() {
     BoostFixture f;
     auto& m = f.manager;
@@ -1585,6 +1697,7 @@ int main(int argc, char** argv) {
         player_boosts();
         diplomatic_boosts();
         scenario_boosts();
+        event_boosts();
         registration();
         requirement_boosts();
     } catch (const std::exception& error) {
@@ -1595,10 +1708,5 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x283eae0 Manager::CreateComponent
 // XP2 test 0x2842390 Manager::PublishTelemetry
-// XP2 test 0x2843050 Manager::CheckGoldAndUnit
-// XP2 test 0x2843d60 Manager::CheckUnitLevel
-// XP2 test 0x2844070 Manager::CheckNationalPark
-// XP2 test 0x28447e0 Manager::OnResearchAgreement
-// XP2 test 0x2844c20 Manager::OnPolicyEnacted
 // XP2 test 0x2849d10 Manager::~Manager
 // XP2 test 0x2849d40 Manager::~Manager

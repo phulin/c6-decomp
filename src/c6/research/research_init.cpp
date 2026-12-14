@@ -2,6 +2,7 @@
 #include "c6/research/research_init.hpp"
 #include "c6/builder/builder.hpp"
 #include "c6/fixed_point.hpp"
+#include "c6/espionage.hpp"
 #include "c6/influence/influence.hpp"
 #include "c6/visibility/visibility.hpp"
 #include "c6/diplomacy/relations.hpp"
@@ -689,7 +690,21 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x28491c0
                 [this, row](Int owner, Int) { CheckGoldProfit(owner, row); }));
             break;
-        case 15: external(unit_created); external(gold_changed); break;
+        case 15:
+            if (live) {
+                keep(live->unit_created.Subscribe(
+                    // Linux XP2 RVA 0x2846f80
+                    [this, row](initialization::StartingUnit* unit, const found_city::Record*) {
+                        if (unit) CheckGoldAndUnit(unit->GetOwner(), row);
+                    }));
+                keep(treasury.Subscribe(
+                    // Linux XP2 RVA 0x2847080
+                    [this, row](Int owner, Int) { CheckGoldAndUnit(owner, row); }));
+            } else {
+                external(unit_created);
+                external(gold_changed);
+            }
+            break;
         case 16:
             keep(constructed.Subscribe(
                 // Linux XP2 RVA 0x2846ad0
@@ -733,7 +748,16 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2848570
                 [this, row](const BoostDistrict& district) { CheckNumCities(district, row); }));
             break;
-        case 23: case 24: external(unit_promoted); break;
+        case 23: case 24:
+            if (live) {
+                keep(live->unit_promotion_earned.Subscribe(
+                    // Linux XP2 RVA 0x2847ec0
+                    // Linux XP2 RVA 0x2848480
+                    [this, row](const initialization::StartingUnit* unit, Int promotion) {
+                        CheckUnitLevel(unit, promotion, row);
+                    }));
+            } else external(unit_promoted);
+            break;
         case 25:
             keep(signals.conquered_city.Subscribe(
                 // Linux XP2 RVA 0x2845890
@@ -840,7 +864,17 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2845c80
                 [this, row](Int owner, civics::CivicId id) { OnCulturvatedCivic(owner, id, row); }));
             break;
-        case 40: external(policy_enacted); break;
+        case 40:
+            if (live) {
+                keep(live->policy_enacted.Subscribe(
+                    // Linux XP2 RVA 0x2846710
+                    [this, row](const initialization::Player* player, Int type) {
+                        if (!player || type == -1) return;
+                        const auto owner = FindPlayer(player->GetID());
+                        OnPolicyEnacted(owner ? &*owner : nullptr, type, row);
+                    }));
+            } else external(policy_enacted);
+            break;
         case 41:
             keep(constructed.Subscribe(
                 // Linux XP2 RVA 0x2846440
@@ -894,10 +928,21 @@ void BoostManager::Initialize(BoostWorld* game) {
                 // Linux XP2 RVA 0x2847ce0
                 [this, row](const BoostCombat& result) { CheckKillSpecificUnit(result, row); }));
             break;
-        case 50: external(research_agreement); break;
+        case 50:
+            if (live) {
+                keep(live->research_agreement_ended.Subscribe(
+                    // Linux XP2 RVA 0x2846530
+                    [this, row](const initialization::Player* a, const initialization::Player* b) {
+                        OnResearchAgreement(a, b, row);
+                    }));
+            } else external(research_agreement);
+            break;
         case 51:
-            keep(signals.national_park.Subscribe(
-                // Linux XP2 RVA 0x2845aa0
+            if (live) {
+                keep(live->park_constructed.Subscribe(
+                    // Linux XP2 RVA 0x2845aa0
+                    [this, row](Int owner, PlotCoord) { TriggerFromPlayer(owner, row); }));
+            } else keep(signals.national_park.Subscribe(
                 [this, row](Int owner) { TriggerFromPlayer(owner, row); }));
             break;
         case 52:
@@ -1714,64 +1759,13 @@ void BoostManager::PublishTelemetry(const GameCore::Player::Instance * player, c
     ::xp2::unimplemented(0x2842390);
 }
 
-// XP2 pending 0x2843050
-void BoostManager::CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost) {
-    /* XP2 assembly
-    0x2843050: push   rbp
-    0x2843051: push   r15
-    0x2843053: push   r14
-    0x2843055: push   r12
-    0x2843057: push   rbx
-    0x2843058: sub    rsp,0x10
-    0x284305c: mov    r15,rdx
-    0x284305f: mov    r14,rdi
-    0x2843062: mov    edi,esi
-    0x2843064: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2843069: mov    r12,rax
-    0x284306c: mov    rdi,QWORD PTR [r15]
-    0x284306f: call   1f1ccd0 <GameCore::Definition::Boost::GetNumItems() const@plt>
-    0x2843074: mov    ebp,eax
-    0x2843076: mov    rdi,r12
-    0x2843079: call   1fb1030 <GameCore::Player::Instance::GetTreasury() const@plt>
-    0x284307e: lea    rbx,[rsp+0x8]
-    0x2843083: mov    rdi,rbx
-    0x2843086: mov    rsi,rax
-    0x2843089: call   1fb8cb0 <GameCore::Player::Treasury::GetGoldBalance() const@plt>
-    0x284308e: mov    rdi,rbx
-    0x2843091: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x2843096: cmp    ebp,eax
-    0x2843098: jge    28430e5
-    0x284309a: mov    rdi,r12
-    0x284309d: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x28430a2: mov    rbx,rax
-    0x28430a5: mov    rdi,QWORD PTR [r15]
-    0x28430a8: call   1e965c0 <GameCore::Definition::Boost::GetUnit1Reference() const@plt>
-    0x28430ad: mov    rdi,rax
-    0x28430b0: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
-    0x28430b5: mov    rdi,rbx
-    0x28430b8: mov    esi,eax
-    0x28430ba: call   1e77590 <GameCore::Player::Units::GetBuildUnit(GameCore::UnitTypes) const@plt>
-    0x28430bf: mov    ebx,eax
-    0x28430c1: mov    rdi,r12
-    0x28430c4: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x28430c9: mov    rdi,rax
-    0x28430cc: mov    esi,ebx
-    0x28430ce: call   1e04780 <GameCore::Player::Units::GetNumUnitsOfType(GameCore::UnitTypes) const@plt>
-    0x28430d3: test   eax,eax
-    0x28430d5: jle    28430e5
-    0x28430d7: mov    rdi,r14
-    0x28430da: mov    rsi,r15
-    0x28430dd: mov    rdx,r12
-    0x28430e0: call   1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    0x28430e5: add    rsp,0x10
-    0x28430e9: pop    rbx
-    0x28430ea: pop    r12
-    0x28430ec: pop    r14
-    0x28430ee: pop    r15
-    0x28430f0: pop    rbp
-    0x28430f1: ret
-    */
-    ::xp2::unimplemented(0x2843050);
+// Linux XP2 RVA 0x2843050
+void BoostManager::CheckGoldAndUnit(Int owner, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    if (!player) return;
+    const auto& units = LiveUnits(*player);
+    if (FixedPointT<8>::AsInt(units.treasury.GetGoldBalance()) <= row.num_items) return;
+    if (units.GetNumUnitsOfType(units.GetBuildUnit(row.unit)) > 0) TriggerBoost(row, &*player);
 }
 
 // Linux XP2 RVA 0x2843100
@@ -1788,68 +1782,20 @@ void BoostManager::CheckNumPolicies(const BoostPlayer* player, const BoostRule& 
         TriggerBoost(row, player);
 }
 
-// XP2 pending 0x2843d60
-void BoostManager::CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost) {
-    /* XP2 assembly
-    0x2843d60: push   rbp
-    0x2843d61: push   r15
-    0x2843d63: push   r14
-    0x2843d65: push   r12
-    0x2843d67: push   rbx
-    0x2843d68: mov    r12,rcx
-    0x2843d6b: mov    rbx,rsi
-    0x2843d6e: mov    r14,rdi
-    0x2843d71: mov    rdi,rbx
-    0x2843d74: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x2843d79: mov    edi,eax
-    0x2843d7b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2843d80: mov    r15,rax
-    0x2843d83: mov    rdi,rbx
-    0x2843d86: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x2843d8b: mov    rdi,rax
-    0x2843d8e: call   1f5d1b0 <GameCore::Unit::Experience::GetLevel() const@plt>
-    0x2843d93: mov    ebp,eax
-    0x2843d95: mov    rdi,QWORD PTR [r12]
-    0x2843d99: call   1f1ccd0 <GameCore::Definition::Boost::GetNumItems() const@plt>
-    0x2843d9e: cmp    ebp,eax
-    0x2843da0: jl     2843dfd
-    0x2843da2: mov    rdi,rbx
-    0x2843da5: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2843daa: test   eax,eax
-    0x2843dac: jne    2843dc4
-    0x2843dae: mov    rdi,QWORD PTR [r12]
-    0x2843db2: call   1e96500 <GameCore::Definition::Boost::GetBoostReference() const@plt>
-    0x2843db7: mov    rdi,rax
-    0x2843dba: call   1ed2af0 <GameCore::Definition::BoostName::GetBoostValue() const@plt>
-    0x2843dbf: cmp    eax,0x18
-    0x2843dc2: je     2843de7
-    0x2843dc4: mov    rdi,rbx
-    0x2843dc7: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2843dcc: cmp    eax,0x2
-    0x2843dcf: jne    2843dfd
-    0x2843dd1: mov    rdi,QWORD PTR [r12]
-    0x2843dd5: call   1e96500 <GameCore::Definition::Boost::GetBoostReference() const@plt>
-    0x2843dda: mov    rdi,rax
-    0x2843ddd: call   1ed2af0 <GameCore::Definition::BoostName::GetBoostValue() const@plt>
-    0x2843de2: cmp    eax,0x17
-    0x2843de5: jne    2843dfd
-    0x2843de7: mov    rdi,r14
-    0x2843dea: mov    rsi,r12
-    0x2843ded: mov    rdx,r15
-    0x2843df0: pop    rbx
-    0x2843df1: pop    r12
-    0x2843df3: pop    r14
-    0x2843df5: pop    r15
-    0x2843df7: pop    rbp
-    0x2843df8: jmp    1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    0x2843dfd: pop    rbx
-    0x2843dfe: pop    r12
-    0x2843e00: pop    r14
-    0x2843e02: pop    r15
-    0x2843e04: pop    rbp
-    0x2843e05: ret
-    */
-    ::xp2::unimplemented(0x2843d60);
+// Linux XP2 RVA 0x2843d60
+void BoostManager::CheckUnitLevel(const initialization::StartingUnit* unit, Int, const BoostRule& row) const {
+    if (!unit) return;
+    const auto owner = unit->GetOwner();
+    const auto player = FindPlayer(owner);
+    if (!player) return;
+    const auto& roster = LiveUnits(*player);
+    auto* grants = roster.grants;
+    if (!grants || !grants->experience) throw std::logic_error("unit level boost requires live experience");
+    auto& current = grants->players.at(owner).units.at(unit->id);
+    if (&current != unit || grants->GetExperience(current).GetLevel() < row.num_items) return;
+    const auto domain = roster.movement.units.at(unit->id).GetDomain();
+    if ((domain == 0 && row.kind == 24) || (domain == 2 && row.kind == 23))
+        TriggerBoost(row, &*player);
 }
 
 // Linux XP2 RVA 0x2843fb0
@@ -1859,25 +1805,10 @@ void BoostManager::CheckNumCityStatesSuzerain(const BoostPlayer* player, const B
         TriggerBoost(row, player);
 }
 
-// XP2 pending 0x2844070
-void BoostManager::CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost) {
-    /* XP2 assembly
-    0x2844070: push   r14
-    0x2844072: push   rbx
-    0x2844073: push   rax
-    0x2844074: mov    r14,rcx
-    0x2844077: mov    rbx,rdi
-    0x284407a: mov    edi,esi
-    0x284407c: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2844081: mov    rdi,rbx
-    0x2844084: mov    rsi,r14
-    0x2844087: mov    rdx,rax
-    0x284408a: add    rsp,0x8
-    0x284408e: pop    rbx
-    0x284408f: pop    r14
-    0x2844091: jmp    1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    */
-    ::xp2::unimplemented(0x2844070);
+// Linux XP2 RVA 0x2844070
+void BoostManager::CheckNationalPark(Int owner, PlotCoord, const BoostRule& row) const {
+    const auto player = FindPlayer(owner);
+    TriggerBoost(row, player ? &*player : nullptr);
 }
 
 // Linux XP2 RVA 0x2844120
@@ -1907,117 +1838,23 @@ void BoostManager::CheckResourceRevealed(Int owner, const BoostRule& row) const 
     }
 }
 
-// XP2 pending 0x28447e0
-void BoostManager::OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost) {
-    /* XP2 assembly
-    0x28447e0: push   rbp
-    0x28447e1: push   r15
-    0x28447e3: push   r14
-    0x28447e5: push   r13
-    0x28447e7: push   r12
-    0x28447e9: push   rbx
-    0x28447ea: push   rax
-    0x28447eb: mov    r14,rcx
-    0x28447ee: mov    rbx,rdx
-    0x28447f1: mov    rbp,rsi
-    0x28447f4: mov    r15,rdi
-    0x28447f7: mov    rdi,rbp
-    0x28447fa: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x28447ff: mov    edi,eax
-    0x2844801: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2844806: mov    r12,rax
-    0x2844809: mov    rdi,rbx
-    0x284480c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2844811: mov    edi,eax
-    0x2844813: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2844818: mov    r13,rax
-    0x284481b: mov    rdi,rbp
-    0x284481e: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x2844823: test   al,al
-    0x2844825: je     284485d
-    0x2844827: mov    rdi,rbx
-    0x284482a: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x284482f: test   al,al
-    0x2844831: je     284485d
-    0x2844833: mov    rdi,r15
-    0x2844836: mov    rsi,r14
-    0x2844839: mov    rdx,r12
-    0x284483c: call   1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    0x2844841: mov    rdi,r15
-    0x2844844: mov    rsi,r14
-    0x2844847: mov    rdx,r13
-    0x284484a: add    rsp,0x8
-    0x284484e: pop    rbx
-    0x284484f: pop    r12
-    0x2844851: pop    r13
-    0x2844853: pop    r14
-    0x2844855: pop    r15
-    0x2844857: pop    rbp
-    0x2844858: jmp    1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    0x284485d: add    rsp,0x8
-    0x2844861: pop    rbx
-    0x2844862: pop    r12
-    0x2844864: pop    r13
-    0x2844866: pop    r14
-    0x2844868: pop    r15
-    0x284486a: pop    rbp
-    0x284486b: ret
-    */
-    ::xp2::unimplemented(0x28447e0);
+// Linux XP2 RVA 0x28447e0
+void BoostManager::OnResearchAgreement(const initialization::Player* first, const initialization::Player* second,
+                                       const BoostRule& row) const {
+    if (!first || !second) return;
+    const auto a = FindPlayer(first->GetID());
+    const auto b = FindPlayer(second->GetID());
+    if (!a || !b || !a->major || !b->major) return;
+    TriggerBoost(row, &*a);
+    TriggerBoost(row, &*b);
 }
 
-// XP2 pending 0x2844c20
-void BoostManager::OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost) {
-    /* XP2 assembly
-    0x2844c20: push   r15
-    0x2844c22: push   r14
-    0x2844c24: push   r13
-    0x2844c26: push   r12
-    0x2844c28: push   rbx
-    0x2844c29: mov    r14,rcx
-    0x2844c2c: mov    ebx,edx
-    0x2844c2e: mov    r12,rsi
-    0x2844c31: mov    r15,rdi
-    0x2844c34: test   r12,r12
-    0x2844c37: je     2844c7c
-    0x2844c39: cmp    ebx,0xffffffff
-    0x2844c3c: je     2844c7c
-    0x2844c3e: call   1e958b0 <GameCore::Definitions::GetPolicyDefinitions()@plt>
-    0x2844c43: mov    rdi,rax
-    0x2844c46: mov    esi,ebx
-    0x2844c48: call   1e36410 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Policy>::At(unsigned int) const@plt>
-    0x2844c4d: mov    rbx,rax
-    0x2844c50: mov    rdi,QWORD PTR [r14]
-    0x2844c53: call   1e5ec20 <GameCore::Definition::Boost::GetGovernmentSlotType() const@plt>
-    0x2844c58: mov    r13,rax
-    0x2844c5b: test   rbx,rbx
-    0x2844c5e: je     2844c7c
-    0x2844c60: test   r13,r13
-    0x2844c63: je     2844c7c
-    0x2844c65: mov    rdi,rbx
-    0x2844c68: call   1f05cc0 <GameCore::Definition::Policy::GetGovernmentSlotType() const@plt>
-    0x2844c6d: mov    rdi,r13
-    0x2844c70: mov    rsi,rax
-    0x2844c73: call   1fb52f0 <strcmp@plt>
-    0x2844c78: test   eax,eax
-    0x2844c7a: je     2844c86
-    0x2844c7c: pop    rbx
-    0x2844c7d: pop    r12
-    0x2844c7f: pop    r13
-    0x2844c81: pop    r14
-    0x2844c83: pop    r15
-    0x2844c85: ret
-    0x2844c86: mov    rdi,r15
-    0x2844c89: mov    rsi,r14
-    0x2844c8c: mov    rdx,r12
-    0x2844c8f: pop    rbx
-    0x2844c90: pop    r12
-    0x2844c92: pop    r13
-    0x2844c94: pop    r14
-    0x2844c96: pop    r15
-    0x2844c98: jmp    1f3e8d0 <GameCore::Boost::Manager::TriggerBoost(GameCore::Definition::Boost const* const&, GameCore::Player::Instance*)@plt>
-    */
-    ::xp2::unimplemented(0x2844c20);
+// Linux XP2 RVA 0x2844c20
+void BoostManager::OnPolicyEnacted(const BoostPlayer* player, Int policy, const BoostRule& row) const {
+    if (!player || policy == -1 || !parent || !parent->policies) return;
+    const auto& definitions = parent->policies->policies;
+    if (static_cast<std::size_t>(policy) < definitions.size() && row.government_slot_type != -1 &&
+        definitions[policy].type == row.government_slot_type) TriggerBoost(row, player);
 }
 
 // Linux XP2 RVA 0x2844e70
