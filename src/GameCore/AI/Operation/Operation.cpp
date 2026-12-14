@@ -1773,29 +1773,9 @@ void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
     }
 }
 
-// XP2 pending 0x2162f10
+// Linux XP2 RVA 0x2162f10
 bool Operation::IsActive() const {
-    /* XP2 assembly
-    0x2162f10: push   rbx
-    0x2162f11: mov    rbx,rdi
-    0x2162f14: lea    rdi,[rbx+0x2d8]
-    0x2162f1b: lea    rsi,[rip+0xcc938e]        # 2e2c2b0 <GameCore::INVALID_ID>
-    0x2162f22: call   1f5e4e0 <FAutoVariable<unsigned int, GameCore::AI::Operation::Operation>::operator!=(unsigned int const&) const@plt>
-    0x2162f27: test   al,al
-    0x2162f29: je     2162f4d
-    0x2162f2b: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2162f32: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x2162f37: mov    esi,DWORD PTR [rbx+0x2e8]
-    0x2162f3d: mov    rdi,rax
-    0x2162f40: call   1e870d0 <GameCore::AI::Control::Manager::Find(unsigned int)@plt>
-    0x2162f45: test   rax,rax
-    0x2162f48: setne  al
-    0x2162f4b: jmp    2162f4f
-    0x2162f4d: xor    eax,eax
-    0x2162f4f: pop    rbx
-    0x2162f50: ret
-    */
-    xp2::unimplemented(0x2162f10);
+    return m_treeControlId != UINT32_MAX && m_player->GetAiControlManager().Find(m_treeControlId);
 }
 
 // Linux XP2 RVA 0x2162f60

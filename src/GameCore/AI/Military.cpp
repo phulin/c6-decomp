@@ -1258,88 +1258,16 @@ GameCore::AI::Operation::Operation * Military::StartEmergencyOperation(unsigned 
     xp2::unimplemented(0x2147e70);
 }
 
-// XP2 pending 0x2148300
+// Linux XP2 RVA 0x2148300
 bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, GameCore::PlotCoord location, int range) const {
-    /* XP2 assembly
-    0x2148300: push   rbp
-    0x2148301: push   r15
-    0x2148303: push   r14
-    0x2148305: push   r13
-    0x2148307: push   r12
-    0x2148309: push   rbx
-    0x214830a: sub    rsp,0x18
-    0x214830e: mov    DWORD PTR [rsp],r8d
-    0x2148312: mov    r12,rcx
-    0x2148315: mov    DWORD PTR [rsp+0x4],edx
-    0x2148319: mov    r13d,esi
-    0x214831c: mov    rbx,rdi
-    0x214831f: add    rbx,0x1c0
-    0x2148326: mov    rdi,rbx
-    0x2148329: call   1ecb910 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::begin() const@plt>
-    0x214832e: mov    QWORD PTR [rsp+0x10],rax
-    0x2148333: mov    rdi,rbx
-    0x2148336: call   1f50010 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::end() const@plt>
-    0x214833b: mov    QWORD PTR [rsp+0x8],rax
-    0x2148340: lea    rdi,[rsp+0x10]
-    0x2148345: lea    rsi,[rsp+0x8]
-    0x214834a: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x214834f: test   al,al
-    0x2148351: je     21483fb
-    0x2148357: lea    rbx,[rsp+0x10]
-    0x214835c: lea    rbp,[rsp+0x8]
-    0x2148361: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2148370: mov    rdi,rbx
-    0x2148373: call   1e8f560 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x2148378: mov    r14,rax
-    0x214837b: mov    rdi,r14
-    0x214837e: call   1f45910 <GameCore::AI::Operation::Operation::IsActive() const@plt>
-    0x2148383: test   al,al
-    0x2148385: je     21483e0
-    0x2148387: mov    rdi,r14
-    0x214838a: call   1ec51a0 <GameCore::AI::Operation::Operation::GetEnemyPlayer() const@plt>
-    0x214838f: cmp    eax,r13d
-    0x2148392: jne    21483e0
-    0x2148394: cmp    BYTE PTR [rsp+0x4],0x0
-    0x2148399: je     21483a7
-    0x214839b: mov    rdi,r14
-    0x214839e: call   1e58290 <GameCore::AI::Operation::Operation::IsReady() const@plt>
-    0x21483a3: test   al,al
-    0x21483a5: je     21483e0
-    0x21483a7: mov    rdi,r12
-    0x21483aa: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x21483af: test   al,al
-    0x21483b1: je     214840c
-    0x21483b3: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21483b8: mov    r15,rax
-    0x21483bb: mov    rdi,r14
-    0x21483be: call   1efd1a0 <GameCore::AI::Operation::Operation::GetTargetPoint() const@plt>
-    0x21483c3: mov    rdi,r15
-    0x21483c6: mov    rsi,r12
-    0x21483c9: mov    rdx,rax
-    0x21483cc: call   1efc160 <GameCore::Map::IInstance::GetPlotDistance(GameCore::PlotCoord const&, GameCore::PlotCoord const&) const@plt>
-    0x21483d1: cmp    eax,DWORD PTR [rsp]
-    0x21483d4: jle    214840c
-    0x21483d6: cs nop WORD PTR [rax+rax*1+0x0]
-    0x21483e0: mov    rdi,rbx
-    0x21483e3: call   1e30650 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21483e8: mov    rdi,rbx
-    0x21483eb: mov    rsi,rbp
-    0x21483ee: call   1edbe30 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::const_iterator const&)@plt>
-    0x21483f3: test   al,al
-    0x21483f5: jne    2148370
-    0x21483fb: xor    eax,eax
-    0x21483fd: add    rsp,0x18
-    0x2148401: pop    rbx
-    0x2148402: pop    r12
-    0x2148404: pop    r13
-    0x2148406: pop    r14
-    0x2148408: pop    r15
-    0x214840a: pop    rbp
-    0x214840b: ret
-    0x214840c: mov    al,0x1
-    0x214840e: jmp    21483fd
-    */
-    xp2::unimplemented(0x2148300);
+    for (const auto& [slot, operation] : m_activeOperations.rows) {
+        if (!operation.IsActive() || operation.GetEnemyPlayer() != player) continue;
+        if (mustBeReady && !operation.IsReady()) continue;
+        if (!location.IsValid() ||
+            m_player->game->map->GetPlotDistance(location, operation.GetTargetPoint()) <= range)
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2148410

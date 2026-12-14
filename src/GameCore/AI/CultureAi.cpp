@@ -2216,27 +2216,10 @@ GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) c
     xp2::unimplemented(0x202d110);
 }
 
-// XP2 pending 0x202d150
+// Linux XP2 RVA 0x202d150
 int CultureAi::GetBestParkSpot() const {
-    /* XP2 assembly
-    0x202d150: push   rbx
-    0x202d151: mov    rbx,rdi
-    0x202d154: add    rbx,0x320
-    0x202d15b: mov    rdi,rbx
-    0x202d15e: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
-    0x202d163: test   eax,eax
-    0x202d165: je     202d175
-    0x202d167: xor    esi,esi
-    0x202d169: mov    rdi,rbx
-    0x202d16c: call   1ee5c40 <eastl::vector<int, eastl::allocator>::at(unsigned int) const@plt>
-    0x202d171: mov    eax,DWORD PTR [rax]
-    0x202d173: pop    rbx
-    0x202d174: ret
-    0x202d175: mov    eax,0xffffffff
-    0x202d17a: pop    rbx
-    0x202d17b: ret
-    */
-    xp2::unimplemented(0x202d150);
+    const auto& spots = m_nationalParkSpots.m_value;
+    return spots.empty() ? -1 : spots.at(0);
 }
 
 // XP2 pending 0x202d180

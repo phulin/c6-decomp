@@ -12,8 +12,15 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <utility>
 
@@ -327,12 +334,12 @@ void CityBuild::UpdateWorkingContract() {
 }
 
 // Linux XP2 RVA 0x1fe4a90
-bool CityBuild::IsUnderThreat() const { return threat >= 0; }
+bool CityBuild::IsUnderThreat() const { return GetCityThreat() >= 0; }
 
 // Linux XP2 RVA 0x1fdf250
 bool CityBuild::DefensiveBuildsOnly() const {
     return manager.war_footing || (IsUnderThreat() &&
-        (manager.roster.player.world.state(city()).garrison_damage > 0 || under_attack));
+        (manager.roster.player.world.state(city()).garrison_damage > 0 || m_underAttack.m_value));
 }
 
 // Linux XP2 RVA 0x1fdaa10
@@ -452,7 +459,7 @@ void CityBuild::UpdateBuildQueueForThreat() {
     }
     // War footing can cancel a contract, but clearing all orders also
     // requires this city to be threatened and damaged or under attack.
-    if (!IsUnderThreat() || (manager.roster.player.world.state(city()).garrison_damage <= 0 && !under_attack))
+    if (!IsUnderThreat() || (manager.roster.player.world.state(city()).garrison_damage <= 0 && !m_underAttack.m_value))
         return;
     if (working) working->FailContract();
     queue.RemoveAll();
@@ -487,7 +494,7 @@ void CityBuild::CheckForThreat() {
             std::span<const Simulation::BuildingDefinition>{}, world.pressure);
     }
     tree->SetPresentValue(value);
-    tree->SetRecruitPriority(GameCore::AI::Control::ControlPriority{threat});
+    tree->SetRecruitPriority(m_cityThreat.m_value);
 }
 
 // Linux XP2 RVA 0x1fdd100
@@ -495,7 +502,7 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
     if (priority != at_priority) return;
     const auto& game = manager.roster.player.world.cities.grants.game;
     if (game.config.slots.at(city().key.owner).level == Simulation::Initialization::free_cities) {
-        threat = manager.calculate_threat(*this);
+        m_cityThreat.m_value = CalculateIsUnderThreat();
         return;
     }
     if (first) {
@@ -510,12 +517,12 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
             } else if (!manager.tree_exists(tree)) tree = Simulation::AICities::none;
         }
         Simulation::AICities::run(Simulation::AICities::Step::district_values, *this);
-        threat = manager.calculate_threat(*this);
+        m_cityThreat.m_value = CalculateIsUnderThreat();
         if (!evaluators.empty()) AnalyzeTerrain();
         Simulation::AICities::run(Simulation::AICities::Step::terrain, *this);
         AnalyzeCityPlots();
         CalculateFoodCurve();
-        Simulation::AICities::run(Simulation::AICities::Step::defenders, *this);
+        if (city().IsCityState(game)) CalculateDefendersNeeded();
         Simulation::AICities::run(Simulation::AICities::Step::best_units, *this);
     }
     if (Simulation::AICities::owner(manager).human) return;
@@ -532,7 +539,7 @@ void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first
 bool CityBuild::DoTurn(Simulation::AICities::Int at_priority) {
     if (priority != at_priority) return true;
     if (!city().queue.Front()) QueueNextBuild();
-    if (threat != -1) {
+    if (GetCityThreat() != -1) {
         Simulation::AICities::Int unit = GetBestUnitToBuild(-1);
         if (!Simulation::AICities::owner(manager).human) {
             while (unit != -1 && manager.economy.TryPurchaseUnit(manager, &city(), unit, 0))
@@ -690,7 +697,7 @@ void CityBuild::QueueNextBuild() {
     }
     std::erase(contracts, nullptr);
     const bool defense = manager.war_footing || (IsUnderThreat() &&
-        (manager.roster.player.world.state(city()).garrison_damage != 0 || under_attack));
+        (manager.roster.player.world.state(city()).garrison_damage != 0 || m_underAttack.m_value));
     Simulation::AICities::Int bv = 0, pv = 0, uv = 0;
     const Simulation::AICities::Int building = GetBestBuilding(bv, true, defense);
     const Simulation::AICities::Int project = defense ? -1 : GetBestProject(pv);
@@ -4477,7 +4484,21 @@ void CityBuild::PostAutoArchiveCreate() {
     ::xp2::unimplemented(0x1fda8f0);
 }
 
-// XP2 pending 0x1fdb870
+namespace {
+void setDefenderRole(CityManager& manager, Unit::Instance& unit, int role, int cityId) {
+    unit.ai_type = role;
+    auto* control = manager.roster.manager.ai_control;
+    if (auto* view = control ? control->findUnit(unit.GetID()) : nullptr) {
+        view->controller = unit.GetAiController();
+        view->SetAIType(role);
+        view->SetBarbarianTribeIndex(cityId);
+    } else {
+        unit.barbarian_tribe = cityId;
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x1fdb870
 void CityBuild::CalculateDefendersNeeded() {
     /* XP2 assembly
     0x1fdb870: push   rbp
@@ -4844,10 +4865,58 @@ void CityBuild::CalculateDefendersNeeded() {
     0x1fdbdfd: mov    rdi,rbx
     0x1fdbe00: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x1fdb870);
+    auto& record = city();
+    auto& world = manager.roster.player.world.cities;
+    auto& player = world.grants.game.players.at(record.GetOwner());
+    const auto& values = (yields ? *yields : record.yields.value()).rules.defs;
+    const auto weight = values.NormalizePseudoYields({256},
+        values.PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER"), &player, -1);
+    const auto root = FixedPointT<8>::FromFloat(std::sqrt(float(record.city.GetPopulation())));
+    m_desiredDefenders.m_value = FixedPointT<8>::AsInt(int((std::int64_t(weight.raw) * root) >> 8));
+
+    auto& roster = manager.roster.grants;
+    std::vector<Unit::Instance*> defenders;
+    auto reservedForPark = [&](const Unit::Instance& unit) {
+        return unit.park_charges > 0 && player.culture_ai && player.GetCultureAI().GetBestParkSpot() >= 0;
+    };
+    auto release = [&](Unit::Instance& unit) { setDefenderRole(manager, unit, 3, -1); };
+    for (auto& [slot, unit] : roster.units) {
+        if (unit.ai_type != 4 || unsigned(unit.GetBarbarianTribeIndex()) != record.GetID()) continue;
+        if (reservedForPark(unit)) release(unit);
+        else defenders.push_back(&unit);
+    }
+    auto weakest = [&] {
+        return std::ranges::min_element(defenders, {}, [](const Unit::Instance* unit) {
+            return unit->health.GetCombat(false);
+        });
+    };
+    auto replace = weakest();
+    for (auto& [slot, unit] : roster.units) {
+        if (unit.ai_type == 3) {
+            if (unit.GetAiController() != UINT32_MAX) continue;
+        } else if (roster.GetCount() <= 2u * world.players.at(record.GetOwner()).GetList().size() || unit.ai_type != 2 ||
+                   UnitProduction::DefaultUnitAi(UnitTypes(unit.GetType())) != UnitAITypes{3}) {
+            continue;
+        }
+        const auto domain = world.grants.types.at(unit.GetType()).domain;
+        if (domain != 2 && (domain != 0 || !world.IsCoastalLand(*record.GetPlot(*world.grants.game.map), -1)))
+            continue;
+        if (reservedForPark(unit)) continue;
+        if (int(defenders.size()) >= m_desiredDefenders.m_value) {
+            if (replace == defenders.end() ||
+                (*replace)->health.GetCombat(false) >= unit.health.GetCombat(false)) continue;
+            release(**replace);
+            defenders.erase(replace);
+        }
+        // Automatic reassignment preserves the controller.
+        setDefenderRole(manager, unit, 4, int(record.GetID()));
+        defenders.push_back(&unit);
+        replace = weakest();
+    }
+    m_defendersNeeded.m_value = Simulation::AICities::sub(m_desiredDefenders.m_value, int(defenders.size()));
 }
 
-// XP2 pending 0x1fdd340
+// Linux XP2 RVA 0x1fdd340
 GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     /* XP2 assembly
     0x1fdd340: push   rbp
@@ -5303,7 +5372,74 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     0x1fdd9f7: mov    rdi,rbx
     0x1fdd9fa: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x1fdd340);
+    using Priority = Control::ControlPriority;
+    auto& record = city();
+    auto& grants = manager.roster.player.world.cities.grants;
+    auto& game = grants.game;
+    const int owner = record.GetOwner();
+    const auto& player = game.players.at(owner);
+    m_underAttack.m_value = false;
+    if (!player.external_targets || !manager.district_strength) return Priority{-1};
+    const auto* center = record.GetDistrict();
+    if (!center || !center->defenses) return Priority{-1};
+    const auto& targets = player.GetTargets();
+    const auto& knowledge = targets.GetKnowledgeBase();
+    const auto& production = *record.GetDistricts().production;
+    const auto* sites = production.player.sites;
+    const auto defenses = sites && sites->city_defenses ? sites->city_defenses(record) : Simulation::CityDefenses{};
+    const auto location = record.GetLocation();
+    const Simulation::CityRangeAttack::District district{{owner, center->id}, location, record,
+        *center->defenses, defenses, {}, center->IsComplete(), center->IsPillaged(), nullptr, manager.district_strength};
+    const int defense = district.GetDefenseStrength(true);
+    const int damage = center->defenses->GetDamage(Simulation::Defense::garrison);
+    const auto* state = game.player_lifecycle.diplomacy;
+    const auto* relations = state ? &state->contacts.relations : nullptr;
+    const auto* diplomacy = player.GetDiplomacy();
+    const auto* wars = relations ? relations : targets.relations;
+    std::vector<CivKnowledge::ArmyUnitInfo> army;
+    for (int other : game.GetAliveIDs()) {
+        if (other == owner || (relations && relations->HasDeclaredFriendship(owner, other))) continue;
+        const bool barbarian = game.IsBarbarian(other);
+        const bool war = !barbarian && wars && wars->IsAtWar(owner, other);
+        const bool hostile = war || barbarian || (diplomacy &&
+            ((relations && diplomacy->HasBeenDenouncedBy(other, *relations)) || diplomacy->HasDenounced(other)));
+        const int margin = hostile ? 5 * 256 : std::max(20 * 256, district.GetBaseDefenseStrengthModifiers(false));
+        const bool major = game.IsMajor(other);
+        if (!major && !barbarian && !war) continue;
+        const auto opponent = PlayerTypes(other);
+        if (damage <= 0 && player.military_ai &&
+            player.GetMilitaryAI().HasActiveOperationAgainst(opponent, false, location, 5)) continue;
+        if (knowledge.GetArmyAt(opponent, location, major ? 5 : 3, army, 0, 2, false) <= 0) continue;
+
+        unsigned strength = 0;
+        for (const auto& entry : army) {
+            const auto* unit = Definitions::GetUnitDefinitions().At(unsigned(entry.UnitType));
+            if (!unit) throw std::logic_error("missing observed unit definition");
+            const int bombard = unit->GetBombard();
+            const int ranged = unit->GetRangedCombat();
+            const int power = std::max({unit->GetCombat(), ranged, bombard > 0 ? int(unsigned(bombard) + 20u) : 0});
+            const auto* pseudo = unit->GetPseudoYieldReference();
+            if (pseudo && int(pseudo->GetCollectionIndex()) == production.world.defs.PseudoYieldIndex("PSEUDOYIELD_UNIT_EXPLORER"))
+                continue;
+            const int cutoff = Simulation::AICities::sub(defense, (ranged > 0 ? 15 : 5) * 256);
+            if (bombard <= 0 && int(unsigned(power) << 8) <= cutoff) continue;
+            if (barbarian && grants.barbarians && grants.barbarians->IsDefender(int(entry.UnitType))) continue;
+            strength += (unsigned(power) * entry.Num) << 8;
+        }
+
+        knowledge.GetArmyAt(opponent, location, 2, army, 5, 2, false);
+        unsigned nearby = 0;
+        for (const auto& entry : army) nearby += entry.Num;
+        if (int(nearby) > 2) m_underAttack.m_value = true;
+        if (!(war && m_underAttack.m_value) && int(strength) < int(unsigned(defense) + margin)) continue;
+
+        const auto* buildings = record.GetBuildQueue().effects.buildings;
+        const bool wonder = buildings && record.GetBuildings().HasAnyWonders(buildings->definitions);
+        const int value = 2 + (record.GetDistricts().GetList().size() > 2) + 2 * record.IsCapital() +
+            wonder + record.city.GetPopulation() / 5;
+        return Priority(hostile ? value : std::min(value, 1));
+    }
+    return Priority{-1};
 }
 
 // XP2 pending 0x1fdda00
@@ -7603,30 +7739,10 @@ bool CityBuild::DesiresGarrison(const GameCore::Unit::Instance * unit) const {
     ::xp2::unimplemented(0x1fe0830);
 }
 
-// XP2 pending 0x1fe08f0
+// Linux XP2 RVA 0x1fe08f0
 void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
-    /* XP2 assembly
-    0x1fe08f0: push   r14
-    0x1fe08f2: push   rbx
-    0x1fe08f3: push   rax
-    0x1fe08f4: mov    rbx,rsi
-    0x1fe08f7: mov    r14,rdi
-    0x1fe08fa: mov    esi,0xffffffff
-    0x1fe08ff: mov    rdi,rbx
-    0x1fe0902: call   1e67db0 <GameCore::Unit::Instance::SetAiController(unsigned int)@plt>
-    0x1fe0907: mov    esi,0x4
-    0x1fe090c: mov    rdi,rbx
-    0x1fe090f: call   1e5f180 <GameCore::Unit::Instance::SetAIType(GameCore::UnitAITypes)@plt>
-    0x1fe0914: mov    rdi,QWORD PTR [r14+0x98]
-    0x1fe091b: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x1fe0920: mov    rdi,rbx
-    0x1fe0923: mov    esi,eax
-    0x1fe0925: add    rsp,0x8
-    0x1fe0929: pop    rbx
-    0x1fe092a: pop    r14
-    0x1fe092c: jmp    1f321f0 <GameCore::Unit::Instance::SetBarbarianTribeIndex(int)@plt>
-    */
-    ::xp2::unimplemented(0x1fe08f0);
+    defender->SetAiController(UINT32_MAX);
+    setDefenderRole(manager, *defender, 4, int(city().GetID()));
 }
 
 // Linux XP2 RVA 0x1fe0940
@@ -7792,22 +7908,14 @@ GameCore::FixedPoint CityBuild::GetCityYield(GameCore::YieldTypes yield) const {
     ::xp2::unimplemented(0x20ddd60);
 }
 
-// XP2 pending 0x214f1e0
+// Linux XP2 RVA 0x214f1e0
 int CityBuild::DefendersNeeded() const {
-    /* XP2 assembly
-    0x214f1e0: mov    eax,DWORD PTR [rdi+0x128]
-    0x214f1e6: ret
-    */
-    ::xp2::unimplemented(0x214f1e0);
+    return m_defendersNeeded.m_value;
 }
 
-// XP2 pending 0x21d52e0
+// Linux XP2 RVA 0x21d52e0
 int CityBuild::GetCityThreat() const {
-    /* XP2 assembly
-    0x21d52e0: mov    eax,DWORD PTR [rdi+0xe0]
-    0x21d52e6: ret
-    */
-    ::xp2::unimplemented(0x21d52e0);
+    return int(m_cityThreat.m_value);
 }
 
 // XP2 pending 0x21d68c0

@@ -74,7 +74,6 @@ public:
     GameCore::AI::Operation::Operation * StartMilitaryOperation(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
     // XP2 declaration 0x2147e70
     GameCore::AI::Operation::Operation * StartEmergencyOperation(unsigned int operationTypeHash, const String::Basic & targetType, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
-    // XP2 declaration 0x2148300
     bool HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, GameCore::PlotCoord location, int range) const;
     const GameCore::AI::Operation::Operation * GetOperation(unsigned id) const;
     GameCore::AI::Operation::Operation * EditOperation(unsigned id);

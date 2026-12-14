@@ -17,6 +17,8 @@
 #include <memory>
 #include <vector>
 
+namespace Simulation::CityRangeAttack { struct DistrictStrength; }
+
 namespace Simulation::AICities {
 
 using Int = std::int32_t;
@@ -269,7 +271,7 @@ struct Trigger {
 // Supplied callees operate on the same city, score arrays and event trees.
 // No callback may remove a city during an active manager traversal.
 enum class Step {
-    district_values, terrain, defenders, best_units
+    district_values, terrain, best_units
 };
 
 }
@@ -279,8 +281,19 @@ namespace GameCore::AI {
 struct CityBuild {
     CityManager& manager;
     Simulation::AICities::Id id;
-    Simulation::AICities::Int priority = 2, threat = -1;
-    bool under_attack = false, done_off_turn = false;
+    Simulation::AICities::Int priority = 2;
+    bool done_off_turn = false;
+    FAutoVariable<Control::ControlPriority, CityBuild> m_cityThreat{};
+    FAutoVariable<bool, CityBuild> m_underAttack{};
+    FAutoVariable<int, CityBuild> m_desiredDefenders{}, m_defendersNeeded{};
+    CityBuild(CityManager& owner, Simulation::AICities::Id cityId) : manager(owner), id(cityId) {
+        m_cityThreat.m_value = Control::ControlPriority{-1};
+    }
+    void setThreatState(Control::ControlPriority level, bool attack) {
+        m_cityThreat.m_value = level;
+        m_underAttack.m_value = attack;
+    }
+    bool underAttack() const { return m_underAttack.m_value; }
     Simulation::AICities::Int power_surplus_q8 = 0, default_value_q8 = 0;
     std::vector<Simulation::AICities::Handle> contracts{};
     Simulation::AICities::Handle working{};
@@ -389,9 +402,7 @@ public:
     void LogAnalyzedPlots();
     // XP2 declaration 0x1fda8f0
     void PostAutoArchiveCreate();
-    // XP2 declaration 0x1fdb870
     void CalculateDefendersNeeded();
-    // XP2 declaration 0x1fdd340
     GameCore::AI::Control::ControlPriority CalculateIsUnderThreat();
     // XP2 declaration 0x1fdda00
     void CalculateDistrictValues();
@@ -435,7 +446,6 @@ public:
     void GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, std::vector<unsigned int> & itemHashes, std::vector<int> & scores) const;
     // XP2 declaration 0x1fe0830
     bool DesiresGarrison(const GameCore::Unit::Instance * unit) const;
-    // XP2 declaration 0x1fe08f0
     void AssignDefender(GameCore::Unit::Instance * defender);
     FixedPointT<8> BestExpectedYieldFor(GameCore::BuildingTypes building) const;
     // XP2 declaration 0x1fe09a0
@@ -454,9 +464,7 @@ public:
     GameCore::FixedPoint GetCityPseudoYield(GameCore::PseudoYieldTypes yield) const;
     // XP2 declaration 0x20ddd60
     GameCore::FixedPoint GetCityYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x214f1e0
     int DefendersNeeded() const;
-    // XP2 declaration 0x21d52e0
     int GetCityThreat() const;
     // XP2 declaration 0x21d68c0
     GameCore::FixedPoint GetCityBaseYield(GameCore::YieldTypes yield) const;
@@ -559,7 +567,7 @@ struct CityManager {
     // Bind inputs whenever a new city appears in the live player store.
     std::function<void(CityBuild&)> configure{};
     std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
-    std::function<Simulation::AICities::Int(CityBuild&)> calculate_threat{};
+    const Simulation::CityRangeAttack::DistrictStrength* district_strength = nullptr;
     std::function<bool(Simulation::AICities::Id)> tree_exists{};
     std::function<bool(const GameCore::Map::IInstance::Plot*, Simulation::AICities::Int improvement, Simulation::AICities::Int owner, bool)> can_improve{};
     std::function<bool(Simulation::AICities::Int building, bool)> anyone_building{};

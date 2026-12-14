@@ -10,7 +10,6 @@
 // XP2 test 0x202cf80 CultureAi::EstimatedTimeToResearch
 // XP2 test 0x202d070 CultureAi::IncreasePriority
 // XP2 test 0x202d110 CultureAi::GetValueOfPolicy
-// XP2 test 0x202d150 CultureAi::GetBestParkSpot
 // XP2 test 0x202d180 CultureAi::GetBestParkTourism
 // XP2 test 0x202d250 CultureAi::VoteForWorldCongressResolution
 // XP2 test 0x202de80 CultureAi::BidOnWorldCongressResolution

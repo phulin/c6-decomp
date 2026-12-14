@@ -11,7 +11,6 @@
 // XP2 test 0x215d580 Operation::ModifyDefinitionList
 // XP2 test 0x215d5b0 Operation::GetNeededUnit
 // XP2 test 0x215de60 Operation::SyncTeamDefs
-// XP2 test 0x2162f10 Operation::IsActive
 // XP2 test 0x2163060 Operation::IsFullStrength
 // XP2 test 0x21630f0 Operation::IsFinished
 // XP2 test 0x2163c80 Operation::ClearBackupTarget
@@ -897,6 +896,9 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(tree && tree->GetOperation() == op && tree->m_isTemporary && tree->m_ownerName == "Tribe 1");
     check(tree->GetTrigger().City == &city && tree->GetTrigger().Count == 1 && int(tree->GetTrigger().Handicap) == 6);
     check(tree->GetRequestPriority() == def.Priority && player.GetAiControlManager().Find(op->GetTreeControlId()));
+    check(op->IsActive() && military.HasActiveOperationAgainst(Enemy{1}, false, city.GetLocation(), 0));
+    check(!military.HasActiveOperationAgainst(Enemy{1}, false, tribe.camp, 0) &&
+          !military.HasActiveOperationAgainst(Enemy{0}, false, Coord::Default(), 5));
     check(tribe.raiding_tree == UINT32_MAX && tribe.attack_tree == UINT32_MAX);
     military.EndOperation(op->GetControlId());
     check(tree->m_markForDestroy);
@@ -909,6 +911,7 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
     op = military.GetOperation(0x30000);
     check(op && op->GetTreeManagerId() == UINT32_MAX && op->GetEnemyPlayer() == Enemy{1});
+    check(!op->IsActive() && !military.HasActiveOperationAgainst(Enemy{1}, false, Coord::Default(), 5));
     military.Uninitialize();
     check(!world.gameplay.GetCallCount());
     trees.factory = nullptr;

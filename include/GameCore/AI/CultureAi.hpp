@@ -52,7 +52,6 @@ public:
     void IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount);
     // XP2 declaration 0x202d110
     GameCore::FixedPoint GetValueOfPolicy(GameCore::PolicyTypes policy) const;
-    // XP2 declaration 0x202d150
     int GetBestParkSpot() const;
     // XP2 declaration 0x202d180
     int GetBestParkTourism() const;

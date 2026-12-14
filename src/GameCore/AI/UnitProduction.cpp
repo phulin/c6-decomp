@@ -2126,7 +2126,7 @@ GameCore::UnitTypes UnitProduction::GetBestUnitWith(GameCore::UnitAITypes unitTy
     xp2::unimplemented(0x21bfb80);
 }
 
-// XP2 pending 0x21bfc80
+// Linux XP2 RVA 0x21bfc80
 GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
     /* XP2 assembly
     0x21bfc80: push   rbp
@@ -2171,7 +2171,9 @@ GameCore::UnitAITypes UnitProduction::DefaultUnitAi(GameCore::UnitTypes unit) {
     0x21bfcfa: pop    rbp
     0x21bfcfb: ret
     */
-    xp2::unimplemented(0x21bfc80);
+    for (int role = 3; role >= 0; --role)
+        if (HasUnitAiType(unit, UnitAITypes(role))) return UnitAITypes(role);
+    return UnitAITypes{-1};
 }
 
 // Linux XP2 RVA 0x21bfd00

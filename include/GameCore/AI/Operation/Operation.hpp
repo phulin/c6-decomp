@@ -72,7 +72,6 @@ public:
     void SetTargetAndRallyPoints(const Simulation::PlotCoord & target, const Simulation::PlotCoord & rally);
     void UpdateEnemyInfo();
     void UpdateUnits(bool lockTeamUnits, bool clearNewUnits);
-    // XP2 declaration 0x2162f10
     bool IsActive() const;
     bool MeetsMinimumRequirements() const;
     bool IsReady() const;

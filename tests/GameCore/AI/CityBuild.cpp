@@ -12,6 +12,11 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
@@ -172,7 +177,6 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
             build.purchase = &purchase;
             build.evaluation.Initialize(evaluations);
         };
-        manager.calculate_threat = [](GameCore::AI::CityBuild&) { return -1; };
         manager.run = [&](Step step, GameCore::AI::CityBuild&) { steps.push_back(step); };
         manager.Initialize(control);
     }
@@ -1473,14 +1477,14 @@ void decisions() {
           "failed project goes directly to major fallback without changing the recorded value");
     q.Clear();
     check(!a.IsUnderThreat() && !a.DefensiveBuildsOnly(), "peace");
-    a.threat = 0;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{0}, false);
     check(a.IsUnderThreat() && !a.DefensiveBuildsOnly(), "undamaged threat alone");
     f.world.state(f.record).garrison_damage = 3;
     m.buildings[1].defense = 1;
     a.buildings_q8[1] = 502;
     a.QueueNextBuild();
     check(a.DefensiveBuildsOnly() && q.Front()->GetBuildingType() == 1, "damaged garrison");
-    a.threat = -1;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
     m.war_footing = true;
     check(a.DefensiveBuildsOnly(), "war footing bypasses local threat");
 }
@@ -1581,7 +1585,7 @@ void purchases() {
     check(e.TryPurchaseUnit(m, nullptr, 0, 0) && e.savings_q8[0] == 180 * gold + 1 &&
           e.savings_q8[1] == 0 && e.balance_q8 == 480 * gold && treasury.GetGoldBalance() == 480 * gold,
           "normal purchase spends military first");
-    a.threat = 1;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{1}, false);
     e.savings_q8 = {40 * gold, 20 * gold, 100 * gold};
     e.balance_q8 = 120 * gold;
     f.turns.players[0].active = false;
@@ -1816,8 +1820,7 @@ void threats() {
           !a.BuildingValue(1, nullptr) && a.BuildingValue(1, site) == 150, "wonders require explicit location");
     check(a.DistrictValue(0, nullptr) == 90 && a.DistrictValue(0, site) == 70 &&
           !a.DistrictValue(1, nullptr) && a.DistrictValue(1, site) == -1, "best district versus explicit site");
-    a.threat = 3;
-    a.under_attack = true;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
     q.entries = {{unit}, {project}};
     a.UpdateBuildQueueForThreat();
     check(q.GetSize() == 2, "combat pseudo-yield shortcut");
@@ -1831,12 +1834,12 @@ void threats() {
     check(!q.Front(), "building tie at bias threshold clears entire queue");
     q.entries.push_back({project});
     m.war_footing = true;
-    a.threat = -1;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
     a.working = contract(8);
     a.working->request = building;
     a.UpdateBuildQueueForThreat();
     check(a.working->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
-    a.threat = 3;
+    a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
     a.threat_event = "defend";
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
@@ -2111,6 +2114,150 @@ void foodCurve() {
           "empty recomputation clears boundaries without growing the city or drawing RNG");
 }
 
+void cityDefense() {
+    using namespace GameCore::Definition;
+    using Priority = GameCore::AI::Control::ControlPriority;
+    struct RestoreContext {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) saved = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = saved; }
+    } restore;
+    Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<Repository>();
+    auto& repository = *definitions.context.m_pkDefinitions;
+    auto& weights = const_cast<PseudoYieldCollection&>(repository.GetPseudoYieldDefinitions());
+    auto weight = std::make_unique<PseudoYield>();
+    weight->SetPseudoYieldType("PSEUDOYIELD_STANDING_ARMY_NUMBER");
+    weight->SetCollectionIndex(0);
+    weight->SetDefaultValue(0.75f);
+    weights.push_back(std::move(weight));
+    auto& types = const_cast<UnitCollection&>(repository.GetUnitDefinitions());
+    UnitAiType role;
+    role.SetCollectionIndex(3);
+    UnitAiInfo info;
+    info.SetUnitAiTypeReference(&role);
+    Fixture f;
+    for (int combat : {25, 5}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetCollectionIndex(types.size());
+        row->SetUnitType(combat == 25 ? "UNIT_STRONG" : "UNIT_WEAK");
+        row->SetCombat(combat);
+        row->SetRangedCombat(0);
+        row->SetBombard(0);
+        if (combat == 25) {
+            UnitAiInfoReferenceCollection roles;
+            roles.push_back(&info);
+            row->SetAiInfoCollection(std::move(roles));
+        }
+        types.push_back(std::move(row));
+        f.grants.types.push_back({.combat = combat});
+    }
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    f.game.grants = &f.grants;
+    f.game.lists.alive = {0, 1};
+    f.game.turn_state(1).valid = true;
+    f.config.slots[1].level = init::major;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    GameCore::AI::Targets targets;
+    GameCore::Game::GlobalParameters rules;
+    player.external_targets = &targets;
+    Simulation::Movement::Relations relations{2, {0}};
+    targets.relations = &relations;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.game = &f.game;
+    knowledge.parameters = &rules;
+    auto& army = knowledge.m_playerArmies[1];
+    army.Initialize();
+    auto sighting = [&](unsigned type, PlotCoord location, unsigned age) {
+        GameCore::AI::UnitInfo seen{};
+        seen.UnitId = army[type] + 1;
+        seen.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
+        seen.KnownDamage = 0;
+        seen.Location = location;
+        seen.AreaId = seen.RegionId = 0;
+        seen.TurnsSinceObservation = age;
+        army.m_armySize[type].push_back(seen);
+    };
+
+    GameCore::Formation::Instance formation{};
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Simulation::Movement::Occupants{}; };
+    f.roster.grants.max_melee = 30;
+    Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
+    f.manager.district_strength = &strength;
+    py::DistrictState state{0, true};
+    GameCore::District::Combat combat{200};
+    DistrictWork district{state, f.local.center};
+    district.defenses = &combat;
+    f.zoning.districts.push_back(&district);
+    auto& a = f.ai();
+    f.record.city.population = 10;
+    f.record.identity.capital = true;
+    f.building_defs[0].rules.wonder = true;
+    f.record.buildings.entries[0].location = f.local.center;
+    sighting(0, {17, 8}, 3);
+    check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "stale army is safe");
+    army.m_armySize[0][0].TurnsSinceObservation = 2;
+    check(a.CalculateIsUnderThreat() == Priority{7} && !a.underAttack(),
+          "five-hex major at defense plus five includes capital, wonder and population");
+    relations.war_types[0] = -1;
+    check(a.CalculateIsUnderThreat() == Priority{-1}, "peace needs the larger defense margin");
+    sighting(0, {16, 8}, 1);
+    check(a.CalculateIsUnderThreat() == Priority{1}, "peaceful threat caps priority at one");
+    army.Reset();
+    relations.war_types[0] = 0;
+    sighting(1, {13, 8}, 0);
+    sighting(1, {11, 8}, 1);
+    check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "two weak units do not trigger attack");
+    sighting(1, {12, 9}, 2);
+    f.manager.DoTurnActivate(2, true, f.gameplay);
+    check(a.GetCityThreat() == 7 && a.underAttack() && a.DefendersNeeded() == 2,
+          "first activation counts three nearby units independently of strength and truncates weighted square root");
+    army.IncrementTurn();
+    f.manager.DoTurnActivate(2, false, f.gameplay);
+    check(a.GetCityThreat() == 7 && a.underAttack(), "reactivation preserves city analysis");
+    check(a.CalculateIsUnderThreat() == Priority{-1} && !a.underAttack(), "expired third sighting clears attack");
+
+    auto recruit = [&](unsigned id, int power, int ai) -> GameCore::Unit::Instance& {
+        auto& unit = f.roster.grants.units.try_emplace(id, 0, 0, id).first->second;
+        unit.health.combat = power;
+        unit.ai_type = ai;
+        return unit;
+    };
+    auto& weak = recruit(first, 8, 3);
+    weak.SetAiController(999);
+    NpcUnit view{999, -1, 0, 3, center, &weak};
+    f.control.units.push_back(&view);
+    a.AssignDefender(&weak);
+    check(weak.GetAiController() == none && weak.ai_type == 4 && weak.barbarian_tribe == int(first) &&
+          view.controller == none && view.GetAIType() == 4 && view.tribe == int(first),
+          "explicit assignment clears controller and records city");
+    auto& locked = recruit(first + 1, 80, 3);
+    locked.SetAiController(111);
+    a.CalculateDefendersNeeded();
+    check(a.DefendersNeeded() == 1 && locked.ai_type == 3, "controlled unit cannot fill shortage");
+    auto& tied = recruit(first + 2, 8, 3);
+    auto& strong = recruit(first + 3, 20, 2);
+    check(GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes{0}) == GameCore::UnitAITypes{3} &&
+          GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes{1}) == GameCore::UnitAITypes{-1},
+          "default roles use resolved AI tags");
+    GameCore::AI::CultureAi culture;
+    player.culture_ai = &culture;
+    tied.park_charges = 1;
+    check(culture.GetBestParkSpot() == -1, "no reserved national park");
+    a.CalculateDefendersNeeded();
+    check(a.DefendersNeeded() == 0 && tied.ai_type == 4 && strong.ai_type == 4 &&
+          weak.ai_type == 3 && weak.barbarian_tribe == -1 && strong.barbarian_tribe == int(first) &&
+          view.GetAIType() == 3 && view.tribe == -1,
+          "surplus scout replaces the first weakest defender in slot order");
+    f.record.city.population = 1;
+    a.CalculateDefendersNeeded();
+    check(a.DefendersNeeded() == -2 && !f.gameplay.calls, "surplus remains signed without dismissals or RNG");
+    f.control.units.clear();
+}
+
 void activation() {
     Fixture f;
     auto& m = f.manager;
@@ -2133,15 +2280,14 @@ void activation() {
     f.turns.players[0].human = true;
     a.DoTurnActivate(2, true, f.gameplay);
     check(a.power_surplus_q8 == -257 && a.trees[0] == none && a.trees[3] == 13 &&
-          f.steps == std::vector{Step::district_values, Step::terrain, Step::defenders, Step::best_units} && !f.queue.Front(), "human analysis prefix");
+          f.steps == std::vector{Step::district_values, Step::terrain, Step::best_units} && !f.queue.Front(), "human analysis prefix");
     f.turns.players[0].human = false;
     f.steps.clear();
     f.config.slots[0].level = init::free_cities;
-    m.calculate_threat = [](GameCore::AI::CityBuild&) { return 3; };
+    a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
     a.DoTurnActivate(2, true, f.gameplay);
-    check(a.threat == 3 && f.steps.empty() && !f.queue.Front(), "free cities only update threat");
+    check(a.GetCityThreat() == -1 && !a.underAttack() && f.steps.empty() && !f.queue.Front(), "free cities only update threat");
     f.config.slots[0].level = init::major;
-    m.calculate_threat = [](GameCore::AI::CityBuild&) { return -1; };
     m.tech_ready = m.policy_ready = m.diplomacy_ready = true;
     ai.BeginTurn();
     check(ai.HasOutOfTurnProcessing() && !m.yields_calculated, "begin listener");
@@ -2256,6 +2402,7 @@ int main() {
     threats();
     sites();
     foodCurve();
+    cityDefense();
     activation();
     GameCore::AI::StrategicLifetimeTest::run();
     std::cout << "AI city checks passed\n";
@@ -2278,8 +2425,6 @@ int main() {
 // XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
-// XP2 test 0x1fdb870 CityBuild::CalculateDefendersNeeded
-// XP2 test 0x1fdd340 CityBuild::CalculateIsUnderThreat
 // XP2 test 0x1fdda00 CityBuild::CalculateDistrictValues
 // XP2 test 0x1fde5f0 CityBuild::GetBestLocationFor
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding
@@ -2296,7 +2441,6 @@ int main() {
 // XP2 test 0x1fdf910 CityBuild::GetBestImprovements
 // XP2 test 0x1fdfed0 CityBuild::GetBestQueueItems
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
-// XP2 test 0x1fe08f0 CityBuild::AssignDefender
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
 // XP2 test 0x1fe23b0 CityBuild::GetCityPlanner
@@ -2304,8 +2448,6 @@ int main() {
 // XP2 test 0x200dce0 CityBuild::GetCity
 // XP2 test 0x20ddce0 CityBuild::GetCityPseudoYield
 // XP2 test 0x20ddd60 CityBuild::GetCityYield
-// XP2 test 0x214f1e0 CityBuild::DefendersNeeded
-// XP2 test 0x21d52e0 CityBuild::GetCityThreat
 // XP2 test 0x21d68c0 CityBuild::GetCityBaseYield
 // XP2 test 0x2b146c0 CityBuild::CacheCityPseudoYield
 

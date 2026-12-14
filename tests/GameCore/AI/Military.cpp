@@ -9,7 +9,6 @@
 // XP2 test 0x2147700 Military::Initialize
 // XP2 test 0x2147d40 Military::StartMilitaryOperation
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
-// XP2 test 0x2148300 Military::HasActiveOperationAgainst
 // XP2 test 0x2148490 Military::IsActivelyTargeting
 // XP2 test 0x2148540 Military::EndOperationsAgainst
 // XP2 test 0x2148600 Military::EndNonwarOperations

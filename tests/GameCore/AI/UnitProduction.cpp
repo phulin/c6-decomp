@@ -14,6 +14,5 @@
 // XP2 test 0x21bf970 UnitProduction::GetUnitEfficiency
 // XP2 test 0x21bfa20 UnitProduction::CalculateBestUnitsInCity
 // XP2 test 0x21bfb80 UnitProduction::GetBestUnitWith
-// XP2 test 0x21bfc80 UnitProduction::DefaultUnitAi
 // XP2 test 0x21c0030 UnitProduction::Init
 // XP2 test 0x21c0120 UnitProduction::DefenseSort
