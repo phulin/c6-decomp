@@ -25,7 +25,7 @@ public:
     bool m_bIsPillaged;  // 0x1d
     bool m_bUnderSiege;  // 0x1e
     int m_iAirSlots;  // 0x20
-    Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::Default<1, 0>> m_aChildUnits;  // 0x28
+    ::Types::Vector<GameCore::Player::ComponentID, ::Types::LinearAlloc::Default<1, 0>> m_aChildUnits;  // 0x28
 };
 
 } // namespace GameCore::District::Reflection
