@@ -1,6 +1,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 
+#include <memory>
 #include <stdexcept>
 #include <type_traits>
 
@@ -11,6 +12,44 @@ using Flag = FAutoVariable<bool, Owner>;
 static_assert(std::is_base_of_v<FAutoVariableBase, Flag>);
 static_assert(!std::is_same_v<Flag, FAutoVariable<bool, OtherOwner>>);
 static_assert(sizeof(Flag) == 0x18);
+
+// The host may inspect a value during Release. Destruction of the last
+// field must finish before automatic archive detachment.
+struct BoundOwner {
+    FAutoArchiveClassContainer<BoundOwner> archive;
+    FAutoVariable<std::shared_ptr<int>, BoundOwner> value{"value", archive, std::make_shared<int>(7)};
+    explicit BoundOwner(Simulation::ArchiveSync& sync) : archive(*this, "bound", &sync) {}
+};
+
+void lifetime(bool close_early) {
+    struct Observer final : Simulation::ArchiveSync {
+        std::weak_ptr<int> value;
+        unsigned releases = 0, detaches = 0;
+        bool live_at_release = false, live_at_detach = false;
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            value = *static_cast<const std::shared_ptr<int>*>(field.value);
+        }
+        void Release(FAutoArchive& archive, const FAutoArchive::Variable& field) noexcept override {
+            ++releases;
+            live_at_release = !value.expired() && field.name == "value" && archive.variables.size() == 1;
+        }
+        void Detach(FAutoArchive&) noexcept override {
+            ++detaches;
+            live_at_detach = !value.expired();
+        }
+    } observer;
+    {
+        BoundOwner owner(observer);
+        if (close_early) {
+            owner.archive.Close();
+            if (observer.value.expired() || !owner.archive.variables.empty() || owner.archive.sync)
+                throw std::runtime_error("explicit close must leave the member alive and unbound");
+        }
+    }
+    if (observer.releases != 1 || observer.detaches != 1 || !observer.live_at_release ||
+        observer.live_at_detach != close_early || !observer.value.expired())
+        throw std::runtime_error("bound field lifetime during archive teardown");
+}
 
 void strings() {
     AutoVariableString empty;
@@ -46,4 +85,6 @@ void header() {
 int main() {
     strings();
     header();
+    lifetime(false);
+    lifetime(true);
 }

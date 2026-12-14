@@ -101,7 +101,7 @@ struct Congress : Component::IInstance {
     explicit Congress(Simulation::ArchiveSync*);
     ~Congress() override;
 
-    using FavorTable = Types::Vector<int, Types::LinearAlloc::Default<1, 0>>;
+    using FavorTable = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
     ParentPtr<Instance> m_pPlayer;
     FAutoArchiveClassContainer<Congress> m_syncArchive;
     FAutoVariable<int, Congress> m_iPlayerFavor{"m_iPlayerFavor", m_syncArchive, 0};
