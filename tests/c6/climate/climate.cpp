@@ -284,7 +284,7 @@ void initialize() {
     c.active_one_offs = {99};
     f.resources.co2_by_usage.fill(4);
     c.PostUnserialize(6);
-    check(c.active_storms == std::vector<int>{0, 2} && c.active_one_offs.empty() &&
+    check(c.active_storms == std::vector<GameCore::StormID>{0, 2} && c.active_one_offs.empty() &&
           f.resources.co2_by_usage == std::array<int, 4>{} && c.this_co2[2] == 1 &&
           c.IsFlooded(1), "post-load rebuilds active lists without resetting loaded records");
 }

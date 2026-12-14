@@ -32,9 +32,10 @@ bool in_range(const std::vector<T>& rows, Id i) {
     return i >= 0 && i < std::ssize(rows);
 }
 
-Id next_id(const Plots& ids, Id id) {
+template<class ID>
+ID next_id(const std::vector<ID>& ids, ID id, ID missing) {
     auto it = std::ranges::find(ids, id);
-    return it != ids.end() && ++it != ids.end() ? *it : -1;
+    return it != ids.end() && ++it != ids.end() ? *it : missing;
 }
 
 template<class Site>
@@ -44,15 +45,16 @@ Id count_sites(const std::vector<Site>& sites, Id type, Id severity) {
     }));
 }
 
-template<class Lookup>
-Id count_active(const Plots& ids, Id type, Id severity, Lookup lookup) {
-    return static_cast<Id>(std::ranges::count_if(ids, [&](Id id) {
+template<class ID, class Lookup>
+Id count_active(const std::vector<ID>& ids, Id type, Id severity, Lookup lookup) {
+    return static_cast<Id>(std::ranges::count_if(ids, [&](const ID& id) {
         const auto* site = lookup(id);
         return site && site->type == type && site->severity == severity;
     }));
 }
 
-void erase_first(Plots& ids, Id id) {
+template<class ID>
+void erase_first(std::vector<ID>& ids, ID id) {
     const auto it = std::ranges::find(ids, id);
     if (it != ids.end()) ids.erase(it);
 }
@@ -94,8 +96,8 @@ Id Drought::GetTurnEndPlot() const {
 }
 
 // Linux XP2 RVA 0x2969400
-const Storm* Manager::GetStormByID(Id id) const {
-    return static_cast<Hash>(id) < storms.size() ? &storms[id] : nullptr;
+const Storm* Manager::GetStormByID(GameCore::StormID id) const {
+    return id.GetID() < storms.size() ? &storms[id.GetID()] : nullptr;
 }
 
 // Linux XP2 RVA 0x29699b0
@@ -145,17 +147,17 @@ Id Manager::GetNumActiveStorms() const {
 
 // Linux XP2 RVA 0x29698f0
 Id Manager::GetNumActiveStorms(Id type, Id severity) const {
-    return count_active(active_storms, type, severity, [this](Id id) { return GetStormByID(id); });
+    return count_active(active_storms, type, severity, [this](GameCore::StormID id) { return GetStormByID(id); });
 }
 
 // Linux XP2 RVA 0x2969210
-Id Manager::GetFirstActiveStorm() const {
-    return HaveActiveStorm() ? active_storms.front() : -1;
+GameCore::StormID Manager::GetFirstActiveStorm() const {
+    return HaveActiveStorm() ? active_storms.front() : GameCore::StormID{};
 }
 
 // Linux XP2 RVA 0x2969260
-Id Manager::GetNextActiveStorm(Id id) const {
-    return next_id(active_storms, id);
+GameCore::StormID Manager::GetNextActiveStorm(GameCore::StormID id) const {
+    return next_id(active_storms, id, GameCore::StormID{});
 }
 
 // Linux XP2 RVA 0x296a3c0
@@ -190,7 +192,7 @@ Id Manager::GetFirstActiveDrought() const {
 
 // Linux XP2 RVA 0x2969dc0
 Id Manager::GetNextActiveDrought(Id id) const {
-    return next_id(active_droughts, id);
+    return next_id(active_droughts, id, -1);
 }
 
 // Linux XP2 RVA 0x296a4f0
@@ -235,7 +237,7 @@ Plots Manager::GetStormPlots(const Storm& site) const {
 }
 
 // Linux XP2 RVA 0x2969ad0
-Id Manager::GetStormPlots(Id id, Plots& out) const {
+Id Manager::GetStormPlots(GameCore::StormID id, Plots& out) const {
     const auto* site = GetStormByID(id);
     if (site) out = GetStormPlots(*site);
     else out.clear();
@@ -279,9 +281,9 @@ struct Match {
 };
 
 Match<Storm> storm_at(const Manager& weather, Id plot) {
-    for (Id id : weather.active_storms) {
+    for (const auto& id : weather.active_storms) {
         const auto* site = weather.GetStormByID(id);
-        if (site && contains(weather.GetStormPlots(*site), plot)) return {site, id};
+        if (site && contains(weather.GetStormPlots(*site), plot)) return {site, static_cast<Id>(id.GetID())};
     }
     return {};
 }
@@ -367,20 +369,18 @@ bool Manager::HasHexSufferedStorm(Id plot) const {
 }
 
 // Linux XP2 RVA 0x296aad0
-void Manager::SetStormInactive(Id id) {
-    auto* site = events.climate.EditStormByID(id);
-    if (!site) return;
-    site->active = false;
+void Manager::SetStormInactive(GameCore::StormID id) {
+    if (auto* site = events.climate.EditStormByID(id)) site->active = false;
     erase_first(active_storms, id);
 }
 
 // Linux XP2 RVA 0x296acb0
 void Manager::SetDroughtInactive(Id id) {
-    auto* site = events.climate.EditDroughtByID(id);
-    if (!site) return;
-    site->active = false;
-    if (site->yield_index)
-        map_rules(events).climate.droughts.at(*site->yield_index).value().active = false;
+    if (auto* site = events.climate.EditDroughtByID(id)) {
+        site->active = false;
+        if (site->yield_index)
+            map_rules(events).climate.droughts.at(*site->yield_index).value().active = false;
+    }
     erase_first(active_droughts, id);
 }
 
@@ -911,7 +911,7 @@ void Manager::TriggerEvent(const PossibleEvent& event, HistoricalEvent& record, 
         id = static_cast<Id>(storms.size());
         // The initial effects mutate the temporary after XP2 copies it into storage.
         storms.push_back(site);
-        active_storms.push_back(id);
+        active_storms.emplace_back(id);
         ApplyStormEffects(site, 100, turn, total, fertility, gameplay);
         SendNotification(site, turn, total, fertility);
         break;
@@ -997,8 +997,8 @@ void Manager::CheckForEndingDroughts(Id turn) {
 
 // Linux XP2 RVA 0x2970a50
 void Manager::MoveActiveStorms(Id turn, Random& gameplay) {
-    const auto ids = active_storms;
-    for (Id id : ids) {
+    const auto ids = events.climate.EditValues().active_storms;
+    for (const auto& id : ids) {
         auto* current = events.climate.EditStormByID(id);
         if (!current) continue;
         auto& site = *current;
@@ -1024,10 +1024,10 @@ void Manager::MoveActiveStorms(Id turn, Random& gameplay) {
                 break;
             }
         }
-        report(*this, 0x21e62149, id, site.type, site.current_plot, path);
+        report(*this, 0x21e62149, static_cast<Id>(id.GetID()), site.type, site.current_plot, path);
         if (last) {
             SetStormInactive(id);
-            report(*this, 0xfee911d7, id, site.type, site.current_plot);
+            report(*this, 0xfee911d7, static_cast<Id>(id.GetID()), site.type, site.current_plot);
         }
     }
 }

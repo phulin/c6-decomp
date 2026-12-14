@@ -8,7 +8,10 @@
 #include <utility>
 #include <vector>
 
+void storm_ids();
+
 namespace {
+using StormIDs = std::vector<GameCore::StormID>;
 
 using namespace c6;
 using namespace c6::weather;
@@ -114,7 +117,7 @@ void edit_history() {
     for (Id id : {-1, std::numeric_limits<Id>::min(), 2})
         check(!c.EditStormByID(id) && !c.EditDroughtByID(id) && !c.EditOneOffByID(id),
               "out-of-range history edits rejected");
-    check(!c.EditDroughtByID(1) && !c.EditOneOffByID(1) && w.active_storms == Plots{0} &&
+    check(!c.EditDroughtByID(1) && !c.EditOneOffByID(1) && w.active_storms == StormIDs{0} &&
           w.active_droughts.empty() && w.active_one_offs.empty() && calls == f.rng.GetCallCount(),
           "no active list or RNG changes");
     c.Reset();
@@ -140,7 +143,7 @@ void climate_queries() {
     w.droughts = {{1, 1, 2, 5, 2, 2, {2, 2, 5, 6}}, {1, 2, 7, 8, 7, 2, {5}},
                   {1, 3, 8, 9, 8, 3}};
     w.one_offs = {{2, 1, 7, 1, {7, 5, 8}}, {2, 2, 8, 2}};
-    w.active_storms = {1, -1};
+    w.active_storms = {1, GameCore::StormID{}};
     w.active_droughts = {2, 9, 0};
     check(c.EditStormByIndex(0) == &w.storms[0] && c.EditActiveStormByIndex(0) == &w.storms[1] &&
           c.EditDroughtByIndex(1) == &w.droughts[1] && c.EditActiveDroughtByIndex(2) == &w.droughts[0] &&
@@ -197,20 +200,21 @@ void rebuild() {
     const auto storms = c.GetStormModel();
     const auto droughts = c.GetDroughtModel();
     check(!storms.HaveActiveStorm() && !droughts.HaveActiveDrought() &&
-          w.GetFirstActiveStorm() == -1 && w.GetFirstActiveDrought() == -1,
+          w.GetFirstActiveStorm() == GameCore::StormID{} && w.GetFirstActiveDrought() == -1,
           "empty model and component ID sentinels");
     w.storms = {{0, 1, 12, 12, 0, 1}, {0, 1, 1, 1, 0, 1}, {0, 2, 4, 4, 0, 2}};
     w.storms[1].active = false;
     w.droughts = {{1, 1, 1, 2, 1, 1, {1}}, {1, 2, 4, 7, 4, 2, {4}}};
     w.droughts[0].active = false;
     w.one_offs = {{2, 4, 1, 1}, {2, 5, 1, 1}, {99, 6, 1, 1}, {2, 6, 1, 1}};
-    w.active_storms = w.active_droughts = w.active_one_offs = {9};
+    w.active_storms = {9};
+    w.active_droughts = w.active_one_offs = {9};
     f.resources.definitions[1] = {4, 500};
     f.resources.ConsumeResource(2, 1, 3, 0, true);
     f.resources.co2_by_usage.fill(99);
     c.last_co2[0] = 2;
     c.InitializeLists(5);
-    check(w.active_storms == Plots{0, 2} && w.active_droughts == Plots{1} &&
+    check(w.active_storms == StormIDs{0, 2} && w.active_droughts == Plots{1} &&
           w.active_one_offs == Plots{1, 3}, "ordered active IDs, strict one-off cutoff and missing row");
     check(f.resources.co2_by_usage == std::array<int, 4>{} && !f.resources.consumed.empty() &&
           c.last_co2[0] == 2, "rebuild clears usage alone");
@@ -253,8 +257,8 @@ void weather_queries() {
     check(w.GetNumStorms() == 3 && w.GetNumStorms(0, 3) == 2 && !w.GetNumStorms(-1, -1) &&
           w.GetNumActiveStorms() == 4 && w.GetNumActiveStorms(0, 3) == 2 &&
           !w.GetNumActiveStorms(5, 3), "storm counts use exact type and severity and listed IDs");
-    check(w.GetFirstActiveStorm() == 99 && w.GetNextActiveStorm(1) == 2 &&
-          w.GetNextActiveStorm(0) == -1 && w.GetNextActiveStorm(8) == -1, "ordered storm iterator");
+    check(w.GetFirstActiveStorm() == GameCore::StormID{99} && w.GetNextActiveStorm(1) == GameCore::StormID{2} &&
+          w.GetNextActiveStorm(0) == GameCore::StormID{} && w.GetNextActiveStorm(8) == GameCore::StormID{}, "ordered storm iterator");
     check(w.GetActiveStormAtPlot(12) == &w.storms[2] && w.GetActiveStormIDAtPlot(12) == 2 &&
           w.GetActiveStormTypeAtPlot(12) == 5 && storms.GetActiveStormAtPlot(17) == &w.storms[0] &&
           !storms.GetActiveStormAtPlot(3) && w.GetActiveStormIDAtPlot(3) == -1 &&
@@ -538,7 +542,7 @@ void storms() {
     w.alive_majors = {4, 2};
     w.effects.revealed = [](Id player, Id p) { return player == 4 && p >= 11; };
     f.events.ApplyEvent(f.world, {.type=0, .plot=11}, 4, f.rng);
-    check(w.HaveActiveStorm() && w.active_storms == Plots{0} && w.storms.front().affected.empty() &&
+    check(w.HaveActiveStorm() && w.active_storms == StormIDs{0} && w.storms.front().affected.empty() &&
           f.events.history[1].direction == 1 && f.events.history[1].fertility_added == 1 &&
           f.rng.calls == 2 && f.sent.at(0).second.notification == 0xe90d955a,
           "trigger edits temporary and fills history");
@@ -563,7 +567,49 @@ void storms() {
     w.active_storms = {0, 1};
     w.SetStormInactive(0);
     w.SetStormInactive(1);
-    check(w.active_storms == Plots{1}, "invalid storm ID retained");
+    check(w.active_storms.empty(), "stale storm IDs also leave the active list");
+}
+
+void storm_iteration() {
+    Fixture f;
+    auto& w = f.w;
+    f.atmosphere.Initialize(&w);
+    const auto model = f.atmosphere.GetStormModel();
+    w.winds = {{1, -90, 90, 10}};
+    auto& row = f.events.definitions[0];
+    row.hexes = 1;
+    row.yields = {{0, 1, 100}};
+    f.events.ApplyEvent(f.world, {.type=0, .plot=11}, 4, f.rng);
+    f.events.ApplyEvent(f.world, {.type=0, .plot=6}, 5, f.rng);
+    const auto first = model.GetFirstActiveStorm();
+    const auto next = w.GetNextActiveStorm(first);
+    check(first == GameCore::StormID{0} && next == GameCore::StormID{1} &&
+          w.GetNextActiveStorm(next) == GameCore::StormID{} && f.rng.calls == 4,
+          "storm registration and traversal preserve order and consume only trigger draws");
+    w.ContinueEvents(6, f.rng);
+    check(model.GetFirstActiveStorm() == next && w.active_storms == StormIDs{1} &&
+          !w.storms[0].active && w.storms[0].endpoints == Plots{11, 12} &&
+          w.storms[1].active && w.storms[1].endpoints == Plots{6, 7} &&
+          f.events.history[0].fertility_added == 1 && f.events.history[1].fertility_added == 2 &&
+          f.rng.calls == 12 && f.rng.seed == 0x69acc4c4,
+          "first storm expires at half strength without skipping the second storm in the snapshot");
+
+    auto other = next;
+    other.SetOwner(2);
+    w.active_storms = {other, first, next, other};
+    check(w.GetStormByID(other) == &w.storms[1] && w.GetNextActiveStorm(next) == other &&
+          w.GetNextActiveStorm(other) == first, "lookup uses index while iteration matches all fields");
+    w.SetStormInactive(next);
+    check(w.active_storms == StormIDs{other, first, other} && !w.storms[1].active,
+          "removal compares the whole component ID");
+    w.SetStormInactive(other);
+    check(w.active_storms == StormIDs{first, other}, "only the first match is erased");
+    w.active_droughts = {8, 7, 8};
+    w.active_one_offs = {8, 7, 8};
+    w.SetDroughtInactive(8);
+    w.SetOneOffInactive(8);
+    check(w.active_droughts == Plots{7, 8} && w.active_one_offs == Plots{8, 7, 8} &&
+          f.rng.calls == 12, "only one-off removal requires a valid history record");
 }
 
 void droughts() {
@@ -709,6 +755,7 @@ void continuation() {
 
 int main() {
     try {
+        storm_ids();
         weather_records();
         edit_history();
         climate_queries();
@@ -721,6 +768,7 @@ int main() {
         yield_drops();
         storm_effects();
         storms();
+        storm_iteration();
         droughts();
         one_offs();
         notifications();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/StormID.hpp"
 #include "c6/auto_archive.hpp"
 #include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
@@ -154,7 +155,7 @@ struct ClimateData {
     Int fertility_removal_chance = 0;
     Int tiles_flooded = 0, tiles_submerged = 0;
     std::vector<weather::Storm> storms;
-    std::vector<Int> active_storms;
+    std::vector<GameCore::StormID> active_storms;
     std::vector<weather::Drought> droughts;
     std::vector<Int> active_droughts;
     std::vector<weather::OneOff> one_offs;
@@ -326,7 +327,7 @@ public:
 
 struct ClimateDataHandler : ClimateData {
     explicit ClimateDataHandler(ResourceClimate&);
-    [[nodiscard]] weather::Storm* EditStormByID(Int);
+    [[nodiscard]] weather::Storm* EditStormByID(GameCore::StormID);
     [[nodiscard]] weather::Drought* EditDroughtByID(Int);
     [[nodiscard]] weather::OneOff* EditOneOffByID(Int);
     // Linux XP2 RVA 0x2974320

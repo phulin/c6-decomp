@@ -4,6 +4,7 @@ rva	implementation	test	status	limits
 0x21d5d20	c6::climate::Manager::GetDroughtModel	tests/c6/weather/weather.cpp weather_queries	implemented	Requires bound weather state.
 0x21d5d40	c6::climate::DroughtModel::GetActiveDroughtTypeAtPlot	tests/c6/weather/weather.cpp weather_queries	implemented	-
 0x21d5d50	c6::climate::DroughtModel::IsDroughtRelatedImprovement	tests/c6/builder/builder.cpp requests	implemented	Supplied builder definitions.
+0x2730490	GameCore::StormID::StormID(uint)	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Unowned component, type 0x52, unsigned object index. Used on trigger and active-list rebuild.
 0x2732250	c6::weather::OneOff::OneOff(OneOff&&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
 0x27322c0	c6::weather::OneOff::OneOff()	tests/c6/weather/weather.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
 0x2733880	c6::weather::Drought::Drought(Drought&&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
@@ -11,13 +12,17 @@ rva	implementation	test	status	limits
 0x2734e80	c6::weather::Storm::Storm(Storm&&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard container and string transfer. Moved-from storage unspecified.
 0x2734f20	c6::weather::Storm::Storm()	tests/c6/weather/weather.cpp weather_records	implemented	XP2 leaves some scalar fields unwritten. Local sentinels until event setup.
 0x273b300	c6::weather::Storm::Storm(const Storm&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard containers and strings.
+0x273b510	GameCore::StormID::operator=(const StormID&)	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Copies the full ComponentID and returns the destination.
+0x273b610	GameCore::StormID::StormID(const StormID&)	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Copies the full ComponentID into the movement snapshot and affected-city query.
 0x273b950	c6::weather::Drought::Drought(const Drought&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard containers and strings. Also retains the local yield projection index.
 0x273bf50	c6::weather::OneOff::OneOff(const OneOff&)	tests/c6/weather/weather.cpp weather_records	implemented	Standard containers and strings.
+0x273c1f0	GameCore::StormID::StormID(StormID&&)	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Base copy preserves the source.
+0x273c320	GameCore::StormID::operator=(StormID&&)	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Base assignment preserves the source during ordered active-list erase.
 0x29691f0	c6::weather::Manager::HaveActiveStorm	tests/c6/weather/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
 0x2969210	c6::weather::Manager::GetFirstActiveStorm	tests/c6/weather/weather.cpp weather_queries	implemented	-
-0x2969260	c6::weather::Manager::GetNextActiveStorm	tests/c6/weather/weather.cpp weather_queries	implemented	-
+0x2969260	c6::weather::Manager::GetNextActiveStorm	tests/c6/weather/weather.cpp weather_queries, tests/c6/weather/weather.cpp storm_iteration	implemented	First match compares owner, type and object ID.
 0x29692e0	c6::weather::Manager::GetActiveStormTypeAtPlot	tests/c6/weather/weather.cpp weather_queries	implemented	Shared map and event definitions.
-0x2969400	c6::weather::Manager::GetStormByID	tests/c6/weather/weather.cpp weather_queries	implemented	-
+0x2969400	c6::weather::Manager::GetStormByID	tests/c6/weather/weather.cpp weather_queries, tests/c6/weather/weather.cpp storm_iteration	implemented	Unsigned object index only.
 0x2969450	c6::weather::Manager::GetStormPlots	tests/c6/weather/weather.cpp footprints	implemented	-
 0x2969640	c6::weather::Manager::GetActiveStormAtPlot	tests/c6/weather/weather.cpp weather_queries	implemented	Shared map and event definitions.
 0x2969760	c6::weather::Manager::GetActiveStormIDAtPlot	tests/c6/weather/weather.cpp weather_queries	implemented	Shared map and event definitions.
@@ -53,8 +58,8 @@ rva	implementation	test	status	limits
 0x296a7c0	c6::weather::Manager::GetOneOffByID	tests/c6/weather/weather.cpp weather_queries	implemented	-
 0x296a810	c6::weather::Manager::GetOneOffPlots(id)	tests/c6/weather/weather.cpp weather_queries	implemented	-
 0x296a860	c6::weather::Manager::GetOneOffPlots(site)	tests/c6/weather/weather.cpp weather_queries	implemented	-
-0x296aad0	c6::weather::Manager::SetStormInactive	tests/c6/weather/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
-0x296acb0	c6::weather::Manager::SetDroughtInactive	tests/c6/weather/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.
+0x296aad0	c6::weather::Manager::SetStormInactive	tests/c6/weather/weather.cpp storms, tests/c6/weather/weather.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
+0x296acb0	c6::weather::Manager::SetDroughtInactive	tests/c6/weather/weather.cpp droughts, tests/c6/weather/weather.cpp storm_iteration	implemented	Erase the first matching active ID even if the history index is out of range.
 0x296add0	c6::weather::Manager::SetOneOffInactive	tests/c6/weather/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
 0x296c600	c6::weather::Manager::TriggerEvent, c6::climate::Manager::TriggerEvent	tests/c6/weather/weather.cpp continuation, tests/c6/climate/climate.cpp sea_level	implemented	Initialized managers, roster, definitions and supplied effects.
 0x296d790	c6::weather::Manager::IsTerrainValid	tests/c6/weather/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
@@ -75,7 +80,7 @@ rva	implementation	test	status	limits
 0x296fae0	c6::weather::Manager::GetOneOffName	tests/c6/weather/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
 0x296faf0	c6::weather::Manager::ApplyOneOffEffects	tests/c6/weather/weather.cpp one_offs	implemented	Individual damage and full builder side effects supplied.
 0x2970410	c6::weather::Manager::SendNotification(OneOff)	tests/c6/weather/weather.cpp notifications	implemented	Supplied notification definitions, visibility and delivery. Excludes localization.
-0x2970a50	c6::weather::Manager::MoveActiveStorms	tests/c6/weather/weather.cpp storms	implemented	Supplied name selection, damage, visibility and subscribers.
+0x2970a50	c6::weather::Manager::MoveActiveStorms	tests/c6/weather/weather.cpp storms, tests/c6/weather/weather.cpp storm_iteration	implemented	Supplied name selection, damage, visibility and subscribers. Typed ID snapshot preserves order across expiry. Computed two-storm RNG and fertility check.
 0x29710f0	c6::weather::Manager::GetNextStormPlot	tests/c6/weather/weather.cpp winds_and_names	implemented	Supplied wind, roster, map and name inputs.
 0x29712d0	c6::weather::Manager::IsTerrainValid(PossibleEvent)	tests/c6/weather/weather.cpp weather_queries	implemented	-
 0x29712e0	c6::weather::Manager::ScoreStormPlot	tests/c6/weather/weather.cpp selection	implemented	Resolved definition joins and coastal predicates.
@@ -95,6 +100,7 @@ rva	implementation	test	status	limits
 0x2973160	c6::weather::OneOffFootprint::operator()	tests/c6/weather/weather.cpp tile_visitors	implemented	-
 0x2973250	c6::weather::InnerDisk::operator()	tests/c6/weather/weather.cpp tile_visitors	implemented	-
 0x2973370	c6::weather::OuterRing::operator()	tests/c6/weather/weather.cpp tile_visitors	implemented	-
+0x2973f20	GameCore::StormID::StormID()	tests/GameCore/StormID.cpp storm_ids, tests/c6/weather/weather.cpp storm_iteration	implemented	Empty or exhausted iteration returns an unowned type 0x52 with object ID UINT32_MAX.
 0x2973f90	c6::weather::Storm::GetTurnEndPlot	tests/c6/weather/weather.cpp footprints	implemented	-
 0x2974030	c6::weather::Drought::IsActive	tests/c6/weather/weather.cpp weather_queries	implemented	-
 0x2974040	c6::weather::Drought::GetTurnEndPlot	tests/c6/weather/weather.cpp droughts	implemented	Coastal predicates, damage, visibility and subscribers supplied.

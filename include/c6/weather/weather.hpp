@@ -172,7 +172,7 @@ struct Manager {
     std::vector<Storm>& storms = events.climate.storms;
     std::vector<Drought>& droughts = events.climate.droughts;
     std::vector<OneOff>& one_offs = events.climate.one_offs;
-    std::vector<Id>& active_storms = events.climate.active_storms;
+    std::vector<GameCore::StormID>& active_storms = events.climate.active_storms;
     std::vector<Id>& active_droughts = events.climate.active_droughts;
     std::vector<Id>& active_one_offs = events.climate.active_one_offs;
     std::vector<NoticeRule> notices{};
@@ -186,7 +186,7 @@ struct Manager {
     std::map<Id, std::string> city_names{}, continent_names{}; // By plot.
     Effects effects{};
 
-    [[nodiscard]] const Storm* GetStormByID(Id id) const;
+    [[nodiscard]] const Storm* GetStormByID(GameCore::StormID id) const;
     [[nodiscard]] const Drought* GetDroughtByID(Id id) const;
     [[nodiscard]] const OneOff* GetOneOffByID(Id id) const;
     [[nodiscard]] const Storm* GetStormByIndex(Id index) const;
@@ -202,15 +202,15 @@ struct Manager {
     [[nodiscard]] Id GetNumActiveStorms(Id type, Id severity) const;
     [[nodiscard]] Id GetNumActiveDroughts() const;
     [[nodiscard]] Id GetNumActiveDroughts(Id type, Id severity) const;
-    [[nodiscard]] Id GetFirstActiveStorm() const;
-    [[nodiscard]] Id GetNextActiveStorm(Id id) const;
+    [[nodiscard]] GameCore::StormID GetFirstActiveStorm() const;
+    [[nodiscard]] GameCore::StormID GetNextActiveStorm(GameCore::StormID id) const;
     [[nodiscard]] Id GetFirstActiveDrought() const;
     [[nodiscard]] Id GetNextActiveDrought(Id id) const;
     [[nodiscard]] bool IsDroughtActive(Id id) const;
     [[nodiscard]] bool HaveActiveStorm() const;
     [[nodiscard]] bool HaveActiveDrought() const;
     [[nodiscard]] std::vector<Id> GetStormPlots(const Storm&) const;
-    Id GetStormPlots(Id id, std::vector<Id>& out) const;
+    Id GetStormPlots(GameCore::StormID id, std::vector<Id>& out) const;
     Id GetDroughtPlots(const Drought&, std::vector<Id>& out) const;
     Id GetDroughtPlots(Id id, std::vector<Id>& out) const;
     Id GetOneOffPlots(const OneOff&, std::vector<Id>& out) const;
@@ -230,7 +230,7 @@ struct Manager {
     [[nodiscard]] bool IsOneOffRevealed(Id id, Id player) const;
     [[nodiscard]] bool IsOneOffRevealed(const OneOff& site, Id player) const;
     [[nodiscard]] bool HasHexSufferedStorm(Id plot) const;
-    void SetStormInactive(Id id);
+    void SetStormInactive(GameCore::StormID id);
     void SetDroughtInactive(Id id);
     void SetOneOffInactive(Id id);
 
@@ -338,7 +338,7 @@ struct OneOffModel {
 struct StormModel {
     const weather::Manager& values;
     // Linux XP2 RVA 0x2974330
-    [[nodiscard]] const weather::Storm* GetStormByID(Int id) const {
+    [[nodiscard]] const weather::Storm* GetStormByID(GameCore::StormID id) const {
         return values.GetStormByID(id);
     }
     // Linux XP2 RVA 0x2974f10
@@ -348,9 +348,9 @@ struct StormModel {
         return values.GetActiveStormAtPlot(plot);
     }
     // Linux XP2 RVA 0x2a135e0
-    [[nodiscard]] Int GetFirstActiveStorm() const { return values.GetFirstActiveStorm(); }
+    [[nodiscard]] GameCore::StormID GetFirstActiveStorm() const { return values.GetFirstActiveStorm(); }
     // Linux XP2 RVA 0x2a13600
-    Int GetStormPlots(Int id, std::vector<Int>& out) const {
+    Int GetStormPlots(GameCore::StormID id, std::vector<Int>& out) const {
         return values.GetStormPlots(id, out);
     }
     // Linux XP2 RVA 0x29749f0

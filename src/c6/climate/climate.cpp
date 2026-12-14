@@ -116,8 +116,8 @@ ClimateData::~ClimateData() {
 ClimateDataHandler::ClimateDataHandler(ResourceClimate& fuel) : ClimateData(fuel) {}
 
 // Linux XP2 RVA 0x296aa60
-weather::Storm* ClimateDataHandler::EditStormByID(Int id) {
-    return static_cast<Hash>(id) < storms.size() ? &storms[id] : nullptr;
+weather::Storm* ClimateDataHandler::EditStormByID(GameCore::StormID id) {
+    return id.GetID() < storms.size() ? &storms[id.GetID()] : nullptr;
 }
 
 // Linux XP2 RVA 0x296ac40
@@ -134,7 +134,7 @@ weather::OneOff* ClimateDataHandler::EditOneOffByID(Int id) {
 void ClimateData::InitializeLists(weather::Manager* weather, Int turn) {
     active_storms.clear();
     for (Int i = 0; i < std::ssize(storms); ++i) {
-        if (storms[i].active) active_storms.push_back(i);
+        if (storms[i].active) active_storms.emplace_back(i);
     }
     active_droughts.clear();
     for (Int i = 0; i < std::ssize(droughts); ++i) {

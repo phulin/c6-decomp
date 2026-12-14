@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x296b110	c6::climate::Manager::Reset	tests/c6/climate/climate.cpp lifecycle, tests/c6/weather/weather.cpp rebuild	implemented	Reuses the bound game and weather.
 0x296b470	c6::climate::Manager::DoTurn	tests/c6/climate/climate.cpp turns	implemented	Resolved definition joins, player lists and shared map. Absent map models zero plots.
 0x296bc30	c6::climate::Manager::GetCurrentTurnDeforestationPoints	tests/c6/climate/climate.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
-0x296c380	c6::climate::Manager::SequesterCarbon	tests/c6/climate/climate.cpp consumption	implemented	Supplied major status and optional reporting subscriber.
+0x296c380	c6::climate::Manager::SequesterCarbon	tests/c6/climate/climate.cpp consumption, tests/c6/disaster_damage/disaster_damage.cpp apocalypse_operations	implemented	Supplied major status and optional reporting subscriber. Computed operation check includes storm production in the signed net footprint.
 0x296c600	c6::climate::Manager::TriggerEvent	tests/c6/climate/climate.cpp sea_level, tests/c6/wonders/wonders.cpp coastal_sites	implemented	Sea-level branch. Weather manager handles other operators.
 0x2972150	c6::climate::Manager::InitializeLists	tests/c6/weather/weather.cpp rebuild	implemented	Supplied weather component and game turn.
 0x29735b0	c6::climate::Manager::EditValues	tests/c6/climate/climate.cpp lifecycle	implemented	-

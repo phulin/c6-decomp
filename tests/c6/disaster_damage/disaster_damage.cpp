@@ -716,9 +716,21 @@ void apocalypse_operations() {
           f.climate.GetValues().GetPlayerCarbonSequestered(2) == -80000,
           "sacrifice dispatch precedes delayed death and consumes no RNG or charges");
     actor.unit.remaining_q8 = 256;
+    f.events.definitions[0].effect_operator = re::storm;
+    f.events.definitions[0].duration = 2;
+    f.events.definitions[0].movement = 1;
+    f.weather.winds = {{1, -90, 90, 10}};
+    f.climate.weather = &f.weather;
+    check(actor.CanStart(request), "last charge can trigger a storm");
+    expected.Get(2);
+    expected.Get(10);
     disaster->Start(actor, ops::Node(request), data);
     check(unit.operations.IsDelayedDeath() && !unit.GetDisasterCharges() && f.events.history.size() == 2 &&
-          f.climate.GetValues().GetPlayerCarbonSequestered(2) == -130000, "last charge consumes actor");
+          f.climate.GetValues().GetPlayerCarbonSequestered(2) == -130000 &&
+          f.climate.GetPlayerCO2Footprint(2, false) == 130 &&
+          f.climate.GetStormModel().GetFirstActiveStorm() == GameCore::StormID{0} &&
+          f.rng.GetSeed() == expected.GetSeed() && f.rng.GetCallCount() == initial + 3,
+          "last charge consumes actor after storm selection, wind and carbon production");
 }
 
 void triggerable() {

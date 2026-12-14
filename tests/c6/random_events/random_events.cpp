@@ -501,11 +501,11 @@ void affected_cities() {
     f.atmosphere.Initialize(&weather);
     const auto model = f.atmosphere.GetStormModel();
     std::vector<Id> plots{33};
-    check(model.GetFirstActiveStorm() == -1 && !model.GetStormPlots(-1, plots) &&
+    check(model.GetFirstActiveStorm() == GameCore::StormID{} && !model.GetStormPlots(-1, plots) &&
           plots.empty() && affected().empty(), "empty storm list clears the output");
     weather.storms = {{1, 10, 12, 12, 0, 1}, {1, 10, 12, 8, 0, 1}};
     weather.active_storms = {1, 0};
-    check(model.GetFirstActiveStorm() == 1 && model.GetStormPlots(1, plots) == 1 &&
+    check(model.GetFirstActiveStorm() == GameCore::StormID{1} && model.GetStormPlots(1, plots) == 1 &&
           plots == std::vector<Id>{8} && affected() == Cities{{5, 10}},
           "first active storm supplies the footprint independently of the history location");
     event.type = 2;
