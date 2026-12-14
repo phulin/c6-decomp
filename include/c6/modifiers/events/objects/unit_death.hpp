@@ -38,6 +38,7 @@ struct UnitDeathObject final : ModifierObject, PlotInterface, GameInterface, Uni
     Id GetTurnOfDeath() const override;
     Id GetRandomValue(Id index) const override;
 private:
+    friend struct ObjectStream;
     Objects& objects;
     Id unique_id;
     Id victim_unit = -1, victim_player = -1, killer_player = -1, killer_unit = -1, killer_district = -1;

@@ -22,6 +22,7 @@ struct ArtifactExtractionObject final : ModifierObject, PlotInterface, GameInter
     bool IsFixedLocation() const;
     Id GetRandomValue(Id index) const override;
 private:
+    friend struct ObjectStream;
     Objects& objects;
     PlotCoord location;
     Id turn, roll;

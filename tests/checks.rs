@@ -117,6 +117,7 @@ cpp_checks!(game_effects_allocator);
 cpp_checks!(game_effects_external_types);
 cpp_checks!(game_effects_factories);
 cpp_checks!(game_effects_objects_game);
+cpp_checks!(game_effects_object_stream);
 cpp_checks!(game_effects_objects_alliance);
 cpp_checks!(game_effects_objects_emergency);
 cpp_checks!(game_effects_objects_trade_route);

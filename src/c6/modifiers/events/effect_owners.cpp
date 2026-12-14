@@ -160,6 +160,14 @@ bool ImprovementReference::operator==(const ImprovementReference& rhs) const {
     return plot == rhs.plot && city == rhs.city && type == rhs.type && owner == rhs.owner;
 }
 
+// Linux XP2 RVA 0x23de010
+ImprovementReference::ImprovementReference(Component city, const Map::Plot* location, Id type, Id owner)
+    : city(city), plot(location ? location->index : -1), type(type), owner(owner) {}
+
+const Player* Objects::FindPlayer(Id id) const {
+    return valid_player(world.grants.game, id);
+}
+
 City* Objects::FindCity(Component key) const {
     const auto player = world.players.find(key.owner);
     if (player == world.players.end()) return nullptr;
@@ -817,37 +825,6 @@ void PlayerHasImprovement::OnImprovementConstructedOrDestroyed(const Improvement
 } // namespace c6::requirements
 
 namespace c6::modifiers::events {
-
-// XP2 pending 0x23de010
-void ImprovementReference::Construct(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x23de010: push   rbp
-    0x23de011: push   r15
-    0x23de013: push   r14
-    0x23de015: push   rbx
-    0x23de016: push   rax
-    0x23de017: mov    r15d,r8d
-    0x23de01a: mov    ebp,ecx
-    0x23de01c: mov    r14,rdx
-    0x23de01f: mov    rbx,rdi
-    0x23de022: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x23de027: mov    DWORD PTR [rbx+0x8],0xffffffff
-    0x23de02e: mov    DWORD PTR [rbx+0xc],ebp
-    0x23de031: mov    DWORD PTR [rbx+0x10],r15d
-    0x23de035: test   r14,r14
-    0x23de038: je     23de045
-    0x23de03a: mov    rdi,r14
-    0x23de03d: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x23de042: mov    DWORD PTR [rbx+0x8],eax
-    0x23de045: add    rsp,0x8
-    0x23de049: pop    rbx
-    0x23de04a: pop    r14
-    0x23de04c: pop    r15
-    0x23de04e: pop    rbp
-    0x23de04f: ret
-    */
-    ::xp2::unimplemented(0x23de010);
-}
 
 // XP2 pending 0x23de0a0
 bool ImprovementReference::operator<(const GameEffects::ImprovementReference & other) const {

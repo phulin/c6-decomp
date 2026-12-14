@@ -37,8 +37,7 @@ struct ImprovementReference {
     bool operator==(const ImprovementReference&) const;
 
 public:
-    // XP2 declaration 0x23de010
-    static void Construct(const GameCore::Player::CityID owner, const GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementTypes improvement, const GameCore::PlayerTypes ePlayer);
+    ImprovementReference(Component city, const Map::Plot* plot, Id type, Id owner);
     // XP2 declaration 0x23de0a0
     bool operator<(const GameEffects::ImprovementReference & other) const;
     // XP2 declaration 0x242fe30
@@ -398,6 +397,7 @@ struct Objects {
     Object MakePromotion(const Unit*, Id);
     Object MakeAbility(const Unit*, Id);
     City* FindCity(Component) const;
+    const Player* FindPlayer(Id) const;
 };
 
 } // namespace c6::modifiers::events
