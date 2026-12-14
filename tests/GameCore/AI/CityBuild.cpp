@@ -1,3 +1,7 @@
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -622,6 +626,177 @@ void buildRequests(bool naval) {
     tree.ManageContract(failed);
     tree.Uninitialize();
     check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
+}
+
+void structureRequests(bool district, bool conflict = false) {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace control = GameCore::AI::Control;
+    using enum bt::DataTypes;
+    using enum bt::ACTION_STATE;
+    constexpr control::ControlPriority normal{2};
+    constexpr GameCore::DistrictTypes campus{1};
+    constexpr PlotCoord site{13, 8}, desired{11, 8};
+    struct RestoreContext {
+        decltype(GameCore::Context::Globals::ms_pkCurrentContext) previous = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto define = []<class Row>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<Row>& rows) {
+        auto& collection = const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<Row>&>(rows);
+        collection.push_back(std::make_unique<Row>());
+        collection.push_back(std::make_unique<Row>());
+    };
+    define(GameCore::Definitions::GetBuildingDefinitions());
+    define(GameCore::Definitions::GetDistrictDefinitions());
+    Fixture f;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    f.turns.players[0].valid = true;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    player.ai_control = &f.control;
+    f.control.initialized = true;
+    f.game.grants = &f.grants;
+    f.techs.district_techs.resize(2);
+    f.techs.building_techs.resize(2);
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    Wonders::World land{builder};
+    DistrictConstruction::World sites{land, f.zones};
+    DistrictConstruction::Construction construction{sites, f.record};
+    f.rules.cities.push_back(f.local);
+    f.defs.districts = {{py::city_center}, {301}};
+    const int plot = f.map.GetPlotIndex(site);
+    for (auto location : {desired, site}) {
+        auto& tile = f.rules.plots.at(f.map.GetPlotIndex(location));
+        tile.owner = 0;
+        tile.city_id = first;
+    }
+    f.zones[0].internal = true;
+    f.zones[1] = {.type = "DISTRICT_CAMPUS", .hash = 0x71d9cd60, .cost = 40};
+    auto& queue = f.queue;
+    queue.parent = &f.record;
+    queue.zoning_plots.assign(2, -1);
+    queue.districts_q8.assign(2, 0);
+    queue.district_multipliers_q8.assign(2, 256);
+    f.zoning.center = f.local.center;
+    construction.Bind(f.zoning);
+    PlayerBuildingProduction replacements;
+    replacements.build_buildings = {1, 1, 2};
+    f.cities.players[0].production = &replacements;
+    f.buildings.city = &f.record;
+    f.buildings.game = &f.cities;
+    f.buildings.player = &replacements;
+    f.building_defs[1].rules = {40, 0x1234};
+    control::Factory factory;
+    bt::Manager manager;
+    player.behavior_trees = &manager;
+    manager.grants = &f.grants;
+    manager.controlFactory = &factory;
+    manager.Initialize(&player);
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    auto& tree = manager.install(65538, "Construction", 1, normal);
+    auto& def = tree.m_definitions[0];
+    def.NodeShape = bt::NODE_SHAPE::NS_LEAF;
+    def.NodeType = bt::NODE_TYPE::NT_BUILD_FROM_CITY;
+    auto& d = def.Data.value.emplace<bt::BuildFromCityData>();
+    auto bind = [&]<class T>(bt::SharedData<T>& field, bt::DataTypes type, bt::StoredValue<T> value) {
+        auto* list = manager.EditBlackboard().GetList<T>(type);
+        field.Initialize(list, static_cast<int>(type), list->emplace(value));
+    };
+    bind(d.RequiredCity, INT_DATA, first);
+    bind(d.PresentValue, INT_DATA, 10);
+    auto& city = f.ai();
+    city.buildings_q8 = {0, 3000, 0};
+    city.plots = {{desired, true, true, false, {0, 3200}}, {site, true, true, false, {0, 3200}}};
+    if (district) {
+        bind(d.DesiredDistricts, DISTRICT_LIST, {{campus, 1, {}}});
+        bind(d.DesiredLocation, MAP_POINT_DATA, conflict ? desired : site);
+        check(city.GetBestLocationFor(campus, true) == f.map.GetPlot(desired), "first tied district plot");
+        city.plots.front().owned = false;
+        city.plots.front().can_purchase = true;
+        city.plots.front().feature = 0;
+        check(!city.GetBestLocationFor(campus, true) && city.GetBestLocationFor(campus, false) == f.map.GetPlot(desired),
+              "clearance checked after choosing the highest value");
+        city.plots.back().reservation.controller = tree.GetControlId();
+        check(!city.BuildDistrict(campus, 1, center), "unowned center rejected");
+    } else {
+        bind(d.DesiredBuildings, BUILDING_LIST, {{GameCore::BuildingTypes{0}, 1, {}}});
+        f.record.buildings.entries[0].location = f.local.center;
+        check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_SUCCESS, "requested building present");
+        f.record.buildings.entries[0].location = -1;
+    }
+    check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "structure tree");
+    auto request = tree.GetContract(d.UnitContract);
+    const ProductionItem item{district ? Kind::district : Kind::building, 1};
+    check(request && request->request == item && request->GetPriority() == 2 &&
+          request->GetPresentValue().raw == 2560 && request->GetProgress() == Progress::accepted,
+          "structure priority, replacement and present value");
+    f.manager.war_footing = true;
+    check(!request->Validate(city), "defensive restriction");
+    f.zones[1].hit_points = 100;
+    f.manager.buildings[1].outer_defense = 2;
+    check(request->Validate(city), "defensive structure");
+    f.manager.war_footing = false;
+    if (!district) {
+        f.manager.buildings[1].must_purchase = true;
+        check(!request->Validate(city), "purchase-only building cannot be ordered");
+        f.manager.buildings[1].must_purchase = false;
+    }
+    request->SetTimeLimit(1);
+    check(!request->Validate(city), "structure cannot meet deadline");
+    request->SetTimeLimit(-1);
+    check(request->Update(city) == district && request->TimeEstimate() > 1, "current production check differs");
+    city.QueueNextBuild();
+    check(queue.Front() && queue.Front()->item == item && city.working == request.get() &&
+          request->GetProgress() == Progress::active && request->Validate(city) != conflict &&
+          request->GetPresentValue().raw == (district ? 3200 : 3000), "live structure order");
+    if (district) check(queue.GetZoningPlot(1) == plot, "reserved plot takes precedence");
+    auto& signals = player.GetSignals();
+    auto& signal = district ? signals.district_created_in_city : signals.building_created_in_city;
+    signal.Emit(0, first);
+    signal.Emit(1, first + 1);
+    check(request->GetProgress() == Progress::active, "unrelated completions leave the contract active");
+    if (conflict) {
+        city.UpdateWorkingContract();
+        check(!queue.Front() && !city.working && request->GetProgress() == Progress::cancelled,
+              "revalidation checks desired site against active placement");
+        return;
+    }
+    std::string trace;
+    auto stop = signal.Subscribe([&](int type, unsigned id) {
+        check(type == 1 && id == first && request->GetProgress() == Progress::completed, "player completion");
+        trace += 'P';
+    });
+    auto buildingStop = f.game.GetSignals().building_constructed.Subscribe(
+        [&](GameCore::City::Instance* origin, int type, int location, bool built) {
+            check(origin == &f.record && type == 1 && location == f.local.center && built &&
+                  request->GetProgress() == Progress::active, "building game event");
+            trace += 'G';
+        });
+    auto districtStop = f.game.GetSignals().district_constructed.Subscribe([&](DistrictWork* work, bool built) {
+        check(work == f.zoning.GetDistrict(1) && work->IsComplete() && work->plot == plot && built &&
+              request->GetProgress() == Progress::completed, "district game event");
+        trace += 'G';
+    });
+    const auto rules = district ? ProductionRules{40, f.zones[1].hash} : f.building_defs[1].rules;
+    check(!queue.AddProgress(rules, 39 * 256) && trace.empty(), "unfinished structure");
+    auto finished = queue.AddProgress(rules, 256);
+    check(finished && !queue.Front() && trace == (district ? "PG" : "GP") &&
+          (district ? f.zoning.GetDistrict(1)->IsComplete() : f.record.buildings.HasBuilding(1)),
+          "structure completion and native dispatch order");
+    stop();
+    buildingStop();
+    districtStop();
+    tree.RemoveContract(d.UnitContract);
+    city.UpdateWorkingContract();
+    if (district) check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_SUCCESS,
+                        "complete district satisfies tree");
+    city.QueueNextBuild();
+    request.Release();
+    check(signal.Empty() && !f.gameplay.calls && !f.map_random.calls, "structure cleanup without RNG");
 }
 
 void requestPrototype() {
@@ -1366,6 +1541,9 @@ int main() {
     scoring();
     orders();
     contracts();
+    structureRequests(false);
+    structureRequests(true, true);
+    structureRequests(true);
     buildRequests(false);
     buildRequests(true);
     requestPrototype();
@@ -1404,14 +1582,12 @@ int main() {
 // XP2 test 0x1fddef0 CityBuild::AnalyzeCityPlots
 // XP2 test 0x1fde140 CityBuild::CalculateFoodCurve
 // XP2 test 0x1fde5f0 CityBuild::GetBestLocationFor
-// XP2 test 0x1fde8c0 CityBuild::GetBestLocationFor
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fdebb0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
 // XP2 test 0x1fded80 CityBuild::NumUnimprovedResources
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
-// XP2 test 0x1fdee50 CityBuild::BuildDistrict
 // XP2 test 0x1fdf060 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf0f0 CityBuild::EstimateTurnsToBuild
 // XP2 test 0x1fdf190 CityBuild::GetNextFoodBoundary

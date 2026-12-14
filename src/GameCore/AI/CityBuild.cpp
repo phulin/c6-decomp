@@ -6440,152 +6440,27 @@ const GameCore::Map::Plot::Instance * CityBuild::GetBestLocationFor(GameCore::Bu
     ::xp2::unimplemented(0x1fde5f0);
 }
 
-// XP2 pending 0x1fde8c0
-const GameCore::Map::Plot::Instance * CityBuild::GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const {
-    /* XP2 assembly
-    0x1fde8c0: push   rbp
-    0x1fde8c1: push   r15
-    0x1fde8c3: push   r14
-    0x1fde8c5: push   r13
-    0x1fde8c7: push   r12
-    0x1fde8c9: push   rbx
-    0x1fde8ca: sub    rsp,0x28
-    0x1fde8ce: mov    ebx,edx
-    0x1fde8d0: mov    r12d,esi
-    0x1fde8d3: mov    r15,rdi
-    0x1fde8d6: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fde8dd: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fde8e2: xor    edx,edx
-    0x1fde8e4: mov    ecx,0x1
-    0x1fde8e9: mov    rdi,rax
-    0x1fde8ec: mov    esi,r12d
-    0x1fde8ef: call   1fb9148 <GameCore::City::Districts::GetNumDistrictsOfType(GameCore::DistrictTypes, bool, bool) const@plt>
-    0x1fde8f4: test   eax,eax
-    0x1fde8f6: jle    1fde945
-    0x1fde8f8: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fde8ff: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fde904: xor    ebx,ebx
-    0x1fde906: xor    edx,edx
-    0x1fde908: mov    rdi,rax
-    0x1fde90b: mov    esi,r12d
-    0x1fde90e: call   1f3d9b0 <GameCore::City::Districts::GetDistrict(GameCore::DistrictTypes, bool) const@plt>
-    0x1fde913: mov    rbp,rax
-    0x1fde916: test   rbp,rbp
-    0x1fde919: je     1fdea9c
-    0x1fde91f: mov    rdi,rbp
-    0x1fde922: call   1fb8d68 <GameCore::District::Instance::IsPillaged() const@plt>
-    0x1fde927: test   al,al
-    0x1fde929: je     1fdea9a
-    0x1fde92f: mov    rdi,rbp
-    0x1fde932: add    rsp,0x28
-    0x1fde936: pop    rbx
-    0x1fde937: pop    r12
-    0x1fde939: pop    r13
-    0x1fde93b: pop    r14
-    0x1fde93d: pop    r15
-    0x1fde93f: pop    rbp
-    0x1fde940: jmp    1fa72e0 <GameCore::District::Instance::GetPlot() const@plt>
-    0x1fde945: mov    DWORD PTR [rsp+0x24],ebx
-    0x1fde949: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x1fde94e: lea    rdi,[rsp+0x18]
-    0x1fde953: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fde958: lea    rdi,[rsp+0x10]
-    0x1fde95d: xor    esi,esi
-    0x1fde95f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fde964: lea    rbx,[r15+0x4d0]
-    0x1fde96b: mov    rdi,rbx
-    0x1fde96e: call   1f79fb0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fde973: mov    rbp,rax
-    0x1fde976: mov    rdi,rbx
-    0x1fde979: call   1eaa9a0 <Types::Vector<GameCore::AI::CityPlotEvaluation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fde97e: mov    rbx,rax
-    0x1fde981: cmp    rbp,rbx
-    0x1fde984: je     1fdea6f
-    0x1fde98a: movsxd r14,r12d
-    0x1fde98d: mov    r12b,0x1
-    0x1fde990: mov    DWORD PTR [rsp+0xc],0x0
-    0x1fde998: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fde9a0: mov    rdi,rbp
-    0x1fde9a3: call   1e865b0 <GameCore::AI::CityPlotEvaluation::GetEvaluation() const@plt>
-    0x1fde9a8: mov    r13,rax
-    0x1fde9ab: lea    rdi,[r13+0x8]
-    0x1fde9af: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fde9b4: test   al,al
-    0x1fde9b6: je     1fdea60
-    0x1fde9bc: mov    rsi,QWORD PTR [r13+0x48]
-    0x1fde9c0: test   rsi,rsi
-    0x1fde9c3: je     1fdea60
-    0x1fde9c9: mov    rdi,r15
-    0x1fde9cc: call   1e29770 <GameCore::AI::CityBuild::IsValidReservation(GameCore::AI::CityPlotReservationInfo const&) const@plt>
-    0x1fde9d1: test   al,al
-    0x1fde9d3: jne    1fdea60
-    0x1fde9d9: cmp    BYTE PTR [r13+0x5a],0x0
-    0x1fde9de: jne    1fde9e7
-    0x1fde9e0: cmp    BYTE PTR [r13+0x57],0x0
-    0x1fde9e5: je     1fdea60
-    0x1fde9e7: cmp    BYTE PTR [r13+0x55],0x0
-    0x1fde9ec: je     1fdea60
-    0x1fde9ee: mov    rax,QWORD PTR [r13+0x20]
-    0x1fde9f2: lea    rdi,[rax+r14*4]
-    0x1fde9f6: mov    rsi,QWORD PTR [rip+0x1b2d98b]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x1fde9fd: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fdea02: test   al,al
-    0x1fdea04: je     1fdea60
-    0x1fdea06: lea    rdi,[rsp+0x18]
-    0x1fdea0b: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fdea10: test   al,al
-    0x1fdea12: je     1fdea2a
-    0x1fdea14: mov    rax,QWORD PTR [r13+0x20]
-    0x1fdea18: lea    rdi,[rax+r14*4]
-    0x1fdea1c: lea    rsi,[rsp+0x10]
-    0x1fdea21: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fdea26: test   al,al
-    0x1fdea28: je     1fdea60
-    0x1fdea2a: mov    rax,QWORD PTR [r13+0x8]
-    0x1fdea2e: mov    QWORD PTR [rsp+0x18],rax
-    0x1fdea33: cmp    DWORD PTR [r13+0x4],0xffffffff
-    0x1fdea38: sete   r12b
-    0x1fdea3c: lea    rsi,[r14*4+0x0]
-    0x1fdea44: add    rsi,QWORD PTR [r13+0x20]
-    0x1fdea48: lea    rdi,[rsp+0x10]
-    0x1fdea4d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fdea52: movzx  eax,BYTE PTR [r13+0x5a]
-    0x1fdea57: mov    DWORD PTR [rsp+0xc],eax
-    0x1fdea5b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fdea60: add    rbp,0x78
-    0x1fdea64: cmp    rbx,rbp
-    0x1fdea67: jne    1fde9a0
-    0x1fdea6d: jmp    1fdea7a
-    0x1fdea6f: mov    DWORD PTR [rsp+0xc],0x0
-    0x1fdea77: mov    r12b,0x1
-    0x1fdea7a: lea    rdi,[rsp+0x18]
-    0x1fdea7f: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fdea84: test   al,al
-    0x1fdea86: je     1fdea9a
-    0x1fdea88: or     r12b,BYTE PTR [rsp+0xc]
-    0x1fdea8d: test   r12b,0x1
-    0x1fdea91: jne    1fdeaae
-    0x1fdea93: cmp    BYTE PTR [rsp+0x24],0x0
-    0x1fdea98: je     1fdeaae
-    0x1fdea9a: xor    ebx,ebx
-    0x1fdea9c: mov    rax,rbx
-    0x1fdea9f: add    rsp,0x28
-    0x1fdeaa3: pop    rbx
-    0x1fdeaa4: pop    r12
-    0x1fdeaa6: pop    r13
-    0x1fdeaa8: pop    r14
-    0x1fdeaaa: pop    r15
-    0x1fdeaac: pop    rbp
-    0x1fdeaad: ret
-    0x1fdeaae: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x1fdeab3: mov    rcx,QWORD PTR [rax]
-    0x1fdeab6: lea    rsi,[rsp+0x18]
-    0x1fdeabb: mov    rdi,rax
-    0x1fdeabe: call   QWORD PTR [rcx+0x78]
-    0x1fdeac1: mov    rbx,rax
-    0x1fdeac4: jmp    1fdea9c
-    */
-    ::xp2::unimplemented(0x1fde8c0);
+// Linux XP2 RVA 0x1fde8c0
+const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const {
+    const auto& work = *city().queue.effects.districts;
+    const Simulation::AICities::Int type = static_cast<Simulation::AICities::Int>(district);
+    if (work.GetNumDistrictsOfType(type, false, true) > 0) {
+        const auto* current = work.GetDistrict(type);
+        return current && current->IsPillaged() ? work.world.map.GetPlot(current->plot) : nullptr;
+    }
+    const Simulation::AICities::PlotEvaluation* best = nullptr;
+    Simulation::AICities::Int value = Simulation::AICities::invalid_value;
+    for (const auto& plot : plots) {
+        if (!plot.location.IsValid() || IsValidReservation(plot.reservation) ||
+            (!plot.owned && !plot.can_purchase) || !plot.can_build_district) continue;
+        const Simulation::AICities::Int score = plot.districts_q8.at(type);
+        if (score > value) {
+            best = &plot;
+            value = score;
+        }
+    }
+    if (!best || (mustBeClear && best->feature != -1 && !best->owned)) return nullptr;
+    return work.world.map.GetPlot(best->location);
 }
 
 // XP2 pending 0x1fdead0
@@ -6874,153 +6749,19 @@ bool CityBuild::CanBuildUnit(GameCore::UnitTypes unit) const {
     ::xp2::unimplemented(0x1fdee30);
 }
 
-// XP2 pending 0x1fdee50
-bool CityBuild::BuildDistrict(GameCore::DistrictTypes district, GameCore::FixedPoint presentValue, GameCore::PlotCoord loc) {
-    /* XP2 assembly
-    0x1fdee50: push   rbp
-    0x1fdee51: push   r15
-    0x1fdee53: push   r14
-    0x1fdee55: push   r13
-    0x1fdee57: push   r12
-    0x1fdee59: push   rbx
-    0x1fdee5a: sub    rsp,0x38
-    0x1fdee5e: mov    r13,rcx
-    0x1fdee61: mov    r14,rdx
-    0x1fdee64: mov    r12d,esi
-    0x1fdee67: mov    r15,rdi
-    0x1fdee6a: cmp    r12d,0xffffffff
-    0x1fdee6e: jne    1fdef44
-    0x1fdee74: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x1fdee79: mov    rdi,rax
-    0x1fdee7c: mov    esi,r12d
-    0x1fdee7f: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x1fdee84: mov    rdi,rax
-    0x1fdee87: call   1f5fb10 <GameCore::Definition::District::IsOnePerCity() const@plt>
-    0x1fdee8c: test   al,al
-    0x1fdee8e: je     1fdef44
-    0x1fdee94: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdee9b: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fdeea0: xor    edx,edx
-    0x1fdeea2: mov    ecx,0x1
-    0x1fdeea7: mov    rdi,rax
-    0x1fdeeaa: mov    esi,r12d
-    0x1fdeead: call   1fb9148 <GameCore::City::Districts::GetNumDistrictsOfType(GameCore::DistrictTypes, bool, bool) const@plt>
-    0x1fdeeb2: test   eax,eax
-    0x1fdeeb4: je     1fdef44
-    0x1fdeeba: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdeec1: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fdeec6: mov    rdi,rax
-    0x1fdeec9: mov    rsi,r13
-    0x1fdeecc: call   1f870f0 <GameCore::City::Districts::GetDistrictAt(GameCore::PlotCoord const&) const@plt>
-    0x1fdeed1: test   rax,rax
-    0x1fdeed4: je     1fdf036
-    0x1fdeeda: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdeee1: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fdeee6: mov    rdi,rax
-    0x1fdeee9: mov    rsi,r13
-    0x1fdeeec: call   1f870f0 <GameCore::City::Districts::GetDistrictAt(GameCore::PlotCoord const&) const@plt>
-    0x1fdeef1: mov    rdi,rax
-    0x1fdeef4: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x1fdeef9: cmp    eax,r12d
-    0x1fdeefc: jne    1fdf036
-    0x1fdef02: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdef09: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fdef0e: mov    rdi,rax
-    0x1fdef11: mov    rsi,r13
-    0x1fdef14: call   1f870f0 <GameCore::City::Districts::GetDistrictAt(GameCore::PlotCoord const&) const@plt>
-    0x1fdef19: mov    rdi,rax
-    0x1fdef1c: call   1fb8ee8 <GameCore::District::Instance::IsComplete() const@plt>
-    0x1fdef21: test   al,al
-    0x1fdef23: je     1fdef44
-    0x1fdef25: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdef2c: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x1fdef31: mov    rdi,rax
-    0x1fdef34: mov    esi,r12d
-    0x1fdef37: call   1fa75c0 <GameCore::City::Districts::AreAllPillaged(GameCore::DistrictTypes) const@plt>
-    0x1fdef3c: test   al,al
-    0x1fdef3e: je     1fdf036
-    0x1fdef44: mov    rdi,r13
-    0x1fdef47: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fdef4c: test   al,al
-    0x1fdef4e: jne    1fdef7b
-    0x1fdef50: mov    edx,0x1
-    0x1fdef55: mov    rdi,r15
-    0x1fdef58: mov    esi,r12d
-    0x1fdef5b: call   1f9c410 <GameCore::AI::CityBuild::GetBestLocationFor(GameCore::DistrictTypes, bool) const@plt>
-    0x1fdef60: test   rax,rax
-    0x1fdef63: je     1fdef7b
-    0x1fdef65: lea    rdi,[rsp+0x8]
-    0x1fdef6a: mov    rsi,rax
-    0x1fdef6d: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x1fdef72: mov    rax,QWORD PTR [rsp+0x8]
-    0x1fdef77: mov    QWORD PTR [r13+0x0],rax
-    0x1fdef7b: mov    rdi,QWORD PTR [r15+0x98]
-    0x1fdef82: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x1fdef87: mov    rbx,rax
-    0x1fdef8a: mov    rdi,r13
-    0x1fdef8d: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x1fdef92: xor    ebp,ebp
-    0x1fdef94: test   al,al
-    0x1fdef96: je     1fdf038
-    0x1fdef9c: xor    edx,edx
-    0x1fdef9e: xor    r8d,r8d
-    0x1fdefa1: mov    rdi,rbx
-    0x1fdefa4: mov    esi,r12d
-    0x1fdefa7: mov    rcx,r13
-    0x1fdefaa: call   1f50720 <GameCore::City::BuildQueue::CanZone(GameCore::DistrictTypes, bool, GameCore::PlotCoord const&, Data::TypedVariantMap*) const@plt>
-    0x1fdefaf: test   al,al
-    0x1fdefb1: je     1fdf038
-    0x1fdefb7: lea    rbx,[rsp+0x8]
-    0x1fdefbc: mov    rdi,rbx
-    0x1fdefbf: call   1e35180 <GameCore::City::Operations::Request::Request()@plt>
-    0x1fdefc4: mov    edi,r12d
-    0x1fdefc7: mov    rsi,r13
-    0x1fdefca: mov    rdx,rbx
-    0x1fdefcd: call   1e74b90 <GameCore::City::Operations::Build::MakeRequest(GameCore::DistrictTypes, GameCore::PlotCoord const&, GameCore::City::Operations::Request*)@plt>
-    0x1fdefd2: call   1ec7780 <GameCore::City::Operations::Manager::Get()@plt>
-    0x1fdefd7: mov    rbp,QWORD PTR [rax]
-    0x1fdefda: mov    rsi,QWORD PTR [r15+0x98]
-    0x1fdefe1: lea    rdx,[rsp+0x8]
-    0x1fdefe6: xor    ecx,ecx
-    0x1fdefe8: xor    r8d,r8d
-    0x1fdefeb: mov    rdi,rax
-    0x1fdefee: call   QWORD PTR [rbp+0x50]
-    0x1fdeff1: test   al,al
-    0x1fdeff3: je     1fdf028
-    0x1fdeff5: call   1ef0840 <GameCore::City::Operations::Manager::Edit()@plt>
-    0x1fdeffa: mov    rbp,QWORD PTR [rax]
-    0x1fdeffd: mov    rsi,QWORD PTR [r15+0x98]
-    0x1fdf004: lea    rdx,[rsp+0x8]
-    0x1fdf009: xor    ecx,ecx
-    0x1fdf00b: mov    rdi,rax
-    0x1fdf00e: call   QWORD PTR [rbp+0x58]
-    0x1fdf011: add    r15,0x3c0
-    0x1fdf018: mov    bpl,0x1
-    0x1fdf01b: mov    rdi,r15
-    0x1fdf01e: mov    rsi,r14
-    0x1fdf021: call   1eb53f0 <void CopyAssignment<FixedPointT<8u>, FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild> >(FAutoVariable<FixedPointT<8u>, GameCore::AI::CityBuild>&, FixedPointT<8u> const&)@plt>
-    0x1fdf026: jmp    1fdf02a
-    0x1fdf028: xor    ebp,ebp
-    0x1fdf02a: lea    rdi,[rsp+0x8]
-    0x1fdf02f: call   1e3d100 <GameCore::City::Operations::Operation::~Operation()@plt>
-    0x1fdf034: jmp    1fdf038
-    0x1fdf036: xor    ebp,ebp
-    0x1fdf038: mov    eax,ebp
-    0x1fdf03a: add    rsp,0x38
-    0x1fdf03e: pop    rbx
-    0x1fdf03f: pop    r12
-    0x1fdf041: pop    r13
-    0x1fdf043: pop    r14
-    0x1fdf045: pop    r15
-    0x1fdf047: pop    rbp
-    0x1fdf048: ret
-    0x1fdf049: mov    rbx,rax
-    0x1fdf04c: lea    rdi,[rsp+0x8]
-    0x1fdf051: call   1e3d100 <GameCore::City::Operations::Operation::~Operation()@plt>
-    0x1fdf056: mov    rdi,rbx
-    0x1fdf059: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x1fdee50);
+// Linux XP2 RVA 0x1fdee50
+bool CityBuild::BuildDistrict(GameCore::DistrictTypes district, Simulation::AICities::Int presentValue, Simulation::PlotCoord loc) {
+    if (district == GameCore::DistrictTypes{-1}) return false;
+    if (!loc.IsValid()) {
+        if (const auto* best = GetBestLocationFor(district, true)) loc = best->location;
+    }
+    const auto& queue = city().queue;
+    const auto* plot = queue.effects.districts->world.map.GetPlot(loc);
+    const Simulation::AICities::Int type = static_cast<Simulation::AICities::Int>(district);
+    if (!plot || !queue.CanZone(type, plot->index)) return false;
+    Simulation::BuildRequest request;
+    manager.operations.build.MakeDistrict(type, plot->index, request);
+    return Simulation::AICities::start(*this, request, presentValue);
 }
 
 // XP2 pending 0x1fdf060

@@ -252,7 +252,7 @@ struct PlotEvaluation {
     Reservation reservation{};
     std::vector<Int> buildings_q8{}, improvements_q8{};
     bool can_improve = false, can_place_building = false;
-    Int resource = -1;
+    Int resource = -1, feature = -1;
 };
 
 struct Trigger {
@@ -385,8 +385,7 @@ public:
     void CalculateFoodCurve();
     // XP2 declaration 0x1fde5f0
     const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::BuildingTypes building, GameCore::PlotCoord * districtLocation, GameCore::FixedPoint * currentValue) const;
-    // XP2 declaration 0x1fde8c0
-    const GameCore::Map::Plot::Instance * GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const;
+    const GameCore::Map::IInstance::Plot* GetBestLocationFor(GameCore::DistrictTypes district, bool mustBeClear) const;
     // XP2 declaration 0x1fdead0
     GameCore::FixedPoint OddsOfBuilding(GameCore::BuildingTypes building, int numTurns) const;
     // XP2 declaration 0x1fdebb0
@@ -399,8 +398,7 @@ public:
     bool HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const;
     // XP2 declaration 0x1fdee30
     bool CanBuildUnit(GameCore::UnitTypes unit) const;
-    // XP2 declaration 0x1fdee50
-    bool BuildDistrict(GameCore::DistrictTypes district, GameCore::FixedPoint presentValue, GameCore::PlotCoord loc);
+    bool BuildDistrict(GameCore::DistrictTypes district, Simulation::AICities::Int presentValue, Simulation::PlotCoord loc);
     // XP2 declaration 0x1fdf060
     int EstimateTurnsToBuild(GameCore::UnitTypes unit, bool includeCurrentBuild) const;
     // XP2 declaration 0x1fdf0f0

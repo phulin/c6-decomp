@@ -197,6 +197,7 @@ UnitRequestContract::UnitRequestContract() {
     0x2009b67: mov    rdi,QWORD PTR [rsp]
     0x2009b6b: call   1f76d40 <_Unwind_Resume@plt>
     */
+    archive.Register("m_desiredLocation", &m_desiredLocation);
     archive.Register("m_requiredCity", &m_requiredCity);
     archive.Register("m_keepControl", &m_keepControl);
 }
@@ -283,6 +284,8 @@ UnitRequestContract::~UnitRequestContract() {
     0x2009ce6: mov    rdi,r14
     0x2009ce9: call   1fcd1f0 <__clang_call_terminate>
     */
+    if (m_buildingCreatedHandle) m_buildingCreatedHandle();
+    if (m_districtCreatedHandle) m_districtCreatedHandle();
     if (m_unitCreatedHandle) m_unitCreatedHandle();
 }
 
@@ -443,27 +446,9 @@ void UnitRequestContract::InitializePostLoad() {
     xp2::unimplemented(0x2009d10);
 }
 
-// XP2 pending 0x2009f70
-void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, GameCore::IDType cityId) {
-    /* XP2 assembly
-    0x2009f70: push   rbx
-    0x2009f71: sub    rsp,0x10
-    0x2009f75: mov    rbx,rdi
-    0x2009f78: mov    DWORD PTR [rsp+0xc],edx
-    0x2009f7c: cmp    DWORD PTR [rbx+0x198],esi
-    0x2009f82: jne    2009fa1
-    0x2009f84: lea    rdi,[rbx+0x1d0]
-    0x2009f8b: lea    rsi,[rsp+0xc]
-    0x2009f90: call   1f27d30 <FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>::operator==(unsigned int const&) const@plt>
-    0x2009f95: test   al,al
-    0x2009f97: je     2009fa1
-    0x2009f99: mov    rdi,rbx
-    0x2009f9c: call   1f27dc0 <GameCore::AI::Control::Contract::CompleteContract()@plt>
-    0x2009fa1: add    rsp,0x10
-    0x2009fa5: pop    rbx
-    0x2009fa6: ret
-    */
-    xp2::unimplemented(0x2009f70);
+// Linux XP2 RVA 0x2009f70
+void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, unsigned cityId) {
+    if (GetBuilding() == building && m_requiredCity == cityId) CompleteContract();
 }
 
 // Linux XP2 RVA 0x2009fb0
@@ -480,27 +465,9 @@ void UnitRequestContract::UnitCreated(GameCore::Unit::Instance * unit, unsigned 
     }
 }
 
-// XP2 pending 0x200a0a0
-void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, GameCore::IDType cityId) {
-    /* XP2 assembly
-    0x200a0a0: push   rbx
-    0x200a0a1: sub    rsp,0x10
-    0x200a0a5: mov    rbx,rdi
-    0x200a0a8: mov    DWORD PTR [rsp+0xc],edx
-    0x200a0ac: cmp    DWORD PTR [rbx+0x1b0],esi
-    0x200a0b2: jne    200a0d1
-    0x200a0b4: lea    rdi,[rbx+0x1d0]
-    0x200a0bb: lea    rsi,[rsp+0xc]
-    0x200a0c0: call   1f27d30 <FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>::operator==(unsigned int const&) const@plt>
-    0x200a0c5: test   al,al
-    0x200a0c7: je     200a0d1
-    0x200a0c9: mov    rdi,rbx
-    0x200a0cc: call   1f27dc0 <GameCore::AI::Control::Contract::CompleteContract()@plt>
-    0x200a0d1: add    rsp,0x10
-    0x200a0d5: pop    rbx
-    0x200a0d6: ret
-    */
-    xp2::unimplemented(0x200a0a0);
+// Linux XP2 RVA 0x200a0a0
+void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, unsigned cityId) {
+    if (GetDistrict() == district && m_requiredCity == cityId) CompleteContract();
 }
 
 // Linux XP2 RVA 0x200a0e0
@@ -519,122 +486,28 @@ GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitType
     return InitializeBase(PlayerTypes(player.GetID()), owner, adjusted);
 }
 
-// XP2 pending 0x200a210
-GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::BuildingTypes building, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity) {
-    /* XP2 assembly
-    0x200a210: push   rbp
-    0x200a211: push   r15
-    0x200a213: push   r14
-    0x200a215: push   r13
-    0x200a217: push   r12
-    0x200a219: push   rbx
-    0x200a21a: sub    rsp,0x18
-    0x200a21e: mov    r14d,r9d
-    0x200a221: mov    r15d,r8d
-    0x200a224: mov    r12,rcx
-    0x200a227: mov    rbp,rsi
-    0x200a22a: mov    r13,rdi
-    0x200a22d: mov    DWORD PTR [rsp+0xc],edx
-    0x200a231: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x200a239: lea    rdi,[rbp+0x170]
-    0x200a240: lea    rsi,[rsp+0x8]
-    0x200a245: call   1eeb220 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::UnitTypes&&)@plt>
-    0x200a24a: lea    rdi,[rbp+0x188]
-    0x200a251: lea    rsi,[rsp+0xc]
-    0x200a256: call   1e0da70 <void CopyAssignment<GameCore::BuildingTypes, FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>&, GameCore::BuildingTypes const&)@plt>
-    0x200a25b: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x200a263: lea    rdi,[rbp+0x1a0]
-    0x200a26a: lea    rsi,[rsp+0x4]
-    0x200a26f: call   1ee7b40 <FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::DistrictTypes&&)@plt>
-    0x200a274: lea    rdi,[rbp+0x1b8]
-    0x200a27b: mov    rsi,r12
-    0x200a27e: call   1e1a6a0 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>&, GameCore::PlotCoord const&)@plt>
-    0x200a283: lea    rdi,[rbp+0x1d0]
-    0x200a28a: lea    rsi,[rsp+0x60]
-    0x200a28f: call   1ea4bf0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>&, unsigned int const&)@plt>
-    0x200a294: lea    rbx,[rsp+0x10]
-    0x200a299: mov    rdi,rbx
-    0x200a29c: mov    esi,DWORD PTR [rsp+0x58]
-    0x200a2a0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200a2a5: mov    rdi,rbp
-    0x200a2a8: mov    rsi,rbx
-    0x200a2ab: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200a2b0: mov    rdi,r13
-    0x200a2b3: mov    rsi,rbp
-    0x200a2b6: mov    edx,r15d
-    0x200a2b9: mov    ecx,r14d
-    0x200a2bc: mov    r8d,DWORD PTR [rsp+0x50]
-    0x200a2c1: call   1f262b0 <GameCore::AI::Control::Contract::InitializeBase(GameCore::PlayerTypes, unsigned int, int)@plt>
-    0x200a2c6: mov    rax,r13
-    0x200a2c9: add    rsp,0x18
-    0x200a2cd: pop    rbx
-    0x200a2ce: pop    r12
-    0x200a2d0: pop    r13
-    0x200a2d2: pop    r14
-    0x200a2d4: pop    r15
-    0x200a2d6: pop    rbp
-    0x200a2d7: ret
-    */
-    xp2::unimplemented(0x200a210);
+// Linux XP2 RVA 0x200a210
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::BuildingTypes building, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity) {
+    request = Simulation::ProductionItem{Simulation::ProductionKind::building, static_cast<int>(building)};
+    m_desiredLocation = location;
+    m_requiredCity = requiredCity;
+    FixedPointT<8> value;
+    value = presentValue;
+    SetPresentValue(value);
+    instance = &player;
+    return InitializeBase(PlayerTypes(player.GetID()), owner, static_cast<int>(priority));
 }
 
-// XP2 pending 0x200a2e0
-GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::DistrictTypes district, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity) {
-    /* XP2 assembly
-    0x200a2e0: push   rbp
-    0x200a2e1: push   r15
-    0x200a2e3: push   r14
-    0x200a2e5: push   r13
-    0x200a2e7: push   r12
-    0x200a2e9: push   rbx
-    0x200a2ea: sub    rsp,0x18
-    0x200a2ee: mov    r14d,r9d
-    0x200a2f1: mov    r15d,r8d
-    0x200a2f4: mov    r12,rcx
-    0x200a2f7: mov    rbp,rsi
-    0x200a2fa: mov    r13,rdi
-    0x200a2fd: mov    DWORD PTR [rsp+0xc],edx
-    0x200a301: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x200a309: lea    rdi,[rbp+0x170]
-    0x200a310: lea    rsi,[rsp+0x8]
-    0x200a315: call   1eeb220 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::UnitTypes&&)@plt>
-    0x200a31a: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x200a322: lea    rdi,[rbp+0x188]
-    0x200a329: lea    rsi,[rsp+0x4]
-    0x200a32e: call   1f30400 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::BuildingTypes&&)@plt>
-    0x200a333: lea    rdi,[rbp+0x1a0]
-    0x200a33a: lea    rsi,[rsp+0xc]
-    0x200a33f: call   1f68970 <void CopyAssignment<GameCore::DistrictTypes, FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>&, GameCore::DistrictTypes const&)@plt>
-    0x200a344: lea    rdi,[rbp+0x1b8]
-    0x200a34b: mov    rsi,r12
-    0x200a34e: call   1e1a6a0 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>&, GameCore::PlotCoord const&)@plt>
-    0x200a353: lea    rdi,[rbp+0x1d0]
-    0x200a35a: lea    rsi,[rsp+0x60]
-    0x200a35f: call   1ea4bf0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> >(FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>&, unsigned int const&)@plt>
-    0x200a364: lea    rbx,[rsp+0x10]
-    0x200a369: mov    rdi,rbx
-    0x200a36c: mov    esi,DWORD PTR [rsp+0x58]
-    0x200a370: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200a375: mov    rdi,rbp
-    0x200a378: mov    rsi,rbx
-    0x200a37b: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200a380: mov    rdi,r13
-    0x200a383: mov    rsi,rbp
-    0x200a386: mov    edx,r15d
-    0x200a389: mov    ecx,r14d
-    0x200a38c: mov    r8d,DWORD PTR [rsp+0x50]
-    0x200a391: call   1f262b0 <GameCore::AI::Control::Contract::InitializeBase(GameCore::PlayerTypes, unsigned int, int)@plt>
-    0x200a396: mov    rax,r13
-    0x200a399: add    rsp,0x18
-    0x200a39d: pop    rbx
-    0x200a39e: pop    r12
-    0x200a3a0: pop    r13
-    0x200a3a2: pop    r14
-    0x200a3a4: pop    r15
-    0x200a3a6: pop    rbp
-    0x200a3a7: ret
-    */
-    xp2::unimplemented(0x200a2e0);
+// Linux XP2 RVA 0x200a2e0
+GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::DistrictTypes district, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity) {
+    request = Simulation::ProductionItem{Simulation::ProductionKind::district, static_cast<int>(district)};
+    m_desiredLocation = location;
+    m_requiredCity = requiredCity;
+    FixedPointT<8> value;
+    value = presentValue;
+    SetPresentValue(value);
+    instance = &player;
+    return InitializeBase(PlayerTypes(player.GetID()), owner, static_cast<int>(priority));
 }
 
 // Linux XP2 RVA 0x200a3b0
@@ -1038,21 +911,41 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     */
     using Simulation::AICities::Progress;
     SetStatus(Progress::active);
-    (void)controller.GetReservedPlot(GetOwner(), 0);
-    if (GetUnit() == UnitTypes{-1} || !controller.BuildUnit(static_cast<int>(GetUnit()), GetPresentValue().GetRaw())) {
-        if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
-            xp2::unimplemented(0x200a3b0);
+    const auto reserved = controller.GetReservedPlot(GetOwner(), 0);
+    const auto value = GetPresentValue().GetRaw();
+    if (!(GetUnit() != UnitTypes{-1} && controller.BuildUnit(static_cast<int>(GetUnit()), value)) &&
+        !(GetBuilding() != BuildingTypes{-1} && controller.BuildBuilding(static_cast<int>(GetBuilding()), value, m_desiredLocation)) &&
+        !(GetDistrict() != DistrictTypes{-1} && controller.BuildDistrict(GetDistrict(), value, reserved))) {
         SetStatus(Progress::failed);
         return false;
     }
     m_requiredCity = controller.city().GetID();
-    if (m_unitCreatedHandle) m_unitCreatedHandle();
-    m_unitCreatedHandle = instance->GetSignals().unit_created_in_city.Subscribe(
-        [this](Unit::Instance* unit, unsigned city) { UnitCreated(unit, city); });
+    auto& signals = instance->GetSignals();
+    if (GetUnit() != UnitTypes{-1}) {
+        if (m_unitCreatedHandle) m_unitCreatedHandle();
+        m_unitCreatedHandle = signals.unit_created_in_city.Subscribe(
+            [this](Unit::Instance* unit, unsigned city) { UnitCreated(unit, city); });
+    } else if (GetBuilding() != BuildingTypes{-1}) {
+        if (m_buildingCreatedHandle) m_buildingCreatedHandle();
+        m_buildingCreatedHandle = signals.building_created_in_city.Subscribe(
+            [this](int type, unsigned city) { BuildingCreated(BuildingTypes(type), city); });
+    } else {
+        if (m_districtCreatedHandle) m_districtCreatedHandle();
+        m_districtCreatedHandle = signals.district_created_in_city.Subscribe(
+            [this](int type, unsigned city) { DistrictCreated(DistrictTypes(type), city); });
+    }
     return true;
 }
 
 namespace {
+int structureTurns(const CityBuild& build, Simulation::ProductionItem item) {
+    const auto& queue = build.city().queue;
+    if (item.kind == Simulation::ProductionKind::building)
+        return queue.GetTurnsLeft(item, queue.effects.buildings->definitions[item.index].rules,
+                                  build.yields->GetProductionYield(0xd8a30267u));
+    return queue.GetTurnsLeft(item, {}, build.yields->GetProductionYield(0x080d3734u));
+}
+
 int unitTurns(const CityBuild& build, int unit) {
     const auto& queue = build.city().queue;
     const auto rate = build.yields->GetProductionYield(0x15d11e18u);
@@ -1063,220 +956,16 @@ int unitTurns(const CityBuild& build, int unit) {
 
 // Linux XP2 RVA 0x200aa00
 bool UnitRequestContract::Update(const GameCore::AI::CityBuild & controller) {
-    /* XP2 assembly
-    0x200aa00: push   rbp
-    0x200aa01: push   r15
-    0x200aa03: push   r14
-    0x200aa05: push   r13
-    0x200aa07: push   r12
-    0x200aa09: push   rbx
-    0x200aa0a: sub    rsp,0x48
-    0x200aa0e: mov    r14,rsi
-    0x200aa11: mov    r13,rdi
-    0x200aa14: lea    r15,[r13+0x188]
-    0x200aa1b: mov    DWORD PTR [rsp],0xffffffff
-    0x200aa22: mov    rbx,rsp
-    0x200aa25: mov    rdi,r15
-    0x200aa28: mov    rsi,rbx
-    0x200aa2b: call   1fae500 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::BuildingTypes const&) const@plt>
-    0x200aa30: test   al,al
-    0x200aa32: je     200aae7
-    0x200aa38: mov    rdi,rbx
-    0x200aa3b: mov    rsi,r13
-    0x200aa3e: call   1e0f540 <GameCore::AI::Control::Contract::GetPresentValue() const@plt>
-    0x200aa43: mov    r12d,DWORD PTR [r13+0x198]
-    0x200aa4a: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x200aa4f: mov    rcx,QWORD PTR [rax]
-    0x200aa52: lea    rsi,[r13+0x1c8]
-    0x200aa59: mov    rdi,rax
-    0x200aa5c: call   QWORD PTR [rcx+0x78]
-    0x200aa5f: lea    rbp,[rsp+0x8]
-    0x200aa64: mov    rdi,rbp
-    0x200aa67: mov    rsi,r14
-    0x200aa6a: mov    edx,r12d
-    0x200aa6d: mov    rcx,rax
-    0x200aa70: call   1e52ca0 <GameCore::AI::CityBuild::PresentValueOf(GameCore::BuildingTypes, GameCore::Map::Plot::Instance const*) const@plt>
-    0x200aa75: mov    rdi,rbx
-    0x200aa78: mov    rsi,rbp
-    0x200aa7b: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x200aa80: test   al,al
-    0x200aa82: cmovne rbx,rbp
-    0x200aa86: lea    rbp,[rsp+0x40]
-    0x200aa8b: mov    rdi,rbp
-    0x200aa8e: mov    rsi,rbx
-    0x200aa91: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x200aa96: mov    rdi,r13
-    0x200aa99: mov    rsi,rbp
-    0x200aa9c: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200aaa1: mov    rdi,r14
-    0x200aaa4: call   1e809c0 <GameCore::AI::CityBuild::GetCity() const@plt>
-    0x200aaa9: mov    rdi,rax
-    0x200aaac: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x200aab1: mov    rbx,rax
-    0x200aab4: mov    ebp,DWORD PTR [r13+0x198]
-    0x200aabb: lea    r12,[rsp+0x38]
-    0x200aac0: xor    esi,esi
-    0x200aac2: mov    rdi,r12
-    0x200aac5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200aaca: mov    ecx,0xffffffff
-    0x200aacf: mov    r8d,0xffffffff
-    0x200aad5: mov    rdi,rbx
-    0x200aad8: mov    esi,ebp
-    0x200aada: mov    rdx,r12
-    0x200aadd: call   1e316c0 <GameCore::City::BuildQueue::GetTurnsLeft(GameCore::BuildingTypes, FixedPointT<8u>, GameCore::FeatureTypes, GameCore::ResourceTypes) const@plt>
-    0x200aae2: jmp    200ac5f
-    0x200aae7: lea    rdi,[r13+0x170]
-    0x200aaee: mov    DWORD PTR [rsp],0xffffffff
-    0x200aaf5: mov    rbx,rsp
-    0x200aaf8: mov    rsi,rbx
-    0x200aafb: call   1ef2530 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::UnitTypes const&) const@plt>
-    0x200ab00: test   al,al
-    0x200ab02: je     200ab93
-    0x200ab08: mov    rdi,rbx
-    0x200ab0b: mov    rsi,r13
-    0x200ab0e: call   1e0f540 <GameCore::AI::Control::Contract::GetPresentValue() const@plt>
-    0x200ab13: mov    edx,DWORD PTR [r13+0x180]
-    0x200ab1a: lea    rbp,[rsp+0x8]
-    0x200ab1f: mov    rdi,rbp
-    0x200ab22: mov    rsi,r14
-    0x200ab25: call   1fa7fb0 <GameCore::AI::CityBuild::PresentValueOf(GameCore::UnitTypes) const@plt>
-    0x200ab2a: mov    rdi,rbx
-    0x200ab2d: mov    rsi,rbp
-    0x200ab30: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x200ab35: test   al,al
-    0x200ab37: cmovne rbx,rbp
-    0x200ab3b: lea    rbp,[rsp+0x30]
-    0x200ab40: mov    rdi,rbp
-    0x200ab43: mov    rsi,rbx
-    0x200ab46: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x200ab4b: mov    rdi,r13
-    0x200ab4e: mov    rsi,rbp
-    0x200ab51: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200ab56: mov    rdi,r14
-    0x200ab59: call   1e809c0 <GameCore::AI::CityBuild::GetCity() const@plt>
-    0x200ab5e: mov    rdi,rax
-    0x200ab61: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x200ab66: mov    rbx,rax
-    0x200ab69: mov    ebp,DWORD PTR [r13+0x180]
-    0x200ab70: lea    r12,[rsp+0x28]
-    0x200ab75: xor    esi,esi
-    0x200ab77: mov    rdi,r12
-    0x200ab7a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200ab7f: xor    edx,edx
-    0x200ab81: mov    rdi,rbx
-    0x200ab84: mov    esi,ebp
-    0x200ab86: mov    rcx,r12
-    0x200ab89: call   1e45b00 <GameCore::City::BuildQueue::GetTurnsLeft(GameCore::UnitTypes, GameCore::MilitaryFormationTypes, FixedPointT<8u>) const@plt>
-    0x200ab8e: jmp    200ac5f
-    0x200ab93: lea    rdi,[r13+0x1a0]
-    0x200ab9a: mov    DWORD PTR [rsp],0xffffffff
-    0x200aba1: mov    r12,rsp
-    0x200aba4: mov    rsi,r12
-    0x200aba7: call   1f32830 <FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::DistrictTypes const&) const@plt>
-    0x200abac: test   al,al
-    0x200abae: je     200ac69
-    0x200abb4: mov    rdi,r12
-    0x200abb7: mov    rsi,r13
-    0x200abba: call   1e0f540 <GameCore::AI::Control::Contract::GetPresentValue() const@plt>
-    0x200abbf: mov    ebx,DWORD PTR [r13+0x1b0]
-    0x200abc6: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x200abcb: mov    rcx,QWORD PTR [rax]
-    0x200abce: lea    rsi,[r13+0x1c8]
-    0x200abd5: mov    rdi,rax
-    0x200abd8: call   QWORD PTR [rcx+0x78]
-    0x200abdb: lea    rbp,[rsp+0x8]
-    0x200abe0: mov    rdi,rbp
-    0x200abe3: mov    rsi,r14
-    0x200abe6: mov    edx,ebx
-    0x200abe8: mov    rcx,rax
-    0x200abeb: call   1f11f10 <GameCore::AI::CityBuild::PresentValueOf(GameCore::DistrictTypes, GameCore::Map::Plot::Instance const*) const@plt>
-    0x200abf0: mov    rdi,r12
-    0x200abf3: mov    rsi,rbp
-    0x200abf6: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x200abfb: test   al,al
-    0x200abfd: cmovne r12,rbp
-    0x200ac01: lea    rbx,[rsp+0x20]
-    0x200ac06: mov    rdi,rbx
-    0x200ac09: mov    rsi,r12
-    0x200ac0c: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x200ac11: mov    rdi,r13
-    0x200ac14: mov    rsi,rbx
-    0x200ac17: call   1e7d5b0 <GameCore::AI::Control::Contract::SetPresentValue(FixedPointT<8u>)@plt>
-    0x200ac1c: mov    rdi,r14
-    0x200ac1f: call   1e809c0 <GameCore::AI::CityBuild::GetCity() const@plt>
-    0x200ac24: mov    rdi,rax
-    0x200ac27: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x200ac2c: mov    rbx,rax
-    0x200ac2f: mov    ebp,DWORD PTR [r13+0x1b0]
-    0x200ac36: lea    r12,[rsp+0x18]
-    0x200ac3b: xor    esi,esi
-    0x200ac3d: mov    rdi,r12
-    0x200ac40: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x200ac45: mov    edx,0xffffffff
-    0x200ac4a: mov    ecx,0xffffffff
-    0x200ac4f: xor    r9d,r9d
-    0x200ac52: mov    rdi,rbx
-    0x200ac55: mov    esi,ebp
-    0x200ac57: mov    r8,r12
-    0x200ac5a: call   1f4a9f0 <GameCore::City::BuildQueue::GetTurnsLeft(GameCore::DistrictTypes, GameCore::FeatureTypes, GameCore::ResourceTypes, FixedPointT<8u>, GameCore::Map::Plot::Instance const*) const@plt>
-    0x200ac5f: mov    rdi,r13
-    0x200ac62: mov    esi,eax
-    0x200ac64: call   1e381a0 <GameCore::AI::Control::Contract::SetEstimate(int)@plt>
-    0x200ac69: mov    DWORD PTR [rsp],0xffffffff
-    0x200ac70: mov    rsi,rsp
-    0x200ac73: mov    rdi,r15
-    0x200ac76: call   1fae500 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::BuildingTypes const&) const@plt>
-    0x200ac7b: test   al,al
-    0x200ac7d: je     200acb4
-    0x200ac7f: mov    rdi,r14
-    0x200ac82: call   1e809c0 <GameCore::AI::CityBuild::GetCity() const@plt>
-    0x200ac87: mov    rdi,rax
-    0x200ac8a: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x200ac8f: mov    rdi,rax
-    0x200ac92: call   1ee1de0 <GameCore::City::BuildQueue::GetCurrentProductionBuilding() const@plt>
-    0x200ac97: mov    DWORD PTR [rsp+0x8],eax
-    0x200ac9b: lea    rsi,[rsp+0x8]
-    0x200aca0: mov    rdi,r15
-    0x200aca3: call   1fae500 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::BuildingTypes const&) const@plt>
-    0x200aca8: mov    ecx,eax
-    0x200acaa: mov    bl,0x1
-    0x200acac: mov    al,0x1
-    0x200acae: test   cl,cl
-    0x200acb0: je     200acb6
-    0x200acb2: jmp    200ad05
-    0x200acb4: xor    ebx,ebx
-    0x200acb6: add    r13,0x170
-    0x200acbd: mov    DWORD PTR [rsp+0x14],0xffffffff
-    0x200acc5: lea    rsi,[rsp+0x14]
-    0x200acca: mov    rdi,r13
-    0x200accd: call   1ef2530 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::UnitTypes const&) const@plt>
-    0x200acd2: test   al,al
-    0x200acd4: je     200ad01
-    0x200acd6: mov    rdi,r14
-    0x200acd9: call   1e809c0 <GameCore::AI::CityBuild::GetCity() const@plt>
-    0x200acde: mov    rdi,rax
-    0x200ace1: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x200ace6: mov    rdi,rax
-    0x200ace9: call   1e12bc0 <GameCore::City::BuildQueue::GetCurrentProductionUnit() const@plt>
-    0x200acee: mov    DWORD PTR [rsp+0x10],eax
-    0x200acf2: lea    rsi,[rsp+0x10]
-    0x200acf7: mov    rdi,r13
-    0x200acfa: call   1ef2530 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::UnitTypes const&) const@plt>
-    0x200acff: jmp    200ad03
-    0x200ad01: xor    eax,eax
-    0x200ad03: test   bl,bl
-    0x200ad05: xor    al,0x1
-    0x200ad07: add    rsp,0x48
-    0x200ad0b: pop    rbx
-    0x200ad0c: pop    r12
-    0x200ad0e: pop    r13
-    0x200ad10: pop    r14
-    0x200ad12: pop    r15
-    0x200ad14: pop    rbp
-    0x200ad15: ret
-    */
-    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
-        xp2::unimplemented(0x200aa00);
+    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1}) {
+        const auto* site = instance->game->map->GetPlot(m_desiredLocation);
+        const bool building = request->kind == Simulation::ProductionKind::building;
+        const int value = building ? controller.BuildingValue(request->index, site)
+                                   : controller.DistrictValue(request->index, site);
+        SetPresentValue({std::max(GetPresentValue().GetRaw(), value)});
+        SetEstimate(structureTurns(controller, *request));
+        // XP2 only checks current production for buildings and units here.
+        return !building || controller.city().queue.GetCurrentProduction(request->kind) == request->index;
+    }
     const int unit = static_cast<int>(GetUnit());
     if (unit == -1) return true;
     SetPresentValue({std::max(GetPresentValue().GetRaw(), controller.UnitValue(unit))});
@@ -1753,8 +1442,29 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     */
     using Simulation::AICities::Progress;
     if (m_requiredCity != UINT32_MAX && m_requiredCity != controller.city().GetID()) return false;
-    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1})
-        xp2::unimplemented(0x200ad20);
+    if (GetBuilding() != BuildingTypes{-1} || GetDistrict() != DistrictTypes{-1}) {
+        const auto& queue = controller.city().queue;
+        const int type = request->index;
+        const bool building = request->kind == Simulation::ProductionKind::building;
+        if (controller.DefensiveBuildsOnly()) {
+            if (building) {
+                const auto& extra = controller.manager.buildings.at(type);
+                if (!extra.defense && !extra.outer_defense) return false;
+            } else if (!queue.effects.districts->player.definitions[type].hit_points.value_or(0)) return false;
+        }
+        if (GetProgress() == Progress::active && queue.GetCurrentProduction(request->kind) != type) return false;
+        if (GetTimeLimit() > 0 && structureTurns(controller, *request) > GetTimeLimit()) return false;
+        if (building) {
+            Simulation::ConstructionResults results;
+            (void)queue.CanConstruct(type, results);
+            return GetProgress() == Progress::completed ||
+                   (!results.blocked && !controller.manager.buildings.at(type).must_purchase);
+        }
+        Simulation::ZoningResults results;
+        const auto* plot = instance->game->map->GetPlot(m_desiredLocation);
+        (void)queue.CanZoneFront(type, plot ? plot->index : -1, &results);
+        return GetProgress() == Progress::completed || (!results.blocked && !results.population);
+    }
     const int unit = static_cast<int>(GetUnit());
     if (unit == -1) return false;
     const auto& queue = controller.city().queue;

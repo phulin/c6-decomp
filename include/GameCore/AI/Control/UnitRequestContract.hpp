@@ -20,19 +20,15 @@ public:
     // XP2 declaration 0x2009d10
     virtual void InitializePostLoad();
 private:
-    // XP2 declaration 0x2009f70
-    void BuildingCreated(GameCore::BuildingTypes building, GameCore::IDType cityId);
+    void BuildingCreated(GameCore::BuildingTypes building, unsigned cityId);
 
     void UnitCreated(GameCore::Unit::Instance * unit, unsigned cityId);
-    // XP2 declaration 0x200a0a0
-    void DistrictCreated(GameCore::DistrictTypes district, GameCore::IDType cityId);
+    void DistrictCreated(GameCore::DistrictTypes district, unsigned cityId);
 public:
 
     GameCore::AI::Control::Handle Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl);
-    // XP2 declaration 0x200a210
-    GameCore::AI::Control::Handle Initialize(GameCore::BuildingTypes building, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity);
-    // XP2 declaration 0x200a2e0
-    GameCore::AI::Control::Handle Initialize(GameCore::DistrictTypes district, GameCore::PlotCoord location, GameCore::PlayerTypes player, GameCore::IDType owner, GameCore::AI::Control::ControlPriority priority, int presentValue, GameCore::IDType requiredCity);
+    GameCore::AI::Control::Handle Initialize(GameCore::BuildingTypes building, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity);
+    GameCore::AI::Control::Handle Initialize(GameCore::DistrictTypes district, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity);
     virtual bool Execute(GameCore::AI::CityBuild & controller);
     virtual bool Update(const GameCore::AI::CityBuild & controller);
     virtual bool Validate(const GameCore::AI::CityBuild & controller) const;
@@ -55,9 +51,10 @@ protected:
     virtual void Write(Serialization::OStream & stream) const;
 private:
     // One active order, shared with the city threat evaluator.
+    Simulation::PlotCoord m_desiredLocation = Simulation::Initialization::invalid;
     unsigned m_requiredCity = UINT32_MAX;
     bool m_keepControl = false;
-    Simulation::Requirements::Unsubscribe m_unitCreatedHandle;
+    Simulation::Requirements::Unsubscribe m_unitCreatedHandle, m_buildingCreatedHandle, m_districtCreatedHandle;
 };
 
 } // namespace GameCore::AI::Control

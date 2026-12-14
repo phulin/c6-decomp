@@ -5526,6 +5526,8 @@ bool BuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         completion.stats->OnBuildingConstructed(index, location, true);
     if (game) game->GetSignals().building_constructed.Emit(city, index, location, true);
     if (work && work->game_constructed) work->game_constructed(index, location, true);
+    if (auto* owner = Simulation::production_owner(city); owner && owner->player_signals)
+        owner->GetSignals().building_created_in_city.Emit(index, city->GetID());
     if (work && work->player_constructed)
         work->player_constructed(index, city ? city->key.id : production ? production->city_id : UINT32_MAX);
     if (production) production->OnPostConstructionComplete(index, false);

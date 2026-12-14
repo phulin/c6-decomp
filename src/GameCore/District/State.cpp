@@ -1,3 +1,4 @@
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -207,6 +208,8 @@ void DistrictWork::SetComplete(bool complete, bool notify, DistrictConstruction:
     const Id owner = GetOwner(builder.yields);
     auto& player = builder.game.grants.State(owner);
     auto& city = *EditCity(*game);
+    if (auto* instance = builder.game.grants.game.GameGetPlayer(owner); instance && instance->player_signals)
+        instance->GetSignals().district_created_in_city.Emit(GetType(), city.GetID());
     if (game->player_completed) game->player_completed(owner, GetType(), city.GetID());
     builder.game.grants.game.GetSignals().district_constructed.Emit(this, notify);
     if (game->game_completed) game->game_completed(*this, notify);

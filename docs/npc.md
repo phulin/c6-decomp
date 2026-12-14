@@ -212,8 +212,21 @@ at `0x2858cb6` and `0x2858ce4`, before removing the order. The check
 covers released land units, retained naval units and cleanup on the
 next build selection. Naval validation needs the terrain builder for
 water and lake queries. An adjacent sea or a completed naval district
-on non-lake water permits the normal queue checks. District and building
-requests and post-load handle lookup remain open.
+on non-lake water permits the normal queue checks. Post-load handle
+lookup remains open.
+
+Building and district requests need the active definition context for
+civic prerequisites, a valid player slot and a city bound to its world.
+Bind the player building replacement table and district placement owner.
+The tree checks eligibility in unit, building, district order. Execution
+prefers the district list, then units, then buildings. District validation
+uses the desired location. Execution uses the controller reservation or
+chooses a site from the city's plot evaluations. Conflicting sites can
+cancel a started order on revalidation. Building completion sends the
+game signal at `0x2859a7b` before the player signal at `0x2859aa9`.
+District completion sends the player signal at `0x291e822` before the
+game signal at `0x291e842`. Computed checks exercise these orders and
+zero RNG draws with supplied evaluations and rules.
 
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
