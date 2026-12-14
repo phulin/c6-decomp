@@ -1,27 +1,23 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class AdjustUnitEraStrengthModifier : public GameEffects::Effects::UnitEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2357130
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23571b0
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x23571e0
-    virtual bool Remove(GameEffects::UnitReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2432e80
-    virtual ~AdjustUnitEraStrengthModifier();
-    // XP2 declaration 0x24b6cd0
-    static void Construct();
+    explicit AdjustUnitEraStrengthModifier(c6::modifiers::AttachmentBindings&);
+    ~AdjustUnitEraStrengthModifier() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+    bool SupportsRemove() const override;
 private:
-    int m_Amount;  // 0x8
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

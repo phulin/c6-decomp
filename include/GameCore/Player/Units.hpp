@@ -29,15 +29,11 @@ public:
     xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> end() const;
     // XP2 declaration 0x21d5f00
     int GetExtraBuildCharges(GameCore::UnitTypes eUnit) const;
-    // XP2 declaration 0x242ce60
-    void ChangeEnableWallAttackWholeGame(int iNewValue);
     // XP2 declaration 0x2ba52c0
     // DWARF: GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
     GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement);
     // XP2 declaration 0x2ba5720
     int GetNumUnitsOfPromotionClass(const char * promotionClass) const;
-    // XP2 declaration 0x2ba5fa0
-    void SetBannedProductionYield(GameCore::YieldTypes eNewYield);
     // XP2 declaration 0x2ba84f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

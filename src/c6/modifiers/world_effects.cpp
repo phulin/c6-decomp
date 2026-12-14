@@ -16,6 +16,8 @@
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
+#include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.hpp"
+#include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
 #include "c6/modifiers/world_effects.hpp"
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
 #include "GameEffects/Effects/AssignGameProperty.hpp"
@@ -108,6 +110,10 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ActivateVolcanoes>(*this); });
     if (name == GameEffects::Effects::AdjustGameRealismSetting::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameRealismSetting>(*this); });
+    if (name == GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerBanUnitProductionYield::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerBanUnitProductionYield>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerValidUnitBuild::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerValidUnitBuild>(*this); });
     if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())

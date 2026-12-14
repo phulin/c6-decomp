@@ -4,6 +4,7 @@
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
 #include "GameEffects/Effects/GrantFreeUnitOnPlot.hpp"
 #include "GameEffects/Effects/StealPopOnPlotToCreateUnit.hpp"
+#include "GameEffects/Requirements/UnitFormationClassMatches.hpp"
 #include "GameEffects/Requirements/CombatOtherPlayerIsHuman.hpp"
 #include "GameEffects/Requirements/CombatResultsAttackingUnitHasTag.hpp"
 #include "GameEffects/Requirements/CombatResultsDefenderIsDistrict.hpp"
@@ -130,6 +131,7 @@ bool PlotEvents::Register(RequirementSystem& system, Hash type, std::string_view
     };
     return bind.operator()<PlayerIsBarbarian>() || bind.operator()<CombatOtherPlayerIsHuman>() ||
            bind.operator()<CombatResultsAttackingUnitHasTag>() || bind.operator()<CombatResultsDefenderIsDistrict>() ||
+           bind.operator()<UnitFormationClassMatches>() ||
            bind.operator()<RandomValueLessThan>() || bind.operator()<UnitDeathSpecificUnitType>() ||
            bind.operator()<UnitDeathKilledByUnit>() || bind.operator()<UnitDeathKilledBySpecificUnitType>() ||
            bind.operator()<requirements::UnitDeathXTurnsAgo>();

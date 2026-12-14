@@ -1,3 +1,6 @@
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "c6/modifiers/instance.hpp"
 #include "combat_event_fixture.hpp"
 #include "c6/eras/eras.hpp"
 #include "c6/initialization/make_hash.hpp"
@@ -72,6 +75,63 @@ struct Rules : OwnerFixture {
         return def;
     }
 };
+
+void formation_class() {
+    Rules f;
+    GameCore::Definition::UnitCollection rows;
+    auto row = std::make_unique<GameCore::Definition::Unit>();
+    row->SetFormationClass("FORMATION_CLASS_LAND_COMBAT");
+    rows.m_Definitions.resize(3);
+    rows.push_back(std::move(row));
+    f.events.unit_definitions = &rows;
+    auto subject = f.objects.MakeObject(&f.unit);
+    constexpr auto name = "REQUIREMENT_UNIT_FORMATION_CLASS_MATCHES";
+    f.add("match", name, {{"UnitFormationClass", "FORMATION_CLASS_LAND_COMBAT"}});
+    f.add("case", name, {{"UnitFormationClass", "formation_class_land_combat"}});
+    auto match = f.leaf(subject, "match");
+    check(match && match->GetState() == req::AlwaysMet &&
+          f.leaf(subject, "case")->GetState() == req::NeverMet &&
+          f.leaf(f.player, "match")->GetState() == req::NeverMet, "exact formation text on unit only");
+    f.unit.type = 1;
+    f.add("empty", name);
+    check(f.leaf(subject, "empty")->GetState() == req::NeverMet && match->IsMet(),
+          "null row rejects and initialized requirement stays constant");
+}
+
+void attach_unit() {
+    Rules f;
+    init::MinorCivBonuses bonuses;
+    ModifierSystem system;
+    AttachmentBindings bindings{&system, f.grants, bonuses, {},
+        [&](const init::StartingUnit& unit) { return f.objects.MakeObject(&unit); }};
+    auto child = f.definition({{"Amount", "5"}});
+    child->type = 1;
+    child->id = "CHILD";
+    system.GetLibrary().factories[1] = std::make_shared<DynamicModifierFactory>(
+        Resolve{}, nullptr, std::make_shared<EffectFactory>(bindings.Factory(1, "EFFECT_DO_NOTHING").value()));
+    system.AddModifierDefinition(child);
+    auto factory = bindings.Factory(2, "EFFECT_ATTACH_UNIT_MODIFIER").value();
+    auto definition = f.definition({{"ModifierId", "CHILD"}, {"Amount", "9"}});
+    auto effect = factory.create(definition, f.player);
+    auto unit = f.objects.MakeObject(&f.unit);
+    check(!effect->apply(f.player, 1) && effect->apply(unit, 1), "direct unit only");
+    const auto first = system.GetModifiersOwnedBy(unit).at(0);
+    check(first->GetDefinition() == child, "no forwarded overrides");
+    auto& other = f.grants.State(1).units.try_emplace(8, 1, 1, 8).first->second;
+    Participant home(f, f.unit), away(f, other);
+    ranged_operations::Results result(&away.actor, &home.actor, nullptr, f.p.location);
+    const auto event = ev::MakeObject(f.objects, &result);
+    check(effect->apply(event, 2) && system.GetModifiersOwnedBy(unit).size() == 2 &&
+          effect->remove(event, 3) && !system.GetModifier(first->GetInstanceId()) &&
+          system.GetModifiersOwnedBy(unit).size() == 1, "owner defender and first matching removal");
+    result.SetUnit(ranged_operations::Slot::defender, nullptr);
+    check(!effect->apply(event, 4) && !effect->remove(event, 4), "no matching combat member");
+    result.SetUnit(ranged_operations::Slot::attacker, &home.actor);
+    check(effect->remove(event, 5) && !effect->remove(unit, 6), "attacker removal and no child");
+    bindings.system = nullptr;
+    auto missing = factory.create(definition, f.player);
+    check(missing && !missing->apply(unit, 7) && !missing->remove(unit, 8), "missing system");
+}
 
 void player_combat() {
     Rules f;
@@ -284,6 +344,8 @@ void opponent() {
 } // namespace
 
 int main() {
+    formation_class();
+    attach_unit();
     player_combat();
     deaths();
     artifact();

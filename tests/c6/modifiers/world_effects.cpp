@@ -1,3 +1,4 @@
+#include "c6/city_transfer/city_transfer.hpp"
 #include "GameCore/Definition/policy.hpp"
 #include "c6/modifiers/events/objects/trade_route.hpp"
 #include "c6/great_people/great_grants.hpp"
@@ -294,6 +295,64 @@ void players() {
     f.game.players[0].id = 0;
     check(carbon.Initialize(definition()) && carbon.Apply(f.player) &&
           f.climate.GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
+}
+
+void unit_production() {
+    WorldFixture f;
+    city_transfer::World world{f.cities};
+    city_transfer::Player player{world, 0};
+    city_transfer::Roster roster{player};
+    f.grants.types.resize(2);
+    f.grants.types[0].formation_class = init::MakeHash("FORMATION_CLASS_LAND_COMBAT");
+    f.grants.types[1].formation_class = init::MakeHash("FORMATION_CLASS_CIVILIAN");
+    PlayerUnitProduction production;
+    UnitTraining training{{}, production, nullptr};
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    init::UnitManager manager{roster.grants, training, promotions};
+    manager.parent = &f.game.players[0];
+    roster.grants.unit_manager = &manager;
+    auto walls = f.bindings.Factory(16, "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME").value();
+    auto enable = walls.create(definition({{"Enable", "true"}}), f.world);
+    auto disable = walls.create(definition(), f.world);
+    check(!enable->apply(f.invalid, 0) && disable->apply(f.player, 0) && manager.wall_attack == -1 &&
+          enable->apply(f.player, 0) && manager.wall_attack == 0 && disable->remove(f.player, 0) &&
+          manager.wall_attack == 1 && enable->remove(f.player, 0) && !manager.wall_attack,
+          "signed whole-game enable count");
+
+    std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"};
+    f.bindings.yield_types = yields;
+    auto factory = f.bindings.Factory(17, "EFFECT_ADJUST_PLAYER_BAN_UNIT_PRODUCTION_YIELD").value();
+    auto ban = factory.create(definition({{"YieldType", "YIELD_PRODUCTION"}}), f.world);
+    auto gold = factory.create(definition({{"YieldType", "YIELD_GOLD"}}), f.world);
+    std::vector<int> order;
+    auto queue = [&](unsigned id, int unit) -> CityBuildQueue& {
+        auto& list = manager.parent->EditCities()->cities;
+        auto& q = list.try_emplace(id, WorkerCityID{0, id}, roster.grants.religion).first->second.queue;
+        q.units_q8.resize(2);
+        q.entries = {{{ProductionKind::unit, unit}}, {{ProductionKind::building, 0}}};
+        q.effects.new_front[1] = [&, id] {
+            check(production.GetBannedProductionYield() == PurchaseYield::production,
+                  "production ban visible before new front");
+            order.push_back(id);
+            return true;
+        };
+        return q;
+    };
+    auto& last = queue(3, 0);
+    auto& civilian = queue(2, 1);
+    auto& first = queue(1, 0);
+    auto& building = queue(4, 0);
+    building.entries.front().item.kind = ProductionKind::building;
+    check(gold->apply(f.player, 0) && production.banned == PurchaseYield::gold && order.empty(),
+          "gold ban leaves production alone");
+    check(ban->apply(f.player, 0) && order == std::vector<int>{1, 3} &&
+          first.GetSize() == 1 && last.GetSize() == 1 && civilian.GetSize() == 2 && building.GetSize() == 2,
+          "pop noncivilian units only in city order");
+    check(ban->remove(f.player, 0) && production.banned == PurchaseYield::none && first.GetSize() == 1,
+          "removal clears without restoring previous ban or orders");
+    manager.SetBannedProductionYield(PurchaseYield::faith);
+    check(factory.create(definition(), f.world)->apply(f.player, 0) &&
+          production.banned == PurchaseYield::none && !f.gameplay.calls, "missing yield uses sentinel");
 }
 
 void free_passes() {
@@ -730,6 +789,7 @@ int main() {
     apocalypse_settings();
     mechanics();
     players();
+    unit_production();
     free_passes();
     district_charges();
     governance_effects();

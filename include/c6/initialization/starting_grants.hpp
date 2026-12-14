@@ -203,6 +203,7 @@ struct StartingUnit {
     void SetDominantOnConquer(bool value);
     [[nodiscard]] bool IsDominantOnConquer() const;
     void ChangeAttackRange(Id delta);
+    void ChangeEraStrengthModifier(int delta);
     // The mission index is stored on the unit's live operations component.
     [[nodiscard]] const skip_turn::Operations& GetEspionage() const;
     [[nodiscard]] bool IsHuman(const Initializer&) const;
@@ -257,8 +258,6 @@ public:
     GameCore::IDType GetAiController() const;
     // XP2 declaration 0x213ca00
     const GameCore::AI::Planning::Instance * GetAiPlanner() const;
-    // XP2 declaration 0x24227f0
-    void ChangeEraStrengthModifier(int iDelta);
     // XP2 declaration 0x265ae30
     const GameCore::Unit::Hero & GetHero() const;
     // XP2 declaration 0x265ae50

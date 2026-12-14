@@ -1,3 +1,4 @@
+#include "c6/coastal_raid/coastal_raid.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "c6/combat/combat_effects.hpp"
 #include "c6/initialization/promotions.hpp"
@@ -332,6 +333,44 @@ void adjacent_strength() {
     f.unchanged_rng();
 }
 
+void combat_adjustments() {
+    UnitFixture f;
+    auto& health = f.unit.health;
+    health.combat = 20;
+    health.era = c6::combat::Era{2, 0};
+    f.def->arguments = {{"Amount", "-1.25"}};
+    auto era = f.create("EFFECT_ADJUST_UNIT_ERA_STRENGTH_MODIFIER");
+    check(era.apply(f.target, 0) && health.GetCombat(false) == 16, "signed Q8 strength per era");
+    health.combat = 0;
+    check(era.remove(f.target, 0) && era.apply(f.target, 0) && health.strength_per_era == -2,
+          "both directions skip zero combat");
+    health.combat = 20;
+    check(era.remove(f.target, 0) && health.GetCombat(false) == 20, "recheck combat on removal");
+    f.unit.ChangeEraStrengthModifier(INT32_MAX);
+    f.unit.ChangeEraStrengthModifier(1);
+    check(health.strength_per_era == INT32_MIN, "strength delta wraps");
+
+    c6::coastal_raid::Capture capture{f.lifetime, f, f};
+    f.bindings.capture = &capture;
+    f.grants.types[0].hash = init::MakeHash("UNIT_CAPTURE");
+    f.grants.State(0).build_units = {1, -1};
+    f.def->arguments = {{"CanCapture", "true"}, {"UnitType", "UNIT_CAPTURE"}};
+    auto take = f.create("EFFECT_ADJUST_UNIT_COMBAT_CAPTURE");
+    check(take.apply(f.target, 0) && capture.Effects(f.unit).CanCaptureCombatUnits() &&
+          health.captured_combat_unit_type == 1, "map captured type through owner");
+    health.SetCapturedCombatUnitType(7);
+    check(take.apply(f.target, 0) && health.captured_combat_unit_type == 7,
+          "remap previous replacement and skip invalid write");
+    check(take.remove(f.target, 0) && !capture.Effects(f.unit).CanCaptureCombatUnits() &&
+          health.captured_combat_unit_type == -1, "clear replacement and invert flag");
+    f.def->arguments.clear();
+    auto disable = f.create("EFFECT_ADJUST_UNIT_COMBAT_CAPTURE");
+    check(disable.apply(f.target, 0) && !capture.Effects(f.unit).CanCaptureCombatUnits() &&
+          disable.remove(f.target, 0) && capture.Effects(f.unit).CanCaptureCombatUnits(),
+          "default false removes to true");
+    f.unchanged_rng();
+}
+
 void unit_damage() {
     UnitFixture f;
     AdjustUnitDamage effect(f.bindings);
@@ -409,6 +448,7 @@ int main() {
         scenario_heal();
         domain_and_yield();
         adjacent_strength();
+        combat_adjustments();
         unit_damage();
         unit_movement();
         unit_maintenance();

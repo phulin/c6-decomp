@@ -51,6 +51,8 @@ struct UnitManager {
                std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     void InitializeResourceCosts();
     static UnitManager& ForPlayer(const StartingGrants&, Id owner);
+    void ChangeEnableWallAttackWholeGame(Id delta);
+    void SetBannedProductionYield(PurchaseYield yield);
     void ChangeFreePass(Id type);
     void RemoveFreePass(Id type);
 };

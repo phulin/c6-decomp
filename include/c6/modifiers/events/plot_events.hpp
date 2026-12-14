@@ -20,6 +20,8 @@ struct PlotEvents {
     std::function<const PopulationEffects*(City&)> population{};
     std::span<const ArgumentFunction> functions{};
 
+    const GameCore::Definition::UnitCollection* unit_definitions = nullptr;
+
     std::optional<CollectionFactory> Collection(Hash, std::string_view);
     std::optional<EffectFactory> Effect(Hash, std::string_view);
     bool Register(RequirementSystem&, Hash, std::string_view);

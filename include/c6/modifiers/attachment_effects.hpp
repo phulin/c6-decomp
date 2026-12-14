@@ -5,6 +5,7 @@
 
 #include <string>
 
+namespace c6::coastal_raid { struct Capture; }
 namespace c6::skip_turn { struct Effects; }
 namespace c6::unit_lifetime { struct Manager; }
 namespace c6 { struct DistrictWork; }
@@ -86,6 +87,7 @@ struct AttachmentBindings {
     ranged_operations::World* combat_world = nullptr;
     unit_lifetime::Manager* lifetime = nullptr;
     skip_turn::Effects* unit_reports = nullptr;
+    coastal_raid::Capture* capture = nullptr;
     initialization::StartingUnit* EditSubject(const initialization::StartingUnit&) const;
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };

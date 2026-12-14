@@ -1,29 +1,24 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class AttachUnitModifier : public GameEffects::Effects::BaseEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23ab750
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23ab8a0
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x23aba50
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x2436a20
-    // XP2 declaration 0x2436a50
-    virtual ~AttachUnitModifier();
-    // XP2 declaration 0x259b510
-    AttachUnitModifier();
+    explicit AttachUnitModifier(c6::modifiers::AttachmentBindings&);
+    ~AttachUnitModifier() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const c6::modifiers::Object&) override;
+    bool Remove(const c6::modifiers::Object&) override;
 private:
-    GameEffects::Instance * m_pGameEffects;  // 0x8
-    GameEffects::ModifierObjectReference m_Owner;  // 0x10
-    GameEffects::ModifierId m_ModifierId;  // 0x20
+    c6::modifiers::Object Target(const c6::modifiers::Object&) const;
+    c6::modifiers::AttachmentBindings& data_;
+    c6::modifiers::ModifierSystem* system_ = nullptr;
+    c6::modifiers::Object m_Owner;
+    std::string m_ModifierId;
 };
 
 } // namespace GameEffects::Effects

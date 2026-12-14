@@ -4,6 +4,9 @@
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
+#include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
+#include "GameEffects/Effects/AdjustUnitEraStrengthModifier.hpp"
+#include "GameEffects/Effects/AttachUnitModifier.hpp"
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
@@ -152,6 +155,12 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<AttachModifierToMinorCivBonusType>(*this); };
     else if (name == AttachModifierToPlayerType::GetTypeName())
         make = [this] { return std::make_shared<AttachModifierToPlayerType>(*this); };
+    else if (name == GameEffects::Effects::AdjustUnitCombatCapture::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitCombatCapture>(*this); };
+    else if (name == GameEffects::Effects::AdjustUnitEraStrengthModifier::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitEraStrengthModifier>(*this); };
+    else if (name == GameEffects::Effects::AttachUnitModifier::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AttachUnitModifier>(*this); };
     else if (name == AdjustUnitDamage::GetTypeName())
         make = [this] { return std::make_shared<AdjustUnitDamage>(*this); };
     else if (name == RestoreUnitMovement::GetTypeName())

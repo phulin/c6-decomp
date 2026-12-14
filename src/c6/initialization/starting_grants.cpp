@@ -22,6 +22,7 @@
 #include "c6/stats/stats.hpp"
 #include "c6/improvement_entry.hpp"
 #include "c6/fortify/fortify.hpp"
+#include "c6/harvest/harvest.hpp"
 #include "c6/eras/eras.hpp"
 #include "c6/initialization/discovery.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
@@ -1303,6 +1304,31 @@ UnitManager& UnitManager::ForPlayer(const StartingGrants& grants, Id owner) {
     return *manager;
 }
 
+// Linux XP2 RVA 0x24227f0
+void StartingUnit::ChangeEraStrengthModifier(int delta) {
+    health.strength_per_era = static_cast<Id>(Hash(health.strength_per_era) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x242ce60
+void UnitManager::ChangeEnableWallAttackWholeGame(Id delta) {
+    wall_attack = static_cast<Id>(Hash(wall_attack) + Hash(delta));
+}
+
+// Linux XP2 RVA 0x2ba5fa0
+void UnitManager::SetBannedProductionYield(PurchaseYield yield) {
+    training.player.banned = yield;
+    if (training.player.GetBannedProductionYield() != PurchaseYield::production) return;
+    auto* cities = parent ? parent->EditCities() : nullptr;
+    if (!cities) return;
+    for (auto& [id, city] : cities->cities) {
+        const auto type = city.queue.GetCurrentProduction(ProductionKind::unit);
+        if (type == -1) continue;
+        const auto& row = owner.grants->types.at(type);
+        if (harvest::NameToFormationClassType(row.formation_class) != 2)
+            city.queue.PopFront();
+    }
+}
+
 namespace {
 void rebuild_training(UnitManager& manager) {
     manager.training.SetCanEverTrain(manager.rules->traits);
@@ -2128,21 +2154,6 @@ const GameCore::AI::Planning::Instance * StartingUnit::GetAiPlanner() const {
     0x213ca07: ret
     */
     ::xp2::unimplemented(0x213ca00);
-}
-
-// XP2 pending 0x24227f0
-void StartingUnit::ChangeEraStrengthModifier(int iDelta) {
-    /* XP2 assembly
-    0x24227f0: push   rax
-    0x24227f1: add    esi,DWORD PTR [rdi+0x5e8]
-    0x24227f7: add    rdi,0x5d8
-    0x24227fe: mov    DWORD PTR [rsp+0x4],esi
-    0x2422802: lea    rsi,[rsp+0x4]
-    0x2422807: call   1f68960 <FAutoVariable<int, GameCore::Unit::Instance>::operator=(int&&)@plt>
-    0x242280c: pop    rax
-    0x242280d: ret
-    */
-    ::xp2::unimplemented(0x24227f0);
 }
 
 // XP2 pending 0x265ae30

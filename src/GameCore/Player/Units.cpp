@@ -67,21 +67,6 @@ int Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
     xp2::unimplemented(0x21d5f00);
 }
 
-// XP2 pending 0x242ce60
-void Units::ChangeEnableWallAttackWholeGame(int iNewValue) {
-    /* XP2 assembly
-    0x242ce60: push   rax
-    0x242ce61: add    esi,DWORD PTR [rdi+0x550]
-    0x242ce67: add    rdi,0x540
-    0x242ce6e: mov    DWORD PTR [rsp+0x4],esi
-    0x242ce72: lea    rsi,[rsp+0x4]
-    0x242ce77: call   1f439e0 <FAutoVariable<int, GameCore::Player::Units>::operator=(int&&)@plt>
-    0x242ce7c: pop    rax
-    0x242ce7d: ret
-    */
-    xp2::unimplemented(0x242ce60);
-}
-
 // XP2 pending 0x2ba52c0
 GameCore::Unit::Instance * Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement) {
     /* XP2 assembly
@@ -199,87 +184,6 @@ int Units::GetNumUnitsOfPromotionClass(const char * promotionClass) const {
     0x2ba5828: ret
     */
     xp2::unimplemented(0x2ba5720);
-}
-
-// XP2 pending 0x2ba5fa0
-void Units::SetBannedProductionYield(GameCore::YieldTypes eNewYield) {
-    /* XP2 assembly
-    0x2ba5fa0: push   rbp
-    0x2ba5fa1: push   r15
-    0x2ba5fa3: push   r14
-    0x2ba5fa5: push   rbx
-    0x2ba5fa6: sub    rsp,0x18
-    0x2ba5faa: mov    rbx,rdi
-    0x2ba5fad: mov    DWORD PTR [rsp+0xc],esi
-    0x2ba5fb1: lea    rbp,[rbx+0x570]
-    0x2ba5fb8: lea    rsi,[rsp+0xc]
-    0x2ba5fbd: mov    rdi,rbp
-    0x2ba5fc0: call   1e58af0 <void CopyAssignment<GameCore::YieldTypes, FAutoVariable<GameCore::YieldTypes, GameCore::Player::Units> >(FAutoVariable<GameCore::YieldTypes, GameCore::Player::Units>&, GameCore::YieldTypes const&)@plt>
-    0x2ba5fc5: mov    DWORD PTR [rsp],0x1
-    0x2ba5fcc: mov    rsi,rsp
-    0x2ba5fcf: mov    rdi,rbp
-    0x2ba5fd2: call   1ec7fc0 <FAutoVariable<GameCore::YieldTypes, GameCore::Player::Units>::operator==(GameCore::YieldTypes const&) const@plt>
-    0x2ba5fd7: test   al,al
-    0x2ba5fd9: je     2ba609c
-    0x2ba5fdf: add    rbx,0x98
-    0x2ba5fe6: mov    rdi,rbx
-    0x2ba5fe9: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2ba5fee: mov    rdi,rax
-    0x2ba5ff1: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x2ba5ff6: mov    rbx,rax
-    0x2ba5ff9: mov    rdi,rbx
-    0x2ba5ffc: call   1f11760 <GameCore::Player::Cities::begin()@plt>
-    0x2ba6001: mov    QWORD PTR [rsp],rax
-    0x2ba6005: mov    rdi,rbx
-    0x2ba6008: call   1e8e6c0 <GameCore::Player::Cities::end()@plt>
-    0x2ba600d: mov    QWORD PTR [rsp+0x10],rax
-    0x2ba6012: mov    rdi,rsp
-    0x2ba6015: lea    rsi,[rsp+0x10]
-    0x2ba601a: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2ba601f: test   al,al
-    0x2ba6021: je     2ba609c
-    0x2ba6023: mov    r15,rsp
-    0x2ba6026: lea    r14,[rsp+0x10]
-    0x2ba602b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2ba6030: mov    rdi,r15
-    0x2ba6033: call   1eaff20 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x2ba6038: mov    rbx,rax
-    0x2ba603b: mov    rdi,rbx
-    0x2ba603e: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x2ba6043: mov    rdi,rax
-    0x2ba6046: call   1e12bc0 <GameCore::City::BuildQueue::GetCurrentProductionUnit() const@plt>
-    0x2ba604b: mov    ebp,eax
-    0x2ba604d: cmp    ebp,0xffffffff
-    0x2ba6050: je     2ba6085
-    0x2ba6052: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2ba6057: mov    rdi,rax
-    0x2ba605a: mov    esi,ebp
-    0x2ba605c: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2ba6061: mov    rdi,rax
-    0x2ba6064: call   1e0e4e0 <GameCore::Definition::Unit::GetFormationClassHash() const@plt>
-    0x2ba6069: mov    edi,eax
-    0x2ba606b: call   1e356d0 <GameCore::Definition::Utility::NameToFormationClassType(int)@plt>
-    0x2ba6070: cmp    eax,0x2
-    0x2ba6073: je     2ba6085
-    0x2ba6075: mov    rdi,rbx
-    0x2ba6078: call   1eace90 <GameCore::City::Instance::EditBuildQueue()@plt>
-    0x2ba607d: mov    rdi,rax
-    0x2ba6080: call   1e44560 <GameCore::City::BuildQueue::PopFront()@plt>
-    0x2ba6085: mov    rdi,r15
-    0x2ba6088: call   1fa5a50 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x2ba608d: mov    rdi,r15
-    0x2ba6090: mov    rsi,r14
-    0x2ba6093: call   1ef14b0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2ba6098: test   al,al
-    0x2ba609a: jne    2ba6030
-    0x2ba609c: add    rsp,0x18
-    0x2ba60a0: pop    rbx
-    0x2ba60a1: pop    r14
-    0x2ba60a3: pop    r15
-    0x2ba60a5: pop    rbp
-    0x2ba60a6: ret
-    */
-    xp2::unimplemented(0x2ba5fa0);
 }
 
 // XP2 pending 0x2ba84f0

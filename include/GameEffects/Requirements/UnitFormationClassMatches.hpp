@@ -1,22 +1,18 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/requirements/requirements.hpp"
+#include "c6/modifiers/events/plot_events.hpp"
 
 namespace GameEffects::Requirements {
 
 class UnitFormationClassMatches : public GameEffects::Requirements::ConstRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    explicit UnitFormationClassMatches(c6::modifiers::events::PlotEvents&);
+    ~UnitFormationClassMatches() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 private:
-    // XP2 declaration 0x2396b40
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    // XP2 declaration 0x2435670
-    virtual ~UnitFormationClassMatches();
-    // XP2 declaration 0x2559420
-    UnitFormationClassMatches();
+    c6::modifiers::events::PlotEvents& data_;
 };
 
 } // namespace GameEffects::Requirements

@@ -1,27 +1,23 @@
 #pragma once
 
-#include "xp2/types.hpp"
 #include "c6/modifiers/world_effects.hpp"
 
 namespace GameEffects::Effects {
 
 class AdjustPlayerBanUnitProductionYield : public GameEffects::Effects::PlayerEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23d2c40
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23d2cb0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23d2cd0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2437ce0
-    virtual ~AdjustPlayerBanUnitProductionYield();
-    // XP2 declaration 0x25fc450
-    static void Construct();
+    explicit AdjustPlayerBanUnitProductionYield(c6::modifiers::WorldBindings&);
+    ~AdjustPlayerBanUnitProductionYield() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    bool SupportsRemove() const override;
 private:
-    GameCore::YieldTypes m_eProductionYield;  // 0x8
+    GameCore::YieldTypes m_eProductionYield;
 };
 
 } // namespace GameEffects::Effects
