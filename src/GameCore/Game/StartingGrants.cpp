@@ -1,3 +1,6 @@
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -1713,7 +1716,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     }
 }
 
-// Component callbacks supply separate subsystem stores. AI roles are outside the simulator.
+// Component callbacks supply separate subsystem stores.
 // Linux XP2 RVA 0x2c26ab0
 bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_levied, bool scratch) {
     auto& player = State(unit.GetOwner());
@@ -1723,6 +1726,10 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
     unit.unresolved_formation.reset();
     unit.InitializeCommon(*this, static_cast<Hash>(unit.GetType()), moving);
     const auto* definition = unit.GetDefinition(*this);
+    // Detached rosters and scratch games must not read another session's role cache.
+    const auto* context = GameCore::Context::Globals::GetContext();
+    if (definition && context && &context->stream.game == &game)
+        unit.ai_type = int(GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes(unit.GetType())));
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};
     unit.health.barbarian = unit.IsBarbarian(game);

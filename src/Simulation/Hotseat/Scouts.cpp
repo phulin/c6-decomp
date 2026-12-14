@@ -6,14 +6,26 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Tactical.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/AllowedMoveCollectionBuilder.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DefinitionCollectionBuilder.hpp"
 #include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/PseudoYieldCollectionBuilder.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiInfo.hpp"
+#include "GameCore/Definition/UnitAiInfoCollectionBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoCollectionPropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiInfoUnitAiTypeReferencePropertyBuilder.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definition/UnitAiTypeCollectionBuilder.hpp"
+#include "GameCore/Definition/UnitPseudoYieldReferencePropertyBuilder.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -25,6 +37,7 @@
 #include "GameCore/Rules/Movement/Definitions.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "Serialization/GameStream.hpp"
 
 extern "C" {
@@ -44,7 +57,7 @@ using Hash = std::uint32_t;
 using Id = std::int32_t;
 constexpr mv::Parameters costs{1, 2, 2, 2};
 
-// Base leaders.xml and tactics.xml, restricted to this scenario's one AI
+// Base leaders.xml, tactics.xml, units.xml and yields.xml, restricted to this scenario's one AI
 // personality. Preserve the favored-item row order and default Value of zero.
 // The SQL handlers own prepared statements which can outlive this adapter.
 struct Catalog {
@@ -68,12 +81,37 @@ struct Catalog {
             CREATE TABLE AgendaTraits(AgendaType, TraitType);
             INSERT INTO Leaders VALUES ('LEADER_BARBARIAN',NULL);
             INSERT INTO LeaderTraits VALUES ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN');
+            INSERT INTO AiLists VALUES ('Default Barbarian','TRAIT_LEADER_BARBARIAN','Tactics',NULL,NULL,NULL);
             INSERT INTO AiLists VALUES ('Default Barbarian HL','TRAIT_LEADER_BARBARIAN','Homeland',NULL,NULL,NULL);
             INSERT INTO AiFavoredItems(ListType,Item) VALUES
+                ('Default Barbarian','Barbarian Rampage'), ('Default Barbarian','Attack High Priority'),
+                ('Default Barbarian','Defend Camps'), ('Default Barbarian','Attack Civilians'),
+                ('Default Barbarian','Plunder Trader'), ('Default Barbarian','Coastal Raid'),
+                ('Default Barbarian','Pillage District'), ('Default Barbarian','Pillage Improvement'),
+                ('Default Barbarian','Attack Medium Priority'), ('Default Barbarian','Move to Safety'),
+                ('Default Barbarian','Attack Low Priority'), ('Default Barbarian','Chase Target'),
+                ('Default Barbarian','Wander Near Camp'),
                 ('Default Barbarian HL','Plunder Trader'), ('Default Barbarian HL','Move to Safety'),
                 ('Default Barbarian HL','Explore Land'), ('Default Barbarian HL','End Turn');
             INSERT INTO AllowedMoves VALUES ('Move to Safety',1,1,1), ('Explore Land',2,1,0),
-                ('End Turn',3,1,0), ('Plunder Trader',23,1,1);
+                ('End Turn',3,1,0), ('Attack High Priority',4,0,1), ('Attack Medium Priority',5,0,1),
+                ('Attack Low Priority',6,0,1), ('Attack Civilians',7,1,1), ('Defend Camps',8,0,1),
+                ('Chase Target',11,0,1), ('Pillage Improvement',13,0,1), ('Pillage District',14,0,1),
+                ('Wander Near Camp',19,0,1), ('Coastal Raid',22,0,1), ('Plunder Trader',23,1,1),
+                ('Barbarian Rampage',32,0,1);
+
+            CREATE TABLE Units(UnitType, PseudoYieldType);
+            INSERT INTO Units VALUES ('UNIT_SPEARMAN',NULL), ('UNIT_SCOUT','PSEUDOYIELD_UNIT_EXPLORER'),
+                ('UNIT_WARRIOR',NULL), ('UNIT_SLINGER',NULL);
+            CREATE TABLE PseudoYields(PseudoYieldType, DefaultValue);
+            INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_UNIT_EXPLORER',1.0);
+            CREATE TABLE UnitAiTypes(AiType, Priority, TypeValue);
+            INSERT INTO UnitAiTypes VALUES ('UNITAI_SETTLE',NULL,0), ('UNITAI_BUILD',NULL,1),
+                ('UNITAI_EXPLORE',NULL,2), ('UNITAI_COMBAT',NULL,3), ('UNITAI_DEFENDER',NULL,4);
+            CREATE TABLE UnitAiInfos(UnitType, AiType);
+            INSERT INTO UnitAiInfos VALUES ('UNIT_SCOUT','UNITAI_EXPLORE'), ('UNIT_WARRIOR','UNITAI_COMBAT'),
+                ('UNIT_WARRIOR','UNITAI_EXPLORE'), ('UNIT_SPEARMAN','UNITAI_COMBAT'),
+                ('UNIT_SPEARMAN','UNITAI_EXPLORE'), ('UNIT_SLINGER','UNITAI_COMBAT');
         )", nullptr, nullptr, nullptr)) throw std::runtime_error("cannot load barbarian move definitions");
 
         auto& leaders = const_cast<LeaderCollection&>(GetLeaderDefinitions());
@@ -84,19 +122,15 @@ struct Catalog {
         leaders.push_back(std::move(leader));
         auto& moves = const_cast<AllowedMoveCollection&>(GetAllowedMoveDefinitions());
         auto connection = std::make_unique<Database::SQLiteConnection>(db.get());
-        std::unique_ptr<Database::IDatabaseQuery1> query(connection->Query(
-            "SELECT rowid, AllowedMoveType, Value, IsHomeland, IsTactical FROM AllowedMoves ORDER BY rowid", -1));
-        if (!query) throw std::runtime_error("cannot read barbarian move definitions");
-        while (query->Step()) {
-            auto move = std::make_unique<AllowedMove>();
-            move->SetCollectionIndex(moves.GetCount());
-            move->SetDatabaseRowId(query->GetInt(0));
-            move->SetAllowedMoveType(query->GetText(1));
-            move->SetValue(query->GetInt(2));
-            move->SetIsIsHomeland(query->GetBool(3));
-            move->SetIsIsTactical(query->GetBool(4));
-            moves.push_back(std::move(move));
-        }
+        DefinitionCollectionBuilder builder(connection.get());
+        builder.BuildCollection<AllowedMoveCollectionBuilder>(moves);
+        auto& roles = const_cast<UnitAiTypeCollection&>(GetUnitAiTypeDefinitions());
+        auto& infos = const_cast<UnitAiInfoCollection&>(GetUnitAiInfoDefinitions());
+        auto& yields = const_cast<PseudoYieldCollection&>(GetPseudoYieldDefinitions());
+        builder.BuildCollection<UnitAiTypeCollectionBuilder>(roles);
+        builder.BuildCollection<UnitAiInfoCollectionBuilder>(infos);
+        builder.BuildCollection<PseudoYieldCollectionBuilder>(yields);
+        UnitAiInfoUnitAiTypeReferencePropertyBuilder::ResolveReferences(connection.get(), infos, roles);
         auto& types = const_cast<TargetTypeCollection&>(GetTargetTypeDefinitions());
         for (auto name : {"TARGET_CIVILIAN", "TARGET_RELIGIOUS_UNIT", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT",
                           "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP",
@@ -109,8 +143,16 @@ struct Catalog {
             types.push_back(std::move(target));
         }
         auto& units = const_cast<UnitCollection&>(GetUnitDefinitions());
+        std::unique_ptr<Database::IDatabaseQuery1> query(connection->Query(
+            "SELECT rowid, PseudoYieldType FROM Units WHERE UnitType = ?", -1));
+        if (!query) throw std::runtime_error("cannot read camp unit roles");
         for (const auto& row : barbarian.definitions) {
+            query->Bind(1, row.name.c_str(), true);
+            if (!query->Step()) throw std::logic_error("missing camp unit role row");
             auto unit = std::make_unique<GameCore::Definition::Unit>();
+            unit->SetDatabaseRowId(query->GetInt(0));
+            unit->SetPseudoYieldType(query->GetText(1));
+            query->Reset();
             unit->SetUnitType(row.name.c_str());
             unit->SetCollectionIndex(units.GetCount());
             unit->SetDomain("DOMAIN_LAND");
@@ -122,6 +164,8 @@ struct Catalog {
             unit->SetRange(row.ranged_combat ? 1 : 0);
             units.push_back(std::move(unit));
         }
+        UnitAiInfoCollectionPropertyBuilder::ResolveReferences(connection.get(), units, infos);
+        UnitPseudoYieldReferencePropertyBuilder::ResolveReferences(connection.get(), units, yields);
         context.m_pGameplayDatabase = std::move(connection);
     }
 
@@ -160,13 +204,15 @@ struct HotseatScouts::World final : ops::Effects {
     AI::Targets targets;
     AI::Planning::Manager planning;
     AI::Homeland homeland;
+    AI::Tactical tactical;
     std::vector<mv::Plot> plots;
     GameCore::Formation::Movement pool{{false, true}};
-    UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}}};
+    UnitStart start;
+    RestRepair::Rules rest{start, {}};
+    UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}, {Fortify::fortify_hash}}};
     UnitOperations::Registry handlers{rows};
     FormationCommands::State state{end.lifetime, {}, [this](Unit& unit) -> auto& { return operations(unit); }, {}};
     GameCore::XP2::Unit::Commands::Manager commands;
-    UnitStart start;
 
     struct Experience {
         PlayerPromotions promotions;
@@ -237,7 +283,8 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
     shared.visible = [this](Id id, PlotCoord pos) { return game.visibility->GetVisibility(id).IsVisible(pos); };
     handlers.Initialize();
     if (!GameCore::Unit::Operations::MoveTo::Register(handlers) ||
-        !GameCore::Unit::Operations::SkipTurn::Register(handlers))
+        !GameCore::Unit::Operations::SkipTurn::Register(handlers) ||
+        !GameCore::Unit::Operations::Fortify::Register(handlers, rest))
         throw std::logic_error("missing camp movement operations");
     commands.worlds.formation = &state;
     commands.Initialize();
@@ -281,10 +328,13 @@ void HotseatScouts::World::initialize() {
     };
     planning.Initialize(&player);
     control.initialized = true;
+    // Player initialization registers Homeland before Tactical (0x2b30d8c, 0x2b30db9).
     homeland.Initialize(&player);
+    tactical.Initialize(&player);
 }
 
 HotseatScouts::World::~World() {
+    if (tactical.IsInitialized()) tactical.Uninitialize();
     if (homeland.IsInitialized()) homeland.Uninitialize();
     control.initialized = false;
     planning.Uninitialize();
@@ -298,6 +348,7 @@ HotseatScouts::World::~World() {
     if (auto* binding = messages.effects.notifications.at(player.id)) binding->decisions.unit_start = nullptr;
     grants.experience = {};
     grants.operation_definitions = nullptr;
+    game.map_instance = nullptr;
     game.operations = nullptr;
     game.commands = nullptr;
     commands.Uninitialize();

@@ -11,6 +11,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Tactical.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -535,12 +536,35 @@ void test_hotseat_camps() {
         std::vector<Simulation::PlotCoord> origins;
         auto& owner = units.game.players.at(63);
         check(owner.unit_planning && owner.external_targets && owner.influence_map &&
-              manager.control->controllers.size() == 1 && owner.roster,
-              "camp scenario binds the player planner, targets, influence and Homeland controller");
+              manager.control->controllers.size() == 2 && owner.roster && owner.tactical_ai &&
+              owner.tactical_ai->IsInitialized() && units.barbarians == &manager,
+              "camp scenario binds both unit controllers and the live tribe manager");
         int unseen = -1, fog = -1;
         const auto& targets = owner.GetTargets();
         const auto& visibility = units.game.visibility->GetVisibility(63);
+        unsigned patrol = UINT32_MAX;
+        Simulation::PlotCoord departure, destination;
+        auto patrol_rng = expected;
+        int orders = 0;
         auto activation = owner.GetSignals().turn_activate.SubscribeHandle([&](int priority, bool first) {
+            if (priority == 1 && first && interval == 1) {
+                // The first patrol acts after the stationary defender, before other patrols or Scouts.
+                if (patrol == UINT32_MAX) patrol = player.units.at(2)->record->id;
+                const auto& unit = roster.units.at(patrol);
+                departure = unit.GetLocation();
+                check(unit.ai_type == 3 && unit.GetAiPlanner() && !unit.HasProcessedTurn() &&
+                      unit.GetAiController() == UINT32_MAX, "tribal combat unit is available for recruitment");
+                std::vector<Simulation::PlotCoord> open;
+                for (const auto& move : *unit.GetAiPlanner()) {
+                    const auto pos = move.ReachablePosition;
+                    if (move.NumTurns == 1 && map.GetPlotDistance(camp, pos) <= 5 &&
+                        !units.occupants.GetUnitCount(pos, 0)) open.push_back(pos);
+                }
+                check(!open.empty(), "live planner has an open first-turn destination");
+                if (!orders) expected.Get(open.size());
+                patrol_rng = game.game.gameplay;
+                destination = open.at(patrol_rng.Get(open.size()));
+            }
             if (priority != 4 || !first) return;
             unseen = fog = 0;
             for (unsigned i = 0; i < map.GetPlotCount(); ++i) {
@@ -560,17 +584,31 @@ void test_hotseat_camps() {
         owner.roster->processed = [&](unsigned id) {
             const auto& unit = roster.units.at(id);
             const auto* planner = unit.GetAiPlanner();
+            const int priority = unit.ai_type == 2 ? 0 : 1;
+            const auto controller = manager.control->controllers.at(priority).GetID();
             check(planner && planner->GetUnit() == &unit && planner->size() &&
-                  unit.GetAiController() == manager.control->controllers.front().GetID() &&
-                  manager.control->priority == 0 && unit.HasProcessedTurn(),
-                  "priority zero finishes a planned unit under Homeland control");
+                  unit.GetAiController() == controller && manager.control->findUnit(id)->controller == controller &&
+                  manager.control->priority == priority && unit.HasProcessedTurn(),
+                  "Tactical finishes combat units before Homeland explores with Scouts");
+            if (id == patrol) {
+                const auto& moving = roster.movement.units.at(id);
+                check(unit.GetLocation() == destination && departure != destination && moving.HasMoved() &&
+                      !moving.GetMovesRemaining() && !units.occupants.GetUnitCount(departure, 0) &&
+                      units.occupants.GetUnitCount(destination, 0) == 1 && visibility.IsVisible(destination) &&
+                      std::ranges::any_of(unit.vision.plots, [&](const auto& tile) {
+                          return tile.plot == unsigned(map.GetPlotIndex(destination)) && tile.distance == 0;
+                      }) && same_random(patrol_rng, game.game.gameplay),
+                      "Wander Near Camp consumes one uniform draw, moves the formation and transfers sight");
+                ++orders;
+            }
             ++processed;
         };
         auto disconnect = units.game.GetSignals().unit_created.Subscribe([&](auto* unit, const auto* city) {
             if (!unit->GetLocation().IsValid()) return;
             check(!city && unit->owner == 63 && unit->GetBarbarianTribeIndex() == 0 &&
-                  units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 && unit->ai_type == -1,
-                  "post-placement signal precedes assignment of the role");
+                  units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 &&
+                  unit->ai_type == (unit->type == 1 ? 2 : 3),
+                  "post-placement signal sees the default role before the defender override");
             if (placed.empty()) {
                 using Factory = GameCore::AI::BehaviorTree::Factory;
                 check(&Factory::Get() == &Factory::Edit() &&
@@ -590,13 +628,19 @@ void test_hotseat_camps() {
                     order.emplace_back(names.At(unsigned(move.GetType()))->GetTypeName());
                 check(order == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
                       "scenario loads all Default Barbarian HL priorities in favored-item order");
+                order.clear();
+                for (const auto& move : owner.GetTacticalAI().priorities())
+                    order.emplace_back(names.At(unsigned(move.GetType()))->GetTypeName());
+                check(order == std::vector<std::string>{"Barbarian Rampage", "Attack High Priority", "Defend Camps",
+                      "Attack Civilians", "Plunder Trader", "Coastal Raid", "Pillage District", "Pillage Improvement",
+                      "Attack Medium Priority", "Move to Safety", "Attack Low Priority", "Chase Target", "Wander Near Camp"},
+                      "Tactical loads the complete Default Barbarian list in stock order");
             }
             placed.push_back(unit->type);
             origins.push_back(unit->GetLocation());
         });
         run(game, "step");
         disconnect();
-        owner.roster->processed = {};
         const auto& tribe = manager.tribes.at(0);
         check(tribe.camp == camp && tribe.scouts == 1 && !tribe.turns_since_scout_death &&
               tribe.interval == interval && tribe.turns_since_spawn == (interval == 1 ? 0 : 1) &&
@@ -620,7 +664,7 @@ void test_hotseat_camps() {
         for (std::size_t i = 0; i < types.size(); ++i) {
             const auto* view = player.units.at(i);
             const auto& record = *view->record;
-            const int role = types[i] == 0 ? 4 : types[i] == 1 ? 2 : -1;
+            const int role = types[i] == 0 ? 4 : types[i] == 1 ? 2 : 3;
             const auto origin = origins.at(i);
             check(origin == (i == 0 ? camp : map.GetAdjacentPlot(camp, i == 1 ? 0 : 4)->location),
                   "spawn uses the first eligible open hex");
@@ -630,10 +674,16 @@ void test_hotseat_camps() {
                 check(at != origin && map.GetPlotDistance(at, origin) <= 3 && moving.HasMoved() &&
                       units.occupants.GetUnitCount(origin, 0) == 0,
                       "scout explores from its actual spawn, leaving its starting hex empty");
-            } else check(at == origin, "defender and military do not explore");
+            } else if (role == 4) {
+                check(at == camp && !moving.GetMovesRemaining() && record.operations.fortify_turns == 1 &&
+                      record.health.fortify_turns == 1, "the defender fortifies on its own camp without wandering");
+            } else {
+                check(record.id == patrol && orders == 1 && at == destination,
+                      "the first combat unit patrols on its creation turn");
+            }
             check(!record.GetAiPlanner() && record.GetAiController() == UINT32_MAX &&
                   view->controller == UINT32_MAX && record.HasProcessedTurn(),
-                  "deactivation releases planners and Homeland ownership");
+                  "deactivation releases planners and both controllers");
             const auto occupants = units.occupants.GetUnits(at, 0);
             check(record.owner == 63 && record.type == types[i] && &roster.units.at(record.id) == &record &&
                   record.GetBarbarianTribeIndex() == 0 && record.ai_type == role && view->GetAIType() == role &&
@@ -645,7 +695,28 @@ void test_hotseat_camps() {
         }
         check(run(game, "camp-units") == listing.str() + "\n" &&
               same_random(expected, game.game.gameplay) && same_random(map_rng, game.game.map),
-              "initial units consume no draws, a due military spawn consumes one");
+              "defense and exploration draw nothing, a military spawn and patrol draw once each");
+        if (interval == 1) {
+            const auto before = roster.units.at(patrol).GetLocation();
+            const auto opening = run(game, "camp-units");
+            Simulation::GameSession replay;
+            start(replay, command);
+            run(replay, "step");
+            check(run(replay, "camp-units") == opening && same_random(replay.game.gameplay, expected),
+                  "a second session reproduces the first patrol");
+            for (auto line : {"step", "step", "step", "end 0", "step", "end 1", "step", "step"}) {
+                run(game, line);
+                run(replay, line);
+            }
+            const auto& unit = roster.units.at(patrol);
+            check(orders == 2 && departure == before && unit.GetLocation() == destination &&
+                  unit.GetAiController() == UINT32_MAX && !unit.GetAiPlanner() &&
+                  manager.control->findUnit(patrol)->controller == UINT32_MAX &&
+                  run(game, "camp-units") == run(replay, "camp-units") &&
+                  same_random(replay.game.gameplay, game.game.gameplay) && same_random(map_rng, game.game.map) &&
+                  same_random(map_rng, replay.game.map), "second patrol reacquires control and replays across sessions");
+        }
+        owner.roster->processed = {};
         if (!defender || interval != 2) return;
         const auto first = player.units.front()->record->id;
         const auto scout = player.units.at(1)->record->id;

@@ -704,7 +704,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         for (auto& entry : components.factories)
             components.AddComponent(entry.create(), entry.name.c_str());
         {
-            // The scout connection supplies move lists only. Keep it out of
+            // The camp catalog has no behavior trees. Keep it out of
             // tree loading and restore it before scout initialization or teardown.
             struct RestoreDatabase {
                 GameCore::Context::Instance& context;
@@ -798,6 +798,7 @@ void GameSession::Hotseat::bind_npcs(const GameCore::Game::GlobalParameters& rul
     barbarians.plots.assign(map.GetPlotCount(), {.region = 0, .area_size = static_cast<Id>(map.GetPlotCount())});
     barbarians.BindCamps(improvements);
     if (!npc_units.empty()) {
+        grants.barbarians = &barbarians;
         players.at(63).roster.manager.unit_end = &barbarian_end.emplace(lifetime.emplace(cities), barbarian.player);
         barbarian.player.unit_created = [this](NpcUnit& view) {
             barbarian_owner->control.units.push_back(&view);
@@ -1141,6 +1142,7 @@ GameSession::~GameSession() {
     for (auto& disconnect : live->barbarians.handles)
         if (disconnect) disconnect();
     live->scouts.reset();
+    live->grants.barbarians = nullptr;
     live->land.shutting_down = true;
     for (auto& [id, capital] : live->capitals) {
         live->owners.DestroyAll(capital.city);
