@@ -69,8 +69,7 @@ struct ModifierObject;
 using Object = std::shared_ptr<ModifierObject>;
 using Objects = std::vector<Object>;
 
-struct ModifierObject : requirements::ModifierObject,
-                        std::enable_shared_from_this<ModifierObject> {
+struct ModifierObject : requirements::ModifierObject {
     // Linux XP2 RVA 0x23357f0
     ModifierObject() : requirements::ModifierObject{0} {}
     // Linux XP2 RVA 0x2335960
@@ -86,7 +85,7 @@ struct ModifierObject : requirements::ModifierObject,
         return instance_id < other.instance_id;
     }
     virtual Object GetPrimaryObject();
-    Id GetInstanceId() const;
+    Id GetInstanceId() const override;
     void SetInstanceId(Id id);
     void CacheRequirement(const requirements::Leaf& leaf);
     void CacheRequirementSet(const Set& set);
@@ -105,7 +104,7 @@ struct ModifierObject : requirements::ModifierObject,
 private:
     requirements::Signal<const Object&> destroyed_;
     using CacheKey = std::pair<Id, std::string>;
-    std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirement>> leaves_;
+    std::map<CacheKey, std::weak_ptr<GameEffects::IRequirement>> leaves_;
     std::map<CacheKey, std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     std::vector<Id> owned_;
     std::vector<std::pair<std::string, Id>> affected_;

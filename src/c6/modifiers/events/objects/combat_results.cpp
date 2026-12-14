@@ -72,7 +72,7 @@ Object MakeObject(Objects& objects, const ranged_operations::Results* results) {
 void BindCombatResults(Objects& objects, requirements::CombatConditions& conditions) {
     conditions.results = [&objects](const requirements::Object& subject) -> const ranged_operations::Results* {
         if (!subject) return nullptr;
-        auto owner = objects.pool.FindObject(subject->instance_id);
+        auto owner = objects.pool.FindObject(subject->GetInstanceId());
         if (owner.get() != subject.get()) return nullptr;
         const auto* view = dynamic_cast<const CombatResultsInterface*>(owner.get());
         return view ? view->GetCombatResults() : nullptr;

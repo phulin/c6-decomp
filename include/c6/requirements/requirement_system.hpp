@@ -57,7 +57,7 @@ private:
     std::uint32_t next_ = 1;
     std::unordered_map<std::string, LeafDefinition> definitions_;
     std::unordered_map<std::string, SetDefinition> set_definitions_;
-    std::vector<std::weak_ptr<requirements::SimpleRequirement>> leaves_;
+    std::vector<std::weak_ptr<GameEffects::IRequirement>> leaves_;
     std::vector<std::weak_ptr<requirements::SimpleRequirementSet>> sets_;
     // libstdc++ destroys vector elements forwards. XP2 releases the most
     // recent temporary first, after the library and before the weak lists.

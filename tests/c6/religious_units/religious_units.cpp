@@ -448,7 +448,7 @@ void spread_and_reception() {
     f.religions.religions.Edit().push_back({own, 0, origin, false, 1});
     f.religions.ever_alive_cities = f.alive;
     req::ReligionQueries queries{f.signals, f.balances, &f.religions, 10,
-        [](const auto& obj) { return obj->instance_id; },
+        [](const auto& obj) { return obj->GetInstanceId(); },
         [&](Id player) { return &f.grants.State(player).religion; }, {}, {}, {}, {}};
     req::PlayerReligionReceived received{queries};
     check(received.Initialize({std::make_shared<req::Definition>(),

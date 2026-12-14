@@ -10,7 +10,7 @@ namespace c6::modifiers::events {
 
 Object SocietyBindings::Resolve(const requirements::Object& ref) const {
     if (!ref) return {};
-    auto object = objects.pool.FindObject(ref->instance_id);
+    auto object = objects.pool.FindObject(ref->GetInstanceId());
     return object.get() == ref.get() ? object : Object{};
 }
 

@@ -58,7 +58,7 @@ struct Fixture : test::ConstructionFixture {
 
     Fixture() {
         plots.tags = &tags;
-        plots.player = [](const Object& o) { return o ? o->instance_id : -1; };
+        plots.player = [](const Object& o) { return o ? o->GetInstanceId() : -1; };
         plots.relations = &relations;
         plots.arguments = [&](const Parameters&) { return plot_args; };
         units.arguments = [&](const Parameters&) { return unit_args; };

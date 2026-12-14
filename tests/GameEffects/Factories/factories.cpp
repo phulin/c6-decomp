@@ -197,7 +197,7 @@ void CheckCollectionFactory(Instance& game) {
 
 using LeafDefinition = c6::requirements::Definition;
 
-struct Leaf final : IRequirement {
+struct Leaf final : c6::requirements::ConstRequirement {
     static const char* GetTypeName() { return "REQUIREMENT_TEST"; }
     static void GetTypeInfo(TypeInfo& info) {
         info.Argument("Explicit").DefaultValue("ignored");
@@ -205,8 +205,8 @@ struct Leaf final : IRequirement {
         info.Argument("Amount").DefaultValue("0");
         info.Argument("AnotherArgumentWithALongName").DefaultValue("last");
     }
-    bool Initialize(const RequirementParameters& params) override {
-        return params.Context && params.Subject != params.Context;
+    bool OnInitialize(const c6::requirements::Parameters& params) override {
+        return params.context && params.subject != params.context;
     }
 };
 
@@ -239,6 +239,13 @@ void CheckRequirementFactory(Instance& game) {
     Check(product && product->shared_from_this() == product && &params.GameEffects == &game &&
           params.Definition == definition && params.Context == context && params.Subject == subject,
           "requirement product and parameters");
+    Check(product->GetContext() == context && product->GetSubject() == subject &&
+          product->GetDefinition() == definition && product->References(context),
+          "factory binds the original interface references");
+    auto weak = product->weak_from_this();
+    product.reset();
+    Check(weak.expired() && context.use_count() == 2 && subject.use_count() == 2,
+          "last factory product releases both object references");
 }
 
 using SetDefinition = c6::requirements::SetDefinition;

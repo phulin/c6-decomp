@@ -47,7 +47,7 @@ struct Fixture {
     PlayerQueries players{signals,
         [](const Object& obj) -> std::optional<Int> {
             if (!obj) return std::nullopt;
-            return obj->instance_id;
+            return obj->GetInstanceId();
         },
         [this](Int id) { return &side(id).view; }};
     StandingQueries data{world,

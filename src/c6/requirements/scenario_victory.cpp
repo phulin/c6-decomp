@@ -51,7 +51,7 @@ namespace {
 template<class I>
 const I* ResolveInterface(ev::Objects& objects, const Object& ref) {
     if (!ref) return nullptr;
-    const auto pooled = objects.pool.FindObject(ref->instance_id);
+    const auto pooled = objects.pool.FindObject(ref->GetInstanceId());
     return pooled.get() == ref.get() ? dynamic_cast<const I*>(pooled.get()) : nullptr;
 }
 }
@@ -59,7 +59,7 @@ const I* ResolveInterface(ev::Objects& objects, const Object& ref) {
 modifiers::ArgumentProcessor ScenarioBindings::Arguments(const Parameters& parameters) const {
     modifiers::ArgumentProcessor args(parameters, [this](const Object& ref) -> modifiers::Object {
         if (!ref) return {};
-        auto pooled = objects.pool.FindObject(ref->instance_id);
+        auto pooled = objects.pool.FindObject(ref->GetInstanceId());
         return pooled.get() == ref.get() ? pooled : nullptr;
     });
     args.functions = functions;

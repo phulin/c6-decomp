@@ -31,6 +31,91 @@ def constructor(code, owner, base, pc, plt, slot, *, arguments="v"):
     return relocated_body(body, {symbol(base, "C2")[:-1] + arguments: plt - pc})
 
 
+def member_calls(body):
+    """Follow this-relative addresses through register moves and stack spills."""
+    regs = {"rdi": 0}
+    for line in body:
+        if m := re.fullmatch(r"mov ([^,]+),(.+)", line):
+            regs[m[1]] = regs.get(m[2])
+        elif m := re.fullmatch(r"lea (\w+),\[(\w+)\+(0x\w+)\]", line):
+            regs[m[1]] = regs[m[2]] + int(m[3], 16)
+        elif (m := re.fullmatch(r"add (\w+),(0x\w+)", line)) and regs.get(m[1]) is not None:
+            regs[m[1]] += int(m[2], 16)
+        elif line.startswith(("call ", "jmp ")):
+            yield line.split()[1], regs["rdi"]
+            if line.startswith("jmp "):
+                return
+
+
+def check_constant(native, types, code, target, imports):
+    address, _, _, _ = BASES["ConstRequirement"]
+    owner = "GameEffects::Requirements::ConstRequirement"
+    base = "GameEffects::IRequirement"
+    for name, parent, offset in [(owner, base, 0), ("GameEffects::Requirements::SimpleRequirement", base, 0),
+                                 (base, "std::__1::enable_shared_from_this<GameEffects::IRequirement>", 8)]:
+        edge, = types[name]["bases"]
+        require((edge["name"], edge["offset"], edge["access"]) == (parent, offset, "public"), name)
+    fields = [(m["name"], m["offset"]) for m in types[owner]["members"] if m["kind"] == "field"]
+    require(fields == list(zip("m_Id m_Definition m_Context m_Subject m_OnStateChanged m_State m_String".split(),
+                               [24, 32, 48, 64, 80, 104, 112])), owner)
+    calls = list(member_calls(native.body(address)))
+    require(calls == list(zip("1f26280 1f8a340 1e88af0 1e88af0 1f143f0 1f71260".split(),
+                              [112, 80, 64, 48, 32, 0])), address)
+    require(list(member_calls(native.body("0x243a530"))) == [("1e341c0", 8)], base)
+    imports[0x1f71260] = symbol(base, "D2")
+
+    def emitted(name):
+        body = [line for _, line in code[symbol(name, "D2")]]
+        refs = [line.split("PLT32 ")[1].split("-0x4")[0] for line in body if "PLT32 " in line]
+        return list(zip(refs, [offset for _, offset in member_calls(body)], strict=True))
+
+    # The host groups the three references in Parameters at +32. Expand
+    # that destructor so every receiver can be compared against XP2.
+    host = emitted(target)
+    require(host[2] == (symbol("c6::requirements::Parameters", "D2"), 32), str(host))
+    host[2:3] = [(name, 32 + offset) for name, offset in emitted("c6::requirements::Parameters")]
+    require([offset for _, offset in host] == [offset for _, offset in calls] and
+            all(part in name for (name, _), part in zip(host, [
+                "basic_string", "SignalIJPKN11GameEffects12IRequirement", "IModifierObject",
+                "IModifierObject", "IRequirementDefinition", symbol(base, "D2")], strict=True)), str(host))
+
+
+def check_constant_callers(native, slots, code):
+    complete, _, _, plt = BASES["ConstRequirement"]
+    direct = native.folder.parent / "graph/direct.tsv"
+    require(digest(direct) == "18b20ba9246c175b24f4db352d89c9a23185d6cb0d11998c8d31f2845b297762", str(direct))
+    sites = {r["source"] for r in read_tsv(direct) if r["target"] == complete}
+    require(len(sites) == 214 and len(slots) == 72, "constant destruction callers")
+    # One deleting entry per vtable. The shared allocation has two more
+    # paths per concrete product, with and without a control block prefix.
+    shared = {}
+    for addr in sites:
+        name, = native.symbols[addr]
+        if name.startswith("std::__1::"):
+            shared[name] = addr
+    with native.image.open("rb") as image:
+        for owner, rows in slots.items():
+            addr = rows[1]["target"]
+            check_slots(rows, complete, addr)
+            sites.remove(addr)
+            pc = int(addr, 16)
+            image.seek(pc)
+            require(native.raw[addr] == [(symbol(owner, "D0"), 18)] and
+                    relocated_body(code[symbol("c6::requirements::ConstRequirement", "D0")],
+                                   {symbol("c6::requirements::ConstRequirement", "D2"): plt - pc,
+                                    "_ZdlPv": DELETE - pc}) == image.read(18), addr)
+            if owner == "GameEffects::Requirements::ConstRequirement":
+                continue
+            for prefix, name in [
+                (("add rdi,0x18",), f"__shared_ptr_emplace<{owner}, GameEffects::Memory::Allocator<{owner}> >::__on_zero_shared()"),
+                ((), f"__compressed_pair_elem<{owner}, 1, false>::~__compressed_pair_elem()")]:
+                caller = shared["std::__1::" + name]
+                sites.remove(caller)
+                require(native.body(caller) == prefix + (
+                    f"jmp {plt:x} <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>",), caller)
+    require(not sites, str(sites))
+
+
 def check_collection(body, owner, code, target):
     fields = [m["offset"] for m in owner["members"] if m["kind"] == "field"]
     require(fields == [136, 152, 168, 176, 184, 208, 224], "collection fields")
@@ -68,17 +153,28 @@ def check():
     types = {}
     with types_file.open() as stream:
         for line in stream:
-            if "GameEffects::Requirement" in line:
+            if "GameEffects::Requirement" in line or "GameEffects::IRequirement" in line:
                 t = json.loads(line)
-                if t["name"] in slots:
+                if t["name"] in slots or t["name"] == "GameEffects::IRequirement":
                     types[t["name"]] = t
+    constant_slots = {}
     for row in read_tsv(slot_file):
+        if row["target"] == BASES["ConstRequirement"][0]:
+            constant_slots[row["owner"]] = []
+        if row["owner"] in constant_slots:
+            constant_slots[row["owner"]].append(row)
         if row["owner"] in slots:
             slots[row["owner"]].append(row)
     got = {name: int(addr, 16) for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
     source = ''.join(f'#include "{ROOT}/src/c6/requirements/{name}.cpp"\n'
                      for name in ("requirements", "collection"))
+    source += """
+static_assert(std::is_same_v<c6::requirements::Leaf, GameEffects::RequirementReference>);
+static_assert(!std::is_base_of_v<c6::requirements::SimpleRequirement, c6::requirements::ConstRequirement>);
+extern "C" void drop_interface(GameEffects::IRequirement* p) { delete p; }
+extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement(); }
+"""
     derived = '#include "c6/requirements/collection.hpp"\nnamespace c6::requirements {\n'
     for address, impl in records.items():
         target, method = impl.rsplit("::", 1)
@@ -103,6 +199,9 @@ def check():
     # Keep the base calls visible even when Clang can merge the entire
     # derived complete destructor with its base in a single translation unit.
     code = compile_unit(source)
+    require(relocated_body(code["drop_interface"], {}) == bytes.fromhex("4885ff7406488b07ff6008c3") and
+            relocated_body(code["end_interface"], {}) == bytes.fromhex("488b07ff20"), "interface dispatch")
+    check_constant_callers(native, constant_slots, code)
     leaf_code = compile_unit(derived + "}")
     imports = {DELETE: "_ZdlPv"}
     with native.image.open("rb") as image:
@@ -141,6 +240,9 @@ def check():
                         bytes.fromhex("4885ff7406488b07ff6008c3"), address)
                 require(relocated_body(code["end_" + address], {}) == bytes.fromhex("488b07ff20"), address)
                 if address == complete:
+                    if name == "ConstRequirement":
+                        check_constant(native, types, code, target, imports)
+                        continue
                     if name == "CollectionRequirement":
                         check_collection(native.body(address), types[owner], code, target)
                     require(code[symbol(target, "D1")] == code[symbol(target, "D2")], address)
@@ -163,10 +265,10 @@ def check():
             imports[dtor] = symbol(base, "D2")
             require(native.raw[address] == [(symbol(owner, "D0"), 18)] and
                     relocated_body(entries[symbol(target, "D0")],
-                                   {symbol(target, "D1"): dtor - pc, "_ZdlPv": DELETE - pc})
+                                   {symbol(target, "D2" if owner == base else "D1"): dtor - pc, "_ZdlPv": DELETE - pc})
                     == image.read(18), address)
         check_plt(native, image, imports)
-    print(f"Verified {len(records)} requirement lifetime records including one partial base")
+    print(f"Verified {len(records)} requirement lifetime records and 214 constant destruction callers")
 
 
 if __name__ == "__main__":

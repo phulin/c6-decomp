@@ -195,21 +195,22 @@ void release_collection() {
 
 template<class T>
 void release_constant() {
-    std::unique_ptr<SimpleRequirement> leaf(new T);
-    auto definition = std::make_shared<Definition>();
-    auto subject = object(42);
-    check(leaf->Initialize({definition, {}, subject}), "constant setup");
-    std::weak_ptr<const Definition> retained = definition;
-    definition.reset();
-    bool released = false;
-    auto sentinel = std::shared_ptr<bool>(&released, [&](bool* flag) {
-        *flag = !retained.expired() && subject.use_count() == 2;
-    });
-    auto detach = leaf->GetOnStateChanged().Subscribe([sentinel](auto*, State, State) {});
-    sentinel.reset();
+    std::unique_ptr<GameEffects::IRequirement> leaf(new T);
+    std::vector<int> order;
+    auto tracked = [&](auto* value, int n) {
+        return std::shared_ptr<std::remove_pointer_t<decltype(value)>>(value, [&, n](auto* object) {
+            order.push_back(n);
+            delete object;
+        });
+    };
+    check(leaf->Initialize({tracked(new Definition("LONG_CONSTANT_REQUIREMENT_NAME", 1), 4),
+                            tracked(new mod::ModifierObject(41), 3),
+                            tracked(new mod::ModifierObject(42), 2)}), "constant setup");
+    check(leaf->ToString() == "-1:LONG_CONSTANT_REQUIREMENT_NAME", "populate heap-backed cache");
+    auto detach = leaf->GetOnStateChanged().Subscribe(
+        [sentinel = tracked(new int, 1)](auto*, State, State) {});
     leaf.reset();
-    check(released && retained.expired() && subject.use_count() == 1,
-          "release signal before registry references");
+    check(order == std::vector<int>{1, 2, 3, 4}, "release signal, subject, context, then definition");
     detach();
 }
 

@@ -214,7 +214,7 @@ void emergency_pressure() {
     requirements::EmergencyQueries queries{manager, events,
         [](const requirements::Object& o) -> std::optional<Key> {
             if (!o) return {};
-            return Key{0, 7, o->instance_id};
+            return Key{0, 7, o->GetInstanceId()};
         }, {}};
     auto& game = f.religions;
     auto& owner = f.grants.State(1).religion;

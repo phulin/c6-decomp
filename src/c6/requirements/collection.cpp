@@ -49,7 +49,7 @@ bool CollectionRequirement::References(const Object& object) const {
     if (SimpleRequirement::References(object)) return true;
     if (!object) return false;
     for (const auto& item : items_) {
-        if (item.object && item.object->GetInstanceId() == object->instance_id) return true;
+        if (item.object && item.object->GetInstanceId() == object->GetInstanceId()) return true;
         if (item.set && item.set->References(object)) return true;
     }
     return false;
@@ -100,7 +100,7 @@ void CollectionRequirement::UpdateRequirements() {
 
     std::vector<Item> additions;
     additions.reserve(pending.size());
-    const std::weak_ptr<SimpleRequirement> weak = weak_from_this();
+    const auto weak = weak_from_this();
     const auto subject = rules_.object(GetSubject());
     for (const auto& object : pending) {
         if (args_.requirement_set.empty()) {

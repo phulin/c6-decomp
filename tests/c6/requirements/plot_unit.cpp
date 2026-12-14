@@ -50,7 +50,7 @@ struct Fixture : c6::test::ConstructionFixture {
         for (auto& tile : yields.plots) tile.terrain = 0;
         data.arguments = [&](const Parameters&) { return args; };
         data.unit = [&](const Object& obj) { return obj == params.context ? &a : &b; };
-        data.player = [](const Object& obj) { return obj ? obj->instance_id : -1; };
+        data.player = [](const Object& obj) { return obj ? obj->GetInstanceId() : -1; };
         data.relations = &relations;
         args.district = 1;
         args.tag = "FIRST";

@@ -65,7 +65,6 @@ void constants() {
     check(captured->Initialize({inverse, f.context, f.subject}) && !captured->IsActive() &&
           captured->GetState() == req::NeverMet, "constant route evaluated with inversion");
     std::swap(f.route.origin, f.route.destination);
-    captured->Invalidate();
     check(captured->GetState() == req::NeverMet && captured->Initialize({inverse, f.context, f.subject}) &&
           captured->GetState() == req::AlwaysMet, "registry holds result until reinitialized");
     check(minor.Test() == req::AlwaysMet && minor.OnInitialize(f.args) && minor.Test() == req::NeverMet,

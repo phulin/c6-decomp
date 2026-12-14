@@ -30,7 +30,7 @@ const stats::GameStats* PlotEvents::Stats() const {
 
 Object PlotEvents::Resolve(const requirements::Object& ref) const {
     if (!ref) return {};
-    auto object = objects.pool.FindObject(ref->instance_id);
+    auto object = objects.pool.FindObject(ref->GetInstanceId());
     if (object.get() == ref.get()) return object;
     // CombatProposals owns its own serials, which can collide with pool IDs.
     if (proposals)

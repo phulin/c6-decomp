@@ -31,7 +31,7 @@ struct Fixture {
     Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries q{signals,
-        [](const Object& o) -> std::optional<int> { if (o) return o->instance_id; return {}; },
+        [](const Object& o) -> std::optional<int> { if (o) return o->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 3 ? views[id] : nullptr; }};
     RelationQueries r{game, turn, majors, [this](int id) { return alive[id]; }};
     deals::Treaties treaties{game, {}, {}, majors};

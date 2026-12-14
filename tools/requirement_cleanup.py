@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from class_assembly import read_tsv
 from handler_assembly import DELETE, SLOTS, check_plt, check_slots, symbol
 from inventory import ROOT, digest, require
-from requirement_lifetimes import vtable
+from requirement_lifetimes import member_calls, vtable
 from row_lifetimes import TYPES
 from special_members import Native, compile_probe, eastl_flags, objdump, relocated_body
 
@@ -28,22 +28,6 @@ REGISTRY = {
     "GameEffects::SimpleRequirementSetDefinition": ("0x2430cd0", "0x2430d00"),
     "GameEffects::RequirementLibrary": ("0x241dd80", "0x2438de0"),
 }
-
-
-def member_calls(body):
-    """Follow this-relative addresses through register moves and stack spills."""
-    regs = {"rdi": 0}
-    for line in body:
-        if m := re.fullmatch(r"mov ([^,]+),(.+)", line):
-            regs[m[1]] = regs.get(m[2])
-        elif m := re.fullmatch(r"lea (\w+),\[(\w+)\+(0x\w+)\]", line):
-            regs[m[1]] = regs[m[2]] + int(m[3], 16)
-        elif (m := re.fullmatch(r"add (\w+),(0x\w+)", line)) and regs.get(m[1]) is not None:
-            regs[m[1]] += int(m[2], 16)
-        elif line.startswith(("call ", "jmp ")):
-            yield line.split()[1], regs["rdi"]
-            if line.startswith("jmp "):
-                return
 
 
 def complete_body(native, address, t, imports):
@@ -122,7 +106,7 @@ def check_registry(native, slots, types):
             == b"\xe9" + bytes(4), system)
     calls = transfers(records["0x2337dd0"])
     require("TrimWeakList" in calls[0] and "SimpleRequirementSet" in calls[0] and
-            "TrimWeakList" in calls[1] and "SimpleRequirementE" in calls[1] and
+            "TrimWeakList" in calls[1] and "IRequirementE" in calls[1] and
             calls[2] == symbol(owners["GameEffects::RequirementLibrary"], "D1"), system)
     require([c.split("I", 1)[0] for c in calls[3:7]] == ["_ZNSt3map"] * 2 + ["_ZNSt8multimap"] * 2,
             "simulator callback bindings")
@@ -333,7 +317,7 @@ def callers(homes, inventory):
     source = "".join(f'#include "{m}.hpp"\n' for m in sorted(homes))
     for owner, (target, _, _) in inventory.items():
         source += f"static_assert(std::is_same_v<{owner}, {target}>);\n"
-        source += f"static_assert(std::is_convertible_v<{target}*, {HOST}SimpleRequirement*>);\n"
+        source += f"static_assert(std::is_convertible_v<{target}*, GameEffects::IRequirement*>);\n"
     for name in ("SimpleRequirement", "ConstRequirement", "PlotRequirement",
                  "AdjacentPlotRequirement", "AttackerPlotRequirement"):
         source += f'extern "C" void end_{name}({PREFIX}{name}* p) {{ p->~{name}(); }}\n'

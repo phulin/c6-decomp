@@ -57,7 +57,7 @@ struct Fixture : test::ConstructionFixture {
         grants.State(0).build_units = {0, 1, 2};
         grants.State(1).build_units = {0, 1, 1};
         plots.unit = [&](const Object& obj) { return obj == params.context ? &a : &b; };
-        plots.player = [](const Object& obj) { return obj ? obj->instance_id : -1; };
+        plots.player = [](const Object& obj) { return obj ? obj->GetInstanceId() : -1; };
         plots.tags = &tags;
         plots.relations = &relations;
         for (int i = 0; i < 3; ++i) {

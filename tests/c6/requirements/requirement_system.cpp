@@ -134,7 +134,7 @@ void lifetime() {
 void shutdown() {
     std::weak_ptr<const req::Definition> definition;
     std::weak_ptr<const req::SetDefinition> set_definition;
-    std::weak_ptr<req::SimpleRequirement> temporary;
+    std::weak_ptr<GameEffects::IRequirement> temporary;
     std::weak_ptr<int> factory;
     std::vector<int> order;
     {
@@ -196,11 +196,11 @@ void activation() {
         m.SetInstanceId(17);
         m.Activate();
         check(!m.IsActivated() && !s.GetRequirement(3), "gated owner");
-        s.GetRequirement(1)->SetState(req::Met,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(req::Met,true);
         check(m.IsActivated() && s.GetRequirement(3) && balance == 0, "subject not met");
-        s.GetRequirement(3)->SetState(req::Met,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(3))->SetState(req::Met,true);
         check(balance == 1 && m.GetSubjects() == Objects{f.subject}, "subject event");
-        s.GetRequirement(1)->SetState(req::NotMet,true);
+        std::static_pointer_cast<Probe>(s.GetRequirement(1))->SetState(req::NotMet,true);
         check(balance == 0 && !s.GetRequirement(3) && !s.GetRequirementSet(4), "drop subject listeners");
     }
     check(s.GetAllRequirementSets().empty() && s.GetAllRequirements().empty(), "no retained graph");

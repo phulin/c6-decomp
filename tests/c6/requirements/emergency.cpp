@@ -32,7 +32,7 @@ struct Fixture {
         },
         [](const Object& o) -> std::optional<int> {
             if (!o) return {};
-            return o->instance_id;
+            return o->GetInstanceId();
         },
         [this](const Object& o) { return o ? &combat : nullptr; }};
     c6::congress::Emergency& e = manager.add(4, 7);

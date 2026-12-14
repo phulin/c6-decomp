@@ -334,7 +334,7 @@ void opponent() {
     combat::MeleeUnit defender{.owner = 1};
     combat::StrengthProposal proposal{0, defender, &f.p, combat::CombatType::ranged};
     auto id = f.proposals.ProposeCombat(proposal);
-    auto leaf = f.leaf(f.proposals.GetCollection().front(), "human");
+    auto leaf = std::static_pointer_cast<req::SimpleRequirement>(f.leaf(f.proposals.GetCollection().front(), "human"));
     check(leaf && leaf->IsMet(), "opposing human");
     f.config.slots[1].status = 1;
     check(leaf->Test() == req::NotMet, "opposing AI");

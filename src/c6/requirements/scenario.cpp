@@ -20,7 +20,7 @@ namespace c6::requirements {
 
 modifiers::Object Scenario::Resolve(const Object& ref) const {
     if (!ref) return {};
-    auto object = objects.pool.FindObject(ref->instance_id);
+    auto object = objects.pool.FindObject(ref->GetInstanceId());
     return object.get() == ref.get() ? object : nullptr;
 }
 

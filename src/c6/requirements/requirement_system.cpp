@@ -58,12 +58,12 @@ auto Find(const std::vector<std::weak_ptr<T>>& list, Id id) {
 
 // Linux XP2 RVA 0x2335d50
 void ModifierObject::CacheRequirement(const requirements::Leaf& leaf) {
-    leaves_[{leaf->GetContext()->instance_id, leaf->GetDefinition()->GetId()}] = leaf;
+    leaves_[{leaf->GetContext()->GetInstanceId(), leaf->GetDefinition()->GetId()}] = leaf;
 }
 
 // Linux XP2 RVA 0x2335e80
 void ModifierObject::CacheRequirementSet(const Set& set) {
-    sets_[{set->GetContext()->instance_id, set->GetDefinition()->GetId()}] = set;
+    sets_[{set->GetContext()->GetInstanceId(), set->GetDefinition()->GetId()}] = set;
 }
 
 // Linux XP2 RVA 0x2335fb0

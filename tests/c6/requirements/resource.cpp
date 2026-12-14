@@ -28,7 +28,7 @@ struct Fixture {
                       std::make_shared<ModifierObject>(1)};
     PlayerQueries players{signals,
         [](const Object& o) -> std::optional<Int> {
-            if (o) return o->instance_id;
+            if (o) return o->GetInstanceId();
             return std::nullopt;
         },
         [this](Int id) { return id == 0 ? &context : id == 1 ? &subject : nullptr; }};

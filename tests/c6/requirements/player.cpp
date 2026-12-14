@@ -74,7 +74,7 @@ struct Fixture : init::Effects {
     PlayerQueries queries{signals,
         [](const Object& o) -> std::optional<Int> {
             if (!o) return std::nullopt;
-            return o->instance_id;
+            return o->GetInstanceId();
         },
         [this](Int id) -> const PlayerView* {
             if (id == 0) return &context;

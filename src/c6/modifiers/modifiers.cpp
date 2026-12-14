@@ -22,7 +22,7 @@ const std::string& SimpleModifierDefinition::GetOwnerRequirementSetId() const { 
 const std::string& SimpleModifierDefinition::GetSubjectRequirementSetId() const { return subject_set; }
 
 // Linux XP2 RVA 0x2335920
-Object ModifierObject::GetPrimaryObject() { return weak_from_this().lock(); }
+Object ModifierObject::GetPrimaryObject() { return std::static_pointer_cast<ModifierObject>(weak_from_this().lock()); }
 // Linux XP2 RVA 0x2335940
 Id ModifierObject::GetInstanceId() const { return instance_id; }
 // Linux XP2 RVA 0x2335950

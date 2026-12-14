@@ -29,7 +29,7 @@ struct Fixture : test::ConstructionFixture {
                       std::make_shared<ModifierObject>(0)};
     PlayerQueries players{signals,
         [](const Object& o) -> std::optional<Int> {
-            if (o) return o->instance_id;
+            if (o) return o->GetInstanceId();
             return std::nullopt;
         },
         [this](Int id) -> const PlayerView* {

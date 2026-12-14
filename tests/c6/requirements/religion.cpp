@@ -35,8 +35,8 @@ struct Fixture : religion::Effects {
     ReligionQueries queries{
         signals, world, &game, 10,
         [](const Object& o) -> std::optional<Id> {
-            if (!o || o->instance_id >= 64) return {};
-            return o->instance_id;
+            if (!o || o->GetInstanceId() >= 64) return {};
+            return o->GetInstanceId();
         },
         [&](Id id) -> const religion::PlayerReligion* {
             for (auto* p : {&a, &b, &minor, &last}) if (p->id == id) return p;

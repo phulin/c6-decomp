@@ -101,7 +101,7 @@ void constants() {
     auto mode = f.make(f.player, "REQUIREMENT_GAME_IS_MULTIPLAYER");
     check(mode->GetState() == req::NeverMet, "single player");
     f.config.game_mode = 0x0c67cee3;
-    mode->Invalidate();
+    static_cast<req::SimpleRequirement&>(*mode).Invalidate();
     check(mode->GetState() == req::AlwaysMet, "hotseat");
 }
 

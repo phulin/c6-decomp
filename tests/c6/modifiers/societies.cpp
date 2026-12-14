@@ -59,7 +59,7 @@ void conditions() {
     auto project = f.Leaf(1, "REQUIREMENT_CITY_IS_PRODUCING_PROJECT", f.subject);
     check(!project->IsMet(), "empty queue");
     f.city.queue.entries = {{{ProductionKind::building, 0}}, {{ProductionKind::project, 0}}};
-    check(project->Test() == NotMet, "only front order counts");
+    check(static_cast<CityIsProducingProject&>(*project).Test() == NotMet, "only front order counts");
     f.city.queue.entries.erase(f.city.queue.entries.begin());
     f.signals.player_turn_start.Emit(1);
     check(!project->IsMet(), "other player turn");
@@ -90,7 +90,7 @@ void conditions() {
     f.signals.unit_destroyed.Emit(&foreign);
     f.signals.unit_destroyed.Emit(&ordinary);
     f.signals.unit_moved.Emit(&spy, f.p.location, f.p.location);
-    check(!counter->IsMet() && counter->Test() == Met, "owner, spy and boundary filters");
+    check(!counter->IsMet() && static_cast<CityHasCounterspy&>(*counter).Test() == Met, "owner, spy and boundary filters");
     f.signals.unit_moved.Emit(&spy, init::invalid, f.p.location);
     check(counter->IsMet(), "missing endpoint refreshes");
     spy.operations.delayed_death = true;

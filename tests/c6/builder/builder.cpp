@@ -1493,7 +1493,7 @@ void construction_bombs() {
     requirements::PlayerView views[]{{f.game.players[0]}, {f.game.players[1]}};
     requirements::PlayerSignals signals;
     requirements::CultureBombed requirement({signals,
-        [](const requirements::Object& object) { return object->instance_id; },
+        [](const requirements::Object& object) { return object->GetInstanceId(); },
         [&](Id player) { return &views[player]; }}, relations);
     check(requirement.Initialize({std::make_shared<requirements::Definition>(),
           std::make_shared<requirements::ModifierObject>(1), std::make_shared<requirements::ModifierObject>(0)}) &&

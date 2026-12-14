@@ -98,7 +98,7 @@ void definition(lua_State* L, const auto& def, int capacity) {
     lua_setfield(L, -2, "Type");
 }
 
-void arguments(lua_State* L, const ModifierArguments& args) {
+void arguments(lua_State* L, const auto& args) {
     lua_createtable(L, 0, static_cast<int>(args.size()));
     for (const auto& arg : args) {
         lua_pushstring(L, arg.name.c_str());
@@ -670,7 +670,7 @@ int32_t IGameEffects::lGetRequirementDefinition(lua_State* L) {
 int32_t IGameEffects::lGetRequirementContext(lua_State* L) {
     const int id = effect_queries::requirement(L, [](const auto& instance) {
         const auto value = instance ? instance->GetContext() : nullptr;
-        return value ? value->instance_id : 0;
+        return value ? value->GetInstanceId() : 0;
     });
     return effect_queries::integer(L, id);
 }
@@ -686,7 +686,7 @@ int32_t IGameEffects::lGetRequirementReferenceCount(lua_State* L) {
 int32_t IGameEffects::lGetRequirementSubject(lua_State* L) {
     const int id = effect_queries::requirement(L, [](const auto& instance) {
         const auto value = instance ? instance->GetSubject() : nullptr;
-        return value ? value->instance_id : 0;
+        return value ? value->GetInstanceId() : 0;
     });
     return effect_queries::integer(L, id);
 }
@@ -858,7 +858,7 @@ int32_t IGameEffects::lGetRequirementSetDefinition(lua_State* L) {
 int32_t IGameEffects::lGetRequirementSetContext(lua_State* L) {
     const int id = effect_queries::requirementSet(L, [](const auto& instance) {
         const auto value = instance ? instance->GetContext() : nullptr;
-        return value ? value->instance_id : 0;
+        return value ? value->GetInstanceId() : 0;
     });
     return effect_queries::integer(L, id);
 }
@@ -874,7 +874,7 @@ int32_t IGameEffects::lGetRequirementSetReferenceCount(lua_State* L) {
 int32_t IGameEffects::lGetRequirementSetSubject(lua_State* L) {
     const int id = effect_queries::requirementSet(L, [](const auto& instance) {
         const auto value = instance ? instance->GetSubject() : nullptr;
-        return value ? value->instance_id : 0;
+        return value ? value->GetInstanceId() : 0;
     });
     return effect_queries::integer(L, id);
 }

@@ -90,14 +90,14 @@ void promotion_requirement() {
     check(leaf && leaf->GetState() == NeverMet && !leaf->IsMet(), "different promotion");
     leaf->Activate();
     xp.SetPromotion(1);
-    check(!leaf->IsActive() && leaf->GetOnStateChanged().Empty() && leaf->Test() == NeverMet &&
+    check(!leaf->IsActive() && leaf->GetOnStateChanged().Empty() && leaf->GetState() == NeverMet &&
           system.GetRequirement(context, subject, def->id) == leaf, "constant cached without observers");
-    std::weak_ptr<SimpleRequirement> old = leaf;
+    std::weak_ptr<GameEffects::IRequirement> old = leaf;
     leaf.reset();
     check(old.expired(), "no retained promotion listener");
     leaf = system.GetRequirement(context, subject, def->id);
     check(leaf && leaf->GetState() == AlwaysMet && leaf->IsMet(), "fresh evaluation reads live promotion");
-    std::unique_ptr<SimpleRequirement> requirement =
+    std::unique_ptr<GameEffects::IRequirement> requirement =
         std::make_unique<GameEffects::Requirements::UnitHasPromotion>(conditions);
     auto& direct = *requirement;
     auto other = std::make_shared<Definition>(*def);

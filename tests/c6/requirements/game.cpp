@@ -28,7 +28,7 @@ struct Fixture : test::ConstructionFixture {
     GameArguments args{0, 1};
     bool context_game = true, subject_game = true;
     PlayerQueries queries{signals,
-        [](const Object& o) -> std::optional<int> { if (!o) return {}; return o->instance_id; },
+        [](const Object& o) -> std::optional<int> { if (!o) return {}; return o->GetInstanceId(); },
         [&](int id) { return id == 0 ? &a : id == 1 ? &b : nullptr; },
         &techs, &culture, &config, [&](const Object& o) {
             return (o == params.context ? context_game : subject_game) ? &eras : nullptr;

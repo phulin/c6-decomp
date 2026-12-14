@@ -254,7 +254,7 @@ void requirements_for_damage() {
     std::optional<int> minimum = 6 * 256 + 255;
     CombatQueries queries{
         [&](const auto& subject) { return subject ? &combat : nullptr; },
-        [](const auto& context) -> std::optional<int> { if (context) return context->instance_id; return {}; },
+        [](const auto& context) -> std::optional<int> { if (context) return context->GetInstanceId(); return {}; },
         [&](const auto&) { return minimum; }};
     PlayerIsAttacking attacking(queries);
     check(attacking.GetTypeName() == "REQUIREMENT_PLAYER_IS_ATTACKING" &&

@@ -677,7 +677,7 @@ struct Fixture {
     const PlayerView* views[4]{&a, &b, &c, &minor};
     PlayerSignals signals;
     PlayerQueries queries{signals,
-        [](const Object& obj) -> std::optional<int> { if (obj) return obj->instance_id; return {}; },
+        [](const Object& obj) -> std::optional<int> { if (obj) return obj->GetInstanceId(); return {}; },
         [this](int id) { return id >= 0 && id < 4 ? views[id] : nullptr; }};
     RelationQueries world{relations, turn, ids, [](int) { return true; }};
     Parameters params{std::make_shared<Definition>(), std::make_shared<ModifierObject>(0),

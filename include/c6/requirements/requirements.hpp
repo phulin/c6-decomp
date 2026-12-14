@@ -2,6 +2,8 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/Message/ISignal.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IRequirement.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
@@ -78,10 +80,12 @@ private:
 template<class Source>
 using StateChanged = Signal<const Source*, State, State>;
 
-struct ModifierObject {
+struct ModifierObject : GameEffects::IModifierObject {
+    explicit ModifierObject(std::int32_t id = 0) : instance_id(id) {}
+    int GetInstanceId() const override { return instance_id; }
     std::int32_t instance_id;
 };
-using Object = std::shared_ptr<const ModifierObject>;
+using Object = GameEffects::IRequirement::Object;
 
 // Linux XP2 RVA 0x2430c80
 // Linux XP2 RVA 0x2430cb0
@@ -126,7 +130,7 @@ struct Definition : GameEffects::IRequirementDefinition {
 };
 
 struct Parameters {
-    std::shared_ptr<const Definition> definition;
+    GameEffects::IRequirement::DefinitionRef definition;
     Object context{};
     Object subject{};
 };
@@ -140,80 +144,81 @@ public:
     virtual Unsubscribe Subscribe(std::function<void(const RequirementSet*)> changed) = 0;
 };
 
-class SimpleRequirement;
-using Leaf = std::shared_ptr<SimpleRequirement>;
+using Leaf = GameEffects::RequirementReference;
 
-class SimpleRequirement : public std::enable_shared_from_this<SimpleRequirement> {
+class SimpleRequirement : public GameEffects::IRequirement {
 public:
     SimpleRequirement();
-    virtual ~SimpleRequirement();
+    ~SimpleRequirement() override;
     SimpleRequirement(const SimpleRequirement&) = delete;
     SimpleRequirement& operator=(const SimpleRequirement&) = delete;
 
-    virtual bool Initialize(const Parameters& parameters);
+    bool Initialize(const GameEffects::RequirementParameters&) override;
+    bool Initialize(const Parameters&) override;
     virtual bool OnInitialize(const Parameters& parameters);
     virtual State Test() = 0;
-    virtual void Activate();
-    virtual void Deactivate();
-    [[nodiscard]] virtual bool IsActive() const;
-    [[nodiscard]] virtual bool IsEphemeral() const;
-    void Invalidate();
-    void SetState(bool notify);
-    void SetState(State result, bool notify);
-    virtual void ForceState(State state);
-    [[nodiscard]] static State Inverse(State state);
-    [[nodiscard]] virtual State GetState();
-    [[nodiscard]] virtual bool IsMet() const;
-    virtual bool GetProgress(std::int32_t& current, std::int32_t& total) const;
-    virtual StateChanged<SimpleRequirement>& GetOnStateChanged();
-
-    virtual void SetInstanceId(std::int32_t id);
-    [[nodiscard]] virtual std::int32_t GetInstanceId() const;
-    [[nodiscard]] virtual const std::shared_ptr<const Definition>& GetDefinition() const;
-    [[nodiscard]] virtual const Object& GetContext() const;
-    [[nodiscard]] virtual const Object& GetSubject() const;
-    [[nodiscard]] virtual std::vector<Leaf> GetInnerRequirements() const;
-    [[nodiscard]] virtual std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const;
-    [[nodiscard]] virtual bool References(const Object& object) const;
-
-private:
-    friend class ConstRequirement;
-    std::int32_t id_ = -1;
-    bool active_ = false;
-    Parameters parameters_;
-    StateChanged<SimpleRequirement> changed_;
-    State state_ = NotMet;
-
-public:
-    // XP2 declaration 0x233ae30
-    // DWARF: virtual const std::__1::string & ToString() const;
-    const std::string & ToString() const;
-    // XP2 declaration 0x233b050
-    void PushTextArguments(GameEffects::LocalizedString & str) const;
-};
-
-// Constant leaves bind the same registry objects but never activate listeners.
-class ConstRequirement : public SimpleRequirement {
-public:
-    ConstRequirement();
-    ~ConstRequirement() override;
-    bool Initialize(const Parameters&) override;
-    bool OnInitialize(const Parameters&) override;
     void Activate() override;
     void Deactivate() override;
     [[nodiscard]] bool IsActive() const override;
     [[nodiscard]] bool IsEphemeral() const override;
-    State Test() override { return GetState(); }
+    void Invalidate();
+    void SetState(bool notify);
+    void SetState(State result, bool notify);
+    void ForceState(State state) override;
+    [[nodiscard]] static State Inverse(State state);
+    [[nodiscard]] State GetState() override;
+    [[nodiscard]] bool IsMet() const override;
+    bool GetProgress(std::int32_t& current, std::int32_t& total) const override;
+    OnStateChangedEvent& GetOnStateChanged() override;
+
+    void SetInstanceId(std::int32_t id) override;
+    [[nodiscard]] std::int32_t GetInstanceId() const override;
+    [[nodiscard]] const GameEffects::IRequirement::DefinitionRef& GetDefinition() const override;
+    [[nodiscard]] const Object& GetContext() const override;
+    [[nodiscard]] const Object& GetSubject() const override;
+    [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
+    [[nodiscard]] std::vector<std::shared_ptr<RequirementSet>> GetInnerRequirementSets() const override;
+    [[nodiscard]] bool References(const Object& object) const override;
+
+private:
+    std::int32_t id_ = -1;
+    bool active_ = false;
+    Parameters parameters_;
+    OnStateChangedEvent changed_;
+    State state_ = NotMet;
+    mutable std::string text_;
+
+public:
+    const std::string& ToString() const override;
+    // XP2 declaration 0x233b050
+    void PushTextArguments(GameEffects::LocalizedString & str) const override;
+};
+
+// Linux XP2 RVA 0x2430ba0
+// Linux XP2 RVA 0x2436f40
+class ConstRequirement : public GameEffects::IRequirement {
+public:
+    ConstRequirement();
+    ConstRequirement(const ConstRequirement&) = delete;
+    ConstRequirement& operator=(const ConstRequirement&) = delete;
+    bool Initialize(const GameEffects::RequirementParameters&) override;
+    bool Initialize(const Parameters&) override;
+    virtual bool OnInitialize(const Parameters&);
+    void Activate() override;
+    void Deactivate() override;
+    [[nodiscard]] bool IsActive() const override;
+    [[nodiscard]] bool IsEphemeral() const override;
+    State Test() { return GetState(); }
     void SetState(State);
     void ForceState(State) override;
     [[nodiscard]] static State Inverse(State);
     [[nodiscard]] State GetState() override;
     [[nodiscard]] bool IsMet() const override;
     bool GetProgress(std::int32_t&, std::int32_t&) const override;
-    StateChanged<SimpleRequirement>& GetOnStateChanged() override;
+    OnStateChangedEvent& GetOnStateChanged() override;
     void SetInstanceId(std::int32_t) override;
     [[nodiscard]] std::int32_t GetInstanceId() const override;
-    [[nodiscard]] const std::shared_ptr<const Definition>& GetDefinition() const override;
+    [[nodiscard]] const GameEffects::IRequirement::DefinitionRef& GetDefinition() const override;
     [[nodiscard]] const Object& GetContext() const override;
     [[nodiscard]] const Object& GetSubject() const override;
     [[nodiscard]] std::vector<Leaf> GetInnerRequirements() const override;
@@ -221,11 +226,16 @@ public:
     [[nodiscard]] bool References(const Object&) const override;
 
 public:
-    // XP2 declaration 0x233a7c0
-    // DWARF: virtual const std::__1::string & ToString() const;
-    const std::string & ToString() const;
+    const std::string& ToString() const override;
     // XP2 declaration 0x233a9e0
-    void PushTextArguments(GameEffects::LocalizedString & str) const;
+    void PushTextArguments(GameEffects::LocalizedString & str) const override;
+
+private:
+    std::int32_t id_ = -1;
+    Parameters parameters_;
+    OnStateChangedEvent changed_;
+    State state_ = NotMet;
+    mutable std::string text_;
 };
 
 // Linux XP2 RVA 0x2430cd0

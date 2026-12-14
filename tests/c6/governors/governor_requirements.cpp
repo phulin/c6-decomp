@@ -55,9 +55,9 @@ void registry() {
     f.world.alive = {&f.player,1};
     mods::RequirementSystem system;
     f.queries.arguments = [](const req::Parameters& p) -> GovernorArguments {
-        if (p.definition->id == "assigned") return {.established=false};
-        if (p.definition->id == "two") return {.amount_q8=2*256+1};
-        if (p.definition->id == "promoted") return {.promotion=1};
+        if (p.definition->GetId() == "assigned") return {.established=false};
+        if (p.definition->GetId() == "two") return {.amount_q8=2*256+1};
+        if (p.definition->GetId() == "promoted") return {.promotion=1};
         return {};
     };
     check(CityHasGovernor::GetTypeName() == "REQUIREMENT_CITY_HAS_GOVERNOR" &&
@@ -70,7 +70,7 @@ void registry() {
           !f.queries.Register(system,4,"unknown") && !system.leaf_types.contains(4), "register leaves");
     auto leaf = [&](Hash type, std::string id) {
         system.AddRequirementDefinition(std::make_shared<req::Definition>(req::Definition{id,type}));
-        return system.GetRequirement(f.subject,f.subject,id);
+        return std::static_pointer_cast<GovernorRequirement>(system.GetRequirement(f.subject,f.subject,id));
     };
     auto assigned = leaf(1,"assigned"), established = leaf(1,"established");
     auto two = leaf(2,"two"), promoted = leaf(3,"promoted"), missing = leaf(3,"missing");

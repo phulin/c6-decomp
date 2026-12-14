@@ -88,6 +88,22 @@ std::shared_ptr<Set> Group(std::vector<Leaf> leaves) {
     return set;
 }
 
+void CheckCachedName() {
+    auto check = [](Leaf leaf) {
+        auto def = std::make_shared<Definition>("LONG_REQUIREMENT_DEFINITION_FOR_CACHE", 0);
+        Check(leaf->Initialize({def}), "initialize named leaf");
+        leaf->SetInstanceId(-32);
+        const auto& cached = leaf->ToString();
+        Check(cached == "-32:LONG_REQUIREMENT_DEFINITION_FOR_CACHE", "format instance and definition IDs");
+        leaf->SetInstanceId(12);
+        def->id = "later";
+        Check(&leaf->ToString() == &cached && cached == "-32:LONG_REQUIREMENT_DEFINITION_FOR_CACHE",
+              "name computed once");
+    };
+    check(std::make_shared<ConstRequirement>());
+    check(std::make_shared<Probe>());
+}
+
 void CheckConstant() {
     auto constant = std::make_shared<ConstRequirement>();
     Leaf leaf = constant;
@@ -116,7 +132,6 @@ void CheckConstant() {
         Check(ConstRequirement::Inverse(state) == inverse[i] && leaf->GetState() == inverse[i],
               "inverse without trigger conversion");
         leaf->ForceState(state);
-        leaf->Invalidate();
         std::int32_t current = -1, total = -1;
         const bool met = state == Met || state == AlwaysMet;
         Check(leaf->GetState() == state && leaf->IsMet() == met && leaf->GetProgress(current, total) &&
@@ -455,6 +470,7 @@ int main() {
     definition_values();
     try {
         CheckConstant();
+        CheckCachedName();
         CheckLeaf();
         CheckSet();
         CheckAll();
@@ -473,8 +489,6 @@ int main() {
 // XP2 test 0x23372b0 SimpleRequirementSet::ToString
 // XP2 test 0x23374e0 SimpleRequirementSet::PushTextArguments
 
-// XP2 test 0x233a7c0 ConstRequirement::ToString
 // XP2 test 0x233a9e0 ConstRequirement::PushTextArguments
 
-// XP2 test 0x233ae30 SimpleRequirement::ToString
 // XP2 test 0x233b050 SimpleRequirement::PushTextArguments
