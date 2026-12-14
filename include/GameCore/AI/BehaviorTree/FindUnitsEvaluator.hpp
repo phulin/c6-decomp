@@ -1,26 +1,26 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTreePriority.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
-#include <vector>
+#include "GameCore/PlotCoord.hpp"
+
+namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::AI::BehaviorTree {
 
 using UnitPriorityList = ::Types::Vector<BehaviorTreePriority<GameCore::UnitTypes>, ::Types::LinearAlloc::Default<1, 0>>;
 
-class FindUnitsEvaluator : public GameCore::AI::Control::UnitEvaluator {
+class FindUnitsEvaluator : public Control::UnitEvaluator {
 public:
-    // XP2 declaration 0x26d5220
-    // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
-    // XP2 declaration 0x26d7280
-    FindUnitsEvaluator(const GameCore::AI::BehaviorTree::UnitPriorityList & list, const GameCore::PlotCoord & location, bool getUpgradeable);
+    bool ChooseUnitsFrom(std::vector<Unit::Instance*>& availableUnits) override;
+    FindUnitsEvaluator(const UnitPriorityList& list, const GameCore::PlotCoord& location,
+                       bool getUpgradeable, const Simulation::Initialization::Initializer& game);
 private:
-    const GameCore::AI::BehaviorTree::UnitPriorityList & m_list;  // 0x8
-    const GameCore::PlotCoord & m_location;  // 0x10
-    bool m_getUpgradeable;  // 0x18
+    const UnitPriorityList& m_list;
+    const GameCore::PlotCoord& m_location;
+    bool m_getUpgradeable;
+    const Simulation::Initialization::Initializer& game; // XP2 global map and component access
 };
 
 } // namespace GameCore::AI::BehaviorTree

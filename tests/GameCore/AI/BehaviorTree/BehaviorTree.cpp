@@ -1,4 +1,8 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
@@ -626,6 +630,127 @@ void Recruitment(World& w, bool assigned) {
     m.player = nullptr;
 }
 
+void AvailableUnits(World& w) {
+    using GameCore::UnitTypes;
+    using Unit = GameCore::Unit::Instance;
+    using enum BEHAVIOR_TREE_PRIORITY;
+    static_assert(sizeof(FindUnitsData) == 80);
+    BehaviorTree::InitializeUpdateFunctions();
+    w.config.slots[0].level = Simulation::Religion::minor_level;
+    w.processor.players[0].valid = true;
+    w.grants.types.resize(3);
+    w.grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_WARRIOR");
+    w.grants.types[0].upgrades = {1};
+    auto& roster = w.grants.State(0);
+    roster.build_units.assign(3, -1);
+    std::array<Simulation::NpcUnit, 5> views;
+    auto add = [&](unsigned i, int type, int x) -> Unit& {
+        unsigned id = 31 + i;
+        auto& u = roster.units.try_emplace(id, 0, type, id).first->second;
+        u.operations.location = {x, 4};
+        views[i].record = &u;
+        w.control.units.push_back(&views[i]);
+        roster.movement.units[id].formation = id;
+        roster.movement.formations[id].members = {id};
+        return u;
+    };
+    auto& far = add(0, 0, 6);
+    auto& near = add(1, 0, 15);
+    auto& tie = add(2, 0, 1);
+    auto& other = add(3, 1, 0);
+    auto& dead = add(4, 0, 0);
+    dead.operations.delayed_death = true;
+    const Simulation::PlotCoord goal{0, 4};
+    UnitPriorityList rows;
+    FindUnitsEvaluator ranked(rows, goal, true, w.game);
+    rows.push_back({UnitTypes{1}, 0, BTP_LOW_PRIORITY});
+    rows.push_back({UnitTypes{1}, 0, BTP_HIGH_PRIORITY});
+    rows.push_back({UnitTypes{0}, 99, BTP_MEDIUM_PRIORITY});
+    std::vector<Unit*> pool{&far, &other, &near, &tie};
+    check(ranked.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&near});
+    rows.clear();
+    rows.push_back({UnitTypes{2}, -1, BTP_HIGH_PRIORITY});
+    check(!ranked.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{nullptr});
+    rows.clear();
+    pool = {&other};
+    FindUnitsEvaluator empty(rows, goal, false, w.game);
+    check(!empty.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&other});
+
+    auto& tree = w.trees.install(24, "Upgrade Units", 1, high);
+    auto& node = tree.m_definitions.front();
+    node = {NS_DECISION, NT_FINDUNIT, {FindUnitsData{}}};
+    auto& d = node.Data.get<FindUnitsData>();
+    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.m_decisionStates[0]); };
+    w.bind(d.LocatedUnits, ID_LIST, {{99, 4, BTP_HIGH_PRIORITY}});
+    auto& output = *d.LocatedUnits.Get();
+    check(FindAvailableUnitNode::Update(node.Data, BT_DEFERRED, true, w.player, tree) == BT_ERROR);
+    check(output.size() == 1);
+    w.bind(d.UnitTypeName, STRING_DATA, "UNIT_WARRIOR");
+    // A name alone matches controlled units but cannot populate an absent list.
+    check(update() == BT_FAILURE && output.size() == 1);
+    w.bind(d.NeededUnits, UNIT_LIST, {});
+    w.bind(d.GoalLocation, MAP_POINT_DATA, goal);
+    auto& operation = w.military.install(0x10003, w.player);
+    operation.m_treeControlId = tree.GetControlId();
+    operation.m_treeManagerId = tree.GetTreeId();
+    operation.m_teams.resize(1);
+    tree.AssignOperation(&operation);
+    auto& members = operation.m_teams.front().m_teamMembers;
+    check(update() == BT_SUCCESS && near.controller == tree.GetControlId());
+    auto& needed = *d.NeededUnits.Get();
+    check(needed.size() == 1 && needed.front().Item == UnitTypes{0} && needed.front().NumTurns == -1);
+    check(members == GameCore::IdList{near.id});
+    check(output.size() == 3 && output[0].Item == 99 && output[1].Item == near.id &&
+          output[2].Item == near.id && output[2].NumTurns == -1 && output[2].Priority == BTP_NO_PRIORITY);
+    needed.push_back(needed.front());
+    check(update() == BT_SUCCESS && output.size() == 6 && tie.controller == UINT32_MAX);
+    needed.clear();
+    w.trees.EditBlackboard().GetList<std::string>(STRING_DATA)->at(d.UnitTypeName.Index()) = "UNKNOWN";
+    check(update() == BT_SUCCESS && output.empty());
+
+    struct Effects : Simulation::Combat::HealthEffects, Simulation::SkipTurn::Effects {
+        using MeleeUnit = Simulation::Combat::MeleeUnit;
+        void Kill(MeleeUnit&, bool, int) override { check(false); }
+        void DamageChanged(const MeleeUnit&, int, int, int) override { check(false); }
+        bool HealOperationAtFront(const MeleeUnit&) override { return false; }
+        void ClearOperations(MeleeUnit&) override { check(false); }
+        void UnitHealed(const MeleeUnit&, int, int) override { check(false); }
+        std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+        void Send(int, unsigned, Simulation::SkipTurn::Event) override { check(false); }
+        void ProcessPending() override { check(false); }
+        void UpdateEndTurnBlockingState(int) override { check(false); }
+    } effects;
+    GameCore::Unit::Manager lifetime{w.cities};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{roster.treasury, congress};
+    Simulation::PlayerUnitProduction costs;
+    Simulation::UnitTraining training{{}, costs, nullptr};
+    Simulation::CityTraining live{w.grants, stats, 0, 42, goal};
+    Simulation::ResourceClimate climate;
+    Simulation::Components::Context parent;
+    Simulation::Components::Game components{parent, {}};
+    w.game.components = &components;
+    components.unit_upgrade_index = components.GetComponentCount();
+    components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(
+        lifetime, training, live, climate, effects, effects, decltype(w.grants.experience){}), "UnitUpgrade");
+    pool = {&other, &tie, &far};
+    check(ranked.ChooseUnitsFrom(pool) && pool == std::vector<Unit*>{&tie, &far});
+    w.bind(d.UpgradeableUnits, BOOL_DATA, true);
+    tie.processed_turn = true;
+    check(update() == BT_SUCCESS && output.empty());
+    check(members == GameCore::IdList{near.id, far.id});
+    check(far.controller == tree.GetControlId() && tie.controller == UINT32_MAX &&
+          other.controller == UINT32_MAX && dead.controller == UINT32_MAX);
+    w.grants.types[0].upgrades.clear();
+    check(update() == BT_SUCCESS); // Already controlled, even without any eligible upgrade.
+    for (auto& view : views) view.controller = view.record->controller = UINT32_MAX;
+    check(update() == BT_FAILURE && output.empty());
+    check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    w.trees.Uninitialize();
+    w.control.units.clear();
+    w.game.components = nullptr;
+}
+
 void Turns(World& w) {
     auto& m = w.trees;
     check(m.GetOwner() == &w.player && &m.GetBlackboard() == &m.EditBlackboard());
@@ -671,6 +796,7 @@ void Turns(World& w) {
 int main() {
     auto world = std::make_unique<World>();
     Creation(*std::make_unique<World>());
+    AvailableUnits(*std::make_unique<World>());
     Trigger();
     MilitaryLifecycle(*std::make_unique<World>());
     Operations(*std::make_unique<World>());

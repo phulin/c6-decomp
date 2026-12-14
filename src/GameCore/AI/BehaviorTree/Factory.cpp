@@ -731,6 +731,12 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.IntervalDuration);
         } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
             visit(d.ExtraData);
+        } else if constexpr (std::is_same_v<T, FindUnitsData>) {
+            visit(d.NeededUnits);
+            visit(d.GoalLocation);
+            visit(d.LocatedUnits);
+            visit(d.UpgradeableUnits);
+            visit(d.UnitTypeName);
         } else if constexpr (std::is_same_v<T, BuildFromCityData>) {
             visit(d.DesiredUnits);
             visit(d.DesiredBuildings);

@@ -230,11 +230,36 @@ zero RNG draws with supplied evaluations and rules.
 
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry
-uses dense indices for the three selectors, four decorators, raid-score
-and recruitment decisions, notification, spawn and city request leaves.
+uses dense indices for the three selectors, four decorators, raid-score,
+recruitment and unit search decisions, notification, spawn and city request leaves.
 Other payloads and the SQL factory, leader triggers, event subscriptions,
 military operation teardown, archive desync handling and native controller
 ID recycling remain open. The simulator must supply a live player,
 control, signals, game, and the grants, barbarian manager and difficulty
 rows used by its nodes. These tests do not establish full NPC policy or
 live engine parity.
+
+### City-state unit search
+
+The Upgrade Units tree uses the [Find Available Unit decision](functions/tree_execution.tsv).
+The decision table at `0x26b4e3c` binds `NT_FINDUNIT` to `0x26d5500`.
+DWARF gives five 16-byte handles in `FindUnitsData`. Bind the tree manager
+to the player's starting grants and AI control roster. The game supplies
+the map and the registered upgrade component for that player.
+
+An absent type list with no valid unit name or upgrade request is an error.
+An empty list under the same conditions clears the output and succeeds.
+A resolved name seeds an empty list. Every list match and the independent
+name match append IDs, including duplicates. A controlled match skips
+recruitment unless upgrade mode is active. For a nonempty list the evaluator
+chooses one candidate per pass by the first matching priority, then shortest
+map distance, retaining the first tie. Without a list of types, upgrade mode
+takes every visible upgrade candidate in offer order. After recruitment the
+node assigns controlled units to operation team zero when present. In upgrade
+mode a resolved controlled unit then suffices for success.
+
+[Computed checks](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp) exercise
+the decision, actual controller and team changes, visible upgrade eligibility
+and unchanged gameplay RNG. The fixture uses resolved synthetic slots.
+Target selection, movement and performing the upgrade are separate nodes.
+No live or archived comparison was made for this decision.

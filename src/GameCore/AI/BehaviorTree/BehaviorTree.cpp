@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
+#include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -2096,6 +2097,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_BUILD_FROM_CITY).execute = BuildFromCityNode::Execute;
     slot(NT_NOTIFY_OWNER).leaf = NotifyOwnerNode::Update;
     slot(NT_BARBARIAN_SPAWN).leaf = BarbarianSpawnRateNode::Update;
+    slot(NT_FINDUNIT).decision = FindAvailableUnitNode::Update;
     slot(NT_BARBARIAN_RECRUIT).decision = BarbarianRecruitNode::Update;
     slot(NT_BARBARIAN_SPAWN).execute = BarbarianSpawnRateNode::Execute;
     slot(NT_BARBARIAN_RAID).decision = BarbarianRaidingScoreNode::Update;

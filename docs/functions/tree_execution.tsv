@@ -20,7 +20,7 @@ rva	implementation	test	status	limits	assembly
 0x20dd370	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
 0x20e7cc0	GameCore::AI::GameModifierAnalysis::GameModifierAnalysis	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
 0x26c0880	GameCore::AI::GameModifierAnalysis::operator=	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Trigger	implemented	Logical component ID, unit list and collection cursor.	-
-0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Supported selectors, decorators, notify, raid, spawn, recruitment and city requests.	inline
+0x26ed440	GameCore::AI::BehaviorTree::NodeData::UninitializeData	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	partial	Supported selectors, decorators, notify, raid, spawn, recruitment, unit search and city requests.	inline
 0x26d5150	GameCore::AI::BehaviorTree::ConcurrentNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
 0x26d5160	GameCore::AI::BehaviorTree::ConcurrentNode::ParentUpdate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
 0x26dcc60	GameCore::AI::BehaviorTree::SequenceNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Typed blackboard slots and native status order.	-
@@ -43,7 +43,7 @@ rva	implementation	test	status	limits	assembly
 0x26b2e20	GameCore::AI::BehaviorTree::BarbarianRaidingScoreNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Nodes	implemented	Live game signal before score query. Presentation report omitted.	-
 0x26b3d60	GameCore::AI::BehaviorTree::BehaviorTree::BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	partial	Logical archive registration without network desync delegate.	inline
 0x26b5c90	GameCore::AI::BehaviorTree::BehaviorTree::~BehaviorTree	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Members destroyed in reverse order.	-
-0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Twelve configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.	inline
+0x26b4600	GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Execution	partial	Thirteen configured node classes, no diagnostics or unrelated nodes. Local dense NT indices.	inline
 0x26b61d0	GameCore::AI::BehaviorTree::BehaviorTree::Initialize	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Invalid type sentinel until a typed definition is installed.	-
 0x26b6300	GameCore::AI::BehaviorTree::BehaviorTree::InitializeSignals	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b63f0	GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
@@ -74,6 +74,9 @@ rva	implementation	test	status	limits	assembly
 0x26b7760	GameCore::AI::BehaviorTree::BehaviorTree::GetTreeName	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b8400	GameCore::AI::BehaviorTree::BehaviorTree::GetActionState	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26b8ba0	GameCore::AI::BehaviorTree::BehaviorTree::DefaultNextIndexFunction	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
+0x26d5220	GameCore::AI::BehaviorTree::FindUnitsEvaluator::ChooseUnitsFrom	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp AvailableUnits	implemented	First matching priority, wrapped map distance, stable ties and null result slot. Without rows, upgrade mode filters in order through the registered upgrade manager's visible-only query.	-
+0x26d5500	GameCore::AI::BehaviorTree::FindAvailableUnitNode::Update	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp AvailableUnits	implemented	City-state Upgrade Units decision at 0x26b4e4d. Needs resolved FindUnitsData slots, indexed grant definitions, shared live roster and control, military and signals. Appends duplicate list/name matches. Upgrade success after recruitment needs only a resolving controlled ID. No movement or upgrade execution here.	-
+0x26d7280	GameCore::AI::BehaviorTree::FindUnitsEvaluator::FindUnitsEvaluator	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp AvailableUnits	implemented	DWARF UnitEvaluator base, list and goal references and upgrade flag. Additional borrowed game reference substitutes for global map and component lookups.	-
 0x26d72c0	GameCore::AI::BehaviorTree::BehaviorTree::GetPresentValue	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26dc9a0	GameCore::AI::BehaviorTree::BehaviorTree::Activate	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
 0x26ddac0	GameCore::AI::BehaviorTree::BehaviorTree::SetAllowRecruiting	tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp Control	implemented	Configured nodes, native status ordering.	-
