@@ -1384,6 +1384,7 @@ void cultureTurns() {
     GameCore::Game::GlobalParameters parameters;
     GameCore::Context::Globals::ms_pkParameters = &parameters;
     definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
+    definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
     definitions.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
     auto& warrior = definitions.append(GetUnitDefinitions());
     warrior.SetUnitType("UNIT_WARRIOR");
@@ -1391,6 +1392,14 @@ void cultureTurns() {
     warrior.SetCombat(20);
     Fixture f;
     MinorCityCenter city(f);
+    for (int cost : {4, 2}) {
+        auto& row = definitions.append(GetTechnologyDefinitions());
+        row.SetCost(cost);
+        row.SetEraReference(1);
+        f.techs.definitions.push_back(row);
+        f.techs.iteration.push_back(row.GetCollectionIndex());
+        f.techs.nodes.emplace_back(row.GetCollectionIndex());
+    }
     for (int cost : {4, 6, 2, 5}) {
         auto& row = definitions.append(GetCivicDefinitions());
         row.SetCost(cost);
@@ -1408,10 +1417,13 @@ void cultureTurns() {
     auto& units = f.roster.grants;
     GameCore::Player::Techs techs{f.techs};
     GameCore::Player::Culture civics{f.culture};
+    techs.Initialize(f.techs, player);
     civics.Initialize(player, f.culture, units.policies, f.policies);
     GameCore::Player::Influence influence;
     GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, techs, units.treasury, f.culture, civics, influence, stock};
+    upkeep.gold.beliefs_q8 = 7 * 256;
+    upkeep.science.beliefs_q8 = 256;
     f.roster.manager.upkeep = &upkeep;
     Control::Manager scheduler;
     scheduler.player = 0;
@@ -1432,26 +1444,33 @@ void cultureTurns() {
 
     CultureAi culture;
     player.culture_ai = &culture;
-    culture.Initialize(&player);
+    GameCore::AI::Research science;
+    player.research_ai = &science;
+    GameCore::Game::GreatPeople people;
+    auto& budget = player.GetEconomicAI();
+    budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
+    player.InitializeAiSystems();
+    player.InitializeAiSystems();
     auto& signals = player.GetSignals();
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
-    check(!scheduler.HasOutOfTurnProcessing() && !culture.HasAnalyzedCivicTree(),
-          "civic job waits for unit production");
+    check(signals.off_turn_processing.GetSubscriptionCount() == 3 && scheduler.HasOutOfTurnProcessing() &&
+          !culture.HasAnalyzedCivicTree() && budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree(),
+          "culture waits for production so the economic listener consumes the first inactive pass");
     production.CalculateBestUnits();
     check(production.IsReady(), "live unit production unlocks civic analysis");
-    GameCore::AI::Research science;
-    player.research_ai = &science;
-    science.Initialize(&player);
+    upkeep.gold.beliefs_q8 = 9 * 256;
+    scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
     check(scheduler.HasOutOfTurnProcessing() && culture.HasAnalyzedCivicTree() &&
-          !science.HasAnalyzedTechTree() && !culture.HasAnalyzedPolicyTree() && !global.AreJobsRunning(),
-          "inactive pass stops after the civic job and joins it");
+          budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree() &&
+          !culture.HasAnalyzedPolicyTree() && !global.AreJobsRunning(),
+          "ready culture submits and joins before the economic and research listeners");
     scheduler.DoTurnActivate(false, f.gameplay);
     check(science.HasAnalyzedTechTree() && culture.HasAnalyzedPolicyTree() &&
-          civics.queue.empty() && !f.gameplay.calls, "active retries join technology before the policy stage");
-    science.Uninitialize();
-    player.research_ai = nullptr;
+          budget.incomeBreakdown()[1] == 9 && !global.AreJobsRunning() && !budget.balance().raw &&
+          techs.queue.empty() && civics.queue.empty() && !f.gameplay.calls,
+          "active retries join technology before the policy stage without issuing orders");
     culture.DoTurnActivate(Control::ControlPriority{3}, true);
     check(civics.queue.empty() && &culture.GetCulture() == &civics && !f.gameplay.calls,
           "priority three cannot issue a civic order");
@@ -1470,6 +1489,9 @@ void cultureTurns() {
     std::vector<int> order;
     auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
         if (firstActivation) order.push_back(civics.GetProgressingCivic());
+        check(techs.GetResearchingTech() == (priority > 3 ? -1 : 1) &&
+              budget.balance() == (priority > 3 ? 0 : 600) && !global.AreJobsRunning(),
+              "priority three allocates savings and queues the faster technology before civic selection");
         if (priority == 2) check(culture.CivicValue(CivicTypes{2}) == FixedPointT<8>{2077},
                                  "full score precedes contract priority and boost sorting restores indices");
     });
@@ -1478,6 +1500,9 @@ void cultureTurns() {
     check(order == std::vector<int>{-1, -1, 2, 2, 2} && civics.queue == std::vector<int>{2} &&
           request->Update(culture) && handle->GetProgress() == Progress::active && !f.gameplay.calls,
           "priority two queues the accepted goal without a fallback draw");
+    check(techs.queue == std::vector<int>{1} && science.TechValue(GameCore::TechTypes{0}) == FixedPointT<8>{68} &&
+          science.TechValue(GameCore::TechTypes{1}) == FixedPointT<8>{76} && scheduler.controllers.empty() &&
+          !f.map_random.calls, "both boost passes restore row order and leave the minor without boost controllers");
     units.unit_manager = nullptr;
     std::vector<int> beforePop;
     auto completion = signals.civic_completed.SubscribeHandle([&](int id) {
@@ -1491,7 +1516,20 @@ void cultureTurns() {
     scheduler.DoTurnActivate(true, f.gameplay);
     check(handle->GetProgress() == Progress::completed && civics.queue == std::vector<int>{1} &&
           !f.gameplay.calls, "invalidated contract updates before release and the active civic stays queued");
+    scheduler.DoTurnDeactivate(true);
+    scheduler.BeginTurn();
+    check(!culture.HasAnalyzedCivicTree() && !culture.HasAnalyzedPolicyTree() && !science.HasAnalyzedTechTree(),
+          "new turn resets all three joined analyses");
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(culture.HasAnalyzedCivicTree() && culture.HasAnalyzedPolicyTree() && science.HasAnalyzedTechTree() &&
+          !global.AreJobsRunning() && techs.queue == std::vector<int>{1} && civics.queue == std::vector<int>{1} &&
+          !f.gameplay.calls, "activation alone joins both trees and policy analysis before keeping both queues");
+    scheduler.DoTurnDeactivate(true);
     culture.Uninitialize();
+    science.Uninitialize();
+    player.research_ai = nullptr;
+    budget.Uninitialize();
+    check(!signals.off_turn_processing.GetSubscriptionCount(), "all three NPC listeners detach after the barrier");
     production.Reset();
     civics.queue.clear();
     auto& slot = f.config.slots[0];
