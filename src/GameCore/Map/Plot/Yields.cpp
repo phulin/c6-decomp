@@ -12,6 +12,7 @@
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -3170,9 +3171,8 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     const auto* extra = Definitions::GetBuilding_XP2Definitions().Find(row->GetBuildingTypeHash());
     if (row->IsIsWonder() || row->IsRequiresPlacement() || row->GetOuterDefenseHitPoints() ||
         row->GetGreatWorkCollection().GetCount() ||
-        (row->GetEntertainment() <= 0 && row->GetRegionalRange() >= 2) ||
         row->GetUnitsPermittedCollection().GetCount() ||
-        (extra && (extra->GetRequiredPower() > 0 || extra->IsBlocksCoastalFlooding())) ||
+        (extra && extra->IsBlocksCoastalFlooding()) ||
         player.GetCulture()->IsBuildingCultureBombTrigger(index)) return invalid;
 
     const auto& defs = rates->rules.defs;
@@ -3277,6 +3277,30 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
             }
             value.raw = add(value.raw, std::min(total, q8(50)));
         }
+    } else if (row->GetRegionalRange() >= 2) {
+        const auto* fuel = extra ? extra->GetResourceTypeConvertedToPowerReference() : nullptr;
+        const auto* resources = fuel ? player.GetResources() : nullptr;
+        if (fuel && (!resources || fuel->GetCollectionIndex() >= resources->Stock().size())) return invalid;
+        if (fuel && !resources->HasResource(fuel->GetCollectionIndex(), Simulation::ResourceOwnership::Owned)) {
+            value = 0;
+        } else {
+            if (!ai) return invalid;
+            const auto& cities = ai->manager.roster.player.world.cities.players.at(city.GetOwner());
+            int count = 0;
+            for (auto it = cities.Begin(); it != cities.End(); ++it) {
+                const auto& target = it->second;
+                if (rates->rules.map.GetPlotDistance(target.GetLocation(), city.GetLocation()) >
+                    row->GetRegionalRange()) continue;
+                // Unlike entertainment, XP2 includes delayed-death cities here.
+                if (!fuel || target.GetPower().GetMissingPower() > 0 || city.GetID() == target.GetID()) ++count;
+            }
+            value.raw = multiply_q8(value.raw, q8(count));
+        }
+    }
+    if (extra && extra->GetRequiredPower() > 0) {
+        const auto penalty = PowerValue(player, city, -extra->GetRequiredPower(), discountRate, startTurn, endTurn);
+        if (penalty == invalid) return invalid;
+        value.raw = add(value.raw, penalty.raw);
     }
     if (row->GetHousing() > 0) {
         if (!ai || !yields.At(defs.types.food)) return invalid;
@@ -3825,267 +3849,48 @@ GameCore::FixedPoint ValueManager::AmenityValue(const GameCore::Player::Instance
     return DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
 }
 
-// XP2 pending 0x21c53f0
+// Linux XP2 RVA 0x21c53f0
 GameCore::FixedPoint ValueManager::PowerValue(const GameCore::Player::Instance & player, const GameCore::City::Instance & city, int powerChange, GameCore::FixedPoint discountRate, int startTurn, int endTurn) {
-    /* XP2 assembly
-    0x21c53f0: push   rbp
-    0x21c53f1: push   r15
-    0x21c53f3: push   r14
-    0x21c53f5: push   r13
-    0x21c53f7: push   r12
-    0x21c53f9: push   rbx
-    0x21c53fa: sub    rsp,0xc8
-    0x21c5401: mov    DWORD PTR [rsp+0x24],r9d
-    0x21c5406: mov    r14,r8
-    0x21c5409: mov    ebp,ecx
-    0x21c540b: mov    rbx,rdx
-    0x21c540e: mov    QWORD PTR [rsp+0x30],rsi
-    0x21c5413: mov    r15,rdi
-    0x21c5416: mov    r12d,DWORD PTR [rsp+0x100]
-    0x21c541e: mov    rdi,rbx
-    0x21c5421: call   1f22fe0 <GameCore::City::Instance::GetPower() const@plt>
-    0x21c5426: mov    r13,rax
-    0x21c5429: test   ebp,ebp
-    0x21c542b: js     21c55b0
-    0x21c5431: je     21c57ec
-    0x21c5437: mov    QWORD PTR [rsp+0x38],rbx
-    0x21c543c: mov    DWORD PTR [rsp+0x20],ebp
-    0x21c5440: xor    esi,esi
-    0x21c5442: mov    rdi,r15
-    0x21c5445: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c544a: lea    rbp,[rsp+0x88]
-    0x21c5452: mov    rdi,rbp
-    0x21c5455: mov    rsi,r13
-    0x21c5458: call   1f76220 <GameCore::City::Power::GetFreePower() const@plt>
-    0x21c545d: mov    QWORD PTR [rsp+0x28],r15
-    0x21c5462: lea    r15,[rsp+0x8]
-    0x21c5467: mov    rdi,r15
-    0x21c546a: mov    rsi,r13
-    0x21c546d: call   1e36230 <GameCore::City::Power::GetRequiredPower() const@plt>
-    0x21c5472: mov    rdi,rbp
-    0x21c5475: mov    rsi,r15
-    0x21c5478: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c547d: test   al,al
-    0x21c547f: mov    r13d,DWORD PTR [rsp+0x24]
-    0x21c5484: je     21c552e
-    0x21c548a: lea    rdi,[rsp+0x8]
-    0x21c548f: mov    edx,0x1
-    0x21c5494: mov    rsi,QWORD PTR [rsp+0x38]
-    0x21c5499: call   1f88e80 <GameCore::City::Instance::GetYield(GameCore::YieldTypes) const@plt>
-    0x21c549e: lea    rbx,[rsp+0x18]
-    0x21c54a3: movss  xmm0,DWORD PTR [rip+0xc36ea9]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21c54ab: mov    rdi,rbx
-    0x21c54ae: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c54b3: mov    rbp,r14
-    0x21c54b6: lea    r12,[rsp+0x78]
-    0x21c54bb: mov    rdi,r12
-    0x21c54be: lea    rsi,[rsp+0x8]
-    0x21c54c3: mov    rdx,rbx
-    0x21c54c6: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c54cb: lea    r14,[rsp+0x80]
-    0x21c54d3: mov    edx,0x1
-    0x21c54d8: mov    rdi,r14
-    0x21c54db: mov    rsi,r12
-    0x21c54de: mov    rcx,QWORD PTR [rsp+0x30]
-    0x21c54e3: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c54e8: lea    rbx,[rsp+0x70]
-    0x21c54ed: mov    rdi,rbx
-    0x21c54f0: mov    rsi,rbp
-    0x21c54f3: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c54f8: lea    r12,[rsp+0x10]
-    0x21c54fd: mov    rdi,r12
-    0x21c5500: mov    rsi,r14
-    0x21c5503: mov    rdx,rbx
-    0x21c5506: mov    ecx,r13d
-    0x21c5509: mov    r8d,DWORD PTR [rsp+0x100]
-    0x21c5511: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21c5516: mov    rdi,QWORD PTR [rsp+0x28]
-    0x21c551b: mov    rsi,r12
-    0x21c551e: mov    r14,rbp
-    0x21c5521: mov    r12d,DWORD PTR [rsp+0x100]
-    0x21c5529: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21c552e: lea    rbx,[rsp+0x60]
-    0x21c5533: mov    rdi,rbx
-    0x21c5536: mov    esi,DWORD PTR [rsp+0x20]
-    0x21c553a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c553f: mov    rax,QWORD PTR [rip+0x1949b02]        # 3b0f048 <GameCore::PSEUDOYIELD_GPP_SCIENTIST-0xf16a0>
-    0x21c5546: mov    edx,DWORD PTR [rax]
-    0x21c5548: lea    rbp,[rsp+0x68]
-    0x21c554d: mov    r8d,0xffffffff
-    0x21c5553: mov    rdi,rbp
-    0x21c5556: mov    rsi,rbx
-    0x21c5559: mov    rcx,QWORD PTR [rsp+0x30]
-    0x21c555e: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x21c5563: lea    rbx,[rsp+0x58]
-    0x21c5568: mov    rdi,rbx
-    0x21c556b: mov    rsi,r14
-    0x21c556e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c5573: mov    rdi,r15
-    0x21c5576: mov    rsi,rbp
-    0x21c5579: mov    rdx,rbx
-    0x21c557c: mov    ecx,r13d
-    0x21c557f: mov    r8d,r12d
-    0x21c5582: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21c5587: mov    rbx,QWORD PTR [rsp+0x28]
-    0x21c558c: mov    rdi,rbx
-    0x21c558f: mov    rsi,r15
-    0x21c5592: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c5597: test   al,al
-    0x21c5599: cmove  r15,rbx
-    0x21c559d: mov    rdi,rbx
-    0x21c55a0: mov    rsi,r15
-    0x21c55a3: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21c55a8: mov    r15,rbx
-    0x21c55ab: jmp    21c57f6
-    0x21c55b0: mov    QWORD PTR [rsp+0x38],rbx
-    0x21c55b5: mov    QWORD PTR [rsp+0x50],r14
-    0x21c55ba: lea    rdi,[rsp+0x8]
-    0x21c55bf: xor    esi,esi
-    0x21c55c1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c55c6: lea    rdi,[rsp+0x40]
-    0x21c55cb: mov    rsi,r13
-    0x21c55ce: call   1f76220 <GameCore::City::Power::GetFreePower() const@plt>
-    0x21c55d3: lea    r14,[rsp+0xc0]
-    0x21c55db: mov    rdi,r14
-    0x21c55de: mov    rsi,r13
-    0x21c55e1: call   1e36230 <GameCore::City::Power::GetRequiredPower() const@plt>
-    0x21c55e6: lea    r12,[rsp+0x18]
-    0x21c55eb: mov    rdi,r12
-    0x21c55ee: mov    esi,ebp
-    0x21c55f0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c55f5: lea    rbx,[rsp+0x10]
-    0x21c55fa: mov    rdi,rbx
-    0x21c55fd: mov    rsi,r14
-    0x21c5600: mov    rdx,r12
-    0x21c5603: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x21c5608: lea    rdi,[rsp+0x40]
-    0x21c560d: mov    rsi,rbx
-    0x21c5610: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c5615: test   al,al
-    0x21c5617: je     21c57ec
-    0x21c561d: mov    DWORD PTR [rsp+0x20],ebp
-    0x21c5621: mov    QWORD PTR [rsp+0x28],r15
-    0x21c5626: mov    rdi,QWORD PTR [rsp+0x30]
-    0x21c562b: call   1f32e70 <GameCore::Player::Instance::GetResources() const@plt>
-    0x21c5630: mov    QWORD PTR [rsp+0x48],rax
-    0x21c5635: call   1e34ab0 <GameCore::Definitions::GetResource_ConsumptionDefinitions()@plt>
-    0x21c563a: mov    rbx,rax
-    0x21c563d: mov    rdi,rbx
-    0x21c5640: call   1ec30c0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::begin() const@plt>
-    0x21c5645: mov    rbp,rax
-    0x21c5648: mov    rdi,rbx
-    0x21c564b: call   1f20a00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource_Consumption>::end() const@plt>
-    0x21c5650: mov    r15,rax
-    0x21c5653: cmp    rbp,r15
-    0x21c5656: je     21c5712
-    0x21c565c: lea    rbx,[rsp+0xb8]
-    0x21c5664: lea    r12,[rsp+0x10]
-    0x21c5669: nop    DWORD PTR [rax+0x0]
-    0x21c5670: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c5674: call   1f22d30 <GameCore::Definition::Resource_Consumption::GetResourceReference() const@plt>
-    0x21c5679: mov    rdi,rax
-    0x21c567c: call   1f90ed0 <GameCore::Definition::Resource::GetCollectionIndex() const@plt>
-    0x21c5681: mov    r13d,eax
-    0x21c5684: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c5688: call   1e26570 <GameCore::Definition::Resource_Consumption::GetPowerProvided() const@plt>
-    0x21c568d: test   eax,eax
-    0x21c568f: jle    21c5705
-    0x21c5691: mov    rdi,rbx
-    0x21c5694: mov    rsi,QWORD PTR [rsp+0x48]
-    0x21c5699: mov    edx,r13d
-    0x21c569c: call   1f9cd70 <GameCore::Player::Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes) const@plt>
-    0x21c56a1: xor    esi,esi
-    0x21c56a3: mov    rdi,r12
-    0x21c56a6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c56ab: mov    rdi,rbx
-    0x21c56ae: mov    rsi,r12
-    0x21c56b1: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21c56b6: test   al,al
-    0x21c56b8: je     21c5705
-    0x21c56ba: lea    r14,[rsp+0xb0]
-    0x21c56c2: mov    rdi,r14
-    0x21c56c5: mov    rsi,QWORD PTR [rsp+0x48]
-    0x21c56ca: mov    edx,r13d
-    0x21c56cd: call   1f9cd70 <GameCore::Player::Resources::GetResourceAccumulationPerTurn(GameCore::ResourceTypes) const@plt>
-    0x21c56d2: mov    rdi,QWORD PTR [rbp+0x0]
-    0x21c56d6: call   1e26570 <GameCore::Definition::Resource_Consumption::GetPowerProvided() const@plt>
-    0x21c56db: lea    r13,[rsp+0x18]
-    0x21c56e0: mov    rdi,r13
-    0x21c56e3: mov    esi,eax
-    0x21c56e5: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c56ea: mov    rdi,r12
-    0x21c56ed: mov    rsi,r14
-    0x21c56f0: mov    rdx,r13
-    0x21c56f3: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c56f8: lea    rdi,[rsp+0x8]
-    0x21c56fd: mov    rsi,r12
-    0x21c5700: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21c5705: add    rbp,0x8
-    0x21c5709: cmp    r15,rbp
-    0x21c570c: jne    21c5670
-    0x21c5712: mov    esi,DWORD PTR [rsp+0x20]
-    0x21c5716: neg    esi
-    0x21c5718: lea    rbx,[rsp+0x10]
-    0x21c571d: mov    rdi,rbx
-    0x21c5720: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c5725: lea    rdi,[rsp+0x8]
-    0x21c572a: mov    rsi,rbx
-    0x21c572d: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x21c5732: test   al,al
-    0x21c5734: mov    r15,QWORD PTR [rsp+0x28]
-    0x21c5739: mov    r12d,DWORD PTR [rsp+0x24]
-    0x21c573e: je     21c57ec
-    0x21c5744: lea    r14,[rsp+0x10]
-    0x21c5749: mov    edx,0x1
-    0x21c574e: mov    rdi,r14
-    0x21c5751: mov    rsi,QWORD PTR [rsp+0x38]
-    0x21c5756: call   1f88e80 <GameCore::City::Instance::GetYield(GameCore::YieldTypes) const@plt>
-    0x21c575b: lea    rbx,[rsp+0x18]
-    0x21c5760: movss  xmm0,DWORD PTR [rip+0xc36bec]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x21c5768: mov    rdi,rbx
-    0x21c576b: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21c5770: mov    rbp,r15
-    0x21c5773: lea    r15,[rsp+0xa0]
-    0x21c577b: mov    rdi,r15
-    0x21c577e: mov    rsi,r14
-    0x21c5781: mov    rdx,rbx
-    0x21c5784: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21c5789: lea    r14,[rsp+0xa8]
-    0x21c5791: mov    edx,0x1
-    0x21c5796: mov    rdi,r14
-    0x21c5799: mov    rsi,r15
-    0x21c579c: mov    rcx,QWORD PTR [rsp+0x30]
-    0x21c57a1: call   1e09920 <GameCore::AI::ValueManager::NormalizeYields(FixedPointT<8u>, GameCore::YieldTypes, GameCore::Player::Instance const*)@plt>
-    0x21c57a6: lea    rbx,[rsp+0x98]
-    0x21c57ae: mov    rdi,rbx
-    0x21c57b1: mov    rsi,QWORD PTR [rsp+0x50]
-    0x21c57b6: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21c57bb: lea    r15,[rsp+0x90]
-    0x21c57c3: mov    rdi,r15
-    0x21c57c6: mov    rsi,r14
-    0x21c57c9: mov    rdx,rbx
-    0x21c57cc: mov    ecx,r12d
-    0x21c57cf: mov    r8d,DWORD PTR [rsp+0x100]
-    0x21c57d7: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21c57dc: mov    rdi,rbp
-    0x21c57df: mov    rsi,r15
-    0x21c57e2: mov    r15,rbp
-    0x21c57e5: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x21c57ea: jmp    21c57f6
-    0x21c57ec: xor    esi,esi
-    0x21c57ee: mov    rdi,r15
-    0x21c57f1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21c57f6: mov    rax,r15
-    0x21c57f9: add    rsp,0xc8
-    0x21c5800: pop    rbx
-    0x21c5801: pop    r12
-    0x21c5803: pop    r13
-    0x21c5805: pop    r14
-    0x21c5807: pop    r15
-    0x21c5809: pop    rbp
-    0x21c580a: ret
-    */
-    ::xp2::unimplemented(0x21c53f0);
+    const auto& power = city.GetPower();
+    if (!powerChange) return {};
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    const int free = power.GetFreePower();
+    const int requiredPower = power.GetRequiredPower();
+    if (powerChange < 0) {
+        const int demand = q8(multiply(powerChange, -1));
+        if (free >= add(requiredPower, demand)) return {};
+        const auto* resources = player.GetResources();
+        if (!resources || !Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return invalid;
+        int supply = 0;
+        for (const auto& rule : Definitions::GetResource_ConsumptionDefinitions()) {
+            if (rule->GetPowerProvided() <= 0) continue;
+            const auto* fuel = rule->GetResourceReference();
+            if (!fuel || fuel->GetCollectionIndex() >= resources->Stock().size()) return invalid;
+            const int rate = resources->GetResourceAccumulationPerTurn(fuel->GetCollectionIndex());
+            if (rate > 0) supply = add(supply, multiply_q8(rate, q8(rule->GetPowerProvided())));
+        }
+        // Compare generation to the new load alone, even if the city has a prior deficit.
+        if (supply >= demand) return {};
+    }
+
+    FixedPoint value;
+    if (powerChange < 0 || free < requiredPower) {
+        const auto* rates = city.yields ? &*city.yields : city.m_pCityBuildAI ? city.m_pCityBuildAI->yields : nullptr;
+        constexpr YieldTypes production{1};
+        if (!rates || rates->effects.size() <= 1 || !Context::Globals::GetContext() ||
+            !Context::Globals::GetDefinitions() || !Definitions::GetYieldDefinitions().At(1)) return invalid;
+        const auto half = FixedPoint::FromRaw(multiply_q8(rates->GetYield(1), FixedPoint{0.5f}.raw));
+        const auto income = NormalizeYields(half, production, &player);
+        value = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
+        if (powerChange < 0) return FixedPoint::FromRaw(multiply(value.raw, -1));
+    }
+
+    // The relocation at 0x3b0f048 resolves to PSEUDOYIELD_GPP_SCIENTIST.
+    const auto scientist = PseudoYieldIndex("PSEUDOYIELD_GPP_SCIENTIST");
+    if (scientist == -1) return invalid;
+    const auto income = NormalizePseudoYields(FixedPoint{powerChange}, scientist, &player, -1);
+    const auto alternative = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
+    return value.raw < alternative.raw ? alternative : value;
 }
 
 // Linux XP2 RVA 0x21c5840

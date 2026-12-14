@@ -1504,6 +1504,79 @@ void buildingValues() {
     second.queue.effects.delayed_death = true;
     check(ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).raw == base + 30 * 256 &&
           !f.gameplay.calls && f.queue.IsEmpty(), "dying city receives no regional bonus");
+
+    granary.SetEntertainment(0);
+    f.work.costs = {};
+    auto& extra = append(GetBuilding_XP2Definitions());
+    extra.SetBuildingReference(&granary);
+    extra.SetRequiredPower(2);
+    const auto buildingValue = [&] {
+        return ValueManager::Value(type, {}, 2, 12, owner, f.record, noPlot, changes).raw;
+    };
+    const auto powerValue = [&](int change) {
+        return ValueManager::PowerValue(owner, f.record, change, {}, 2, 12).raw;
+    };
+    auto& power = f.record.turn.power;
+    check(!powerValue(0) && powerValue(1) == invalid_value && powerValue(-2) == invalid_value &&
+          buildingValue() == invalid_value, "missing scientist weight or active fuel accounts rejects the affected bid");
+    addWeight("PSEUDOYIELD_GPP_SCIENTIST").SetDefaultValue(1.5f);
+    power.free_q8 = 256;
+    power.free_percent = 100;
+    check(powerValue(1) == 10 * 384 && !powerValue(-2) && buildingValue() == base * 2,
+          "modified free power covers exact demand and ordinary regional buildings include a dying neighbor");
+    power.required_q8 = 513;
+    power.temporary_q8 = 1;
+    check(f.rates.GetYield(1) == 1280 && powerValue(1) == 6400 && powerValue(2) == 7680,
+          "temporary supply cannot hide a free-power deficit, larger discounted scientist value wins");
+    f.rates.locked = true;
+    f.rates.cache[1] = 1283;
+    check(powerValue(1) == 6410 && ValueManager::PowerValue(owner, f.record, 1, 2, 1, 1).raw == 630,
+          "half of odd Q8 production rounds down before stream or fixed discount");
+    f.rates.locked = false;
+
+    auto& coal = append(GetResourceDefinitions());
+    auto& oil = append(GetResourceDefinitions());
+    auto& oilRule = append(GetResource_ConsumptionDefinitions());
+    oilRule.SetResourceReference(&oil);
+    oilRule.SetPowerProvided(2);
+    auto& coalRule = append(GetResource_ConsumptionDefinitions());
+    coalRule.SetResourceReference(&coal);
+    coalRule.SetPowerProvided(1);
+    GameCore::Player::Resources fuels{Simulation::Economic{100}, {coalRule, oilRule}};
+    GameCore::Player::Influence influence;
+    auto& grants = f.roster.grants;
+    PlayerUpkeep upkeep{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, fuels};
+    struct RestoreUpkeep {
+        PlayerUpkeep*& binding;
+        PlayerUpkeep* saved = binding;
+        ~RestoreUpkeep() { binding = saved; }
+    } restoreUpkeep{f.roster.manager.upkeep};
+    f.roster.manager.upkeep = &upkeep;
+    f.work.resources = &fuels;
+    auto& coalStock = fuels.Stock()[0];
+    coalStock.amounts[0] = 4;
+    fuels.ChangeAccumulatedResourcesPerTurn(0, 1);
+    fuels.ChangeAccumulatedResourcesPerTurn(1, -1);
+    check(powerValue(-1) == 0 && powerValue(-2) == -6400 && buildingValue() == 2 * base - 6400,
+          "only positive fuel rates cover the added load, stock does not cancel an unscaled regional penalty");
+    fuels.ChangeAccumulatedResourcesPerTurn(1, 2);
+    check(!powerValue(-3) && powerValue(-4) == -6400, "referenced fuels combine to exactly three power");
+    extra.SetResourceTypeConvertedToPowerReference(&coal);
+    coalStock.amounts[1] = 8;
+    coalStock.reserved = 4;
+    check(buildingValue() == 0, "imported and reserved fuel cannot run the plant");
+    extra.SetRequiredPower(4);
+    check(buildingValue() == -6400, "unavailable fuel clears regional income before applying added demand");
+    extra.SetRequiredPower(0);
+    coalStock.reserved = 3;
+    second.turn.power.required_q8 = 1;
+    distant.turn.power.required_q8 = 256;
+    check(buildingValue() == 2 * base, "plant includes its own powered city and the deficient city at range");
+    second.turn.power.temporary_q8 = 1;
+    evaluator.Execute(0);
+    check(buildingValue() == base && ai.BuildingValue(0, nullptr) == base && !f.gameplay.calls &&
+          f.queue.IsEmpty() && coalStock.amounts[0] == 4 && coalStock.reserved == 3 && changes.size() == 1,
+          "temporary power excludes the neighbor without spending fuel, drawing RNG or ordering construction");
 }
 
 void districtValues() {
