@@ -1,7 +1,5 @@
 #include "GameCore/AI/DiplomaticState.hpp"
 
-// XP2 test 0x206d950 DiplomaticState::GetAllowedActions
-// XP2 test 0x206f940 DiplomaticState::GetResponseActions
 // XP2 test 0x2095280 DiplomaticState::toString
 // XP2 test 0x2095de0 DiplomaticState::DiplomaticState
 // XP2 test 0x2095ef0 DiplomaticState::operator=
@@ -10,4 +8,3 @@
 // XP2 test 0x20961d0 DiplomaticState::UpdateState
 // XP2 test 0x20964f0 DiplomaticState::UpdateScore
 // XP2 test 0x2096590 DiplomaticState::ImmediateUpdate
-// XP2 test 0x20965d0 DiplomaticState::Trigger

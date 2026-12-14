@@ -39,14 +39,12 @@ public:
     ~StateVector() override;
     // XP2 declaration 0x2076720
     GameCore::AI::StateVector & operator=(GameCore::AI::StateVector &&);
-    // XP2 declaration 0x2082590
     void ResetTurn();
     // XP2 declaration 0x20953b0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     StateVector();
     void Initialize(int numPlayers);
-    // XP2 declaration 0x20966b0
     void Execute(const uint32_t nThreadID) override;
     unsigned size() const { return m_states.size(); }
 private:

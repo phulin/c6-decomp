@@ -11,20 +11,15 @@ class DiplomaticSupport {
 public:
     using TransitionFunction = std::function<bool(GameCore::Player::Instance &, const GameCore::Player::Instance &)>;
     using ConditionFunction = std::function<bool(const GameCore::Player::Instance &, const GameCore::Player::Instance &)>;
-    // XP2 declaration 0x209ac00
     DiplomaticSupport();
-    // XP2 declaration 0x209ac70
     void Initialize();
 private:
-    // XP2 declaration 0x209b870
     bool AtWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
-    // XP2 declaration 0x209b890
     bool AtPeace(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209b8b0
     bool CanDenounce(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209b980
     bool CanGoToWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
-    // XP2 declaration 0x209bab0
     bool ReadyForWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209bac0
     bool CanDeclareFriendship(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent);
@@ -46,14 +41,10 @@ private:
     bool OnDeclareFriendship(GameCore::Player::Instance & diplo, const GameCore::Player::Instance & opponent);
     // XP2 declaration 0x209c580
     bool OnOfferAlliance(GameCore::Player::Instance & diplo, const GameCore::Player::Instance & opponent);
-    // XP2 declaration 0x209c900
     bool OnWarDeclared(GameCore::Player::Instance & diplo, const GameCore::Player::Instance &);
 public:
-    // XP2 declaration 0x209c910
     void Uninitialize();
-    // XP2 declaration 0x209c930
     void SetupFunctions(GameCore::AI::DiplomaticTransition & state) const;
-    // XP2 declaration 0x21018d0
     ~DiplomaticSupport();
 private:
     eastl::hash_map<unsigned int, ConditionFunction> m_conditionFunctions;  // 0x0

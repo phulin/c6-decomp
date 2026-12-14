@@ -7,52 +7,43 @@
 namespace GameCore::AI {
 
 class DiplomaticTransition {
+    friend class DiplomaticSupport;
 public:
-    // XP2 declaration 0x2095400
     DiplomaticTransition();
-    // XP2 declaration 0x20954f0
     ~DiplomaticTransition();
-    // XP2 declaration 0x2095530
     void Initialize(int transitionIndex, const GameCore::AI::ActionList & actions);
-    // XP2 declaration 0x2095910
     void Setup(const GameCore::AI::Diplomatic * ownerDiplomacy, GameCore::PlayerTypes opponent, GameCore::FixedPoint diploScore);
-    // XP2 declaration 0x2095930
     void EvaluateTransition();
-    // XP2 declaration 0x2095bc0
     bool RunTransitionScript();
     bool MustTransition() const;
     int GetStateIndex() const;
-    // XP2 declaration 0x2096f00
     bool WantsTransition() const;
     int GetTransitionIndex() const;
-    // XP2 declaration 0x2096f70
     GameCore::FixedPoint TransitionScore() const;
-    // XP2 declaration 0x20985c0
     GameCore::AI::DiplomaticTransition & operator=(const GameCore::AI::DiplomaticTransition &);
-    // XP2 declaration 0x2098770
     DiplomaticTransition(const GameCore::AI::DiplomaticTransition &);
 private:
-    const GameCore::AI::Diplomatic * m_playerDiplomacy;  // 0x0
-    GameCore::PlayerTypes m_opponentPlayer;  // 0x8
-    GameCore::FixedPoint m_currentScore;  // 0xc
-    int m_transitionIndex;  // 0x10
+    const GameCore::AI::Diplomatic * m_playerDiplomacy{nullptr};  // 0x0
+    GameCore::PlayerTypes m_opponentPlayer{-1};  // 0x8
+    GameCore::FixedPoint m_currentScore{0};  // 0xc
+    int m_transitionIndex{-1};  // 0x10
     String::Basic m_nextState;  // 0x18
-    int m_nextStateIndex;  // 0x20
-    bool m_hasRequiredMin;  // 0x24
-    int m_requiredMin;  // 0x28
-    bool m_hasRequiredMax;  // 0x2c
-    int m_requiredMax;  // 0x30
-    bool m_hasAllowedMin;  // 0x34
-    int m_allowedMin;  // 0x38
-    bool m_hasAllowedMax;  // 0x3c
-    int m_allowedMax;  // 0x40
-    bool m_mustTransition;  // 0x44
-    GameCore::FixedPoint m_transitionScore;  // 0x48
-    int m_throttleTurns;  // 0x4c
-    uint32_t m_conditionHash;  // 0x50
-    uint32_t m_transitionHash;  // 0x54
-    const GameCore::AI::DiplomaticSupport::ConditionFunction * m_condition;  // 0x58
-    const GameCore::AI::DiplomaticSupport::TransitionFunction * m_transition;  // 0x60
+    int m_nextStateIndex{-1};  // 0x20
+    bool m_hasRequiredMin{false};  // 0x24
+    int m_requiredMin{-1};  // 0x28
+    bool m_hasRequiredMax{false};  // 0x2c
+    int m_requiredMax{-1};  // 0x30
+    bool m_hasAllowedMin{false};  // 0x34
+    int m_allowedMin{-1};  // 0x38
+    bool m_hasAllowedMax{false};  // 0x3c
+    int m_allowedMax{-1};  // 0x40
+    bool m_mustTransition{false};  // 0x44
+    GameCore::FixedPoint m_transitionScore{0};  // 0x48
+    int m_throttleTurns{-1};  // 0x4c
+    uint32_t m_conditionHash{UINT32_MAX};  // 0x50
+    uint32_t m_transitionHash{UINT32_MAX};  // 0x54
+    const GameCore::AI::DiplomaticSupport::ConditionFunction * m_condition{nullptr};  // 0x58
+    const GameCore::AI::DiplomaticSupport::TransitionFunction * m_transition{nullptr};  // 0x60
     GameCore::AI::ActionList m_transitionActions;  // 0x68
     GameCore::AI::ActionList m_actionsGained;  // 0x88
     GameCore::AI::ActionList m_actionsLost;  // 0xa8

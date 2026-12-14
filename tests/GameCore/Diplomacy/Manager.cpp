@@ -668,7 +668,6 @@ int main() {
 // XP2 test 0x2918960 Instance::GetDefaultNotificationText
 
 // XP2 test 0x2aa0a90 Diplomacy::~Diplomacy
-// XP2 test 0x2aaec30 Diplomacy::GetDiplomaticState
 
 // XP2 test 0x2ab8ba0 IncursionData::toString
 

@@ -152,7 +152,7 @@ void lifecycle() {
     PlayerDiploInitParameters init;
     check(!init.scratch && !init.serialization && !f.gameplay.calls, "defaults and load path");
     p.Uninitialize();
-    check(p.subscriptions.empty() && !p.state && p.blackboard.trackers.empty() && p.archive_id == UINT32_MAX,
+    check(p.subscriptions.empty() && !p.state && p.m_pPlayer.IsNULL() && p.blackboard.trackers.empty() && p.archive_id == UINT32_MAX,
           "uninitialization");
     p.messages.push_back({});
     signals.player_connected.Emit(0);
@@ -169,7 +169,7 @@ void lifecycle() {
         check(p.blackboard.GetFirstImpression(i) == reference.Get(100), "second pass retained");
     check(f.gameplay.calls == 128 && f.gameplay.seed == reference.seed && reports == 1 &&
           p.archive_id == GameCore::Player::ComponentID{0, 0x18, 0}.GetBits(), "startup RNG and archive ID");
-    check(&GetPlayer(p) == &f.game.players[0] && &EditPlayer(p) == &f.game.players[0] &&
+    check(p.m_pPlayer.get() == &f.game.players[0] && &GetPlayer(p) == &f.game.players[0] && &EditPlayer(p) == &f.game.players[0] &&
           f.game.players[0].EditDiplomacy() == &p, "parent and live lookup");
     p.SetWarmongerScalingMultiplier(91);
     check(p.warmonger_scaling_q8 == 91, "raw signed scale");

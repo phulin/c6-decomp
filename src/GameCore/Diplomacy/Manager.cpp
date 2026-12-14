@@ -2365,23 +2365,9 @@ void Diplomacy::NeverMakePeaceWith(Simulation::Diplomacy::Int recipient, GameCor
     ai.SetExcludedItem(recipient, 0x8bbf84cc, 0x209afa81);
 }
 
-// XP2 pending 0x2aaec30
+// Linux XP2 RVA 0x2aaec30
 GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const {
-    /* XP2 assembly
-    0x2aaec30: push   rbx
-    0x2aaec31: mov    ebx,esi
-    0x2aaec33: add    rdi,0x98
-    0x2aaec3a: call   1f00a90 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->() const@plt>
-    0x2aaec3f: mov    rdi,rax
-    0x2aaec42: call   1e486c0 <GameCore::Player::Instance::GetDiplomaticAI() const@plt>
-    0x2aaec47: mov    rcx,QWORD PTR [rax]
-    0x2aaec4a: mov    rcx,QWORD PTR [rcx+0x18]
-    0x2aaec4e: mov    rdi,rax
-    0x2aaec51: mov    esi,ebx
-    0x2aaec53: pop    rbx
-    0x2aaec54: jmp    rcx
-    */
-    ::xp2::unimplemented(0x2aaec30);
+    return static_cast<AI::DiplomaticStates>(m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eOtherPlayer));
 }
 
 // XP2 pending 0x2ab8ba0

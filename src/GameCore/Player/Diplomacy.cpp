@@ -410,6 +410,7 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
     manager = &world.contacts.sessions;
     auto& game = world.contacts.game;
     auto& parent = Simulation::Diplomacy::EditPlayer(*this);
+    m_pPlayer = &parent;
     archive_id = parent.IsParticipant() ? ComponentID{std::int16_t(owner), 0x18, 0}.GetBits() : UINT32_MAX;
     if (!parent.IsScratch()) {
         if (auto* upkeep = parent.active_upkeep()) upkeep->diplomacy = this;
@@ -454,6 +455,7 @@ void Diplomacy::Uninitialize() {
     for (auto& unsubscribe : subscriptions) unsubscribe();
     subscriptions.clear();
     blackboard.Uninitialize();
+    m_pPlayer = nullptr;
     state = nullptr;
 }
 

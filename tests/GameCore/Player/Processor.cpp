@@ -4940,7 +4940,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
 // XP2 test 0x208e540 GlobalAi::GetDiplomaticActionEvaluators
 // XP2 test 0x208ebb0 GlobalAi::GetAllianceModifierAnalyzers
-// XP2 test 0x2096830 GlobalAi::GetDiplomaticSupport
 // XP2 test 0x20b9ee0 GlobalAi::GetEspionageManager
 // XP2 test 0x20f41d0 GlobalAi::Write
 // XP2 test 0x20f42d0 GlobalAi::Read

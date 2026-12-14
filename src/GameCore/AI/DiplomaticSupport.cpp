@@ -1,48 +1,15 @@
 #include "GameCore/AI/DiplomaticSupport.hpp"
+#include "GameCore/AI/DiplomaticTransition.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x209ac00
-DiplomaticSupport::DiplomaticSupport() {
-    /* XP2 assembly
-    0x209ac00: push   r15
-    0x209ac02: push   r14
-    0x209ac04: push   r12
-    0x209ac06: push   rbx
-    0x209ac07: sub    rsp,0x18
-    0x209ac0b: mov    r12,rdi
-    0x209ac0e: lea    r14,[rip+0xd6006f]        # 2dfac84 <_fini+0xcb0>
-    0x209ac15: lea    r15,[rsp+0x10]
-    0x209ac1a: mov    rdi,r15
-    0x209ac1d: mov    rsi,r14
-    0x209ac20: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x209ac25: mov    rdi,r12
-    0x209ac28: mov    rsi,r15
-    0x209ac2b: call   1e70690 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::hash_map(eastl::allocator const&)@plt>
-    0x209ac30: lea    rbx,[r12+0x28]
-    0x209ac35: lea    r15,[rsp+0x8]
-    0x209ac3a: mov    rdi,r15
-    0x209ac3d: mov    rsi,r14
-    0x209ac40: call   1f20bf0 <eastl::allocator::allocator(char const*)@plt>
-    0x209ac45: mov    rdi,rbx
-    0x209ac48: mov    rsi,r15
-    0x209ac4b: call   1e81c90 <eastl::hash_map<unsigned int, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>::hash_map(eastl::allocator const&)@plt>
-    0x209ac50: add    rsp,0x18
-    0x209ac54: pop    rbx
-    0x209ac55: pop    r12
-    0x209ac57: pop    r14
-    0x209ac59: pop    r15
-    0x209ac5b: ret
-    0x209ac5c: mov    rbx,rax
-    0x209ac5f: mov    rdi,r12
-    0x209ac62: call   1e73960 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    0x209ac67: mov    rdi,rbx
-    0x209ac6a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x209ac00);
-}
+// Linux XP2 RVA 0x209ac00
+DiplomaticSupport::DiplomaticSupport() = default;
 
-// XP2 pending 0x209ac70
+// Linux XP2 RVA 0x209ac70
 void DiplomaticSupport::Initialize() {
     /* XP2 assembly
     0x209ac70: push   r15
@@ -731,39 +698,35 @@ void DiplomaticSupport::Initialize() {
     0x209b85c: mov    rdi,rbx
     0x209b85f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x209ac70);
+    const auto bind = [this](auto& map, const char* key, auto method) {
+        map[Utilities::MakeHash(key)] = std::bind_front(method, this);
+    };
+    bind(m_conditionFunctions, "AtWar", &DiplomaticSupport::AtWar);
+    bind(m_conditionFunctions, "AtPeace", &DiplomaticSupport::AtPeace);
+    bind(m_conditionFunctions, "CanDenounce", &DiplomaticSupport::CanDenounce);
+    bind(m_conditionFunctions, "CanGoToWar", &DiplomaticSupport::CanGoToWar);
+    bind(m_conditionFunctions, "ReadyForWar", &DiplomaticSupport::ReadyForWar);
+    bind(m_conditionFunctions, "CanDeclareFriendship", &DiplomaticSupport::CanDeclareFriendship);
+    bind(m_conditionFunctions, "CanOfferAlliance", &DiplomaticSupport::CanOfferAlliance);
+    bind(m_conditionFunctions, "DeclaredFriend", &DiplomaticSupport::DeclaredFriend);
+    bind(m_conditionFunctions, "HasMaxInfluence", &DiplomaticSupport::HasMaxInfluence);
+    bind(m_conditionFunctions, "NotMaxInfluence", &DiplomaticSupport::NotMaxInfluence);
+    bind(m_transitionFunctions, "GoToWar", &DiplomaticSupport::GoToWar);
+    bind(m_transitionFunctions, "MakePeace", &DiplomaticSupport::MakePeace);
+    bind(m_transitionFunctions, "OnDenouncePlayer", &DiplomaticSupport::OnDenouncePlayer);
+    bind(m_transitionFunctions, "OnDeclareFriendship", &DiplomaticSupport::OnDeclareFriendship);
+    bind(m_transitionFunctions, "OnOfferAlliance", &DiplomaticSupport::OnOfferAlliance);
+    bind(m_transitionFunctions, "OnWarDeclared", &DiplomaticSupport::OnWarDeclared);
 }
 
-// XP2 pending 0x209b870
+// Linux XP2 RVA 0x209b870
 bool DiplomaticSupport::AtWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    /* XP2 assembly
-    0x209b870: push   rbx
-    0x209b871: mov    rbx,rsi
-    0x209b874: mov    rdi,rdx
-    0x209b877: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x209b87c: mov    rdi,rbx
-    0x209b87f: mov    esi,eax
-    0x209b881: pop    rbx
-    0x209b882: jmp    1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x209b870);
+    return owner.GetDiplomacy()->at_war.at(opponent.GetID());
 }
 
-// XP2 pending 0x209b890
+// Linux XP2 RVA 0x209b890
 bool DiplomaticSupport::AtPeace(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    /* XP2 assembly
-    0x209b890: push   rbx
-    0x209b891: mov    rbx,rsi
-    0x209b894: mov    rdi,rdx
-    0x209b897: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x209b89c: mov    rdi,rbx
-    0x209b89f: mov    esi,eax
-    0x209b8a1: call   1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x209b8a6: xor    al,0x1
-    0x209b8a8: pop    rbx
-    0x209b8a9: ret
-    */
-    xp2::unimplemented(0x209b890);
+    return !owner.GetDiplomacy()->at_war.at(opponent.GetID());
 }
 
 // XP2 pending 0x209b8b0
@@ -927,13 +890,9 @@ bool DiplomaticSupport::CanGoToWar(const GameCore::Player::Instance & owner, con
     xp2::unimplemented(0x209b980);
 }
 
-// XP2 pending 0x209bab0
+// Linux XP2 RVA 0x209bab0
 bool DiplomaticSupport::ReadyForWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
-    /* XP2 assembly
-    0x209bab0: xor    eax,eax
-    0x209bab2: ret
-    */
-    xp2::unimplemented(0x209bab0);
+    return false;
 }
 
 // XP2 pending 0x209bac0
@@ -1984,96 +1943,32 @@ bool DiplomaticSupport::OnOfferAlliance(GameCore::Player::Instance & diplo, cons
     xp2::unimplemented(0x209c580);
 }
 
-// XP2 pending 0x209c900
+// Linux XP2 RVA 0x209c900
 bool DiplomaticSupport::OnWarDeclared(GameCore::Player::Instance & diplo, const GameCore::Player::Instance &) {
-    /* XP2 assembly
-    0x209c900: mov    al,0x1
-    0x209c902: ret
-    */
-    xp2::unimplemented(0x209c900);
+    return true;
 }
 
-// XP2 pending 0x209c910
+// Linux XP2 RVA 0x209c910
 void DiplomaticSupport::Uninitialize() {
-    /* XP2 assembly
-    0x209c910: push   rbx
-    0x209c911: mov    rbx,rdi
-    0x209c914: call   1e82160 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    0x209c919: add    rbx,0x28
-    0x209c91d: mov    rdi,rbx
-    0x209c920: pop    rbx
-    0x209c921: jmp    1f877c0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
-    */
-    xp2::unimplemented(0x209c910);
+    m_conditionFunctions.clear();
+    m_transitionFunctions.clear();
 }
 
-// XP2 pending 0x209c930
+// Linux XP2 RVA 0x209c930
 void DiplomaticSupport::SetupFunctions(GameCore::AI::DiplomaticTransition & state) const {
-    /* XP2 assembly
-    0x209c930: push   r15
-    0x209c932: push   r14
-    0x209c934: push   rbx
-    0x209c935: sub    rsp,0x20
-    0x209c939: mov    rbx,rsi
-    0x209c93c: mov    r14,rdi
-    0x209c93f: mov    QWORD PTR [rbx+0x58],0x0
-    0x209c947: cmp    DWORD PTR [rbx+0x50],0xffffffff
-    0x209c94b: je     209c987
-    0x209c94d: lea    r15,[rbx+0x50]
-    0x209c951: mov    rdi,r14
-    0x209c954: mov    rsi,r15
-    0x209c957: call   1f48460 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::count(unsigned int const&) const@plt>
-    0x209c95c: test   eax,eax
-    0x209c95e: je     209c987
-    0x209c960: mov    rdi,r14
-    0x209c963: mov    rsi,r15
-    0x209c966: call   1f1a8f0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&) const@plt>
-    0x209c96b: mov    QWORD PTR [rsp+0x10],rax
-    0x209c970: mov    QWORD PTR [rsp+0x18],rdx
-    0x209c975: lea    rdi,[rsp+0x10]
-    0x209c97a: call   1f2f610 <eastl::hashtable_iterator<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, true, false>::operator->() const@plt>
-    0x209c97f: add    rax,0x10
-    0x209c983: mov    QWORD PTR [rbx+0x58],rax
-    0x209c987: mov    QWORD PTR [rbx+0x60],0x0
-    0x209c98f: cmp    DWORD PTR [rbx+0x54],0xffffffff
-    0x209c993: je     209c9d0
-    0x209c995: lea    r15,[rbx+0x54]
-    0x209c999: add    r14,0x28
-    0x209c99d: mov    rdi,r14
-    0x209c9a0: mov    rsi,r15
-    0x209c9a3: call   1f3b3c0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::count(unsigned int const&) const@plt>
-    0x209c9a8: test   eax,eax
-    0x209c9aa: je     209c9d0
-    0x209c9ac: mov    rdi,r14
-    0x209c9af: mov    rsi,r15
-    0x209c9b2: call   1e2e0b0 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(unsigned int const&) const@plt>
-    0x209c9b7: mov    QWORD PTR [rsp],rax
-    0x209c9bb: mov    QWORD PTR [rsp+0x8],rdx
-    0x209c9c0: mov    rdi,rsp
-    0x209c9c3: call   1f47680 <eastl::hashtable_iterator<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> >, true, false>::operator->() const@plt>
-    0x209c9c8: add    rax,0x10
-    0x209c9cc: mov    QWORD PTR [rbx+0x60],rax
-    0x209c9d0: add    rsp,0x20
-    0x209c9d4: pop    rbx
-    0x209c9d5: pop    r14
-    0x209c9d7: pop    r15
-    0x209c9d9: ret
-    */
-    xp2::unimplemented(0x209c930);
+    state.m_condition = nullptr;
+    if (state.m_conditionHash != UINT32_MAX) {
+        const auto it = m_conditionFunctions.find(state.m_conditionHash);
+        if (it != m_conditionFunctions.end()) state.m_condition = &it->second;
+    }
+    state.m_transition = nullptr;
+    if (state.m_transitionHash != UINT32_MAX) {
+        const auto it = m_transitionFunctions.find(state.m_transitionHash);
+        if (it != m_transitionFunctions.end()) state.m_transition = &it->second;
+    }
 }
 
-// XP2 pending 0x21018d0
-DiplomaticSupport::~DiplomaticSupport() {
-    /* XP2 assembly
-    0x21018d0: push   rbx
-    0x21018d1: mov    rbx,rdi
-    0x21018d4: lea    rdi,[rbx+0x28]
-    0x21018d8: call   1ee9c00 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    0x21018dd: mov    rdi,rbx
-    0x21018e0: pop    rbx
-    0x21018e1: jmp    1e73960 <eastl::hashtable<unsigned int, eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> >, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, std::__1::function<bool (GameCore::Player::Instance const&, GameCore::Player::Instance const&)> > >, eastl::equal_to<unsigned int>, eastl::hash<unsigned int>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    */
-    xp2::unimplemented(0x21018d0);
-}
+// Linux XP2 RVA 0x21018d0
+DiplomaticSupport::~DiplomaticSupport() = default;
 
 } // namespace GameCore::AI

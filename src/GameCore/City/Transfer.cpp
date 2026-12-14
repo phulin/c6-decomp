@@ -2648,11 +2648,27 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     */
     auto& game = *player->game;
     m_metPlayerSignal.Unsubscribe();
+    m_warStartedSignal.Unsubscribe();
+    m_warEndedSignal.Unsubscribe();
+    m_denouncementHandle.Unsubscribe();
+    m_denouncementEndedHandle.Unsubscribe();
     if (game.config.IsWorldBuilderEditor()) return;
     m_metPlayerSignal = game.GetSignals().players_met.SubscribeHandle(
         [this, &game](int first, int second) {
             OnHasMet(&game.players.at(first), &game.players.at(second));
         });
+    m_warStartedSignal = game.GetSignals().war_declared.SubscribeHandle(
+        [this, &game](int first, int second, unsigned war, bool joint) {
+            GoToWarWith(&game.players.at(first), &game.players.at(second), static_cast<WarTypes>(war), joint);
+        });
+    m_warEndedSignal = game.GetSignals().peace_declared.SubscribeHandle(
+        [this, &game](int first, int second) {
+            MakePeaceWith(&game.players.at(first), &game.players.at(second));
+        });
+    m_denouncementHandle = game.GetSignals().player_denounced.SubscribeHandle(
+        [this](const auto* first, const auto* second) { OnDenounce(first, second); });
+    m_denouncementEndedHandle = game.GetSignals().denounce_ended.SubscribeHandle(
+        [this](const auto* first, const auto* second) { OnDenounceEnded(first, second); });
 }
 
 // XP2 pending 0x205d390
@@ -4124,6 +4140,10 @@ void Diplomatic::Uninitialize() {
     */
     m_diplomaticStates.m_value.Uninitialize();
     m_metPlayerSignal.Unsubscribe();
+    m_warStartedSignal.Unsubscribe();
+    m_warEndedSignal.Unsubscribe();
+    m_denouncementHandle.Unsubscribe();
+    m_denouncementEndedHandle.Unsubscribe();
     m_pPlayer = nullptr;
 }
 
@@ -7034,7 +7054,7 @@ std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDipl
     ::xp2::unimplemented(0x20617f0);
 }
 
-// XP2 pending 0x2061e30
+// Linux XP2 RVA 0x2061e30
 void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
     /* XP2 assembly
     0x2061e30: push   rbp
@@ -7096,10 +7116,11 @@ void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Playe
     0x2061eea: pop    rbp
     0x2061eeb: jmp    1fb9560 <GameCore::AI::Military::PrepareForWarWith(GameCore::PlayerTypes, bool)@plt>
     */
-    ::xp2::unimplemented(0x2061e30);
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{0});
 }
 
-// XP2 pending 0x2061ef0
+// Linux XP2 RVA 0x2061ef0
 void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
     /* XP2 assembly
     0x2061ef0: push   r15
@@ -7156,7 +7177,8 @@ void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Pla
     0x2061fa4: pop    r15
     0x2061fa6: jmp    1e67c40 <GameCore::AI::Military::EndOperationsAgainst(GameCore::PlayerTypes)@plt>
     */
-    ::xp2::unimplemented(0x2061ef0);
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{1});
 }
 
 // XP2 pending 0x2061fb0
@@ -7229,88 +7251,16 @@ void Diplomatic::OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
     ::xp2::unimplemented(0x2062020);
 }
 
-// XP2 pending 0x2062070
+// Linux XP2 RVA 0x2062070
 void Diplomatic::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    /* XP2 assembly
-    0x2062070: push   r14
-    0x2062072: push   rbx
-    0x2062073: push   rax
-    0x2062074: mov    r14,rdx
-    0x2062077: mov    rbx,rsi
-    0x206207a: mov    rax,QWORD PTR [rdi+0xa0]
-    0x2062081: cmp    rax,rbx
-    0x2062084: je     2062093
-    0x2062086: cmp    rax,r14
-    0x2062089: je     20620af
-    0x206208b: add    rsp,0x8
-    0x206208f: pop    rbx
-    0x2062090: pop    r14
-    0x2062092: ret
-    0x2062093: add    rdi,0x2d28
-    0x206209a: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x206209f: mov    rbx,rax
-    0x20620a2: mov    rdi,r14
-    0x20620a5: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20620aa: mov    rdi,rbx
-    0x20620ad: jmp    20620c9
-    0x20620af: add    rdi,0x2d28
-    0x20620b6: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x20620bb: mov    r14,rax
-    0x20620be: mov    rdi,rbx
-    0x20620c1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20620c6: mov    rdi,r14
-    0x20620c9: mov    esi,eax
-    0x20620cb: call   1ecd4e0 <GameCore::AI::StateVector::operator[](int)@plt>
-    0x20620d0: mov    esi,0x2
-    0x20620d5: mov    rdi,rax
-    0x20620d8: add    rsp,0x8
-    0x20620dc: pop    rbx
-    0x20620dd: pop    r14
-    0x20620df: jmp    1f09df0 <GameCore::AI::DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers)@plt>
-    */
-    ::xp2::unimplemented(0x2062070);
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{2});
 }
 
-// XP2 pending 0x20620f0
+// Linux XP2 RVA 0x20620f0
 void Diplomatic::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    /* XP2 assembly
-    0x20620f0: push   r14
-    0x20620f2: push   rbx
-    0x20620f3: push   rax
-    0x20620f4: mov    r14,rdx
-    0x20620f7: mov    rbx,rsi
-    0x20620fa: mov    rax,QWORD PTR [rdi+0xa0]
-    0x2062101: cmp    rax,rbx
-    0x2062104: je     2062113
-    0x2062106: cmp    rax,r14
-    0x2062109: je     206212f
-    0x206210b: add    rsp,0x8
-    0x206210f: pop    rbx
-    0x2062110: pop    r14
-    0x2062112: ret
-    0x2062113: add    rdi,0x2d28
-    0x206211a: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x206211f: mov    rbx,rax
-    0x2062122: mov    rdi,r14
-    0x2062125: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x206212a: mov    rdi,rbx
-    0x206212d: jmp    2062149
-    0x206212f: add    rdi,0x2d28
-    0x2062136: call   1e98e10 <FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::edit()@plt>
-    0x206213b: mov    r14,rax
-    0x206213e: mov    rdi,rbx
-    0x2062141: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2062146: mov    rdi,r14
-    0x2062149: mov    esi,eax
-    0x206214b: call   1ecd4e0 <GameCore::AI::StateVector::operator[](int)@plt>
-    0x2062150: mov    esi,0x3
-    0x2062155: mov    rdi,rax
-    0x2062158: add    rsp,0x8
-    0x206215c: pop    rbx
-    0x206215d: pop    r14
-    0x206215f: jmp    1f09df0 <GameCore::AI::DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers)@plt>
-    */
-    ::xp2::unimplemented(0x20620f0);
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.m_value[other->GetID()].Trigger(DiplomaticTriggers{3});
 }
 
 // XP2 pending 0x2062170

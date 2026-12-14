@@ -10,17 +10,17 @@
 namespace GameCore::AI {
 
 class DiplomaticState {
+    friend class StateVector;
+    friend struct Diplomatic;
 public:
     bool IsValid() const;
     GameCore::PlayerTypes GetOpponent() const;
     void Activate(bool active);
     bool HasChangedState() const;
-    // XP2 declaration 0x206d950
     const GameCore::AI::ActionList & GetAllowedActions() const;
     const char * GetStateName() const;
     int GetStateIndex() const;
     GameCore::FixedPoint GetDiplomaticBonus() const;
-    // XP2 declaration 0x206f940
     const GameCore::AI::ActionList & GetResponseActions() const;
 private:
     void ChangeState(int stateIndex, bool fromLoad);
@@ -46,7 +46,6 @@ private:
     void UpdateScore(const GameCore::AI::Diplomatic * ownerDiplomacy);
     // XP2 declaration 0x2096590
     void ImmediateUpdate(GameCore::PlayerTypes opponent);
-    // XP2 declaration 0x20965d0
     void Trigger(GameCore::AI::DiplomaticTriggers trigger);
     GameCore::PlayerTypes m_opponent{-1};  // 0x0
     String::Basic m_stateName;  // 0x8

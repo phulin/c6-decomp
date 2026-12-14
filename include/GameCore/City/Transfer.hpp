@@ -121,6 +121,10 @@ struct Diplomatic {
 private:
     GameCore::Player::Instance* m_pPlayer = nullptr; // 0xa0
     GameCore::Message::Handle m_metPlayerSignal; // 0xc0
+    GameCore::Message::Handle m_warStartedSignal; // 0x120
+    GameCore::Message::Handle m_warEndedSignal; // 0x130
+    GameCore::Message::Handle m_denouncementHandle; // 0x160
+    GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
 public:
     const GameCore::Player::Diplomacy* relations = nullptr;
@@ -177,17 +181,13 @@ public:
     // XP2 declaration 0x20617f0
     // DWARF: virtual std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
     std::vector<std::pair<FixedPointT<8>, Localization::String>> GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x2061e30
     void GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar);
-    // XP2 declaration 0x2061ef0
     void MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second);
     // XP2 declaration 0x2061fb0
     void OnDealEnacted(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Instance &);
     // XP2 declaration 0x2062020
     void OnDealReneged(GameCore::PlayerTypes a, GameCore::PlayerTypes b, const GameCore::Diplomacy::Deal::Item::Instance &);
-    // XP2 declaration 0x2062070
     void OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
-    // XP2 declaration 0x20620f0
     void OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);
     // XP2 declaration 0x2062170
     void OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second);

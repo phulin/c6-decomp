@@ -4,6 +4,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/ParentPtr.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -513,6 +514,7 @@ namespace GameCore::Player {
 
 struct Diplomacy {
     Diplomacy();
+    GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer; // 0x98
     Simulation::Diplomacy::Int player = -1;
     GameCore::Diplomacy::Manager* manager = nullptr;
     std::vector<Simulation::Diplomacy::Int> alive_majors{};
@@ -806,7 +808,6 @@ public:
     // XP2 declaration 0x2aa0a90
     void Destruct();
     void NeverMakePeaceWith(Simulation::Diplomacy::Int recipient, GameCore::AI::Diplomatic& ai);
-    // XP2 declaration 0x2aaec30
     GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
 };
 

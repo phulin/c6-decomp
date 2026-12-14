@@ -2877,13 +2877,9 @@ const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GlobalAi::GetAl
     ::xp2::unimplemented(0x208ebb0);
 }
 
-// XP2 pending 0x2096830
+// Linux XP2 RVA 0x2096830
 const GameCore::AI::DiplomaticSupport & GlobalAi::GetDiplomaticSupport() const {
-    /* XP2 assembly
-    0x2096830: lea    rax,[rdi+0x318]
-    0x2096837: ret
-    */
-    ::xp2::unimplemented(0x2096830);
+    return m_diplomaticSupport;
 }
 
 // Linux XP2 RVA 0x20a8a90
@@ -5017,6 +5013,7 @@ void GlobalAi::Initialize() {
         m_controlFactory.edit().Initialize();
         m_unitEfficiencies.Initialize();
         m_boostSupport.Initialize();
+        m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
         if (Context::Globals::GetGameplayDatabase()) {
             m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
@@ -5138,6 +5135,7 @@ void GlobalAi::Initialize() {
         m_boostSupport.Uninitialize();
         m_techBoostSupportQuery = {};
         m_operationsSupport.Uninitialize();
+        m_diplomaticSupport.Uninitialize();
         indices = {};
         m_citySpecializationQuery = {};
         m_cityTriggersQuery = {};
@@ -6247,6 +6245,7 @@ void GlobalAi::Uninitialize() {
     m_unitEfficiencies.Uninitialize();
     m_boostSupport.Uninitialize();
     m_operationsSupport.Uninitialize();
+    m_diplomaticSupport.Uninitialize();
     job_list.clear();
     // XP2 resets only this subset, leaving list queries alive until destruction.
     m_favoredCivicQuery.Uninitialize();

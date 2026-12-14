@@ -55,13 +55,9 @@ GameCore::AI::StateVector & StateVector::operator=(GameCore::AI::StateVector &&)
     xp2::unimplemented(0x2076720);
 }
 
-// XP2 pending 0x2082590
+// Linux XP2 RVA 0x2082590
 void StateVector::ResetTurn() {
-    /* XP2 assembly
-    0x2082590: mov    BYTE PTR [rdi+0x3250],0x0
-    0x2082597: ret
-    */
-    xp2::unimplemented(0x2082590);
+    m_isUpdated = false;
 }
 
 // XP2 pending 0x20953b0
@@ -102,61 +98,13 @@ void StateVector::Initialize(int numPlayers) {
     m_states.resize(numPlayers);
 }
 
-// XP2 pending 0x20966b0
+// Linux XP2 RVA 0x20966b0
 void StateVector::Execute(const uint32_t nThreadID) {
-    /* XP2 assembly
-    0x20966b0: push   r15
-    0x20966b2: push   r14
-    0x20966b4: push   r13
-    0x20966b6: push   r12
-    0x20966b8: push   rbx
-    0x20966b9: mov    r14,rdi
-    0x20966bc: lea    rbx,[r14+0x28]
-    0x20966c0: mov    rdi,rbx
-    0x20966c3: call   1e99fd0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::begin()@plt>
-    0x20966c8: mov    r12,rax
-    0x20966cb: mov    rdi,rbx
-    0x20966ce: call   1ee72c0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::end()@plt>
-    0x20966d3: mov    r15,rax
-    0x20966d6: cmp    r12,r15
-    0x20966d9: jne    20966ec
-    0x20966db: jmp    2096746
-    0x20966dd: nop    DWORD PTR [rax]
-    0x20966e0: add    r12,0xc8
-    0x20966e7: cmp    r12,r15
-    0x20966ea: je     2096746
-    0x20966ec: mov    rdi,r12
-    0x20966ef: call   1e95060 <GameCore::AI::DiplomaticState::IsValid() const@plt>
-    0x20966f4: test   al,al
-    0x20966f6: je     20966e0
-    0x20966f8: cmp    DWORD PTR [r12],0xffffffff
-    0x20966fd: je     20966e0
-    0x20966ff: mov    r13,r12
-    0x2096702: sub    r13,0xffffffffffffff80
-    0x2096706: mov    rdi,r13
-    0x2096709: call   1e78cb0 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::begin()@plt>
-    0x209670e: mov    rbx,rax
-    0x2096711: mov    rdi,r13
-    0x2096714: call   1fb2130 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::end()@plt>
-    0x2096719: mov    r13,rax
-    0x209671c: cmp    rbx,r13
-    0x209671f: je     20966e0
-    0x2096721: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2096730: mov    rdi,rbx
-    0x2096733: call   1f50ac0 <GameCore::AI::DiplomaticTransition::EvaluateTransition()@plt>
-    0x2096738: add    rbx,0xc8
-    0x209673f: cmp    r13,rbx
-    0x2096742: jne    2096730
-    0x2096744: jmp    20966e0
-    0x2096746: mov    BYTE PTR [r14+0x3250],0x1
-    0x209674e: pop    rbx
-    0x209674f: pop    r12
-    0x2096751: pop    r13
-    0x2096753: pop    r14
-    0x2096755: pop    r15
-    0x2096757: ret
-    */
-    xp2::unimplemented(0x20966b0);
+    for (auto& state : m_states) {
+        if (!state.IsValid() || state.m_opponent == PlayerTypes{-1}) continue;
+        for (auto& transition : state.m_transitions) transition.EvaluateTransition();
+    }
+    m_isUpdated = true;
 }
 
 } // namespace GameCore::AI

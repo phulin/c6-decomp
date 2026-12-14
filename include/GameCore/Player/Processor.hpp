@@ -6,6 +6,7 @@
 #include "Platform/JobSet.hpp"
 #include "Simulation/AiIndices.hpp"
 #include "GameCore/AI/BoostSupportFunctions.hpp"
+#include "GameCore/AI/DiplomaticSupport.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
 #include "GameCore/AI/Lists/Handler.hpp"
@@ -612,6 +613,7 @@ private:
     FAutoVariable<Control::Factory, GlobalAi> m_controlFactory{"m_controlFactory", m_syncArchive};
 public:
     UnitEfficiencyManager m_unitEfficiencies;
+    DiplomaticSupport m_diplomaticSupport; // 0x318
     Operation::OperationConditionFunctions m_operationsSupport;
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
@@ -703,7 +705,6 @@ public:
     // XP2 declaration 0x208ebb0
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetAllianceModifierAnalyzers(int allianceLevel) const;
     const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetAllianceModifierAnalyzers(int allianceLevel) const;
-    // XP2 declaration 0x2096830
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     Lists::Handler<int>& GetSavingsHandler();
     // XP2 declaration 0x20b9ee0

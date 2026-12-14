@@ -5,6 +5,12 @@
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticStateAction.hpp"
+#include "GameCore/Definition/DiplomaticStateTransition.hpp"
+#include "GameCore/Definition/DiplomaticTrigger.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -171,6 +177,7 @@ void diplomaticValues() {
     owner.game = &f.game;
     owner.ever_alive = true;
     f.config.slots[0].level = Religion::minor_level;
+    f.config.slots[0].SetAsAI();
     f.game.players[1].id = 1;
     f.game.players[5].id = 5;
     auto weight = std::make_unique<def::PseudoYield>();
@@ -198,7 +205,84 @@ void diplomaticValues() {
     };
     link(0, init::major, 33);
     link(1, init::free_cities, -100);
+    const auto* minorLevel = minor.get();
     levels.push_back(std::move(minor));
+    GameCore::AI::GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    global.m_diplomaticSupport.Initialize();
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    using GameCore::AI::DiplomaticActions;
+    using GameCore::AI::ActionList;
+    def::DiplomaticAction actions[5];
+    def::DiplomaticStateAction links[6];
+    auto& warm = *states.m_Definitions[0];
+    auto& cold = *states.m_Definitions[1];
+    for (int i = 0; i < 5; ++i) {
+        actions[i].SetCollectionIndex(i);
+        links[i].SetDiplomaticActionReference(&actions[i]);
+        links[i].SetIsAiAllowed(i != 3);
+    }
+    links[1].SetTransitionStateReference(&cold);
+    for (int i : {4, 3, 2, 1, 2, 5}) warm.m_ValidActions.push_back(&links[i]);
+    warm.m_ValidActions.push_back(nullptr);
+    cold.m_ValidActions.push_back(&links[0]);
+    cold.m_TransitionActionCollection.push_back(&links[1]);
+    auto& transitions = const_cast<def::DiplomaticStateTransitionCollection&>(
+        rows::GetDiplomaticStateTransitionDefinitions());
+    auto transition = std::make_unique<def::DiplomaticStateTransition>();
+    transition->SetCollectionIndex(0);
+    transition->SetTransitionState("COLD");
+    transition->SetTransitionStateReference(&cold);
+    transition->SetRequireTransitionMax(5);
+    transition->SetRequireTransitionMin(4);
+    transition->SetAllowTransitionMin(5);
+    transition->SetThrottleTurns(3);
+    transition->SetOnTransitionAction("OnWarDeclared");
+    warm.m_TransitionsOut.push_back(transition.get());
+    transitions.push_back(std::move(transition));
+
+    auto& triggers = const_cast<def::DiplomaticTriggerCollection&>(rows::GetDiplomaticTriggerDefinitions());
+    auto& rules = const_cast<def::DiplomaticTriggeredTransitionCollection&>(
+        rows::GetDiplomaticTriggeredTransitionDefinitions());
+    const auto* majorLevel = start[0].GetOpponentCivLevelReference();
+    const auto addTrigger = [&](int index, const def::CivilizationLevel* from, const def::CivilizationLevel* to,
+                                const def::DiplomaticState* required, const def::DiplomaticState* target) {
+        auto trigger = std::make_unique<def::DiplomaticTrigger>();
+        trigger->SetCollectionIndex(index);
+        trigger->SetTriggerType(index ? "MAKE_PEACE" : "GO_TO_WAR");
+        if (required) {
+            def::DiplomaticStateReferenceCollection filter;
+            filter.push_back(required);
+            trigger->SetRequiredStateCollection(std::move(filter));
+        }
+        auto rule = std::make_unique<def::DiplomaticTriggeredTransition>();
+        rule->SetCivLevelReference(from);
+        rule->SetOpponentCivLevelReference(to);
+        rule->SetTriggerReference(trigger.get());
+        rule->SetTransitionState(target->GetStateType());
+        rule->SetTransitionStateReference(target);
+        triggers.push_back(std::move(trigger));
+        rules.push_back(std::move(rule));
+    };
+    // Each rejected rule would mask the real transition if its filter were omitted.
+    addTrigger(0, majorLevel, majorLevel, nullptr, &warm);
+    addTrigger(0, minorLevel, minorLevel, nullptr, &warm);
+    addTrigger(0, minorLevel, majorLevel, &cold, &warm);
+    addTrigger(0, minorLevel, majorLevel, &warm, &cold);
+    addTrigger(0, minorLevel, majorLevel, nullptr, &warm);
+    addTrigger(1, minorLevel, majorLevel, nullptr, &warm);
+    GameCore::AI::TriggeredTransition triggered;
+    check(triggered.Next() == -1 && triggered.Trigger() == GameCore::AI::DiplomaticTriggers{-1},
+          "invalid trigger before setup");
+    triggered.Initialize(rules.At(3));
+    auto copied = triggered;
+    triggered.Initialize(rules.At(5));
+    auto moved = std::move(copied);
+    copied = triggered;
+    triggered = std::move(moved);
+    check(triggered.Next() == 1 && triggered.Trigger() == GameCore::AI::DiplomaticTriggers{0} &&
+          copied.Next() == 0, "trigger copies retain independent destinations");
     constexpr PlayerTypes major{1}, free{5}, none{-1};
     constexpr PseudoYieldTypes yield{0};
     auto statesByOpponent = std::make_unique<GameCore::AI::StateVector>();
@@ -211,20 +295,28 @@ void diplomaticValues() {
     check(state.HasChangedState() && state.GetOpponent() == major && !state.IsValid() &&
           state.GetDiplomaticBonus().raw == 84 && std::string_view(state.GetStateName()) == "WARM",
           "level match stores truncated percent before activation");
+    const auto& allowed = state.GetAllowedActions();
+    const auto& responses = state.GetResponseActions();
+    check(allowed == ActionList{DiplomaticActions{2}, DiplomaticActions{2}, DiplomaticActions{4}} &&
+          responses == ActionList{DiplomaticActions{1}, DiplomaticActions{3}},
+          "sort actions, preserve duplicates, skip unresolved links and separate transition responses");
+    state.Activate(true);
+    statesByOpponent->ResetTurn();
+    statesByOpponent->Execute(0);
     state.Initialize(PlayerTypes{0}, free, false);
     check(!state.HasChangedState() && state.GetStateIndex() == 0 && !state.GetDiplomaticBonus().raw,
           "second change suppressed after resetting the bonus");
     state.Initialize(PlayerTypes{0}, free, false);
     check(std::as_const(*statesByOpponent)[63].GetDiplomaticBonus() == FixedPoint{-1},
           "next initialization can change the state");
+    check(allowed == ActionList{DiplomaticActions{0}} && responses.empty(),
+          "borrowed lists reflect replacement, including clearing responses");
     statesByOpponent->Uninitialize();
     check(statesByOpponent->begin() == statesByOpponent->end(), "release all live slots");
     statesByOpponent->Initialize(64);
     check((*statesByOpponent)[63].GetStateIndex() == -1, "reuse starts with clean state");
     GameCore::AI::GrandStrategic strategy;
     strategy.bind(owner);
-    GameCore::AI::GlobalAi global;
-    Test::BehaviorTreeGame active(&global);
     auto& ai = f.world.diplomacy.at(0);
     const auto normalized = [&](PlayerTypes opponent) {
         return f.defs.NormalizePseudoYields(FixedPoint{1}, yield, &owner, opponent).raw;
@@ -248,13 +340,95 @@ void diplomaticValues() {
               !ai.PseudoYieldBonus(PseudoYieldTypes{1}, major).raw && normalized(none) == 256,
               "first contact activates only the matching opponent and yield");
         check(normalized(free) == 0, "equal opposing terms cancel");
+
+        GameCore::AI::DiplomaticTransition candidate;
+        check(!candidate.RunTransitionScript() && !candidate.MustTransition() && !candidate.WantsTransition() &&
+              candidate.GetStateIndex() == -1 && candidate.GetTransitionIndex() == -1,
+              "invalid transition and no script owner");
+        candidate.Initialize(0, ActionList{DiplomaticActions{2}, DiplomaticActions{4}});
+        candidate.Setup(&ai, major, FixedPoint::FromRaw(5 * 256 - 1));
+        candidate.EvaluateTransition();
+        check(!candidate.MustTransition() && !candidate.TransitionScore().raw,
+              "required maximum takes precedence and allowed minimum blocks scoring");
+        candidate.Setup(&ai, major, FixedPoint{5});
+        candidate.EvaluateTransition();
+        auto saved = candidate;
+        check(saved.GetStateIndex() == 1 && saved.GetTransitionIndex() == 0 &&
+              saved.MustTransition() && saved.RunTransitionScript(), "copied transition at inclusive threshold");
+        f.config.slots[0].SetAsHuman();
+        check(!saved.RunTransitionScript(), "bound transition script excluded for human");
+        auto& rule = *transitions.m_Definitions[0];
+        rule.SetOnTransitionAction(nullptr);
+        rule.SetAllowTransitionCheck("ReadyForWar");
+        candidate.Initialize(0, {});
+        candidate.EvaluateTransition();
+        check(!candidate.MustTransition() && candidate.RunTransitionScript() && saved.MustTransition(),
+              "condition veto, absent script and independent cached state");
+        f.config.slots[0].SetAsAI();
+        candidate = saved;
+        candidate.Setup(&ai, none, FixedPoint{0});
+        candidate.EvaluateTransition();
+        check(candidate.MustTransition() && !candidate.WantsTransition(), "invalid opponent only clears score");
+        rule.SetAllowTransitionCheck(nullptr);
+        rule.SetOnTransitionAction("OnWarDeclared");
+
+        if (!owner.player_signals) owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+        GameCore::Player::Diplomacy diplomacy;
+        diplomacy.m_pPlayer = &owner;
+        GameCore::Player::Influence influence;
+        GameCore::Player::Resources resources{Economic{100}, {}};
+        PlayerUpkeep upkeep{f.techs, roster.grants.techs, roster.grants.treasury, f.culture, roster.grants.culture,
+                            influence, resources};
+        roster.manager.upkeep = &upkeep;
+        upkeep.diplomacy = &diplomacy;
+        candidate.Setup(&ai, major, FixedPoint{5});
+        rule.SetAllowTransitionCheck("AtWar");
+        candidate.Initialize(0, {});
+        candidate.EvaluateTransition();
+        check(!candidate.MustTransition(), "peace vetoes war condition");
+        diplomacy.at_war[1] = true;
+        candidate.EvaluateTransition();
+        check(candidate.MustTransition(), "war condition reads current bilateral relation");
+        rule.SetAllowTransitionCheck("AtPeace");
+        candidate.Initialize(0, {});
+        candidate.EvaluateTransition();
+        check(!candidate.MustTransition(), "peace condition rejects at war");
+        diplomacy.at_war[1] = false;
+        candidate.EvaluateTransition();
+        check(candidate.MustTransition(), "peace condition accepts after war");
+        rule.SetAllowTransitionCheck(nullptr);
+        roster.manager.upkeep = nullptr;
+        std::vector<std::tuple<int, int, int>> events;
+        auto observer = owner.GetSignals().changed_diplomatic_state.SubscribeHandle(
+            [&](int opponent, int previous, int next) {
+                check(diplomacy.GetDiplomaticState(PlayerTypes{opponent}) == GameCore::AI::DiplomaticStates{next},
+                      "state visible to player diplomacy before dispatch");
+                events.emplace_back(opponent, previous, next);
+            });
+        auto& signals = f.game.GetSignals();
+        signals.war_declared.Emit(1, 5, 0, false);
+        signals.player_denounced.Emit(&owner, &f.game.players[1]);
+        signals.denounce_ended.Emit(&f.game.players[1], &owner);
+        check(events.empty() && ai.GetDiplomaticStateIndex(major) == 0, "ignore unrelated or absent triggers");
+        signals.war_declared.Emit(1, 0, 0, false);
+        check(events.size() == 1 && events[0] == std::tuple{1, 0, 1} && normalized(major) == 0,
+              "defender selects first eligible war trigger and replaces cached bonus");
+        signals.peace_declared.Emit(0, 1);
+        signals.peace_declared.Emit(1, 0);
+        check(events.size() == 2 && events[1] == std::tuple{1, 1, 0} && normalized(major) == 340,
+              "peace restores state, self-transition suppresses repeat dispatch");
+        check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+              "diplomatic setup, evaluation and event transitions consume no gameplay RNG");
+        observer.Unsubscribe();
         strategy.pseudoYieldAdjustments() = {FixedPoint::FromRaw(-1)};
         check(normalized(free) == 25 && normalized(major) == 339, "strict sign reversal and strategic addition");
         states.m_Definitions[0]->SetDiplomaticYieldBonus(50);
         check(normalized(major) == 339, "active state retains cached bonus");
     }
     check(!owner.m_pkDiplomaticAi && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
-          f.game.GetSignals().players_met.Empty(), "teardown releases signal, player and opponent states");
+          f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty() &&
+          f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
+          f.game.GetSignals().denounce_ended.Empty(), "teardown releases signals, player and opponent states");
     {
         Roster roster{f.source};
         owner.InitializeAiSystems();
@@ -267,8 +441,10 @@ void diplomaticValues() {
         Roster roster{f.source};
         owner.InitializeAiSystems();
         check(ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
-              f.game.GetSignals().players_met.Empty(), "barbarian initializes slots but skips contact subscription");
+              f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty(),
+              "barbarian initializes slots but skips contact and transition subscriptions");
     }
+    global.m_diplomaticSupport.Uninitialize();
     GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 }
 
@@ -2929,12 +3105,8 @@ int main() {
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
 // XP2 test 0x2061510 Diplomatic::ReinitializeStates
 // XP2 test 0x20617f0 Diplomatic::GetDiplomaticModifiers
-// XP2 test 0x2061e30 Diplomatic::GoToWarWith
-// XP2 test 0x2061ef0 Diplomatic::MakePeaceWith
 // XP2 test 0x2061fb0 Diplomatic::OnDealEnacted
 // XP2 test 0x2062020 Diplomatic::OnDealReneged
-// XP2 test 0x2062070 Diplomatic::OnDenounce
-// XP2 test 0x20620f0 Diplomatic::OnDenounceEnded
 // XP2 test 0x2062170 Diplomatic::OnDeclaredFriend
 // XP2 test 0x2062230 Diplomatic::OnDeclaredFriendEnded
 // XP2 test 0x20622b0 Diplomatic::OnAlliance

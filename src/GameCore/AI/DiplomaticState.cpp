@@ -1,4 +1,10 @@
 #include "GameCore/AI/DiplomaticState.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticStateAction.hpp"
+#include "GameCore/Definition/DiplomaticStateTransition.hpp"
+#include "GameCore/Definition/DiplomaticTrigger.hpp"
+#include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -6,6 +12,8 @@
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "Serialization/GameStream.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
@@ -21,13 +29,9 @@ void DiplomaticState::Activate(bool active) { this->m_isActive = active; }
 // Linux XP2 RVA 0x206d940
 bool DiplomaticState::HasChangedState() const { return m_hasChangedState; }
 
-// XP2 pending 0x206d950
+// Linux XP2 RVA 0x206d950
 const GameCore::AI::ActionList & DiplomaticState::GetAllowedActions() const {
-    /* XP2 assembly
-    0x206d950: lea    rax,[rdi+0x20]
-    0x206d954: ret
-    */
-    xp2::unimplemented(0x206d950);
+    return m_allowedActions;
 }
 
 // Linux XP2 RVA 0x206df60
@@ -43,263 +47,16 @@ GameCore::FixedPoint DiplomaticState::GetDiplomaticBonus() const {
     return m_diplomaticBonus;
 }
 
-// XP2 pending 0x206f940
+// Linux XP2 RVA 0x206f940
 const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() const {
-    /* XP2 assembly
-    0x206f940: lea    rax,[rdi+0x40]
-    0x206f944: ret
-    */
-    xp2::unimplemented(0x206f940);
+    return m_responseActions;
 }
 
 // Linux XP2 RVA 0x2094e90
 void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
-    /* XP2 assembly
-    0x2094e90: push   rbp
-    0x2094e91: push   r15
-    0x2094e93: push   r14
-    0x2094e95: push   r13
-    0x2094e97: push   r12
-    0x2094e99: push   rbx
-    0x2094e9a: sub    rsp,0x28
-    0x2094e9e: mov    r14d,edx
-    0x2094ea1: mov    ebx,esi
-    0x2094ea3: mov    rbp,rdi
-    0x2094ea6: call   1e7cbc0 <GameCore::Definitions::GetDiplomaticStateDefinitions()@plt>
-    0x2094eab: mov    rdi,rax
-    0x2094eae: mov    esi,ebx
-    0x2094eb0: call   1f99530 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticState>::At(unsigned int) const@plt>
-    0x2094eb5: mov    r13,rax
-    0x2094eb8: test   r13,r13
-    0x2094ebb: je     2095212
-    0x2094ec1: mov    DWORD PTR [rsp+0x4],r14d
-    0x2094ec6: mov    eax,DWORD PTR [rbp+0x10]
-    0x2094ec9: mov    DWORD PTR [rsp],eax
-    0x2094ecc: mov    rdi,r13
-    0x2094ecf: call   1f18e10 <GameCore::Definition::DiplomaticState::GetStateType() const@plt>
-    0x2094ed4: lea    rdi,[rbp+0x8]
-    0x2094ed8: mov    rsi,rax
-    0x2094edb: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
-    0x2094ee0: mov    DWORD PTR [rbp+0x10],ebx
-    0x2094ee3: mov    rdi,r13
-    0x2094ee6: call   1ee7b50 <GameCore::Definition::DiplomaticState::GetDiplomaticYieldBonus() const@plt>
-    0x2094eeb: cvtsi2ss xmm0,eax
-    0x2094eef: mulss  xmm0,DWORD PTR [rip+0xd68c8d]        # 2dfdb84 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x54>
-    0x2094ef7: lea    rdi,[rbp+0x14]
-    0x2094efb: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x2094f00: mov    BYTE PTR [rbp+0x1a],0x1
-    0x2094f04: lea    r12,[rbp+0x20]
-    0x2094f08: mov    rdi,r12
-    0x2094f0b: call   1ec1080 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::clear()@plt>
-    0x2094f10: lea    r15,[rbp+0x40]
-    0x2094f14: mov    rdi,r15
-    0x2094f17: call   1ec1080 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::clear()@plt>
-    0x2094f1c: mov    r14,rbp
-    0x2094f1f: sub    r14,0xffffffffffffff80
-    0x2094f23: mov    rdi,r14
-    0x2094f26: call   1e68c30 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::clear()@plt>
-    0x2094f2b: mov    rdi,r13
-    0x2094f2e: call   1f914c0 <GameCore::Definition::DiplomaticState::GetTransitionsOut() const@plt>
-    0x2094f33: mov    rdi,rax
-    0x2094f36: call   1e8c410 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateTransition>::GetCount() const@plt>
-    0x2094f3b: mov    rdi,r14
-    0x2094f3e: mov    esi,eax
-    0x2094f40: call   1f48a30 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2094f45: mov    QWORD PTR [rsp+0x18],rbp
-    0x2094f4a: lea    rbx,[rbp+0xa0]
-    0x2094f51: mov    rdi,rbx
-    0x2094f54: call   1e782a0 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::clear()@plt>
-    0x2094f59: call   1eaafd0 <GameCore::Definitions::GetDiplomaticTriggerDefinitions()@plt>
-    0x2094f5e: mov    rdi,rax
-    0x2094f61: call   1e8d0d0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticTrigger>::GetCount() const@plt>
-    0x2094f66: mov    QWORD PTR [rsp+0x20],rbx
-    0x2094f6b: mov    rdi,rbx
-    0x2094f6e: mov    esi,eax
-    0x2094f70: call   1e56af0 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::reserve(unsigned int)@plt>
-    0x2094f75: mov    QWORD PTR [rsp+0x10],r13
-    0x2094f7a: mov    rdi,r13
-    0x2094f7d: call   1e14e50 <GameCore::Definition::DiplomaticState::GetValidActions() const@plt>
-    0x2094f82: mov    rbp,rax
-    0x2094f85: mov    rdi,rbp
-    0x2094f88: call   1fb0c10 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateAction>::begin() const@plt>
-    0x2094f8d: mov    rbx,rax
-    0x2094f90: mov    rdi,rbp
-    0x2094f93: call   1f03860 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateAction>::end() const@plt>
-    0x2094f98: mov    r13,rax
-    0x2094f9b: cmp    rbx,r13
-    0x2094f9e: je     2095023
-    0x2094fa4: lea    rbp,[rsp+0x8]
-    0x2094fa9: jmp    2094fd0
-    0x2094fab: mov    rdi,QWORD PTR [rbx]
-    0x2094fae: call   1e81080 <GameCore::Definition::DiplomaticStateAction::GetDiplomaticActionReference() const@plt>
-    0x2094fb3: mov    rdi,rax
-    0x2094fb6: call   1f55530 <GameCore::Definition::DiplomaticAction::GetCollectionIndex() const@plt>
-    0x2094fbb: mov    DWORD PTR [rsp+0xc],eax
-    0x2094fbf: mov    rdi,r12
-    0x2094fc2: lea    rsi,[rsp+0xc]
-    0x2094fc7: jmp    2095015
-    0x2094fc9: nop    DWORD PTR [rax+0x0]
-    0x2094fd0: mov    rdi,QWORD PTR [rbx]
-    0x2094fd3: test   rdi,rdi
-    0x2094fd6: je     209501a
-    0x2094fd8: call   1e81080 <GameCore::Definition::DiplomaticStateAction::GetDiplomaticActionReference() const@plt>
-    0x2094fdd: test   rax,rax
-    0x2094fe0: je     209501a
-    0x2094fe2: mov    rdi,QWORD PTR [rbx]
-    0x2094fe5: call   1f58d50 <GameCore::Definition::DiplomaticStateAction::IsAiAllowed() const@plt>
-    0x2094fea: test   al,al
-    0x2094fec: je     2094ffb
-    0x2094fee: mov    rdi,QWORD PTR [rbx]
-    0x2094ff1: call   1e7dd20 <GameCore::Definition::DiplomaticStateAction::GetTransitionStateReference() const@plt>
-    0x2094ff6: test   rax,rax
-    0x2094ff9: je     2094fab
-    0x2094ffb: mov    rdi,QWORD PTR [rbx]
-    0x2094ffe: call   1e81080 <GameCore::Definition::DiplomaticStateAction::GetDiplomaticActionReference() const@plt>
-    0x2095003: mov    rdi,rax
-    0x2095006: call   1f55530 <GameCore::Definition::DiplomaticAction::GetCollectionIndex() const@plt>
-    0x209500b: mov    DWORD PTR [rsp+0x8],eax
-    0x209500f: mov    rdi,r15
-    0x2095012: mov    rsi,rbp
-    0x2095015: call   1f632e0 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::push_back(GameCore::AI::DiplomaticActions&&)@plt>
-    0x209501a: add    rbx,0x8
-    0x209501e: cmp    r13,rbx
-    0x2095021: jne    2094fd0
-    0x2095023: mov    rdi,r12
-    0x2095026: call   1e37fe0 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::begin()@plt>
-    0x209502b: mov    rbx,rax
-    0x209502e: mov    rdi,r12
-    0x2095031: call   1e257e0 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::end()@plt>
-    0x2095036: mov    rdi,rbx
-    0x2095039: mov    rsi,rax
-    0x209503c: call   1f84350 <void ASL::StdLib::Sort::sort<GameCore::AI::DiplomaticActions*>(GameCore::AI::DiplomaticActions*, GameCore::AI::DiplomaticActions*)@plt>
-    0x2095041: mov    rdi,r15
-    0x2095044: call   1e37fe0 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::begin()@plt>
-    0x2095049: mov    rbx,rax
-    0x209504c: mov    rdi,r15
-    0x209504f: call   1e257e0 <eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator>::end()@plt>
-    0x2095054: mov    rdi,rbx
-    0x2095057: mov    rsi,rax
-    0x209505a: call   1f84350 <void ASL::StdLib::Sort::sort<GameCore::AI::DiplomaticActions*>(GameCore::AI::DiplomaticActions*, GameCore::AI::DiplomaticActions*)@plt>
-    0x209505f: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2095064: call   1f914c0 <GameCore::Definition::DiplomaticState::GetTransitionsOut() const@plt>
-    0x2095069: mov    rbp,rax
-    0x209506c: mov    rdi,rbp
-    0x209506f: call   1f41010 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateTransition>::begin() const@plt>
-    0x2095074: mov    rbx,rax
-    0x2095077: mov    rdi,rbp
-    0x209507a: call   1f68ad0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticStateTransition>::end() const@plt>
-    0x209507f: mov    r15,rax
-    0x2095082: cmp    rbx,r15
-    0x2095085: je     20950c1
-    0x2095087: nop    WORD PTR [rax+rax*1+0x0]
-    0x2095090: mov    rdi,r14
-    0x2095093: call   1e99ba0 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::push_back()@plt>
-    0x2095098: mov    rdi,r14
-    0x209509b: call   1ea7550 <eastl::vector<GameCore::AI::DiplomaticTransition, eastl::allocator>::back()@plt>
-    0x20950a0: mov    rbp,rax
-    0x20950a3: mov    rdi,QWORD PTR [rbx]
-    0x20950a6: call   1e0bcc0 <GameCore::Definition::DiplomaticStateTransition::GetCollectionIndex() const@plt>
-    0x20950ab: mov    rdi,rbp
-    0x20950ae: mov    esi,eax
-    0x20950b0: mov    rdx,r12
-    0x20950b3: call   1f62230 <GameCore::AI::DiplomaticTransition::Initialize(int, eastl::vector<GameCore::AI::DiplomaticActions, eastl::allocator> const&)@plt>
-    0x20950b8: add    rbx,0x8
-    0x20950bc: cmp    r15,rbx
-    0x20950bf: jne    2095090
-    0x20950c1: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x20950c6: mov    r12,QWORD PTR [rsp+0x18]
-    0x20950cb: mov    esi,DWORD PTR [r12+0xc0]
-    0x20950d3: mov    rdi,rax
-    0x20950d6: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x20950db: mov    rdi,rax
-    0x20950de: call   1fb9160 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeID() const@plt>
-    0x20950e3: mov    r15d,eax
-    0x20950e6: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x20950eb: mov    esi,DWORD PTR [r12]
-    0x20950ef: mov    rdi,rax
-    0x20950f2: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
-    0x20950f7: mov    rdi,rax
-    0x20950fa: call   1fb9160 <GameCore::Configuration::Player::Instance::GetCivilizationLevelTypeID() const@plt>
-    0x20950ff: mov    r14d,eax
-    0x2095102: call   1f83020 <GameCore::Definitions::GetDiplomaticTriggeredTransitionDefinitions()@plt>
-    0x2095107: mov    rbp,rax
-    0x209510a: mov    rdi,rbp
-    0x209510d: call   1ec3500 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggeredTransition>::begin() const@plt>
-    0x2095112: mov    rbx,rax
-    0x2095115: mov    rdi,rbp
-    0x2095118: call   1e61dd0 <GameCore::Definition::DefinitionCollection<GameCore::Definition::DiplomaticTriggeredTransition>::end() const@plt>
-    0x209511d: mov    rbp,rax
-    0x2095120: cmp    rbx,rbp
-    0x2095123: je     20951cd
-    0x2095129: mov    r13,QWORD PTR [rsp+0x20]
-    0x209512e: xchg   ax,ax
-    0x2095130: mov    rdi,QWORD PTR [rbx]
-    0x2095133: call   1f650d0 <GameCore::Definition::DiplomaticTriggeredTransition::GetCivLevelReference() const@plt>
-    0x2095138: mov    rdi,rax
-    0x209513b: call   1e16500 <GameCore::Definition::CivilizationLevel::GetCivilizationLevelTypeHash() const@plt>
-    0x2095140: cmp    eax,r15d
-    0x2095143: jne    20951c0
-    0x2095145: mov    rdi,QWORD PTR [rbx]
-    0x2095148: call   1ebc480 <GameCore::Definition::DiplomaticTriggeredTransition::GetOpponentCivLevelReference() const@plt>
-    0x209514d: mov    rdi,rax
-    0x2095150: call   1e16500 <GameCore::Definition::CivilizationLevel::GetCivilizationLevelTypeHash() const@plt>
-    0x2095155: cmp    eax,r14d
-    0x2095158: jne    20951c0
-    0x209515a: mov    rdi,QWORD PTR [rbx]
-    0x209515d: call   1f2b570 <GameCore::Definition::DiplomaticTriggeredTransition::GetTriggerReference() const@plt>
-    0x2095162: mov    rdi,rax
-    0x2095165: call   1f83510 <GameCore::Definition::DiplomaticTrigger::GetRequiredStateCollection() const@plt>
-    0x209516a: mov    rdi,rax
-    0x209516d: call   1ebd490 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>::GetCount() const@plt>
-    0x2095172: test   eax,eax
-    0x2095174: je     2095197
-    0x2095176: mov    rdi,QWORD PTR [rbx]
-    0x2095179: call   1f2b570 <GameCore::Definition::DiplomaticTriggeredTransition::GetTriggerReference() const@plt>
-    0x209517e: mov    rdi,rax
-    0x2095181: call   1f83510 <GameCore::Definition::DiplomaticTrigger::GetRequiredStateCollection() const@plt>
-    0x2095186: mov    rdi,rax
-    0x2095189: mov    rsi,QWORD PTR [rsp+0x10]
-    0x209518e: call   1f019d0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::DiplomaticState>::Contains(GameCore::Definition::DiplomaticState const*) const@plt>
-    0x2095193: test   al,al
-    0x2095195: je     20951c0
-    0x2095197: mov    rdi,r13
-    0x209519a: call   1e735f0 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::push_back()@plt>
-    0x209519f: mov    rdi,r13
-    0x20951a2: call   1f3a220 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::back()@plt>
-    0x20951a7: mov    rsi,QWORD PTR [rbx]
-    0x20951aa: mov    rdi,rax
-    0x20951ad: call   1e424d0 <GameCore::AI::TriggeredTransition::Initialize(GameCore::Definition::DiplomaticTriggeredTransition const*)@plt>
-    0x20951b2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20951c0: add    rbx,0x8
-    0x20951c4: cmp    rbp,rbx
-    0x20951c7: jne    2095130
-    0x20951cd: cmp    BYTE PTR [r12+0x18],0x0
-    0x20951d3: mov    eax,DWORD PTR [rsp+0x4]
-    0x20951d7: je     2095212
-    0x20951d9: test   al,al
-    0x20951db: jne    2095212
-    0x20951dd: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x20951e2: mov    esi,DWORD PTR [r12+0xc0]
-    0x20951ea: mov    rdi,rax
-    0x20951ed: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20951f2: mov    rdi,rax
-    0x20951f5: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x20951fa: lea    rdi,[rax+0x2a0]
-    0x2095201: mov    esi,DWORD PTR [r12]
-    0x2095205: mov    ecx,DWORD PTR [r12+0x10]
-    0x209520a: mov    edx,DWORD PTR [rsp]
-    0x209520d: call   1f44990 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes, int, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::PlayerTypes, int, int)@plt>
-    0x2095212: add    rsp,0x28
-    0x2095216: pop    rbx
-    0x2095217: pop    r12
-    0x2095219: pop    r13
-    0x209521b: pop    r14
-    0x209521d: pop    r15
-    0x209521f: pop    rbp
-    0x2095220: ret
-    */
     const auto* row = Definitions::GetDiplomaticStateDefinitions().At(stateIndex);
     if (!row) return;
+    const int previous = m_stateIndex;
     m_stateName = row->GetStateType();
     m_stateIndex = stateIndex;
     m_diplomaticBonus = row->GetDiplomaticYieldBonus() * 0.01f;
@@ -307,8 +64,42 @@ void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
     m_allowedActions.clear();
     m_responseActions.clear();
     m_transitions.clear();
+    m_transitions.reserve(row->GetTransitionsOut().GetCount());
     m_triggers.clear();
-    // Only the inactive start-state path is used. Transition lists and signals remain pending.
+    m_triggers.reserve(Definitions::GetDiplomaticTriggerDefinitions().GetCount());
+
+    for (const auto* link : row->GetValidActions()) {
+        if (!link || !link->GetDiplomaticActionReference()) continue;
+        auto& list = link->IsAiAllowed() && !link->GetTransitionStateReference()
+            ? m_allowedActions : m_responseActions;
+        list.push_back(static_cast<DiplomaticActions>(link->GetDiplomaticActionReference()->GetCollectionIndex()));
+    }
+    std::sort(m_allowedActions.begin(), m_allowedActions.end());
+    std::sort(m_responseActions.begin(), m_responseActions.end());
+    for (const auto* transition : row->GetTransitionsOut()) {
+        m_transitions.emplace_back();
+        m_transitions.back().Initialize(transition->GetCollectionIndex(), m_allowedActions);
+    }
+
+    auto& game = Context::Globals::GetContext()->stream.game;
+    const auto level = [&](PlayerTypes id) {
+        return game.config.GetPlayerConfiguration(static_cast<unsigned>(id)).GetCivilizationLevelTypeID();
+    };
+    const auto ownerLevel = level(m_owner);
+    const auto opponentLevel = level(m_opponent);
+    for (const auto& transition : Definitions::GetDiplomaticTriggeredTransitionDefinitions()) {
+        if (transition->GetCivLevelReference()->GetCivilizationLevelTypeHash() != ownerLevel ||
+            transition->GetOpponentCivLevelReference()->GetCivilizationLevelTypeHash() != opponentLevel) continue;
+        const auto& required = transition->GetTriggerReference()->GetRequiredStateCollection();
+        if (required.GetCount() && !required.Contains(row)) continue;
+        m_triggers.emplace_back();
+        m_triggers.back().Initialize(transition.get());
+    }
+    if (m_isActive && !fromLoad) {
+        auto& owner = game.players.at(static_cast<unsigned>(m_owner));
+        if (owner.player_signals)
+            owner.GetSignals().changed_diplomatic_state.Emit(static_cast<int>(m_opponent), previous, m_stateIndex);
+    }
 }
 
 // XP2 pending 0x2095280
@@ -937,53 +728,16 @@ void DiplomaticState::ImmediateUpdate(GameCore::PlayerTypes opponent) {
     xp2::unimplemented(0x2096590);
 }
 
-// XP2 pending 0x20965d0
+// Linux XP2 RVA 0x20965d0
 void DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers trigger) {
-    /* XP2 assembly
-    0x20965d0: push   rbp
-    0x20965d1: push   r15
-    0x20965d3: push   r14
-    0x20965d5: push   rbx
-    0x20965d6: push   rax
-    0x20965d7: mov    r15d,esi
-    0x20965da: mov    r14,rdi
-    0x20965dd: lea    rbp,[r14+0xa0]
-    0x20965e4: mov    rdi,rbp
-    0x20965e7: call   1f5aba0 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::begin()@plt>
-    0x20965ec: mov    rbx,rax
-    0x20965ef: mov    rdi,rbp
-    0x20965f2: call   1edfe40 <eastl::vector<GameCore::AI::TriggeredTransition, eastl::allocator>::end()@plt>
-    0x20965f7: mov    rbp,rax
-    0x20965fa: cmp    rbx,rbp
-    0x20965fd: je     209663b
-    0x20965ff: nop
-    0x2096600: mov    rdi,rbx
-    0x2096603: call   1e87060 <GameCore::AI::TriggeredTransition::Trigger() const@plt>
-    0x2096608: cmp    eax,r15d
-    0x209660b: je     2096618
-    0x209660d: add    rbx,0x10
-    0x2096611: cmp    rbp,rbx
-    0x2096614: jne    2096600
-    0x2096616: jmp    209663b
-    0x2096618: mov    rdi,rbx
-    0x209661b: call   1fadf10 <GameCore::AI::TriggeredTransition::Next() const@plt>
-    0x2096620: test   eax,eax
-    0x2096622: js     209663b
-    0x2096624: cmp    eax,DWORD PTR [r14+0x10]
-    0x2096628: je     2096636
-    0x209662a: xor    edx,edx
-    0x209662c: mov    rdi,r14
-    0x209662f: mov    esi,eax
-    0x2096631: call   1f96170 <GameCore::AI::DiplomaticState::ChangeState(int, bool)@plt>
-    0x2096636: mov    BYTE PTR [r14+0x1a],0x1
-    0x209663b: add    rsp,0x8
-    0x209663f: pop    rbx
-    0x2096640: pop    r14
-    0x2096642: pop    r15
-    0x2096644: pop    rbp
-    0x2096645: ret
-    */
-    xp2::unimplemented(0x20965d0);
+    for (const auto& entry : m_triggers) {
+        if (entry.Trigger() != trigger) continue;
+        const int next = entry.Next();
+        if (next < 0) return;
+        if (next != m_stateIndex) ChangeState(next, false);
+        m_hasChangedState = true;
+        return;
+    }
 }
 
 } // namespace GameCore::AI
