@@ -1,6 +1,7 @@
 #include "map/fixture.hpp"
 #include "definition_context.hpp"
 #include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/belief_class.hpp"
 #include "GameCore/Definition/era.hpp"
 #include "GameCore/Definition/great_person_class.hpp"
 #include "GameCore/Definition/great_person_individual.hpp"
@@ -143,7 +144,26 @@ void exercise() {
     test::DefinitionContext context;
     auto& repo = *(context.context.m_pkDefinitions = std::make_unique<def::Repository>());
     constexpr Hash hashes[]{0x4321, 0xffff1234};
-    for (auto hash : hashes) add(repo.GetBeliefDefinitions(), &def::Belief::m_BeliefTypeHash, hash);
+    auto group = std::make_unique<def::BeliefClass>();
+    group->SetCollectionIndex(0);
+    group->SetBeliefClassType("CLASS_TEST");
+    group->SetMaxInReligion(2);
+    auto* limit = group.get();
+    const_cast<def::BeliefClassCollection&>(repo.GetBeliefClassDefinitions()).push_back(std::move(group));
+    for (auto hash : hashes) {
+        auto belief = std::make_unique<def::Belief>();
+        belief->SetCollectionIndex(repo.GetBeliefDefinitions().size());
+        belief->m_BeliefTypeHash = hash;
+        belief->SetBeliefClassType("CLASS_TEST");
+        belief->SetBeliefClassTypeReference(limit);
+        const_cast<def::BeliefCollection&>(repo.GetBeliefDefinitions()).push_back(std::move(belief));
+    }
+    constexpr Id players[]{2,3,4};
+    f.grants.State(2);
+    f.grants.State(3);
+    f.grants.State(4);
+    f.religions.ever_alive_players = players;
+    f.faith.players[2].pantheon = 1;
     registry.religion_index = registry.GetComponentCount();
     registry.AddComponent(std::make_unique<religion::GameReligionComponent>(f.religions, f.faith), "GameReligion");
     f.religions.beliefs.hashes = hashes;
@@ -156,15 +176,57 @@ void exercise() {
     run(L, R"(
         local r = Game.GetReligion()
         assert(r == Game.GetReligion() and not pcall(r.AddBelief,2,0))
+        assert(r:HasBeenFounded('3') == true and r:HasBeenFounded(0) == false)
+        assert(r:HasBeliefEachType(3,2) and r:IsNewTypeForReligion(1,3))
+        assert(r:IsInSomePantheon(1) and not r:IsInSomePantheon(-1))
+        assert(not r:IsInSomeReligion(0) and not r:IsTooManyForReligion(1,3))
         r:AddBeliefHash(2,123456)
         r:AddBelief(1,0)
         assert(select('#',r:AddBelief('2',0)) == 0)
+        assert(r:IsInSomeReligion(0) and not r:IsTooManyForReligion(1,3))
         r:AddBeliefHash(2,0x4321)
         assert(select('#',r:AddBeliefHash(2,-60876)) == 0)
+        assert(r:IsTooManyForReligion('1',3) and not r:IsTooManyForReligion(-1,3))
+        assert(not r:IsTooManyForReligion(0,2) and not r:IsNewTypeForReligion(1,3))
+        local rows = r:GetReligions()
+        assert(#rows == 1 and rows[1].Founder == 2 and rows[1].Religion == 3)
+        assert(rows[1].Beliefs[1] == 0 and rows[1].Beliefs[2] == 1)
+        rows[1].Beliefs[1] = 999
+        assert(select('#',r:AddBuilding(3,7)) == 0)
     )");
     unsubscribe();
     check(f.trace == "SBRASBRA" && f.religions.GetReligions()[0].beliefs == std::vector<Id>{0,1},
           "invalid, duplicate and signed-hash belief order");
+
+    constexpr Hash types[]{0x4001, 0x4002};
+    f.religions.religion_hashes = types;
+    run(L, R"(
+        local r = Game.GetReligion()
+        r:FoundPantheonHash(3,0x4321)
+        assert(r:IsInSomePantheon(0))
+        r:FoundPantheon(4,0)
+        r:FoundReligion(3,1,'Test')
+        r:FoundReligion(3,0,'Duplicate')
+        local rows = r:GetReligions()
+        assert(#rows == 2 and rows[2].CustomName == 'Test' and rows[2].Founder == 3)
+        assert(rows[2].Religion == 1 and #rows[2].Beliefs == 0)
+    )");
+    check(f.faith.players[3].GetPantheon() == 0 && f.faith.players[4].GetPantheon() == -1 &&
+          f.religions.IsEnabledByThisReligion(3, 7) &&
+          f.religions.GetReligions()[1].founded_turn == f.game.GetCurrentGameTurn(),
+          "pantheon collision, enabled building and founding turn");
+    using R = GameCore::ReligionTypes;
+    using B = GameCore::BeliefTypes;
+    auto& game = f.religions;
+    game.religions.Edit().push_back({.type=0, .founder=4, .beliefs={0}});
+    game.religions.Edit().push_back({.type=3, .founder=5, .beliefs={-1,1,1,42}});
+    check(game.HasBeenFounded(R(0)) && !game.HasBeenFounded(R(-1)), "exact founded type");
+    check(game.GetNumBeliefsOfClass(limit->GetTypeHash(), R(3)) == 4 &&
+          game.GetNumBeliefsOfClass(limit->GetTypeHash() + 1, R(3)) == 0,
+          "all matching rows, duplicates, invalid entries and class mismatch");
+    limit->SetMaxInReligion(-1);
+    check(game.IsTooManyForReligion(B(0), R(12)) && !game.IsTooManyForReligion(B(4), R(12)),
+          "signed limit on absent religion and invalid belief");
 
     add(repo.GetGreatPersonIndividualDefinitions(), &def::GreatPersonIndividual::m_GreatPersonIndividualTypeHash,
         init::MakeHash("PERSON"));

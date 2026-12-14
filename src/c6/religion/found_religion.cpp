@@ -1,4 +1,8 @@
 #include "c6/religion/found_religion.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/belief.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definitions/functions.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
 
@@ -130,9 +134,27 @@ void GameReligion::UpdateCitiesInReligion(Id type) const {
     for (const auto* city : alive_cities) effects.ReportReligion(*city, type);
 }
 
+namespace {
+bool hasRepository() {
+    return GameCore::Context::Globals::GetContext() && GameCore::Context::Globals::GetDefinitions();
+}
+
+std::optional<Hash> classHash(const BeliefDefinitions& beliefs, Id index) {
+    if (hasRepository()) {
+        const auto* belief = GameCore::Definitions::GetBeliefDefinitions().At(Hash(index));
+        if (belief) return belief->GetBeliefClassTypeHash();
+    } else if (Hash(index) < beliefs.class_hashes.size()) {
+        return beliefs.class_hashes[index];
+    }
+    return std::nullopt;
+}
+} // namespace
+
 // Linux XP2 RVA 0x2a16ed0
 bool GameReligion::HasBeliefEachType(Id, const PlayerReligion& player) const {
-    return Id(Hash(player.GetNumBeliefsEarned()) + 1) >= beliefs.class_count;
+    const auto classes = hasRepository()
+        ? Id(GameCore::Definitions::GetBeliefClassDefinitions().GetCount()) : beliefs.class_count;
+    return Id(Hash(player.GetNumBeliefsEarned()) + 1) >= classes;
 }
 
 // Linux XP2 RVA 0x2a16f10
@@ -145,8 +167,8 @@ bool GameReligion::IsInSomeReligion(Id belief) const {
 
 // Linux XP2 RVA 0x2a16fa0
 bool GameReligion::IsNewTypeForReligion(Id belief, Id type) const {
-    return Hash(belief) < beliefs.class_hashes.size() &&
-           !HasBeliefOfClass(beliefs.class_hashes[belief], type);
+    const auto hash = classHash(beliefs, belief);
+    return hash && !HasBeliefOfClass(*hash, type);
 }
 
 // Linux XP2 RVA 0x2a16fe0
@@ -154,7 +176,7 @@ bool GameReligion::HasBeliefOfClass(Hash class_hash, Id type) const {
     for (const auto& row : GetReligions()) {
         if (row.type != type) continue;
         for (const auto belief : row.beliefs) {
-            if (Hash(belief) < beliefs.class_hashes.size() && beliefs.class_hashes[belief] == class_hash)
+            if (classHash(beliefs, belief) == class_hash)
                 return true;
         }
     }

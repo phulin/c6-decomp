@@ -142,7 +142,7 @@ Int Scoring::GetRawScore(const LineItem& item) const {
     if (item.IsDistricts()) return player.GetNumDistrictsCompleted(true, true);
     if (item.IsGreatPeople()) return player.GetNumGreatPeopleEarned();
     if (item.IsPopulation()) return player.GetPopulation();
-    if (item.IsReligion()) return player.GetNumBeliefsInReligion();
+    if (item.IsReligion()) return player.faith ? player.faith->GetNumBeliefsInReligion() : 0;
     if (item.IsTechs()) return Required(player.techs).GetNumTechsResearched(true);
     if (item.IsWonders()) return player.GetNumWonders();
     if (item.IsTrade()) return player.GetOutgoingRouteCapacity();
@@ -291,16 +291,6 @@ Int GetNumPeopleReceived(const plot_yield::GreatPeople& people, Int player) {
 // Linux XP2 RVA 0x2b83210
 Int Player::GetNumGreatPeopleEarned() const {
     return great_people ? GetNumPeopleReceived(*great_people, id) : 0;
-}
-
-// Linux XP2 RVA 0x2b60be0
-const religion::ReligionData* Player::GetReligionCreated() const {
-    return faith ? faith->game.GetReligionCreatedByPlayer(id) : nullptr;
-}
-
-// Linux XP2 RVA 0x2b82e60
-Int Player::GetNumBeliefsInReligion() const {
-    return GetReligionCreated() ? static_cast<Int>(beliefs.size()) : 0;
 }
 
 // Linux XP2 RVA 0x24274d0

@@ -269,7 +269,6 @@ public:
     int GetNumCitiesOnLandmassOfSize(int iMinSize, int iMaxSize) const;
     // XP2 declaration 0x2b82050
     int GetNumWMDsOfType(GameCore::WMDTypes eWMD) const;
-    // XP2 declaration 0x2b828b0
     int GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const;
     // XP2 declaration 0x2b839e0
     void LogStats();

@@ -12,8 +12,19 @@ rva	implementation	test	status	limits	assembly
 0x2cb2c20	GameCore::Lua::IGame::lGetFalloutManager	tests/c6/lua_global_rules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
 0x2cb2d10	GameCore::Lua::IGame::lGetReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
 0x2cbd770	GameCore::Lua::IGameGreatPeople::lGrantPerson	tests/c6/lua_global_rules.cpp exercise	implemented	Active definition collections and live grant roster required. Missing rows safely resolve to -1. Out-of-roster player IDs raise a host error. Slot 7 is read and discarded.	-
+0x2cbef50	GameCore::Lua::IGameReligion::lGetReligions	tests/c6/lua_global_rules.cpp exercise	implemented	One-based snapshots. GNU objdump field strings at 0x2e33f2b, 0x2f52e56, 0x2f0f554 and 0x2e36c81.	-
+0x2cbf0e0	GameCore::Lua::IGameReligion::lFoundPantheonHash	tests/c6/lua_global_rules.cpp exercise	implemented	Find by hash and pass collection index. Missing definition or grant player ignored safely.	-
 0x2cbf150	GameCore::Lua::IGameReligion::lAddBeliefHash	tests/c6/lua_global_rules.cpp exercise	implemented	Requires active definitions and live founding effects. A missing definition resolves to -1 safely.	-
+0x2cbf1e0	GameCore::Lua::IGameReligion::lHasBeenFounded	tests/c6/lua_global_rules.cpp exercise	implemented	BasicLuaMethod on the live component with enum arguments.	-
+0x2cbf1f0	GameCore::Lua::IGameReligion::lHasBeliefEachType	tests/c6/lua_global_rules.cpp exercise	implemented	Live grant player. Missing player returns false.	-
+0x2cbf200	GameCore::Lua::IGameReligion::lIsInSomePantheon	tests/c6/lua_global_rules.cpp exercise	implemented	Live world pantheons and ever-alive player order.	-
+0x2cbf210	GameCore::Lua::IGameReligion::lIsInSomeReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Live founded religion rows.	-
+0x2cbf220	GameCore::Lua::IGameReligion::lIsNewTypeForReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Live definition class hash and current belief rows.	-
+0x2cbf230	GameCore::Lua::IGameReligion::lIsTooManyForReligion	tests/c6/lua_global_rules.cpp exercise	implemented	BasicLuaMethod on the live component with enum arguments.	-
+0x2cbf240	GameCore::Lua::IGameReligion::lFoundPantheon	tests/c6/lua_global_rules.cpp exercise	implemented	Live grant player, world faith and founding effects. Missing player ignored.	-
+0x2cbf250	GameCore::Lua::IGameReligion::lFoundReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Live grant player, turn and founding effects. Missing player ignored.	-
 0x2cbf260	GameCore::Lua::IGameReligion::lAddBelief	tests/c6/lua_global_rules.cpp exercise	implemented	MethodWrapper conversions followed by live starting-grant founding effects. Missing effects raise a host error.	-
+0x2cbf270	GameCore::Lua::IGameReligion::lAddBuilding	tests/c6/lua_global_rules.cpp exercise	implemented	Append to live religion when present.	-
 0x2cc90b0	GameCore::Lua::IMapPlot::GetPlotIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
 0x2ce7c20	GameCore::Lua::Utility::GetPlotIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
 0x2ceae40	GameCore::Lua::XP2::IGameFalloutManager::lGetReactorByIndex	tests/c6/lua_global_rules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-

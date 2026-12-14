@@ -106,6 +106,7 @@ void exercise() {
         assert(select('#', u:RecomputeAllCosts()) == 0)
         s = p:GetStats()
         assert(s == p:GetStats() and select('#', s:UpdateMaxMeleeStrengthTrained('57')) == 0)
+        assert(s:GetNumMyCitiesFollowingSpecificReligion(0) == 0 and s:GetNumBeliefsInReligion() == 0)
         s:UpdateMaxMeleeStrengthTrained(20)
         s:UpdateMaxRangedStrengthTrained(23)
         s:UpdateMaxBombardStrengthTrained(19)
@@ -133,11 +134,49 @@ void exercise() {
         c = cities:Create('0', 0)
         assert(c and c == cities:GetCapitalCity() and c == cities:GetOriginalCapitalCity())
         assert(not cities:IsValidFoundLocation(1, 0) and cities:Create(1, 0) == nil)
-        local other = cities:Create(4, 3)
+        other = cities:Create(4, 3)
         assert(other and cities:GetCount() == 2 and cities:GetCapitalCity() == c)
         assert(cities:FindClosest(4, 3, 0) == other and cities:FindID(-1) == nil)
+    )");
+    auto& owner = f.cities.players.at(0);
+    auto& capital = owner.Begin()->second;
+    auto& other = std::next(owner.Begin())->second;
+    capital.faith.SetMajorityReligion(0);
+    other.faith.SetMajorityReligion(-1);
+    using R = GameCore::ReligionTypes;
+    check(stats.GetNumMyCitiesFollowingSpecificReligion(R(0)) == 1 &&
+          stats.GetNumMyCitiesFollowingSpecificReligion(R(-1)) == 0, "only -1 is excluded");
+    capital.faith.SetMajorityReligion(3);
+    other.faith.SetMajorityReligion(3);
+    capital.faith.entries = {{3,4}};
+    other.faith.entries = {{3,1}};
+    constexpr Id districts[]{0,2};
+    capital.view.district_counts = districts;
+    capital.view.has_wonder = true;
+    auto& foreign = f.cities.players[1].cities.try_emplace(42, WorkerCityID{1,42},
+        f.grants.State(1).religion).first->second;
+    foreign.faith.entries = {{3,2}};
+    foreign.faith.SetMajorityReligion(1);
+    religion::CityReligion* cities[]{&capital.faith, &other.faith, &foreign.faith};
+    f.religions.ever_alive_cities = cities;
+    f.religions.religions.Edit().push_back({.type=3, .founder=0, .beliefs={4,7}});
+    run(L, R"(
+        assert(s:GetNumMyCitiesFollowingSpecificReligion('3') == 2 and s:GetNumBeliefsInReligion() == 2)
+        assert(s:GetNumCitiesFollowingReligion() == 2 and s:GetNumFollowers() == 5)
+        assert(s:GetNumForeignCitiesFollowingReligion() == 0 and s:GetNumForeignFollowers() == 2)
+        assert(s:GetNumDistrictsFollowingReligion('1') == 2 and s:GetNumCitiesFollowingReligionWithWonder() == 1)
+    )");
+    foreign.faith.SetMajorityReligion(3);
+    f.religions.religions.Edit()[0].beliefs.push_back(9);
+    run(L, R"(
+        assert(s:GetNumMyCitiesFollowingSpecificReligion(3) == 2 and s:GetNumBeliefsInReligion() == 3)
+        assert(s:GetNumCitiesFollowingReligion() == 3 and s:GetNumForeignCitiesFollowingReligion() == 1)
+    )");
+    f.religions.ever_alive_cities = {};
+    run(L, R"(
         assert(select('#', cities:Destroy(other)) == 0 and not pcall(cities.Destroy, cities, {}))
         cities:Destroy(other)
+        assert(s:GetNumMyCitiesFollowingSpecificReligion(3) == 1)
         local count = 0
         for i, v in cities:Members() do
             assert(i == v:GetID() % 65536 + 1 and v == c and cities:FindID(i - 1) == v)

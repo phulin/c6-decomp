@@ -22,6 +22,14 @@ rva	implementation	test	status	limits
 0x2cd6700	GameCore::Lua::IPlayerCities::lCreate	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
 0x2cd67f0	GameCore::Lua::IPlayerCities::lDestroy	tests/c6/lua_roster.cpp exercise	implemented	Ignore pointers outside the receiving roster. Drop Lua references before storage reuse. Requires bound transfers.
 0x2cd6840	GameCore::Lua::IPlayerCities::lIsValidFoundLocation	tests/c6/lua_roster.cpp exercise	implemented	Live founding world, city order and map. Creation requires configured workers and city center.
+0x2cdc820	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc860	GameCore::Lua::IPlayerStats::lGetNumFollowers	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc8a0	GameCore::Lua::IPlayerStats::lGetNumForeignCitiesFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc8e0	GameCore::Lua::IPlayerStats::lGetNumForeignFollowers	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc920	GameCore::Lua::IPlayerStats::lGetNumDistrictsFollowingReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc970	GameCore::Lua::IPlayerStats::lGetNumCitiesFollowingReligionWithWonder	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Founded religion only.
+0x2cdc9d0	GameCore::Lua::IPlayerStats::lGetNumMyCitiesFollowingSpecificReligion	tests/c6/lua_roster.cpp exercise	implemented	BasicLuaMethod on the live component with enum arguments.
+0x2cdc9e0	GameCore::Lua::IPlayerStats::lGetNumBeliefsInReligion	tests/c6/lua_roster.cpp exercise	implemented	Live player religion and script world. Reads the current belief vector.
 0x2cdc9f0	GameCore::Lua::IPlayerStats::lUpdateMaxMeleeStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
 0x2cdca00	GameCore::Lua::IPlayerStats::lUpdateMaxRangedStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.
 0x2cdca10	GameCore::Lua::IPlayerStats::lUpdateMaxBombardStrengthTrained	tests/c6/lua_roster.cpp exercise	implemented	Live stats and grant owner. Lua 5.1 numeric coercion.

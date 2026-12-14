@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x29cec40	c6::score::GetNumPeopleReceived	tests/c6/score/score.cpp TestKnowledge	implemented	Uses shared Great People timeline
 0x2a5b4b0	c6::score::Player::GetNumBuildings	tests/c6/score/score.cpp TestEmpire	implemented	Borrowed owned city list
 0x2ae2660	c6::score::Player::GetBuildDistrict	tests/c6/score/score.cpp TestEmpire	implemented	Resolved district indices and player replacement table
-0x2b60be0	c6::score::Player::GetReligionCreated	tests/c6/score/score.cpp TestReligion	implemented	Uses the bound game's founder lookup
+0x2b60be0	c6::religion::PlayerReligion::GetReligionCreated	tests/c6/score/score.cpp TestReligion	implemented	Uses the bound game's founder lookup
 0x2b7bdd0	c6::score::Scoring::Scoring	tests/c6/score/score.cpp TestOpening	implemented	Player binding and cache initialization, excludes CSV logging
 0x2b7bf10	c6::score::Scoring::CalculateScore	tests/c6/score/score.cpp TestOpening, TestWeights	implemented	Caller passes current turn and force flag, excludes CSV logging
 0x2b7c0f0	c6::score::Scoring::GetCategoryScore	tests/c6/score/score.cpp TestWeights, TestOpening	implemented	Valid category collection index and resolved line order
@@ -50,7 +50,7 @@ rva	implementation	test	status	limits
 0x2b80c40	c6::score::Player::GetNumWonders	tests/c6/score/score.cpp TestEmpire	implemented	Uses CityBuildings and supplied wonder flags
 0x2b82100	c6::score::Player::GetNumDistrictsOfType	tests/c6/score/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
 0x2b82250	c6::score::Player::GetNumDistrictsCompleted	tests/c6/score/score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
-0x2b82e60	c6::score::Player::GetNumBeliefsInReligion	tests/c6/score/score.cpp TestReligion	implemented	Caller binds beliefs from the player's founded religion
+0x2b82e60	c6::religion::ReligionStats::GetNumBeliefsInReligion	tests/c6/score/score.cpp TestReligion	implemented	Reads the founded row directly, zero without a founder match.
 0x2b83210	c6::score::Player::GetNumGreatPeopleEarned	tests/c6/score/score.cpp TestKnowledge	implemented	Borrowed game timeline
 0x2b95dc0	c6::score::Player::GetOutgoingRouteCapacity	tests/c6/score/score.cpp TestScenario	implemented	Player route capacity
 0x2b95e20	c6::score::Player::ChangeOutgoingRouteCapacity	tests/c6/score/score.cpp TestScenario	implemented	Caller supplies report subscriber

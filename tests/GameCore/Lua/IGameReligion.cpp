@@ -1,13 +1,1 @@
 #include "GameCore/Lua/IGameReligion.hpp"
-
-// XP2 test 0x2cbef50 IGameReligion::lGetReligions
-// XP2 test 0x2cbf0e0 IGameReligion::lFoundPantheonHash
-// XP2 test 0x2cbf1e0 IGameReligion::lHasBeenFounded
-// XP2 test 0x2cbf1f0 IGameReligion::lHasBeliefEachType
-// XP2 test 0x2cbf200 IGameReligion::lIsInSomePantheon
-// XP2 test 0x2cbf210 IGameReligion::lIsInSomeReligion
-// XP2 test 0x2cbf220 IGameReligion::lIsNewTypeForReligion
-// XP2 test 0x2cbf230 IGameReligion::lIsTooManyForReligion
-// XP2 test 0x2cbf240 IGameReligion::lFoundPantheon
-// XP2 test 0x2cbf250 IGameReligion::lFoundReligion
-// XP2 test 0x2cbf270 IGameReligion::lAddBuilding

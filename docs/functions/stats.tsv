@@ -76,6 +76,7 @@ rva	implementation	test	status	limits
 0x2b81ed0	c6::stats::Stats::GetBestUnitOfDomain	tests/c6/stats/stats.cpp TestBestUnit	implemented	Resolved CanEverTrain result and definition references
 0x2b820a0	c6::stats::Stats::ChangeWMDCityHits	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2b82640	c6::stats::Stats::GetNumImprovementsOfType	tests/c6/stats/stats.cpp TestPlots	implemented	Supplied map, purchased plots or player improvement list as applicable
+0x2b828b0	c6::stats::Stats::GetNumMyCitiesFollowingSpecificReligion	tests/c6/lua_roster.cpp exercise	implemented	Requires live grant owner and player roster. Missing city manager is empty. Only -1 bypasses lookup.
 0x2b83240	c6::stats::Stats::GetNumGreatWorks	tests/c6/tourism/tourism.cpp work_roster	implemented	Uses Congress visitor_stats for the live player city list and culture queries.
 0x2b835d0	c6::stats::Stats::GetTotalCitiesLostToDisloyalty	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2b835e0	c6::stats::Stats::GetTotalCitiesGainedFromDisloyalty	tests/c6/stats/stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied

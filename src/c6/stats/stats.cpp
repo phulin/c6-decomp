@@ -1,4 +1,5 @@
 #include "c6/stats/stats.hpp"
+#include "c6/map/instance.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "c6/tourism/tourism.hpp"
 #include "c6/relics/relics.hpp"
@@ -1364,79 +1365,23 @@ int Stats::GetNumWMDsOfType(GameCore::WMDTypes eWMD) const {
     ::xp2::unimplemented(0x2b82050);
 }
 
-// XP2 pending 0x2b828b0
+// Linux XP2 RVA 0x2b828b0
 int Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReligion) const {
-    /* XP2 assembly
-    0x2b828b0: push   rbp
-    0x2b828b1: push   r15
-    0x2b828b3: push   r14
-    0x2b828b5: push   r12
-    0x2b828b7: push   rbx
-    0x2b828b8: sub    rsp,0x10
-    0x2b828bc: mov    r14d,esi
-    0x2b828bf: mov    r15,rdi
-    0x2b828c2: cmp    r14d,0xffffffff
-    0x2b828c6: je     2b82987
-    0x2b828cc: mov    rdi,r15
-    0x2b828cf: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b828d4: mov    rdi,rax
-    0x2b828d7: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b828dc: mov    rdi,rax
-    0x2b828df: call   1f08c80 <GameCore::Player::Cities::Begin() const@plt>
-    0x2b828e4: mov    QWORD PTR [rsp+0x8],rax
-    0x2b828e9: mov    rdi,r15
-    0x2b828ec: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b828f1: mov    rdi,rax
-    0x2b828f4: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b828f9: mov    rdi,rax
-    0x2b828fc: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x2b82901: mov    QWORD PTR [rsp],rax
-    0x2b82905: lea    rdi,[rsp+0x8]
-    0x2b8290a: mov    rsi,rsp
-    0x2b8290d: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2b82912: xor    ebp,ebp
-    0x2b82914: test   al,al
-    0x2b82916: je     2b82989
-    0x2b82918: xor    ebp,ebp
-    0x2b8291a: lea    rbx,[rsp+0x8]
-    0x2b8291f: mov    r12,rsp
-    0x2b82922: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2b82930: mov    rdi,rbx
-    0x2b82933: call   1e402a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator->() const@plt>
-    0x2b82938: mov    rdi,rax
-    0x2b8293b: call   1f105c0 <GameCore::City::Instance::GetReligion() const@plt>
-    0x2b82940: mov    rdi,rax
-    0x2b82943: call   1fb8f20 <GameCore::City::Religion::GetMajorityReligion() const@plt>
-    0x2b82948: xor    ecx,ecx
-    0x2b8294a: cmp    eax,r14d
-    0x2b8294d: sete   cl
-    0x2b82950: add    ebp,ecx
-    0x2b82952: mov    rdi,rbx
-    0x2b82955: call   1f360a0 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x2b8295a: mov    rdi,r15
-    0x2b8295d: call   1eeb950 <GameCore::Player::Stats::GetPlayer() const@plt>
-    0x2b82962: mov    rdi,rax
-    0x2b82965: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x2b8296a: mov    rdi,rax
-    0x2b8296d: call   1e216b0 <GameCore::Player::Cities::End() const@plt>
-    0x2b82972: mov    QWORD PTR [rsp],rax
-    0x2b82976: mov    rdi,rbx
-    0x2b82979: mov    rsi,r12
-    0x2b8297c: call   1e9e500 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x2b82981: test   al,al
-    0x2b82983: jne    2b82930
-    0x2b82985: jmp    2b82989
-    0x2b82987: xor    ebp,ebp
-    0x2b82989: mov    eax,ebp
-    0x2b8298b: add    rsp,0x10
-    0x2b8298f: pop    rbx
-    0x2b82990: pop    r12
-    0x2b82992: pop    r14
-    0x2b82994: pop    r15
-    0x2b82996: pop    rbp
-    0x2b82997: ret
-    */
-    ::xp2::unimplemented(0x2b828b0);
+    if (Int(eReligion) == -1) return 0;
+    const auto& owner = required(GetPlayer());
+    const auto& game = required(owner.grants).game;
+    const auto& instance = required(game.GetPlayer(owner.religion.id));
+    const auto* roster = instance.GetCities();
+    // Before turn activation Lua can create cities in the map's shared store.
+    if (!roster && game.GetMap()) {
+        const auto& players = game.GetMap()->GetCities().players;
+        if (const auto it = players.find(instance.GetID()); it != players.end()) roster = &it->second;
+    }
+    if (!roster) return 0;
+    int count = 0;
+    for (auto it = roster->Begin(); it != roster->End(); ++it)
+        if (it->second.GetReligion().GetMajorityReligion() == Int(eReligion)) ++count;
+    return count;
 }
 
 // XP2 pending 0x2b839e0

@@ -408,6 +408,7 @@ struct PlayerReligion {
     void SpreadReligionFromOneCity(Id type, const CityReligion* source, const GameReligion&) const;
     void SpreadMyReligion(const GameReligion&) const;
 
+    [[nodiscard]] const ReligionData* GetReligionCreated(const GameReligion&) const;
     [[nodiscard]] bool HasCreatedReligion(const GameReligion&) const;
     [[nodiscard]] Id GetReligionTypeCreated(const GameReligion&) const;
     [[nodiscard]] std::int32_t GetSpreadModifier() const;
@@ -423,6 +424,7 @@ struct ReligionStats {
     const PlayerReligion& owner;
     const GameReligion& game;
 
+    [[nodiscard]] Id GetNumBeliefsInReligion() const;
     [[nodiscard]] std::int32_t GetNumCitiesFollowingReligion(bool founded_only) const;
     [[nodiscard]] std::int32_t GetNumFollowers(bool founded_only, bool include_minorities) const;
     [[nodiscard]] std::int32_t GetNumForeignCitiesFollowingReligion(bool founded_only) const;
@@ -541,11 +543,8 @@ public:
     // XP2 declaration 0x2a15f30
     // XP2 declaration 0x2a15f80
     void Destruct();
-    // XP2 declaration 0x2a16e70
     bool HasBeenFounded(GameCore::ReligionTypes eReligion) const;
-    // XP2 declaration 0x2a170a0
     bool IsTooManyForReligion(GameCore::BeliefTypes eBelief, GameCore::ReligionTypes eReligion) const;
-    // XP2 declaration 0x2a17120
     int GetNumBeliefsOfClass(unsigned int uiClassHash, GameCore::ReligionTypes eReligion) const;
 };
 

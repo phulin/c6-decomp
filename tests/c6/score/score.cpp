@@ -265,16 +265,17 @@ void TestReligion() {
     game.ever_alive_cities = world;
     c6::religion::ReligionStats stats{a, game};
     p.faith = &stats;
-    Int beliefs[]{2, 4, 6};
-    p.beliefs = beliefs;
-    Check(!p.GetReligionCreated() && p.GetNumBeliefsInReligion() == 0 &&
+    Check(!a.GetReligionCreated(game) && stats.GetNumBeliefsInReligion() == 0 &&
           score.GetRawScore({converted}) == 0, "own majority alone gives no score");
     c6::religion::ReligionData founded[]{{3, 3, {1, 1}}, {1, 2, {0, 0}}};
     game.religions = founded;
-    Check(p.GetReligionCreated() == &founded[1] && p.GetNumBeliefsInReligion() == 3,
+    founded[1].beliefs = {2, 4, 6};
+    Check(a.GetReligionCreated(game) == &founded[1] && stats.GetNumBeliefsInReligion() == 3,
           "beliefs of the founded religion");
     Check(score.GetRawScore({religion}) == 3 && score.GetRawScore({converted}) == 2 &&
           score.GetCategoryScore(3) == 19, "religion score excludes own city from conversions");
+    founded[1].beliefs.push_back(8);
+    Check(score.GetRawScore({religion}) == 4, "score observes a new belief");
 }
 
 void TestScenario() {

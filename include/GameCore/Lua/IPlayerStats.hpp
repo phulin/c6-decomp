@@ -14,24 +14,16 @@ public:
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
     virtual void PushMethods(lua_State * L, int t);
 protected:
-    // XP2 declaration 0x2cdc820
     static int32_t lGetNumCitiesFollowingReligion(lua_State * L);
-    // XP2 declaration 0x2cdc860
     static int32_t lGetNumFollowers(lua_State * L);
-    // XP2 declaration 0x2cdc8a0
     static int32_t lGetNumForeignCitiesFollowingReligion(lua_State * L);
-    // XP2 declaration 0x2cdc8e0
     static int32_t lGetNumForeignFollowers(lua_State * L);
-    // XP2 declaration 0x2cdc920
     static int32_t lGetNumDistrictsFollowingReligion(lua_State * L);
-    // XP2 declaration 0x2cdc970
     static int32_t lGetNumCitiesFollowingReligionWithWonder(lua_State * L);
 public:
     IPlayerStats();
 protected:
-    // XP2 declaration 0x2cdc9d0
     static int32_t lGetNumMyCitiesFollowingSpecificReligion(lua_State * L);
-    // XP2 declaration 0x2cdc9e0
     static int32_t lGetNumBeliefsInReligion(lua_State * L);
     static int32_t lUpdateMaxMeleeStrengthTrained(lua_State * L);
     static int32_t lUpdateMaxRangedStrengthTrained(lua_State * L);

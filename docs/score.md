@@ -24,8 +24,8 @@ order. The stock definitions require both culture pointers and the technology
 manager. The income line additionally requires the treasury and its live
 inputs. Missing required managers throw when queried. Empty views represent
 empty collections. Absent Great People, religion or era bindings represent
-no entries. Bind the same player to religion statistics and provide the
-beliefs of their founded religion separately.
+no entries. Bind the same player to religion statistics. Scoring reads beliefs
+directly from the player’s founded religion.
 
 * Only strictly positive category and line weights cause a raw score query.
   Each line product is computed in single precision and truncated toward

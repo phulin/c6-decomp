@@ -128,7 +128,6 @@ struct Player {
     const Treasury* treasury = nullptr;
     const TreasuryInputs* gold = nullptr;
     const religion::ReligionStats* faith = nullptr;
-    std::span<const Int> beliefs{}; // Belief IDs on the founded religion.
     Int tiles_pillaged = 0;
     Int outgoing_route_capacity = 0;
     std::function<void(Int player)> report_capacity{}; // 0xa5423bfe
@@ -150,8 +149,6 @@ struct Player {
                                             bool pillaged) const;
     [[nodiscard]] Int GetNumDistrictsCompleted(bool specialty, bool replacements) const;
     [[nodiscard]] Int GetNumGreatPeopleEarned() const;
-    [[nodiscard]] Int GetNumBeliefsInReligion() const;
-    [[nodiscard]] const religion::ReligionData* GetReligionCreated() const;
     [[nodiscard]] Int GetNumtTilesPillaged() const;
     [[nodiscard]] Int GetOutgoingRouteCapacity() const;
     void ChangeOutgoingRouteCapacity(Int delta);

@@ -8,9 +8,9 @@ rva	implementation	test	status	limits
 0x2a16910	c6::religion::GameReligion::AddBelief	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Supplied belief definitions and consumers
 0x2a16ab0	c6::religion::GameReligion::EditReligionCreatedByPlayer	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Mutable overload, first matching founder
 0x2a16b20	c6::religion::GameReligion::UpdateCitiesInReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	All living players' cities, diagnostic logging omitted
-0x2a16ed0	c6::religion::GameReligion::HasBeliefEachType	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Supplied class count, type unused
+0x2a16ed0	c6::religion::GameReligion::HasBeliefEachType	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Live class count or supplied standalone count, type unused
 0x2a16f10	c6::religion::GameReligion::IsInSomeReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Direct index comparison
-0x2a16fa0	c6::religion::GameReligion::IsNewTypeForReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Belief class hashes by index
+0x2a16fa0	c6::religion::GameReligion::IsNewTypeForReligion	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Live repository or standalone class hashes by index
 0x2a16fe0	c6::religion::GameReligion::HasBeliefOfClass	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	All matching religion rows
 0x2b610d0	c6::religion::PlayerReligion::ChangeNumBeliefsEarned	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Signed wrap, spent floor, external signal and notification consumers
 0x2b61200	c6::religion::PlayerReligion::SetGreatPersonFounder	tests/c6/religion/found_religion.cpp beliefs_and_counts	implemented	Resolved individual

@@ -79,6 +79,9 @@ rva	implementation	test	status	limits
 0x2a16d60	c6::religion::GameReligion::AddUnit	tests/c6/religion_effects/religion_effects.cpp worship	implemented	-
 0x2a16d90	c6::religion::GameReligion::GetReligion	tests/c6/religion/religion.cpp lookup_and_state	implemented	First matching row in the supplied game religions
 0x2a16e00	c6::religion::GameReligion::GetReligionCreatedByPlayer	tests/c6/religion/religion.cpp lookup_and_state	implemented	First matching founder in the supplied game religions
+0x2a16e70	c6::religion::GameReligion::HasBeenFounded	tests/c6/lua_global_rules.cpp exercise	implemented	Exact type match, including zero and sentinel rows.
+0x2a170a0	c6::religion::GameReligion::IsTooManyForReligion	tests/c6/lua_global_rules.cpp exercise	implemented	Live definition repository with resolved class references. Signed inclusive comparison.
+0x2a17120	c6::religion::GameReligion::GetNumBeliefsOfClass	tests/c6/lua_global_rules.cpp exercise	implemented	All matching rows and repeated beliefs, skipping absent collection entries.
 0x2a171f0	c6::religion::GameReligion::IsEnabledByThisReligion	tests/c6/wonders/wonders.cpp city_requirements	implemented	Building overload. Initialized per-religion enablement lists.
 0x2a17290	c6::religion::GameReligion::IsUnitEnabledByThisReligion	tests/c6/religion_effects/religion_effects.cpp worship	implemented	-
 0x2a17330	c6::religion::GameReligion::UpdateNextReligionForCities	tests/c6/religion/religion.cpp turn_spread	implemented	Supplied living players' city order
