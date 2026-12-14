@@ -1,7 +1,5 @@
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 
-// XP2 test 0x236d290 GrantStrengthPerAdjacentUnitType::GetTypeName
-// XP2 test 0x236d2a0 GrantStrengthPerAdjacentUnitType::GetTypeInfo
 // XP2 test 0x236d2b0 GrantStrengthPerAdjacentUnitType::Initialize
 // XP2 test 0x236d3e0 GrantStrengthPerAdjacentUnitType::AttachModifier
 // XP2 test 0x236d3f0 GrantStrengthPerAdjacentUnitType::DetachModifier

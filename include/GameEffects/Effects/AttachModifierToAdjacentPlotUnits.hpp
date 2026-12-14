@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 
 namespace GameEffects::Effects {

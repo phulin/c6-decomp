@@ -79,6 +79,7 @@ cpp_checks!(game_effects_type_info);
 cpp_checks!(game_effects_objects_congress);
 cpp_checks!(game_effects_allocator);
 cpp_checks!(game_effects_external_types);
+cpp_checks!(game_effects_factories);
 cpp_checks!(game_effects_objects_game);
 cpp_checks!(game_effects_objects_alliance);
 cpp_checks!(game_effects_objects_emergency);
@@ -291,6 +292,12 @@ cpp_checks!(trade_operations);
 #[ignore = "Requires the pinned Linux XP2 image and offline objdump listings"]
 fn allocator_assembly() {
     run(Command::new("python3").arg("tools/allocator_assembly.py"));
+}
+
+#[test]
+#[ignore = "Requires the pinned Linux XP2 image, DWARF, vtables, GNU objdump listings and Clang 18"]
+fn factory_assembly() {
+    run(Command::new("python3").arg("tools/factory_assembly.py"));
 }
 
 #[test]

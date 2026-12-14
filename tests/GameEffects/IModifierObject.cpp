@@ -1,6 +1,5 @@
 #include "GameEffects/IModifierObject.hpp"
 
-// XP2 test 0x241cd60 IModifierObject::IModifierObject
 // XP2 test 0x241ee30 IModifierObject::TryQueryInterface
 // XP2 test 0x241ee70 IModifierObject::TryQueryInterface
 // XP2 test 0x241eeb0 IModifierObject::TryQueryInterface
@@ -30,6 +29,4 @@
 // XP2 test 0x2429510 IModifierObject::QueryInterface
 // XP2 test 0x24296b0 IModifierObject::QueryInterface
 // XP2 test 0x242acf0 IModifierObject::TryQueryInterface
-// XP2 test 0x2439e10 IModifierObject::~IModifierObject
-// XP2 test 0x2439e20 IModifierObject::~IModifierObject
 // XP2 test 0x2be2280 IModifierObject::TryQueryInterface

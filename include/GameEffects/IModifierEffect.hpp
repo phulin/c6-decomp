@@ -6,8 +6,8 @@ namespace GameEffects {
 
 class IModifierEffect {
 public:
-    // XP2 declaration 0x2423800
     IModifierEffect();
+    virtual bool Initialize(const EffectParameters&) = 0;
 };
 
 } // namespace GameEffects

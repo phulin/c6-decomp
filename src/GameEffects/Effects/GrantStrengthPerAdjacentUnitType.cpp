@@ -2,22 +2,13 @@
 
 namespace GameEffects::Effects {
 
-// XP2 pending 0x236d290
+// Linux XP2 RVA 0x236d290
 const char * GrantStrengthPerAdjacentUnitType::GetTypeName() {
-    /* XP2 assembly
-    0x236d290: lea    rax,[rip+0xb2df90]        # 2e9b227 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x5af7>
-    0x236d297: ret
-    */
-    xp2::unimplemented(0x236d290);
+    return "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE";
 }
 
-// XP2 pending 0x236d2a0
-void GrantStrengthPerAdjacentUnitType::GetTypeInfo(GameEffects::TypeInfo & info) {
-    /* XP2 assembly
-    0x236d2a0: ret
-    */
-    xp2::unimplemented(0x236d2a0);
-}
+// Linux XP2 RVA 0x236d2a0
+void GrantStrengthPerAdjacentUnitType::GetTypeInfo(TypeInfo&) {}
 
 // XP2 pending 0x236d2b0
 bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParameters & parameters) {

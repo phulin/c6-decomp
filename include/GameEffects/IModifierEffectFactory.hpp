@@ -6,11 +6,14 @@ namespace GameEffects {
 
 class IModifierEffectFactory {
 public:
-    // XP2 declaration 0x243fa80
     IModifierEffectFactory();
-    // XP2 declaration 0x243fb90
-    // XP2 declaration 0x24b4390
     virtual ~IModifierEffectFactory();
+    virtual EffectTypeId GetTypeId() const = 0;
+    virtual const char* GetTypeName() const = 0;
+    virtual void GetTypeInfo(TypeInfo&) const = 0;
+    virtual bool GetSupportsRemove() const = 0;
+    virtual ModifierEffectReference Create(const EffectParameters&) = 0;
+    virtual ValidateDefinitionResult ValidateDefinition(const ModifierDefinitionReference&) = 0;
 };
 
 } // namespace GameEffects

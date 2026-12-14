@@ -1,40 +1,38 @@
 #pragma once
 
-#include "xp2/types.hpp"
+#include "GameEffects/Factories/Factory.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/IRequirementSetFactory.hpp"
 
 namespace GameEffects::Factories {
 
-template<> class RequirementSetFactory<xp2::Type<"GameEffects::RequirementSets::TestAll">> : public GameEffects::IRequirementSetFactory {
+template<class RequirementSet>
+class RequirementSetFactory : public IRequirementSetFactory {
 public:
-    // XP2 declaration 0x244cd90
-    RequirementSetFactory();
-    // XP2 declaration 0x244d030
-    virtual ~RequirementSetFactory();
-    // XP2 declaration 0x244d050
-    virtual const char * GetTypeName() const;
-    // XP2 declaration 0x244d060
-    virtual void GetTypeInfo(GameEffects::TypeInfo & info) const;
-    // XP2 declaration 0x244d070
-    virtual GameEffects::RequirementSetReference Create(const GameEffects::RequirementSetParameters & parameters);
-    // XP2 declaration 0x244d120
-    virtual GameEffects::ValidateDefinitionResult ValidateDefinition(const GameEffects::RequirementSetDefinitionReference & definition) const;
-};
+    // Linux XP2 template RequirementSetFactory.RequirementSetFactory
+    RequirementSetFactory() = default;
 
-template<> class RequirementSetFactory<xp2::Type<"GameEffects::RequirementSets::TestAny">> : public GameEffects::IRequirementSetFactory {
-public:
-    // XP2 declaration 0x244d560
-    RequirementSetFactory();
-    // XP2 declaration 0x244d650
-    virtual ~RequirementSetFactory();
-    // XP2 declaration 0x244d670
-    virtual const char * GetTypeName() const;
-    // XP2 declaration 0x244d680
-    virtual void GetTypeInfo(GameEffects::TypeInfo & info) const;
-    // XP2 declaration 0x244d690
-    virtual GameEffects::RequirementSetReference Create(const GameEffects::RequirementSetParameters & parameters);
-    // XP2 declaration 0x244d740
-    virtual GameEffects::ValidateDefinitionResult ValidateDefinition(const GameEffects::RequirementSetDefinitionReference & definition) const;
+    // Linux XP2 template RequirementSetFactory.Destroy
+    ~RequirementSetFactory() override = default;
+
+    // Linux XP2 template RequirementSetFactory.GetTypeName
+    const char* GetTypeName() const override { return RequirementSet::GetTypeName(); }
+
+    // Linux XP2 template RequirementSetFactory.GetTypeInfo
+    void GetTypeInfo(TypeInfo& info) const override { RequirementSet::GetTypeInfo(info); }
+
+    // Linux XP2 template RequirementSetFactory.Create
+    RequirementSetReference Create(const RequirementSetParameters& parameters) override {
+        return CreateInitialized<RequirementSet>(parameters);
+    }
+
+    // Linux XP2 template RequirementSetFactory.ValidateDefinition
+    ValidateDefinitionResult ValidateDefinition(const RequirementSetDefinitionReference& definition) const override {
+        if (!definition) return ValidateDefinitionResult::UnknownError;
+        const auto type = c6::initialization::MakeHash(RequirementSet::GetTypeName());
+        return definition->GetTypeId() == type ? ValidateDefinitionResult::Valid
+                                               : ValidateDefinitionResult::UnknownError;
+    }
 };
 
 } // namespace GameEffects::Factories

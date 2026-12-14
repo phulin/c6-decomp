@@ -6,11 +6,12 @@ namespace GameEffects {
 
 class IModifierCollectionFactory {
 public:
-    // XP2 declaration 0x243e130
     IModifierCollectionFactory();
-    // XP2 declaration 0x243e340
-    // XP2 declaration 0x243e350
     virtual ~IModifierCollectionFactory();
+    virtual CollectionTypeId GetTypeId() const = 0;
+    virtual const char* GetTypeName() const = 0;
+    virtual void GetTypeInfo(TypeInfo&) const = 0;
+    virtual ModifierCollectionReference Create(const CollectionParameters&) = 0;
 };
 
 } // namespace GameEffects

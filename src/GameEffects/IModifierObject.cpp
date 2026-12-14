@@ -2,18 +2,8 @@
 
 namespace GameEffects {
 
-// XP2 pending 0x241cd60
-IModifierObject::IModifierObject() {
-    /* XP2 assembly
-    0x241cd60: xorps  xmm0,xmm0
-    0x241cd63: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x241cd67: mov    rax,QWORD PTR [rip+0x16ee042]        # 3b0adb0 <vtable for GameEffects::IModifierObject+0x9a9e8>
-    0x241cd6e: add    rax,0x10
-    0x241cd72: mov    QWORD PTR [rdi],rax
-    0x241cd75: ret
-    */
-    xp2::unimplemented(0x241cd60);
-}
+// Linux XP2 RVA 0x241cd60
+IModifierObject::IModifierObject() = default;
 
 // XP2 pending 0x241ee30
 GameEffects::ICityInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::ICityInterface">) {
@@ -711,18 +701,9 @@ GameEffects::IEmergencyInterface * IModifierObject::TryQueryInterface(xp2::Speci
     xp2::unimplemented(0x242acf0);
 }
 
-// XP2 pending 0x2439e10
-// XP2 pending 0x2439e20
-IModifierObject::~IModifierObject() {
-    /* XP2 assembly
-    0x2439e10: add    rdi,0x8
-    0x2439e14: jmp    1f689e0 <std::__1::weak_ptr<GameEffects::IModifierObject>::~weak_ptr()@plt>
-    */
-    /* XP2 assembly
-    0x2439e20: ud2
-    */
-    xp2::unimplemented(0x2439e10);
-}
+// Linux XP2 RVA 0x2439e10
+// Linux XP2 RVA 0x2439e20
+IModifierObject::~IModifierObject() = default;
 
 // XP2 pending 0x2be2280
 GameEffects::IAllianceInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IAllianceInterface">) {

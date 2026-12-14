@@ -6,11 +6,12 @@ namespace GameEffects {
 
 class IRequirementDefinition {
 public:
-    // XP2 declaration 0x241ecd0
     IRequirementDefinition();
-    // XP2 declaration 0x243a710
-    // XP2 declaration 0x243a720
     virtual ~IRequirementDefinition();
+    virtual const RequirementId& GetId() const = 0;
+    virtual RequirementTypeId GetTypeId() const = 0;
+    virtual const ArgumentList& GetArguments() const = 0;
+    virtual ArgumentList& EditArguments() = 0;
 };
 
 } // namespace GameEffects

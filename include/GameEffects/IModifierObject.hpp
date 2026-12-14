@@ -4,10 +4,8 @@
 
 namespace GameEffects {
 
-// Native base: public std::__1::enable_shared_from_this<GameEffects::IModifierObject>
-class IModifierObject {
+class IModifierObject : public std::enable_shared_from_this<IModifierObject> {
 public:
-    // XP2 declaration 0x241cd60
     IModifierObject();
     // XP2 declaration 0x241ee30
     // DWARF: GameEffects::ICityInterface * TryQueryInterface<GameEffects::ICityInterface>();
@@ -96,12 +94,11 @@ public:
     // XP2 declaration 0x242acf0
     // DWARF: GameEffects::IEmergencyInterface * TryQueryInterface<GameEffects::IEmergencyInterface>();
     GameEffects::IEmergencyInterface * TryQueryInterface(xp2::Specialization<"GameEffects::IEmergencyInterface">);
-    // XP2 declaration 0x2439e10
-    // XP2 declaration 0x2439e20
     virtual ~IModifierObject();
     // XP2 declaration 0x2be2280
     // DWARF: GameEffects::IAllianceInterface * TryQueryInterface<GameEffects::IAllianceInterface>();
     GameEffects::IAllianceInterface * TryQueryInterface(xp2::Specialization<"GameEffects::IAllianceInterface">);
+    virtual int GetInstanceId() const = 0;
 };
 
 } // namespace GameEffects

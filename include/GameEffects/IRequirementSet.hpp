@@ -4,14 +4,11 @@
 
 namespace GameEffects {
 
-// Native base: public std::__1::enable_shared_from_this<GameEffects::IRequirementSet>
-class IRequirementSet {
+class IRequirementSet : public std::enable_shared_from_this<IRequirementSet> {
 public:
-    // XP2 declaration 0x241d7d0
     IRequirementSet();
-    // XP2 declaration 0x243a180
-    // XP2 declaration 0x243a190
     virtual ~IRequirementSet();
+    virtual bool Initialize(const RequirementSetParameters&) = 0;
 };
 
 } // namespace GameEffects

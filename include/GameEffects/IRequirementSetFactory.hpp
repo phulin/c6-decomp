@@ -6,11 +6,12 @@ namespace GameEffects {
 
 class IRequirementSetFactory {
 public:
-    // XP2 declaration 0x244d010
     IRequirementSetFactory();
-    // XP2 declaration 0x244d020
-    // XP2 declaration 0x244d160
     virtual ~IRequirementSetFactory();
+    virtual const char* GetTypeName() const = 0;
+    virtual void GetTypeInfo(TypeInfo&) const = 0;
+    virtual RequirementSetReference Create(const RequirementSetParameters&) = 0;
+    virtual ValidateDefinitionResult ValidateDefinition(const RequirementSetDefinitionReference&) const = 0;
 };
 
 } // namespace GameEffects

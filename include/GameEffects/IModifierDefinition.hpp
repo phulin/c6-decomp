@@ -4,14 +4,11 @@
 
 namespace GameEffects {
 
-// Native base: public std::__1::enable_shared_from_this<GameEffects::IModifierDefinition>
-class IModifierDefinition {
+class IModifierDefinition : public std::enable_shared_from_this<IModifierDefinition> {
 public:
-    // XP2 declaration 0x241ea00
     IModifierDefinition();
-    // XP2 declaration 0x243a640
-    // XP2 declaration 0x243a650
     virtual ~IModifierDefinition();
+    virtual const ModifierId& GetId() const = 0;
 };
 
 } // namespace GameEffects

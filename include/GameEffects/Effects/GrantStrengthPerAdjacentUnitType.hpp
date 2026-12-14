@@ -7,9 +7,7 @@ namespace GameEffects::Effects {
 
 class GrantStrengthPerAdjacentUnitType : public GameEffects::IModifierEffect {
 public:
-    // XP2 declaration 0x236d290
     static const char * GetTypeName();
-    // XP2 declaration 0x236d2a0
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x236d2b0
     virtual bool Initialize(const GameEffects::EffectParameters & parameters);

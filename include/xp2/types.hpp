@@ -4,6 +4,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <vector>
 
 namespace c6::requirements { enum State : std::int32_t; }
 
@@ -7528,6 +7530,10 @@ namespace GameCore::YieldMonitor {
 using Instance = c6::yield_monitor::Instance;
 }
 
+namespace GameEffects::Memory {
+template<class> class Allocator;
+}
+
 namespace GameEffects {
 using ArgumentDefinition = c6::modifiers::ArgumentDefinition;
 using ArgumentFunction = c6::modifiers::ArgumentFunction;
@@ -7602,28 +7608,35 @@ enum class PlayerSubType : int;
 using RequirementState = c6::requirements::State;
 enum class SubRequirementState : int;
 enum class UnitSubType : int;
-enum class ValidateDefinitionResult : int;
+enum class ValidateDefinitionResult : int {
+    Valid = 0,
+    NotSupported = 1,
+    InvalidArguments = 2,
+    InvalidRequirements = 3,
+    UnknownError = 4,
+    MissingDefinition = 5,
+};
 struct AllianceReference {};
-struct ArgumentList {};
+using ArgumentList = std::vector<ArgumentDefinition, Memory::Allocator<ArgumentDefinition>>;
 struct ArgumentNumeric {};
 struct ArgumentString {};
 struct Arguments {};
 struct BeliefReference {};
 struct CityReference {};
-struct CollectionTypeId {};
+using CollectionTypeId = std::uint32_t;
 struct DistrictReference {};
-struct EffectTypeId {};
+using EffectTypeId = std::uint32_t;
 struct EmergencyReference {};
 struct GameEventHandler {};
 struct GameReference {};
 struct LocalizedString {};
-struct ModifierCollectionReference {};
-struct ModifierDefinitionReference {};
+using ModifierCollectionReference = std::shared_ptr<IModifierCollection>;
+using ModifierDefinitionReference = std::shared_ptr<IModifierDefinition>;
 struct ModifierDefinitionReferenceList {};
-struct ModifierEffectReference {};
+using ModifierEffectReference = std::shared_ptr<IModifierEffect>;
 struct ModifierFlags {};
 struct ModifierId {};
-struct ModifierObjectReference {};
+using ModifierObjectReference = std::shared_ptr<IModifierObject>;
 struct ModifierObjectReferenceList {};
 struct ModifierObjectTypeId {};
 struct ModifierReference {};
@@ -7632,15 +7645,15 @@ struct ModifierTypeId {};
 struct PlayerReference {};
 struct PlotIndex {};
 struct PlotReference {};
-struct RequirementDefinitionReference {};
+using RequirementDefinitionReference = std::shared_ptr<IRequirementDefinition>;
 struct RequirementId {};
-struct RequirementReference {};
+using RequirementReference = std::shared_ptr<IRequirement>;
 struct RequirementReferenceList {};
-struct RequirementSetDefinitionReference {};
+using RequirementSetDefinitionReference = std::shared_ptr<IRequirementSetDefinition>;
 struct RequirementSetId {};
-struct RequirementSetReference {};
-struct RequirementSetTypeId {};
-struct RequirementTypeId {};
+using RequirementSetReference = std::shared_ptr<IRequirementSet>;
+using RequirementSetTypeId = std::uint32_t;
+using RequirementTypeId = std::uint32_t;
 struct Signal {};
 struct SignalWithObject {};
 struct TypeInfo;
@@ -8515,10 +8528,6 @@ enum class LexicalType : int;
 
 namespace GameEffects::Logging {
 enum class LogPriority : int;
-}
-
-namespace GameEffects::Memory {
-template<class> class Allocator;
 }
 
 namespace GameEffects::Modifiers {
