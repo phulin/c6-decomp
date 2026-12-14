@@ -11,7 +11,6 @@
 // XP2 test 0x2ca3700 ICityBuildQueue::lHasDistrictBeenPlaced
 // XP2 test 0x2ca3750 ICityBuildQueue::lCreateBuilding
 // XP2 test 0x2ca37d0 ICityBuildQueue::lCreateIncompleteBuilding
-// XP2 test 0x2ca3880 ICityBuildQueue::lCreateDistrict
 // XP2 test 0x2ca3900 ICityBuildQueue::lCreateIncompleteDistrict
 // XP2 test 0x2ca39b0 ICityBuildQueue::lRemoveBuilding
 // XP2 test 0x2ca39f0 ICityBuildQueue::lRemoveDistrict

@@ -12,9 +12,7 @@ public:
     static GameCore::City::Manager * GetInstance(lua_State *, int);
     virtual void RegisterMembers(lua_State * L);
 protected:
-    // XP2 declaration 0x2ca5950
     static int32_t lGetCity(lua_State * L);
-    // XP2 declaration 0x2ca5a00
     static int32_t lGetCityAt(lua_State * L);
     // XP2 declaration 0x2ca5a60
     static int32_t lDestroyCity(lua_State * L);
@@ -22,13 +20,9 @@ protected:
     static int32_t lTransferCity(lua_State * L);
     // XP2 declaration 0x2ca5ba0
     static int32_t lTransferCityToFreeCities(lua_State * L);
-    // XP2 declaration 0x2ca5c00
     static int32_t lSetAsCapital(lua_State * L);
-    // XP2 declaration 0x2ca5c30
     static int32_t lSetAsOriginalCapital(lua_State * L);
-    // XP2 declaration 0x2ca5c60
     static int32_t lGetDistrict(lua_State * L);
-    // XP2 declaration 0x2ca5d10
     static int32_t lGetDistrictAt(lua_State * L);
     // XP2 declaration 0x2ca5d70
     static int32_t lDestroyDistrict(lua_State * L);

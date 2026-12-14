@@ -53,6 +53,7 @@ fn lua_templates() {
     run(&mut Command::new(build().join("check_lua_registration")));
     run(&mut Command::new(build().join("check_lua_script_map")));
     run(&mut Command::new(build().join("check_lua_properties")));
+    run(&mut Command::new(build().join("check_lua_city")));
 }
 
 cpp_checks!(utilities);

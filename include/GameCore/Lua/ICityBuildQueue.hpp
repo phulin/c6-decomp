@@ -33,7 +33,6 @@ protected:
     static int32_t lCreateBuilding(lua_State * L);
     // XP2 declaration 0x2ca37d0
     static int32_t lCreateIncompleteBuilding(lua_State * L);
-    // XP2 declaration 0x2ca3880
     static int32_t lCreateDistrict(lua_State * L);
     // XP2 declaration 0x2ca3900
     static int32_t lCreateIncompleteDistrict(lua_State * L);

@@ -1,6 +1,24 @@
 #include "GameCore/Lua/ICityManager.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/IDistrict.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "c6/district_placement.hpp"
+#include "c6/growth_effects/growth_effects.hpp"
 
 namespace GameCore::Lua {
+
+namespace {
+c6::NotificationTarget componentArgument(lua_State* L) {
+    const int count = lua_gettop(L);
+    c6::NotificationTarget key{};
+    if (count > 0 && !::Lua::Details::Get(L, &key, 1) && count == 2) {
+        key.SetPlayer(int(lua_tointeger(L, 1)));
+        key.SetID(unsigned(lua_tointeger(L, 2)));
+    }
+    return key;
+}
+} // namespace
 
 // Linux XP2 RVA 0x2ca57e0
 void ICityManager::Register(lua_State* L) {
@@ -31,103 +49,24 @@ void ICityManager::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lDestroyDistrict, "DestroyDistrict");
 }
 
-// XP2 pending 0x2ca5950
-int32_t ICityManager::lGetCity(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5950: push   rbp
-    0x2ca5951: push   r15
-    0x2ca5953: push   r14
-    0x2ca5955: push   rbx
-    0x2ca5956: push   rax
-    0x2ca5957: mov    rbx,rdi
-    0x2ca595a: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ca595f: mov    ebp,eax
-    0x2ca5961: xor    r14d,r14d
-    0x2ca5964: test   ebp,ebp
-    0x2ca5966: jle    2ca59e7
-    0x2ca5968: mov    r15,rsp
-    0x2ca596b: mov    rdi,r15
-    0x2ca596e: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x2ca5973: mov    edx,0x1
-    0x2ca5978: mov    rdi,rbx
-    0x2ca597b: mov    rsi,r15
-    0x2ca597e: call   1e137c0 <Lua::Details::Get(lua_State*, GameCore::Player::ComponentID*, int)@plt>
-    0x2ca5983: cmp    ebp,0x2
-    0x2ca5986: jne    2ca59bd
-    0x2ca5988: test   al,al
-    0x2ca598a: jne    2ca59bd
-    0x2ca598c: mov    esi,0x1
-    0x2ca5991: mov    rdi,rbx
-    0x2ca5994: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca5999: mov    rbp,rsp
-    0x2ca599c: mov    rdi,rbp
-    0x2ca599f: mov    esi,eax
-    0x2ca59a1: call   1e080d0 <GameCore::Player::ComponentID::SetPlayer(GameCore::PlayerTypes)@plt>
-    0x2ca59a6: mov    esi,0x2
-    0x2ca59ab: mov    rdi,rbx
-    0x2ca59ae: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca59b3: mov    rdi,rbp
-    0x2ca59b6: mov    esi,eax
-    0x2ca59b8: call   1f44d40 <GameCore::Player::ComponentID::SetID(unsigned int)@plt>
-    0x2ca59bd: mov    rdi,rsp
-    0x2ca59c0: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x2ca59c5: test   al,al
-    0x2ca59c7: je     2ca59e7
-    0x2ca59c9: mov    rdi,rsp
-    0x2ca59cc: call   1f70cd0 <GameCore::City::CManager::EditCity(GameCore::Player::ComponentID const&)@plt>
-    0x2ca59d1: test   rax,rax
-    0x2ca59d4: je     2ca59e7
-    0x2ca59d6: mov    rdi,rbx
-    0x2ca59d9: mov    rsi,rax
-    0x2ca59dc: call   1e74570 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::Push(lua_State*, GameCore::City::Instance*)@plt>
-    0x2ca59e1: mov    r14d,0x1
-    0x2ca59e7: mov    eax,r14d
-    0x2ca59ea: add    rsp,0x8
-    0x2ca59ee: pop    rbx
-    0x2ca59ef: pop    r14
-    0x2ca59f1: pop    r15
-    0x2ca59f3: pop    rbp
-    0x2ca59f4: ret
-    */
-    xp2::unimplemented(0x2ca5950);
+// Linux XP2 RVA 0x2ca5950
+int32_t ICityManager::lGetCity(lua_State* L) {
+    const auto key = componentArgument(L);
+    if (!key.IsValid()) return 0;
+    auto* result = c6::growth_effects::EditCity(ScriptMapBindings::Get(L).map.world.build, key);
+    if (!result) return 0;
+    ICity::Push(L, result);
+    return 1;
 }
 
-// XP2 pending 0x2ca5a00
-int32_t ICityManager::lGetCityAt(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5a00: push   r15
-    0x2ca5a02: push   r14
-    0x2ca5a04: push   rbx
-    0x2ca5a05: sub    rsp,0x10
-    0x2ca5a09: mov    r14,rdi
-    0x2ca5a0c: lea    r15,[rsp+0x8]
-    0x2ca5a11: mov    rdi,r15
-    0x2ca5a14: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ca5a19: xor    ebx,ebx
-    0x2ca5a1b: mov    edx,0x1
-    0x2ca5a20: xor    ecx,ecx
-    0x2ca5a22: xor    r8d,r8d
-    0x2ca5a25: mov    rdi,r14
-    0x2ca5a28: mov    rsi,r15
-    0x2ca5a2b: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ca5a30: test   al,al
-    0x2ca5a32: je     2ca5a53
-    0x2ca5a34: lea    rdi,[rsp+0x8]
-    0x2ca5a39: call   1e0c590 <GameCore::City::CManager::EditCityAt(GameCore::PlotCoord const&)@plt>
-    0x2ca5a3e: test   rax,rax
-    0x2ca5a41: je     2ca5a53
-    0x2ca5a43: mov    rdi,r14
-    0x2ca5a46: mov    rsi,rax
-    0x2ca5a49: call   1e74570 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::Push(lua_State*, GameCore::City::Instance*)@plt>
-    0x2ca5a4e: mov    ebx,0x1
-    0x2ca5a53: mov    eax,ebx
-    0x2ca5a55: add    rsp,0x10
-    0x2ca5a59: pop    rbx
-    0x2ca5a5a: pop    r14
-    0x2ca5a5c: pop    r15
-    0x2ca5a5e: ret
-    */
-    xp2::unimplemented(0x2ca5a00);
+// Linux XP2 RVA 0x2ca5a00
+int32_t ICityManager::lGetCityAt(lua_State* L) {
+    auto location = c6::PlotCoord::Default();
+    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
+    auto* result = c6::map::CityManager{ScriptMapBindings::Get(L).map.world}.EditCityAt(location);
+    if (!result) return 0;
+    ICity::Push(L, result);
+    return 1;
 }
 
 // XP2 pending 0x2ca5a60
@@ -273,141 +212,42 @@ int32_t ICityManager::lTransferCityToFreeCities(lua_State * L) {
     xp2::unimplemented(0x2ca5ba0);
 }
 
-// XP2 pending 0x2ca5c00
-int32_t ICityManager::lSetAsCapital(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5c00: push   rax
-    0x2ca5c01: mov    esi,0x1
-    0x2ca5c06: xor    edx,edx
-    0x2ca5c08: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca5c0d: test   rax,rax
-    0x2ca5c10: je     2ca5c1f
-    0x2ca5c12: mov    esi,0x1
-    0x2ca5c17: mov    rdi,rax
-    0x2ca5c1a: call   1e6fdf0 <GameCore::City::Instance::SetAsCapital(bool)@plt>
-    0x2ca5c1f: xor    eax,eax
-    0x2ca5c21: pop    rcx
-    0x2ca5c22: ret
-    */
-    xp2::unimplemented(0x2ca5c00);
+// Linux XP2 RVA 0x2ca5c00
+int32_t ICityManager::lSetAsCapital(lua_State* L) {
+    if (auto* city = ICity::GetInstance(L, 1, false))
+        ScriptMapBindings::Get(L).map.world.build.game.SetAsCapital(*city, true);
+    return 0;
 }
 
-// XP2 pending 0x2ca5c30
-int32_t ICityManager::lSetAsOriginalCapital(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5c30: push   rax
-    0x2ca5c31: mov    esi,0x1
-    0x2ca5c36: xor    edx,edx
-    0x2ca5c38: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca5c3d: test   rax,rax
-    0x2ca5c40: je     2ca5c4f
-    0x2ca5c42: mov    esi,0x1
-    0x2ca5c47: mov    rdi,rax
-    0x2ca5c4a: call   1f0d6b0 <GameCore::City::Instance::SetAsOriginalCapital(bool)@plt>
-    0x2ca5c4f: xor    eax,eax
-    0x2ca5c51: pop    rcx
-    0x2ca5c52: ret
-    */
-    xp2::unimplemented(0x2ca5c30);
+// Linux XP2 RVA 0x2ca5c30
+int32_t ICityManager::lSetAsOriginalCapital(lua_State* L) {
+    if (auto* city = ICity::GetInstance(L, 1, false))
+        ScriptMapBindings::Get(L).map.world.build.game.SetAsOriginalCapital(*city, true);
+    return 0;
 }
 
-// XP2 pending 0x2ca5c60
-int32_t ICityManager::lGetDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5c60: push   rbp
-    0x2ca5c61: push   r15
-    0x2ca5c63: push   r14
-    0x2ca5c65: push   rbx
-    0x2ca5c66: push   rax
-    0x2ca5c67: mov    rbx,rdi
-    0x2ca5c6a: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ca5c6f: mov    ebp,eax
-    0x2ca5c71: xor    r14d,r14d
-    0x2ca5c74: test   ebp,ebp
-    0x2ca5c76: jle    2ca5cf7
-    0x2ca5c78: mov    r15,rsp
-    0x2ca5c7b: mov    rdi,r15
-    0x2ca5c7e: call   1ec5980 <GameCore::Player::ComponentID::ComponentID()@plt>
-    0x2ca5c83: mov    edx,0x1
-    0x2ca5c88: mov    rdi,rbx
-    0x2ca5c8b: mov    rsi,r15
-    0x2ca5c8e: call   1e137c0 <Lua::Details::Get(lua_State*, GameCore::Player::ComponentID*, int)@plt>
-    0x2ca5c93: cmp    ebp,0x2
-    0x2ca5c96: jne    2ca5ccd
-    0x2ca5c98: test   al,al
-    0x2ca5c9a: jne    2ca5ccd
-    0x2ca5c9c: mov    esi,0x1
-    0x2ca5ca1: mov    rdi,rbx
-    0x2ca5ca4: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca5ca9: mov    rbp,rsp
-    0x2ca5cac: mov    rdi,rbp
-    0x2ca5caf: mov    esi,eax
-    0x2ca5cb1: call   1e080d0 <GameCore::Player::ComponentID::SetPlayer(GameCore::PlayerTypes)@plt>
-    0x2ca5cb6: mov    esi,0x2
-    0x2ca5cbb: mov    rdi,rbx
-    0x2ca5cbe: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca5cc3: mov    rdi,rbp
-    0x2ca5cc6: mov    esi,eax
-    0x2ca5cc8: call   1f44d40 <GameCore::Player::ComponentID::SetID(unsigned int)@plt>
-    0x2ca5ccd: mov    rdi,rsp
-    0x2ca5cd0: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x2ca5cd5: test   al,al
-    0x2ca5cd7: je     2ca5cf7
-    0x2ca5cd9: mov    rdi,rsp
-    0x2ca5cdc: call   1e5fb60 <GameCore::City::CManager::EditDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x2ca5ce1: test   rax,rax
-    0x2ca5ce4: je     2ca5cf7
-    0x2ca5ce6: mov    rdi,rbx
-    0x2ca5ce9: mov    rsi,rax
-    0x2ca5cec: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca5cf1: mov    r14d,0x1
-    0x2ca5cf7: mov    eax,r14d
-    0x2ca5cfa: add    rsp,0x8
-    0x2ca5cfe: pop    rbx
-    0x2ca5cff: pop    r14
-    0x2ca5d01: pop    r15
-    0x2ca5d03: pop    rbp
-    0x2ca5d04: ret
-    */
-    xp2::unimplemented(0x2ca5c60);
+// Linux XP2 RVA 0x2ca5c60
+int32_t ICityManager::lGetDistrict(lua_State* L) {
+    const auto key = componentArgument(L);
+    if (!key.IsValid()) return 0;
+    auto* districts = ScriptMapBindings::Get(L).districts;
+    if (!districts) return luaL_error(L, "Missing district manager.");
+    auto* result = districts->EditDistrict(key);
+    if (!result) return 0;
+    IDistrict::Push(L, result);
+    return 1;
 }
 
-// XP2 pending 0x2ca5d10
-int32_t ICityManager::lGetDistrictAt(lua_State * L) {
-    /* XP2 assembly
-    0x2ca5d10: push   r15
-    0x2ca5d12: push   r14
-    0x2ca5d14: push   rbx
-    0x2ca5d15: sub    rsp,0x10
-    0x2ca5d19: mov    r14,rdi
-    0x2ca5d1c: lea    r15,[rsp+0x8]
-    0x2ca5d21: mov    rdi,r15
-    0x2ca5d24: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ca5d29: xor    ebx,ebx
-    0x2ca5d2b: mov    edx,0x1
-    0x2ca5d30: xor    ecx,ecx
-    0x2ca5d32: xor    r8d,r8d
-    0x2ca5d35: mov    rdi,r14
-    0x2ca5d38: mov    rsi,r15
-    0x2ca5d3b: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ca5d40: test   al,al
-    0x2ca5d42: je     2ca5d63
-    0x2ca5d44: lea    rdi,[rsp+0x8]
-    0x2ca5d49: call   1f68720 <GameCore::City::CManager::EditDistrictAt(GameCore::PlotCoord const&)@plt>
-    0x2ca5d4e: test   rax,rax
-    0x2ca5d51: je     2ca5d63
-    0x2ca5d53: mov    rdi,r14
-    0x2ca5d56: mov    rsi,rax
-    0x2ca5d59: call   1e0baf0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::Push(lua_State*, GameCore::District::Instance*)@plt>
-    0x2ca5d5e: mov    ebx,0x1
-    0x2ca5d63: mov    eax,ebx
-    0x2ca5d65: add    rsp,0x10
-    0x2ca5d69: pop    rbx
-    0x2ca5d6a: pop    r14
-    0x2ca5d6c: pop    r15
-    0x2ca5d6e: ret
-    */
-    xp2::unimplemented(0x2ca5d10);
+// Linux XP2 RVA 0x2ca5d10
+int32_t ICityManager::lGetDistrictAt(lua_State* L) {
+    auto location = c6::PlotCoord::Default();
+    if (!Utility::GetPlotLocation(L, &location, 1, 0, nullptr)) return 0;
+    auto* districts = ScriptMapBindings::Get(L).districts;
+    if (!districts) return luaL_error(L, "Missing district manager.");
+    auto* result = districts->EditDistrictAt(location);
+    if (!result) return 0;
+    IDistrict::Push(L, result);
+    return 1;
 }
 
 // XP2 pending 0x2ca5d70

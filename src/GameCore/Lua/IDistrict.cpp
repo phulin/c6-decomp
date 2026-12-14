@@ -1,6 +1,10 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/production.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
+#include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
+#include "c6/district_placement.hpp"
 
 namespace GameCore::Lua {
 
@@ -94,33 +98,14 @@ int32_t IDistrict::lSetPillaged(lua_State * L) {
     xp2::unimplemented(0x2cabd90);
 }
 
-// XP2 pending 0x2cabe00
-int32_t IDistrict::lGetCity(lua_State * L) {
-    /* XP2 assembly
-    0x2cabe00: push   rbp
-    0x2cabe01: push   rbx
-    0x2cabe02: push   rax
-    0x2cabe03: mov    rbx,rdi
-    0x2cabe06: mov    ebp,0x1
-    0x2cabe0b: mov    esi,0x1
-    0x2cabe10: mov    edx,0x1
-    0x2cabe15: call   1e71be0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict, GameCore::District::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2cabe1a: test   rax,rax
-    0x2cabe1d: je     2cabe34
-    0x2cabe1f: mov    rdi,rax
-    0x2cabe22: call   1e8ff30 <GameCore::District::Instance::GetCity() const@plt>
-    0x2cabe27: mov    rdi,rbx
-    0x2cabe2a: mov    rsi,rax
-    0x2cabe2d: call   1e74570 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::Push(lua_State*, GameCore::City::Instance*)@plt>
-    0x2cabe32: jmp    2cabe36
-    0x2cabe34: xor    ebp,ebp
-    0x2cabe36: mov    eax,ebp
-    0x2cabe38: add    rsp,0x8
-    0x2cabe3c: pop    rbx
-    0x2cabe3d: pop    rbp
-    0x2cabe3e: ret
-    */
-    xp2::unimplemented(0x2cabe00);
+// Linux XP2 RVA 0x2cabe00
+int32_t IDistrict::lGetCity(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    if (!district) return 0;
+    auto* world = ScriptMapBindings::Get(L).districts;
+    if (!world) return luaL_error(L, "Missing district manager.");
+    ICity::Push(L, const_cast<c6::found_city::Record*>(district->GetCity(*world)));
+    return 1;
 }
 
 // XP2 pending 0x2cabe40
@@ -200,104 +185,82 @@ int32_t IDistrict::lSetProperty(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cabf40
-int32_t IDistrict::lGetX(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf40: mov    rsi,QWORD PTR [rip+0xe605b9]        # 3b0c500 <GameCore::District::Instance::GetX() const+0xe6d2a0>
-    0x2cabf47: xor    edx,edx
-    0x2cabf49: jmp    1e04e10 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf40);
+// Linux XP2 RVA 0x2cabf40
+int32_t IDistrict::lGetX(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    Args::pushValue(L, district->GetX(ScriptMapBindings::Get(L).map.world.grid));
+    return 1;
 }
 
-// XP2 pending 0x2cabf50
-int32_t IDistrict::lGetY(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf50: mov    rsi,QWORD PTR [rip+0xe657d9]        # 3b11730 <GameCore::District::Instance::GetY() const+0xe724c0>
-    0x2cabf57: xor    edx,edx
-    0x2cabf59: jmp    1e04e10 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf50);
+// Linux XP2 RVA 0x2cabf50
+int32_t IDistrict::lGetY(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    Args::pushValue(L, district->GetY(ScriptMapBindings::Get(L).map.world.grid));
+    return 1;
 }
 
-// XP2 pending 0x2cabf60
-int32_t IDistrict::lGetID(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf60: mov    rsi,QWORD PTR [rip+0xe742b9]        # 3b20220 <GameCore::District::Instance::GetID() const+0x197cb60>
-    0x2cabf67: xor    edx,edx
-    0x2cabf69: jmp    1ec61b0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<unsigned int>(lua_State*, unsigned int (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf60);
+// Linux XP2 RVA 0x2cabf60
+int32_t IDistrict::lGetID(lua_State* L) {
+    return BasicLuaMethod(L, &c6::DistrictWork::GetID);
 }
 
-// XP2 pending 0x2cabf70
-int32_t IDistrict::lIsComplete(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf70: mov    rsi,QWORD PTR [rip+0xe66ba9]        # 3b12b20 <GameCore::District::Instance::IsComplete() const+0x1b30670>
-    0x2cabf77: xor    edx,edx
-    0x2cabf79: jmp    1f903a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf70);
+// Linux XP2 RVA 0x2cabf70
+int32_t IDistrict::lIsComplete(lua_State* L) {
+    return BasicLuaMethod(L, &c6::DistrictWork::IsComplete);
 }
 
-// XP2 pending 0x2cabf80
-int32_t IDistrict::lIsPillaged(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf80: mov    rsi,QWORD PTR [rip+0xe63c49]        # 3b0fbd0 <GameCore::District::Instance::IsPillaged() const+0x11f10b0>
-    0x2cabf87: xor    edx,edx
-    0x2cabf89: jmp    1f903a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf80);
+// Linux XP2 RVA 0x2cabf80
+int32_t IDistrict::lIsPillaged(lua_State* L) {
+    return BasicLuaMethod(L, &c6::DistrictWork::IsPillaged);
 }
 
-// XP2 pending 0x2cabf90
-int32_t IDistrict::lGetOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2cabf90: mov    rsi,QWORD PTR [rip+0xe60d81]        # 3b0cd18 <GameCore::District::Instance::GetOwner() const+0x11ee6a8>
-    0x2cabf97: xor    edx,edx
-    0x2cabf99: jmp    1eab530 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<GameCore::PlayerTypes>(lua_State*, GameCore::PlayerTypes (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabf90);
+// Linux XP2 RVA 0x2cabf90
+int32_t IDistrict::lGetOwner(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    Args::pushValue(L, district->GetOwner(ScriptMapBindings::Get(L).map.world.build.yields));
+    return 1;
 }
 
-// XP2 pending 0x2cabfa0
-int32_t IDistrict::lGetType(lua_State * L) {
-    /* XP2 assembly
-    0x2cabfa0: mov    rsi,QWORD PTR [rip+0xe6cd51]        # 3b18cf8 <GameCore::District::Instance::GetType() const+0x1b33528>
-    0x2cabfa7: xor    edx,edx
-    0x2cabfa9: jmp    1f279a0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<GameCore::DistrictTypes>(lua_State*, GameCore::DistrictTypes (GameCore::District::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cabfa0);
+// Linux XP2 RVA 0x2cabfa0
+int32_t IDistrict::lGetType(lua_State* L) {
+    return BasicLuaMethod(L, &c6::DistrictWork::GetType);
 }
 
-// XP2 pending 0x2cabfb0
-int32_t IDistrict::lGetDamage(lua_State * L) {
-    /* XP2 assembly
-    0x2cabfb0: mov    rsi,QWORD PTR [rip+0xe70089]        # 3b1c040 <GameCore::District::Instance::GetDamage(GameCore::DefenseTypes) const+0x11fc8e0>
-    0x2cabfb7: xor    edx,edx
-    0x2cabfb9: jmp    1f92050 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<int, GameCore::DefenseTypes>(lua_State*, int (GameCore::District::Instance::*)(GameCore::DefenseTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2cabfb0);
+// Linux XP2 RVA 0x2cabfb0
+int32_t IDistrict::lGetDamage(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    const auto defense = Args::toValue<unsigned>(L, 2);
+    if (!district->combat) return luaL_error(L, "Missing district combat state.");
+    Args::pushValue(L, district->combat->GetDamage(defense));
+    return 1;
 }
 
-// XP2 pending 0x2cabfc0
-int32_t IDistrict::lSetDamage(lua_State * L) {
-    /* XP2 assembly
-    0x2cabfc0: mov    rsi,QWORD PTR [rip+0xe5a569]        # 3b06530 <GameCore::District::Instance::SetDamage(GameCore::DefenseTypes, int)+0x11e6da0>
-    0x2cabfc7: xor    edx,edx
-    0x2cabfc9: jmp    1fa26e0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<GameCore::DefenseTypes, int>(lua_State*, void (GameCore::District::Instance::*)(GameCore::DefenseTypes, int))@plt>
-    */
-    xp2::unimplemented(0x2cabfc0);
+// Linux XP2 RVA 0x2cabfc0
+int32_t IDistrict::lSetDamage(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    const auto defense = Args::toValue<unsigned>(L, 2);
+    const int amount = Args::toValue<int>(L, 3);
+    if (!district->combat) return luaL_error(L, "Missing district combat state.");
+    auto& map = ScriptMapBindings::Get(L).map.world;
+    auto* transfers = map.build.game.transfers;
+    if (!transfers || !transfers->damage) return luaL_error(L, "Missing district damage effects.");
+    district->combat->SetDamage(defense, amount, *transfers->damage);
+    return 0;
 }
 
-// XP2 pending 0x2cabfd0
-int32_t IDistrict::lChangeDamage(lua_State * L) {
-    /* XP2 assembly
-    0x2cabfd0: mov    rsi,QWORD PTR [rip+0xe70fa9]        # 3b1cf80 <GameCore::District::Instance::ChangeDamage(GameCore::DefenseTypes, int, GameCore::PlayerTypes)+0x11fd740>
-    0x2cabfd7: xor    edx,edx
-    0x2cabfd9: jmp    1e25460 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IDistrict, GameCore::District::Instance>::BasicLuaMethod<GameCore::DefenseTypes, int, GameCore::PlayerTypes>(lua_State*, void (GameCore::District::Instance::*)(GameCore::DefenseTypes, int, GameCore::PlayerTypes))@plt>
-    */
-    xp2::unimplemented(0x2cabfd0);
+// Linux XP2 RVA 0x2cabfd0
+int32_t IDistrict::lChangeDamage(lua_State* L) {
+    auto* district = GetInstance(L, 1);
+    const auto defense = Args::toValue<unsigned>(L, 2);
+    const int amount = Args::toValue<int>(L, 3);
+    const int attacker = Args::toValue<int>(L, 4);
+    if (!district->combat) return luaL_error(L, "Missing district combat state.");
+    auto& map = ScriptMapBindings::Get(L).map.world;
+    auto* transfers = map.build.game.transfers;
+    if (!transfers || !transfers->damage) return luaL_error(L, "Missing district damage effects.");
+    district->combat->ChangeDamage(defense, amount, attacker, map.game.GetCurrentGameTurn(),
+                                   *transfers->damage);
+    return 0;
 }
 
 // XP2 pending 0x2cabfe0

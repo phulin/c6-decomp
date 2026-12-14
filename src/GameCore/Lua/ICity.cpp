@@ -1,6 +1,11 @@
 #include "GameCore/Lua/Utility/functions.hpp"
 #include "c6/found_city/found_city.hpp"
 #include "GameCore/Lua/ICity.hpp"
+#include "GameCore/Lua/ICityBuildQueue.hpp"
+#include "GameCore/Lua/ICityCitizens.hpp"
+#include "GameCore/Lua/ICityReligion.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 
 namespace GameCore::Lua {
 
@@ -40,91 +45,28 @@ void ICity::PushMethods(lua_State* L, int t) {
     GameCore::Lua::detail::setMethod(L, t, "AttachModifierByID", lAttachModifierByID);
 }
 
-// XP2 pending 0x2ca1930
-int32_t ICity::lGetID(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1930: push   rbp
-    0x2ca1931: push   rbx
-    0x2ca1932: push   rax
-    0x2ca1933: mov    rbx,rdi
-    0x2ca1936: mov    ebp,0x1
-    0x2ca193b: mov    esi,0x1
-    0x2ca1940: mov    edx,0x1
-    0x2ca1945: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca194a: test   rax,rax
-    0x2ca194d: je     2ca1963
-    0x2ca194f: mov    rdi,rax
-    0x2ca1952: call   1e9f7e0 <GameCore::City::IInstance::GetID() const@plt>
-    0x2ca1957: mov    rdi,rbx
-    0x2ca195a: mov    esi,eax
-    0x2ca195c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca1961: jmp    2ca1965
-    0x2ca1963: xor    ebp,ebp
-    0x2ca1965: mov    eax,ebp
-    0x2ca1967: add    rsp,0x8
-    0x2ca196b: pop    rbx
-    0x2ca196c: pop    rbp
-    0x2ca196d: ret
-    */
-    xp2::unimplemented(0x2ca1930);
+// Linux XP2 RVA 0x2ca1930
+int32_t ICity::lGetID(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    if (!city) return 0;
+    lua_pushinteger(L, int(city->GetID()));
+    return 1;
 }
 
-// XP2 pending 0x2ca1970
-int32_t ICity::lGetX(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1970: push   rbp
-    0x2ca1971: push   rbx
-    0x2ca1972: push   rax
-    0x2ca1973: mov    rbx,rdi
-    0x2ca1976: mov    ebp,0x1
-    0x2ca197b: mov    esi,0x1
-    0x2ca1980: mov    edx,0x1
-    0x2ca1985: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca198a: test   rax,rax
-    0x2ca198d: je     2ca19a3
-    0x2ca198f: mov    rdi,rax
-    0x2ca1992: call   1eab1c0 <GameCore::City::IInstance::GetX() const@plt>
-    0x2ca1997: mov    rdi,rbx
-    0x2ca199a: mov    esi,eax
-    0x2ca199c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca19a1: jmp    2ca19a5
-    0x2ca19a3: xor    ebp,ebp
-    0x2ca19a5: mov    eax,ebp
-    0x2ca19a7: add    rsp,0x8
-    0x2ca19ab: pop    rbx
-    0x2ca19ac: pop    rbp
-    0x2ca19ad: ret
-    */
-    xp2::unimplemented(0x2ca1970);
+// Linux XP2 RVA 0x2ca1970
+int32_t ICity::lGetX(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    if (!city) return 0;
+    lua_pushinteger(L, int(city->GetX()));
+    return 1;
 }
 
-// XP2 pending 0x2ca19b0
-int32_t ICity::lGetY(lua_State * L) {
-    /* XP2 assembly
-    0x2ca19b0: push   rbp
-    0x2ca19b1: push   rbx
-    0x2ca19b2: push   rax
-    0x2ca19b3: mov    rbx,rdi
-    0x2ca19b6: mov    ebp,0x1
-    0x2ca19bb: mov    esi,0x1
-    0x2ca19c0: mov    edx,0x1
-    0x2ca19c5: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca19ca: test   rax,rax
-    0x2ca19cd: je     2ca19e3
-    0x2ca19cf: mov    rdi,rax
-    0x2ca19d2: call   1f2fb50 <GameCore::City::IInstance::GetY() const@plt>
-    0x2ca19d7: mov    rdi,rbx
-    0x2ca19da: mov    esi,eax
-    0x2ca19dc: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca19e1: jmp    2ca19e5
-    0x2ca19e3: xor    ebp,ebp
-    0x2ca19e5: mov    eax,ebp
-    0x2ca19e7: add    rsp,0x8
-    0x2ca19eb: pop    rbx
-    0x2ca19ec: pop    rbp
-    0x2ca19ed: ret
-    */
-    xp2::unimplemented(0x2ca19b0);
+// Linux XP2 RVA 0x2ca19b0
+int32_t ICity::lGetY(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    if (!city) return 0;
+    lua_pushinteger(L, int(city->GetY()));
+    return 1;
 }
 
 // XP2 pending 0x2ca19f0
@@ -176,33 +118,12 @@ int32_t ICity::lGetPlot(lua_State * L) {
     xp2::unimplemented(0x2ca1a20);
 }
 
-// XP2 pending 0x2ca1a60
-int32_t ICity::lGetOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1a60: push   rbp
-    0x2ca1a61: push   rbx
-    0x2ca1a62: push   rax
-    0x2ca1a63: mov    rbx,rdi
-    0x2ca1a66: mov    ebp,0x1
-    0x2ca1a6b: mov    esi,0x1
-    0x2ca1a70: mov    edx,0x1
-    0x2ca1a75: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1a7a: test   rax,rax
-    0x2ca1a7d: je     2ca1a93
-    0x2ca1a7f: mov    rdi,rax
-    0x2ca1a82: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x2ca1a87: mov    rdi,rbx
-    0x2ca1a8a: mov    esi,eax
-    0x2ca1a8c: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca1a91: jmp    2ca1a95
-    0x2ca1a93: xor    ebp,ebp
-    0x2ca1a95: mov    eax,ebp
-    0x2ca1a97: add    rsp,0x8
-    0x2ca1a9b: pop    rbx
-    0x2ca1a9c: pop    rbp
-    0x2ca1a9d: ret
-    */
-    xp2::unimplemented(0x2ca1a60);
+// Linux XP2 RVA 0x2ca1a60
+int32_t ICity::lGetOwner(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    if (!city) return 0;
+    lua_pushinteger(L, int(city->GetOwner()));
+    return 1;
 }
 
 // XP2 pending 0x2ca1aa0
@@ -285,24 +206,11 @@ int32_t ICity::lGetBuildings(lua_State * L) {
     xp2::unimplemented(0x2ca1b30);
 }
 
-// XP2 pending 0x2ca1b60
-int32_t ICity::lGetCitizens(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1b60: push   rbx
-    0x2ca1b61: mov    rbx,rdi
-    0x2ca1b64: mov    esi,0x1
-    0x2ca1b69: mov    edx,0x1
-    0x2ca1b6e: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1b73: mov    rdi,rax
-    0x2ca1b76: call   1e05240 <GameCore::City::Instance::EditCitizens()@plt>
-    0x2ca1b7b: mov    rdi,rbx
-    0x2ca1b7e: mov    rsi,rax
-    0x2ca1b81: call   1eb4390 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityCitizens, GameCore::City::Citizens>::Push(lua_State*, GameCore::City::Citizens*)@plt>
-    0x2ca1b86: mov    eax,0x1
-    0x2ca1b8b: pop    rbx
-    0x2ca1b8c: ret
-    */
-    xp2::unimplemented(0x2ca1b60);
+// Linux XP2 RVA 0x2ca1b60
+int32_t ICity::lGetCitizens(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    ICityCitizens::Push(L, &city->EditCitizens());
+    return 1;
 }
 
 // XP2 pending 0x2ca1b90
@@ -325,24 +233,11 @@ int32_t ICity::lGetGrowth(lua_State * L) {
     xp2::unimplemented(0x2ca1b90);
 }
 
-// XP2 pending 0x2ca1bc0
-int32_t ICity::lGetBuildQueue(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1bc0: push   rbx
-    0x2ca1bc1: mov    rbx,rdi
-    0x2ca1bc4: mov    esi,0x1
-    0x2ca1bc9: mov    edx,0x1
-    0x2ca1bce: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1bd3: mov    rdi,rax
-    0x2ca1bd6: call   1eace90 <GameCore::City::Instance::EditBuildQueue()@plt>
-    0x2ca1bdb: mov    rdi,rbx
-    0x2ca1bde: mov    rsi,rax
-    0x2ca1be1: call   1f87f10 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue>::Push(lua_State*, GameCore::City::BuildQueue*)@plt>
-    0x2ca1be6: mov    eax,0x1
-    0x2ca1beb: pop    rbx
-    0x2ca1bec: ret
-    */
-    xp2::unimplemented(0x2ca1bc0);
+// Linux XP2 RVA 0x2ca1bc0
+int32_t ICity::lGetBuildQueue(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    ICityBuildQueue::Push(L, &city->EditBuildQueue());
+    return 1;
 }
 
 // XP2 pending 0x2ca1bf0
@@ -365,24 +260,11 @@ int32_t ICity::lGetDistricts(lua_State * L) {
     xp2::unimplemented(0x2ca1bf0);
 }
 
-// XP2 pending 0x2ca1c20
-int32_t ICity::lGetReligion(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1c20: push   rbx
-    0x2ca1c21: mov    rbx,rdi
-    0x2ca1c24: mov    esi,0x1
-    0x2ca1c29: mov    edx,0x1
-    0x2ca1c2e: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1c33: mov    rdi,rax
-    0x2ca1c36: call   1e59c80 <GameCore::City::Instance::EditReligion()@plt>
-    0x2ca1c3b: mov    rdi,rbx
-    0x2ca1c3e: mov    rsi,rax
-    0x2ca1c41: call   1f32540 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityReligion, GameCore::City::Religion>::Push(lua_State*, GameCore::City::Religion*)@plt>
-    0x2ca1c46: mov    eax,0x1
-    0x2ca1c4b: pop    rbx
-    0x2ca1c4c: ret
-    */
-    xp2::unimplemented(0x2ca1c20);
+// Linux XP2 RVA 0x2ca1c20
+int32_t ICity::lGetReligion(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    ICityReligion::Push(L, &city->EditReligion());
+    return 1;
 }
 
 // XP2 pending 0x2ca1c50
@@ -459,136 +341,46 @@ int32_t ICity::lGetOwnedPlots(lua_State * L) {
     xp2::unimplemented(0x2ca1c50);
 }
 
-// XP2 pending 0x2ca1d30
-int32_t ICity::lGetBuildingFaithPurchaseEnabled(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1d30: push   rbp
-    0x2ca1d31: push   r14
-    0x2ca1d33: push   rbx
-    0x2ca1d34: mov    rbx,rdi
-    0x2ca1d37: mov    esi,0x1
-    0x2ca1d3c: mov    edx,0x1
-    0x2ca1d41: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1d46: mov    r14,rax
-    0x2ca1d49: mov    esi,0x2
-    0x2ca1d4e: mov    rdi,rbx
-    0x2ca1d51: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca1d56: mov    ebp,eax
-    0x2ca1d58: mov    rdi,r14
-    0x2ca1d5b: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x2ca1d60: mov    rdi,rax
-    0x2ca1d63: mov    esi,ebp
-    0x2ca1d65: call   1f5ba10 <GameCore::City::Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes) const@plt>
-    0x2ca1d6a: movzx  esi,al
-    0x2ca1d6d: mov    rdi,rbx
-    0x2ca1d70: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ca1d75: mov    eax,0x1
-    0x2ca1d7a: pop    rbx
-    0x2ca1d7b: pop    r14
-    0x2ca1d7d: pop    rbp
-    0x2ca1d7e: ret
-    */
-    xp2::unimplemented(0x2ca1d30);
+// Linux XP2 RVA 0x2ca1d30
+int32_t ICity::lGetBuildingFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const int index = int(lua_tointeger(L, 2));
+    if (index != -1 && unsigned(index) >= city->GetGold().building_faith.size())
+        return luaL_error(L, "Invalid building index.");
+    lua_pushboolean(L, city->GetGold().IsBuildingFaithPurchaseEnabled(index));
+    return 1;
 }
 
-// XP2 pending 0x2ca1d80
-int32_t ICity::lSetBuildingFaithPurchaseEnabled(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1d80: push   rbp
-    0x2ca1d81: push   r14
-    0x2ca1d83: push   rbx
-    0x2ca1d84: mov    rbx,rdi
-    0x2ca1d87: mov    esi,0x1
-    0x2ca1d8c: mov    edx,0x1
-    0x2ca1d91: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1d96: mov    r14,rax
-    0x2ca1d99: mov    esi,0x2
-    0x2ca1d9e: mov    rdi,rbx
-    0x2ca1da1: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca1da6: mov    ebp,eax
-    0x2ca1da8: mov    esi,0x3
-    0x2ca1dad: mov    rdi,rbx
-    0x2ca1db0: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ca1db5: mov    ebx,eax
-    0x2ca1db7: mov    rdi,r14
-    0x2ca1dba: call   1e30f90 <GameCore::City::Instance::EditGold()@plt>
-    0x2ca1dbf: movzx  edx,bl
-    0x2ca1dc2: mov    rdi,rax
-    0x2ca1dc5: mov    esi,ebp
-    0x2ca1dc7: call   1f29210 <GameCore::City::Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes, bool)@plt>
-    0x2ca1dcc: xor    eax,eax
-    0x2ca1dce: pop    rbx
-    0x2ca1dcf: pop    r14
-    0x2ca1dd1: pop    rbp
-    0x2ca1dd2: ret
-    */
-    xp2::unimplemented(0x2ca1d80);
+// Linux XP2 RVA 0x2ca1d80
+int32_t ICity::lSetBuildingFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const int index = int(lua_tointeger(L, 2));
+    const bool enabled = lua_toboolean(L, 3);
+    if (index != -1 && unsigned(index) >= city->GetGold().building_faith.size())
+        return luaL_error(L, "Invalid building index.");
+    city->EditGold().SetBuildingFaithPurchaseEnabled(index, enabled);
+    return 0;
 }
 
-// XP2 pending 0x2ca1de0
-int32_t ICity::lGetUnitFaithPurchaseEnabled(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1de0: push   rbp
-    0x2ca1de1: push   r14
-    0x2ca1de3: push   rbx
-    0x2ca1de4: mov    rbx,rdi
-    0x2ca1de7: mov    esi,0x1
-    0x2ca1dec: mov    edx,0x1
-    0x2ca1df1: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1df6: mov    r14,rax
-    0x2ca1df9: mov    esi,0x2
-    0x2ca1dfe: mov    rdi,rbx
-    0x2ca1e01: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca1e06: mov    ebp,eax
-    0x2ca1e08: mov    rdi,r14
-    0x2ca1e0b: call   1e8c9b0 <GameCore::City::Instance::GetGold() const@plt>
-    0x2ca1e10: mov    rdi,rax
-    0x2ca1e13: mov    esi,ebp
-    0x2ca1e15: call   1e18dc0 <GameCore::City::Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes) const@plt>
-    0x2ca1e1a: movzx  esi,al
-    0x2ca1e1d: mov    rdi,rbx
-    0x2ca1e20: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ca1e25: mov    eax,0x1
-    0x2ca1e2a: pop    rbx
-    0x2ca1e2b: pop    r14
-    0x2ca1e2d: pop    rbp
-    0x2ca1e2e: ret
-    */
-    xp2::unimplemented(0x2ca1de0);
+// Linux XP2 RVA 0x2ca1de0
+int32_t ICity::lGetUnitFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const int index = int(lua_tointeger(L, 2));
+    if (index != -1 && unsigned(index) >= city->GetGold().unit_faith.size())
+        return luaL_error(L, "Invalid unit index.");
+    lua_pushboolean(L, city->GetGold().IsUnitFaithPurchaseEnabled(index));
+    return 1;
 }
 
-// XP2 pending 0x2ca1e30
-int32_t ICity::lSetUnitFaithPurchaseEnabled(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1e30: push   rbp
-    0x2ca1e31: push   r14
-    0x2ca1e33: push   rbx
-    0x2ca1e34: mov    rbx,rdi
-    0x2ca1e37: mov    esi,0x1
-    0x2ca1e3c: mov    edx,0x1
-    0x2ca1e41: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca1e46: mov    r14,rax
-    0x2ca1e49: mov    esi,0x2
-    0x2ca1e4e: mov    rdi,rbx
-    0x2ca1e51: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca1e56: mov    ebp,eax
-    0x2ca1e58: mov    esi,0x3
-    0x2ca1e5d: mov    rdi,rbx
-    0x2ca1e60: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ca1e65: mov    ebx,eax
-    0x2ca1e67: mov    rdi,r14
-    0x2ca1e6a: call   1e30f90 <GameCore::City::Instance::EditGold()@plt>
-    0x2ca1e6f: movzx  edx,bl
-    0x2ca1e72: mov    rdi,rax
-    0x2ca1e75: mov    esi,ebp
-    0x2ca1e77: call   1e035d0 <GameCore::City::Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes, bool)@plt>
-    0x2ca1e7c: xor    eax,eax
-    0x2ca1e7e: pop    rbx
-    0x2ca1e7f: pop    r14
-    0x2ca1e81: pop    rbp
-    0x2ca1e82: ret
-    */
-    xp2::unimplemented(0x2ca1e30);
+// Linux XP2 RVA 0x2ca1e30
+int32_t ICity::lSetUnitFaithPurchaseEnabled(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const int index = int(lua_tointeger(L, 2));
+    const bool enabled = lua_toboolean(L, 3);
+    if (index != -1 && unsigned(index) >= city->GetGold().unit_faith.size())
+        return luaL_error(L, "Invalid unit index.");
+    city->EditGold().SetUnitFaithPurchaseEnabled(index, enabled);
+    return 0;
 }
 
 // XP2 pending 0x2ca1e90
@@ -682,115 +474,45 @@ int32_t ICity::lGetProperties(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ca1ff0
-int32_t ICity::lAttachModifierByID(lua_State * L) {
-    /* XP2 assembly
-    0x2ca1ff0: push   r15
-    0x2ca1ff2: push   r14
-    0x2ca1ff4: push   rbx
-    0x2ca1ff5: sub    rsp,0x40
-    0x2ca1ff9: mov    r15,rdi
-    0x2ca1ffc: mov    esi,0x1
-    0x2ca2001: mov    edx,0x1
-    0x2ca2006: call   1fb5130 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca200b: mov    r14,rax
-    0x2ca200e: mov    esi,0x2
-    0x2ca2013: mov    rdi,r15
-    0x2ca2016: call   1ebce50 <lua_tostring(lua_State*, int)@plt>
-    0x2ca201b: mov    rbx,rax
-    0x2ca201e: xorps  xmm0,xmm0
-    0x2ca2021: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2ca2026: mov    QWORD PTR [rsp+0x20],0x0
-    0x2ca202f: mov    rdi,rbx
-    0x2ca2032: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x2ca2037: lea    rdi,[rsp+0x10]
-    0x2ca203c: mov    rsi,rbx
-    0x2ca203f: mov    rdx,rax
-    0x2ca2042: call   1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    0x2ca2047: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2ca204c: mov    rdi,rax
-    0x2ca204f: call   1e51650 <GameCore::Game::Instance::GetGameEffects()@plt>
-    0x2ca2054: mov    rbx,rax
-    0x2ca2057: test   rbx,rbx
-    0x2ca205a: je     2ca20a3
-    0x2ca205c: mov    rdi,rsp
-    0x2ca205f: mov    rsi,r14
-    0x2ca2062: call   1e19f20 <GameEffects::MakeObject(GameCore::City::Instance const*)@plt>
-    0x2ca2067: mov    rdi,rbx
-    0x2ca206a: call   1f027c0 <GameEffects::Instance::GetModifierSystem()@plt>
-    0x2ca206f: lea    rdi,[rsp+0x28]
-    0x2ca2074: mov    rdx,rsp
-    0x2ca2077: lea    rcx,[rsp+0x10]
-    0x2ca207c: mov    r8d,0x1
-    0x2ca2082: mov    rsi,rax
-    0x2ca2085: call   1e18610 <GameEffects::ModifierSystem::AttachModifier(std::__1::shared_ptr<GameEffects::IModifierObject> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, bool)@plt>
-    0x2ca208a: cmp    DWORD PTR [rsp+0x28],0x0
-    0x2ca208f: je     2ca20b2
-    0x2ca2091: lea    rdi,[rsp+0x28]
-    0x2ca2096: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2ca209b: mov    rdi,rsp
-    0x2ca209e: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2ca20a3: mov    esi,0xffffffff
-    0x2ca20a8: mov    rdi,r15
-    0x2ca20ab: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca20b0: jmp    2ca20d9
-    0x2ca20b2: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2ca20b7: mov    rax,QWORD PTR [rdi]
-    0x2ca20ba: call   QWORD PTR [rax+0x10]
-    0x2ca20bd: mov    rdi,r15
-    0x2ca20c0: mov    esi,eax
-    0x2ca20c2: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ca20c7: lea    rdi,[rsp+0x28]
-    0x2ca20cc: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2ca20d1: mov    rdi,rsp
-    0x2ca20d4: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2ca20d9: lea    rdi,[rsp+0x10]
-    0x2ca20de: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2ca20e3: mov    eax,0x1
-    0x2ca20e8: add    rsp,0x40
-    0x2ca20ec: pop    rbx
-    0x2ca20ed: pop    r14
-    0x2ca20ef: pop    r15
-    0x2ca20f1: ret
-    0x2ca20f2: mov    rbx,rax
-    0x2ca20f5: lea    rdi,[rsp+0x28]
-    0x2ca20fa: call   1f2f630 <GameEffects::AttachModifierResult::~AttachModifierResult()@plt>
-    0x2ca20ff: jmp    2ca2106
-    0x2ca2101: jmp    2ca2110
-    0x2ca2103: mov    rbx,rax
-    0x2ca2106: mov    rdi,rsp
-    0x2ca2109: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x2ca210e: jmp    2ca2113
-    0x2ca2110: mov    rbx,rax
-    0x2ca2113: lea    rdi,[rsp+0x10]
-    0x2ca2118: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
-    0x2ca211d: mov    rdi,rbx
-    0x2ca2120: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2ca1ff0);
+// Linux XP2 RVA 0x2ca1ff0
+int32_t ICity::lAttachModifierByID(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const auto* name = lua_tolstring(L, 2, nullptr);
+    if (!name) return luaL_error(L, "Missing modifier ID.");
+    auto& host = ScriptMapBindings::Get(L);
+    if (auto* system = host.map.world.game.GetGameEffects()) {
+        if (!host.objects) return luaL_error(L, "Missing modifier object cache.");
+        auto owner = host.objects->MakeObject(city);
+        auto result = system->AttachModifier(owner, name, true);
+        if (result.code == 0) {
+            lua_pushinteger(L, result.modifier->GetInstanceId());
+            return 1;
+        }
+    }
+    lua_pushinteger(L, -1);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ca2130
 ICity::ICity() = default;
 
-// XP2 pending 0x2ca2150
-int32_t ICity::lGetPopulation(lua_State * L) {
-    /* XP2 assembly
-    0x2ca2150: mov    rsi,QWORD PTR [rip+0xe7b381]        # 3b1d4d8 <GameCore::City::Instance::GetPopulation() const+0x1b38918>
-    0x2ca2157: xor    edx,edx
-    0x2ca2159: jmp    1f02420 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>::BasicLuaMethod<int>(lua_State*, int (GameCore::City::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2ca2150);
+// Linux XP2 RVA 0x2ca2150
+int32_t ICity::lGetPopulation(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    Args::pushValue(L, city->city.GetPopulation());
+    return 1;
 }
 
-// XP2 pending 0x2ca2160
-int32_t ICity::lChangePopulation(lua_State * L) {
-    /* XP2 assembly
-    0x2ca2160: mov    rsi,QWORD PTR [rip+0xe67599]        # 3b09700 <GameCore::City::Instance::ChangePopulation(int)+0x1274a10>
-    0x2ca2167: xor    edx,edx
-    0x2ca2169: jmp    1ed02c0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>::BasicLuaMethod<int>(lua_State*, void (GameCore::City::Instance::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2ca2160);
+// Linux XP2 RVA 0x2ca2160
+int32_t ICity::lChangePopulation(lua_State* L) {
+    auto* city = GetInstance(L, 1);
+    const int delta = Args::toValue<int>(L, 2);
+    auto& world = ScriptMapBindings::Get(L).map.world.build.game;
+    if (!world.workers) return luaL_error(L, "Missing city worker inputs.");
+    c6::PopulationEffects effects{city->EditCitizens(), world.workers(*city),
+                                  &city->EditReligion(), &world.religions};
+    city->city.ChangePopulation(delta, &effects);
+    return 0;
 }
 
 // XP2 pending 0x2ca2170

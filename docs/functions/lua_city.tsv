@@ -1,0 +1,47 @@
+rva	implementation	test	status	limits
+0x2ca1930	GameCore::Lua::ICity::lGetID	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1a60	GameCore::Lua::ICity::lGetOwner	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1970	GameCore::Lua::ICity::lGetX	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca19b0	GameCore::Lua::ICity::lGetY	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1b60	GameCore::Lua::ICity::lGetCitizens	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1bc0	GameCore::Lua::ICity::lGetBuildQueue	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1c20	GameCore::Lua::ICity::lGetReligion	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1de0	GameCore::Lua::ICity::lGetUnitFaithPurchaseEnabled	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1e30	GameCore::Lua::ICity::lSetUnitFaithPurchaseEnabled	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1d30	GameCore::Lua::ICity::lGetBuildingFaithPurchaseEnabled	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1d80	GameCore::Lua::ICity::lSetBuildingFaithPurchaseEnabled	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca2150	GameCore::Lua::ICity::lGetPopulation	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca2160	GameCore::Lua::ICity::lChangePopulation	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2ca1ff0	GameCore::Lua::ICity::lAttachModifierByID	tests/c6/lua_city.cpp exercise	implemented	Live record. Missing worker or modifier bindings, invalid faith indices and null modifier strings raise Lua errors.
+0x2cea010	GameCore::Lua::XP1::ICity::lChangeLoyalty	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca6340	GameCore::Lua::ICityReligion::lGetMajorityReligion	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca60d0	GameCore::Lua::ICityReligion::lGetNumFollowers	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca6160	GameCore::Lua::ICityReligion::lSetAllCityToReligion	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca6120	GameCore::Lua::ICityReligion::lAddOneFollower	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca61a0	GameCore::Lua::ICityReligion::lAddReligiousPressure	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca6230	GameCore::Lua::ICityReligion::lRemoveOtherReligions	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca62a0	GameCore::Lua::ICityReligion::lRemovePressureOneReligion	tests/c6/lua_city.cpp exercise	implemented	Game religion from live map. Pressure reason only affects floating text. Removal callee ignores player.
+0x2ca4500	GameCore::Lua::ICityCitizens::lIsYieldFavored	tests/c6/lua_city.cpp exercise	implemented	Live citizen focus and worker inputs via city command context. Invalid yield indices raise Lua errors.
+0x2ca4520	GameCore::Lua::ICityCitizens::lSetFavoredYield	tests/c6/lua_city.cpp exercise	implemented	Live citizen focus and worker inputs via city command context. Invalid yield indices raise Lua errors.
+0x2ca4510	GameCore::Lua::ICityCitizens::lIsYieldDisfavored	tests/c6/lua_city.cpp exercise	implemented	Live citizen focus and worker inputs via city command context. Invalid yield indices raise Lua errors.
+0x2ca4530	GameCore::Lua::ICityCitizens::lSetDisfavoredYield	tests/c6/lua_city.cpp exercise	implemented	Live citizen focus and worker inputs via city command context. Invalid yield indices raise Lua errors.
+0x2ca3880	GameCore::Lua::ICityBuildQueue::lCreateDistrict	tests/c6/lua_city.cpp exercise	implemented	Queue uses resolved plot index or -1. Requires initialized production and placement inputs.
+0x2ca5a00	GameCore::Lua::ICityManager::lGetCityAt	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca5950	GameCore::Lua::ICityManager::lGetCity	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca5d10	GameCore::Lua::ICityManager::lGetDistrictAt	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca5c60	GameCore::Lua::ICityManager::lGetDistrict	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca5c00	GameCore::Lua::ICityManager::lSetAsCapital	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2ca5c30	GameCore::Lua::ICityManager::lSetAsOriginalCapital	tests/c6/lua_city.cpp exercise	implemented	Live scoped instances and map bindings. Lua 5.1 coercion.
+0x2cabf60	GameCore::Lua::IDistrict::lGetID	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabfa0	GameCore::Lua::IDistrict::lGetType	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabf70	GameCore::Lua::IDistrict::lIsComplete	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabf80	GameCore::Lua::IDistrict::lIsPillaged	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabf40	GameCore::Lua::IDistrict::lGetX	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabf50	GameCore::Lua::IDistrict::lGetY	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabf90	GameCore::Lua::IDistrict::lGetOwner	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabe00	GameCore::Lua::IDistrict::lGetCity	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabfb0	GameCore::Lua::IDistrict::lGetDamage	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabfc0	GameCore::Lua::IDistrict::lSetDamage	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2cabfd0	GameCore::Lua::IDistrict::lChangeDamage	tests/c6/lua_city.cpp exercise	implemented	Live district work and linked turn damage record. Missing combat, transfer effects or placement bindings raise Lua errors.
+0x2ce7c30	GameCore::Lua::Utility::GetPlotLocation	tests/c6/lua_city.cpp exercise	implemented	Positive positions and Lua 5.1 numeric coercion. Uses the converted ScriptMap entry.
+0x2ce7790	Lua::Details::Get	tests/c6/lua_city.cpp exercise	implemented	ComponentID table overload. XP2 strings at 0x2f51c96, 0x2ea2a67 and 0x2dfece3.

@@ -1,4 +1,6 @@
 #include "GameCore/Lua/ICityBuildQueue.hpp"
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -417,49 +419,16 @@ int32_t ICityBuildQueue::lCreateIncompleteBuilding(lua_State * L) {
     xp2::unimplemented(0x2ca37d0);
 }
 
-// XP2 pending 0x2ca3880
-int32_t ICityBuildQueue::lCreateDistrict(lua_State * L) {
-    /* XP2 assembly
-    0x2ca3880: push   rbp
-    0x2ca3881: push   r15
-    0x2ca3883: push   r14
-    0x2ca3885: push   rbx
-    0x2ca3886: push   rax
-    0x2ca3887: mov    rbx,rdi
-    0x2ca388a: mov    esi,0x1
-    0x2ca388f: mov    edx,0x1
-    0x2ca3894: call   1ea2a80 <GameCore::Lua::ScopedInstance<GameCore::Lua::ICityBuildQueue, GameCore::City::BuildQueue>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ca3899: mov    r14,rax
-    0x2ca389c: mov    esi,0x2
-    0x2ca38a1: mov    rdi,rbx
-    0x2ca38a4: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ca38a9: mov    r15d,eax
-    0x2ca38ac: mov    rbp,rsp
-    0x2ca38af: mov    rdi,rbp
-    0x2ca38b2: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2ca38b7: mov    edx,0x3
-    0x2ca38bc: xor    ecx,ecx
-    0x2ca38be: xor    r8d,r8d
-    0x2ca38c1: mov    rdi,rbx
-    0x2ca38c4: mov    rsi,rbp
-    0x2ca38c7: call   1e51eb0 <GameCore::Lua::Utility::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    0x2ca38cc: mov    ecx,0x64
-    0x2ca38d1: mov    rdi,r14
-    0x2ca38d4: mov    esi,r15d
-    0x2ca38d7: mov    rdx,rbp
-    0x2ca38da: call   1eb94f0 <GameCore::City::BuildQueue::CreateDistrict(GameCore::DistrictTypes, GameCore::PlotCoord const&, int)@plt>
-    0x2ca38df: movzx  esi,al
-    0x2ca38e2: mov    rdi,rbx
-    0x2ca38e5: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ca38ea: mov    eax,0x1
-    0x2ca38ef: add    rsp,0x8
-    0x2ca38f3: pop    rbx
-    0x2ca38f4: pop    r14
-    0x2ca38f6: pop    r15
-    0x2ca38f8: pop    rbp
-    0x2ca38f9: ret
-    */
-    xp2::unimplemented(0x2ca3880);
+// Linux XP2 RVA 0x2ca3880
+int32_t ICityBuildQueue::lCreateDistrict(lua_State* L) {
+    auto* queue = GetInstance(L, 1);
+    const int type = int(lua_tointeger(L, 2));
+    auto location = c6::PlotCoord::Default();
+    Utility::GetPlotLocation(L, &location, 3, 0, nullptr);
+    const auto& grid = ScriptMapBindings::Get(L).map.world.grid;
+    const auto* plot = grid.GetPlot(location);
+    lua_pushboolean(L, queue->CreateDistrict(type, plot ? plot->index : -1, 100));
+    return 1;
 }
 
 // XP2 pending 0x2ca3900

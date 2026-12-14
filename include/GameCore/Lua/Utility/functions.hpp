@@ -2,6 +2,11 @@
 
 #include "GameCore/Interfaces/script_system.hpp"
 #include "GameCore/Lua/api.hpp"
+#include "c6/geometry.hpp"
+
+namespace Lua::Details {
+bool Get(lua_State* L, GameCore::Player::ComponentID* out, int index);
+}
 
 namespace GameCore::Lua::Utility {
 
@@ -29,8 +34,7 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
 // XP2 declaration 0x2ce7c20
 bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
-// XP2 declaration 0x2ce7c30
-bool GetPlotLocation(lua_State * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
+bool GetPlotLocation(lua_State * L, c6::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c40
 bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c50

@@ -333,14 +333,6 @@ bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraP
     xp2::unimplemented(0x2ce7c20);
 }
 
-// XP2 pending 0x2ce7c30
-bool GetPlotLocation(lua_State * L, GameCore::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
-    /* XP2 assembly
-    0x2ce7c30: jmp    1eb6b70 <GameCore::Lua::IMapPlot::GetPlotLocation(lua_State*, GameCore::PlotCoord*, int, int, int*)@plt>
-    */
-    xp2::unimplemented(0x2ce7c30);
-}
-
 // XP2 pending 0x2ce7c40
 bool GetPlotInstance(lua_State * L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
     /* XP2 assembly

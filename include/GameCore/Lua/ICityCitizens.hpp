@@ -13,13 +13,9 @@ public:
     // Linux XP2 RVA 0x2ca44f0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
-    // XP2 declaration 0x2ca4500
     static int32_t lIsYieldFavored(lua_State * L);
-    // XP2 declaration 0x2ca4510
     static int32_t lIsYieldDisfavored(lua_State * L);
-    // XP2 declaration 0x2ca4520
     static int32_t lSetFavoredYield(lua_State * L);
-    // XP2 declaration 0x2ca4530
     static int32_t lSetDisfavoredYield(lua_State * L);
 };
 

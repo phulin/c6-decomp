@@ -39,9 +39,10 @@ Use `--write` only after reviewing new variants.
 ## Registration checks
 
 With a Lua 5.1 or LuaJIT runtime installed, configure with C6_CHECKS enabled,
-build `check_lua_templates`, `check_lua_registration` and `check_lua_script_map`,
+build `check_lua_templates`, `check_lua_registration`, `check_lua_script_map`,
+`check_lua_properties` and `check_lua_city`,
 then run `ctest --test-dir target/cpp -R lua_`. The optional cargo test
-`lua_templates` runs these three executables. The simulator can link without
+`lua_templates` runs these executables. The simulator can link without
 a VM because CMake isolates Lua objects in their own unity batches.
 
 Run `python3 -B tools/lua_registration.py` with the pinned evidence cache
@@ -74,3 +75,20 @@ ABI. HKS debug names, native host logging, VM allocation failures and
 differences in numeric coercion remain unverified. Protected registration
 throws on failure after restoring the stack. The cache Game table requires
 a separate clock and PCG32 supplied through IGame::cacheRandom.
+
+The [city tests](../../../tests/c6/lua_city.cpp) exercise registered
+CityManager calls with a live map, player rosters and scoped city components.
+Build `check_lua_city` for these cases. Register XP1 City before publishing
+the first city to include ChangeLoyalty. Keep the borrowed records alive
+while Lua holds their wrappers. Bind the district placement world for district
+lookups and the modifier object cache when game effects are present. The
+city world supplies worker inputs, transfer views, damage effects and the
+identity context. The fixture exercises an already allocated district and
+a test modifier definition using the housing effect.
+
+This is LuaJIT unit evidence. The host rejects invalid definition indices,
+missing required bindings and a null modifier name with Lua errors. Native
+failure behavior outside initialized inputs remains unverified. The build
+queue adapter resolves coordinates to a plot index before invoking the
+simulator. The religion implementation omits the pressure reason's
+floating text.

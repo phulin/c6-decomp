@@ -17,7 +17,6 @@ protected:
     static int32_t lGetLocation(lua_State * L);
     // XP2 declaration 0x2cabd90
     static int32_t lSetPillaged(lua_State * L);
-    // XP2 declaration 0x2cabe00
     static int32_t lGetCity(lua_State * L);
     // XP2 declaration 0x2cabe40
     static int32_t lGetDefenseStrength(lua_State * L);
@@ -27,25 +26,15 @@ public:
     // Linux XP2 RVA 0x2cabf30
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
-    // XP2 declaration 0x2cabf40
     static int32_t lGetX(lua_State * L);
-    // XP2 declaration 0x2cabf50
     static int32_t lGetY(lua_State * L);
-    // XP2 declaration 0x2cabf60
     static int32_t lGetID(lua_State * L);
-    // XP2 declaration 0x2cabf70
     static int32_t lIsComplete(lua_State * L);
-    // XP2 declaration 0x2cabf80
     static int32_t lIsPillaged(lua_State * L);
-    // XP2 declaration 0x2cabf90
     static int32_t lGetOwner(lua_State * L);
-    // XP2 declaration 0x2cabfa0
     static int32_t lGetType(lua_State * L);
-    // XP2 declaration 0x2cabfb0
     static int32_t lGetDamage(lua_State * L);
-    // XP2 declaration 0x2cabfc0
     static int32_t lSetDamage(lua_State * L);
-    // XP2 declaration 0x2cabfd0
     static int32_t lChangeDamage(lua_State * L);
     // XP2 declaration 0x2cabfe0
     static int32_t lGetMaxDamage(lua_State * L);
