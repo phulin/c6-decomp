@@ -7,29 +7,47 @@
 #include "xp2/types.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"
 #include <EASTL/fixed_vector.h>
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "c6/recycled_id_container.hpp"
+#include <deque>
 #include <map>
 #include <vector>
 
 namespace GameCore::AI {
+
+// Keep operations stable across insertions and visit live slots in index order.
+class ActiveOperations {
+    using Slots = c6::RecycledIDContainer<Operation::Operation>;
+    friend class Military;
+    std::map<unsigned, Operation::Operation> rows;
+    std::deque<unsigned> free_slots;
+    unsigned capacity{}, generation{};
+
+public:
+    ~ActiveOperations();
+    const Operation::Operation* Find(unsigned id) const;
+    unsigned Add(Operation::Operation** out);
+    void Remove(unsigned id);
+    void Clear();
+    std::size_t size() const { return rows.size(); }
+};
 
 class Military {
 public:
     bool CanConstructUnits() const;
     // XP2 declaration 0x1fe4a80
     bool IsOnWarFooting() const;
-    // XP2 declaration 0x206da10
     bool HasAnalyzedForces() const;
     // XP2 declaration 0x206df40
     int GetRegionalStrengthOf(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x208e930
     bool IsPreparingForWarWith(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x208e970
     // DWARF: const RecycledIDContainer<GameCore::AI::Operation::Operation, 8, 16> & GetAllOperations() const;
-    const xp2::Type<"RecycledIDContainer<GameCore::AI::Operation::Operation, 8, 16>"> & GetAllOperations() const;
+    const ActiveOperations& GetAllOperations() const;
     // XP2 declaration 0x210f9d0
     // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetScoutUses();
     std::vector<c6::FixedPointT<8>> & GetScoutUses();
-    // XP2 declaration 0x21143c0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetAllowedOperationTypes();
     std::vector<int> & GetAllowedOperationTypes();
     // XP2 declaration 0x2127f10
@@ -41,14 +59,16 @@ private:
     void InitArchive();
 public:
     Military();
+    void bind(Player::Instance& owner);
+    // Supplied definitions must outlive their evaluators.
+    Operation::OperationEvaluator& addEvaluator(const Operation::OperationDef&, PlayerTypes enemy = PlayerTypes{-1});
+    const c6::FAutoArchive& archive() const { return m_syncArchive; }
     ~Military();
     Operation::Operation& install(unsigned id, Player::Instance& owner);
     // XP2 declaration 0x2147700
     void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x2147880
     void Uninitialize();
-    // XP2 declaration 0x2147a50
-    GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, GameCore::PlotCoord target, bool allowInvalidStart);
+    GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, c6::PlotCoord target, bool allowInvalidStart);
     // XP2 declaration 0x2147d40
     GameCore::AI::Operation::Operation * StartMilitaryOperation(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy, const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally);
     // XP2 declaration 0x2147e70
@@ -63,8 +83,7 @@ public:
     void EndOperationsAgainst(GameCore::PlayerTypes player);
     // XP2 declaration 0x2148600
     void EndNonwarOperations();
-    // XP2 declaration 0x21486f0
-    void EndOperation(GameCore::IDType id);
+    void EndOperation(unsigned id);
     // XP2 declaration 0x2148770
     GameCore::FixedPoint GetOperationAdvantage(GameCore::FixedPoint multiplier, const GameCore::Player::Instance * enemy, GameCore::FixedPoint enemyStrength) const;
     // XP2 declaration 0x2148880
@@ -151,33 +170,33 @@ private:
     GameCore::Message::Handle m_connectionSignal;  // 0x108
     GameCore::Message::Handle m_disconnectionSignal;  // 0x118
     bool m_doneOffTurn{};  // 0x128
-    GameCore::AI::Operation::OperationDefList m_allowedOperations;  // 0x130
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Military> m_allowedOperationTypes;  // 0x148
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Military> m_perWarOperationTypes;  // 0x170
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Military> m_currentOperationTypes;  // 0x198
-    std::map<unsigned, Operation::Operation> m_activeOperations;  // 0x1c0
-    xp2::Type<"GameCore::AI::Military::OpEvalList"> m_opEvaluators;  // 0x208
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalCombatStrength;  // 0x220
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalEnemyStrength;  // 0x238
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalOtherStrength;  // 0x250
-    ::c6::FAutoVariable<bool, GameCore::AI::Military> m_onWarFooting;  // 0x268
-    c6::FAutoVariable<std::vector<int>, GameCore::AI::Military> m_turnsCitiesTaken;  // 0x280
-    c6::FAutoVariable<eastl::fixed_vector<int, 64>, GameCore::AI::Military> m_regionalMilitaryStrength;  // 0x2a8
-    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::Military> m_defaultUnitPreferences;  // 0x3e0
-    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::Military> m_modifiedUnitPreferences;  // 0x408
-    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::Military> m_pseudoYieldPreferences;  // 0x430
-    xp2::Type<"FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>, GameCore::AI::Military>"> m_scoutUsePreferences;  // 0x458
-    ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::AI::Military> m_genericUnitPreference;  // 0x488
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_desiredNumExplorers;  // 0x4a0
+    std::vector<Operation::OperationDef> m_allowedOperations;  // 0x130
+    std::vector<int> m_allowedOperationTypes{};  // 0x148
+    std::vector<int> m_perWarOperationTypes{};  // 0x170
+    std::vector<int> m_currentOperationTypes{};  // 0x198
+    ActiveOperations m_activeOperations;  // 0x1c0
+    std::vector<Operation::OperationEvaluator> m_opEvaluators;  // 0x208
+    int m_regionalCombatStrength{};  // 0x220
+    int m_regionalEnemyStrength{};  // 0x238
+    int m_regionalOtherStrength{};  // 0x250
+    bool m_onWarFooting{};  // 0x268
+    std::vector<int> m_turnsCitiesTaken{};  // 0x280
+    eastl::fixed_vector<int, 64> m_regionalMilitaryStrength{};  // 0x2a8
+    std::vector<c6::FixedPointT<8>> m_defaultUnitPreferences{};  // 0x3e0
+    std::vector<c6::FixedPointT<8>> m_modifiedUnitPreferences{};  // 0x408
+    std::vector<c6::FixedPointT<8>> m_pseudoYieldPreferences{};  // 0x430
+    std::vector<c6::FixedPointT<8>> m_scoutUsePreferences;  // 0x458
+    ::c6::FixedPointT<8> m_genericUnitPreference{};  // 0x488
+    int m_desiredNumExplorers{};  // 0x4a0
     int m_desiredNumNavalExplorers{1};  // 0x4b8
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_currentExplorers;  // 0x4d0
-    ::c6::FAutoVariable<int, GameCore::AI::Military> m_currentNavalExplorers;  // 0x4e8
-    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::Military> m_levyMilitaryCost;  // 0x500
-    c6::FAutoVariable<std::vector<c6::FixedPointT<8>>, GameCore::AI::Military> m_levyMilitaryValue;  // 0x528
+    int m_currentExplorers{};  // 0x4d0
+    int m_currentNavalExplorers{};  // 0x4e8
+    std::vector<c6::FixedPointT<8>> m_levyMilitaryCost{};  // 0x500
+    std::vector<c6::FixedPointT<8>> m_levyMilitaryValue{};  // 0x528
     std::vector<GameCore::AI::MilitaryDefense> m_civDefense;  // 0x550
     bool m_allowUnitConstruction{true};  // 0x568
-    c6::FAutoVariable<eastl::fixed_vector<bool, 64>, GameCore::AI::Military> m_prepareForWarWith;  // 0x580
-    c6::FAutoVariable<eastl::fixed_vector<bool, 64>, GameCore::AI::Military> m_playerRivals;  // 0x5f8
+    eastl::fixed_vector<bool, 64> m_prepareForWarWith{};  // 0x580
+    eastl::fixed_vector<bool, 64> m_playerRivals{};  // 0x5f8
     TechTypes m_mostDesiredTech{-1};  // 0x670
 };
 

@@ -175,6 +175,67 @@ void Trigger() {
     check(copy.UnitList == trigger.UnitList && copy.CollectionIndex.IteratorIndex3 == 11);
 }
 
+void MilitaryLifecycle(World& w) {
+    using namespace GameCore::AI;
+    using GameCore::PlayerTypes;
+    auto& military = w.military;
+    const auto& variables = military.archive().variables;
+    check(variables.size() == 25 && variables.front().name == "m_priority" &&
+          variables.back().name == "m_mostDesiredTech");
+    for (const auto& field : variables) check(field.value && !field.dirty);
+    check(!military.HasAnalyzedForces() && military.GetAllOperations().size() == 0);
+    military.AllowUnitConstruction(false);
+    check(variables[21].name == "m_allowUnitConstruction" && variables[21].dirty);
+
+    ActiveOperations slots;
+    Operation::Operation* op = nullptr;
+    const auto first = slots.Add(&op);
+    check(first == 0x10000 && op && slots.Find(first) == op);
+    for (unsigned i = 1; i <= 8; ++i) check(slots.Add(nullptr) == ((i + 1) << 16 | i));
+    check(slots.size() == 9 && slots.Find(0) == op);
+    slots.Remove(3);
+    slots.Remove(first);
+    check(!slots.Find(first) && slots.size() == 7);
+    check(slots.Add(&op) == 0xa0000 && slots.Find(first) == op && slots.Add(nullptr) == 0xb0003);
+    slots.Clear();
+    check(!slots.size() && slots.Add(nullptr) == first);
+
+    military.bind(w.player);
+    Operation::OperationDef def;
+    def.NameHash = -3;
+    def.OpType = 2;
+    auto& eval = military.addEvaluator(def);
+    check(eval.GetOp() == &def && !eval.IsValid() && eval.GetRunningOperation() == UINT32_MAX);
+    check(!eval.GetTarget().IsValid() && !eval.GetRally().IsValid() && eval.GetEnemy() == PlayerTypes{-1});
+    check(eval.Value().GetRaw() == 0 && eval.GetOdds() == 0);
+    auto start = [&](unsigned hash, bool force) {
+        return military.StartMilitaryOperation(hash, {6, 6}, force);
+    };
+    constexpr unsigned hash = unsigned(-3);
+    check(!start(hash, true));
+    auto& limits = military.GetAllowedOperationTypes();
+    check(limits.size() == 3 && variables[1].dirty);
+    limits[2] = 1;
+    check(!start(hash, false) && !start(hash + 1, true));
+    w.config.slots.at(0).status = 3;
+    check(!start(hash, true));
+    w.config.slots.at(0).status = 1;
+    auto& installed = military.install(first, w.player);
+    eval.SetBackupTargetSearch({5, 6}, 10, &installed);
+    auto copy = eval;
+    check(copy.GetRunningOperation() == first && copy.GetOp() == &def && !start(hash, true));
+    military.EndOperation(first + 0x10000);
+    check(military.GetOperation(first) == &installed);
+    military.EndOperation(first);
+    check(!military.GetOperation(first) && !start(hash, true));
+    copy.Reset();
+    check(!copy.GetOp() && copy.GetRunningOperation() == UINT32_MAX && copy.GetEnemy() == PlayerTypes{-1});
+    military.install(first + 0x10000, w.player);
+    military.Uninitialize();
+    check(!military.GetAllOperations().size() && limits.empty() && !start(hash, true));
+    check(military.archive().GetID() == UINT32_MAX && w.gameplay.GetCallCount() == 0);
+}
+
 void Operations(World& w) {
     auto& military = w.player.GetMilitaryAI();
     check(&military == &w.military && &std::as_const(w.player).GetMilitaryAI() == &military);
@@ -611,6 +672,7 @@ int main() {
     auto world = std::make_unique<World>();
     Creation(*std::make_unique<World>());
     Trigger();
+    MilitaryLifecycle(*std::make_unique<World>());
     Operations(*std::make_unique<World>());
     Control(*world);
     Nodes(*world);

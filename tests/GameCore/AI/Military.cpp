@@ -1,25 +1,19 @@
 #include "GameCore/AI/Military.hpp"
 
 // XP2 test 0x1fe4a80 Military::IsOnWarFooting
-// XP2 test 0x206da10 Military::HasAnalyzedForces
 // XP2 test 0x206df40 Military::GetRegionalStrengthOf
 // XP2 test 0x208e930 Military::IsPreparingForWarWith
-// XP2 test 0x208e970 Military::GetAllOperations
 // XP2 test 0x210f9d0 Military::GetScoutUses
-// XP2 test 0x21143c0 Military::GetAllowedOperationTypes
 // XP2 test 0x2127f10 Military::PseudoYieldBonus
 // XP2 test 0x2145be0 Military::InitializeLists
 // XP2 test 0x2146360 Military::InitArchive
 // XP2 test 0x2147700 Military::Initialize
-// XP2 test 0x2147880 Military::Uninitialize
-// XP2 test 0x2147a50 Military::StartMilitaryOperation
 // XP2 test 0x2147d40 Military::StartMilitaryOperation
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
 // XP2 test 0x2148300 Military::HasActiveOperationAgainst
 // XP2 test 0x2148490 Military::IsActivelyTargeting
 // XP2 test 0x2148540 Military::EndOperationsAgainst
 // XP2 test 0x2148600 Military::EndNonwarOperations
-// XP2 test 0x21486f0 Military::EndOperation
 // XP2 test 0x2148770 Military::GetOperationAdvantage
 // XP2 test 0x2148880 Military::GetUnitPreference
 // XP2 test 0x2148990 Military::NeedsMoreMilitary

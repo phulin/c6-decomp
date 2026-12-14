@@ -1,15 +1,12 @@
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "c6/initialization/initialization.hpp"
+
 namespace GameCore::AI::Operation {
 
-// XP2 pending 0x214eba0
-GameCore::IDType OperationEvaluator::GetRunningOperation() const {
-    /* XP2 assembly
-    0x214eba0: mov    eax,DWORD PTR [rdi+0x4c]
-    0x214eba3: ret
-    */
-    xp2::unimplemented(0x214eba0);
-}
+// Linux XP2 RVA 0x214eba0
+unsigned OperationEvaluator::GetRunningOperation() const { return m_operationBackupId; }
 
 // Linux XP2 RVA 0x214ebb0
 const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const { return m_operation; }
@@ -17,84 +14,20 @@ const GameCore::AI::Operation::OperationDef * OperationEvaluator::GetOp() const 
 // Linux XP2 RVA 0x214ebc0
 bool OperationEvaluator::IsValid() const { return m_isValid; }
 
-// XP2 pending 0x214ed30
-const GameCore::PlotCoord & OperationEvaluator::GetTarget() const {
-    /* XP2 assembly
-    0x214ed30: lea    rax,[rdi+0x64]
-    0x214ed34: ret
-    */
-    xp2::unimplemented(0x214ed30);
-}
+// Linux XP2 RVA 0x214ed30
+const c6::PlotCoord & OperationEvaluator::GetTarget() const { return m_target; }
 
-// XP2 pending 0x214ed40
-const GameCore::PlotCoord & OperationEvaluator::GetRally() const {
-    /* XP2 assembly
-    0x214ed40: lea    rax,[rdi+0x5c]
-    0x214ed44: ret
-    */
-    xp2::unimplemented(0x214ed40);
-}
+// Linux XP2 RVA 0x214ed40
+const c6::PlotCoord & OperationEvaluator::GetRally() const { return m_rally; }
 
 // Linux XP2 RVA 0x214f0e0
 float OperationEvaluator::GetOdds() const { return m_successRate; }
 
-// XP2 pending 0x214f0f0
-GameCore::FixedPoint OperationEvaluator::Value() const {
-    /* XP2 assembly
-    0x214f0f0: push   rbx
-    0x214f0f1: mov    rbx,rdi
-    0x214f0f4: add    rsi,0x58
-    0x214f0f8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x214f0fd: mov    rax,rbx
-    0x214f100: pop    rbx
-    0x214f101: ret
-    */
-    xp2::unimplemented(0x214f0f0);
-}
+// Linux XP2 RVA 0x214f0f0
+c6::FixedPointT<8> OperationEvaluator::Value() const { return m_presentValue; }
 
-// XP2 pending 0x2159710
-OperationEvaluator::OperationEvaluator(const GameCore::AI::Operation::OperationEvaluator &) {
-    /* XP2 assembly
-    0x2159710: push   r14
-    0x2159712: push   rbx
-    0x2159713: push   rax
-    0x2159714: mov    r14,rsi
-    0x2159717: mov    rbx,rdi
-    0x215971a: call   1ea7950 <Platform::Job::Job(Platform::Job const&)@plt>
-    0x215971f: mov    rax,QWORD PTR [rip+0x19c1e1a]        # 3b1b540 <vtable for GameCore::AI::Operation::OperationEvaluator+0xfc720>
-    0x2159726: add    rax,0x10
-    0x215972a: mov    QWORD PTR [rbx],rax
-    0x215972d: mov    rax,QWORD PTR [r14+0x38]
-    0x2159731: mov    QWORD PTR [rbx+0x38],rax
-    0x2159735: movups xmm0,XMMWORD PTR [r14+0x28]
-    0x215973a: movups XMMWORD PTR [rbx+0x28],xmm0
-    0x215973e: lea    rdi,[rbx+0x40]
-    0x2159742: lea    rsi,[r14+0x40]
-    0x2159746: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x215974b: movups xmm0,XMMWORD PTR [r14+0x48]
-    0x2159750: movups XMMWORD PTR [rbx+0x48],xmm0
-    0x2159754: lea    rdi,[rbx+0x58]
-    0x2159758: lea    rsi,[r14+0x58]
-    0x215975c: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2159761: lea    rdi,[rbx+0x5c]
-    0x2159765: lea    rsi,[r14+0x5c]
-    0x2159769: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x215976e: add    rbx,0x64
-    0x2159772: add    r14,0x64
-    0x2159776: mov    rdi,rbx
-    0x2159779: mov    rsi,r14
-    0x215977c: add    rsp,0x8
-    0x2159780: pop    rbx
-    0x2159781: pop    r14
-    0x2159783: jmp    1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2159788: mov    r14,rax
-    0x215978b: mov    rdi,rbx
-    0x215978e: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x2159793: mov    rdi,r14
-    0x2159796: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2159710);
-}
+// Linux XP2 RVA 0x2159710
+OperationEvaluator::OperationEvaluator(const GameCore::AI::Operation::OperationEvaluator &) = default;
 
 // XP2 pending 0x216fde0
 void OperationEvaluator::StartupGame() {
@@ -113,113 +46,36 @@ void OperationEvaluator::ShutdownGame() {
     xp2::unimplemented(0x216fdf0);
 }
 
-// XP2 pending 0x216fe00
-OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x216fe00: push   r14
-    0x216fe02: push   rbx
-    0x216fe03: push   rax
-    0x216fe04: mov    r14,rsi
-    0x216fe07: mov    rbx,rdi
-    0x216fe0a: call   1f4b010 <Platform::Job::Job()@plt>
-    0x216fe0f: mov    rax,QWORD PTR [rip+0x19ab72a]        # 3b1b540 <vtable for GameCore::AI::Operation::OperationEvaluator+0xfc720>
-    0x216fe16: add    rax,0x10
-    0x216fe1a: mov    QWORD PTR [rbx],rax
-    0x216fe1d: mov    QWORD PTR [rbx+0x28],0x0
-    0x216fe25: mov    QWORD PTR [rbx+0x30],r14
-    0x216fe29: mov    QWORD PTR [rbx+0x38],0x0
-    0x216fe31: lea    rdi,[rbx+0x40]
-    0x216fe35: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x216fe3a: mov    QWORD PTR [rbx+0x48],0xffffffffffffffff
-    0x216fe42: mov    BYTE PTR [rbx+0x50],0x0
-    0x216fe46: mov    DWORD PTR [rbx+0x54],0x0
-    0x216fe4d: lea    rdi,[rbx+0x58]
-    0x216fe51: xor    esi,esi
-    0x216fe53: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x216fe58: lea    rdi,[rbx+0x5c]
-    0x216fe5c: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x216fe61: lea    rdi,[rbx+0x64]
-    0x216fe65: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x216fe6a: add    rsp,0x8
-    0x216fe6e: pop    rbx
-    0x216fe6f: pop    r14
-    0x216fe71: ret
-    0x216fe72: mov    r14,rax
-    0x216fe75: mov    rdi,rbx
-    0x216fe78: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x216fe7d: mov    rdi,r14
-    0x216fe80: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x216fe00);
-}
+// Linux XP2 RVA 0x216fe00
+OperationEvaluator::OperationEvaluator(const GameCore::Player::Instance * player)
+    : m_operation(nullptr), m_owner(player), m_enemy(nullptr), m_searchPoint(c6::PlotCoord::Default()),
+      m_combatStrength(-1), m_operationBackupId(UINT32_MAX), m_isValid(false), m_successRate(0),
+      m_presentValue{}, m_rally(c6::PlotCoord::Default()), m_target(c6::PlotCoord::Default()) {}
 
-// XP2 pending 0x216fe90
-// XP2 pending 0x216fea0
-OperationEvaluator::~OperationEvaluator() {
-    /* XP2 assembly
-    0x216fe90: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x216fea0: push   rbx
-    0x216fea1: mov    rbx,rdi
-    0x216fea4: call   1f57450 <GameCore::AI::Operation::OperationEvaluator::~OperationEvaluator()@plt>
-    0x216fea9: mov    rdi,rbx
-    0x216feac: pop    rbx
-    0x216fead: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x216fe90);
-}
+// Linux XP2 RVA 0x216fe90
+// Linux XP2 RVA 0x216fea0
+OperationEvaluator::~OperationEvaluator() = default;
 
-// XP2 pending 0x216fec0
+// Linux XP2 RVA 0x216fec0
 void OperationEvaluator::Reset() {
-    /* XP2 assembly
-    0x216fec0: mov    QWORD PTR [rdi+0x28],0x0
-    0x216fec8: mov    QWORD PTR [rdi+0x38],0x0
-    0x216fed0: mov    DWORD PTR [rdi+0x4c],0xffffffff
-    0x216fed7: ret
-    */
-    xp2::unimplemented(0x216fec0);
+    m_operation = nullptr;
+    m_enemy = nullptr;
+    m_operationBackupId = UINT32_MAX;
 }
 
-// XP2 pending 0x216fee0
+// Linux XP2 RVA 0x216fee0
 void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy) {
-    /* XP2 assembly
-    0x216fee0: push   rbp
-    0x216fee1: push   rbx
-    0x216fee2: push   rax
-    0x216fee3: mov    ebp,edx
-    0x216fee5: mov    rbx,rdi
-    0x216fee8: mov    QWORD PTR [rbx+0x28],rsi
-    0x216feec: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x216fef1: mov    rdi,rax
-    0x216fef4: mov    esi,ebp
-    0x216fef6: call   1ed3bb0 <GameCore::Player::Manager::GetValidPlayer(GameCore::PlayerTypes) const@plt>
-    0x216fefb: mov    QWORD PTR [rbx+0x38],rax
-    0x216feff: mov    BYTE PTR [rbx+0x50],0x0
-    0x216ff03: mov    DWORD PTR [rbx+0x4c],0xffffffff
-    0x216ff0a: add    rsp,0x8
-    0x216ff0e: pop    rbx
-    0x216ff0f: pop    rbp
-    0x216ff10: ret
-    */
-    xp2::unimplemented(0x216fee0);
+    m_operation = &op;
+    m_enemy = m_owner->game->EditValidPlayer(static_cast<int>(enemy));
+    m_isValid = false;
+    m_operationBackupId = UINT32_MAX;
 }
 
-// XP2 pending 0x216ff20
-void OperationEvaluator::SetBackupTargetSearch(const GameCore::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
-    /* XP2 assembly
-    0x216ff20: push   rbx
-    0x216ff21: mov    rbx,rdi
-    0x216ff24: mov    rax,QWORD PTR [rsi]
-    0x216ff27: mov    QWORD PTR [rbx+0x40],rax
-    0x216ff2b: mov    DWORD PTR [rbx+0x48],edx
-    0x216ff2e: mov    rdi,rcx
-    0x216ff31: call   1e0b8c0 <GameCore::AI::Operation::Operation::GetControlId() const@plt>
-    0x216ff36: mov    DWORD PTR [rbx+0x4c],eax
-    0x216ff39: pop    rbx
-    0x216ff3a: ret
-    */
-    xp2::unimplemented(0x216ff20);
+// Linux XP2 RVA 0x216ff20
+void OperationEvaluator::SetBackupTargetSearch(const c6::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
+    m_searchPoint = searchFrom;
+    m_combatStrength = searchStrength;
+    m_operationBackupId = op->GetControlId();
 }
 
 // XP2 pending 0x216ff40
@@ -603,7 +459,7 @@ void OperationEvaluator::Execute(const uint32_t threadId) {
 }
 
 // XP2 pending 0x2170530
-bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & location, int & strength, GameCore::FixedPoint & targetValue) const {
+bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & location, int & strength, c6::FixedPointT<8> & targetValue) const {
     /* XP2 assembly
     0x2170530: push   rbp
     0x2170531: push   r15
@@ -1550,18 +1406,8 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
     xp2::unimplemented(0x2170530);
 }
 
-// XP2 pending 0x2171420
-GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
-    /* XP2 assembly
-    0x2171420: mov    rdi,QWORD PTR [rdi+0x38]
-    0x2171424: test   rdi,rdi
-    0x2171427: je     217142e
-    0x2171429: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x217142e: mov    eax,0xffffffff
-    0x2171433: ret
-    */
-    xp2::unimplemented(0x2171420);
-}
+// Linux XP2 RVA 0x2171420
+GameCore::PlayerTypes OperationEvaluator::GetEnemy() const { return PlayerTypes{m_enemy ? m_enemy->GetID() : -1}; }
 
 // XP2 pending 0x2171460
 bool OperationEvaluator::GetNextPotentialStartPoint(unsigned int & i, GameCore::PlotCoord & location) const {
