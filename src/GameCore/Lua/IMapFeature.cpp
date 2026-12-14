@@ -26,9 +26,9 @@ int32_t IMapFeature::lGetDirection(lua_State* L) {
 int32_t IMapFeature::lGetPlots(lua_State* L) {
     auto* view = GetInstance(L, 1);
     if (const auto* layout = view->GetFeature().GetLayout()) {
-        lua_createtable(L, int(layout->size()), 0);
+        lua_createtable(L, int(layout->GetPlots().size()), 0);
         int index = 1;
-        for (auto plot : *layout) {
+        for (auto plot : layout->GetPlots()) {
             lua_pushinteger(L, plot);
             lua_rawseti(L, -2, index++);
         }

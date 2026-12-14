@@ -21,12 +21,28 @@ rva	implementation	test	status	limits
 0x2a42370	GameCore::Map::CityPlots::Clear(int,int)	tests/GameCore/City/Founding.cpp test_city_plots	implemented	0x2a42378 passes x for both coordinates. Uses live SetOwner.
 0x2a423a0	GameCore::Map::CityPlots::Clear(CityPlotArray)	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Visit dense indices in input order and skip missing plots.
 0x2a42540	GameCore::Map::CityPlots::EditAttributes	tests/GameCore/Map/Instance.cpp storage	implemented	Pass the plot bearing the handle. The plot retains the new slot.
-0x2a42840	GameCore::Map::FeatureLayout::Add	tests/GameCore/Map/Instance.cpp storage	implemented	Minimum tracked during insertion and derived on lookup from shared plot lists.
+0x2a42840	GameCore::Map::FeatureLayout::Add	tests/GameCore/Map/Instance.cpp storage	implemented	Narrow each member to 16 bits and recompute the cached minimum before appending.
 0x2a428b0	GameCore::Map::FeatureLayout::Clear	tests/GameCore/Map/Instance.cpp storage	implemented	-
-0x2a42a60	GameCore::Map::FeaturePlots::DeallocateLayout	tests/GameCore/Map/Instance.cpp storage	implemented	Only explicit deallocations retain free-list order.
-0x2a42ab0	GameCore::Map::FeaturePlots::EditLayout	tests/GameCore/Map/Instance.cpp storage	implemented	Reserved zero slot held separately.
-0x2a42ac0	GameCore::Map::FeaturePlots::AllocateLayout	tests/GameCore/Map/Instance.cpp storage	implemented	Representable 16-bit slots. Raw harvest erasures lose recycling order.
+0x2a428c0	GameCore::Map::FeaturePlots::FeaturePlots	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Bind the map parent and reserve 16 slots. XP2 file-static storage is scoped to the owning simulation.
+0x2a428e0	GameCore::Map::FeaturePlots::~FeaturePlots	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Return only. Uninitialize releases layouts, and the world owns the backing blocks.
+0x2a429b0	GameCore::Map::FeaturePlots::Clear	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Detach valid listed members in order, then recycle. Missing layout for a stale nonzero index is ignored defensively. No direct XP2 caller found. Terrain removal separately removes features.
+0x2a42a60	GameCore::Map::FeaturePlots::DeallocateLayout	tests/GameCore/Map/Instance.cpp storage	implemented	The per-world cache is explicit. Skip zero and missing slots, then clear and return the slot to the free-list head.
+0x2a42aa0	GameCore::Map::FeaturePlots::GetLayout	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Static raw lookup with explicit cache context. Includes slot zero. No direct XP2 caller found.
+0x2a42ab0	GameCore::Map::FeaturePlots::EditLayout	tests/GameCore/Map/Instance.cpp storage	implemented	Raw lookup includes the reserved zero slot in the explicit per-world cache.
+0x2a42ac0	GameCore::Map::FeaturePlots::AllocateLayout	tests/GameCore/Map/Instance.cpp storage	implemented	Use the per-world cache and narrow its generated ID to the low 16 bits, including the failure sentinel.
+0x2a42b50	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::RecycledIDContainer	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Empty block array, zero counts and generation, invalid free indices and null live links.
+0x2a42b80	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::~RecycledIDContainer	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Destroy blocks before releasing the block pointer array.
+0x2a42c30	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::Reserve	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Reserve whole blocks. The simulator rejects requests above the 16-bit slot limit.
+0x2a42c90	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::Clear	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Retain blocks, release layouts and restore the ascending free list and zero generation.
+0x2a42da0	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::AddAt	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Use the low 16 bits, preserve generation and keep live entries ordered by slot.
+0x2a42ff0	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::GetAtIndex	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Full-width bounds check before selecting the eight-entry block and slot.
 0x2a43040	GameCore::Map::FeatureLayout::GetPlots	tests/GameCore/Map/Instance.cpp storage	implemented	-
+0x2a43080	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::Add	tests/GameCore/Map/Instance.cpp storage	implemented	Insert at the free head, advance the generation by 0x10000 and return the combined ID. Host allocation failure throws.
+0x2a43200	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::Remove	tests/GameCore/Map/Instance.cpp storage	implemented	Destroy the member, unlink it and push the slot to the free head. The low 16 bits select the slot.
+0x2a43b90	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::Destroy	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Clear layouts, delete each block and reset free indices.
+0x2a43ca0	RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16>::AddBlock	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Append eight free slots up to 65536. Host allocation failure throws.
+0x2a44120	GameCore::Map::FeatureLayout::~FeatureLayout	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Destroy the owned EASTL member list when a layout is removed or the cache clears.
+0x2a44220	GameCore::Map::FeatureLayout::FeatureLayout	tests/GameCore/Map/Instance.cpp feature_layouts	implemented	Zero the minimum as in pool allocation. EASTL member list starts at +8. Host vector size is ABI dependent.
 0x2a48520	GameCore::Map::Instance::RestoreVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Bind routes for the last pass.
 0x2a48600	GameCore::Map::Instance::SwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Bind routes for the last pass.
 0x2a488a0	GameCore::Map::Instance::GetImprovementYields()	tests/GameCore/Map/Instance.cpp storage	implemented	Mutable reference to the same builder-owned rules as the const overload.

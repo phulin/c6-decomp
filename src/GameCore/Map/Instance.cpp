@@ -45,18 +45,11 @@ Id find(const std::vector<Row>& rows, Hash key) {
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
-bool first_plot(const PlotViews::Layout* layout, Id plot) {
-    return !layout || GetLowestPlotIndex(*layout) == plot;
+bool first_plot(const GameCore::Map::FeatureLayout* layout, Id plot) {
+    return !layout || layout->GetLowestPlotIndex() == unsigned(plot);
 }
 
 } // namespace
-
-// Linux XP2 RVA 0x2a49520
-Id GetLowestPlotIndex(const PlotViews::Layout& layout) {
-    // FeatureLayout::Add (0x2a42840) maintains the minimum in a separate
-    // uint16 field. The harvest table retains the ordered plot list.
-    return layout.empty() ? -1 : *std::ranges::min_element(layout);
-}
 
 // Linux XP2 RVA 0x2a4f650
 void InitializeUtilities(const GameCore::AI::ValueManager& defs, std::vector<Id>& classes) {
@@ -183,24 +176,58 @@ void CityPlots::Uninitialize() {
     world.next_attribute = 1;
 }
 
+// Linux XP2 RVA 0x2a428c0
+FeaturePlots::FeaturePlots(Instance* pkParent) : m_bInitialized(false), m_pkParent(pkParent) {
+    m_pkParent->resources.layouts.Reserve(16);
+}
+
+// Linux XP2 RVA 0x2a428e0
+FeaturePlots::~FeaturePlots() = default;
+
 // Linux XP2 RVA 0x2a428f0
 bool FeaturePlots::Initialize() {
-    if (!initialized) {
-        world.layouts.clear();
-        recycled.clear();
-        reserved.clear();
-        initialized = true;
+    if (!m_bInitialized) {
+        auto& layouts = m_pkParent->resources.layouts;
+        layouts.Clear();
+        layouts.AddAt(EMPTY_FEATURE_LAYOUT);
+        m_bInitialized = true;
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2a42930
 void FeaturePlots::Uninitialize() {
-    if (!initialized) return;
-    initialized = false;
-    world.layouts.clear();
-    recycled.clear();
-    reserved.clear();
+    if (!m_bInitialized) return;
+    m_bInitialized = false;
+    m_pkParent->resources.layouts.Clear();
+}
+
+// Linux XP2 RVA 0x2a42950
+const FeatureLayout* FeaturePlots::GetLayoutIndex(unsigned uiIndex) const {
+    return uiIndex ? GetLayout(m_pkParent->resources.layouts, uiIndex) : nullptr;
+}
+
+// Linux XP2 RVA 0x2a42970
+const FeatureLayout* FeaturePlots::GetLayout(int iX, int iY) const {
+    const auto* plot = m_pkParent->grid.GetPlot(iX, iY);
+    return plot ? m_pkParent->View(plot->index).GetFeatureLayout() : nullptr;
+}
+
+// Linux XP2 RVA 0x2a429b0
+void FeaturePlots::Clear(int iX, int iY) {
+    const auto* plot = m_pkParent->grid.GetPlot(iX, iY);
+    if (!plot) return;
+    auto& world = m_pkParent->resources;
+    const auto found = world.feature_plots.find(plot->index);
+    if (found == world.feature_plots.end()) return;
+    const unsigned index = found->second.GetFeatureLayoutIndex();
+    const auto* layout = GetLayoutIndex(index);
+    if (!layout) return;
+    for (auto member : layout->GetPlots()) {
+        if (const auto* part = m_pkParent->grid.GetPlot(member))
+            world.feature_plots[part->index].SetFeatureLayoutIndex(EMPTY_FEATURE_LAYOUT);
+    }
+    DeallocateLayout(world.layouts, index);
 }
 
 } // namespace GameCore::Map
@@ -271,7 +298,7 @@ InstanceValues::InstanceValues(Instance& parent, IInstance& grid, GameCore::Map:
     : grid(grid), terrain(terrain), resources(terrain.world), build(resources.build),
       game(build.game.grants.game), areas(parent), area_builder(parent),
       landmasses(parent), landmass_builder(parent), regions(terrain.land), starts(terrain),
-      cities{build.game}, features{resources} {}
+      cities{build.game}, features{&parent} {}
 
 // Linux XP2 RVA 0x2a47590
 Instance::Instance(IInstance& grid, GameCore::Map::Terrain::Builder& terrain)
@@ -1510,49 +1537,51 @@ GameCore::Map::Plot::CityAttributes& CityPlots::EditAttributes(GameCore::Map::Pl
     return tile;
 }
 
+// Linux XP2 RVA 0x2a44220
+FeatureLayout::FeatureLayout() = default;
+
+// Linux XP2 RVA 0x2a44120
+FeatureLayout::~FeatureLayout() = default;
+
 // Linux XP2 RVA 0x2a42840
-void FeatureLayout::Add(Simulation::Map::Hash index) {
-    lowest = static_cast<std::uint16_t>(index);
-    for (auto prior : plots) lowest = std::min(lowest, prior);
-    plots.push_back(static_cast<std::uint16_t>(index));
+void FeatureLayout::Add(unsigned uiPlotIndex) {
+    m_uiLowestPlot = static_cast<std::uint16_t>(uiPlotIndex);
+    for (auto prior : m_kPlots) m_uiLowestPlot = std::min(m_uiLowestPlot, prior);
+    m_kPlots.push_back(static_cast<std::uint16_t>(uiPlotIndex));
 }
 
 // Linux XP2 RVA 0x2a428b0
-void FeatureLayout::Clear() { plots.clear(); }
+void FeatureLayout::Clear() { m_kPlots.clear(); }
 
 // Linux XP2 RVA 0x2a43040
-const Simulation::PlotViews::Layout& FeatureLayout::GetPlots() const { return plots; }
+const FeaturePlotArray& FeatureLayout::GetPlots() const { return m_kPlots; }
+
+// Linux XP2 RVA 0x2a49520
+unsigned FeatureLayout::GetLowestPlotIndex() const { return m_uiLowestPlot; }
+
+// Linux XP2 RVA 0x2a42aa0
+const FeatureLayout* FeaturePlots::GetLayout(const Layouts& layouts, unsigned uiIndex) {
+    return layouts.GetAtIndex(static_cast<int>(uiIndex));
+}
 
 // Linux XP2 RVA 0x2a42ab0
-Simulation::PlotViews::Layout* FeaturePlots::EditLayout(Simulation::Map::Hash slot) {
-    if (!slot && initialized) return &reserved;
-    if (slot > UINT16_MAX) return nullptr;
-    const auto it = world.layouts.find(static_cast<std::uint16_t>(slot));
-    return it == world.layouts.end() ? nullptr : &it->second;
+FeatureLayout* FeaturePlots::EditLayout(Layouts& layouts, unsigned uiIndex) {
+    return layouts.GetAtIndex(static_cast<int>(uiIndex));
 }
 
 // Linux XP2 RVA 0x2a42a60
-void FeaturePlots::DeallocateLayout(Simulation::Map::Hash slot) {
-    if (!slot) return;
-    if (auto* entry = EditLayout(slot)) {
-        FeatureLayout{*entry}.Clear();
-        world.layouts.erase(slot);
-        recycled.push_back(static_cast<std::uint16_t>(slot));
+void FeaturePlots::DeallocateLayout(Layouts& layouts, unsigned uiIndex) {
+    if (!uiIndex) return;
+    if (auto* layout = EditLayout(layouts, uiIndex)) {
+        layout->Clear();
+        layouts.Remove(uiIndex);
     }
 }
 
 // Linux XP2 RVA 0x2a42ac0
-std::uint16_t FeaturePlots::AllocateLayout() {
-    while (!recycled.empty()) {
-        const auto slot = recycled.back();
-        recycled.pop_back();
-        if (world.layouts.try_emplace(slot).second) return slot;
-    }
-    Simulation::Map::Hash slot = 1;
-    while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
-    if (slot > UINT16_MAX) throw std::length_error("feature layout slots exhausted");
-    world.layouts.try_emplace(slot);
-    return static_cast<std::uint16_t>(slot);
+unsigned FeaturePlots::AllocateLayout(Layouts& layouts) {
+    FeatureLayout* layout;
+    return static_cast<std::uint16_t>(layouts.Add(&layout));
 }
 
 // Linux XP2 RVA 0x2a488a0
@@ -1823,24 +1852,6 @@ void Instance::Destruct() {
 
 namespace GameCore::Map {
 
-// XP2 pending 0x2a44120
-void FeatureLayout::Destruct() {
-    /* XP2 assembly
-    0x2a44120: add    rdi,0x8
-    0x2a44124: jmp    1e00dc0 <eastl::vector<unsigned short, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2a44120);
-}
-
-// XP2 pending 0x2a44220
-void FeatureLayout::Construct() {
-    /* XP2 assembly
-    0x2a44220: add    rdi,0x8
-    0x2a44224: jmp    1e5b880 <eastl::vector<unsigned short, eastl::allocator>::vector()@plt>
-    */
-    ::xp2::unimplemented(0x2a44220);
-}
-
 // XP2 pending 0x2a427c0
 void FeaturePlots::Write(Serialization::OStream & saveTo) const {
     /* XP2 assembly
@@ -1874,100 +1885,6 @@ void FeaturePlots::Read(Serialization::IStream & loadFrom) {
     0x2a42839: ret
     */
     ::xp2::unimplemented(0x2a42810);
-}
-
-// XP2 pending 0x2a428c0
-void FeaturePlots::Construct(GameCore::Map::Instance * pkParent) {
-    /* XP2 assembly
-    0x2a428c0: mov    BYTE PTR [rdi],0x0
-    0x2a428c3: mov    QWORD PTR [rdi+0x8],rsi
-    0x2a428c7: lea    rdi,[rip+0x11c35a2]        # 3c05e70 <GameCore::Map::ms_kFeatureLayoutCache>
-    0x2a428ce: mov    esi,0x10
-    0x2a428d3: jmp    1f86400 <RecycledIDContainer<GameCore::Map::FeatureLayout, 8u, 16u>::Reserve(unsigned int)@plt>
-    */
-    ::xp2::unimplemented(0x2a428c0);
-}
-
-// XP2 pending 0x2a428e0
-void FeaturePlots::Destruct() {
-    /* XP2 assembly
-    0x2a428e0: ret
-    */
-    ::xp2::unimplemented(0x2a428e0);
-}
-
-// XP2 pending 0x2a429b0
-void FeaturePlots::Clear(int iX, int iY) {
-    /* XP2 assembly
-    0x2a429b0: push   rbp
-    0x2a429b1: push   r15
-    0x2a429b3: push   r14
-    0x2a429b5: push   rbx
-    0x2a429b6: push   rax
-    0x2a429b7: mov    rdi,QWORD PTR [rdi+0x8]
-    0x2a429bb: mov    rax,QWORD PTR [rdi]
-    0x2a429be: call   QWORD PTR [rax+0x68]
-    0x2a429c1: test   rax,rax
-    0x2a429c4: je     2a42a3f
-    0x2a429c6: mov    rdi,rax
-    0x2a429c9: call   1ee8d10 <GameCore::Map::Plot::Instance::GetFeatureLayoutIndex() const@plt>
-    0x2a429ce: test   ax,ax
-    0x2a429d1: je     2a42a3f
-    0x2a429d3: movzx  r14d,ax
-    0x2a429d7: lea    rdi,[rip+0x11c3492]        # 3c05e70 <GameCore::Map::ms_kFeatureLayoutCache>
-    0x2a429de: mov    esi,r14d
-    0x2a429e1: call   1fa9e50 <RecycledIDContainer<GameCore::Map::FeatureLayout, 8u, 16u>::GetAtIndex(int) const@plt>
-    0x2a429e6: mov    rdi,rax
-    0x2a429e9: call   1f9d2b0 <GameCore::Map::FeatureLayout::GetPlots() const@plt>
-    0x2a429ee: mov    r15,rax
-    0x2a429f1: call   1faa8a0 <GameCore::Map::EditInstance()@plt>
-    0x2a429f6: mov    rbp,rax
-    0x2a429f9: mov    rdi,r15
-    0x2a429fc: call   1e92cb0 <eastl::vector<unsigned short, eastl::allocator>::begin() const@plt>
-    0x2a42a01: mov    rbx,rax
-    0x2a42a04: jmp    2a42a14
-    0x2a42a06: cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a42a10: add    rbx,0x2
-    0x2a42a14: mov    rdi,r15
-    0x2a42a17: call   1ef1630 <eastl::vector<unsigned short, eastl::allocator>::end() const@plt>
-    0x2a42a1c: cmp    rbx,rax
-    0x2a42a1f: je     2a42a4a
-    0x2a42a21: mov    rax,QWORD PTR [rbp+0x0]
-    0x2a42a25: movzx  esi,WORD PTR [rbx]
-    0x2a42a28: mov    rdi,rbp
-    0x2a42a2b: call   QWORD PTR [rax+0x40]
-    0x2a42a2e: test   rax,rax
-    0x2a42a31: je     2a42a10
-    0x2a42a33: xor    esi,esi
-    0x2a42a35: mov    rdi,rax
-    0x2a42a38: call   1fb74e0 <GameCore::Map::Plot::Instance::SetFeatureLayoutIndex(int)@plt>
-    0x2a42a3d: jmp    2a42a10
-    0x2a42a3f: add    rsp,0x8
-    0x2a42a43: pop    rbx
-    0x2a42a44: pop    r14
-    0x2a42a46: pop    r15
-    0x2a42a48: pop    rbp
-    0x2a42a49: ret
-    0x2a42a4a: mov    edi,r14d
-    0x2a42a4d: add    rsp,0x8
-    0x2a42a51: pop    rbx
-    0x2a42a52: pop    r14
-    0x2a42a54: pop    r15
-    0x2a42a56: pop    rbp
-    0x2a42a57: jmp    1ef8010 <GameCore::Map::FeaturePlots::DeallocateLayout(unsigned int)@plt>
-    */
-    ::xp2::unimplemented(0x2a429b0);
-}
-
-// XP2 pending 0x2a42aa0
-const GameCore::Map::FeatureLayout * FeaturePlots::GetLayout(unsigned int uiIndex) {
-    /* XP2 assembly
-    0x2a42aa0: mov    eax,edi
-    0x2a42aa2: lea    rdi,[rip+0x11c33c7]        # 3c05e70 <GameCore::Map::ms_kFeatureLayoutCache>
-    0x2a42aa9: mov    esi,eax
-    0x2a42aab: jmp    1fa9e50 <RecycledIDContainer<GameCore::Map::FeatureLayout, 8u, 16u>::GetAtIndex(int) const@plt>
-    */
-    ::xp2::unimplemented(0x2a42aa0);
 }
 
 // XP2 pending 0x2a47950

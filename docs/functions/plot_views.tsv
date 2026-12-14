@@ -33,8 +33,8 @@ rva	implementation	test	status	limits
 0x2a42580	Simulation::PlotViews::AllocateAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Requires a representable 16-bit slot.
 0x2a42590	Simulation::PlotViews::DeallocateAttributes	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Logical sparse slots. Effects use the live city world.
 0x2a42640	GameCore::Map::Plot::CityAttributes::SetWorkingCity	tests/GameCore/Map/Plot/Instance.cpp attributes	implemented	Component ID overload ignores the supplied player.
-0x2a42950	Simulation::PlotViews::GetLayoutIndex	tests/GameCore/Map/Plot/Instance.cpp features	implemented	Resolved feature layout slots.
-0x2a42970	Simulation::PlotViews::GetLayout	tests/GameCore/Map/Plot/Instance.cpp features	implemented	Coordinate overload.
+0x2a42950	GameCore::Map::FeaturePlots::GetLayoutIndex	tests/GameCore/Map/Plot/Instance.cpp features	implemented	Resolved feature layout slots.
+0x2a42970	GameCore::Map::FeaturePlots::GetLayout	tests/GameCore/Map/Plot/Instance.cpp features	implemented	Coordinate overload.
 0x2a43030	Simulation::Harvest::FeaturePlot::GetFeatureLayoutIndex	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
 0x2a43070	Simulation::Harvest::FeaturePlot::SetFeatureLayoutIndex	tests/GameCore/Map/Plot/Instance.cpp features	implemented	-
 0x2a4f620	Simulation::PlotViews::GetTerrainClassType	tests/GameCore/Map/Plot/Instance.cpp terrain_flags	implemented	Initialized terrain-to-class table.

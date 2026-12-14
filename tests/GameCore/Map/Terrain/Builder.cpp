@@ -425,10 +425,11 @@ void feature_lists() {
     check(b.SetMultiTiledFeatureType(targets, {2, 1}) &&
           b.GetFeaturePlotList(*f.map.GetPlot(f.neighbor(1)), out) && out == targets, "live layout order");
     auto& layout = f.harvest.layouts.at(f.harvest.feature_plots.at(f.p.index).layout);
-    layout = {65535, 0, 65535};
+    layout.Clear();
+    for (unsigned index : {65535, 0, 65535}) layout.Add(index);
     check(b.GetFeaturePlotList(f.p, out) && out == std::vector<Id>{65535, 0, 65535},
           "zero extend layout indices and keep duplicates");
-    layout.clear();
+    layout.Clear();
     check(b.GetFeaturePlotList(f.p, out) && out.empty(), "present empty layout");
 }
 
@@ -1470,19 +1471,18 @@ void layouts() {
     check(!b.SetMultiTiledFeatureType(p, {2, 1}) && f.tile.feature == 0 && w.layouts.empty(),
           "reject before clearing");
     f.terrain_at(east, 0);
-    b.allocate_layout = [] { return 8; };
-    check(b.SetFeatureType(p, 5002, 1) && w.layouts.at(8) == std::vector<std::uint16_t>{
+    for (unsigned i = 0; i < 8; ++i) w.layouts.AddAt(i);
+    check(b.SetFeatureType(p, 5002, 1) && w.layouts.at(8).GetPlots() == GameCore::Map::FeaturePlotArray{
               std::uint16_t(p.index), std::uint16_t(east)} &&
           w.natural_wonders == 1 && w.area_wonders[7] == 1 && !w.area_wonders.contains(8) &&
           w.feature_plots[east].direction == 1 && volcanoes.wonders.size() == 1 &&
           volcanoes.wonders[0].plots == both, "multi-tile insertion and one volcano");
-    check(w.ClearFeature(*f.map.GetPlot(east)) && f.tile.feature == -1 && w.layouts.empty() &&
+    check(w.ClearFeature(*f.map.GetPlot(east)) && f.tile.feature == -1 && !w.layouts.GetAtIndex(8) &&
           !w.natural_wonders && !w.area_wonders[7] && volcanoes.wonders.size() == 1,
           "clear through second member");
     b.features[2].lake = true;
-    b.allocate_layout = {};
     check(b.SetMultiTiledFeatureType(both, {2, 4}) && f.tile.terrain == 15 &&
-          f.yields.plots[east].terrain == 15 && w.feature_plots[east].layout == 1,
+          f.yields.plots[east].terrain == 15 && w.feature_plots[east].layout == 8,
           "lake changes all terrains");
     check(!b.SetMultiTiledFeatureType(both, FeatureParam(999)), "invalid multi-tile definition");
 }

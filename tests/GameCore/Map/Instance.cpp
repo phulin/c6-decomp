@@ -295,7 +295,7 @@ void restore_yields() {
     GameCore::Map::InstanceValues values(f.world, f.map, f.terrain);
     check(&values.areas.parent == &f.world && &values.landmasses.parent == &f.world &&
           &values.landmass_builder.parent == &f.world && &values.area_builder.parent == &f.world &&
-          &values.cities.world == &f.cities && &values.features.world == &f.harvest &&
+          &values.cities.world == &f.cities && values.features.m_pkParent == &f.world &&
           &values.resources.visibility == &f.sight && values.landmasses.slots.entries.empty() &&
           values.landmasses.slots.entries.capacity() >= 16, "map value bindings and initial slots");
     f.world.Initialize();
@@ -331,13 +331,13 @@ void teardown() {
     Fixture f;
     auto& map = f.world;
     map.Initialize();
-    check(map.cities.initialized && map.features.initialized && map.regions.initialized, "setup");
+    check(map.cities.initialized && map.features.m_bInitialized && map.regions.initialized, "setup");
     map.Uninitialize();
-    check(!map.cities.initialized && !map.features.initialized && !map.regions.initialized &&
+    check(!map.cities.initialized && !map.features.m_bInitialized && !map.regions.initialized &&
           !map.regions.finder && !f.sight.GetPlayerCount(), "release map managers");
     map.Uninitialize();
     map.Initialize();
-    check(map.cities.initialized && map.features.initialized && map.regions.initialized &&
+    check(map.cities.initialized && map.features.m_bInitialized && map.regions.initialized &&
           f.map.GetPlot(19)->index == 19 && !f.gameplay.calls && !f.map_rng.calls,
           "reallocate plot storage from preserved dimensions");
 }
@@ -513,6 +513,87 @@ void map_queries() {
           !f.gameplay.calls && f.gameplay.seed == 99, "fractal uses live geometry and map stream");
 }
 
+void feature_layouts() {
+    using GameCore::Map::FeaturePlots;
+    using GameCore::Map::FeaturePlotArray;
+    Fixture f(5, 4, true);
+    auto& features = f.world.EditFeaturePlots();
+    auto& layouts = f.harvest.layouts;
+    check(!features.m_bInitialized && features.m_pkParent == &f.world &&
+          layouts.Capacity() == 16 && layouts.empty(), "construction reserves two free blocks");
+    f.world.Initialize();
+    check(FeaturePlots::GetLayout(layouts, 0) && !features.GetLayoutIndex(0) &&
+          !FeaturePlots::GetLayout(layouts, UINT32_MAX), "raw slot zero differs from plot lookup");
+    f.terrain.features.resize(2);
+    f.terrain.features[0].tiles = 2;
+    for (int i : {6, 7, 11, 12}) f.terrain.ApplyTerrainType(f.map.GetPlot(i), 0);
+    check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{7, 6}, {0, 4}) &&
+          f.terrain.SetMultiTiledFeatureType(std::vector<Id>{12, 11}, {0, 3}),
+          "place two independent layouts");
+    auto* first = FeaturePlots::EditLayout(layouts, 1);
+    check(first && features.GetLayout(6, 1) == first && f.world.View(7).GetFeatureLayout() == first &&
+          !FeaturePlots::GetLayout(layouts, 65537) && first->GetPlots() == FeaturePlotArray{7, 6} &&
+          first->GetLowestPlotIndex() == 6 && f.world.GetFeatureCount(71) == 2,
+          "wrapped coordinates resolve the same layout and count its lowest plot");
+    first->Add(65535);
+    first->Add(7);
+    features.Clear(1, -1);
+    features.Clear(0, 0);
+    check(layouts.size() == 3 && features.GetLayoutIndex(1) == first, "invalid and unlinked origins");
+    {
+        Fixture other;
+        other.world.Initialize();
+        auto& independent = other.harvest.layouts;
+        check(FeaturePlots::AllocateLayout(independent) == 1, "second map starts at one");
+        independent.at(1).Add(9);
+        other.harvest.feature_plots[9].layout = 1;
+        features.Clear(6, 1);
+        check(!features.GetLayoutIndex(1) && !f.harvest.feature_plots.at(7).layout &&
+              !f.harvest.feature_plots.at(6).layout && !f.harvest.feature_plots.contains(65535) &&
+              f.harvest.feature_plots.at(7).direction == 4 && f.yields.plots[6].feature == 0 &&
+              f.cities.plots[7].feature == 0 && f.world.GetNaturalWonderCount() == 2 &&
+              f.world.View(11).GetFeatureLayout() == features.GetLayoutIndex(2) &&
+              other.world.View(9).GetFeatureLayout() == &independent.at(1),
+              "clear only links in this layout, skipping absent members and retaining feature state");
+        features.Clear(1, 1);
+        other.world.Uninitialize();
+    }
+    check(layouts.FirstFree() == 1 && features.GetLayoutIndex(2), "nested map teardown is independent");
+    std::vector<Id> removed;
+    f.harvest.update_appeal = [&](const auto& plot) {
+        check(features.GetLayoutIndex(2) && !f.harvest.feature_plots.at(plot.index).layout,
+              "member detached before appeal and before layout release");
+        removed.push_back(plot.index);
+    };
+    check(f.harvest.ClearFeature(*f.map.GetPlot(11)) && removed == std::vector<Id>{12, 11} &&
+          !features.GetLayoutIndex(2) && f.world.GetNaturalWonderCount() == 1 &&
+          layouts.FirstFree() == 2, "terrain removal follows member order before recycling");
+    f.harvest.update_appeal = {};
+    check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{11, 12}, {0, 2}) &&
+          f.world.View(11).GetFeatureLayout() == features.GetLayoutIndex(2) &&
+          features.GetLayoutIndex(2)->GetPlots() == FeaturePlotArray{11, 12} &&
+          FeaturePlots::AllocateLayout(layouts) == 1, "placement reuses the most recently removed slot");
+    const auto* stable = features.GetLayoutIndex(2);
+    for (unsigned i = 3; i <= 16; ++i)
+        check(FeaturePlots::AllocateLayout(layouts) == i, "fresh slots follow ascending order");
+    check(layouts.Capacity() == 24 && features.GetLayoutIndex(2) == stable &&
+          !FeaturePlots::GetLayout(layouts, 17) && !FeaturePlots::GetLayout(layouts, 24),
+          "block growth preserves object addresses and rejects vacant and out-of-bounds indices");
+    features.Uninitialize();
+    check(layouts.empty() && layouts.Capacity() == 24 && !FeaturePlots::GetLayout(layouts, 0) &&
+          features.Initialize() && layouts.size() == 1 && layouts.FirstFree() == 1,
+          "teardown releases all layouts and restart reserves only zero");
+    GameCore::Map::FeatureLayout* entry = nullptr;
+    const auto id = layouts.Add(&entry);
+    check(id == 0x10001 && entry == layouts.GetAtIndex(1) && !layouts.GetAtIndex(id) &&
+          layouts.Remove(id) && !layouts.Remove(id) && layouts.FirstFree() == 1,
+          "generated IDs work for removal while raw layout lookup takes only indices");
+    features.Uninitialize();
+    layouts.Destroy();
+    check(!layouts.Capacity() && !layouts.Generation() && layouts.FirstFree() == UINT32_MAX,
+          "explicit block release returns to empty state");
+}
+
 void storage() {
     Fixture f;
     auto& w = f.world;
@@ -551,31 +632,35 @@ void storage() {
     layer.Destroy();
     check(!layer.GetAllocationCount() && grid.GetUnits(location).empty(), "idempotent grid release");
 
+    using GameCore::Map::FeaturePlots;
     auto& features = w.EditFeaturePlots();
-    const auto slot = features.AllocateLayout();
-    const auto second = features.AllocateLayout();
-    check(slot == 1 && second == 2 && features.EditLayout(0) && !features.EditLayout(65537),
-          "reserved feature slot and range");
-    GameCore::Map::FeatureLayout layout{*features.EditLayout(slot)};
+    auto& layouts = f.harvest.layouts;
+    const auto slot = FeaturePlots::AllocateLayout(layouts);
+    const auto second = FeaturePlots::AllocateLayout(layouts);
+    check(slot == 1 && second == 2 && layouts.Generation() == 0x20000 &&
+          FeaturePlots::EditLayout(layouts, 0) && !FeaturePlots::EditLayout(layouts, 65537),
+          "reserved feature slot, generation and raw index range");
+    auto& layout = *FeaturePlots::EditLayout(layouts, slot);
     layout.Add(0x10007);
     layout.Add(4);
     layout.Add(4);
     f.harvest.feature_plots[7].layout = slot;
-    check(layout.GetPlots() == PlotViews::Layout{7, 4, 4} &&
-          w.View(7).GetFeatureLayout() == &layout.GetPlots() &&
-          layout.lowest == 4 && GetLowestPlotIndex(layout.GetPlots()) == 4,
+    check(layout.GetPlots() == GameCore::Map::FeaturePlotArray{7, 4, 4} &&
+          w.View(7).GetFeatureLayout() == &layout && layout.GetLowestPlotIndex() == 4,
           "live layout, narrowing and duplicates");
     layout.Clear();
-    check(layout.GetPlots().empty() && layout.lowest == 4, "clear leaves the prior minimum");
+    check(layout.GetPlots().empty() && layout.GetLowestPlotIndex() == 4,
+          "clear leaves the prior minimum");
     layout.Add(8);
-    check(layout.lowest == 8, "first add recomputes the cleared minimum");
-    features.DeallocateLayout(0);
-    features.DeallocateLayout(slot);
-    features.DeallocateLayout(slot);
-    features.DeallocateLayout(second);
-    check(features.EditLayout(0) && !w.View(7).GetFeatureLayout() &&
-          features.AllocateLayout() == second && features.AllocateLayout() == slot &&
-          features.AllocateLayout() == 3, "recycle once, newest first");
+    check(layout.GetLowestPlotIndex() == 8, "first add recomputes the cleared minimum");
+    FeaturePlots::DeallocateLayout(layouts, 0);
+    FeaturePlots::DeallocateLayout(layouts, slot);
+    FeaturePlots::DeallocateLayout(layouts, slot);
+    FeaturePlots::DeallocateLayout(layouts, second);
+    check(FeaturePlots::EditLayout(layouts, 0) && !w.View(7).GetFeatureLayout() &&
+          FeaturePlots::AllocateLayout(layouts) == second && FeaturePlots::AllocateLayout(layouts) == slot &&
+          FeaturePlots::AllocateLayout(layouts) == 3 && features.GetLayoutIndex(slot)->GetPlots().empty(),
+          "recycle once, newest first");
 
     auto& cities = w.GetCityPlots();
     auto& tile = f.cities.plots[7];
@@ -935,7 +1020,7 @@ void access() {
     f.harvest.routes = &routes;
     check(w.GetRouteBuilder() == &routes && r.GetRouteBuilder() == &routes, "live route builder");
     check(&w.GetCityPlots() == &r.GetCityPlots() && &r.GetCityPlots().world == &f.cities &&
-          &w.EditFeaturePlots() == &r.GetFeaturePlots() && &r.GetFeaturePlots().world == &f.harvest &&
+          &w.EditFeaturePlots() == &r.GetFeaturePlots() && r.GetFeaturePlots().m_pkParent == &w &&
           &w.EditCities() == &r.GetCities() && &w.EditCities() == &f.cities &&
           &w.EditUnits() == &r.GetUnits() && &w.EditUnits() == &f.grants.occupants,
           "shared plots, cities and units");
@@ -1076,7 +1161,7 @@ void initialization_order() {
     };
     w.trade_movement = [&](GameCore::Map::Instance&) { log.push_back(5); };
     w.initialized = [&](GameCore::Map::Instance& owner) {
-        check(owner.GetUnits().FindLayer(0) && owner.cities.initialized && owner.features.initialized,
+        check(owner.GetUnits().FindLayer(0) && owner.cities.initialized && owner.features.m_bInitialized,
               "signal after unit layer and plot managers");
         log.push_back(6);
     };
@@ -1093,8 +1178,8 @@ void initialization_order() {
     auto* finder = w.area_builder.GetPathfinder();
     f.sight.EditVisibility(7).SetGroupRevealed(Visibility::own, 4, true);
     f.cities.EditCityAttributes(*first).SetPlayer(7);
-    f.harvest.layouts[1] = {3};
-    check(w.cities.Initialize() && w.features.Initialize() && f.harvest.layouts.contains(1) &&
+    f.harvest.layouts[1].Add(3);
+    check(w.cities.Initialize() && w.features.Initialize() && w.features.GetLayoutIndex(1)->GetLowestPlotIndex() == 3 &&
           f.cities.plots.front().HasCityAttributes(), "idempotent plot manager setup");
     w.regions.container.Add();
     w.terrain.continents.push_back({});
@@ -1113,7 +1198,7 @@ void initialization_order() {
           !w.GetUnits().GetUnitCount(first->location, 0) && !w.GetUnits().GetUnitCount(first->location, 8) &&
           w.View(0).IsUnit() && w.View(0).GetImprovement().GetDirections() == 4,
           "reset clears unit grids before per-plot counts and properties");
-    check(!w.cities.initialized && !w.features.initialized && f.harvest.layouts.empty() &&
+    check(!w.cities.initialized && !w.features.m_bInitialized && f.harvest.layouts.empty() &&
           !f.cities.plots[0].HasCityAttributes() && !w.GetRegions().GetCount() &&
           w.terrain.continents.empty() && w.GetOwnedPlotCount() == 0 && !w.GetResourceCount(0) &&
           !w.GetNaturalWonderCount() && !w.GetLandPlotCount(), "reset counts and old containers");
@@ -1124,13 +1209,13 @@ void initialization_order() {
     check(!w.View(0).IsUnit() && !w.View(0).GetImprovement().GetDirections() &&
           !f.yields.plots[0].properties && w.GetUnits().FindLayer(0) == surface,
           "plot initialization clears counts and typed properties without reallocating the surface");
-    check(w.cities.initialized && w.features.initialized && f.map.GetPlot(0) == first &&
+    check(w.cities.initialized && w.features.m_bInitialized && f.map.GetPlot(0) == first &&
           f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "retained visibility");
     w.cities.Uninitialize();
     w.features.Uninitialize();
     w.cities.Uninitialize();
     w.features.Uninitialize();
-    check(!w.cities.initialized && !w.features.initialized, "repeat teardown");
+    check(!w.cities.initialized && !w.features.m_bInitialized, "repeat teardown");
     log.clear();
     w.Initialize({4, 3, 87, -88, true, false, 123});
     check(w.territory_builder.finder->GetWidth() == 4 && w.territory_builder.finder->GetHeight() == 3,
@@ -1150,7 +1235,7 @@ void initialization_order() {
     check(f.map.GetPlot(11)->location == PlotCoord{1, 5} && w.area_builder.finder->GetHeight() == 6,
           "same area reshaped");
     w.Reset({7, 2, 85, -85, false, false, 12});
-    check(f.map.GetPlotCount() == 14 && !f.map.GetPlot(0) && !w.features.initialized,
+    check(f.map.GetPlotCount() == 14 && !f.map.GetPlot(0) && !w.features.m_bInitialized,
           "new geometry precedes allocation");
     w.InitPlots();
     check(f.map.GetPlot(13)->location == PlotCoord{6, 1}, "row-major coordinates");
@@ -1283,7 +1368,7 @@ void script_features() {
           !script.SetMultiPlotFeatureType(&*pair, 99) && script.SetMultiPlotFeatureType(&*pair, 0) &&
           f.world.GetNaturalWonderCount() == 1 &&
           f.world.View(6).GetFeatureLayout() &&
-          *f.world.View(6).GetFeatureLayout() == PlotViews::Layout{7, 6},
+          f.world.View(6).GetFeatureLayout()->GetPlots() == GameCore::Map::FeaturePlotArray{7, 6},
           "directed placement and explicit list preserve member order");
     check(script.GetFeatureCount(71) == 1 && !script.GetFeatureCount(77) &&
           script.GetAdjacentFeatureCount(p, 0) == 1 && !script.GetAdjacentFeatureCount(p, -1) &&
@@ -1457,12 +1542,13 @@ void counts() {
     f.harvest.SetResourceType(*f.map.GetPlot(0), 1, 3);
     check(w.GetLandPlotCount() == 4 && w.GetResourceCount(1) == 10 &&
           w.GetLandResourceCount(1) == 0, "live terrain and harvest mutations");
-    f.harvest.layouts[2] = {13, 2};
+    f.harvest.layouts[2].Add(13);
+    f.harvest.layouts[2].Add(2);
     for (Id i : {2, 13, 17}) {
         f.yields.plots[i].feature = 0;
         if (i != 17) f.harvest.feature_plots[i].layout = 2;
     }
-    check(GetLowestPlotIndex(f.harvest.layouts.at(2)) == 2 && w.GetFeatureCount(71) == 2 &&
+    check(f.harvest.layouts.at(2).GetLowestPlotIndex() == 2 && w.GetFeatureCount(71) == 2 &&
           w.GetFeatureCount(0) == 2 && w.GetFeatureCount(72) == 0 && !w.GetFeatureCount(73),
           "one count per layout and standalone feature");
     f.yields.plots[2].feature = -1;
@@ -1728,7 +1814,8 @@ void fill() {
     f.build.tiles[12].SetResourceCount(4);
     f.yields.plots[12].resource = 1;
     f.yields.plots[12].improvement = 1;
-    f.harvest.layouts[1] = {13, 12};
+    f.harvest.layouts[1].Add(13);
+    f.harvest.layouts[1].Add(12);
     for (Id i : {12, 13}) {
         f.harvest.feature_plots[i].layout = 1;
         f.yields.plots[i].feature = 0;
@@ -1949,6 +2036,7 @@ int main(int argc, char** argv) try {
     city_manager();
     improvement_properties();
     map_queries();
+    feature_layouts();
     storage();
     observer();
     propagation();
@@ -1987,15 +2075,8 @@ int main(int argc, char** argv) try {
 
 // XP2 test 0x2d01420 Instance::~Instance
 
-// XP2 test 0x2a44120 FeatureLayout::~FeatureLayout
-// XP2 test 0x2a44220 FeatureLayout::FeatureLayout
-
 // XP2 test 0x2a427c0 FeaturePlots::Write
 // XP2 test 0x2a42810 FeaturePlots::Read
-// XP2 test 0x2a428c0 FeaturePlots::FeaturePlots
-// XP2 test 0x2a428e0 FeaturePlots::~FeaturePlots
-// XP2 test 0x2a429b0 FeaturePlots::Clear
-// XP2 test 0x2a42aa0 FeaturePlots::GetLayout
 
 // XP2 test 0x2a47950 Instance::~Instance
 // XP2 test 0x2a47b20 Instance::~Instance

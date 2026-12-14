@@ -329,31 +329,22 @@ const Harvest::FeaturePlot& feature_plot(const Harvest::World& world, const Game
     return it == world.feature_plots.end() ? empty : it->second;
 }
 
+const GameCore::Map::FeatureLayout* feature_layout(const Harvest::World& world, unsigned slot) {
+    const auto* parent = world.build.game.grants.game.map_instance;
+    if (parent && &parent->resources == &world)
+        return parent->GetFeaturePlots().GetLayoutIndex(slot);
+    return slot ? GameCore::Map::FeaturePlots::GetLayout(world.layouts, slot) : nullptr;
+}
+
 } // namespace
-
-// Linux XP2 RVA 0x2a42950
-const Layout* GetLayoutIndex(const Harvest::World& world, Hash slot) {
-    if (!slot || slot > UINT16_MAX) return nullptr;
-    const auto it = world.layouts.find(static_cast<std::uint16_t>(slot));
-    return it == world.layouts.end() ? nullptr : &it->second;
-}
-
-// Linux XP2 RVA 0x2a42970
-const Layout* GetLayout(const Harvest::World& world, Id x, Id y) {
-    const auto* p = world.build.yields.map.GetPlot(x, y);
-    if (!p) return nullptr;
-    const auto slot = feature_plot(world, *p).GetFeatureLayoutIndex();
-    return slot ? GetLayoutIndex(world, slot) : nullptr;
-}
-
-}
+} // namespace Simulation::PlotViews
 
 namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x2bca9b0
-const Simulation::PlotViews::Layout* Instance::GetFeatureLayout() const {
+const FeatureLayout* Instance::GetFeatureLayout() const {
     const auto& feature = copy ? copy->feature : Simulation::PlotViews::feature_plot(terrain.world, plot);
-    return Simulation::PlotViews::GetLayoutIndex(terrain.world, feature.GetFeatureLayoutIndex());
+    return Simulation::PlotViews::feature_layout(terrain.world, feature.GetFeatureLayoutIndex());
 }
 
 } // namespace GameCore::Map::Plot
@@ -394,9 +385,9 @@ Id Feature::GetType() const {
 }
 
 // Linux XP2 RVA 0x293b380
-const Layout* Feature::GetLayout() const {
+const GameCore::Map::FeatureLayout* Feature::GetLayout() const {
     const auto& feature = copy ? copy->feature : feature_plot(*world, *plot);
-    return GetLayoutIndex(*world, feature.GetFeatureLayoutIndex());
+    return feature_layout(*world, feature.GetFeatureLayoutIndex());
 }
 
 // Linux XP2 RVA 0x293b3c0

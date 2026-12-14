@@ -777,7 +777,8 @@ void map_changes() {
     const auto other = f.p.index + 1;
     f.plot.feature = f.yields.plots[other].feature = 1;
     w.feature_plots[f.p.index].layout = w.feature_plots[other].layout = 7;
-    w.layouts[7] = {std::uint16_t(f.p.index), std::uint16_t(other)};
+    w.layouts[7].Add(f.p.index);
+    w.layouts[7].Add(other);
     w.area_wonders[3] = w.natural_wonders = 1;
     w.RemoveFeature(f.p, 0);
     check(f.plot.feature == -1 && f.yields.plots[other].feature == -1 && w.layouts.empty() &&

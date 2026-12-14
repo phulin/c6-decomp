@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -338,14 +339,15 @@ void World::RemoveFeature(const Plot& p, Hash depth) {
     const Id old = plot.feature;
     if (Hash(old) >= build.yields.defs.features.size()) return;
     auto& tile = feature_plots[p.index];
-    if (depth == 0 && tile.layout && layouts.contains(tile.layout)) {
-        const auto index = tile.layout;
+    const auto index = tile.GetFeatureLayoutIndex();
+    const auto* layout = index ? GameCore::Map::FeaturePlots::GetLayout(layouts, index) : nullptr;
+    if (depth == 0 && layout) {
         Hash position = 0;
-        for (auto id : layouts.at(index)) {
+        for (auto id : layout->GetPlots()) {
             ++position;
             if (const auto* part = build.yields.map.GetPlot(id)) RemoveFeature(*part, position);
         }
-        layouts.erase(index);
+        GameCore::Map::FeaturePlots::DeallocateLayout(layouts, index);
         return;
     }
     plot.feature = -1;

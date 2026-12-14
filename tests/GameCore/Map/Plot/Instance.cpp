@@ -248,12 +248,16 @@ void features() {
     p.SetFeatureAsVolatile(false);
     data.SetFeatureLayoutIndex(65538);
     auto& layout = storage.layouts[2];
-    layout = {16, 12};
+    layout.Add(16);
+    layout.Add(12);
+    GameCore::Map::Instance owner(f.map, f.terrain);
+    f.game.map_instance = &owner;
+    const auto& features = owner.GetFeaturePlots();
     check(!p.feature_volatile && data.GetFeatureLayoutIndex() == 2 &&
           f.view.GetFeatureLayout() == &layout && view.GetLayout() == &layout &&
-          GetLayoutIndex(storage, 2) == &layout && GetLayout(storage, 8, 2) == &layout &&
-          !GetLayoutIndex(storage, 0) && !GetLayoutIndex(storage, 65538) &&
-          !GetLayout(storage, 0, -1) && !GetLayout(storage, 1, 2), "layout slot and wrapped location");
+          features.GetLayoutIndex(2) == &layout && features.GetLayout(8, 2) == &layout &&
+          !features.GetLayoutIndex(0) && !features.GetLayoutIndex(65538) &&
+          !features.GetLayout(0, -1) && !features.GetLayout(1, 2), "layout slot and wrapped location");
     auto editable = f.view.EditFeature();
     auto* properties = editable.EditProperties();
     check(properties && properties == &view.GetProperties(), "borrow mutable properties");

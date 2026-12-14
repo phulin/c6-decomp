@@ -132,7 +132,7 @@ void Builder::AddPlotToTerritory(Container& sites, Simulation::Terrain::Territor
         t.ChangeRiverEdgeCount(1);
     if (plot.IsNaturalWonder(rules.defs)) {
         const auto* layout = view.GetFeatureLayout();
-        if (!layout || Simulation::Map::GetLowestPlotIndex(*layout) == i) {
+        if (!layout || layout->GetLowestPlotIndex() == unsigned(i)) {
             t.ChangeNaturalWonderCount(1);
             t.ChangeFeatureCount(plot.feature, 1);
         }

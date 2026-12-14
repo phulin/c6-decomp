@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2907710	GameCore::Map::Landmass::Instance::GetID	tests/GameCore/Map/Instance.cpp landmasses	implemented	-
 0x2a41bb0	GameCore::Map::CityPlots::Initialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	City attributes use plot-backed slots with slot zero reserved.
 0x2a41c30	GameCore::Map::CityPlots::Uninitialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	City attributes use plot-backed slots.
-0x2a428f0	GameCore::Map::FeaturePlots::Initialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Layout slot zero is reserved by allocation.
+0x2a428f0	GameCore::Map::FeaturePlots::Initialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Clear the per-world cache and allocate slot zero on first initialization.
 0x2a42930	GameCore::Map::FeaturePlots::Uninitialize	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Layout storage belongs to the live harvest world.
 0x2a44590	GameCore::Map::Instance::InitializeComponents	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Live component factories capture their parent map.
 0x2a445e0	GameCore::Map::Instance::UninitializeComponents	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Uses live component bindings.
@@ -90,7 +90,7 @@ rva	implementation	test	status	limits
 0x2a48dd0	GameCore::Map::Instance::EditPlotUnchecked	tests/GameCore/Map/Instance.cpp access	implemented	PlotCoord. Requires a valid linear index.
 0x2a48e10	GameCore::Map::IInstance::GetPlotUnchecked(PlotCoord)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.
 0x2a48f50	GameCore::Map::Landmass::Container::~Container	tests/GameCore/Map/Instance.cpp landmass_iteration	implemented	Owned slots release live records on scope exit. XP2 0x2a497c0 destroys recycled blocks. Simulator uses stable individually owned entries.
-0x2a49520	Simulation::Map::GetLowestPlotIndex	tests/GameCore/Map/Instance.cpp counts	implemented	Minimum derived from a nonempty layout. The native field caches it.
+0x2a49520	GameCore::Map::FeatureLayout::GetLowestPlotIndex	tests/GameCore/Map/Instance.cpp counts	implemented	Return the cached unsigned 16-bit minimum. Clearing the list leaves it unchanged.
 0x2a496f0	GameCore::Map::Instance::EditPlot	tests/GameCore/Map/Instance.cpp access	implemented	Index overload checks allocated size. Replication tracking omitted.
 0x2a49760	GameCore::Map::Instance::EditPlotUnchecked	tests/GameCore/Map/Instance.cpp access	implemented	Requires a valid index. Replication tracking omitted.
 0x2a49780	GameCore::Map::IInstance::GetPlotUnchecked(int32_t)	tests/GameCore/Map/IInstance.cpp lookup	implemented	Requires an in-range linear address after any sentinel check.

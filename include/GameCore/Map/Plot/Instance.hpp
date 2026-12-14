@@ -19,7 +19,6 @@ using Builder::Id;
 using Builder::Hash;
 using Area = std::pair<const Id, Builder::Area>;
 using Landmass = GameCore::Map::Landmass::Instance;
-using Layout = std::vector<std::uint16_t>;
 
 // Sparse city slots are stored on their owning plots. The handle remains
 // visible through destruction callbacks until the caller clears it.
@@ -34,8 +33,6 @@ void DeallocateAttributes(GameCore::City::Placement&, const GameCore::Map::Plot:
 [[nodiscard]] const CaptureDistrict* GetDistrict(const TeleportOperations::World&, GameCore::Player::ComponentID);
 
 [[nodiscard]] Id GetTerrainClassType(std::span<const Id> by_terrain, Id terrain);
-[[nodiscard]] const Layout* GetLayoutIndex(const Harvest::World&, Hash slot);
-[[nodiscard]] const Layout* GetLayout(const Harvest::World&, Id x, Id y);
 [[nodiscard]] bool IsRouteBridged(const UnitPillage::Route&);
 void SetStartingPlot(Initialization::StartPositioner&, Id index, bool);
 
@@ -57,7 +54,7 @@ struct Feature {
     explicit Feature(const Harvest::World* world, const GameCore::Map::IInstance::Plot* plot);
     [[nodiscard]] bool IsValid() const;
     [[nodiscard]] Id GetType() const;
-    [[nodiscard]] const Layout* GetLayout() const;
+    [[nodiscard]] const GameCore::Map::FeatureLayout* GetLayout() const;
     [[nodiscard]] const PlotYield::PropertyMap& GetProperties() const;
     [[nodiscard]] PlotYield::PropertyMap* EditProperties();
     [[nodiscard]] Id GetDirection() const;
@@ -134,7 +131,7 @@ struct Instance {
     [[nodiscard]] bool IsAdjacentOwnedByOtherPlayer(Simulation::PlotViews::Id player) const;
     [[nodiscard]] bool IsFreshWater() const;
 
-    [[nodiscard]] const Simulation::PlotViews::Layout* GetFeatureLayout() const;
+    [[nodiscard]] const FeatureLayout* GetFeatureLayout() const;
     [[nodiscard]] Simulation::PlotViews::Feature GetFeature() const;
     [[nodiscard]] Simulation::PlotViews::Feature EditFeature();
 

@@ -163,6 +163,42 @@ public:
         return object;
     }
 
+    // Linux XP2 template RecycledIDContainer.GetAtIndex
+    T* GetAtIndex(int index) const {
+        return unsigned(index) < Capacity() ? entry(unsigned(index)).m_pObject : nullptr;
+    }
+
+    // Linux XP2 template RecycledIDContainer.Add
+    unsigned Add(T** result) {
+        if (m_uiHeadFreeEntry == UINT32_MAX) AddBlock();
+        const unsigned index = m_uiHeadFreeEntry;
+        if (index == UINT32_MAX) return UINT32_MAX;
+        auto* object = AddAt(index);
+        if (result) *result = object;
+        m_uiCurrentIDBits += limit;
+        return m_uiCurrentIDBits | index;
+    }
+
+    // Linux XP2 template RecycledIDContainer.Remove
+    bool Remove(unsigned id) {
+        const unsigned index = Slot(id);
+        if (index >= Capacity()) return false;
+        auto& slot = entry(index);
+        if (!slot.m_pObject) return false;
+        std::destroy_at(slot.m_pObject);
+        slot.m_pObject = nullptr;
+        auto [prev, next] = slot.m_kLink;
+        if (prev) prev->m_kLink.m_pNext = next;
+        else m_pHeadAllocatedEntry = next;
+        if (next) next->m_kLink.m_pPrev = prev;
+        else m_pTailAllocatedEntry = prev;
+        slot.m_uiPrev = m_uiHeadFreeEntry;
+        m_uiHeadFreeEntry = index;
+        if (m_uiTailFreeEntry == UINT32_MAX) m_uiTailFreeEntry = index;
+        --m_uiCount;
+        return true;
+    }
+
     // Linux XP2 template RecycledIDContainer.Clear
     void Clear() {
         unsigned index = 0;

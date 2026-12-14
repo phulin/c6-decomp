@@ -403,7 +403,6 @@ struct Builder {
     Simulation::World::Volcanoes* volcanoes = nullptr;
     std::map<Simulation::Terrain::Id, std::pair<bool, Simulation::Terrain::Hash>> volcano_by_plot{}; // Wonder flag and vector index.
     std::function<void(GameCore::Map::Feature::Volcano&)> store_volcano_data{};
-    std::function<std::uint16_t()> allocate_layout{};
 
     std::vector<GameCore::Map::Continent::Instance> continents{};
     Simulation::Terrain::Areas areas{};

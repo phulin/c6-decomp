@@ -97,51 +97,39 @@ struct CityPlots : Simulation::Map::CityPlotView {
     void Clear(const GameCore::Map::CityPlotArray&);
 };
 
-struct FeatureLayout {
-    Simulation::PlotViews::Layout& plots;
-    std::uint16_t lowest = 0;
-    void Add(Simulation::Map::Hash);
-    void Clear();
-    [[nodiscard]] const Simulation::PlotViews::Layout& GetPlots() const;
-
-public:
-    // XP2 declaration 0x2a44120
-    void Destruct();
-    // XP2 declaration 0x2a44220
-    static void Construct();
-};
-
 struct FeaturePlots {
-    Simulation::Harvest::World& world;
-    std::vector<std::uint16_t> recycled{};
-    Simulation::PlotViews::Layout reserved{};
-    std::uint16_t AllocateLayout();
-    void DeallocateLayout(Simulation::Map::Hash);
-    [[nodiscard]] Simulation::PlotViews::Layout* EditLayout(Simulation::Map::Hash);
-    bool initialized = false;
+    enum Values { EMPTY_FEATURE_LAYOUT = 0 };
+    bool m_bInitialized;
+    Instance* m_pkParent;
+
+    explicit FeaturePlots(Instance* pkParent);
+    ~FeaturePlots();
     bool Initialize();
     void Uninitialize();
+    [[nodiscard]] const FeatureLayout* GetLayout(int iX, int iY) const;
+    [[nodiscard]] const FeatureLayout* GetLayoutIndex(unsigned uiIndex) const;
+    void Clear(int iX, int iY);
 
-public:
+    // XP2's file-static cache belongs to the current game. Pass it explicitly
+    // so independent simulations can alternate on the same thread.
+    using Layouts = RecycledIDContainer<FeatureLayout, 8, 16>;
+    [[nodiscard]] static const FeatureLayout* GetLayout(const Layouts&, unsigned uiIndex);
+    [[nodiscard]] static FeatureLayout* EditLayout(Layouts&, unsigned uiIndex);
+    static unsigned AllocateLayout(Layouts&);
+    static void DeallocateLayout(Layouts&, unsigned uiIndex);
+
     // XP2 declaration 0x2a427c0
     void Write(Serialization::OStream & saveTo) const;
     // XP2 declaration 0x2a42810
     void Read(Serialization::IStream & loadFrom);
-    // XP2 declaration 0x2a428c0
-    static void Construct(GameCore::Map::Instance * pkParent);
-    // XP2 declaration 0x2a428e0
-    void Destruct();
-    // XP2 declaration 0x2a429b0
-    void Clear(int iX, int iY);
-    // XP2 declaration 0x2a42aa0
-    static const GameCore::Map::FeatureLayout * GetLayout(unsigned int uiIndex);
 };
+
+static_assert(sizeof(FeaturePlots) == 16);
 
 } // namespace GameCore::Map
 
 namespace Simulation::Map {
 
-[[nodiscard]] Id GetLowestPlotIndex(const PlotViews::Layout&);
 void InitializeUtilities(const GameCore::AI::ValueManager&, std::vector<Id>& classes);
 
 }

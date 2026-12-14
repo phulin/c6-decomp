@@ -121,7 +121,8 @@ void plots() {
     f.cities.landmass_sizes[7] = 10;
     f.b.edges[34].rivers = 7;
     f.defs.features[1].natural_wonder = true;
-    f.harvest.layouts[1] = {35, 34};
+    f.harvest.layouts[1].Add(35);
+    f.harvest.layouts[1].Add(34);
     for (Id i : {34, 35}) {
         f.yields.plots[i].feature = 1;
         f.harvest.feature_plots[i].layout = 1;

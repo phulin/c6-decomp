@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x2d162b0	GameCore::Map::Terrain::Builder::GetMultiTileFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp shapes	implemented	Custom World Builder placement uses a supplied query.
 0x2d16520	GameCore::Map::Terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Valid coordinates.
 0x2d16550	GameCore::Map::Terrain::Builder::GetFeaturePlotList	tests/GameCore/Map/Terrain/Builder.cpp feature_lists	implemented	Shared layout store.
-0x2d16610	GameCore::Map::Terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Valid plot list. Supply recycled allocation order when required.
+0x2d16610	GameCore::Map::Terrain::Builder::SetMultiTiledFeatureType	tests/GameCore/Map/Terrain/Builder.cpp layouts	implemented	Valid plot list. Allocate and edit the same recycled layout as plot queries. Standalone builders reserve zero if InitPlots has not run.
 0x2d16800	GameCore::Map::Terrain::Builder::GetInlandCorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
 0x2d16920	GameCore::Map::Terrain::Builder::HasCoastAtSECorner	tests/GameCore/Map/Terrain/Builder.cpp corners	implemented	-
 0x2d169c0	GameCore::Map::Terrain::Builder::SetNEOfRiver	tests/GameCore/Map/Terrain/Builder.cpp river_changes	implemented	Report subscriber supplied.

@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x2d0c470	Simulation::Harvest::World::SetResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	-
 0x2d0c500	Simulation::Harvest::World::ChangeResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Wraps the signed delta before delegating to SetResourceCount.
 0x2d15250	Simulation::Harvest::World::OnTerrainOrFeatureChanged	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.
-0x2d15f60	Simulation::Harvest::World::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Supplied layouts and appeal callback.
+0x2d15f60	Simulation::Harvest::World::RemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Remove in layout order and deallocate only after processing all members. Appeal callback supplied.
 0x2d180d0	Simulation::Harvest::World::CanPlayerRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
 0x2d188e0	Simulation::Harvest::World::CanUnitRemoveFeature	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
 0x2d9f0a0	GameCore::Unit::Operations::HarvestResource::GetOperationType	tests/GameCore/Unit/Operations/HarvestResource.cpp requests	implemented	Supplied operation registry.

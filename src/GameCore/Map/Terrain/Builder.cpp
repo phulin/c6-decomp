@@ -1321,10 +1321,10 @@ bool Builder::GetFeaturePlotList(const Simulation::Terrain::Plot& p, std::vector
     out.clear();
     if (world.build.yields.plots.at(p.index).feature == -1) return false;
     const auto it = world.feature_plots.find(p.index);
-    if (it != world.feature_plots.end() && it->second.layout) {
-        const auto layout = world.layouts.find(it->second.layout);
-        if (layout != world.layouts.end()) {
-            out.assign(layout->second.begin(), layout->second.end());
+    if (it != world.feature_plots.end() && it->second.GetFeatureLayoutIndex()) {
+        if (const auto* layout = FeaturePlots::GetLayout(world.layouts, it->second.GetFeatureLayoutIndex())) {
+            const auto& plots = layout->GetPlots();
+            out.assign(plots.begin(), plots.end());
             return true;
         }
     }
@@ -1790,23 +1790,16 @@ bool Builder::SetMultiTiledFeatureType(const std::vector<Simulation::Terrain::Id
         world.RemoveFeature(p, 0);
         if (features.at(index).lake) SetTerrainType(&p, 15);
     }
-    auto* parent = world.build.game.grants.game.map_instance;
-    Simulation::Terrain::Hash slot = 1;
-    if (!allocate_layout && parent && &parent->resources == &world) {
-        slot = Simulation::Map::Edit(world.build.game.grants.game).EditFeaturePlots().AllocateLayout();
-    } else {
-        if (allocate_layout) slot = allocate_layout();
-        else while (slot <= UINT16_MAX && world.layouts.contains(slot)) ++slot;
-        if (!slot || slot > UINT16_MAX || !world.layouts.try_emplace(slot).second)
-            throw std::logic_error("invalid feature layout allocation");
-    }
-    GameCore::Map::FeatureLayout layout{world.layouts.at(slot)};
+    // Standalone terrain builders may run before the full map's InitPlots.
+    if (!world.layouts.GetAtIndex(0)) world.layouts.AddAt(0);
+    const auto slot = FeaturePlots::AllocateLayout(world.layouts);
+    auto* layout = FeaturePlots::EditLayout(world.layouts, slot);
     bool success = true;
     Simulation::Terrain::Hash position = 0;
     for (Simulation::Terrain::Id id : plots) {
         success &= ApplyFeatureType(*rules.map.GetPlot(id), param, ++position);
-        layout.Add(id);
-        world.feature_plots[id].layout = std::uint16_t(slot);
+        layout->Add(id);
+        world.feature_plots[id].SetFeatureLayoutIndex(slot);
     }
     OnFeatureChanged(plots, param.type, old);
     return success;

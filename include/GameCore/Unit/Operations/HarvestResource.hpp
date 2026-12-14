@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
 
+#include "GameCore/Map/FeatureLayout.hpp"
+#include "RecycledIDContainer.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 
@@ -71,7 +73,7 @@ struct World {
     std::vector<Id> resource_count{}, land_resource_count{};
     std::map<Id, std::vector<Id>> area_resources{};
     std::map<Id, FeaturePlot> feature_plots{};
-    std::map<std::uint16_t, std::vector<std::uint16_t>> layouts{};
+    RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16> layouts{};
     Id natural_wonders = 0;
     std::map<Id, Id> area_wonders{};
     std::set<Id> impassable_terrain{}, impassable_features{};
