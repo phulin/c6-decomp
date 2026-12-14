@@ -13,6 +13,12 @@
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/TargetType.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
@@ -1094,7 +1100,143 @@ void decodeUnits() {
           "newly controlled singleton visible to subsequent decisions");
 }
 
-void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, PlotCoord destination) {
+void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination, GameCore::AI::Targets& targets,
+                        GameCore::AI::Planning::Instance& planner, GameCore::Rules::Players::Shared::Instance& rules) {
+    namespace AI = GameCore::AI;
+    using Priority = AI::Control::ControlPriority;
+    auto& player = f.game.players[0];
+    auto& control = player.GetAiControlManager();
+    auto& unit = a.unit;
+    const auto origin = unit.GetLocation();
+    auto& moves = const_cast<GameCore::Definition::AllowedMoveCollection&>(GameCore::Definitions::GetAllowedMoveDefinitions());
+    check(!sqlite3_exec(db, R"(
+        INSERT INTO AllowedMoves VALUES ('Move to Safety',1,1,1), ('End Turn',3,1,0), ('Plunder Trader',23,1,1);
+    )", nullptr, nullptr, nullptr), "complete Default Barbarian HL move definitions");
+    const auto add = [&](const char* name, int value, bool tactical) {
+        auto move = std::make_unique<GameCore::Definition::AllowedMove>();
+        move->SetCollectionIndex(moves.GetCount());
+        move->SetDatabaseRowId(moves.GetCount() + 1);
+        move->SetAllowedMoveType(name);
+        move->SetIsIsHomeland(true);
+        move->SetIsIsTactical(tactical);
+        move->SetValue(value);
+        moves.push_back(std::move(move));
+    };
+    add("Move to Safety", 1, true);
+    add("End Turn", 3, false);
+    add("Plunder Trader", 23, true);
+
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT",
+                      "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.GetCount());
+        types.push_back(std::move(row));
+    }
+    targets.targetTypes = &types;
+    GameCore::Game::GlobalParameters parameters;
+    targets.EditKnowledgeBase().parameters = &parameters;
+    rules.relations = {2, {0}, {-1}, {false}};
+    targets.relations = &rules.relations;
+    DistrictConstruction::World sites{f.world, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, rules};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, f.player.techs, f.player.treasury, f.culture, f.player.culture, influence, stock};
+    GameCore::Trade::Manager routes{f.map};
+    upkeep.trade.emplace(routes, 0);
+    auto* previous = std::exchange(player.roster->manager.upkeep, &upkeep);
+    GameCore::Congress::Manager congress;
+    TradeOperations::World trade{routes, f.cities, congress, f.defs};
+    UnitOperations::Definitions rows{{{TradeOperations::make_route, true}}};
+    UnitOperations::Registry registry{rows};
+    registry.Initialize();
+    check(trade.Register(registry, f.commands), "bind plunder handler to the live route manager");
+    routes.gold = f.defs.types.gold;
+    routes.base_range = 8;
+    routes.base_duration = 20;
+    routes.players[0].war.insert(1);
+    routes.players[0].roster = &f.player;
+    auto& foreign = routes.players[1];
+    foreign.roster = &f.grants.State(1);
+    foreign.capacity = 2;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
+    const Trade::CityID from{1, 3}, to{1, 4}, other{1, 5};
+    routes.cities = {{from, f.map.GetPlotIndex(destination)}, {to, f.neighbor(1)->index}, {other, f.neighbor(2)->index}};
+    for (auto& city : routes.cities) city.posts.resize(2);
+    f.grants.types[2].layer = 1;
+    f.grants.types[2].trader = true;
+    f.grants.unit_sight = nullptr;
+    auto& first = *f.grants.InitUnit(1, 2, destination);
+    auto& second = *f.grants.InitUnit(1, 2, destination);
+    f.processor.turn = 1;
+    targets.UpdateKnowledgeBase(Priority{4}, player, sites, strength);
+    targets.CollectTargets();
+    check(!targets.GetTargetList().size(), "idle traders are absent from the map targets");
+    check(routes.StartRoute(first.trade, from, to, -1) && routes.StartRoute(second.trade, from, other, -1),
+          "two active domestic routes in the trader layer");
+    rules.relations.war_types[0] = -1;
+    targets.CollectTargets();
+    check(!targets.GetTargetList().size(), "peaceful routes are absent from the map targets");
+    rules.relations.war_types[0] = 0;
+    first.trade.IncrementPlunderImmunity(2);
+    targets.CollectTargets();
+    check(targets.GetTargetList().size() == 1 && targets.begin()->TargetId.GetID() == second.GetID(),
+          "land immunity excludes the protected trader");
+    first.trade.DecrementPlunderImmunity(2);
+    targets.CollectTargets();
+    check(targets.GetTargetList().size() == 2 && targets.begin()->TargetType == AI::AiTargetType{1},
+          "both visible enemy traders selected");
+    AI::Homeland focused;
+    focused.bindTurn(player, 27, moves, std::array{-1, -1, -1, 0});
+    planner.Reinitialize(targets, 1);
+    check(focused.DoTurn(Priority{0}) && focused.remainingUnits() == GameCore::IdList{unit.GetID()} &&
+          !unit.HasProcessedTurn() && unit.operations.queue.empty(), "unsearched target is not reachable");
+    planner.Execute();
+    check(planner.CanReach(destination, 1, true, 0, nullptr), "live search leaves movement to plunder");
+    unit.SetAiPlanner(nullptr);
+    check(focused.DoTurn(Priority{0}) && !unit.HasProcessedTurn() && unit.operations.queue.empty(),
+          "missing planner skips pursuit");
+    unit.SetAiPlanner(&planner);
+    unit.operations.timer = 1;
+    check(focused.DoTurn(Priority{0}) && unit.HasProcessedTurn() && focused.remainingUnits().empty() &&
+          unit.GetLocation() == origin && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters->target == destination && !unit.operations.queue.front().flags &&
+          routes.CountOutgoingRoutes(1) == 2 && !f.player.treasury.GetGoldBalance(),
+          "busy mover completes its assignment before plunder admission on the empty origin");
+    a.operations.Clear();
+    focused.DoTurnEnd(Priority{0});
+    player.roster->manager.SetProcessedTurn(unit.GetID(), false);
+
+    AI::Homeland scheduled;
+    check(scheduled.Initialize(&player), "initialize the stock barbarian controller");
+    const auto& list = scheduled.priorities();
+    check(list.end() - list.begin() == 4 && list.begin()[0].GetType() == AI::MoveType{3} &&
+          list.begin()[1].GetType() == AI::MoveType{1} && list.begin()[2].GetType() == AI::MoveType{0} &&
+          list.begin()[3].GetType() == AI::MoveType{2}, "favored item order puts plunder before safety, exploration and skip");
+    f.events.clear();
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && scheduled.remainingUnits().empty() && unit.HasProcessedTurn() &&
+          unit.GetAiController() == UINT32_MAX && unit.GetLocation() == destination && !a.operations.unit.CanMove() &&
+          first.operations.IsDelayedDeath() && second.operations.IsDelayedDeath() &&
+          !f.grants.occupants.GetUnitCount(destination, 1) && !routes.CountOutgoingRoutes(1) &&
+          f.player.treasury.GetGoldBalance() == 100 * 256 && !f.gameplay.calls,
+          "stock priority zero moves, plunders both routes, processes the scout and releases control without RNG");
+    check(std::ranges::count_if(f.events, [](const auto& entry) { return entry.second.type == ops::EventType::inserted; }) == 1,
+          "the second reachable target cannot reserve the same unit again");
+    scheduled.Uninitialize();
+    f.commands.Uninitialize();
+    player.roster->manager.upkeep = previous;
+    targets.targetTypes = nullptr;
+    targets.EditKnowledgeBase().parameters = nullptr;
+    targets.relations = nullptr;
+}
+
+void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, PlotCoord destination,
+                    GameCore::AI::Targets& targets, GameCore::AI::Planning::Instance& planner,
+                    GameCore::Rules::Players::Shared::Instance& rules) {
     namespace AI = GameCore::AI;
     using GameCore::Context::Globals;
     using namespace GameCore::Definition;
@@ -1111,8 +1253,8 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
           AI::GlobalAi::GetLeaderType(&player) == GameCore::LeaderTypes{-1},
           "barbarian personality precedes participation and retries an empty catalog");
 
-    // Base leaders.xml and tactics.xml. Only the Explore Land definition is in
-    // this fixture, so the XP2 leader query joins exactly one favored item.
+    // Start with one allowed move for the scout check, then join all four
+    // Default Barbarian HL items from Base leaders.xml and tactics.xml.
     sqlite3* raw{};
     check(!sqlite3_open(":memory:", &raw), "scout database");
     std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
@@ -1209,6 +1351,8 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
         }
         player.ai_control = &control;
         homeland.Uninitialize();
+        player.ever_alive = true;
+        plunderTraderMoves(raw, f, a, destination, targets, planner, rules);
         global.Uninitialize();
     }
     Globals::ms_pkCurrentGame = previousGame;
@@ -1391,7 +1535,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
           "unreleased order avoids enemy territory");
     a.operations.Clear();
     homeland.DoTurnEnd(AI::Control::ControlPriority{0});
-    scheduledScout(definitions, f, a, destination);
+    scheduledScout(definitions, f, a, destination, targets, planner, rules);
     unit.SetAiPlanner(nullptr);
     f.grants.unit_sight = nullptr;
     definitions.game.map_instance = previousMap;

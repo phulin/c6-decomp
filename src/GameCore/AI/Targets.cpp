@@ -18,6 +18,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
 
 namespace GameCore::AI {
 
@@ -2674,7 +2675,7 @@ void Targets::CollectTargets() {
             if (!desired(civilian)) continue;
             for (auto key : trade) {
                 auto* unit = findUnit(grants, key.owner, key.id);
-                if (!unit || unit->GetOwner() == owner || movement(grants, *unit).formation_class != 2) continue;
+                if (!unit || unit->GetOwner() == owner || Simulation::Harvest::GetFormationClass(grants, *unit) != 2) continue;
                 const auto* active = m_player->active_upkeep();
                 const auto* routes = active && active->trade ? &active->trade->manager : nullptr;
                 if (!unit->GetTrade().IsOnActiveRoute(routes) || !war(unit->GetOwner()) ||

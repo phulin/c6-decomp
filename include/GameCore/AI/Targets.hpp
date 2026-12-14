@@ -91,6 +91,7 @@ public:
 private:
     friend struct TargetsTest;
     friend class Tactical;
+    friend class Homeland;
     friend class BehaviorTree::OperationAttackCityNode;
     friend class BehaviorTree::OperationAttackUnits;
     friend class Operation::OperationTeam;

@@ -8,7 +8,6 @@
 // XP2 test 0x2136af0 Homeland::PlotGreatPersonMoves
 // XP2 test 0x2136de0 Homeland::PlotGoodyHutMoves
 // XP2 test 0x2137110 Homeland::PlotMissionaryMoves
-// XP2 test 0x21377e0 Homeland::PlotPlunderTraderMoves
 // XP2 test 0x2138010 Homeland::PlotReligiousCombatMoves
 // XP2 test 0x21385c0 Homeland::PlotReligiousHealMoves
 // XP2 test 0x2138af0 Homeland::PlotRockbandMoves

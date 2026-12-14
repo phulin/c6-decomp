@@ -82,7 +82,6 @@ private:
     void PlotGoodyHutMoves();
     // XP2 declaration 0x2137110
     void PlotMissionaryMoves();
-    // XP2 declaration 0x21377e0
     void PlotPlunderTraderMoves();
     void PlotPromotionMoves();
     // XP2 declaration 0x2138010
