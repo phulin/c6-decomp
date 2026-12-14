@@ -1293,6 +1293,39 @@ Id StartingGrants::GetNextCitizenNameIndex(Id owner, Id source) {
     return index;
 }
 
+UnitManager& UnitManager::ForPlayer(const StartingGrants& grants, Id owner) {
+    const auto& state = grants.players.at(owner);
+    auto* manager = state.unit_manager;
+    if (!manager || &manager->owner != &state || state.grants != &grants)
+        throw std::logic_error("missing or mismatched player unit manager");
+    return *manager;
+}
+
+namespace {
+void rebuild_training(UnitManager& manager) {
+    manager.training.SetCanEverTrain(manager.rules->traits);
+    if (!manager.training.creation) manager.owner.build_units = manager.training.player.build_units;
+}
+} // namespace
+
+// Linux XP2 RVA 0x2421ea0
+void UnitManager::ChangeFreePass(Id type) {
+    if (!rules) throw std::logic_error("missing training traits");
+    training.player.free_passes.push_back(type);
+    rebuild_training(*this);
+}
+
+// Linux XP2 RVA 0x2ba5890
+void UnitManager::RemoveFreePass(Id type) {
+    if (!rules) throw std::logic_error("missing training traits");
+    auto& passes = training.player.free_passes;
+    std::vector<Id> kept;
+    for (auto pass : passes)
+        if (pass != type) kept.push_back(pass);
+    passes = kept;
+    rebuild_training(*this);
+}
+
 // Linux XP2 RVA 0x2ba4dd0
 void UnitManager::InitializeResourceCosts() {
     for (std::size_t i = 0; i < training.definitions.size(); ++i) {

@@ -2,6 +2,7 @@
 #include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
 #include "c6/quests/upkeep.hpp"
 #include "c6/trade/trade.hpp"
+#include "c6/initialization/promotions.hpp"
 #include "terrain_fixture.hpp"
 #include "c6/components/archaeology.hpp"
 #include "c6/components/culture_components.hpp"
@@ -95,6 +96,56 @@ void players() {
     f.game.players[0].id = 0;
     check(carbon.Initialize(definition()) && carbon.Apply(f.player) &&
           f.climate.GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
+}
+
+void free_passes() {
+    WorldFixture f;
+    f.grants.types.resize(2);
+    f.grants.types[1].hash = init::MakeHash("UNIT_LAHORE_NIHANG");
+    auto& player = f.grants.State(0);
+    std::array<TrainingDefinition, 2> rows{};
+    rows[1].can_train = false;
+    rows[1].strategic_resource = 0;
+    PlayerUnitProduction production;
+    production.entries.resize(2);
+    production.entries[1].resource_cost = 3;
+    City city{3, 17};
+    PlayerResources stock{Economic{100}, {ResourceConsumption{true, 0, 0, 50}}};
+    UnitTraining training{rows, production, &city};
+    training.resources = &stock;
+    CityBuildQueue queue;
+    queue.units_q8.resize(2);
+    queue.unit_modifiers.resize(2);
+    queue.effects.units = &training;
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    init::UnitManager manager{player, training, promotions};
+    init::UnitManagerRules rules{{init::major}, {f.config, {}}, 1, 0};
+    manager.rules = &rules;
+    player.unit_manager = &manager;
+    manager.ChangeFreePass(0);
+    check(!training.CanEverTrain(1) && player.GetBuildUnit(1) == -1, "initial training gate");
+    auto factory = f.bindings.Factory(15, "EFFECT_ADJUST_PLAYER_VALID_UNIT_BUILD");
+    check(factory.has_value(), "Lahore effect registered");
+    auto pass = factory->create(definition({{"UnitType", "UNIT_LAHORE_NIHANG"}}), f.world);
+    check(pass && !pass->apply(f.invalid, 0) && pass->apply(f.player, 0) &&
+          pass->apply(f.player, 1) && training.CanEverTrain(1) && player.GetBuildUnit(1) == 1 &&
+          production.free_passes == std::vector<int>{0, 1, 1}, "passes stack and refresh both build views");
+    check(!queue.CanTrain(1, 0, false), "pass preserves strategic cost gate");
+    stock.Stock()[0].amounts = {3, 0, 0};
+    check(queue.CanTrain(1, 0, false), "sufficient stock permits production");
+    production.build_disabled.resize(2);
+    production.SetBuildDisabled(1, true);
+    check(!queue.CanTrain(1, 0, false), "pass preserves disabled flag");
+    production.SetBuildDisabled(1, false);
+    check(pass->remove(f.player, 0) && production.free_passes == std::vector<int>{0} &&
+          !training.CanEverTrain(1) && player.GetBuildUnit(1) == -1 && !queue.CanTrain(1, 0, false),
+          "single removal drops all matching passes");
+    rows[1].can_train = true;
+    check(pass->remove(f.player, 0) && training.CanEverTrain(1), "absent removal rebuilds eligibility");
+    auto unknown = factory->create(definition(), f.world);
+    check(unknown && unknown->apply(f.player, 1) && production.FindFreePass(-1) &&
+          unknown->remove(f.player, 1) && !production.FindFreePass(-1) && !f.gameplay.calls,
+          "unresolved type uses sentinel without RNG");
 }
 
 void district_charges() {
@@ -238,6 +289,7 @@ void cliffs() {
 int main() {
     mechanics();
     players();
+    free_passes();
     district_charges();
     trade_traits();
     conversion();

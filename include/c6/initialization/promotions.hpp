@@ -50,6 +50,9 @@ struct UnitManager {
     void Reset(const TrainingTraits&, const BuildingCosts&, std::size_t resources,
                std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     void InitializeResourceCosts();
+    static UnitManager& ForPlayer(const StartingGrants&, Id owner);
+    void ChangeFreePass(Id type);
+    void RemoveFreePass(Id type);
 };
 
 } // namespace c6::initialization

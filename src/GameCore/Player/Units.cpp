@@ -67,27 +67,6 @@ int Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
     xp2::unimplemented(0x21d5f00);
 }
 
-// XP2 pending 0x2421ea0
-void Units::ChangeFreePass(GameCore::UnitTypes eBuildUnit) {
-    /* XP2 assembly
-    0x2421ea0: push   rbx
-    0x2421ea1: sub    rsp,0x10
-    0x2421ea5: mov    rbx,rdi
-    0x2421ea8: mov    DWORD PTR [rsp+0xc],esi
-    0x2421eac: lea    rdi,[rbx+0x280]
-    0x2421eb3: call   1e025f0 <FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Units>::edit()@plt>
-    0x2421eb8: lea    rsi,[rsp+0xc]
-    0x2421ebd: mov    rdi,rax
-    0x2421ec0: call   1e49a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::UnitTypes const&)@plt>
-    0x2421ec5: mov    rdi,rbx
-    0x2421ec8: call   1fa78b0 <GameCore::Player::Units::SetCanEverTrain()@plt>
-    0x2421ecd: add    rsp,0x10
-    0x2421ed1: pop    rbx
-    0x2421ed2: ret
-    */
-    xp2::unimplemented(0x2421ea0);
-}
-
 // XP2 pending 0x24282c0
 void Units::ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange) {
     /* XP2 assembly
@@ -235,70 +214,6 @@ int Units::GetNumUnitsOfPromotionClass(const char * promotionClass) const {
     0x2ba5828: ret
     */
     xp2::unimplemented(0x2ba5720);
-}
-
-// XP2 pending 0x2ba5890
-void Units::RemoveFreePass(GameCore::UnitTypes eUnit) {
-    /* XP2 assembly
-    0x2ba5890: push   rbp
-    0x2ba5891: push   r15
-    0x2ba5893: push   r14
-    0x2ba5895: push   r13
-    0x2ba5897: push   r12
-    0x2ba5899: push   rbx
-    0x2ba589a: sub    rsp,0x28
-    0x2ba589e: mov    r15d,esi
-    0x2ba58a1: mov    r14,rdi
-    0x2ba58a4: lea    rdi,[rsp+0x10]
-    0x2ba58a9: call   1e66a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2ba58ae: lea    rbx,[r14+0x290]
-    0x2ba58b5: mov    rdi,rbx
-    0x2ba58b8: call   1e0b1a0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2ba58bd: mov    rbp,rax
-    0x2ba58c0: mov    rdi,rbx
-    0x2ba58c3: call   1e7baf0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2ba58c8: cmp    rbp,rax
-    0x2ba58cb: je     2ba5908
-    0x2ba58cd: lea    r12,[rsp+0x10]
-    0x2ba58d2: lea    r13,[rsp+0xc]
-    0x2ba58d7: nop    WORD PTR [rax+rax*1+0x0]
-    0x2ba58e0: mov    eax,DWORD PTR [rbp+0x0]
-    0x2ba58e3: mov    DWORD PTR [rsp+0xc],eax
-    0x2ba58e7: cmp    eax,r15d
-    0x2ba58ea: je     2ba58f7
-    0x2ba58ec: mov    rdi,r12
-    0x2ba58ef: mov    rsi,r13
-    0x2ba58f2: call   1e49a70 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::UnitTypes const&)@plt>
-    0x2ba58f7: add    rbp,0x4
-    0x2ba58fb: mov    rdi,rbx
-    0x2ba58fe: call   1e7baf0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2ba5903: cmp    rbp,rax
-    0x2ba5906: jne    2ba58e0
-    0x2ba5908: lea    rdi,[r14+0x280]
-    0x2ba590f: call   1e025f0 <FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Units>::edit()@plt>
-    0x2ba5914: lea    rsi,[rsp+0x10]
-    0x2ba5919: mov    rdi,rax
-    0x2ba591c: call   1e040c0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2ba5921: mov    rdi,r14
-    0x2ba5924: call   1fa78b0 <GameCore::Player::Units::SetCanEverTrain()@plt>
-    0x2ba5929: lea    rdi,[rsp+0x10]
-    0x2ba592e: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2ba5933: add    rsp,0x28
-    0x2ba5937: pop    rbx
-    0x2ba5938: pop    r12
-    0x2ba593a: pop    r13
-    0x2ba593c: pop    r14
-    0x2ba593e: pop    r15
-    0x2ba5940: pop    rbp
-    0x2ba5941: ret
-    0x2ba5942: jmp    2ba5944
-    0x2ba5944: mov    rbx,rax
-    0x2ba5947: lea    rdi,[rsp+0x10]
-    0x2ba594c: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2ba5951: mov    rdi,rbx
-    0x2ba5954: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2ba5890);
 }
 
 // XP2 pending 0x2ba5fa0

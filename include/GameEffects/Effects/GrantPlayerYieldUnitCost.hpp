@@ -9,18 +9,15 @@ class GrantPlayerYieldUnitCost : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x236c310
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x236c3d0
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x236c530
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2434730
-    virtual ~GrantPlayerYieldUnitCost();
-    // XP2 declaration 0x24ebcd0
-    static void Construct();
+    explicit GrantPlayerYieldUnitCost(c6::modifiers::AttachmentBindings&);
+    ~GrantPlayerYieldUnitCost() override;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
 private:
-    GameCore::YieldTypes m_Yield;  // 0x8
+    int m_Yield;  // 0x8
     int m_UnitCostPercent;  // 0xc
 };
 

@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "c6/combat/combat_effects.hpp"
+#include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
 #include "c6/religion/combat_strength.hpp"
@@ -163,6 +164,8 @@ modifiers::EffectFactory factory(const ProposalBindings& data, std::uint32_t typ
 
 std::optional<modifiers::EffectFactory> ProposalBindings::Factory(std::uint32_t type, std::string_view name) const {
     using GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity;
+    if (name == GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetTypeName())
+        return AdjacentUnitFactory(type);
     if (name == AdjustUnitStrengthFromCulturalIdentity::GetTypeName())
         return factory<AdjustUnitStrengthFromCulturalIdentity>(*this, type);
     if (name == AdjustPlayerStrengthModifier::GetTypeName()) return factory<AdjustPlayerStrengthModifier>(*this, type);

@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
 #include "c6/modifiers/world_effects.hpp"
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
 #include "GameEffects/Effects/AssignGameProperty.hpp"
@@ -47,6 +48,8 @@ initialization::Player* WorldBindings::EditSubject(const initialization::Player&
 }
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
+    if (name == GameEffects::Effects::AdjustPlayerValidUnitBuild::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerValidUnitBuild>(*this); });
     if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignPlayerProperty>(*this); });
     if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 from class_assembly import read_tsv
 from inventory import ROOT, require
-from special_members import Native, objdump
+from special_members import Native, eastl_flags, objdump
 
 BASE = "GameEffects::IModifierEffect"
 OWNER = "GameEffects::Effects::GrantStrengthPerAdjacentUnitType"
@@ -59,7 +59,7 @@ def verify(native):
     with TemporaryDirectory() as directory:
         path = Path(directory) / "effect.o"
         subprocess.run(["clang++-18", "-std=c++20", "-O2", "-ffunction-sections", "-fdata-sections",
-                        "-I", ROOT / "src", "-I", ROOT / "include", "-x", "c++", "-c", "-o", path, "-"],
+                        *eastl_flags(), "-I", ROOT / "src", "-I", ROOT / "include", "-x", "c++", "-c", "-o", path, "-"],
                        input="\n".join(source), text=True, check=True)
         relocations = objdump(path, "-r", "-j", ".data.rel.ro." + TABLE)
         assembly = objdump(path, "-drw", "-Mintel", "--no-show-raw-insn")

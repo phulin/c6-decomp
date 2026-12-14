@@ -6,6 +6,7 @@
 #include <string>
 
 namespace c6 { struct DistrictWork; }
+namespace c6::plot_yield { struct Definitions; }
 namespace c6::combat { class HealthEffects; }
 namespace c6::governors { struct Instance; }
 namespace c6::trade { struct Route; }
@@ -78,6 +79,7 @@ struct AttachmentBindings {
     std::span<const ArgumentFunction> functions{};
     // Optional damage callbacks when the owner's unit end-turn service is absent.
     combat::HealthEffects* health = nullptr;
+    const plot_yield::Definitions* yields = nullptr;
 
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };

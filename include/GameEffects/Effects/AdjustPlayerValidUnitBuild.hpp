@@ -9,18 +9,15 @@ class AdjustPlayerValidUnitBuild : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2352320
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x2352390
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23523b0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2432680
-    virtual ~AdjustPlayerValidUnitBuild();
-    // XP2 declaration 0x24a3f30
-    static void Construct();
+    explicit AdjustPlayerValidUnitBuild(c6::modifiers::WorldBindings&);
+    ~AdjustPlayerValidUnitBuild() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
 private:
-    GameCore::UnitTypes m_Unit;  // 0x8
+    int m_Unit;  // 0x8
 };
 
 } // namespace GameEffects::Effects

@@ -99,6 +99,9 @@ struct ProposalBindings {
     std::function<std::optional<modifiers::collections::AllianceReference>(const modifiers::Object&)> alliance{};
     std::function<std::int32_t(std::string_view)> unit_type{}, yield_type{};
     std::span<const modifiers::ArgumentFunction> functions{};
+    // Required by effects registered through the native IModifierEffectFactory.
+    GameEffects::Instance* effects = nullptr;
+    [[nodiscard]] modifiers::EffectFactory AdjacentUnitFactory(std::uint32_t type) const;
     [[nodiscard]] std::optional<modifiers::EffectFactory> Factory(std::uint32_t type, std::string_view name) const;
 };
 

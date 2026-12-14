@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace Data {
@@ -7689,7 +7690,7 @@ using ModifierDefinitionReference = std::shared_ptr<IModifierDefinition>;
 struct ModifierDefinitionReferenceList {};
 using ModifierEffectReference = std::shared_ptr<IModifierEffect>;
 struct ModifierFlags {};
-struct ModifierId {};
+using ModifierId = std::string;
 using ModifierObjectReference = std::shared_ptr<IModifierObject>;
 struct ModifierObjectReferenceList {};
 struct ModifierObjectTypeId {};

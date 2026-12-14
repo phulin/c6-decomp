@@ -29,8 +29,6 @@ public:
     xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> end() const;
     // XP2 declaration 0x21d5f00
     int GetExtraBuildCharges(GameCore::UnitTypes eUnit) const;
-    // XP2 declaration 0x2421ea0
-    void ChangeFreePass(GameCore::UnitTypes eBuildUnit);
     // XP2 declaration 0x24282c0
     void ChangeUpgradeMilitaryFormationOnCityConquestCount(int iChange);
     // XP2 declaration 0x242ce60
@@ -40,8 +38,6 @@ public:
     GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement);
     // XP2 declaration 0x2ba5720
     int GetNumUnitsOfPromotionClass(const char * promotionClass) const;
-    // XP2 declaration 0x2ba5890
-    void RemoveFreePass(GameCore::UnitTypes eUnit);
     // XP2 declaration 0x2ba5fa0
     void SetBannedProductionYield(GameCore::YieldTypes eNewYield);
     // XP2 declaration 0x2ba84f0

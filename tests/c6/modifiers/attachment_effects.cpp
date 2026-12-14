@@ -1,3 +1,7 @@
+#include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
+#include "c6/combat/combat_effects.hpp"
+#include "c6/initialization/promotions.hpp"
+#include "c6/modifiers/instance.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/modifiers/events/effect_owners.hpp"
 #include "construction_fixture.hpp"
@@ -214,6 +218,100 @@ struct UnitFixture : owner_tests::Fixture {
     }
 };
 
+void domain_and_yield() {
+    UnitFixture f;
+    auto& player = f.grants.State(0);
+    f.stats.player = &player;
+    std::array<c6::TrainingDefinition, 2> rows{};
+    c6::PlayerUnitProduction production;
+    c6::UnitTraining training{rows, production, nullptr};
+    training.creation = &f.live;
+    init::UnitManager manager{player, training, f.pool};
+    player.unit_manager = &manager;
+    f.stats_defs[0].must_purchase = true;
+    f.stats_defs[0].combat = 80;
+    f.stats_defs[1].combat = 20;
+    player.build_units[1] = -1;
+    f.def->arguments = {{"UnitDomain", "DOMAIN_LAND"}};
+    auto free = f.create("EFFECT_GRANT_UNIT_BY_DOMAIN");
+    check(free.apply(f.target, 4) && player.units.size() == 1, "no eligible domain unit");
+    player.build_units[1] = 1;
+    init::StartingUnit* granted = nullptr;
+    f.live.created = [&](auto& unit, auto city) {
+        check(city == init::none && unit.type == 1 && unit.owner == 0 &&
+              f.stats.GetNumUnitsConstructed(1) == 0, "no city and signal before stats");
+        granted = &unit;
+    };
+    check(free.apply(f.target, 4) && granted && f.stats.GetNumUnitsConstructed(1) == 1 &&
+          !free.remove(f.target, 4) && player.units.size() == 2 &&
+          !GameEffects::Effects::GrantFreeUnitByDomain(f.bindings).SupportsRemove(),
+          "domain grant uses production eligibility and ignores purchase-only candidate");
+    init::StartingUnit unplaced{0, 1, 42};
+    unplaced.operations.location = init::invalid;
+    check(free.apply(std::make_shared<UnitSubject>(unplaced), 4) && player.units.size() == 2,
+          "invalid location succeeds without creation");
+
+    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    defs.yields = {{c6::plot_yield::food}, {c6::plot_yield::production}, {c6::plot_yield::gold}};
+    f.bindings.yields = &defs;
+    rows[1].cost = 31;
+    f.grants.economic = c6::Economic{67};
+    f.def->arguments = {{"YieldType", "YIELD_GOLD"}, {"UnitCostPercent", "50"}};
+    auto reward = f.create("EFFECT_GRANT_PLAYER_YIELD_PERCENT_UNIT_COST");
+    const auto balance = [&] { return player.treasury.GetGoldBalance(); };
+    check(reward.apply(f.target, 4) && balance() == 41 * 256 &&
+          reward.remove(f.target, 4) && balance() == 41 * 256, "whole award after speed scaling");
+    rows[1].cost = -1;
+    check(!reward.apply(f.target, 4), "negative cost");
+    rows[1].cost = 1;
+    f.def->arguments[1].value = "1";
+    check(f.create("EFFECT_GRANT_PLAYER_YIELD_PERCENT_UNIT_COST").apply(f.target, 4) &&
+          balance() == 41 * 256, "positive fractional award truncated after check");
+    f.def->arguments[1].value = "-0.25";
+    check(!f.create("EFFECT_GRANT_PLAYER_YIELD_PERCENT_UNIT_COST").apply(f.target, 4) &&
+          balance() == 41 * 256, "nonpositive grant rejected");
+    f.unchanged_rng();
+}
+
+void adjacent_strength() {
+    UnitFixture f;
+    f.game.players[0].id = 0;
+    f.grants.types[1].hash = init::MakeHash("UNIT_COLOMBIAN_LLANERO");
+    c6::plot_yield::Definitions defs{{0, 1, 2, 3, 4, 5}};
+    c6::plot_yield::Rules yields{f.map, defs};
+    ev::Objects objects{f.cities, yields, {}};
+    c6::modifiers::Instance effects(objects.pool);
+    c6::combat::ProposalBindings bindings{f.game};
+    bindings.effects = &effects;
+    auto factory = bindings.Factory(9, "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE");
+    f.def->id = "LLANERO_ADJACENCY_STRENGTH";
+    f.def->arguments = {{"Amount", "2"}, {"UnitType", "UNIT_COLOMBIAN_LLANERO"}};
+    const auto owner = objects.MakeObject(&f.unit);
+    check(factory && factory->validate(f.def) == 0, "registered combat effect");
+    auto effect = factory->create(f.def, owner);
+    auto& enemy = *f.grants.InitUnit(1, 1, {1, 4});
+    auto& friend1 = *f.grants.InitUnit(0, 1, {11, 4});
+    f.grants.types[1].layer = 7;
+    auto& friend2 = *f.grants.InitUnit(0, 1, {0, 5});
+    f.grants.InitUnit(0, 0, {0, 3});
+    check(friend1.GetLocation() != friend2.GetLocation(), "two neighboring units");
+    using namespace c6::combat;
+    auto attack = std::make_shared<ProposalObject>(
+        StrengthProposal{f.unit.health, enemy.health, nullptr, CombatType::melee}, &objects);
+    check(effect && !effect->apply(owner, 8) && effect->apply(attack, 8) &&
+          effect->remove(attack, 8) && attack->GetCombat().attack == 4 &&
+          attack->GetCombat().defense == 0, "two friendly matches across layers, no undo");
+    f.def->arguments[0].value = "-1.25";
+    auto defense = std::make_shared<ProposalObject>(
+        StrengthProposal{enemy.health, f.unit.health, nullptr, CombatType::melee}, &objects);
+    auto penalty = factory->create(f.def, owner);
+    check(penalty && penalty->apply(defense, 8) && defense->GetCombat().defense == -4 &&
+          defense->GetCombat().attack == 0, "defender centered signed Q8 bonus");
+    f.unit.operations.location = init::invalid;
+    check(!penalty->apply(defense, 8) && defense->GetCombat().defense == -4, "invalid center");
+    f.unchanged_rng();
+}
+
 void unit_damage() {
     UnitFixture f;
     AdjustUnitDamage effect(f.bindings);
@@ -288,6 +386,8 @@ void unit_maintenance() {
 
 int main() {
     try {
+        domain_and_yield();
+        adjacent_strength();
         unit_damage();
         unit_movement();
         unit_maintenance();

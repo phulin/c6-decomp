@@ -1,3 +1,5 @@
+#include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
+#include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "c6/modifiers/attachment_effects.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
@@ -115,6 +117,10 @@ Effect BindEffect(const std::shared_ptr<BaseEffect>& effect) {
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
     std::function<std::shared_ptr<BaseEffect>()> make;
     if (name == DoNothing::GetTypeName()) make = [] { return std::make_shared<DoNothing>(); };
+    else if (name == GameEffects::Effects::GrantFreeUnitByDomain::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::GrantFreeUnitByDomain>(*this); };
+    else if (name == GameEffects::Effects::GrantPlayerYieldUnitCost::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::GrantPlayerYieldUnitCost>(*this); };
     else if (name == AttachModifierEffect::GetTypeName())
         make = [this] { return std::make_shared<AttachModifierEffect>(*this); };
     else if (name == AttachModifierIfPromotionClassMatches::GetTypeName())

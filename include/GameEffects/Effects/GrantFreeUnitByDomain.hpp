@@ -11,18 +11,14 @@ class GrantFreeUnitByDomain : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x236b120
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x236b210
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x236b360
-    virtual bool Remove(GameEffects::UnitReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2434570
-    // XP2 declaration 0x24345a0
-    virtual ~GrantFreeUnitByDomain();
-    // XP2 declaration 0x24e7b10
-    static void Construct();
+    explicit GrantFreeUnitByDomain(c6::modifiers::AttachmentBindings&);
+    ~GrantFreeUnitByDomain() override;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+    bool SupportsRemove() const override;
 private:
     std::string m_Domain;  // 0x8
 };
