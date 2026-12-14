@@ -1186,8 +1186,13 @@ void influenceModifiers() {
         f.turns.players[id].valid = true;
         f.turns.players[id].major = id != 5;
         f.config.slots[id].level = id == 5 ? Religion::minor_level : init::major;
-        if (id == 5) f.config.slots[id].SetAsAI();
-        else f.config.slots[id].SetAsHuman();
+        if (id == 5) {
+            f.config.slots[id].SetAsAI();
+        } else {
+            // Slot zero in this subset is the city-state leader.
+            f.config.slots[id].leader = init::none;
+            f.config.slots[id].SetAsHuman();
+        }
         diplomacy[id].player = id;
         relations.players[id] = &diplomacy[id];
         levy[id].level = Influence::CivilizationLevel{id != 5, id == 5};
@@ -1213,7 +1218,8 @@ void influenceModifiers() {
     check(owner.GetReligiousAI().GetOwner() == PlayerTypes{0} && other.GetReligiousAI().GetOwner() == PlayerTypes{5},
           "religious and diplomatic managers share the active player roster");
     const auto& mods = other.GetDiplomaticAI().GetInfluenceModifiers();
-    check(mods.size() == 5 && mods[3].ModifierId == "MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS" &&
+    check(owner.GetDiplomaticAI().GetInfluenceModifiers().empty() && mods.size() == 5 &&
+          mods[3].ModifierId == "MINOR_CIV_CULTURAL_SMALL_INFLUENCE_BONUS" &&
           mods[4].SubjectRequirementHash == MakeHash("PLAYER_IS_SUZERAIN"), "ordered inherited and unique envoy rows");
     ModifierAnalyzer housingAnalysis;
     const auto housingDefinition = effects.GetModifierSystem().GetModifierDefinition(freshWater);
