@@ -366,20 +366,37 @@ also used by `c6-arena/runs/native-npc-full-game-10/native/rules`.
 
 For each `planner_delay_call` use the following `planner_delay_input` cost,
 zero progress and projected Production. The four items are Scout, Warrior,
-Slinger and Monument. The fixture supplies normalized income from
-`stage_start`, the rate and horizon from `value_start`, and the independent
-`stage_end` modifiers subtotal. It computes all 20 delays and bids with
-`ComputeTurnsLeft` and `DiscountTimedIncomeStream` plus that subtotal.
-The comparison uses `value_start.delay` and `value_end.score_q8`.
-It passes the computed bids and the observed zero project score into the
+Slinger and Monument. The fixture takes the discount rate and horizon from
+`value_start`. It computes all 20 delays, normalizes the three unit
+`other-pseudo` inputs from `stage_start` with the stock Explorer and Combat
+weights, and reads the Monument's one direct Culture from
+`Building_YieldChanges`. The checks compare the resulting incomes and both
+discount streams with the archived stages. The stock weights are one. The
+trace records the combined normalization results only, so these checks use
+the default strategy lists and cannot isolate strategic or diplomatic bonuses.
+
+The [building scorer](../src/GameCore/Map/Plot/Yields.cpp) now evaluates both
+stock `BuildingModifiers` entries in order through the owner collection.
+`MONUMENT_CULTURE_AT_FULL_LOYALTY` provides a second one-Culture stream from
+turn of completion to the horizon. The [effect](../src/GameCore/AI/AdjustCityYieldEffect.cpp)
+converts its discounted value to a whole integer before accumulation.
+`MONUMENT_LOYALTY` has no AI effect analyzer. The GNU registration table
+at `0x20e4650` also has no entry for `REQUIREMENT_CITY_HAS_FULL_LOYALTY`,
+so the AI's all-of subject set contains no analyzed leaves. This describes
+only scoring and says nothing about the actual city's loyalty. The checks
+compare both `modifier_factor` records, including the Culture amounts
+6, 22, 28, 16 and 16, then the Q8 modifiers subtotal and final
+`value_end.score_q8`. No modifier output is supplied to the scorer.
+
+The fixture passes the computed bids and the observed zero project score into the
 priority-two city turn with an empty queue. The checks compare `best_unit`,
 the order and score from `build_unit` or `build_building`, and one `queue_add`.
 DWARF locates `CityBuild::QueueNextBuild` at `0x1fd9590`. The GNU listing
 shows the corresponding return sites at `0x1fd98ff`, `0x1fd9b24` and `0x1fd9a52`.
 
 The fixture represents one minor at a time with compact legal candidate slots.
-It omits founding, eligibility discovery, yield normalization, modifier
-analysis, contract generation and later progress. The separate matched
+It omits founding, eligibility discovery, the unit calculations preceding
+`other-pseudo`, contract generation and later progress. The separate matched
 `stock-city-state-opening-production.qldSl5` witness reports no gameplay
 draws between AI founding and insertion. The check asserts zero simulated
 draws in the narrower decision path. It does not compare RNG state or

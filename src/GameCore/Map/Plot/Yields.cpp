@@ -3122,7 +3122,9 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
         !rates || index >= rates->buildings.size() || !player.grand_strategic_ai ||
         !player.GetCulture() || !Simulation::AICities::HasBuildingInputs(city, *row)) return invalid;
     const auto& lists = active->global_ai->GetBuildingModifierAnalyzers();
-    if (index >= lists.size() || lists[index].size()) return invalid;
+    if (index >= lists.size()) return invalid;
+    for (const auto& mod : lists[index])
+        if (!GameEffectAnalyzer::SupportsBuildingModifier(mod)) return invalid;
     const auto* extra = Definitions::GetBuilding_XP2Definitions().Find(row->GetBuildingTypeHash());
     if (row->IsIsWonder() || row->IsRequiresPlacement() || row->GetOuterDefenseHitPoints() ||
         row->GetGreatWorkCollection().GetCount() ||
@@ -3263,6 +3265,24 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
                                                    city.city.GetPopulation(), row->GetHousing(), startTurn, endTurn);
         value.SetRaw(add(value.GetRaw(), housing.GetRaw()));
     }
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.Building = building;
+    analysis.City = &city;
+    analysis.CityId = city.GetComponentID();
+    analysis.Player = &player;
+    analysis.DiscountRate = discountRate.raw / 256.0f;
+    std::optional<Map::Plot::Instance> placement;
+    if (plot.IsValid() && lists[index].size()) {
+        const auto* map = Context::Globals::GetMap();
+        if (!map) return invalid;
+        if (const auto* site = map->grid.GetPlot(plot)) {
+            placement.emplace(map->terrain, *site);
+            analysis.Plot = &*placement;
+        }
+    }
+    value += ModifierValue(analysis, lists[index], changes);
     if (!changes.size() && plot.IsValid()) {
         auto& change = changes.emplace_back();
         change.Location = plot;

@@ -73,6 +73,7 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
 #include "GameCore/Utilities/Estimates.hpp"
@@ -4940,13 +4941,17 @@ void requestPrototype(bool shutdown) {
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
 // Only these five owners have planner_delay_call records for all four bids.
 void archivedOpeningProduction() {
-    using GameCore::AI::ValueManager;
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
     using GameCore::FixedPoint;
+    using GameCore::Utilities::MakeHash;
     struct Opening {
         const char* city;
-        int turn, production, slingerIncome, monumentModifier;
-        // Observed value_start.delay and value_end.score_q8 in stock order.
-        int delays[4], values[4];
+        int turn, production, slingerAmount;
+        int slingerIncome, slingerFull;
+        // Observed modifier_factor.amount, modifiers subtotal, delay, delayed stream and final score.
+        int cultureBonus, monumentModifier;
+        int delays[4], delayed[4], values[4];
         int bestUnit, bestScore;
         ProductionItem order;
         int orderScore;
@@ -4954,12 +4959,78 @@ void archivedOpeningProduction() {
     // Compact slots 0..2 represent stock units 20..22. Building 0 is Monument.
     constexpr ProductionItem slinger{Kind::unit, 2};
     constexpr Opening openings[] = {
-        {"Preslav", 1, 231, 256, 1536, {34, 45, 39, 67}, {0, 2945, 3974, 3109}, 22, 3974, slinger, 3974},
-        {"Geneva", 1, 692, 256, 5632, {12, 15, 13, 23}, {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
-        {"Brussels", 1, 922, 256, 7168, {9, 12, 10, 17}, {0, 8018, 8488, 14528}, 22, 8488, building, 14528},
-        {"Nazca", 1, 461, 256, 4096, {17, 23, 20, 34}, {0, 5751, 6409, 8445}, 22, 6409, building, 8445},
-        {"Kumasi", 2, 461, 199, 4096, {17, 23, 20, 34}, {0, 5751, 4977, 8445}, 21, 5751, building, 8445},
+        {"Preslav", 1, 231, 256, 256, 10834, 6, 1536, {34, 45, 39, 67}, {0, 7889, 6860, 9261},
+         {0, 2945, 3974, 3109}, 22, 3974, slinger, 3974},
+        {"Geneva", 1, 692, 256, 256, 10834, 22, 5632, {12, 15, 13, 23}, {0, 3541, 3072, 5083},
+         {0, 7293, 7762, 11383}, 22, 7762, building, 11383},
+        {"Brussels", 1, 922, 256, 256, 10834, 28, 7168, {9, 12, 10, 17}, {0, 2816, 2346, 3474},
+         {0, 8018, 8488, 14528}, 22, 8488, building, 14528},
+        {"Nazca", 1, 461, 256, 256, 10834, 16, 4096, {17, 23, 20, 34}, {0, 5083, 4425, 6485},
+         {0, 5751, 6409, 8445}, 22, 6409, building, 8445},
+        {"Kumasi", 2, 461, 199, 199, 8414, 16, 4096, {17, 23, 20, 34}, {0, 5083, 3437, 6485},
+         {0, 5751, 4977, 8445}, 21, 5751, building, 8445},
     };
+
+    // Stock gameplay.sqlite definition projection. The AI registry has neither
+    // a full-loyalty requirement analyzer nor a city identity effect analyzer.
+    UnitDefinitions defs;
+    const auto combat = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1).GetCollectionIndex());
+    const auto explorer = GameCore::PseudoYieldTypes(defs.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 1).GetCollectionIndex());
+    for (const char* name : {"YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
+        auto& yield = defs.append(GetYieldDefinitions());
+        yield.SetYieldType(name);
+        yield.SetDefaultValue(1);
+    }
+    GameCore::Definition::Building_YieldChange culture;
+    culture.SetYieldReference(GetYieldDefinitions().At(4));
+    culture.SetYieldChange(1);
+    auto& monument = defs.append(GetBuildingDefinitions());
+    monument.SetBuildingType("BUILDING_MONUMENT");
+    monument.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    monument.m_YieldChanges.push_back(&culture);
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    const auto registerEffect = [&](const char* modifierType, const char* effectType) {
+        auto factory = std::make_shared<Modifiers::EffectFactory>();
+        factory->type = MakeHash(effectType);
+        bindings.modifiers.effects.push_back(factory);
+        bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), factory->type, MakeHash(modifierType)});
+    };
+    registerEffect("MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE", "EFFECT_ADJUST_CITY_YIELD_CHANGE");
+    registerEffect("MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", "EFFECT_ADJUST_CITY_IDENTITY_PER_TURN");
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& system = effects.GetRequirementSystem();
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_FULL_LOYALTY", MakeHash("REQUIREMENT_CITY_HAS_FULL_LOYALTY")));
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_FULL_LOYALTY"}, "MONUMENT_FULL_LOYALTY_REQUIREMENTS",
+        MakeHash("REQUIREMENTSET_TEST_ALL")));
+    GlobalAi::BuildingModifiers modifiers;
+    auto& list = modifiers.emplace_back();
+    list.reserve(2);
+    auto& global = defs.catalog.global_ai;
+    global.m_buildingModifiers = &modifiers;
+    const auto initialize = [&](const char* id, const char* type, bool hasYield) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = id;
+        definition->type = MakeHash(type);
+        definition->arguments.emplace_back("Amount", "1", "ARGTYPE_IDENTITY", "", "");
+        if (hasYield) {
+            definition->subject_set = "MONUMENT_FULL_LOYALTY_REQUIREMENTS";
+            definition->arguments.emplace_back("YieldType", "YIELD_CULTURE", "ARGTYPE_IDENTITY", "", "");
+        }
+        return global.GetEffectAnalyzer().InitializeModifierAnalysis(
+            std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back());
+    };
+    check(initialize("MONUMENT_CULTURE_AT_FULL_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE", true) &&
+          !initialize("MONUMENT_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", false),
+          "stock Monument analyzers");
+    const auto* data = dynamic_cast<const AdjustCityYieldEffect::YieldChangeData*>(list[0].EffectAnalyzerData);
+    check(data && data->m_multiplier == 1 && data->m_yield == GameCore::YieldTypes{4} &&
+          list[0].SubjectRequirementHash == MakeHash("MONUMENT_FULL_LOYALTY_REQUIREMENTS") &&
+          !list[1].EffectAnalyzer, "stock Monument arguments and subject");
+
     for (const auto& row : openings) {
         Fixture f;
         f.config.slots[0].level = Religion::minor_level;
@@ -4967,20 +5038,56 @@ void archivedOpeningProduction() {
         f.record.founded = f.turns.turn = row.turn;
         f.manager.units.resize(3);
         auto& city = f.ai();
+        MinorCityCenter center(f);
+        auto& owner = f.game.players[0];
+        f.building_defs[0].rules.type_hash = monument.GetBuildingTypeHash();
+        f.building_defs[0].rules.cost = 60;
+        f.building_defs[0].rules.prerequisite_district = 0;
         const auto expect = [&](bool matches, const char* stage) {
             if (!matches) throw std::runtime_error(std::string(row.city) + " XP2 opening " + stage);
         };
-        // The trace supplies normalized incomes and the separate modifier
-        // subtotal. Compute the two discount streams before comparing bids.
         constexpr int costs[] = {30, 40, 35, 60};
-        const int incomes[] = {0, 256, row.slingerIncome, 256};
+        constexpr FixedPoint rate{2};
+        // Inputs to other-pseudo from stage_start. XP2 reports separate
+        // stage_end and unit-income-full values even when the weight is one.
+        const int raw[] = {0, 256, row.slingerAmount};
+        const int normalized[] = {0, 256, row.slingerIncome, 256};
+        const int full[] = {0, 10834, row.slingerFull, 10834};
         int bids[4];
         for (int i = 0; i < 4; ++i) {
             const int delay = GameCore::Utilities::ComputeTurnsLeft(costs[i], 0, row.production);
             expect(delay == row.delays[i], "completion estimate");
-            const auto stream = ValueManager::DiscountTimedIncomeStream(
-                FixedPoint::FromRaw(incomes[i]), FixedPoint::FromRaw(512), delay, 100);
-            bids[i] = stream.raw + (i == 3 ? row.monumentModifier : 0);
+            const auto income = i == 3
+                ? ValueManager::NormalizeYields(FixedPoint{culture.GetYieldChange()}, GameCore::YieldTypes{4}, &owner)
+                : ValueManager::NormalizePseudoYields(FixedPoint::FromRaw(raw[i]), i ? combat : explorer,
+                                                      &owner, GameCore::PlayerTypes{-1});
+            expect(income.raw == normalized[i], "normalized income");
+            expect(ValueManager::DiscountIncomeStream(income, rate, 100).raw == full[i] &&
+                   ValueManager::DiscountIncomeStream(income, rate, delay).raw == row.delayed[i], "discount streams");
+            if (i != 3) {
+                bids[i] = ValueManager::DiscountTimedIncomeStream(income, rate, delay, 100).raw;
+            } else {
+                GameModifierAnalysis analysis;
+                analysis.City = &f.record;
+                analysis.CityId = f.record.GetComponentID();
+                analysis.Building = GameCore::BuildingTypes{0};
+                analysis.Player = &owner;
+                analysis.DiscountRate = 2;
+                analysis.StartTurn = delay;
+                analysis.TimeHorizon = 100;
+                AiMapChanges changes;
+                auto factor = analysis;
+                expect(GameEffectAnalyzer::AnalyzeModifier(factor, list[0], changes) &&
+                       factor.Yield == GameCore::YieldTypes{-1} && factor.ExpectedBonusValue == row.cultureBonus,
+                       "Culture modifier");
+                factor = analysis;
+                expect(!GameEffectAnalyzer::AnalyzeModifier(factor, list[1], changes) &&
+                       factor.Yield == GameCore::YieldTypes{-1} && !factor.ExpectedBonusValue, "identity modifier");
+                expect(ValueManager::ModifierValue(analysis, list, changes).raw == row.monumentModifier,
+                       "Monument modifier subtotal");
+                bids[i] = ValueManager::Value(analysis.Building, rate, delay, 100, owner, f.record,
+                                              PlotCoord::Default(), changes).raw;
+            }
             expect(bids[i] == row.values[i], "discounted bid");
         }
         scores(city.unitValues(), {bids[0], bids[1], bids[2]});
@@ -4993,6 +5100,8 @@ void archivedOpeningProduction() {
                city.defaultBuildValue().raw == row.orderScore, "queue order and score");
         expect(!f.gameplay.calls, "unexpected gameplay draw");
     }
+    global.m_buildingModifiers = nullptr;
+    defs.active.effects = nullptr;
 }
 
 void decisions() {

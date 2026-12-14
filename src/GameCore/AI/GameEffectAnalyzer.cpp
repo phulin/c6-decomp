@@ -1,5 +1,6 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
+#include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
@@ -2949,6 +2950,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     0x20e7c12: mov    rdi,r13
     0x20e7c15: call   1f76d40 <_Unwind_Resume@plt>
     */
+    static AdjustCityYieldEffect cityYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE"), &cityYield);
     static AdjustImprovementAmenityEffect amenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY"), &amenity);
     static AdjustUnitTerrainEffect ignoreTerrain;
@@ -3130,6 +3133,7 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     const auto found = m_collectionAnalyzers.find(collection);
     if (found == m_collectionAnalyzers.end() ||
         (registered == m_effectAnalyzers.end() &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_CITY_IDENTITY_PER_TURN") &&
          effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_RIVERS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_SHORES") &&
@@ -3149,7 +3153,10 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
             // whose AI analyzer has yet to be reconstructed.
             for (const auto& id : set->GetRequirements()) {
                 const auto leaf = requirements.GetRequirementDefinition(id);
-                if (leaf && !m_requirementAnalyzers.contains(leaf->GetTypeId()))
+                // Full loyalty has no AI registration in the XP2 constructor.
+                // GameRequirementSetAnalyzer skips unregistered requirement types.
+                if (leaf && leaf->GetTypeId() != Utilities::MakeHash("REQUIREMENT_CITY_HAS_FULL_LOYALTY") &&
+                    !m_requirementAnalyzers.contains(leaf->GetTypeId()))
                     throw std::logic_error("unsupported AI requirement " + id);
             }
             GameEffects::RequirementSetDefinitionReference reference =
@@ -3181,6 +3188,19 @@ static bool IsOwnerAmenity(const ModifierAnalyzer& analyzer) {
 
 bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
     return IsOwnerAmenity(analyzer) &&
+           (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
+}
+
+static bool IsOwnerCityYield(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+           dynamic_cast<const AdjustCityYieldEffect*>(analyzer.EffectAnalyzer);
+}
+
+bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyzer) {
+    // An initialized owner row can have no native effect analyzer, e.g. city identity.
+    if (!analyzer.EffectAnalyzer)
+        return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
+    return IsOwnerCityYield(analyzer) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -3294,7 +3314,8 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
         dynamic_cast<const AdjustUnitTerrainEffect*>(analyzer.EffectAnalyzer);
     const auto* requirements = FindSubjectRequirements(analyzer.SubjectRequirementHash);
-    if ((!terrain && !IsOwnerAmenity(analyzer)) || (analyzer.SubjectRequirementHash && !requirements)) {
+    const bool cityYield = IsOwnerCityYield(analyzer);
+    if ((!terrain && !cityYield && !IsOwnerAmenity(analyzer)) || (analyzer.SubjectRequirementHash && !requirements)) {
         analysis.AnalysisDepth = depth;
         return false;
     }
@@ -3310,7 +3331,7 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visited owner even when there is no city or player.
         // A bound owner can still lack required simulator growth inputs.
-        available = analyzed || !analysis.Player || !analysis.City;
+        available = cityYield || analyzed || !analysis.Player || !analysis.City;
     }
     if (!visited) analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
     collection.ClearCollection(analysis);
