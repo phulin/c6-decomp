@@ -1,4 +1,5 @@
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -3295,14 +3296,14 @@ using Simulation::PlotYield::multiply_q8;
 using Simulation::PlotYield::q8;
 using Simulation::PlotYield::required;
 
-Index ValueManager::PseudoYieldIndex(std::string_view name) const {
+Index ValueManager::PseudoYieldIndex(std::string_view name) {
     using GameCore::Context::Globals;
     if (!Globals::GetContext() || !Globals::GetDefinitions()) return -1;
     return GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex(std::string(name).c_str());
 }
 
 // Linux XP2 RVA 0x21c4a50
-FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Index yield, const GameCore::Player::Instance* player, Index opponent, FixedPointT<8> diplomatic) const {
+FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Index yield, const GameCore::Player::Instance* player, Index opponent, FixedPointT<8> diplomatic) {
     /* XP2 assembly
     0x21c4a50: push   rbp
     0x21c4a51: push   r15
@@ -5267,42 +5268,75 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     const auto* active = Context::Globals::GetGame();
     const auto* rates = city.m_pCityBuildAI ? city.m_pCityBuildAI->yields : nullptr;
     if (!rates && city.yields) rates = &*city.yields;
-    const auto* stats = player.GetStats();
     if (!rates || !active || !active->global_ai || !active->global_ai->m_unitAbilityModifiers ||
-        !stats || stats->player != units || !player.grand_strategic_ai || !player.military_ai) return invalid;
+        !player.grand_strategic_ai || !player.military_ai) return invalid;
     const auto& lists = active->global_ai->GetUnitAbilityModifierAnalyzers();
     if (index >= lists.size() || lists[index].size()) return invalid;
 
     const auto* row = Definitions::GetUnitDefinitions().At(index);
     const auto& training = work->definitions[index];
     constexpr int land = 2;
-    if (!row || row->GetUnitTypeHash() != training.hash || training.domain != land || row->GetCombat() <= 0 ||
+    if (!row || row->GetUnitTypeHash() != training.hash || training.domain != land ||
         row->m_Spy || row->IsFoundCity() || row->IsWMDCapable() || row->GetParkCharges() ||
-        row->GetStrategicResourceReference() || row->m_StrategicResource || training.strategic_resource != -1 ||
         (row->m_PromotionClass && !row->GetPromotionClassReference())) return invalid;
+    const auto* strategic = row->GetStrategicResourceReference();
+    if (!strategic && (row->m_StrategicResource || training.strategic_resource != -1)) return invalid;
     const auto* extra = Definitions::GetUnit_XP2Definitions().Find(row->GetUnitType());
-    if (extra && extra->GetResourceReference()) return invalid;
     const auto& defs = rates->rules.defs;
-    const int combat = defs.PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT");
     const auto* pseudo = row->GetPseudoYieldReference();
-    if (combat < 0 || (pseudo && pseudo->GetCollectionIndex() != static_cast<unsigned>(combat)) ||
-        (!pseudo && row->m_PseudoYieldType)) return invalid;
-
-    const auto& production = player.GetGrandStrategicAI().GetUnitProduction();
-    if (production.calculationIncomplete()) return invalid;
-    auto income = production.GetUnitEfficiency(unit);
-    if (production.IsObsoleteUnitOfConcern(unit)) income.raw = multiply_q8(income.raw, q8(3));
-    if (row->GetCombat() > stats->GetMaxMeleeStrengthTrained()) {
-        const auto* cities = player.GetCities();
-        if (!cities) return invalid;
-        income.raw = add(income.raw, FixedPoint::FromFloat(cities->Size() * 0.5f));
+    if (!pseudo && row->m_PseudoYieldType) return invalid;
+    const int combat = PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT");
+    const int categoryYield = pseudo ? int(pseudo->GetCollectionIndex()) : combat;
+    if (categoryYield < 0) return invalid;
+    FixedPoint income;
+    if (categoryYield == combat) {
+        const auto* stats = player.GetStats();
+        if (row->GetCombat() <= 0 || !stats || stats->player != units) return invalid;
+        const auto& production = player.GetGrandStrategicAI().GetUnitProduction();
+        if (production.calculationIncomplete()) return invalid;
+        income = production.GetUnitEfficiency(unit);
+        if (production.IsObsoleteUnitOfConcern(unit)) income.raw = multiply_q8(income.raw, q8(3));
+        if (row->GetCombat() > stats->GetMaxMeleeStrengthTrained()) {
+            const auto* cities = player.GetCities();
+            if (!cities) return invalid;
+            income.raw = add(income.raw, FixedPoint::FromFloat(cities->Size() * 0.5f));
+        }
+    } else if (categoryYield == PseudoYieldIndex("PSEUDOYIELD_UNIT_TRADE")) {
+        if (!player.GetTrade() || !player.external_targets || !game.components || !Game::Eras::Get(*game.components))
+            return invalid;
+        // XP2 passes the start turn twice, then weights this amount again after copies and preference.
+        income = TradeRouteValue(&player, discountRate, startTurn, startTurn, 0);
+        income = NormalizePseudoYields(income, categoryYield, &player, -1);
+    } else {
+        return invalid;
     }
     income.raw = multiply_q8(income.raw, q8(add(1, city.queue.GetExtraUnitCopy(type))));
     const auto* promotion = row->GetPromotionClassReference();
     const auto category = promotion ? static_cast<UnitPromotionClassTypes>(promotion->GetCollectionIndex())
                                     : UnitPromotionClassTypes{-1};
     income.raw = multiply_q8(income.raw, player.GetMilitaryAI().GetUnitPreference(category).raw);
-    income = defs.NormalizePseudoYields(income, combat, &player, -1);
+    if (strategic) {
+        const auto* stock = player.GetResources();
+        const auto id = strategic->GetCollectionIndex();
+        if (!stock || id >= stock->Stock().size()) return invalid;
+        using Simulation::ResourceOwnership;
+        if (!stock->GetResourceAmount(id, ResourceOwnership::Owned, true) &&
+            !stock->GetResourceAmount(id, ResourceOwnership::Imported, true)) {
+            const auto* cities = player.GetCities();
+            if (!cities) return invalid;
+            bool available = false;
+            for (const auto& [slot, owned] : cities->GetList()) {
+                if (!owned.m_pCityBuildAI || !owned.GetCityBuildAI().HasResourceCounts(id))
+                    return invalid;
+                if (owned.GetCityBuildAI().NumUnimprovedResources(ResourceTypes(id)) > 0) {
+                    available = true;
+                    break;
+                }
+            }
+            if (!available) return {};
+        }
+    }
+    income = NormalizePseudoYields(income, categoryYield, &player, -1);
     if (Simulation::Requirements::PlayerView{player}.GetHandicap() <= 2) {
         const auto* treasury = player.GetTreasury();
         if (!treasury || static_cast<unsigned>(defs.types.gold) >= Definitions::GetYieldDefinitions().GetCount())
@@ -5313,6 +5347,17 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     }
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
+    auto value = add(end.raw, multiply(-1, start.raw));
+    if (extra && extra->GetResourceReference()) {
+        const auto id = extra->GetResourceReference()->GetCollectionIndex();
+        const auto* stock = player.GetResources();
+        if (!stock || id >= stock->Stock().size()) return invalid;
+        const auto* activation = player.active_upkeep()->unit_activation;
+        if (!activation || id >= activation->demand.size()) return invalid;
+        const auto rate = stock->GetResourceAccumulationPerTurn(id);
+        const auto demand = stock->GetUnitResourceDemandPerTurn(id, *activation);
+        if (add(rate, multiply(-1, demand)) <= 0) value = 0;
+    }
     GameModifierAnalysis analysis;
     analysis.StartTurn = startTurn;
     analysis.TimeHorizon = endTurn;
@@ -5321,7 +5366,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     analysis.DiscountRate = discountRate.raw / 256.0f;
     AiMapChanges changes;
     const auto modifiers = ModifierValue(analysis, lists[index], changes);
-    return FixedPoint::FromRaw(add(add(end.raw, multiply(-1, start.raw)), modifiers.raw));
+    return FixedPoint::FromRaw(add(value, modifiers.raw));
 }
 
 // Linux XP2 RVA 0x21c6b00
@@ -16824,135 +16869,24 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion,
     return value;
 }
 
-// XP2 pending 0x21d2470
+// Linux XP2 RVA 0x21d2470
 GameCore::FixedPoint ValueManager::TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes) {
-    /* XP2 assembly
-    0x21d2470: push   rbp
-    0x21d2471: push   r15
-    0x21d2473: push   r14
-    0x21d2475: push   r13
-    0x21d2477: push   r12
-    0x21d2479: push   rbx
-    0x21d247a: sub    rsp,0x48
-    0x21d247e: mov    r13d,r9d
-    0x21d2481: mov    rbx,rsi
-    0x21d2484: mov    r14,rdi
-    0x21d2487: test   rbx,rbx
-    0x21d248a: je     21d261b
-    0x21d2490: mov    QWORD PTR [rsp+0x20],rdx
-    0x21d2495: mov    DWORD PTR [rsp+0x1c],r8d
-    0x21d249a: mov    QWORD PTR [rsp+0x28],rcx
-    0x21d249f: mov    rdi,rbx
-    0x21d24a2: call   1f30ba0 <GameCore::Player::Instance::GetUnits() const@plt>
-    0x21d24a7: mov    rbp,rax
-    0x21d24aa: mov    rdi,rbp
-    0x21d24ad: call   1f61d00 <GameCore::Player::Units::begin() const@plt>
-    0x21d24b2: mov    QWORD PTR [rsp+0x10],rax
-    0x21d24b7: mov    rdi,rbp
-    0x21d24ba: call   1edecd0 <GameCore::Player::Units::end() const@plt>
-    0x21d24bf: mov    QWORD PTR [rsp+0x8],rax
-    0x21d24c4: lea    rdi,[rsp+0x10]
-    0x21d24c9: lea    rsi,[rsp+0x8]
-    0x21d24ce: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21d24d3: xor    ebp,ebp
-    0x21d24d5: test   al,al
-    0x21d24d7: je     21d2524
-    0x21d24d9: xor    ebp,ebp
-    0x21d24db: lea    r12,[rsp+0x10]
-    0x21d24e0: lea    r15,[rsp+0x8]
-    0x21d24e5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21d24f0: mov    rdi,r12
-    0x21d24f3: call   1ee3800 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator*() const@plt>
-    0x21d24f8: mov    rdi,rax
-    0x21d24fb: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x21d2500: mov    rdi,rax
-    0x21d2503: call   1e45f30 <GameCore::Definition::Unit::IsMakeTradeRoute() const@plt>
-    0x21d2508: movzx  eax,al
-    0x21d250b: add    ebp,eax
-    0x21d250d: mov    rdi,r12
-    0x21d2510: call   1f4f740 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator++()@plt>
-    0x21d2515: mov    rdi,r12
-    0x21d2518: mov    rsi,r15
-    0x21d251b: call   1f5b630 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::const_iterator const&)@plt>
-    0x21d2520: test   al,al
-    0x21d2522: jne    21d24f0
-    0x21d2524: mov    rdi,rbx
-    0x21d2527: call   1f6db60 <GameCore::Player::Instance::GetTrade() const@plt>
-    0x21d252c: mov    rdi,rax
-    0x21d252f: call   1fb9048 <GameCore::Player::Trade::GetOutgoingRouteCapacity() const@plt>
-    0x21d2534: add    eax,r13d
-    0x21d2537: cmp    ebp,eax
-    0x21d2539: jge    21d261b
-    0x21d253f: lea    r15,[rsp+0x10]
-    0x21d2544: mov    rdi,r15
-    0x21d2547: mov    rsi,rbx
-    0x21d254a: call   1e4fb40 <GameCore::AI::ValueManager::GetBestTradeRouteValue(GameCore::Player::Instance const*)@plt>
-    0x21d254f: lea    r12,[rsp+0x40]
-    0x21d2554: mov    rdi,r12
-    0x21d2557: mov    rsi,r15
-    0x21d255a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d255f: lea    r13,[rsp+0x38]
-    0x21d2564: mov    rdi,r13
-    0x21d2567: mov    rsi,QWORD PTR [rsp+0x20]
-    0x21d256c: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d2571: mov    rcx,QWORD PTR [rsp+0x28]
-    0x21d2576: lea    r8d,[rcx+0x1e]
-    0x21d257a: mov    eax,DWORD PTR [rsp+0x1c]
-    0x21d257e: cmp    r8d,eax
-    0x21d2581: cmovg  r8d,eax
-    0x21d2585: lea    rbp,[rsp+0x8]
-    0x21d258a: mov    rdi,rbp
-    0x21d258d: mov    rsi,r12
-    0x21d2590: mov    rdx,r13
-    0x21d2593: call   1ea41f0 <GameCore::AI::ValueManager::DiscountTimedIncomeStream(FixedPointT<8u>, FixedPointT<8u>, int, int)@plt>
-    0x21d2598: mov    rdi,r15
-    0x21d259b: mov    rsi,rbp
-    0x21d259e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x21d25a3: call   1f652f0 <GameCore::Game::Eras::Get()@plt>
-    0x21d25a8: mov    rbp,rax
-    0x21d25ab: mov    rdi,rbx
-    0x21d25ae: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d25b3: mov    rdi,rbp
-    0x21d25b6: mov    esi,eax
-    0x21d25b8: call   1ec52f0 <GameCore::Game::Eras::GetPlayerEraScorePerTradeRouteCompleted(GameCore::PlayerTypes) const@plt>
-    0x21d25bd: lea    r12,[rsp+0x30]
-    0x21d25c2: mov    rdi,r12
-    0x21d25c5: mov    esi,eax
-    0x21d25c7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d25cc: mov    rax,QWORD PTR [rip+0x194e0e5]        # 3b206b8 <GameCore::PSEUDOYIELD_GOLDENAGE_POINT-0xe0014>
-    0x21d25d3: mov    edx,DWORD PTR [rax]
-    0x21d25d5: lea    rbp,[rsp+0x8]
-    0x21d25da: mov    r8d,0xffffffff
-    0x21d25e0: mov    rdi,rbp
-    0x21d25e3: mov    rsi,r12
-    0x21d25e6: mov    rcx,rbx
-    0x21d25e9: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x21d25ee: mov    rdi,r15
-    0x21d25f1: mov    rsi,rbp
-    0x21d25f4: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d25f9: lea    rbx,[rsp+0x8]
-    0x21d25fe: mov    esi,0x4
-    0x21d2603: mov    rdi,rbx
-    0x21d2606: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d260b: mov    rdi,r14
-    0x21d260e: mov    rsi,r15
-    0x21d2611: mov    rdx,rbx
-    0x21d2614: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x21d2619: jmp    21d2625
-    0x21d261b: xor    esi,esi
-    0x21d261d: mov    rdi,r14
-    0x21d2620: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d2625: mov    rax,r14
-    0x21d2628: add    rsp,0x48
-    0x21d262c: pop    rbx
-    0x21d262d: pop    r12
-    0x21d262f: pop    r13
-    0x21d2631: pop    r14
-    0x21d2633: pop    r15
-    0x21d2635: pop    rbp
-    0x21d2636: ret
-    */
-    ::xp2::unimplemented(0x21d2470);
+    if (!player) return {};
+    const auto& units = required(player->GetUnits());
+    const auto& grants = player->roster->player.world.cities.grants;
+    int traders = 0;
+    for (auto it = units.Begin(); it != units.End(); ++it) {
+        const auto& definition = required(it->second.GetDefinition(grants));
+        traders += definition.IsMakeTradeRoute();
+    }
+    if (traders >= add(required(player->GetTrade()).capacity, extraRoutes)) return {};
+
+    const auto value = DiscountTimedIncomeStream(GetBestTradeRouteValue(player), discount, startTurn,
+                                                 std::min(add(startTurn, 30), endTurn));
+    const auto& eras = required(Game::Eras::Get(required(grants.game.components)));
+    const FixedPoint score{eras.GetPlayerEraScorePerTradeRouteCompleted(player->GetID())};
+    const auto bonus = NormalizePseudoYields(score, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), player, -1);
+    return FixedPoint::FromRaw(multiply_q8(add(value.raw, bonus.raw), q8(4)));
 }
 
 // XP2 pending 0x21d2640
@@ -18096,27 +18030,9 @@ GameCore::UnitTypes ValueManager::GetBuilderType() {
     ::xp2::unimplemented(0x21d3720);
 }
 
-// XP2 pending 0x21d3750
+// Linux XP2 RVA 0x21d3750
 GameCore::FixedPoint ValueManager::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21d3750: push   rbx
-    0x21d3751: mov    rbx,rdi
-    0x21d3754: mov    rdi,rsi
-    0x21d3757: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x21d375c: mov    rdi,rax
-    0x21d375f: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x21d3764: mov    rdi,rax
-    0x21d3767: call   1e88800 <GameCore::AI::CivKnowledge::GetTradeKnowledge() const@plt>
-    0x21d376c: mov    rdi,rax
-    0x21d376f: call   1f9e520 <GameCore::AI::TradeKnowledge::GetBestTradeCity() const@plt>
-    0x21d3774: lea    rsi,[rax+0x58]
-    0x21d3778: mov    rdi,rbx
-    0x21d377b: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d3780: mov    rax,rbx
-    0x21d3783: pop    rbx
-    0x21d3784: ret
-    */
-    ::xp2::unimplemented(0x21d3750);
+    return player->GetTargets().GetKnowledgeBase().GetTradeKnowledge().GetBestTradeCity().m_xTotalValue;
 }
 
 // XP2 pending 0x21d3790

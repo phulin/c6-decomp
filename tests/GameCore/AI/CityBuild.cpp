@@ -11,6 +11,11 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -777,9 +782,7 @@ struct MinorCityCenter {
     }
 };
 
-void unitValues() {
-    using namespace GameCore::AI;
-    using namespace GameCore::Definitions;
+struct UnitDefinitions {
     struct Restore {
         decltype(GameCore::Context::Globals::ms_pkCurrentContext) context = GameCore::Context::Globals::ms_pkCurrentContext;
         GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
@@ -791,34 +794,187 @@ void unitValues() {
         }
     } restore;
     Test::DefinitionContext catalog;
-    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     GameCore::Game::Instance active;
-    GameCore::Context::Globals::ms_pkCurrentGame = &active;
-    auto& global = catalog.global_ai;
-    active.global_ai = &global;
-    global.m_valueHorizons = {5, 21, 50, 100};
-    GlobalAi::UnitAbilityModifiers modifiers;
-    modifiers.emplace_back();
-    global.m_unitAbilityModifiers = &modifiers;
-    auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
+    GameCore::AI::GlobalAi::UnitAbilityModifiers modifiers;
+    UnitDefinitions() {
+        using namespace GameCore::Definitions;
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        GameCore::Context::Globals::ms_pkCurrentGame = &active;
+        active.global_ai = &catalog.global_ai;
+        catalog.global_ai.m_valueHorizons = {5, 21, 50, 100};
+        modifiers.emplace_back();
+        catalog.global_ai.m_unitAbilityModifiers = &modifiers;
+        append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
+        auto& district = append(GetDistrictDefinitions());
+        district.SetIsInternalOnly(true);
+        append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+        append(GetYieldDefinitions()).SetDefaultValue(1.0f);
+        append(GetYieldDefinitions()).SetDefaultValue(0.5f);
+    }
+
+    template<class T>
+    static T& append(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) {
         auto row = std::make_unique<T>();
         auto& ref = *row;
         row->SetCollectionIndex(rows.GetCount());
         const_cast<GameCore::Definition::DefinitionCollectionWithTypeIndex<T>&>(rows).push_back(std::move(row));
         return ref;
+    }
+};
+
+void traderValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    auto addWeight = [&](const char* name, float value) -> GameCore::Definition::PseudoYield& {
+        auto& rows = const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions());
+        auto row = std::make_unique<GameCore::Definition::PseudoYield>();
+        auto& ref = *row;
+        row->SetCollectionIndex(rows.GetCount());
+        row->SetPseudoYieldType(name);
+        row->SetDefaultValue(value);
+        rows.push_back(std::move(row));
+        return ref;
     };
-    append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = Religion::minor_level;
-    auto& district = append(GetDistrictDefinitions());
-    district.SetIsInternalOnly(true);
-    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
-    append(GetYieldDefinitions()).SetDefaultValue(1.0f);
-    append(GetYieldDefinitions()).SetDefaultValue(0.5f);
-    auto& weight = append(GetPseudoYieldDefinitions());
+    auto& weight = addWeight("PSEUDOYIELD_UNIT_TRADE", 1.5f);
+    addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 0.5f);
+    auto& trader = definitions.append(GetUnitDefinitions());
+    trader.SetUnitType("UNIT_TRADER");
+    trader.SetIsCanTrain(true);
+    trader.SetIsMakeTradeRoute(true);
+    trader.SetPseudoYieldReference(&weight);
+
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    f.game.turn_state(0).valid = true;
+    Targets targets;
+    Military military;
+    owner.external_targets = &targets;
+    owner.military_ai = &military;
+    owner.difficulty = 3;
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    f.unit_defs[0].hash = trader.GetUnitTypeHash();
+    f.unit_defs[0].domain = 2;
+    f.unit_defs[0].combat = 0;
+    f.unit_defs[0].trader = true;
+    f.training.major = false;
+    f.costs.build_units = {0};
+    f.manager.units.resize(1);
+    f.grants.types = {{.trader = true}, {.combat = 15}};
+    units.units.try_emplace(1, 0, 1, 1u);
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    scores.current.resize(1);
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    Components::Context context;
+    Components::Game registry{context, {}};
+    registry.AddComponent(std::make_unique<Components::ErasComponent>(eras), "GameEras");
+    registry.eras_index = 0;
+    f.game.components = &registry;
+    eras.ChangePlayerEraScorePerTradeRouteCompleted(0, 3);
+
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Trade::Manager rules{f.map};
+    rules.yield_count = 3;
+    rules.base_range = 6;
+    auto& trade = rules.players[0];
+    trade.Initialize(0, true, {3, 2, 1});
+    f.costs.trade = &trade;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) trade.revealed.insert(i);
+    upkeep.trade.emplace(rules, 0);
+    f.roster.manager.upkeep = &upkeep;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    const auto& destination = f.add(131073, {center.x + 2, center.y});
+    const auto index = f.map.GetPlotIndex(destination.GetLocation());
+    city.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, index, true);
+    rules.cities.push_back({f.record.key, f.local.center});
+    rules.cities.push_back({destination.key, index});
+    rules.cities[1].districts[1] = 1;
+    rules.district_rows = {{1, 0, 0, 2, 0}};
+    auto& knowledge = targets.EditKnowledgeBase();
+    auto& known = knowledge.m_knownCities.emplace_back();
+    known.m_location = destination.GetLocation();
+    known.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{0}, destination.GetID());
+    knowledge.m_tradeKnowledge.Initialize(GameCore::PlayerTypes{0});
+    f.manager.tech_ready = f.manager.policy_ready = f.manager.diplomacy_ready = true;
+    ai.DoOffTurn(f.manager.check_time);
+    knowledge.m_tradeKnowledge.IncrementTurn(f.game);
+    check(ValueManager::GetBestTradeRouteValue(&owner).raw == 512 &&
+          !ValueManager::TradeRouteValue(nullptr, {}, 1, 30, 1).raw &&
+          !ValueManager::TradeRouteValue(&owner, {}, 1, 30, 0).raw,
+          "minor route summary survives a closed capacity gate");
+    trade.capacity = 1;
+    check(ValueManager::TradeRouteValue(&owner, {}, 1, 40, 0).raw == (30 * 512 + 384) * 4 &&
+          ValueManager::TradeRouteValue(&owner, {}, 1, 4, 0).raw == (3 * 512 + 384) * 4 &&
+          ValueManager::TradeRouteValue(&owner, 2, 1, 1, 0).raw == (504 + 384) * 4,
+          "thirty-turn cap, shorter interval and fixed discount before era points");
+    const auto value = [&] { return ValueManager::Value(GameCore::UnitTypes{0}, {}, 6, 21, owner, f.record).raw; };
+    // (2 + 3 * 0.5) * 4 * 1.5 * 1.5 per turn, for fifteen turns.
+    constexpr int expected = 8064 * 15;
+    ai.evaluators.front().Execute(0);
+    check(value() == expected && ai.UnitValue(0) == expected, "trader reaches the center through both weights");
+    units.units.try_emplace(2, 0, 0, 2u).first->second.operations.delayed_death = true;
+    check(!value() && ValueManager::TradeRouteValue(&owner, {}, 1, 1, 1).raw == 3584,
+          "all trader definitions count even without routes, extra capacity reopens the gate");
+    trade.capacity = 2;
+    auto& resource = definitions.append(GetResourceDefinitions());
+    trader.SetStrategicResourceReference(&resource);
+    ai.InitializePlotAnalyzers();
+    auto& other = f.manager.state(destination.GetID());
+    other.InitializePlotAnalyzers();
+    stock.Stock()[0].amounts[0] = stock.Stock()[0].reserved = 1;
+    check(!value(), "reserved strategic stock is unavailable");
+    f.defs.resources = {{400, 500, "strategic"}};
+    f.plot_player.unlocked = {true};
+    auto& local = f.rules.plots.at(index);
+    local.resource = 0;
+    local.owner = 0;
+    local.city_id = destination.GetID();
+    other.evaluators.front().Execute(0);
+    other.AnalyzeCityPlots();
+    check(value() == expected, "unimproved resource in another city");
+    local.resource = -1;
+    other.evaluators.front().Execute(0);
+    other.AnalyzeCityPlots();
+    check(!value(), "losing the unimproved resource closes the gate again");
+    stock.Stock()[0].amounts[1] = 1;
+    check(value() == expected, "imported strategic stock");
+    auto& fuel = definitions.append(GetUnit_XP2Definitions());
+    fuel.SetUnitType(trader.GetUnitType());
+    fuel.SetResourceReference(&resource);
+    ResourceClimate climate;
+    UnitActivation activation{0, climate};
+    upkeep.unit_activation = &activation;
+    activation.demand = {1};
+    stock.ChangeAccumulatedResourcesPerTurn(0, 1);
+    check(!value(), "zero net fuel clears the stream");
+    stock.ChangeAccumulatedResourcesPerTurn(0, 1);
+    check(value() == expected && !f.gameplay.calls && f.queue.IsEmpty(), "positive fuel without RNG or orders");
+    owner.external_targets = nullptr;
+    f.roster.manager.upkeep = nullptr;
+    f.game.components = nullptr;
+}
+
+void unitValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    auto& active = definitions.active;
+    auto& global = definitions.catalog.global_ai;
+    auto& modifiers = definitions.modifiers;
+    auto& weight = definitions.append(GetPseudoYieldDefinitions());
     weight.SetPseudoYieldType("PSEUDOYIELD_UNIT_COMBAT");
     weight.SetDefaultValue(1.5f);
     GameCore::Definition::UnitPromotionClass promotion;
     promotion.SetCollectionIndex(0);
-    auto& warrior = append(GetUnitDefinitions());
+    auto& warrior = definitions.append(GetUnitDefinitions());
     warrior.SetUnitType("UNIT_WARRIOR");
     warrior.SetIsCanTrain(true);
     warrior.SetCombat(20);
@@ -1001,7 +1157,7 @@ void unitValues() {
           "live efficiency reaches the land unit stream, city selection and cache");
 
     const auto addUnit = [&](const char* name, int strength) -> GameCore::Definition::Unit& {
-        auto& row = append(GetUnitDefinitions());
+        auto& row = definitions.append(GetUnitDefinitions());
         row.SetUnitType(name);
         row.SetCombat(strength);
         f.unit_defs[row.GetCollectionIndex()].hash = row.GetUnitTypeHash();
@@ -3875,6 +4031,7 @@ int main() {
     registration();
     jobs();
     plotEvaluations();
+    traderValues();
     unitValues();
     buildingValues();
     districtValues();

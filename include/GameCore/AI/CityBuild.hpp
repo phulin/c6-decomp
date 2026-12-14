@@ -431,6 +431,7 @@ public:
     GameCore::FixedPoint OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const;
     // XP2 declaration 0x1fded00
     GameCore::FixedPoint CachedPresentValueOf(GameCore::UnitTypes unit) const;
+    bool HasResourceCounts(unsigned index) const { return index < m_unimprovedResources.m_value.size(); }
     int NumUnimprovedResources(GameCore::ResourceTypes resource) const;
     // XP2 declaration 0x1fdeda0
     bool HasFeature(GameCore::FeatureTypes feature, bool mayHaveDistrict, bool mayHaveImprovement) const;

@@ -1234,7 +1234,6 @@ int main() {
 // XP2 test 0x21d0b10 ValueManager::Value
 // XP2 test 0x21d0d00 ValueManager::Value
 // XP2 test 0x21d0ec0 ValueManager::Value
-// XP2 test 0x21d2470 ValueManager::TradeRouteValue
 // XP2 test 0x21d2640 ValueManager::AllianceValue
 // XP2 test 0x21d2860 ValueManager::AllianceBenefits
 // XP2 test 0x21d2950 ValueManager::WarValue
@@ -1242,7 +1241,6 @@ int main() {
 // XP2 test 0x21d3430 ValueManager::WarmongerCost
 // XP2 test 0x21d35e0 ValueManager::InfluenceValue
 // XP2 test 0x21d3720 ValueManager::GetBuilderType
-// XP2 test 0x21d3750 ValueManager::GetBestTradeRouteValue
 // XP2 test 0x21d3790 ValueManager::LevyValue
 
 // XP2 test 0x27f82e0 Instance::Update

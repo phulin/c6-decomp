@@ -194,6 +194,7 @@ public:
     std::uint32_t archive_id = UINT32_MAX;
 
     [[nodiscard]] std::span<Simulation::ResourceStock> Stock() noexcept { return stock_; }
+    [[nodiscard]] std::span<const Simulation::ResourceStock> Stock() const noexcept { return stock_; }
     [[nodiscard]] std::span<const Simulation::CityResource> GetCityResourceAllocation() const noexcept;
     [[nodiscard]] std::span<const Simulation::CityResource> Assignments() const noexcept { return GetCityResourceAllocation(); }
     [[nodiscard]] std::int32_t CalculateExcessLuxuries() const;

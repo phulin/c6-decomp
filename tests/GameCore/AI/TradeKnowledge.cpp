@@ -144,10 +144,15 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     // Equal totals keep the first route. Equal best yields take the later definition.
     trade.DoTurnActivate(game);
     TradeKnowledgeTest::Summary(trade, {384, 384, 0}, {0, 0, 256}, 1, 2);
+    const auto firstValue = ValueManager::GetBestTradeRouteValue(&player);
     rules.cities[2].districts[2] = 2;
     trade.IncrementTurn(game);
     TradeKnowledgeTest::Summary(trade, {0, 0, 2048}, {}, 2, -1);
+    if (firstValue.raw != 1024 || ValueManager::GetBestTradeRouteValue(&player).raw != 2048)
+        throw std::runtime_error("barbarian valuation copies current best route");
     trade.Reset();
+    if (ValueManager::GetBestTradeRouteValue(&player).raw)
+        throw std::runtime_error("barbarian route valuation after reset");
     CheckClearedTradeValue(trade.GetBestTradeCity());
     knowledge.relations = war;
     trade.IncrementTurn(game);

@@ -19,6 +19,7 @@ private:
     friend struct CityTradeInfoTest;
     friend struct TradeKnowledgeTest;
     friend class TradeKnowledge;
+    friend struct ValueManager;
     using YieldTradeValueList = eastl::vector<FixedPointT<8>>;
     GameCore::Player::CityID m_kFromCity;  // 0x0
     GameCore::Player::CityID m_kToCity;  // 0x8
