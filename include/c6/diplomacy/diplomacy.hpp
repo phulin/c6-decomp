@@ -23,7 +23,7 @@
 namespace c6 { class TurnEffects; }
 namespace c6::city_range_attack { struct Manager; }
 namespace c6::religion { struct CityReligion; struct GameReligion; }
-namespace c6::city_transfer { struct World; }
+namespace c6::city_transfer { struct World; struct Diplomacy; }
 namespace c6::congress { struct Player; }
 namespace c6::found_city { struct Record; }
 namespace c6::gossip { struct Manager; }
@@ -755,8 +755,7 @@ struct PlayerDiplomacy {
 public:
     // XP2 declaration 0x2aa0a90
     void Destruct();
-    // XP2 declaration 0x2aa7920
-    void NeverMakePeaceWith(GameCore::PlayerTypes eRecipient);
+    void NeverMakePeaceWith(Int recipient, city_transfer::Diplomacy& ai);
     // XP2 declaration 0x2aaec30
     GameCore::AI::DiplomaticStates GetDiplomaticState(GameCore::PlayerTypes eOtherPlayer) const;
 };

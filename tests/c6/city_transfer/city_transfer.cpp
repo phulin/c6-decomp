@@ -2817,7 +2817,6 @@ int main() {
 // XP2 test 0x2063660 Diplomatic::GetOpponentTrustRatingOfMe
 // XP2 test 0x2063730 Diplomatic::IsItemExcluded
 // XP2 test 0x20637c0 Diplomatic::ClearExcludedItem
-// XP2 test 0x2063900 Diplomatic::SetExcludedItem
 // XP2 test 0x2063960 Diplomatic::DisposeOfCapturedCity
 // XP2 test 0x2063bc0 Diplomatic::PostAutoArchiveCreate
 // XP2 test 0x2063c40 Diplomatic::InitializePostLoad

@@ -768,8 +768,7 @@ public:
     // XP2 declaration 0x294ede0
     // XP2 declaration 0x294ee70
     void Destruct();
-    // XP2 declaration 0x2cead50
-    const GameCore::Player::Instance & GetPlayer() const;
+    [[nodiscard]] const NpcPlayer& GetPlayer() const;
 };
 
 } // namespace c6

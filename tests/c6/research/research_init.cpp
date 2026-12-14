@@ -11,6 +11,7 @@
 #include "c6/tourism/tourism.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "construction_fixture.hpp"
+#include "c6/visibility/visibility.hpp"
 #include "GameCore/Definition/stock_catalog.hpp"
 
 #include <iostream>
@@ -1318,6 +1319,89 @@ void diplomatic_boosts() {
     expect(live.war_declared.Empty() && m.signals.alliance_declared.Empty(), "detach live and local listeners");
 }
 
+void scenario_boosts() {
+    test::ConstructionFixture game;
+    BoostFixture f;
+    auto& m = f.manager;
+    auto& signals = game.game.GetSignals();
+    f.world.game = &game.game;
+    f.world.game_signals = &signals;
+    f.world.religions = &game.religions;
+    game.game.allocation = {1};
+    game.game.lists.alive = game.game.lists.ever_alive = {1};
+    visibility::Manager visibility{game.game};
+    visibility.Initialize(game.map.GetGridWidth(), game.map.GetGridHeight(), true, false);
+    f.world.visibility = &visibility;
+    auto sheep = rule(58, 3);
+    sheep.resource = 2;
+    int suzerains[]{1, 2, 1, -1};
+    f.world.alive_suzerains = suzerains;
+    f.c.definitions = {{40}, {40}};
+    f.c.boosts = {{0, 50}, {1, 50}};
+    f.c.InitializeNewGame(f.random);
+    f.culture = civics::PlayerCulture(f.c);
+    const BoostRule crown_colony{.kind = 14, .civic = 0, .num_items = 15};
+    const BoostRule federation{.kind = 14, .civic = 1, .num_items = 30};
+    f.bind({crown_colony, federation, rule(26, 4), rule(56), rule(57, 45), sheep, rule(59, 3)});
+    game.processor.turn = 44;
+    m.CheckTurnNumber(1, rule(57, 45));
+    expect(f.lookups.empty(), "turn threshold before player lookup");
+    m.CheckNumPolicies(nullptr, rule(26, 0));
+    m.CheckNumCityStatesSuzerain(nullptr, rule(59, 0));
+    auto& treasury = f.unit_roster.treasury;
+    CityGold city[]{{15 * 256 - 1}};
+    expect(treasury.DoTaxForGold({.cities = city}) == 0, "calculate net income");
+    m.CheckGoldProfit(1, crown_colony);
+    expect(treasury.GetLastIncome() == 15 * 256 - 1 && !f.culture.boost_triggered[0],
+           "fractional income below Crown Colony threshold");
+    auto& policies = f.unit_roster.policies;
+    policies.current = 0;
+    policies.slots.resize(3);
+    m.CheckNumPolicies(&f.players[0], rule(26, 4));
+    m.CheckNumCityStatesSuzerain(&f.players[0], rule(59, 3));
+    auto& view = visibility.EditVisibility(1);
+    for (int i : {0, 16, 1}) visibility.SetRevealedResourceType(1, i, 2);
+    for (int i : {0, 16, 2}) view.SetGroupRevealed(visibility::own, i, true);
+    m.CheckResourceRevealed(1, sheep);
+    auto gold = rule(58, 0);
+    gold.resource = 3;
+    m.CheckResourceRevealed(1, gold);
+    found_city::Record record{WorkerCityID{1, 12}, f.unit_roster.religion};
+    religion::CityReligion* cities[]{&record.faith};
+    game.religions.ever_alive_cities = cities;
+    m.OnHaveMajorityReligion(1, rule(56));
+    expect(f.awards.empty(), "income, slots, tributaries, revealed resource matches and majority gates");
+    city[0].yield_q8 = 15 * 256;
+    expect(treasury.DoTaxForGold({.cities = city}) == 0, "calculate net income");
+    signals.player_treasury_changed.Emit(1, -900);
+    expect(f.culture.progress_q8[0] == 20 * 256 && !f.culture.boost_triggered[1],
+           "Crown Colony earns half its cost while Federation remains locked");
+    policies.slots.resize(4);
+    signals.government_enacted.Emit(1, -1);
+    record.faith.majority = 3;
+    game.religions.city_changed_religion.Emit(&record.faith, 0, -1);
+    game.processor.turn = 45;
+    view.SetGroupRevealed(visibility::own, 1, true);
+    signals.player_turn_start.Emit(1);
+    suzerains[3] = 1;
+    signals.gave_influence_token.Emit(1, 2, 0, 2, false);
+    expect(f.awards == IDs{26, 56, 57, 58, 59}, "current state and activation definition order");
+    signals.player_turn_start.Emit(1);
+    expect(f.awards.size() == 5, "duplicate boosts suppressed");
+    f.bind({rule(26, 4)});
+    game.game.players[1].id = 1;
+    signals.policy_enacted.Emit(&game.game.players[1], -1);
+    expect(f.awards == IDs{26}, "enactment rechecks total slots");
+    m.Uninitialize();
+    f.lookups.clear();
+    signals.policy_enacted.Emit(&game.game.players[1], 0);
+    game.religions.city_changed_religion.Emit(&record.faith, 0, 3);
+    signals.player_turn_start.Emit(1);
+    signals.player_treasury_changed.Emit(1, 900);
+    signals.gave_influence_token.Emit(1, 2, 1, 2, true);
+    expect(f.lookups.empty(), "detach scenario listeners");
+}
+
 void registration() {
     BoostFixture f;
     auto& m = f.manager;
@@ -1331,11 +1415,9 @@ void registration() {
     std::vector<BoostRule> rows;
     for (int i = -1; i <= 64; ++i) rows.push_back(rule(i));
     f.bind(rows);
-    expect(m.handles.size() == 73 && subscribed == std::vector<Binding>{
-        {14, gold_changed}, {15, unit_created}, {15, gold_changed},
-        {23, unit_promoted}, {24, unit_promoted}, {26, government_changed}, {26, policy_enacted},
-        {40, policy_enacted}, {50, research_agreement}, {56, city_religion_changed},
-        {57, player_activation}, {58, player_activation}, {59, suzerain_changed}},
+    expect(m.handles.size() == 72 && subscribed == std::vector<Binding>{
+        {15, unit_created}, {15, gold_changed}, {23, unit_promoted}, {24, unit_promoted},
+        {40, policy_enacted}, {50, research_agreement}},
         "all switch values, external subscription order, null names and unused kind 48");
     m.Uninitialize();
     expect(removed == subscribed, "ordinary handles preserve registration order");
@@ -1502,6 +1584,7 @@ int main(int argc, char** argv) {
         map_boosts();
         player_boosts();
         diplomatic_boosts();
+        scenario_boosts();
         registration();
         requirement_boosts();
     } catch (const std::exception& error) {
@@ -1513,15 +1596,9 @@ int main(int argc, char** argv) {
 // XP2 test 0x283eae0 Manager::CreateComponent
 // XP2 test 0x2842390 Manager::PublishTelemetry
 // XP2 test 0x2843050 Manager::CheckGoldAndUnit
-// XP2 test 0x2843100 Manager::CheckGoldProfit
-// XP2 test 0x2843af0 Manager::CheckNumPolicies
 // XP2 test 0x2843d60 Manager::CheckUnitLevel
-// XP2 test 0x2843fb0 Manager::CheckNumCityStatesSuzerain
 // XP2 test 0x2844070 Manager::CheckNationalPark
-// XP2 test 0x2844120 Manager::CheckTurnNumber
-// XP2 test 0x2844180 Manager::CheckResourceRevealed
 // XP2 test 0x28447e0 Manager::OnResearchAgreement
 // XP2 test 0x2844c20 Manager::OnPolicyEnacted
-// XP2 test 0x2844e70 Manager::OnHaveMajorityReligion
 // XP2 test 0x2849d10 Manager::~Manager
 // XP2 test 0x2849d40 Manager::~Manager

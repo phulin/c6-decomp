@@ -1239,8 +1239,7 @@ public:
     // XP2 declaration 0x28864a0
     // DWARF: const GameCore::District::Instance * GetNext(GameCore::City::Districts::MatchNextFunction kFunc, uint uiWantIndex) const;
     const GameCore::District::Instance * GetNext(::xp2::Type<"GameCore::City::Districts::MatchNextFunction"> kFunc, unsigned int uiWantIndex) const;
-    // XP2 declaration 0x2886660
-    const GameCore::District::Instance * GetNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) const;
+    [[nodiscard]] const DistrictWork* GetNext(std::int32_t type, std::uint32_t ordinal) const;
     // XP2 declaration 0x28868f0
     GameCore::District::Instance * EditNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex);
     // XP2 declaration 0x28869f0

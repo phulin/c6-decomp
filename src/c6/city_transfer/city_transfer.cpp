@@ -9107,40 +9107,13 @@ void Diplomacy::ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned in
     ::xp2::unimplemented(0x20637c0);
 }
 
-// XP2 pending 0x2063900
-void Diplomacy::SetExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) {
-    /* XP2 assembly
-    0x2063900: push   rbp
-    0x2063901: push   r15
-    0x2063903: push   r14
-    0x2063905: push   r12
-    0x2063907: push   rbx
-    0x2063908: sub    rsp,0x20
-    0x206390c: mov    r14d,ecx
-    0x206390f: mov    r15d,edx
-    0x2063912: mov    ebx,esi
-    0x2063914: mov    rbp,rdi
-    0x2063917: lea    r12,[rsp+0x8]
-    0x206391c: mov    rdi,r12
-    0x206391f: call   1fa3bf0 <GameCore::AI::TradeItem::TradeItem()@plt>
-    0x2063924: mov    DWORD PTR [rsp+0xc],ebx
-    0x2063928: mov    DWORD PTR [rsp+0x10],r15d
-    0x206392d: mov    DWORD PTR [rsp+0x14],r14d
-    0x2063932: add    rbp,0x6120
-    0x2063939: mov    rdi,rbp
-    0x206393c: call   1e990a0 <FAutoVariable<Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Diplomatic>::edit()@plt>
-    0x2063941: mov    rdi,rax
-    0x2063944: mov    rsi,r12
-    0x2063947: call   1f2d660 <Types::Vector<GameCore::AI::TradeItem, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::TradeItem const&)@plt>
-    0x206394c: add    rsp,0x20
-    0x2063950: pop    rbx
-    0x2063951: pop    r12
-    0x2063953: pop    r14
-    0x2063955: pop    r15
-    0x2063957: pop    rbp
-    0x2063958: ret
-    */
-    ::xp2::unimplemented(0x2063900);
+// Linux XP2 RVA 0x2063900
+void Diplomacy::SetExcludedItem(Int other, Hash type, Hash subtype) {
+    GameCore::AI::TradeItem item;
+    item.OtherPlayer = GameCore::PlayerTypes(other);
+    item.ItemType = type;
+    item.ItemSubType = subtype;
+    excluded_items.push_back(item);
 }
 
 // XP2 pending 0x2063960

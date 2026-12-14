@@ -1,4 +1,5 @@
 #include "c6/diplomacy/diplomacy.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 #include "c6/diplomacy/actions.hpp"
 #include "c6/deals/deals.hpp"
 #include "c6/diplomacy/treaty_terms.hpp"
@@ -469,6 +470,26 @@ void TestDeals() {
           deals.next_id == 1001 && !proposal.enacted, "acceptance enacts independent copy");
 }
 
+void TestPeaceExclusion() {
+    GameCore::AI::TradeItem empty;
+    Check(empty.GameTurn == 0 && int(empty.OtherPlayer) == -1 && empty.ItemType == UINT32_MAX &&
+          empty.ItemSubType == UINT32_MAX && empty.ItemValue == UINT32_MAX, "default trade item");
+    PlayerDiplomacy player;
+    c6::city_transfer::Diplomacy ai{&player};
+    ai.SetExcludedItem(3, 1, 2);
+    player.NeverMakePeaceWith(7, ai);
+    player.NeverMakePeaceWith(7, ai);
+    Check(ai.excluded_items.size() == 3 && int(ai.excluded_items.front().OtherPlayer) == 3 &&
+          ai.excluded_items.front().ItemType == 1 && ai.excluded_items.front().ItemSubType == 2 &&
+          !player.at_war[7], "append diplomatic exclusions without changing war state");
+    for (int i : {1, 2}) {
+        const auto& item = ai.excluded_items[i];
+        Check(int(item.OtherPlayer) == 7 && item.ItemType == 0x8bbf84cc &&
+              item.ItemSubType == 0x209afa81 && item.GameTurn == 0 && item.ItemValue == UINT32_MAX,
+              "repeated peace exclusion preserves constructor defaults");
+    }
+}
+
 void TestMessages() {
     auto m = Game();
     PlayerDiplomacy p;
@@ -617,6 +638,7 @@ int main() {
         TestActions();
         TestNotices();
         TestDeals();
+        TestPeaceExclusion();
         TestMessages();
         TestTurn();
     } catch (const std::exception& ex) {
@@ -645,7 +667,6 @@ int main() {
 // XP2 test 0x2918960 Instance::GetDefaultNotificationText
 
 // XP2 test 0x2aa0a90 Diplomacy::~Diplomacy
-// XP2 test 0x2aa7920 Diplomacy::NeverMakePeaceWith
 // XP2 test 0x2aaec30 Diplomacy::GetDiplomaticState
 
 // XP2 test 0x2ab8ba0 IncursionData::toString

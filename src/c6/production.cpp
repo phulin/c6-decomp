@@ -7087,76 +7087,14 @@ const GameCore::District::Instance * DistrictProduction::GetNext(::xp2::Type<"Ga
     ::xp2::unimplemented(0x28864a0);
 }
 
-// XP2 pending 0x2886660
-const GameCore::District::Instance * DistrictProduction::GetNext(GameCore::DistrictTypes eDistrictType, unsigned int uiWantIndex) const {
-    /* XP2 assembly
-    0x2886660: push   rbp
-    0x2886661: push   r15
-    0x2886663: push   r14
-    0x2886665: push   r13
-    0x2886667: push   r12
-    0x2886669: push   rbx
-    0x288666a: push   rax
-    0x288666b: mov    DWORD PTR [rsp+0x4],edx
-    0x288666f: mov    r15d,esi
-    0x2886672: mov    r13,rdi
-    0x2886675: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x288667a: mov    rbx,rax
-    0x288667d: mov    rdi,r13
-    0x2886680: call   1f70e10 <GameCore::City::Districts::GetCity() const@plt>
-    0x2886685: mov    rdi,rax
-    0x2886688: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x288668d: mov    rdi,rbx
-    0x2886690: mov    esi,eax
-    0x2886692: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2886697: mov    rdi,rax
-    0x288669a: call   1e16f80 <GameCore::Player::Instance::GetDistricts() const@plt>
-    0x288669f: mov    r12,rax
-    0x28866a2: add    r13,0x8
-    0x28866a6: mov    rdi,r13
-    0x28866a9: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x28866ae: mov    rbp,rax
-    0x28866b1: mov    rdi,r13
-    0x28866b4: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x28866b9: cmp    rbp,rax
-    0x28866bc: je     2886717
-    0x28866be: xor    r14d,r14d
-    0x28866c1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x28866d0: mov    esi,DWORD PTR [rbp+0x0]
-    0x28866d3: mov    rdi,r12
-    0x28866d6: call   1f92290 <GameCore::Player::Districts::Find(unsigned int) const@plt>
-    0x28866db: mov    rbx,rax
-    0x28866de: test   rbx,rbx
-    0x28866e1: je     2886706
-    0x28866e3: mov    rdi,rbx
-    0x28866e6: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x28866eb: cmp    eax,r15d
-    0x28866ee: jne    2886706
-    0x28866f0: xor    eax,eax
-    0x28866f2: mov    edx,DWORD PTR [rsp+0x4]
-    0x28866f6: cmp    r14d,edx
-    0x28866f9: setne  cl
-    0x28866fc: cmp    r14d,edx
-    0x28866ff: je     2886719
-    0x2886701: mov    al,cl
-    0x2886703: add    r14d,eax
-    0x2886706: add    rbp,0x4
-    0x288670a: mov    rdi,r13
-    0x288670d: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2886712: cmp    rbp,rax
-    0x2886715: jne    28866d0
-    0x2886717: xor    ebx,ebx
-    0x2886719: mov    rax,rbx
-    0x288671c: add    rsp,0x8
-    0x2886720: pop    rbx
-    0x2886721: pop    r12
-    0x2886723: pop    r13
-    0x2886725: pop    r14
-    0x2886727: pop    r15
-    0x2886729: pop    rbp
-    0x288672a: ret
-    */
-    ::xp2::unimplemented(0x2886660);
+// Linux XP2 RVA 0x2886660
+const DistrictWork* DistrictProduction::GetNext(std::int32_t type, std::uint32_t ordinal) const {
+    for (const auto* district : districts) {
+        if (!district || district->GetType() != type) continue;
+        if (ordinal == 0) return district;
+        --ordinal;
+    }
+    return nullptr;
 }
 
 // XP2 pending 0x28868f0

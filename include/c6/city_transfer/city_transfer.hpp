@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/AI/TradeItem.hpp"
+
 #include "Localization/String.hpp"
 #include "c6/fixed_point.hpp"
 
@@ -238,8 +240,8 @@ public:
     bool IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const;
     // XP2 declaration 0x20637c0
     void ClearExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype);
-    // XP2 declaration 0x2063900
-    void SetExcludedItem(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype);
+    std::vector<GameCore::AI::TradeItem> excluded_items{};
+    void SetExcludedItem(Int other, Hash type, Hash subtype);
     // XP2 declaration 0x2063960
     GameCore::AI::CityDisposition DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const;
     // XP2 declaration 0x2063bc0

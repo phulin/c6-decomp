@@ -9,17 +9,14 @@ class AddBelief : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2343910
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23439a0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23439c0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2430e30
-    virtual ~AddBelief();
-    // XP2 declaration 0x2468a70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
+    bool SupportsRemove() const override;
+    ~AddBelief() override;
+    explicit AddBelief(c6::modifiers::WorldBindings&);
 private:
     int m_iAmount;  // 0x8
 };

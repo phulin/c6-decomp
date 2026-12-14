@@ -7,7 +7,8 @@
 
 namespace c6::builder { struct World; }
 namespace c6::diplomacy { struct DiplomaticRelations; }
-namespace c6::initialization { struct GrantPlayer; }
+namespace c6::initialization { struct GrantPlayer; struct Initializer; }
+namespace c6::visibility { struct Manager; }
 namespace c6::religion { struct GameReligion; }
 namespace c6::policies { struct Rules; }
 namespace c6::found_city { struct Record; }
@@ -85,10 +86,8 @@ struct BoostPlayer {
 // Signals whose remaining Boost::Manager callbacks need host bindings.
 enum class BoostSignal {
     gold_changed,
-    unit_created, unit_promoted, government_changed, policy_enacted,
-    city_religion_changed,
-    research_agreement, player_activation,
-    suzerain_changed
+    unit_created, unit_promoted, policy_enacted,
+    research_agreement
 };
 
 using BoostSet = std::shared_ptr<requirements::SimpleRequirementSet>;
@@ -120,6 +119,9 @@ struct BoostWorld {
     const diplomacy::DiplomaticRelations* relations = nullptr;
     const policies::Rules* policies = nullptr;
     std::span<const std::uint32_t> government_tier_hashes{};
+    const initialization::Initializer* game = nullptr;
+    const visibility::Manager* visibility = nullptr;
+    std::span<const std::int32_t> alive_suzerains{};
 };
 
 // Local game signals retain only the arguments read by these listeners.
@@ -145,6 +147,9 @@ struct BoostSignals {
     requirements::Signal<Id, Id, std::uint32_t, bool> war_declared;
     requirements::Signal<const BoostUnit&> great_person_created;
     requirements::Signal<Id> city_changed_religion;
+    requirements::Signal<Id, Id> player_treasury_changed, policy_enacted;
+    requirements::Signal<Id> player_turn_start;
+    requirements::Signal<Id, Id, Id, Id, bool> gave_influence_token;
     requirements::Signal<Id> natural_wonder, pantheon, religion, national_park, conquered_city;
 };
 
@@ -233,26 +238,20 @@ public:
     void PublishTelemetry(const GameCore::Player::Instance * player, const char * systemBoosted);
     // XP2 declaration 0x2843050
     void CheckGoldAndUnit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843100
-    void CheckGoldProfit(GameCore::PlayerTypes ePlayer, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843af0
-    void CheckNumPolicies(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    void CheckGoldProfit(std::int32_t owner, const BoostRule&) const;
+    void CheckNumPolicies(const BoostPlayer* player, const BoostRule&) const;
     // XP2 declaration 0x2843d60
     void CheckUnitLevel(const GameCore::Unit::Instance * unit, GameCore::UnitPromotionTypes promotion, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2843fb0
-    void CheckNumCityStatesSuzerain(GameCore::Player::Instance * pPlayer, const GameCore::Definition::BoostReference & kBoost);
+    void CheckNumCityStatesSuzerain(const BoostPlayer* player, const BoostRule&) const;
     // XP2 declaration 0x2844070
     void CheckNationalPark(GameCore::PlayerTypes ePlayer, GameCore::PlotCoord plotcoord, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844120
-    void CheckTurnNumber(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844180
-    void CheckResourceRevealed(const GameCore::Player::Instance * player, const GameCore::Definition::BoostReference & kBoost);
+    void CheckTurnNumber(std::int32_t owner, const BoostRule&) const;
+    void CheckResourceRevealed(std::int32_t owner, const BoostRule&) const;
     // XP2 declaration 0x28447e0
     void OnResearchAgreement(const GameCore::Player::Instance * pPlayerOne, const GameCore::Player::Instance * pPlayerTwo, const GameCore::Definition::BoostReference & kBoost);
     // XP2 declaration 0x2844c20
     void OnPolicyEnacted(GameCore::Player::Instance * pPlayer, GameCore::PolicyTypes policy, const GameCore::Definition::BoostReference & kBoost);
-    // XP2 declaration 0x2844e70
-    void OnHaveMajorityReligion(GameCore::City::Instance * city, GameCore::ReligionTypes eReligion, const GameCore::Definition::BoostReference & kBoost);
+    void OnHaveMajorityReligion(std::int32_t owner, const BoostRule&) const;
     // XP2 declaration 0x2849d10
     // XP2 declaration 0x2849d40
     void Destruct();

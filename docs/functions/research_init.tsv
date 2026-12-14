@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x283ea60	c6::research::BoostManager::RegisterComponent	tests/c6/research/research_init.cpp boost_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
 0x283eb70	c6::research::BoostManager::GetParent	tests/c6/research/research_init.cpp boost_component	implemented	The borrowed BoostWorld represents the game binding.
 0x283eb80	c6::research::BoostManager::EditParent	tests/c6/research/research_init.cpp boost_component	implemented	The borrowed BoostWorld represents the game binding.
-0x283eb90	c6::research::BoostManager::Initialize	tests/c6/research/research_init.cpp registration, listeners, building_boosts, requirement_boosts, map_boosts, player_boosts, diplomatic_boosts	implemented	All 64 switch entries. Host binds 13 ordinary subscriptions and resolves requirement sets. Logging excluded.
+0x283eb90	c6::research::BoostManager::Initialize	tests/c6/research/research_init.cpp registration, listeners, building_boosts, requirement_boosts, map_boosts, player_boosts, diplomatic_boosts, scenario_boosts	implemented	All 64 switch entries. Host binds six ordinary subscriptions and resolves requirement sets. Majority requires the game religion service. Logging excluded.
 0x28417f0	c6::research::BoostManager::Initialize lambda keep	tests/c6/research/research_init.cpp registration	implemented	Handle storage in registration order.
 0x2842120	c6::research::BoostManager::Uninitialize	tests/c6/research/research_init.cpp listeners, registration, requirement_boosts	implemented	External unsubscription operations supplied.
 0x2842200	c6::research::BoostManager::Reset	tests/c6/research/research_init.cpp listeners, requirement_boosts	implemented	-

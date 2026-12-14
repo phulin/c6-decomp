@@ -2,15 +2,8 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x206e250
-TradeItem::TradeItem() {
-    /* XP2 assembly
-    0x206e250: mov    DWORD PTR [rdi],0x0
-    0x206e256: pcmpeqd xmm0,xmm0
-    0x206e25a: movdqu XMMWORD PTR [rdi+0x4],xmm0
-    0x206e25f: ret
-    */
-    xp2::unimplemented(0x206e250);
-}
+// Linux XP2 RVA 0x206e250
+TradeItem::TradeItem()
+    : GameTurn(0), OtherPlayer(GameCore::PlayerTypes(-1)), ItemType(~0u), ItemSubType(~0u), ItemValue(~0u) {}
 
 } // namespace GameCore::AI

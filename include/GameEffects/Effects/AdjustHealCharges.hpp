@@ -9,16 +9,13 @@ class AdjustHealCharges : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x234d560
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x234d5e0
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x234d600
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2431e80
-    virtual ~AdjustHealCharges();
-    // XP2 declaration 0x248fb60
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
+    ~AdjustHealCharges() override;
+    explicit AdjustHealCharges(c6::modifiers::AttachmentBindings&);
 private:
     int m_Amount;  // 0x8
 };

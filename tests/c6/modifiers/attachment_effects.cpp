@@ -218,6 +218,26 @@ struct UnitFixture : owner_tests::Fixture {
     }
 };
 
+void scenario_heal() {
+    UnitFixture f;
+    f.bindings.unit_reports = &f;
+    f.events.clear();
+    auto zero = f.create("EFFECT_ADJUST_HEAL_CHARGES");
+    check(zero.apply(f.target, 4) && zero.remove(f.target, 4) && f.events.empty(),
+          "missing amount does not report charges");
+    f.def->arguments = {{"Amount", "1"}};
+    auto pagoda = f.create("EFFECT_ADJUST_HEAL_CHARGES");
+    auto& religion = f.unit.religion;
+    check(pagoda.apply(f.target, 4) && religion.GetReligiousHealCharges() == 1 &&
+          pagoda.remove(f.target, 4) && !religion.GetReligiousHealCharges() && f.events.size() == 2 &&
+          unsigned(f.events[0].type) == 0xb2176dc4 && f.events[0].first == 1 && f.events[0].second == 0 &&
+          f.events[1].first == 0 && f.events[1].second == 1, "Pagoda charges report new then old");
+    f.def->arguments = {{"Amount", "-1.25"}};
+    auto negative = f.create("EFFECT_ADJUST_HEAL_CHARGES");
+    check(negative.apply(f.target, 4) && religion.GetReligiousHealCharges() == -2 &&
+          negative.remove(f.target, 4) && !religion.GetReligiousHealCharges(), "signed Q8 and exact inverse");
+}
+
 void domain_and_yield() {
     UnitFixture f;
     auto& player = f.grants.State(0);
@@ -386,6 +406,7 @@ void unit_maintenance() {
 
 int main() {
     try {
+        scenario_heal();
         domain_and_yield();
         adjacent_strength();
         unit_damage();

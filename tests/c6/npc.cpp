@@ -153,6 +153,7 @@ void free_signals() {
     initialization::Slot slot;
     slot.level = initialization::free_cities;
     m.InitializePlayer(f.player, slot, [&](int id) { revealed = id == 62; });
+    check(&m.GetPlayer() == &f.player && m.GetPlayer().id == 62, "free cities borrows initialized player");
     const std::vector order{Signal::city_transferred, Signal::improvement_pillaged,
         Signal::building_pillaged, Signal::district_pillaged, Signal::combat, Signal::location};
     check(connected == order && removed.empty() && locate(62, 0) == center,
@@ -1644,4 +1645,3 @@ int main() try {
 // XP2 test 0x294de10 Manager::CreateComponent
 // XP2 test 0x294ede0 Manager::~Manager
 // XP2 test 0x294ee70 Manager::~Manager
-// XP2 test 0x2cead50 Manager::GetPlayer

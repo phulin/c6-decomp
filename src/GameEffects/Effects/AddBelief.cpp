@@ -1,6 +1,10 @@
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "GameEffects/type_info.hpp"
 
+#include "c6/fixed_point.hpp"
+#include "c6/terrain/terrain.hpp"
+#include "c6/religion/found_religion.hpp"
+
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23438c0
@@ -14,69 +18,27 @@ void AddBelief::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.GameCapability("CAPABILITY_RELIGION");
 }
 
-// XP2 pending 0x2343910
-bool AddBelief::Initialize(const GameEffects::EffectParameters & parameters) {
-    /* XP2 assembly
-    0x2343910: push   rbx
-    0x2343911: sub    rsp,0x40
-    0x2343915: mov    rbx,rdi
-    0x2343918: lea    rdi,[rsp+0x20]
-    0x234391d: call   1eb32b0 <GameEffects::ArgumentProcessor::ArgumentProcessor(GameEffects::EffectParameters const&)@plt>
-    0x2343922: lea    rsi,[rip+0xb5528d]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x2343929: lea    rdi,[rsp+0x10]
-    0x234392e: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x2343933: mov    rdi,rsp
-    0x2343936: mov    esi,0x1
-    0x234393b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2343940: mov    rdx,QWORD PTR [rsp+0x10]
-    0x2343945: mov    rcx,QWORD PTR [rsp+0x18]
-    0x234394a: lea    rdi,[rsp+0x8]
-    0x234394f: lea    rsi,[rsp+0x20]
-    0x2343954: mov    r8,rsp
-    0x2343957: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x234395c: lea    rdi,[rsp+0x8]
-    0x2343961: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x2343966: mov    DWORD PTR [rbx+0x8],eax
-    0x2343969: lea    rdi,[rsp+0x20]
-    0x234396e: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x2343973: mov    al,0x1
-    0x2343975: add    rsp,0x40
-    0x2343979: pop    rbx
-    0x234397a: ret
-    0x234397b: jmp    234397d
-    0x234397d: mov    rbx,rax
-    0x2343980: lea    rdi,[rsp+0x20]
-    0x2343985: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x234398a: mov    rdi,rbx
-    0x234398d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2343910);
+// Linux XP2 RVA 0x2343910
+bool AddBelief::Initialize(const c6::modifiers::Definition& definition) {
+    c6::modifiers::ArgumentProcessor args(definition, context);
+    args.functions = data_.functions;
+    m_iAmount = c6::FixedPointT<8>::AsInt(args.GetNumericValue("Amount", 256));
+    return true;
 }
 
-// XP2 pending 0x23439a0
-bool AddBelief::Apply(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23439a0: push   rbx
-    0x23439a1: mov    rbx,rdi
-    0x23439a4: mov    rdi,rsi
-    0x23439a7: call   1e6e590 <GameCore::Player::Instance::EditReligion()@plt>
-    0x23439ac: mov    esi,DWORD PTR [rbx+0x8]
-    0x23439af: mov    rdi,rax
-    0x23439b2: call   1ef5cd0 <GameCore::Player::Religion::ChangeNumBeliefsEarned(int)@plt>
-    0x23439b7: mov    al,0x1
-    0x23439b9: pop    rbx
-    0x23439ba: ret
-    */
-    xp2::unimplemented(0x23439a0);
+// Linux XP2 RVA 0x23439a0
+bool AddBelief::Apply(const Player& subject) {
+    auto* player = data_.EditSubject(subject);
+    auto* religion = player ? player->EditReligion() : nullptr;
+    if (!religion || !data_.founding_effects) return false;
+    religion->ChangeNumBeliefsEarned(m_iAmount, data_.terrain.world.build.game.religions,
+                                      *data_.founding_effects);
+    return true;
 }
 
-// XP2 pending 0x23439c0
-bool AddBelief::Remove(GameEffects::PlayerReference object) {
-    /* XP2 assembly
-    0x23439c0: xor    eax,eax
-    0x23439c2: ret
-    */
-    xp2::unimplemented(0x23439c0);
+// Linux XP2 RVA 0x23439c0
+bool AddBelief::Remove(const Player&) {
+    return false;
 }
 
 // Linux XP2 RVA 0x23439d0
@@ -84,32 +46,10 @@ bool AddBelief::SupportsRemove() const {
     return false;
 }
 
-// XP2 pending 0x2430e30
-AddBelief::~AddBelief() {
-    /* XP2 assembly
-    0x2430e30: push   rbx
-    0x2430e31: mov    rbx,rdi
-    0x2430e34: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x2430e39: mov    rdi,rbx
-    0x2430e3c: pop    rbx
-    0x2430e3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2430e30);
-}
+// Linux XP2 RVA 0x2430e30
+AddBelief::~AddBelief() = default;
 
-// XP2 pending 0x2468a70
-void AddBelief::Construct() {
-    /* XP2 assembly
-    0x2468a70: push   rbx
-    0x2468a71: mov    rbx,rdi
-    0x2468a74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2468a79: mov    rax,QWORD PTR [rip+0x16b7d10]        # 3b20790 <vtable for GameEffects::Effects::AddBelief+0xe6eb8>
-    0x2468a80: add    rax,0x10
-    0x2468a84: mov    QWORD PTR [rbx],rax
-    0x2468a87: pop    rbx
-    0x2468a88: ret
-    */
-    xp2::unimplemented(0x2468a70);
-}
+// Linux XP2 RVA 0x2468a70
+AddBelief::AddBelief(c6::modifiers::WorldBindings& bindings) : PlayerEffect(bindings) {}
 
 } // namespace GameEffects::Effects

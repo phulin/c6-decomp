@@ -1,3 +1,5 @@
+#include "GameEffects/Effects/AddBelief.hpp"
+#include "unit_owner_fixture.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "c6/stats/stats.hpp"
@@ -71,6 +73,30 @@ struct WorldFixture : Fixture {
         origin = ev::MakeObject(objects, reference);
     }
 };
+
+void scenario_belief() {
+    WorldFixture f;
+    city_transfer::World world{f.cities};
+    city_transfer::Player player{world, 0};
+    city_transfer::Roster roster{player};
+    owner_tests::Fixture reports;
+    f.bindings.founding_effects = &reports;
+    f.religions.rules.found_religions = true;
+    auto& religion = roster.grants.religion;
+    auto factory = f.bindings.Factory(47, "EFFECT_ADD_BELIEF");
+    check(factory.has_value(), "Nubia belief factory");
+    auto award = factory->create(definition({{"Amount", "1"}}), f.player);
+    check(award && !award->apply(f.invalid, 0) && award->apply(f.player, 0) &&
+          !award->remove(f.player, 0) && religion.GetNumBeliefsEarned() == 1 &&
+          reports.trace == "earned count choose ", "award before reporting and notification, no reversal");
+    GameEffects::Effects::AddBelief effect(f.bindings);
+    check(!effect.SupportsRemove() && effect.Initialize(definition()) && effect.Apply(f.game.players[0]) &&
+          religion.GetNumBeliefsEarned() == 2, "default one belief");
+    reports.trace.clear();
+    check(effect.Initialize(definition({{"Amount", "2.75"}})) && effect.Apply(f.game.players[0]) &&
+          religion.GetNumBeliefsEarned() == 4 && reports.trace == "earned earned count choose ",
+          "Q8 whole beliefs report individually before total");
+}
 
 void hero_effects() {
     WorldFixture f;
@@ -546,6 +572,7 @@ void cliffs() {
 } // namespace
 
 int main() {
+    scenario_belief();
     hero_effects();
     apocalypse_settings();
     mechanics();

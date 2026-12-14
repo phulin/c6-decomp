@@ -6,6 +6,7 @@
 #include "c6/geometry.hpp"
 
 namespace c6 { struct GrowthBuilding; }
+namespace c6::religion { struct FoundingEffects; }
 namespace c6::world { struct Effects; }
 namespace c6::archaeology { struct World; }
 namespace c6::climate { struct Manager; }
@@ -27,6 +28,8 @@ struct WorldBindings {
     std::span<const GameCore::Definition::RealismSetting* const> realism{};
 
     std::span<const GameCore::Definition::HeroClass* const> hero_classes{};
+
+    religion::FoundingEffects* founding_effects = nullptr;
 
     initialization::Player* EditSubject(const initialization::Player&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);

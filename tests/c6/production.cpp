@@ -1216,6 +1216,14 @@ struct DistrictFixture {
 };
 
 void CheckComponentConstruction() {
+    DistrictFixture city;
+    py::DistrictState second{0}, other{1};
+    c6::DistrictWork harbor{second, 504}, different{other, 505};
+    city.work.districts = {nullptr, &different, &city.instance, nullptr, &harbor};
+    Check(city.work.GetNext(0, 0) == &city.instance && city.work.GetNext(0, 1) == &harbor &&
+          !city.work.GetNext(0, 2) && !city.work.GetNext(1, UINT32_MAX),
+          "exact district type and zero-based ordinal in resolved city order");
+
     const auto buildings = c6::CityBuildings::Construct();
     Check(!buildings.parent && buildings.entries.empty() && buildings.names.empty(),
           "empty buildings before definition initialization");
@@ -3434,7 +3442,6 @@ int main() {
 // XP2 test 0x2884cb0 Districts::~Districts
 // XP2 test 0x2885490 Districts::toString
 // XP2 test 0x28864a0 Districts::GetNext
-// XP2 test 0x2886660 Districts::GetNext
 // XP2 test 0x28868f0 Districts::EditNext
 // XP2 test 0x28869f0 Districts::GetMatchContaminated
 // XP2 test 0x2886a20 Districts::GetMatchOccupiedByEnemy

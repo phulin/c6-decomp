@@ -6591,13 +6591,9 @@ void FreeCitiesManager::Destruct() {
     ::xp2::unimplemented(0x294ede0);
 }
 
-// XP2 pending 0x2cead50
-const GameCore::Player::Instance & FreeCitiesManager::GetPlayer() const {
-    /* XP2 assembly
-    0x2cead50: add    rdi,0xf0
-    0x2cead57: jmp    1f17a90 <GameCore::ParentPtr<GameCore::Player::Instance>::operator*() const@plt>
-    */
-    ::xp2::unimplemented(0x2cead50);
+// Linux XP2 RVA 0x2cead50
+const NpcPlayer& FreeCitiesManager::GetPlayer() const {
+    return *player;
 }
 
 } // namespace c6

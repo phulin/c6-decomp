@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/AddBelief.hpp"
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
@@ -59,6 +60,8 @@ initialization::Player* WorldBindings::EditSubject(const initialization::Player&
 }
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
+    if (name == GameEffects::Effects::AddBelief::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddBelief>(*this); });
     if (name == GameEffects::Effects::ActivateVolcanoes::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ActivateVolcanoes>(*this); });
     if (name == GameEffects::Effects::AdjustGameRealismSetting::GetTypeName())

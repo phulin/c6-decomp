@@ -1,4 +1,5 @@
 #include "c6/diplomacy/diplomacy.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
 #include "c6/contact/contact.hpp"
 #include "c6/diplomacy/messages.hpp"
 #include "c6/deal_messages/deal_messages.hpp"
@@ -2243,22 +2244,9 @@ void PlayerDiplomacy::Destruct() {
     ::xp2::unimplemented(0x2aa0a90);
 }
 
-// XP2 pending 0x2aa7920
-void PlayerDiplomacy::NeverMakePeaceWith(GameCore::PlayerTypes eRecipient) {
-    /* XP2 assembly
-    0x2aa7920: push   rbx
-    0x2aa7921: mov    ebx,esi
-    0x2aa7923: call   1ec0a10 <GameCore::Player::Diplomacy::EditPlayer()@plt>
-    0x2aa7928: mov    rdi,rax
-    0x2aa792b: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
-    0x2aa7930: mov    edx,0x8bbf84cc
-    0x2aa7935: mov    ecx,0x209afa81
-    0x2aa793a: mov    rdi,rax
-    0x2aa793d: mov    esi,ebx
-    0x2aa793f: pop    rbx
-    0x2aa7940: jmp    1e5d270 <GameCore::AI::Diplomatic::SetExcludedItem(GameCore::PlayerTypes, unsigned int, unsigned int)@plt>
-    */
-    ::xp2::unimplemented(0x2aa7920);
+// Linux XP2 RVA 0x2aa7920
+void PlayerDiplomacy::NeverMakePeaceWith(Int recipient, city_transfer::Diplomacy& ai) {
+    ai.SetExcludedItem(recipient, 0x8bbf84cc, 0x209afa81);
 }
 
 // XP2 pending 0x2aaec30

@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/AdjustHealCharges.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 #include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
@@ -130,6 +131,8 @@ initialization::StartingUnit* AttachmentBindings::EditSubject(const initializati
 
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
     std::function<std::shared_ptr<BaseEffect>()> make;
+    if (name == GameEffects::Effects::AdjustHealCharges::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustHealCharges>(*this); });
     if (name == GameEffects::Effects::AdjustUnitDisasterCharges::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustUnitDisasterCharges>(*this); });
     if (name == DoNothing::GetTypeName()) make = [] { return std::make_shared<DoNothing>(); };
