@@ -30,11 +30,8 @@ public:
     static void Receive(const GameCore::Events::CacheEventData & kEvent);
     // XP2 declaration 0x2723ef0
     static bool EnableUpdates(bool bState);
-    // XP2 declaration 0x2723f00
     static unsigned int GetMaxIdleReserveBytes();
-    // XP2 declaration 0x2723f10
     static void SetMaxIdleReserveBytes(unsigned int uiSizeBytes);
-    // XP2 declaration 0x2723f20
     static unsigned int GetMaxIdleReserveEntries(unsigned int uiEntrySize);
     // XP2 declaration 0x2723f40
     static void LogStatus();

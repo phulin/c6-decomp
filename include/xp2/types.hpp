@@ -2902,8 +2902,8 @@ namespace GameCore::Cache {
 class Dispatcher;
 class Entry;
 class EventStreamPolicy;
-template<class> class BlockAllocatorEventStreamNodePolicy;
-template<class> class KeyedBlockContainer;
+template<class> struct BlockAllocatorEventStreamNodePolicy;
+template<class, int> class KeyedBlockContainer;
 }
 
 namespace GameCore::Cache::AI {
@@ -3052,8 +3052,14 @@ class ResourceConsumedEntry;
 class StormEntry;
 enum class Command : int;
 enum class Type : int;
-struct CarbonSequesteredEntry {};
-struct ClimateEventEntry {};
+struct CarbonSequesteredEntry {
+    Command m_eCommand;
+    std::byte m_kValues[8];  // GameCore::Cache::Game::Climate::CarbonSequesteredUpdateData
+};
+struct ClimateEventEntry {
+    Command m_eCommand;
+    std::byte m_kValues[52];  // GameCore::Cache::Game::Climate::ClimateEventUpdateData
+};
 }
 
 namespace GameCore::Cache::Game::Component {
@@ -3067,14 +3073,19 @@ class Manager;
 namespace GameCore::Cache::Game::Economic::EventStream {
 class Manager;
 enum class Type : int;
-struct Entry {};
+struct Entry {
+    int m_iPlotID;
+    ImprovementTypes eImprovement;
+};
 }
 
 namespace GameCore::Cache::Game::EventStream {
 class GameEntry;
 class Manager;
 enum class Type : int;
-struct GamePauseEntry {};
+struct GamePauseEntry {
+    bool m_bNewState;
+};
 }
 
 namespace GameCore::Cache::Game::Fallout {
@@ -3086,8 +3097,14 @@ struct ReactorList {};
 namespace GameCore::Cache::Game::Fallout::EventStream {
 class Manager;
 enum class Type : int;
-struct FalloutEntry {};
-struct ReactorEntry {};
+struct FalloutEntry {
+    int m_iPlotID;
+    int m_iFalloutTurnsRemaining;
+    bool m_bPreventWork;
+};
+struct ReactorEntry {
+    int m_iPlotID;
+};
 }
 
 namespace GameCore::Cache::Game::Gossip {
@@ -3281,8 +3298,21 @@ class PlotAppealEntryValue;
 class PlotPropertiesEntry;
 enum class Command : int;
 enum class Type : int;
-struct PlotEntry {};
-struct VisibilityEntry {};
+struct PlotEntry {
+    Command m_eCommand;
+    std::byte m_kConstants[20];  // GameCore::Map::Plot::Reflection::Constants1
+    std::byte m_kVariants[18];  // GameCore::Map::Plot::Reflection::Variants1
+    std::byte m_kCacheVariants[4];  // GameCore::Map::Plot::Reflection::CacheVariants1
+    alignas(4) std::byte m_kCityAttributes[24];  // GameCore::Map::Plot::Reflection::CityAttributes1
+};
+struct VisibilityEntry {
+    Command m_eCommand;
+    PlayerTypes m_ePlayer;
+    unsigned m_uiPlotIndex;
+    VisibilityLayerTypes m_eLayerType;
+    int m_iLayerValue;
+    bool m_bRevealed;
+};
 }
 
 namespace GameCore::Cache::Map::Feature {
@@ -3327,7 +3357,10 @@ namespace GameCore::Cache::Map::Terrain::EventStream {
 class Manager;
 enum class Command : int;
 enum class Type : int;
-struct CoastalLowLandEntry {};
+struct CoastalLowLandEntry {
+    Command m_eCommand;
+    std::byte m_kCoastalLowland[32];  // GameCore::Map::Terrain::CoastalLowland
+};
 }
 
 namespace GameCore::Cache::ObjectPairing {
@@ -3373,8 +3406,14 @@ namespace GameCore::Cache::Player::EventStream {
 class Manager;
 class PlayerEntry;
 enum class Type : int;
-struct PlayerInitializationEntry {};
-struct PlayerManagerEntry {};
+struct PlayerInitializationEntry {
+    PlayerTypes m_ePlayer;
+    bool m_bState;
+};
+struct PlayerManagerEntry {
+    PlayerTypes m_eLocalPlayer;
+    PlayerTypes m_eLocalObserver;
+};
 }
 
 namespace GameCore::Cache::PlayerAi::EventStream {
@@ -3515,7 +3554,11 @@ enum class Type : int;
 namespace GameCore::Cache::UnitArchaeology::EventStream {
 class Manager;
 enum class Type : int;
-struct Entry {};
+struct Entry {
+    PlayerTypes m_ePlayer;
+    unsigned m_id;
+    std::byte m_kVariants[20];  // GameCore::Cache::Unit::Archaeology::Variants
+};
 }
 
 namespace GameCore::Cache::UnitExperience::EventStream {

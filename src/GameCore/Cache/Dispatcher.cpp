@@ -535,43 +535,22 @@ bool Dispatcher::EnableUpdates(bool bState) {
     xp2::unimplemented(0x2723ef0);
 }
 
-// XP2 pending 0x2723f00
+static unsigned ms_uiMaxIdleReserveBytes = 32768;
+
+// Linux XP2 RVA 0x2723f00
 unsigned int Dispatcher::GetMaxIdleReserveBytes() {
-    /* XP2 assembly
-    0x2723f00: mov    eax,DWORD PTR [rip+0x14dbde6]        # 3bffcec <GameCore::Cache::ms_uiMaxIdleReserveBytes>
-    0x2723f06: ret
-    */
-    xp2::unimplemented(0x2723f00);
+    return ms_uiMaxIdleReserveBytes;
 }
 
-// XP2 pending 0x2723f10
-void Dispatcher::SetMaxIdleReserveBytes(unsigned int uiSizeBytes) {
-    /* XP2 assembly
-    0x2723f10: mov    DWORD PTR [rip+0x14dbdd6],edi        # 3bffcec <GameCore::Cache::ms_uiMaxIdleReserveBytes>
-    0x2723f16: ret
-    */
-    xp2::unimplemented(0x2723f10);
+// Linux XP2 RVA 0x2723f10
+void Dispatcher::SetMaxIdleReserveBytes(unsigned int bytes) {
+    ms_uiMaxIdleReserveBytes = bytes;
 }
 
-// XP2 pending 0x2723f20
-unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int uiEntrySize) {
-    /* XP2 assembly
-    0x2723f20: push   rbx
-    0x2723f21: mov    ebx,edi
-    0x2723f23: call   1f96cc0 <GameCore::Cache::Dispatcher::GetMaxIdleReserveBytes()@plt>
-    0x2723f28: mov    ecx,eax
-    0x2723f2a: xor    eax,eax
-    0x2723f2c: test   ebx,ebx
-    0x2723f2e: je     2723f3a
-    0x2723f30: test   ecx,ecx
-    0x2723f32: je     2723f3a
-    0x2723f34: xor    edx,edx
-    0x2723f36: mov    eax,ecx
-    0x2723f38: div    ebx
-    0x2723f3a: pop    rbx
-    0x2723f3b: ret
-    */
-    xp2::unimplemented(0x2723f20);
+// Linux XP2 RVA 0x2723f20
+unsigned int Dispatcher::GetMaxIdleReserveEntries(unsigned int entrySize) {
+    const unsigned bytes = GetMaxIdleReserveBytes();
+    return entrySize && bytes ? bytes / entrySize : 0;
 }
 
 // XP2 pending 0x2723f40

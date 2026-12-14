@@ -11,9 +11,6 @@
 // XP2 test 0x2723640 Dispatcher::AreUpdatesEnabled
 // XP2 test 0x2723e40 Dispatcher::Receive
 // XP2 test 0x2723ef0 Dispatcher::EnableUpdates
-// XP2 test 0x2723f00 Dispatcher::GetMaxIdleReserveBytes
-// XP2 test 0x2723f10 Dispatcher::SetMaxIdleReserveBytes
-// XP2 test 0x2723f20 Dispatcher::GetMaxIdleReserveEntries
 // XP2 test 0x2723f40 Dispatcher::LogStatus
 // XP2 test 0x2723fc0 Dispatcher::GetLogFile
 // XP2 test 0x2723fe0 Dispatcher::DoProfile
