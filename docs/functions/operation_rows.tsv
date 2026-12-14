@@ -21,4 +21,4 @@ rva	implementation	test	status	limits
 0x2c60f70	c6::unit_operations::Definition::GetOperationTypeHash	tests/c6/unit_operations/unit_operations.cpp main	implemented	-
 0x2da5c90	c6::unit_pillage::base::Pillage::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp main	implemented	-
 0x2da9d90	c6::builder::base::RemoveImprovement::GetOperationType	tests/c6/builder/builder_operations.cpp main	implemented	-
-0x2daa6e0	c6::unit_pillage::base::Repair::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp main	implemented	-
+0x2daa6e0	c6::unit_pillage::Repair::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp main	implemented	-

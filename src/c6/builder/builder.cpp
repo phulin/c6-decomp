@@ -1539,35 +1539,13 @@ void Parameters::Construct() {
 
 namespace c6::builder {
 
-// XP2 pending 0x2a39530
-void World::SetImprovementPillaged(int iX, int iY, bool bPillaged, GameCore::PlayerTypes ePillagingPlayer) {
-    /* XP2 assembly
-    0x2a39530: push   rbp
-    0x2a39531: push   r15
-    0x2a39533: push   r14
-    0x2a39535: push   rbx
-    0x2a39536: push   rax
-    0x2a39537: mov    r14d,r8d
-    0x2a3953a: mov    r15d,ecx
-    0x2a3953d: mov    ebx,edx
-    0x2a3953f: mov    ebp,esi
-    0x2a39541: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2a39546: mov    rcx,QWORD PTR [rax]
-    0x2a39549: mov    rdi,rax
-    0x2a3954c: mov    esi,ebp
-    0x2a3954e: mov    edx,ebx
-    0x2a39550: call   QWORD PTR [rcx+0x60]
-    0x2a39553: mov    rsi,rax
-    0x2a39556: mov    edx,r15d
-    0x2a39559: mov    ecx,r14d
-    0x2a3955c: add    rsp,0x8
-    0x2a39560: pop    rbx
-    0x2a39561: pop    r14
-    0x2a39563: pop    r15
-    0x2a39565: pop    rbp
-    0x2a39566: jmp    1e1c4e0 <GameCore::Map::Improvement::Builder::SetImprovementPillaged(GameCore::Map::Plot::Instance*, bool, GameCore::PlayerTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2a39530);
+// Linux XP2 RVA 0x2a39530
+void World::SetImprovementPillaged(int x, int y, bool value, GameCore::PlayerTypes actor) {
+    const auto* plot = yields.map.GetPlot(x, y);
+    if (!plot) return;
+    auto* pillage = game.grants.game.GetSignals().pillage;
+    if (!pillage || &pillage->build != this) throw std::logic_error("improvement pillage requires the map's pillage handler");
+    pillage->SetImprovementPillaged(plot, value, Id(actor));
 }
 
 // XP2 pending 0x2a3d000

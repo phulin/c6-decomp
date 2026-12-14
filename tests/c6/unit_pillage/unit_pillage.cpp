@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "c6/unit_pillage/unit_pillage.hpp"
 #include "c6/religion_effects/religion_effects.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
@@ -48,7 +49,7 @@ struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, comba
     builder::World build{cities, yields};
     World w{build, *this};
     Pillage pillage{w};
-    Repair repair{w};
+    GameCore::Unit::Operations::XP2::Repair repair{w};
     PillageRoute cut{w};
     RepairRoute mend{w};
     ops::Context context{0, actor, 0, -1, 5, 17, 8, true, true, true, false, false, true, true, 1, 1};
@@ -207,6 +208,7 @@ void operation_requests() {
     registration<unit_pillage::PillageRoute>(registry, f.w);
     registration<harvest::RemoveFeature>(registry, harvest_world);
     registration<unit_pillage::Repair>(registry, f.w);
+    registration<GameCore::Unit::Operations::XP2::Repair>(registry, f.w);
     registration<unit_pillage::RepairRoute>(registry, f.w);
     registration<rest_repair::Alert>(registry, rest);
     registration<unit_pillage::Pillage>(registry, f.w);
@@ -353,6 +355,53 @@ void pillage_checks() {
     check(!h.CanStart(m, {}, raid, true) && f.execute(pillage_id) == ops::Result::rejected_removed &&
           f.score.tiles_pillaged == 0 && u.remaining_q8 == 512 && f.gameplay.calls == 601,
           "rejected pillage has no target effects");
+}
+
+void registered_repair() {
+    using XP2Repair = GameCore::Unit::Operations::XP2::Repair;
+    static_assert(std::is_base_of_v<Repair, XP2Repair>);
+    Fixture f(true);
+    const unit_operations::Definitions rows({{f.cut.hash}, {f.mend.hash}, {f.repair.hash}});
+    unit_operations::Registry registry(rows);
+    registry.Initialize();
+    ops::Request order;
+    order.parameters = f.repair.MakeParameters();
+    order.runtime_id = 17;
+    order.append = true;
+    std::weak_ptr<ops::Parameters> old = order.parameters;
+    check(!Repair::MakeRequest(registry, farm, order) && !old.expired() && order.runtime_id == 17,
+          "missing repair handler leaves request alone");
+    check(Repair::Register(registry, f.w), "base repair registration");
+    auto manager = f.manager();
+    f.build.tiles[f.p.index].flooded = true;
+    check(registry.GetHandler(2)->CanStart(manager, order, home, false), "base repair permits flood");
+    registry.RegisterAvailable({.pillage = &f.w});
+    registry.Bind(f.context);
+    auto* repair = dynamic_cast<XP2Repair*>(registry.GetHandler(2));
+    check(repair && !repair->CanStart(manager, order, home, false) &&
+          Repair::GetOperationType(f.context) == 2 && XP2Repair::GetOperationType(f.context) == 2 &&
+          PillageRoute::GetOperationType(f.context) == 0 && RepairRoute::GetOperationType(f.context) == 1,
+          "registered XP2 repair vetoes flood and shares base ID");
+    f.build.tiles[f.p.index].flooded = false;
+    f.build.definitions[farm].m_ImprovementType = "IMPROVEMENT_FARM";
+    check(Repair::MakeRequest(registry, farm, order) && old.expired() && order.append &&
+          order.runtime_id == 2 && Repair::GetParameters(order.parameters.get())->toString() ==
+          "improvement type: 1 (IMPROVEMENT_FARM), uiModifiers: 0", "replace request parameters");
+    f.game.local_observer = 0;
+    visibility::Manager sight{f.game};
+    f.game.allocation = {0};
+    f.game.lists.ever_alive = {0};
+    sight.Initialize(44, 26, true, false);
+    f.game.visibility = &sight;
+    f.processor.local_player = 0;
+    sight.EditVisibility(0).SetGroupVisibilityCount(visibility::combined, f.p.index, 1);
+    ops::StartData data;
+    repair->Start(manager, order, data);
+    check(data.action && data.remove && !f.plot.pillaged && !manager.unit.CanMove() &&
+          f.unit().build_charges == 1 && f.gameplay.calls == 601 &&
+          f.events == std::vector<ops::Event>{{ops::EventType(0xb6b48d9c), 0, home.x, home.y},
+              {ops::EventType::started, repair->hash, farm}, {ops::EventType(0x981a9186), 0x81e30c58}},
+          "inherited repair start reports observer, target, then visibility");
 }
 
 void repair_checks() {
@@ -739,6 +788,7 @@ int main() {
         operation_requests();
         captures();
         pillage_checks();
+        registered_repair();
         repair_checks();
         resources();
         route_pillage();
@@ -761,16 +811,3 @@ int main() {
 // XP2 test 0x2da5360 ClassParameters::toString
 // XP2 test 0x2da5ce0 ClassParameters::ClassParameters
 // XP2 test 0x2da5d70 ClassParameters::~ClassParameters
-
-// XP2 test 0x2da5ea0 PillageRoute::GetOperationType
-
-// XP2 test 0x2daa0c0 Repair::Register
-// XP2 test 0x2daa0f0 Repair::Create
-// XP2 test 0x2daa130 Repair::GetOperationType
-// XP2 test 0x2daa280 Repair::Repair
-// XP2 test 0x2daa590 Repair::MakeRequest
-// XP2 test 0x2daa220 ClassParameters::toString
-// XP2 test 0x2daa710 ClassParameters::ClassParameters
-// XP2 test 0x2daa7a0 ClassParameters::~ClassParameters
-
-// XP2 test 0x2daa8d0 RepairRoute::GetOperationType

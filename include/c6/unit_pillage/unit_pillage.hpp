@@ -111,6 +111,8 @@ private:
     friend struct Pillage;
     friend struct coastal_raid::World;
     friend struct Repair;
+    friend class GameCore::Unit::Operations::XP2::Repair;
+    friend class GameCore::Unit::Operations::BuildRoute;
     friend struct PillageRoute;
     friend struct RepairRoute;
     [[nodiscard]] StartingUnit& Actor(const Manager&) const;
@@ -136,10 +138,7 @@ struct Pillage {
     // Linux XP2 RVA 0x2da5c90
     static Hash GetOperationHash() { return 0x4885d724; }
 };
-struct Repair {
-    // Linux XP2 RVA 0x2daa6e0
-    static Hash GetOperationHash() { return 0x08ca367f; }
-};
+using Repair = c6::unit_pillage::Repair;
 }  // namespace base
 
 struct Pillage : skip_turn::BaseHandler {
@@ -185,25 +184,14 @@ struct Repair : skip_turn::BaseHandler {
     World& world;
     explicit Repair(World&);
     std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
-    [[nodiscard]] static Hash GetOperationHash();
+    using ClassParameters = unit_operations::RepairParameters;
+    static Hash GetOperationHash();
+    static Id GetOperationType(const skip_turn::Context&);
+    static bool MakeRequest(const unit_operations::Registry&, Id, skip_turn::Request&);
     [[nodiscard]] bool BaseCanStart(const Manager&, std::optional<PlotCoord>) const;
     bool CanStart(const Manager&, const skip_turn::Operation&, std::optional<PlotCoord>,
                   bool visible_only) const override;
-    [[nodiscard]] bool CanStart(const Manager&, std::optional<PlotCoord>, bool visible_only, Preview*) const;
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
-
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2daa0c0
-    static void Register();
-    // XP2 declaration 0x2daa0f0
-    static GameCore::Unit::Operations::Repair * Create();
-    // XP2 declaration 0x2daa130
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2daa280
-    static void Construct();
-    // XP2 declaration 0x2daa590
-    static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
     ~Repair() override;
 };
 
@@ -218,8 +206,7 @@ struct PillageRoute : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2da5ea0
-    static GameCore::UnitOperationTypes GetOperationType();
+    static Id GetOperationType(const skip_turn::Context&);
     ~PillageRoute() override;
 };
 
@@ -234,8 +221,7 @@ struct RepairRoute : skip_turn::BaseHandler {
     void Start(Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2daa8d0
-    static GameCore::UnitOperationTypes GetOperationType();
+    static Id GetOperationType(const skip_turn::Context&);
     ~RepairRoute() override;
 };
 
@@ -253,25 +239,6 @@ public:
     // XP2 declaration 0x2da5ce0
     ClassParameters();
     // XP2 declaration 0x2da5d70
-    virtual ~ClassParameters();
-private:
-    GameCore::ImprovementTypes eImprovementType;  // 0xc
-};
-
-} // namespace c6::unit_pillage
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "GameCore/SharedParameters/Location0.hpp"
-
-namespace c6::unit_pillage {
-
-class Repair::ClassParameters : public GameCore::SharedParameters::Instance {
-public:
-    // XP2 declaration 0x2daa220
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2daa710
-    ClassParameters();
-    // XP2 declaration 0x2daa7a0
     virtual ~ClassParameters();
 private:
     GameCore::ImprovementTypes eImprovementType;  // 0xc

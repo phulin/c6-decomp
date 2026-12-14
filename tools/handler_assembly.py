@@ -52,6 +52,43 @@ def check_plt(native, image, entries):
         require(jumps.get(slot) == target, f"{addr:x}: wrong relocation for {target}")
 
 
+def check_builder_handlers(native, types, slots):
+    source = """
+#include "c6/builder/builder_operations.hpp"
+#include "GameCore/Unit/Operations/XP2/Repair.hpp"
+using Params = c6::skip_turn::Parameters;
+extern "C" void release_params(Params* p) { delete p; }
+"""
+    families = {
+        "BuildRoute": ("c6::builder::RouteParameters", "0x2d99360", "0x2d991f0",
+                       ("0x2d98e70", "0x2d98fc0"), ("0x2dc5450", "0x2dc58f0")),
+        "Repair": ("c6::unit_operations::RepairParameters", "0x2daa7a0", "0x2daa660",
+                   ("0x2daa2b0", "0x2daa430"), ("0x2dc7c60", "0x2daa430")),
+    }
+    for name, (params, deleting, factory, original, expansion) in families.items():
+        base = "GameCore::Unit::Operations::" + name
+        derived = "GameCore::Unit::Operations::XP2::" + name
+        require(types[derived]["bases"][0]["name"] == base, derived)
+        for cls, (can_start, start) in [(base, original), (derived, expansion)]:
+            targets = {r["slot"]: r["target"] for r in slots[cls]}
+            require([targets[k] for k in ("0x18", "0x48", "0x80")] == [can_start, start, factory], cls)
+        check_slots(slots[base + "::ClassParameters"], "0x2d51fd0", deleting)
+        require(native.body(deleting) == (
+            "push rbx", "mov rbx,rdi",
+            "call 1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>",
+            "mov rdi,rbx", "pop rbx", "jmp 1e79f60 <operator delete(void*)@plt>"), deleting)
+        source += f"static_assert(std::is_base_of_v<{base}, {derived}>);\n"
+        source += f"static_assert(std::is_same_v<{base}::ClassParameters, {params}>);\n"
+        source += f"{params}::~{params.split('::')[-1]}() = default;\n"
+    # Local Parameters has inline empty cleanup. D0 only needs to tail-call delete.
+    code = compile_handlers(source)
+    require(relocated_body(code["release_params"], {}) == bytes.fromhex("4885ff7406488b07ff6008c3"),
+            "parameter deletion caller")
+    for params, *_ in families.values():
+        require_return(code[symbol(params, "D2")], params)
+        require(relocated_body(code[symbol(params, "D0")], {"_ZdlPv": 5}) == b"\xe9" + bytes(4), params)
+
+
 def check():
     native = Native()
     slot_file = native.folder.parent / "graph/slots.tsv"
@@ -67,6 +104,7 @@ def check():
     for r in read_tsv(slot_file):
         if r["owner"] in slots:
             slots[r["owner"]].append(r)
+    check_builder_handlers(native, types, slots)
     modules = {r["rva"]: r["module"] for r in read_tsv(ROOT / "docs/scaffold_inventory.tsv")}
     records = {r["rva"]: r["implementation"] for r in read_tsv(ROOT / "docs/functions/unit_handler_lifetimes.tsv")}
     methods = {r["rva"]: r for r in read_tsv(native.folder / "methods.tsv") if r["rva"] in records}

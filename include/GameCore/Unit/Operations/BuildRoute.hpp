@@ -1,38 +1,38 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "GameCore/SharedParameters/shared_parameters.hpp"
-#include "c6/skip_turn/skip_turn.hpp"
+#include "c6/unit_operations/unit_operations.hpp"
+
+namespace c6::builder {
+struct Routes;
+struct RouteParameters;
+}
 
 namespace GameCore::Unit::Operations {
 
-class BuildRoute : public GameCore::Unit::Operations::BaseHandler {
-public:
-    class ClassParameters;
-    // XP2 declaration 0x2d98c90
-    static void Register();
-    // XP2 declaration 0x2d98cc0
-    static GameCore::Unit::Operations::BuildRoute * Create();
-    // XP2 declaration 0x2d98d00
-    static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2d98e40
-    static void Construct();
-    // XP2 declaration 0x2d98e70
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2d98fc0
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    ~BuildRoute() override;
-};
+class BuildRoute : public BaseHandler {
+protected:
+    using Id = std::int32_t;
+    using Parameters = c6::skip_turn::Parameters;
+    using Routes = c6::builder::Routes;
 
-class BuildRoute::ClassParameters : public GameCore::SharedParameters::Instance {
+    Routes& routes;
+    Id PlaceRoute(c6::skip_turn::Manager&, c6::initialization::StartingUnit&, bool xp2) const;
+    void SpendCharges(c6::skip_turn::Manager&, c6::initialization::StartingUnit&, Id charges) const;
+
 public:
-    // XP2 declaration 0x2d98de0
-    // DWARF: virtual AutoVariableString toString() const;
-    virtual std::string toString() const;
-    // XP2 declaration 0x2d99360
-    virtual ~ClassParameters();
-private:
-    GameCore::RouteTypes eRouteType;  // 0xc
+    using ClassParameters = c6::builder::RouteParameters;
+    explicit BuildRoute(Routes&);
+    ~BuildRoute() override;
+    static bool Register(c6::unit_operations::Registry&, Routes&);
+    static std::unique_ptr<BuildRoute> Create(Routes&);
+    static Id GetOperationType(const c6::skip_turn::Context&);
+    static std::uint32_t GetOperationHash();
+    std::shared_ptr<Parameters> MakeParameters() const override;
+    Id GetRequestRouteType(const std::shared_ptr<Parameters>&) const;
+    void SetAsRequestRouteType(const std::shared_ptr<Parameters>&, Id) const;
+    bool CanStart(const c6::skip_turn::Manager&, const c6::skip_turn::Operation&,
+                  std::optional<c6::PlotCoord>, bool) const override;
+    void Start(c6::skip_turn::Manager&, const Node&, c6::skip_turn::StartData&) const override;
 };
 
 } // namespace GameCore::Unit::Operations

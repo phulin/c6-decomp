@@ -590,9 +590,9 @@ void improvements_and_history() {
     check(!f.amount(), "remove improvement");
     f.builder.SetImprovementType(f.p, 0, 0, -1, false);
     check(f.amount() == 2, "builder single delivery");
-    f.pillage.SetImprovementPillaged(f.p, true, -1);
+    f.builder.SetImprovementPillaged(f.p->location.x, f.p->location.y, true, GameCore::PlayerTypes(-1));
     check(!f.amount(), "pillage single delivery");
-    f.pillage.SetImprovementPillaged(f.p, false, -1);
+    f.builder.SetImprovementPillaged(f.p->location.x, f.p->location.y, false, GameCore::PlayerTypes(-1));
     check(f.amount() == 2, "repair single delivery");
     f.builder.SetImprovementType(f.p, -1, 0, -1, false);
     check(!f.amount(), "builder removal delivery");

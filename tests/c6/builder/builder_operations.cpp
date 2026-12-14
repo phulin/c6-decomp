@@ -755,6 +755,66 @@ void route_visibility() {
           "unresolved route writes the byte then returns");
 }
 
+void base_route() {
+    Fixture f;
+    auto m = f.manager();
+    using Base = GameCore::Unit::Operations::BuildRoute;
+    static_assert(std::is_base_of_v<Base, BuildRoute>);
+    check(dynamic_cast<BuildRoute*>(f.registry.GetHandler(0)) && Base::GetOperationType(f.context) == 0,
+          "startup selects XP2 route");
+    uo::Registry registry(f.operations);
+    registry.Initialize();
+    check(Base::Register(registry, f.routes), "register base route");
+    auto& handler = dynamic_cast<Base&>(*registry.GetHandler(0));
+    check(handler.GetType() == 0 && !dynamic_cast<BuildRoute*>(&handler), "manager owns base route");
+    auto params = handler.MakeParameters();
+    f.routes.definitions[0].SetRouteType("ROUTE_ANCIENT_ROAD");
+    params->modifiers = -1;
+    check(dynamic_cast<RouteParameters&>(*params).toString() ==
+          "route type: 0 (ROUTE_ANCIENT_ROAD), uiModifiers: 4294967295", "route parameter name");
+    std::weak_ptr<ops::Parameters> lifetime = params;
+    params.reset();
+    check(lifetime.expired(), "route parameters released");
+    f.roster().techs.acquired[0] = true;
+    f.routes.costs = {{0, 0, 100}};
+    f.routes.builders = {{0, -1}, {-1, 0}, {0, 1}};
+    check(!handler.CanStart(m, {}, home, false) && handler.CanStart(m, {}, std::nullopt, true),
+          "exclusion allows another route for this unit");
+    f.routes.builders.emplace_back(0, 0);
+    check(handler.CanStart(m, {}, home, false) && !handler.CanStart(m, {}, std::nullopt, false),
+          "base selects non-unit road and ignores XP2 costs");
+    f.routes.route_changed = [&](PlotCoord where, Id type, Id owner) {
+        check(where == home && type == 0 && owner == -1 && f.events == std::vector{observer_event},
+              "base places anonymous road before starting");
+    };
+    ops::StartData data;
+    handler.Start(m, {}, data);
+    auto& road = f.pillage.routes[f.source.index];
+    check(data.remove && data.action && road.type == 0 && f.unit().build_charges == 1 &&
+          !m.unit.CanMove() && !m.operations.delayed_death && f.gameplay.calls == 5 &&
+          f.events == std::vector<ops::Event>{observer_event, {ops::EventType::started, route_hash, 0},
+                                              {charges, 0, 1, 2}}, "base road spends one charge");
+    check(!handler.CanStart(m, {}, home, false) && handler.CanStart(m, {}, next, false),
+          "base duplicate gate uses supplied plot");
+    Id changes = 0;
+    f.pillage.connectivity = [&](const Plot& plot, Hash mask) {
+        check(&plot == &f.source && mask == 0x3f, "coordinate route connectivity");
+        ++changes;
+    };
+    f.routes.SetRoutePillaged(home.x, home.y, true);
+    f.routes.SetRoutePillaged(home.x, home.y, true);
+    check(road.IsRoutePillaged() && changes == 1, "coordinate setter updates live movement once");
+    f.routes.SetRoutePillaged(home.x, home.y, false);
+    check(!road.IsRoutePillaged() && changes == 2, "coordinate route repaired");
+    f.plot.terrain = 1;
+    data = {};
+    handler.Start(m, {}, data);
+    check(data.remove && !data.action && f.unit().build_charges == 1 && f.events.back() == observer_event,
+          "no base route only reports observer and removes order");
+    f.unit().operations.location = {-9999, -9999};
+    check(!handler.CanStart(m, {}, home, true), "invalid location precedes exclusion");
+}
+
 void route_build() {
     Fixture f;
     BuildRoute handler(f.routes);
@@ -1021,6 +1081,7 @@ int main() {
         route_placement();
         route_cities();
         route_visibility();
+        base_route();
         route_build();
         adjacency();
         captured_improvement();
@@ -1042,7 +1103,6 @@ int main() {
 // XP2 test 0x2280120 Route_XP2::~Route_XP2
 // XP2 test 0x2280150 Route_XP2::~Route_XP2
 
-// XP2 test 0x2bcd8d0 Builder::SetRoutePillaged
 // XP2 test 0x2bce230 Builder::RestoreVisualState
 
 

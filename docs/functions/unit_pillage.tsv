@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2da60e0	c6::unit_pillage::PillageRoute::Start	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2da61f0	c6::unit_pillage::PillageRoute::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2daa2b0	c6::unit_pillage::Repair::BaseCanStart	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	Base handler. Resolved valid build rows and suzerain.
-0x2daa430	c6::unit_pillage::Repair::Start	tests/c6/unit_pillage/unit_pillage.cpp repair_checks, captures	implemented	Live map and formation. No presentation.
+0x2daa430	c6::unit_pillage::Repair::Start	tests/c6/unit_pillage/unit_pillage.cpp repair_checks, captures, registered_repair	implemented	Inherited XP2 start. Observer before target and local visibility after repair. No presentation.
 0x2daa900	c6::unit_pillage::RepairRoute::RepairRoute	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2daa930	c6::unit_pillage::RepairRoute::CanStart	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
 0x2daa990	c6::unit_pillage::RepairRoute::Start	tests/c6/unit_pillage/unit_pillage.cpp route_pillage	implemented	-
@@ -35,6 +35,17 @@ rva	implementation	test	status	limits
 0x2dc6da0	c6::unit_pillage::Pillage::Pillage	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
 0x2dc6dd0	c6::unit_pillage::Pillage::CanStart	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	XP2. Numeric preview and resolved diplomacy and clan state.
 0x2dc7280	c6::unit_pillage::Pillage::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp pillage_checks	implemented	-
-0x2dc7c30	c6::unit_pillage::Repair::Repair	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
-0x2dc7c60	c6::unit_pillage::Repair::CanStart	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	XP2. Supplied valid build flags. Numeric drought failure.
-0x2dc7ed0	c6::unit_pillage::Repair::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
+0x2dc7c30	GameCore::Unit::Operations::XP2::Repair::Repair	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
+0x2dc7c60	GameCore::Unit::Operations::XP2::Repair::CanStart	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	XP2. Supplied valid build flags. Numeric drought failure.
+0x2dc7ed0	GameCore::Unit::Operations::XP2::Repair::GetOperationHash	tests/c6/unit_pillage/unit_pillage.cpp repair_checks	implemented	-
+0x2da5ea0	c6::unit_pillage::PillageRoute::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Bound context.
+0x2daa8d0	c6::unit_pillage::RepairRoute::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Bound context.
+0x2daa0c0	c6::unit_pillage::Repair::Register	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Base registration only. InitializeComponents calls XP2::Repair::Register at 0x2d77e7b.
+0x2daa0f0	c6::unit_pillage::Repair::Create	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Registry ownership with injected live pillage world. Local allocator.
+0x2daa130	c6::unit_pillage::Repair::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Bound context.
+0x2daa280	c6::unit_pillage::Repair::Repair	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
+0x2daa590	c6::unit_pillage::Repair::MakeRequest	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Lookup before writes. Virtual factory, shared replacement then typed payload edit. Requires registered Repair family.
+0x2daa220	c6::unit_operations::RepairParameters::toString	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Signed improvement, catalog name and unsigned modifiers. Local string storage.
+0x2daa710	c6::unit_operations::RepairParameters::RepairParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Improvement starts at -1. Simulator retains resolved catalog.
+0x2daa7a0	c6::unit_operations::RepairParameters::~RepairParameters	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
+0x2dc7c00	GameCore::Unit::Operations::XP2::Repair::GetOperationType	tests/c6/unit_pillage/unit_pillage.cpp registered_repair	implemented	Bound context.

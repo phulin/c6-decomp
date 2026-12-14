@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Operations/XP2/Repair.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/XP3/CauseDisaster.hpp"
 #include "GameCore/Unit/Operations/XP3/SacrificeUnit.hpp"
@@ -322,7 +323,7 @@ void RegistrationPass::run() const {
     external(0x4885d724); // Base Pillage
     bind<unit_pillage::PillageRoute>(worlds.pillage);
     replace<harvest::RemoveFeature>(worlds.harvest);
-    bind<unit_pillage::Repair>(worlds.pillage);
+    bind<GameCore::Unit::Operations::XP2::Repair>(worlds.pillage);
     bind<unit_pillage::RepairRoute>(worlds.pillage);
     bind<trade_operations::XP2MakeTradeRoute>(worlds.trade);
     bind<teleport_operations::TeleportTo>(worlds.teleport);
@@ -755,16 +756,6 @@ std::unique_ptr<harvest::RemoveFeature> harvest::RemoveFeature::Create(World& wo
 
 // Linux XP2 RVA 0x2dc72b0
 bool harvest::RemoveFeature::Register(unit_operations::Registry& registry, World& world) {
-    return registry.Register(Create(world));
-}
-
-// Linux XP2 RVA 0x2dc7b90
-std::unique_ptr<unit_pillage::Repair> unit_pillage::Repair::Create(World& world) {
-    return std::make_unique<Repair>(world);
-}
-
-// Linux XP2 RVA 0x2dc7b60
-bool unit_pillage::Repair::Register(unit_operations::Registry& registry, World& world) {
     return registry.Register(Create(world));
 }
 

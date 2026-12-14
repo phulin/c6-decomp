@@ -605,7 +605,7 @@ bool RouteParameters::Read(const unit_operations::Arguments& args) {
 }
 
 // Linux XP2 RVA 0x2dc5420
-BuildRoute::BuildRoute(Routes& routes) : BaseHandler(GetOperationHash()), routes(routes) {}
+BuildRoute::BuildRoute(Routes& routes) : base::BuildRoute(routes) {}
 
 // Linux XP2 RVA 0x2dc5380
 std::unique_ptr<BuildRoute> BuildRoute::Create(Routes& routes) {
@@ -623,21 +623,6 @@ Hash BuildRoute::GetOperationHash() { return 0x06e68aef; }
 // Linux XP2 RVA 0x2dc53f0
 Id BuildRoute::GetOperationType(const ops::Context& context) {
     return context.GetHandlerIDFromHash(GetOperationHash());
-}
-
-// Linux XP2 RVA 0x2d991f0
-std::shared_ptr<ops::Parameters> BuildRoute::MakeParameters() const {
-    return std::make_shared<RouteParameters>(routes);
-}
-
-// Linux XP2 RVA 0x2d991c0
-Id BuildRoute::GetRequestRouteType(const std::shared_ptr<ops::Parameters>& parameters) const {
-    return parameters ? dynamic_cast<const RouteParameters&>(*parameters).route : -1;
-}
-
-// Linux XP2 RVA 0x2d991e0
-void BuildRoute::SetAsRequestRouteType(const std::shared_ptr<ops::Parameters>& parameters, Id type) const {
-    if (parameters) dynamic_cast<RouteParameters&>(*parameters).route = type;
 }
 
 // Linux XP2 RVA 0x2dc5c90
@@ -684,17 +669,8 @@ bool BuildRoute::CanStart(const ops::Manager& manager, const ops::Operation&,
 void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& data) const {
     auto& world = routes.map.build;
     auto& unit = actor(world, manager);
-    world.ReportObserver(manager, unit);
-    const Id type = routes.GetBestRouteToBuild(unit.operations.location, unit.owner, unit.type);
+    const Id type = PlaceRoute(manager, unit, true);
     if (type != -1) {
-        routes.SetRouteType(unit.operations.location, type, unit.owner);
-        manager.Send({ops::EventType::started, hash, type});
-        const auto* local = world.GetLocalPlayerVisibility();
-        if (local && world.game.grants.game.visibility->effects.team_visibility) {
-            const TurnUnit view{manager.unit, unit.health, unit.operations, {}, nullptr,
-                                unit.operations.location, unit.type};
-            if (local->IsVisible(&view)) manager.Send({ops::EventType(0x981a9186), 0x5b4aebc1});
-        }
         for (const auto& row : routes.costs) {
             if (row.route != type || !valid(world.yields.defs.resources, row.resource)) continue;
             const Id cost = row.GetBuildWithUnitCost();
@@ -707,9 +683,7 @@ void BuildRoute::Start(ops::Manager& manager, const ops::Node&, ops::StartData& 
         }
         const auto* expansion = routes.definitions[type].expansion;
         const Id charges = expansion ? expansion->GetBuildWithUnitChargeCost() : 0;
-        ChangeBuildCharges(unit, Id(0u - Hash(charges)), manager.effects);
-        if (GetBuildCharges(unit) > 0 || fortify::IsCombat(manager.unit)) finish_moves(world, unit);
-        else exhaust(world, manager, unit);
+        SpendCharges(manager, unit, charges);
         data.action = true;
     }
     data.remove = true;
@@ -1335,35 +1309,9 @@ void RouteXP2::SetRouteReference(const GameCore::Definition::Route * routeRefere
 
 namespace c6::builder {
 
-// XP2 pending 0x2bcd8d0
-void Routes::SetRoutePillaged(int iX, int iY, bool bPillaged) {
-    /* XP2 assembly
-    0x2bcd8d0: push   rbp
-    0x2bcd8d1: push   r15
-    0x2bcd8d3: push   r14
-    0x2bcd8d5: push   rbx
-    0x2bcd8d6: push   rax
-    0x2bcd8d7: mov    r14d,ecx
-    0x2bcd8da: mov    ebp,edx
-    0x2bcd8dc: mov    ebx,esi
-    0x2bcd8de: mov    r15,rdi
-    0x2bcd8e1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x2bcd8e6: mov    rcx,QWORD PTR [rax]
-    0x2bcd8e9: mov    rdi,rax
-    0x2bcd8ec: mov    esi,ebx
-    0x2bcd8ee: mov    edx,ebp
-    0x2bcd8f0: call   QWORD PTR [rcx+0x60]
-    0x2bcd8f3: mov    rdi,r15
-    0x2bcd8f6: mov    rsi,rax
-    0x2bcd8f9: mov    edx,r14d
-    0x2bcd8fc: add    rsp,0x8
-    0x2bcd900: pop    rbx
-    0x2bcd901: pop    r14
-    0x2bcd903: pop    r15
-    0x2bcd905: pop    rbp
-    0x2bcd906: jmp    1ee9fc0 <GameCore::Map::Route::Builder::SetRoutePillaged(GameCore::Map::Plot::Instance*, bool)@plt>
-    */
-    ::xp2::unimplemented(0x2bcd8d0);
+// Linux XP2 RVA 0x2bcd8d0
+void Routes::SetRoutePillaged(int x, int y, bool pillaged) {
+    if (const auto* plot = map.build.yields.map.GetPlot(x, y)) map.SetRoutePillaged(*plot, pillaged);
 }
 
 // XP2 pending 0x2bce230

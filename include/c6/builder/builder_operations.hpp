@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/Unit/Operations/BuildRoute.hpp"
 
 #include "GameCore/Definition/references.hpp"
 
@@ -204,7 +205,6 @@ struct Routes {
     void SetRouteType(Id x, Id y, Id type, Id player);
 
 public:
-    // XP2 declaration 0x2bcd8d0
     void SetRoutePillaged(int iX, int iY, bool bPillaged);
     // XP2 declaration 0x2bce230
     bool RestoreVisualState();
@@ -216,6 +216,8 @@ struct RouteParameters final : skip_turn::Parameters {
     const Routes& routes;
     Id route = 0; // MakeParameters zeroes the payload before construction.
     explicit RouteParameters(const Routes&);
+    ~RouteParameters() override;
+    std::string toString() const;
     bool Read(const unit_operations::Arguments&) override;
 
 };
@@ -284,23 +286,16 @@ public:
 };
 
 namespace base {
-struct BuildRoute {
-    // Linux XP2 RVA 0x2d99280
-    [[nodiscard]] static Hash GetOperationHash() { return 0x06e68aef; }
-};
+using BuildRoute = GameCore::Unit::Operations::BuildRoute;
 }
 
-struct BuildRoute final : skip_turn::BaseHandler {
-    Routes& routes;
+struct BuildRoute final : base::BuildRoute {
     explicit BuildRoute(Routes&);
     static std::unique_ptr<BuildRoute> Create(Routes&);
     static bool Register(unit_operations::Registry&, Routes&);
     [[nodiscard]] static Hash GetOperationHash();
     [[nodiscard]] static Id GetOperationType(const skip_turn::Context&);
     static bool MakeRequest(const unit_operations::Registry&, skip_turn::Request&);
-    std::shared_ptr<skip_turn::Parameters> MakeParameters() const override;
-    [[nodiscard]] Id GetRequestRouteType(const std::shared_ptr<skip_turn::Parameters>&) const;
-    void SetAsRequestRouteType(const std::shared_ptr<skip_turn::Parameters>&, Id) const;
     bool CanStart(const skip_turn::Manager&, const skip_turn::Operation&,
                   std::optional<PlotCoord>, bool visible_only) const override;
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;

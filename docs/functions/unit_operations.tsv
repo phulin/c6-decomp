@@ -90,8 +90,8 @@ rva	implementation	test	status	limits
 0x2da5e30	c6::unit_pillage::PillageRoute::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2dc72e0	c6::harvest::RemoveFeature::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2dc72b0	c6::harvest::RemoveFeature::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc7b90	c6::unit_pillage::Repair::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
-0x2dc7b60	c6::unit_pillage::Repair::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
+0x2dc7b90	GameCore::Unit::Operations::XP2::Repair::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
+0x2dc7b60	GameCore::Unit::Operations::XP2::Repair::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2daa890	c6::unit_pillage::RepairRoute::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2daa860	c6::unit_pillage::RepairRoute::Register	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2d95730	c6::rest_repair::Alert::Create	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-

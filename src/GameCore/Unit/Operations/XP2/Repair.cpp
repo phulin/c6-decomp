@@ -1,27 +1,50 @@
+#include "c6/unit_operations/unit_operations.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
-// XP2 pending 0x2dc7c00
-GameCore::UnitOperationTypes Repair::GetOperationType() {
-    /* XP2 assembly
-    0x2dc7c00: push   r14
-    0x2dc7c02: push   rbx
-    0x2dc7c03: push   rax
-    0x2dc7c04: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2dc7c09: mov    rbx,rax
-    0x2dc7c0c: mov    rax,QWORD PTR [rbx]
-    0x2dc7c0f: mov    r14,QWORD PTR [rax+0xa0]
-    0x2dc7c16: call   1efebe0 <GameCore::Unit::Operations::XP2::Repair::GetOperationHash()@plt>
-    0x2dc7c1b: mov    rdi,rbx
-    0x2dc7c1e: mov    esi,eax
-    0x2dc7c20: mov    rax,r14
-    0x2dc7c23: add    rsp,0x8
-    0x2dc7c27: pop    rbx
-    0x2dc7c28: pop    r14
-    0x2dc7c2a: jmp    rax
-    */
-    xp2::unimplemented(0x2dc7c00);
+namespace ops = c6::skip_turn;
+using c6::builder::Hash;
+using c6::builder::Id;
+
+// Linux XP2 RVA 0x2dc7c00
+Id Repair::GetOperationType(const ops::Context& context) {
+    return context.GetHandlerIDFromHash(GetOperationHash());
+}
+
+// Linux XP2 RVA 0x2dc7c30
+Repair::Repair(World& world) : c6::unit_pillage::Repair(world) {}
+
+// Linux XP2 RVA 0x2dc7ed0
+Hash Repair::GetOperationHash() { return 0x08ca367f; }
+
+// Local operation manager adapter without a result map.
+bool Repair::CanStart(const Manager& manager, const ops::Operation&, std::optional<c6::PlotCoord> coord,
+                      bool visible_only) const {
+    return CanStart(manager, coord, visible_only, nullptr);
+}
+
+// Linux XP2 RVA 0x2dc7c60
+bool Repair::CanStart(const Manager& manager, std::optional<c6::PlotCoord> coord, bool visible_only,
+                      Preview* preview) const {
+    const auto* p = world.Resolve(coord);
+    if (!world.Repairable(manager, p, true)) return false;
+    if (visible_only) return true;
+    const Id event = world.build.yields.climate.GetActiveDroughtTypeAtPlot(p->index);
+    if (event == -1 || !world.build.IsDroughtRelatedImprovement(
+            event, world.build.yields.plots.at(p->index).improvement)) return true;
+    if (preview) preview->drought = true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2dc7b90
+std::unique_ptr<Repair> Repair::Create(World& world) {
+    return std::make_unique<Repair>(world);
+}
+
+// Linux XP2 RVA 0x2dc7b60
+bool Repair::Register(c6::unit_operations::Registry& registry, World& world) {
+    return registry.Register(Create(world));
 }
 
 // Linux XP2 RVA 0x2dc7ee0

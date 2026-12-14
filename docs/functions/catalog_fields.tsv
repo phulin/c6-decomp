@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2b98630	c6::builder::Route::GetMovementCost	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
 0x2bcead0	c6::builder::Route::GetRouteTypeHash	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
 0x2be5990	c6::policies::UnlockSpeed::GetGameSpeedScalingCollection	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
-0x2d99280	c6::builder::base::BuildRoute::GetOperationHash	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
+0x2d99280	GameCore::Unit::Operations::BuildRoute::GetOperationHash	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
 0x2daa090	c6::builder::base::RemoveImprovement::GetOperationHash	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
 0x2dc5d70	c6::builder::RouteCost::GetRouteReference	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.
 0x2dc5d80	c6::builder::RouteCost::GetResourceReference	tests/GameCore/Definition/collection_storage.cpp catalog_fields	implemented	Supplied catalog row.

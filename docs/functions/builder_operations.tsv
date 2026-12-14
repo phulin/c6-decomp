@@ -28,9 +28,9 @@ rva	implementation	test	status	limits
 0x2d18950	c6::builder::Planting::CanUnitAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	-
 0x2d189f0	c6::builder::Planting::CanPlayerAddFeature	tests/c6/builder/builder_operations.cpp forest	implemented	Missing prerequisite returned as a civic ID.
 0x2d98db0	c6::builder::RouteParameters::Read	tests/c6/builder/builder_operations.cpp requests	implemented	After typed scalar conversion. No wire serialization.
-0x2d991c0	c6::builder::BuildRoute::GetRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d991e0	c6::builder::BuildRoute::SetAsRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
-0x2d991f0	c6::builder::BuildRoute::MakeParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
+0x2d991c0	GameCore::Unit::Operations::BuildRoute::GetRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
+0x2d991e0	GameCore::Unit::Operations::BuildRoute::SetAsRequestRouteType	tests/c6/builder/builder_operations.cpp requests	implemented	-
+0x2d991f0	GameCore::Unit::Operations::BuildRoute::MakeParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2d992d0	c6::builder::RouteParameters::RouteParameters	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2da6220	c6::builder::PlantForest::Register	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2da6250	c6::builder::PlantForest::Create	tests/c6/builder/builder_operations.cpp requests	implemented	-
@@ -73,3 +73,13 @@ rva	implementation	test	status	limits
 0x2dc79b0	c6::builder::RemoveImprovement::RemoveImprovement	tests/c6/builder/builder_operations.cpp requests	implemented	-
 0x2dc79e0	c6::builder::RemoveImprovement::CanStart	tests/c6/builder/builder_operations.cpp removal	implemented	-
 0x2dc7b30	c6::builder::RemoveImprovement::GetOperationHash	tests/c6/builder/builder_operations.cpp requests	implemented	-
+0x2d98c90	GameCore::Unit::Operations::BuildRoute::Register	tests/c6/builder/builder_operations.cpp base_route	implemented	Base registration only. InitializeComponents calls XP2::BuildRoute::Register at 0x2d77e30.
+0x2d98cc0	GameCore::Unit::Operations::BuildRoute::Create	tests/c6/builder/builder_operations.cpp base_route	implemented	Registry owns the handler. Simulator allocator and injected route builder.
+0x2d98d00	GameCore::Unit::Operations::BuildRoute::GetOperationType	tests/c6/builder/builder_operations.cpp base_route	implemented	Live hash lookup via bound context.
+0x2d98e40	GameCore::Unit::Operations::BuildRoute::BuildRoute	tests/c6/builder/builder_operations.cpp base_route	implemented	BaseHandler hash. XP2 derives at offset zero and repeats the same constant.
+0x2d98e70	GameCore::Unit::Operations::BuildRoute::CanStart	tests/c6/builder/builder_operations.cpp base_route	implemented	Live unit and map required by reference. Select at unit with NO_UNIT, test supplied plot before resolved rows outside exclusion.
+0x2d98fc0	GameCore::Unit::Operations::BuildRoute::Start	tests/c6/builder/builder_operations.cpp base_route	implemented	Anonymous placement and fixed one-charge cost. Local visibility needs team visibility effects. No presentation.
+0x2d98de0	c6::builder::RouteParameters::toString	tests/c6/builder/builder_operations.cpp base_route	implemented	Resolved catalog name, signed route and unsigned modifiers. Local string storage.
+0x2d99360	c6::builder::RouteParameters::~RouteParameters	tests/c6/builder/builder_operations.cpp base_route	implemented	Shared parameter release. Native D0 calls base then delete. Local shared allocation and layout differ.
+0x2bcd8d0	c6::builder::Routes::SetRoutePillaged	tests/c6/builder/builder_operations.cpp base_route	implemented	Map lookup then live pillage owner. Ignore absent local plot.
+0x2a39530	c6::builder::World::SetImprovementPillaged	tests/c6/initialization/player_events.cpp improvements_and_history	implemented	Map lookup and actor forwarding require the matching pillage owner bound to game signals.

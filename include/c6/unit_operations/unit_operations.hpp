@@ -204,7 +204,9 @@ struct RepairParameters final : ops::Parameters {
     void WriteStream(std::ostream&) const override;
     void ReadStream(std::istream&) override;
     Improvements definitions;
-    explicit RepairParameters(const builder::World& world) : definitions{world} {}
+    explicit RepairParameters(const builder::World&);
+    ~RepairParameters() override;
+    std::string toString() const;
     bool Read(const Arguments&) override;
 
 };
