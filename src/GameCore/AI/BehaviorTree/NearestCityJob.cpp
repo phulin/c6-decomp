@@ -1,85 +1,28 @@
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
 
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26d7400
-void NearestCityJob::Initialize(const GameCore::Player::Instance & owner, GameCore::IDType unitId, GameCore::DistrictTypes goal) {
-    /* XP2 assembly
-    0x26d7400: push   rbp
-    0x26d7401: push   r14
-    0x26d7403: push   rbx
-    0x26d7404: mov    r14d,ecx
-    0x26d7407: mov    ebp,edx
-    0x26d7409: mov    rbx,rdi
-    0x26d740c: mov    rdi,rsi
-    0x26d740f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26d7414: mov    DWORD PTR [rbx+0x28],eax
-    0x26d7417: mov    DWORD PTR [rbx+0x2c],ebp
-    0x26d741a: mov    DWORD PTR [rbx+0x30],r14d
-    0x26d741e: pop    rbx
-    0x26d741f: pop    r14
-    0x26d7421: pop    rbp
-    0x26d7422: ret
-    */
-    xp2::unimplemented(0x26d7400);
+// Linux XP2 RVA 0x26d7400
+void NearestCityJob::Initialize(const Player::Instance& owner, unsigned unitId, DistrictTypes goal) {
+    m_ownerId = PlayerTypes(owner.GetID());
+    m_unitId = unitId;
+    m_goalDistrict = goal;
+    context = &owner.GetBehaviorTreeManager();
 }
 
-// XP2 pending 0x26d7460
-NearestCityJob::NearestCityJob(const GameCore::AI::BehaviorTree::NearestCityJob &) {
-    /* XP2 assembly
-    0x26d7460: push   r14
-    0x26d7462: push   rbx
-    0x26d7463: push   rax
-    0x26d7464: mov    r14,rsi
-    0x26d7467: mov    rbx,rdi
-    0x26d746a: call   1ea7950 <Platform::Job::Job(Platform::Job const&)@plt>
-    0x26d746f: mov    rax,QWORD PTR [rip+0x1437742]        # 3b0ebb8 <vtable for GameCore::AI::BehaviorTree::NearestCityJob+0x5ae00>
-    0x26d7476: add    rax,0x10
-    0x26d747a: mov    QWORD PTR [rbx],rax
-    0x26d747d: mov    eax,DWORD PTR [r14+0x30]
-    0x26d7481: mov    DWORD PTR [rbx+0x30],eax
-    0x26d7484: mov    rax,QWORD PTR [r14+0x28]
-    0x26d7488: mov    QWORD PTR [rbx+0x28],rax
-    0x26d748c: lea    rdi,[rbx+0x34]
-    0x26d7490: lea    rsi,[r14+0x34]
-    0x26d7494: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x26d7499: mov    rax,QWORD PTR [r14+0x3c]
-    0x26d749d: mov    QWORD PTR [rbx+0x3c],rax
-    0x26d74a1: add    rsp,0x8
-    0x26d74a5: pop    rbx
-    0x26d74a6: pop    r14
-    0x26d74a8: ret
-    0x26d74a9: mov    r14,rax
-    0x26d74ac: mov    rdi,rbx
-    0x26d74af: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x26d74b4: mov    rdi,r14
-    0x26d74b7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26d7460);
-}
+// Linux XP2 RVA 0x26d7460
+NearestCityJob::NearestCityJob(const NearestCityJob&) = default;
 
-// XP2 pending 0x26d74c0
-GameCore::IDType NearestCityJob::GetUnit() const {
-    /* XP2 assembly
-    0x26d74c0: mov    eax,DWORD PTR [rdi+0x2c]
-    0x26d74c3: ret
-    */
-    xp2::unimplemented(0x26d74c0);
-}
+// Linux XP2 RVA 0x26d74c0
+unsigned NearestCityJob::GetUnit() const { return m_unitId; }
 
-// XP2 pending 0x26d74d0
-GameCore::PlotCoord NearestCityJob::GetPlot() const {
-    /* XP2 assembly
-    0x26d74d0: push   rbx
-    0x26d74d1: mov    rbx,rdi
-    0x26d74d4: add    rsi,0x34
-    0x26d74d8: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x26d74dd: mov    rax,rbx
-    0x26d74e0: pop    rbx
-    0x26d74e1: ret
-    */
-    xp2::unimplemented(0x26d74d0);
-}
+// Linux XP2 RVA 0x26d74d0
+PlotCoord NearestCityJob::GetPlot() const { return PlotCoord::Copy(m_bestLocation); }
 
 // Linux XP2 RVA 0x26d7500
 GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_neededDistrict; }
@@ -87,20 +30,10 @@ GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_nee
 // Linux XP2 RVA 0x26d7510
 bool NearestCityJob::GetNeedsGreatWorkBuilding() const { return m_needsGreatWorkBuilding; }
 
-// XP2 pending 0x26d76e0
-NearestCityJob::~NearestCityJob() {
-    /* XP2 assembly
-    0x26d76e0: push   rbx
-    0x26d76e1: mov    rbx,rdi
-    0x26d76e4: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x26d76e9: mov    rdi,rbx
-    0x26d76ec: pop    rbx
-    0x26d76ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x26d76e0);
-}
+// Linux XP2 RVA 0x26d76e0
+NearestCityJob::~NearestCityJob() = default;
 
-// XP2 pending 0x26d7700
+// Linux XP2 RVA 0x26d7700
 void NearestCityJob::Execute(const uint32_t nThreadID) {
     /* XP2 assembly
     0x26d7700: push   rbp
@@ -550,60 +483,61 @@ void NearestCityJob::Execute(const uint32_t nThreadID) {
     0x26d7d98: mov    rdi,rbx
     0x26d7d9b: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26d7700);
+    auto& grants = *context->grants;
+    const auto& map = *grants.game.map;
+    const auto* unit = grants.State(int(m_ownerId)).FindByID(m_unitId);
+    if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid()) return;
+    if (unit->GetGreatPerson().person_class != -1) {
+        // Manage Great Person needs activation plots, influence and CanActivate.
+        xp2::unimplemented(0x26d7700);
+    }
+
+    const auto origin = PlotCoord::Copy(unit->GetLocation());
+    const auto* components = grants.game.components;
+    const auto* upgrades = components ? Unit::Upgrade::Manager::Get(*components) : nullptr;
+    if (!upgrades) throw std::logic_error("nearest city search needs the unit upgrade manager");
+    const auto& upgrade = *upgrades;
+    const auto& world = upgrade.lifetime.world;
+    const auto player = world.players.find(int(m_ownerId));
+    if (player == world.players.end()) return;
+    int district = int(m_goalDistrict);
+    int bestDistance = 0;
+    bool found = false;
+    for (const auto& [id, city] : player->second.cities) {
+        const int domain = unit->GetDefinition(grants)->domain;
+        const int resource = upgrade.ResourceForUpgrade(unit);
+        if (resource != -1 && !Map::Resource::Manager::CanAccessResourceForUnitUpgrade(
+                upgrade.ignore_strategic, upgrade.training.resources, context->game->GetParameters(),
+                DomainTypes(domain), ResourceTypes(resource))) continue;
+
+        auto location = PlotCoord::Copy(city.GetLocation());
+        const auto* districts = city.GetDistricts().production;
+        if (domain == 0 && !world.IsCoastalLand(*map.GetPlot(location), -1) && districts) {
+            // XP2 carries this choice into subsequent city iterations.
+            const auto harbor = districts->player.GetDistrictIndex(static_cast<int>(0xcbecc739u));
+            if (harbor != -1) district = harbor;
+        }
+        if (districts) {
+            if (const auto* target = districts->GetDistrict(district, false))
+                location = target->GetLocation(map);
+        }
+        const int distance = map.GetPlotDistance(origin, location);
+        if (found && distance >= bestDistance) continue;
+        if (domain == 0) {
+            const auto* plot = map.GetPlot(location);
+            if (!world.plots.at(plot->index).water && !world.IsCoastalLand(*plot, -1)) continue;
+        }
+        m_bestLocation = location;
+        found = true;
+        bestDistance = distance;
+    }
 }
 
-// XP2 pending 0x26d8090
-NearestCityJob::NearestCityJob(GameCore::AI::BehaviorTree::NearestCityJob &&) {
-    /* XP2 assembly
-    0x26d8090: push   r14
-    0x26d8092: push   rbx
-    0x26d8093: push   rax
-    0x26d8094: mov    r14,rsi
-    0x26d8097: mov    rbx,rdi
-    0x26d809a: call   1ea7950 <Platform::Job::Job(Platform::Job const&)@plt>
-    0x26d809f: mov    rax,QWORD PTR [rip+0x1436b12]        # 3b0ebb8 <vtable for GameCore::AI::BehaviorTree::NearestCityJob+0x5ae00>
-    0x26d80a6: add    rax,0x10
-    0x26d80aa: mov    QWORD PTR [rbx],rax
-    0x26d80ad: mov    eax,DWORD PTR [r14+0x30]
-    0x26d80b1: mov    DWORD PTR [rbx+0x30],eax
-    0x26d80b4: mov    rax,QWORD PTR [r14+0x28]
-    0x26d80b8: mov    QWORD PTR [rbx+0x28],rax
-    0x26d80bc: lea    rdi,[rbx+0x34]
-    0x26d80c0: lea    rsi,[r14+0x34]
-    0x26d80c4: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x26d80c9: mov    rax,QWORD PTR [r14+0x3c]
-    0x26d80cd: mov    QWORD PTR [rbx+0x3c],rax
-    0x26d80d1: add    rsp,0x8
-    0x26d80d5: pop    rbx
-    0x26d80d6: pop    r14
-    0x26d80d8: ret
-    0x26d80d9: mov    r14,rax
-    0x26d80dc: mov    rdi,rbx
-    0x26d80df: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x26d80e4: mov    rdi,r14
-    0x26d80e7: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x26d8090);
-}
+// Linux XP2 RVA 0x26d8090
+NearestCityJob::NearestCityJob(NearestCityJob&&) = default;
 
-// XP2 pending 0x26d8130
-NearestCityJob::NearestCityJob() {
-    /* XP2 assembly
-    0x26d8130: push   rbx
-    0x26d8131: mov    rbx,rdi
-    0x26d8134: call   1f4b010 <Platform::Job::Job()@plt>
-    0x26d8139: mov    rax,QWORD PTR [rip+0x1436a78]        # 3b0ebb8 <vtable for GameCore::AI::BehaviorTree::NearestCityJob+0x5ae00>
-    0x26d8140: add    rax,0x10
-    0x26d8144: mov    QWORD PTR [rbx],rax
-    0x26d8147: lea    rdi,[rbx+0x34]
-    0x26d814b: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x26d8150: mov    BYTE PTR [rbx+0x3c],0x0
-    0x26d8154: mov    DWORD PTR [rbx+0x40],0xffffffff
-    0x26d815b: pop    rbx
-    0x26d815c: ret
-    */
-    xp2::unimplemented(0x26d8130);
-}
+// Linux XP2 RVA 0x26d8130
+NearestCityJob::NearestCityJob()
+    : m_bestLocation(PlotCoord::Default()), m_needsGreatWorkBuilding(false), m_neededDistrict{-1} {}
 
 } // namespace GameCore::AI::BehaviorTree

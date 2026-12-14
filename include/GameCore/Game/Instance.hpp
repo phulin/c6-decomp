@@ -29,6 +29,7 @@ struct Instance {
     GameCore::Game::GlobalParameters parameters;
     [[nodiscard]] const GameCore::Game::GlobalParameters& GetParameters();
 
+    GameCore::AI::GlobalAi* global_ai{}; // Borrowed from the active turn context.
     GameCore::Random gameplay;
     GameCore::Random map;
     GameCore::Random policy;
@@ -54,7 +55,6 @@ struct Instance {
 
 public:
     class ComponentEntry;
-    // XP2 declaration 0x1fcc330
     GameCore::AI::GlobalAi & GetGlobalAi();
     // XP2 declaration 0x21043d0
     const GameCore::AI::GlobalAi & GetGlobalAi() const;

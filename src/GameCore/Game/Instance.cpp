@@ -285,13 +285,9 @@ void game_command(std::istream& input, std::ostream& output, GameCore::Game::Ins
 
 namespace GameCore::Game {
 
-// XP2 pending 0x1fcc330
-GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
-    /* XP2 assembly
-    0x1fcc330: mov    rax,QWORD PTR [rdi+0x258]
-    0x1fcc337: ret
-    */
-    ::xp2::unimplemented(0x1fcc330);
+// Linux XP2 RVA 0x1fcc330
+GameCore::AI::GlobalAi& Instance::GetGlobalAi() {
+    return *global_ai;
 }
 
 // XP2 pending 0x21043d0

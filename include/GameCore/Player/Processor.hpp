@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
+#include "Platform/Job.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -592,6 +593,10 @@ namespace GameCore::AI {
 
 // The caller supplies the outstanding work count. No decision jobs run here.
 struct GlobalAi {
+    // The sequential host borrows jobs until RunJobs dispatches the list.
+    struct Submission { Platform::Job* job; Platform::JobID id; };
+    std::vector<Submission> submissions;
+    bool jobs_running{};
     std::int32_t work_count = 0;
     [[nodiscard]] bool IsProcessingAi() const noexcept;
 
@@ -664,7 +669,6 @@ public:
     void InitializeModifierAnalyzers();
     // XP2 declaration 0x20fa820
     void Uninitialize();
-    // XP2 declaration 0x20faa30
     void WaitForJobs();
     // XP2 declaration 0x20faa70
     void InitializeFromStartPositions();
@@ -674,11 +678,8 @@ public:
     GameCore::FixedPoint GetAverageYield(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x20faff0
     GameCore::FixedPoint GetAverageYieldError(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x20fb020
     void SubmitJob(Platform::Job & job, const char * jobName);
-    // XP2 declaration 0x20fb070
     void RunJobs();
-    // XP2 declaration 0x20fb0c0
     bool AreJobsRunning() const;
     // XP2 declaration 0x20fb0d0
     static bool HasAiPersonality(const GameCore::Player::Instance * player);

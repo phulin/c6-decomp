@@ -1,3 +1,4 @@
+#include <utility>
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -6168,7 +6169,7 @@ void GlobalAi::Uninitialize() {
     ::xp2::unimplemented(0x20fa820);
 }
 
-// XP2 pending 0x20faa30
+// Linux XP2 RVA 0x20faa30
 void GlobalAi::WaitForJobs() {
     /* XP2 assembly
     0x20faa30: push   rbx
@@ -6188,7 +6189,8 @@ void GlobalAi::WaitForJobs() {
     0x20faa69: pop    rbx
     0x20faa6a: ret
     */
-    ::xp2::unimplemented(0x20faa30);
+    // The sequential host has completed the entire spawned list.
+    jobs_running = false;
 }
 
 // XP2 pending 0x20faa70
@@ -6566,7 +6568,7 @@ GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) 
     ::xp2::unimplemented(0x20faff0);
 }
 
-// XP2 pending 0x20fb020
+// Linux XP2 RVA 0x20fb020
 void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
     /* XP2 assembly
     0x20fb020: push   r15
@@ -6593,10 +6595,10 @@ void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
     0x20fb06b: pop    r15
     0x20fb06d: ret
     */
-    ::xp2::unimplemented(0x20fb020);
+    submissions.push_back({&job, Platform::JobID(jobName, 31)});
 }
 
-// XP2 pending 0x20fb070
+// Linux XP2 RVA 0x20fb070
 void GlobalAi::RunJobs() {
     /* XP2 assembly
     0x20fb070: push   rbx
@@ -6619,16 +6621,14 @@ void GlobalAi::RunJobs() {
     0x20fb0b1: pop    rbx
     0x20fb0b2: jmp    1e23470 <Platform::JobManager::SpawnList(unsigned long)@plt>
     */
-    ::xp2::unimplemented(0x20fb070);
+    jobs_running = true;
+    auto batch = std::exchange(submissions, {});
+    for (auto& entry : batch) entry.job->Execute(0);
 }
 
-// XP2 pending 0x20fb0c0
+// Linux XP2 RVA 0x20fb0c0
 bool GlobalAi::AreJobsRunning() const {
-    /* XP2 assembly
-    0x20fb0c0: mov    al,BYTE PTR [rdi+0x2e74]
-    0x20fb0c6: ret
-    */
-    ::xp2::unimplemented(0x20fb0c0);
+    return jobs_running;
 }
 
 // XP2 pending 0x20fb0d0

@@ -3,6 +3,7 @@
 #include "GameCore/Map/IInstance.hpp"
 
 namespace GameCore::City { struct BuildQueue; }
+namespace GameCore::Player { class Resources; }
 
 namespace Simulation {
 struct ProductionDiagnostics;
@@ -35,8 +36,8 @@ public:
     [[nodiscard]] static bool HasResourceInTerritory(const GameCore::Map::Improvement::Builder&,
         const Simulation::FoundCity::Player&, int resource);
 
-    // XP2 declaration 0x2bcc6d0
-    static bool CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource);
+    static bool CanAccessResourceForUnitUpgrade(bool ignoresRequirements, const GameCore::Player::Resources* resources,
+        const Game::GlobalParameters& parameters, DomainTypes domain, ResourceTypes resource);
 };
 
 } // namespace GameCore::Map::Resource

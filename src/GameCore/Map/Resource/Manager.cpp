@@ -104,58 +104,15 @@ bool Manager::HasResourceInTerritory(const GameCore::Map::Improvement::Builder& 
     return false;
 }
 
-// XP2 pending 0x2bcc6d0
-bool Manager::CanAccessResourceForUnitUpgrade(const GameCore::PlayerTypes eUnitOwner, GameCore::DomainTypes eUpgradeDomain, GameCore::ResourceTypes eResource) {
-    /* XP2 assembly
-    0x2bcc6d0: push   rbp
-    0x2bcc6d1: push   r14
-    0x2bcc6d3: push   rbx
-    0x2bcc6d4: mov    r14d,edx
-    0x2bcc6d7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2bcc6dc: mov    rbx,rax
-    0x2bcc6df: mov    rdi,rbx
-    0x2bcc6e2: call   1e763c0 <GameCore::Player::Instance::GetLevel() const@plt>
-    0x2bcc6e7: mov    ebp,eax
-    0x2bcc6e9: call   1fb79a0 <GameCore::Definitions::GetCivilizationLevelDefinitions()@plt>
-    0x2bcc6ee: mov    rdi,rax
-    0x2bcc6f1: mov    esi,ebp
-    0x2bcc6f3: call   1f1faf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CivilizationLevel>::Find(unsigned int) const@plt>
-    0x2bcc6f8: test   rax,rax
-    0x2bcc6fb: je     2bcc70d
-    0x2bcc6fd: mov    rdi,rax
-    0x2bcc700: call   1fa0c10 <GameCore::Definition::CivilizationLevel::IsIgnoresUnitStrategicResourceRequirements() const@plt>
-    0x2bcc705: mov    ecx,eax
-    0x2bcc707: mov    al,0x1
-    0x2bcc709: test   cl,cl
-    0x2bcc70b: jne    2bcc75c
-    0x2bcc70d: mov    rdi,rbx
-    0x2bcc710: call   1f32e70 <GameCore::Player::Instance::GetResources() const@plt>
-    0x2bcc715: xor    edx,edx
-    0x2bcc717: mov    ecx,0x1
-    0x2bcc71c: mov    rdi,rax
-    0x2bcc71f: mov    esi,r14d
-    0x2bcc722: call   1f5c170 <GameCore::Player::Resources::GetResourceAmount(GameCore::ResourceTypes, GameCore::ResourceOwnershipTypes, bool) const@plt>
-    0x2bcc727: mov    ebp,eax
-    0x2bcc729: mov    rdi,rbx
-    0x2bcc72c: call   1f32e70 <GameCore::Player::Instance::GetResources() const@plt>
-    0x2bcc731: mov    edx,0x1
-    0x2bcc736: mov    ecx,0x1
-    0x2bcc73b: mov    rdi,rax
-    0x2bcc73e: mov    esi,r14d
-    0x2bcc741: call   1f5c170 <GameCore::Player::Resources::GetResourceAmount(GameCore::ResourceTypes, GameCore::ResourceOwnershipTypes, bool) const@plt>
-    0x2bcc746: mov    ebx,eax
-    0x2bcc748: add    ebx,ebp
-    0x2bcc74a: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x2bcc74f: mov    rdi,rax
-    0x2bcc752: call   1eb3510 <GameCore::Game::GlobalParameters::STRATEGIC_RESOURCE_MINIMUM_FOR_UNIT_UPGRADING() const@plt>
-    0x2bcc757: cmp    ebx,eax
-    0x2bcc759: setge  al
-    0x2bcc75c: pop    rbx
-    0x2bcc75d: pop    r14
-    0x2bcc75f: pop    rbp
-    0x2bcc760: ret
-    */
-    xp2::unimplemented(0x2bcc6d0);
+// Linux XP2 RVA 0x2bcc6d0
+bool Manager::CanAccessResourceForUnitUpgrade(bool ignoresRequirements, const GameCore::Player::Resources* resources,
+    const Game::GlobalParameters& parameters, DomainTypes, ResourceTypes resource) {
+    if (ignoresRequirements) return true;
+    if (!resources) throw std::logic_error("missing upgrade resources");
+    const int owned = resources->GetResourceAmount(int(resource), Simulation::ResourceOwnership::Owned, true);
+    const int imported = resources->GetResourceAmount(int(resource), Simulation::ResourceOwnership::Imported, true);
+    const int amount = static_cast<int>(static_cast<unsigned>(owned) + imported);
+    return amount >= parameters.STRATEGIC_RESOURCE_MINIMUM_FOR_UNIT_UPGRADING();
 }
 
 } // namespace GameCore::Map::Resource

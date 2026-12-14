@@ -4784,14 +4784,10 @@ int main(int argc, char** argv) {
 // XP2 test 0x20f9a30 GlobalAi::InitializeAnalyzers
 // XP2 test 0x20f9a40 GlobalAi::InitializeModifierAnalyzers
 // XP2 test 0x20fa820 GlobalAi::Uninitialize
-// XP2 test 0x20faa30 GlobalAi::WaitForJobs
 // XP2 test 0x20faa70 GlobalAi::InitializeFromStartPositions
 // XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
 // XP2 test 0x20fafc0 GlobalAi::GetAverageYield
 // XP2 test 0x20faff0 GlobalAi::GetAverageYieldError
-// XP2 test 0x20fb020 GlobalAi::SubmitJob
-// XP2 test 0x20fb070 GlobalAi::RunJobs
-// XP2 test 0x20fb0c0 GlobalAi::AreJobsRunning
 // XP2 test 0x20fb0d0 GlobalAi::HasAiPersonality
 // XP2 test 0x20fb0f0 GlobalAi::GetLeaderType
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda

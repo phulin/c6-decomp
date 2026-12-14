@@ -273,9 +273,7 @@ public:
     // XP2 declaration 0x265ae50
     GameCore::Unit::Hero & EditHero();
     bool IsHero() const;
-    // XP2 declaration 0x26d74f0
     void SetAiGoal(const GameCore::PlotCoord & goal);
-    // XP2 declaration 0x26d75c0
     GameCore::PlotCoord GetAiGoal() const;
     // XP2 declaration 0x2805b90
     GameCore::PlayerTypes GetBarbarianTargetPlayer() const;

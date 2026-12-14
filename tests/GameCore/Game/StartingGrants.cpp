@@ -1753,8 +1753,6 @@ int main() {
 // XP2 test 0x1fe4f00 Instance::GetAiController
 // XP2 test 0x265ae30 Instance::GetHero
 // XP2 test 0x265ae50 Instance::EditHero
-// XP2 test 0x26d74f0 Instance::SetAiGoal
-// XP2 test 0x26d75c0 Instance::GetAiGoal
 // XP2 test 0x2805b90 Instance::GetBarbarianTargetPlayer
 // XP2 test 0x2c26a70 Instance::~Instance
 // XP2 test 0x2c26a90 Instance::IsKindOf

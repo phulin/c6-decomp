@@ -1,37 +1,30 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Platform/Job.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// Native base: public Platform::Job
-class NearestCityJob {
+class NearestCityJob : public Platform::Job {
 public:
-    // XP2 declaration 0x26d7400
-    void Initialize(const GameCore::Player::Instance & owner, GameCore::IDType unitId, GameCore::DistrictTypes goal);
-    // XP2 declaration 0x26d7460
+    void Initialize(const GameCore::Player::Instance & owner, unsigned unitId, GameCore::DistrictTypes goal);
     NearestCityJob(const GameCore::AI::BehaviorTree::NearestCityJob &);
-    // XP2 declaration 0x26d74c0
-    GameCore::IDType GetUnit() const;
-    // XP2 declaration 0x26d74d0
+    unsigned GetUnit() const;
     GameCore::PlotCoord GetPlot() const;
     GameCore::DistrictTypes GetNeededDistrict() const;
     bool GetNeedsGreatWorkBuilding() const;
-    // XP2 declaration 0x26d76e0
-    virtual ~NearestCityJob();
-    // XP2 declaration 0x26d7700
-    virtual void Execute(const uint32_t nThreadID);
-    // XP2 declaration 0x26d8090
+    ~NearestCityJob() override;
+    void Execute(uint32_t nThreadID) override;
     NearestCityJob(GameCore::AI::BehaviorTree::NearestCityJob &&);
-    // XP2 declaration 0x26d8130
     NearestCityJob();
 private:
     GameCore::PlayerTypes m_ownerId;  // 0x28
-    GameCore::IDType m_unitId;  // 0x2c
+    unsigned m_unitId;  // 0x2c
     GameCore::DistrictTypes m_goalDistrict;  // 0x30
     GameCore::PlotCoord m_bestLocation;  // 0x34
     bool m_needsGreatWorkBuilding;  // 0x3c
     GameCore::DistrictTypes m_neededDistrict;  // 0x40
+    const Manager* context{}; // Simulator binding for Context::Globals.
 };
 
 } // namespace GameCore::AI::BehaviorTree

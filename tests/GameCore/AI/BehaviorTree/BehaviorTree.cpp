@@ -1,6 +1,10 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
+#include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -630,6 +634,118 @@ void Recruitment(World& w, bool assigned) {
     m.player = nullptr;
 }
 
+void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
+                 GameCore::Unit::Instance& far, Simulation::UnitTraining& training) {
+    using GameCore::PlotCoord;
+    using GameCore::DistrictTypes;
+    using GameCore::Map::Resource::Manager;
+    using enum BEHAVIOR_TREE_PRIORITY;
+    static_assert(sizeof(FindTargetsData) == 72);
+    GameCore::AI::GlobalAi ai;
+    GameCore::Game::Instance game;
+    game.global_ai = &ai;
+    w.trees.game = &game;
+    check(&game.GetGlobalAi() == &ai);
+
+    NodeDefinition node{NS_DECISION, NT_FIND_TARGETS, {FindTargetsData{}}};
+    auto& d = node.Data.get<FindTargetsData>();
+    d.JobNumber = 17;
+    w.bind(d.District, DISTRICT_LIST, {{DistrictTypes{1}, 1, BTP_HIGH_PRIORITY}});
+    w.bind(d.Buildings, BUILDING_LIST, {{GameCore::BuildingTypes{1}, 2, BTP_LOW_PRIORITY}});
+    w.bind(d.ContractValue, INT_DATA, -1);
+    check(FindTargetsNode::Update(node.Data, BT_DEFERRED, true, w.player, tree) == BT_FAILURE);
+    check(d.District.Get()->empty() && d.Buildings.Get()->empty() && *d.ContractValue.Get() == 100);
+    w.bind(d.NearestOwnedCity, BOOL_DATA, false);
+    auto update = [&] { return tree.UpdateNode(0, w.player, node, tree.m_decisionStates[0]); };
+    check(update() == BT_FAILURE && !near.GetAiGoal().IsValid());
+    w.trees.EditBlackboard().GetList<bool>(BOOL_DATA)->at(d.NearestOwnedCity.Index()) = true;
+
+    auto heldUnits = std::exchange(w.control.units, {});
+    check(update() == BT_FAILURE && !ai.AreJobsRunning() && ai.submissions.empty());
+    w.control.units = std::move(heldUnits);
+    auto& roster = w.grants.State(0);
+    auto& cities = w.cities.players.at(0).cities;
+    auto& second = cities.try_emplace(43, Simulation::WorkerCityID{0, 43}, roster.religion).first->second;
+    w.city.identity.location = {0, 4};
+    second.identity.location = {12, 4};
+    // A tie for the unit at x=6 keeps slot 42. The unit at x=15 wraps.
+    check(update() == BT_SUCCESS && near.GetAiGoal() == w.city.GetLocation() &&
+          far.GetAiGoal() == w.city.GetLocation() && !ai.AreJobsRunning() && d.JobNumber == 17);
+    second.identity.location = {9, 4};
+    check(update() == BT_SUCCESS && far.GetAiGoal() == second.GetLocation());
+
+    NearestCityJob job;
+    check(!job.GetPlot().IsValid() && job.GetNeededDistrict() == DistrictTypes{-1} &&
+          !job.GetNeedsGreatWorkBuilding());
+    job.Initialize(w.player, near.GetID(), DistrictTypes{-1});
+    ai.SubmitJob(job, "Nearest City Search");
+    check(!ai.AreJobsRunning() && ai.submissions.size() == 1 && ai.submissions[0].job == &job &&
+          ai.submissions[0].id.m_nChannel == 31 && !job.GetPlot().IsValid());
+    ai.RunJobs();
+    check(ai.AreJobsRunning() && ai.submissions.empty());
+    ai.WaitForJobs();
+    auto copy = job;
+    NearestCityJob moved(std::move(copy));
+    check(!ai.AreJobsRunning() && moved.GetUnit() == near.GetID() && moved.GetPlot() == w.city.GetLocation());
+    for (auto id : {987u, 35u}) {
+        NearestCityJob skipped;
+        skipped.Initialize(w.player, id, DistrictTypes{-1});
+        skipped.Execute(0);
+        check(!skipped.GetPlot().IsValid());
+    }
+
+    std::array<Simulation::TrainingDefinition, 3> definitions{};
+    definitions[1].strategic_resource = 0;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {std::nullopt}};
+    training.definitions = definitions;
+    training.resources = &resources;
+    auto canAccess = [&](bool ignores) {
+        return Manager::CanAccessResourceForUnitUpgrade(ignores, &resources, game.GetParameters(),
+            GameCore::DomainTypes{2}, GameCore::ResourceTypes{0});
+    };
+    auto& stock = resources.Stock()[0];
+    stock.amounts[0] = stock.reserved = 1;
+    check(!canAccess(false) && canAccess(true));
+    far.SetAiGoal({7, 7});
+    check(update() == BT_FAILURE && far.GetAiGoal() == PlotCoord{7, 7});
+    stock.amounts[1] = 1;
+    check(canAccess(false) && update() == BT_SUCCESS && far.GetAiGoal() == second.GetLocation());
+
+    w.grants.types[0].domain = 0;
+    check(update() == BT_FAILURE);
+    const auto hash = GameCore::Utilities::MakeHash("DISTRICT_HARBOR");
+    check(hash == 0xcbecc739u);
+    std::array<Simulation::ZoningDefinition, 1> zones{};
+    zones[0].hash = hash;
+    GameCore::Player::Districts playerDistricts{};
+    playerDistricts.definitions = zones;
+    Simulation::PlotYield::DistrictState state{0};
+    Simulation::DistrictWork harbor{state, w.p->index};
+    GameCore::City::Districts districts{playerDistricts, w.yields, {&harbor}};
+    w.queue.effects.districts = &districts;
+    w.cities.plots.at(w.p->index).water = true;
+    near.operations.location = PlotCoord::Default();
+    check(update() == BT_SUCCESS && far.GetAiGoal() == w.p->location && near.GetAiGoal() == w.city.GetLocation());
+    w.queue.effects.districts = nullptr;
+    w.grants.types[0].domain = 2;
+    near.operations.location = {15, 4};
+    training.definitions = {};
+    training.resources = nullptr;
+
+    // The shipped Upgrade Units node only binds Nearest Owned City.
+    node.Data.UninitializeData(NT_FIND_TARGETS);
+    node.Data.value = FindTargetsData{};
+    w.bind(d.NearestOwnedCity, BOOL_DATA, true);
+    check(update() == BT_SUCCESS && far.GetAiGoal() == second.GetLocation());
+    w.config.slots[0].level = Simulation::Initialization::barbarian;
+    auto heldCities = std::exchange(cities, {});
+    check(update() == BT_FAILURE && !ai.AreJobsRunning() && far.GetAiGoal() == second.GetLocation());
+    cities = std::move(heldCities);
+    node.Data.UninitializeData(NT_FIND_TARGETS);
+    w.config.slots[0].level = Simulation::Religion::minor_level;
+    w.trees.game = nullptr;
+}
+
 void AvailableUnits(World& w) {
     using GameCore::UnitTypes;
     using Unit = GameCore::Unit::Instance;
@@ -741,6 +857,7 @@ void AvailableUnits(World& w) {
     check(members == GameCore::IdList{near.id, far.id});
     check(far.controller == tree.GetControlId() && tie.controller == UINT32_MAX &&
           other.controller == UINT32_MAX && dead.controller == UINT32_MAX);
+    FindTargets(w, tree, near, far, training);
     w.grants.types[0].upgrades.clear();
     check(update() == BT_SUCCESS); // Already controlled, even without any eligible upgrade.
     for (auto& view : views) view.controller = view.record->controller = UINT32_MAX;

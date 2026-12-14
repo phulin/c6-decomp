@@ -2199,27 +2199,14 @@ bool Instance::IsHero() const {
     return Hero(const_cast<Instance*>(this)).IsHero();
 }
 
-// XP2 pending 0x26d74f0
-void Instance::SetAiGoal(const GameCore::PlotCoord & goal) {
-    /* XP2 assembly
-    0x26d74f0: add    rdi,0x310
-    0x26d74f7: jmp    1eb6380 <void CopyAssignment<GameCore::PlotCoord, FAutoVariable<GameCore::PlotCoord, GameCore::Unit::Instance> >(FAutoVariable<GameCore::PlotCoord, GameCore::Unit::Instance>&, GameCore::PlotCoord const&)@plt>
-    */
-    ::xp2::unimplemented(0x26d74f0);
+// Linux XP2 RVA 0x26d74f0
+void Instance::SetAiGoal(const GameCore::PlotCoord& value) {
+    goal = value;
 }
 
-// XP2 pending 0x26d75c0
+// Linux XP2 RVA 0x26d75c0
 GameCore::PlotCoord Instance::GetAiGoal() const {
-    /* XP2 assembly
-    0x26d75c0: push   rbx
-    0x26d75c1: mov    rbx,rdi
-    0x26d75c4: add    rsi,0x320
-    0x26d75cb: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x26d75d0: mov    rax,rbx
-    0x26d75d3: pop    rbx
-    0x26d75d4: ret
-    */
-    ::xp2::unimplemented(0x26d75c0);
+    return GameCore::PlotCoord::Copy(goal);
 }
 
 // XP2 pending 0x2805b90

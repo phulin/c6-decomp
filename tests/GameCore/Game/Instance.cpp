@@ -584,7 +584,6 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x1fcc330 Instance::GetGlobalAi
 // XP2 test 0x21043d0 Instance::GetGlobalAi
 // XP2 test 0x21043e0 Instance::EditGlobalAi
 // XP2 test 0x21043f0 Instance::HasGlobalAi

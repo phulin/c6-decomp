@@ -3780,6 +3780,14 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.RaidingParty.Release();
         break;
     }
+    case NT_FIND_TARGETS: {
+        auto& data = get<FindTargetsData>();
+        data.NearestOwnedCity.Release();
+        data.District.Release();
+        data.Buildings.Release();
+        data.ContractValue.Release();
+        break;
+    }
     case NT_FINDUNIT: {
         auto& data = get<FindUnitsData>();
         data.NeededUnits.Release();

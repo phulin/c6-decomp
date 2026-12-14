@@ -1,8 +1,14 @@
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
 
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26d5c80
+// Linux XP2 RVA 0x26d5c80
 GameCore::AI::BehaviorTree::ACTION_STATE FindTargetsNode::Update(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE currentState, bool runFromDeferred, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     /* XP2 assembly
     0x26d5c80: push   rbp
@@ -350,7 +356,44 @@ GameCore::AI::BehaviorTree::ACTION_STATE FindTargetsNode::Update(GameCore::AI::B
     0x26d61d5: mov    rdi,rbx
     0x26d61d8: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x26d5c80);
+    using enum ACTION_STATE;
+    auto& request = data.get<FindTargetsData>();
+    auto* districts = request.District.Get();
+    if (districts) districts->clear();
+    auto* buildings = request.Buildings.Get();
+    if (buildings) buildings->clear();
+    if (request.ContractValue.Get()) *request.ContractValue.Get() = 100;
+    if (!request.NearestOwnedCity.Get() || !*request.NearestOwnedCity.Get()) return BT_FAILURE;
+
+    std::vector<unsigned> ids;
+    owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), ids);
+    auto& manager = currentTree.manager();
+    if (!manager.game || !manager.game->global_ai || !manager.grants)
+        throw std::logic_error("target search needs global AI and a live unit roster");
+    auto& ai = manager.game->GetGlobalAi();
+    std::vector<NearestCityJob> jobs;
+    jobs.reserve(ids.size());
+    for (auto id : ids) {
+        auto& job = jobs.emplace_back();
+        job.Initialize(owner, id, DistrictTypes{-1});
+        ai.SubmitJob(job, "Nearest City Search");
+    }
+    ai.RunJobs();
+    ai.WaitForJobs();
+
+    bool found = false;
+    for (auto job : jobs) {
+        auto* unit = manager.grants->State(owner.GetID()).FindByID(job.GetUnit());
+        if (!unit) continue;
+        if (job.GetPlot().IsValid()) {
+            unit->SetAiGoal(job.GetPlot());
+            found = true;
+        } else if (job.GetNeededDistrict() != DistrictTypes{-1} || job.GetNeedsGreatWorkBuilding()) {
+            // Only the pending Great Person search produces these results.
+            xp2::unimplemented(0x26d5c80);
+        }
+    }
+    return found ? BT_SUCCESS : BT_FAILURE;
 }
 
 // XP2 pending 0x26d61e0
