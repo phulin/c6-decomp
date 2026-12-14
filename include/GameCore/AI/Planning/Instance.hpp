@@ -6,6 +6,8 @@
 #include "Types/Vector.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
+namespace Simulation::Initialization { struct StartingGrants; }
+
 namespace GameCore::AI::Planning {
 
 class Instance {
@@ -51,6 +53,9 @@ public:
     void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, GameCore::FixedPoint movesRemaining, bool combatOnly);
     // XP2 declaration 0x21b88f0
     bool IsUnit(GameCore::IDType id) const;
+    // Borrow the live map, rosters and placement rules for this unit's formation.
+    void bindPlacement(Unit::Instance& unit, const Simulation::Initialization::StartingGrants& grants,
+                       const Rules::Players::Shared::Instance& placement);
     bool CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const;
     // XP2 declaration 0x21b8a70
     bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, GameCore::FixedPoint & movesLeft) const;
@@ -82,6 +87,8 @@ public:
 private:
     TargetPlanning m_availableTargets;  // 0x48
     bool m_hasKill;  // 0x60
+    const Simulation::Initialization::StartingGrants* grants_{};
+    const Rules::Players::Shared::Instance* placement_{};
 };
 
 class Instance::MoveInformation {

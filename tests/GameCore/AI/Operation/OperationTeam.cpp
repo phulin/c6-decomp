@@ -252,6 +252,55 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     player.ai_control = nullptr;
 }
 
+void Reachability(Simulation::Test::ConstructionFixture& world, GameCore::Unit::Instance& unit) {
+    auto& roster = world.grants.players.at(unit.GetOwner());
+    auto& movement = roster.movement;
+    auto& actor = movement.units.at(unit.GetID());
+    actor.owner = unit.GetOwner();
+    actor.type = unit.GetType();
+    auto& blocker = movement.units[4];
+    blocker.owner = actor.owner;
+    blocker.type = roster.units.at(4).GetType();
+    GameCore::Rules::Players::Shared::Instance rules{
+        world.map, *movement.GetFormation(unit.GetID()), movement.units, actor.owner, 3};
+    rules.players[actor.owner].player = &movement;
+    rules.players[actor.owner].alive = true;
+    rules.definitions[actor.type].formation_class_hash = 7;
+    rules.definitions[blocker.type].formation_class_hash = 7;
+    rules.delayed_death = [&](const Simulation::Movement::Unit& member) {
+        for (const auto& [id, moving] : movement.units)
+            if (&member == &moving) return roster.units.at(id).operations.IsDelayedDeath();
+        throw std::logic_error("missing formation member");
+    };
+    auto& grid = world.grants.occupants;
+    grid.AddUnit({actor.owner, unit.GetID()}, unit.GetLocation(), 3, world.map);
+    grid.AddUnit({blocker.owner, 4}, {7, 4}, 3, world.map);
+    Planning::Instance planner;
+    planner.bindPlacement(unit, world.grants, rules);
+    check(planner.GetUnit() == &unit && unit.GetLocation() == Simulation::PlotCoord{5, 4});
+    auto add = [&](Simulation::PlotCoord plot, unsigned turns, int raw) {
+        Planning::Instance::MoveInformation move;
+        move.ReachablePosition = plot;
+        move.NumTurns = turns;
+        move.MovesRemaining.raw = raw;
+        planner.m_availablePlots.push_back(move);
+    };
+    auto output = Simulation::PlotCoord::Default();
+    add({6, 4}, 1, 1);
+    add({8, 4}, 1, 1);
+    add({7, 4}, 1, 1);
+    add({5, 4}, 2, 1);
+    add({5, 4}, 1, 0);
+    check(!planner.CanReach({6, 4}, 1, true, 1, &output) && !output.IsValid());
+    check(planner.CanReach({6, 4}, 1, false, 1, &output) && output == unit.GetLocation());
+    check(planner.CanReach({6, 4}, 2, true, 1, &output) && output == unit.GetLocation());
+    check(planner.CanReach({6, 4}, 1, true, 2, &output) && output == Simulation::PlotCoord{8, 4});
+    check(planner.CanReach({7, 4}, 1, true, 0, &output) && output == Simulation::PlotCoord{7, 4});
+    check(grid.RemoveUnit({blocker.owner, 4}, {7, 4}, 3) == 3);
+    grid.AddUnit({blocker.owner, 4}, {7, 4}, 4, world.map);
+    check(planner.CanReach({6, 4}, 2, true, 1, &output) && output == Simulation::PlotCoord{7, 4});
+}
+
 void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player) {
     namespace BT = GameCore::AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -378,6 +427,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
         check(update() == BT_SUCCESS && !state.SwapTarget && !state.Fighting);
         unit.SetAiPlanner(nullptr);
     }
+    Reachability(world, unit);
     tree.Uninitialize();
     check(world.gameplay.GetCallCount() == 0 && world.gameplay.GetSeed() == 321);
     player.behavior_trees = nullptr;

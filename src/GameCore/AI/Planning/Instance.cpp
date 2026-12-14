@@ -1,5 +1,7 @@
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "RecycledIDContainer.hpp"
 
 namespace GameCore::AI::Planning {
 
@@ -1117,113 +1119,40 @@ bool Instance::IsUnit(GameCore::IDType id) const {
     xp2::unimplemented(0x21b88f0);
 }
 
+void Instance::bindPlacement(Unit::Instance& unit, const Simulation::Initialization::StartingGrants& grants,
+                             const Rules::Players::Shared::Instance& placement) {
+    m_unit = &unit;
+    grants_ = &grants;
+    placement_ = &placement;
+}
+
 // Linux XP2 RVA 0x21b8910
-bool Instance::CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const {
-    /* XP2 assembly
-    0x21b8910: push   r15
-    0x21b8912: push   r14
-    0x21b8914: push   r13
-    0x21b8916: push   r12
-    0x21b8918: push   rbx
-    0x21b8919: sub    rsp,0x50
-    0x21b891d: mov    DWORD PTR [rsp+0x10],edx
-    0x21b8921: mov    BYTE PTR [rsp+0xf],cl
-    0x21b8925: mov    r14,r9
-    0x21b8928: mov    r13,rsi
-    0x21b892b: mov    r15,rdi
-    0x21b892e: mov    DWORD PTR [rsp+0x14],r8d
-    0x21b8933: test   r8d,r8d
-    0x21b8936: je     21b89db
-    0x21b893c: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21b8941: mov    QWORD PTR [rsp+0x18],rax
-    0x21b8946: lea    r12,[r15+0x30]
-    0x21b894a: mov    rdi,r12
-    0x21b894d: call   1f82eb0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21b8952: mov    rbx,rax
-    0x21b8955: mov    rdi,r12
-    0x21b8958: call   1f99e00 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b895d: lea    rcx,[rsp+0x18]
-    0x21b8962: mov    QWORD PTR [rsp+0x20],rcx
-    0x21b8967: mov    QWORD PTR [rsp+0x28],r13
-    0x21b896c: lea    rcx,[rsp+0x14]
-    0x21b8971: mov    QWORD PTR [rsp+0x30],rcx
-    0x21b8976: lea    rcx,[rsp+0x10]
-    0x21b897b: mov    QWORD PTR [rsp+0x38],rcx
-    0x21b8980: lea    rcx,[rsp+0xf]
-    0x21b8985: mov    QWORD PTR [rsp+0x40],rcx
-    0x21b898a: mov    r13,rax
-    0x21b898d: mov    QWORD PTR [rsp+0x48],r15
-    0x21b8992: cmp    rbx,r13
-    0x21b8995: je     21b89b8
-    0x21b8997: lea    r15,[rsp+0x20]
-    0x21b899c: nop    DWORD PTR [rax+0x0]
-    0x21b89a0: mov    rdi,r15
-    0x21b89a3: mov    rsi,rbx
-    0x21b89a6: call   21b9590 <GameCore::AI::Planning::Instance::CanReach(GameCore::PlotCoord const&, unsigned int, bool, unsigned int, GameCore::PlotCoord*) const::$_1::operator()(GameCore::AI::Planning::Instance::MoveInformation const&) const>
-    0x21b89ab: test   al,al
-    0x21b89ad: jne    21b89b8
-    0x21b89af: add    rbx,0x10
-    0x21b89b3: cmp    r13,rbx
-    0x21b89b6: jne    21b89a0
-    0x21b89b8: mov    rdi,r12
-    0x21b89bb: call   1f99e00 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b89c0: cmp    rbx,rax
-    0x21b89c3: je     21b8a54
-    0x21b89c9: test   r14,r14
-    0x21b89cc: je     21b89d4
-    0x21b89ce: mov    rax,QWORD PTR [rbx]
-    0x21b89d1: mov    QWORD PTR [r14],rax
-    0x21b89d4: mov    al,0x1
-    0x21b89d6: jmp    21b8a56
-    0x21b89db: add    r15,0x30
-    0x21b89df: mov    rdi,r15
-    0x21b89e2: call   1f82eb0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21b89e7: mov    rbx,rax
-    0x21b89ea: mov    rdi,r15
-    0x21b89ed: call   1f99e00 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b89f2: mov    QWORD PTR [rsp+0x20],r13
-    0x21b89f7: mov    r12,rax
-    0x21b89fa: lea    rax,[rsp+0x10]
-    0x21b89ff: mov    QWORD PTR [rsp+0x28],rax
-    0x21b8a04: lea    rax,[rsp+0xf]
-    0x21b8a09: mov    QWORD PTR [rsp+0x30],rax
-    0x21b8a0e: cmp    rbx,r12
-    0x21b8a11: je     21b8a38
-    0x21b8a13: lea    r13,[rsp+0x20]
-    0x21b8a18: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21b8a20: mov    rdi,r13
-    0x21b8a23: mov    rsi,rbx
-    0x21b8a26: call   21b9530 <GameCore::AI::Planning::Instance::CanReach(GameCore::PlotCoord const&, unsigned int, bool, unsigned int, GameCore::PlotCoord*) const::$_0::operator()(GameCore::AI::Planning::Instance::MoveInformation const&) const>
-    0x21b8a2b: test   al,al
-    0x21b8a2d: jne    21b8a38
-    0x21b8a2f: add    rbx,0x10
-    0x21b8a33: cmp    r12,rbx
-    0x21b8a36: jne    21b8a20
-    0x21b8a38: mov    rdi,r15
-    0x21b8a3b: call   1f99e00 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21b8a40: cmp    rbx,rax
-    0x21b8a43: je     21b8a54
-    0x21b8a45: mov    al,0x1
-    0x21b8a47: test   r14,r14
-    0x21b8a4a: je     21b8a56
-    0x21b8a4c: mov    rcx,QWORD PTR [rbx]
-    0x21b8a4f: mov    QWORD PTR [r14],rcx
-    0x21b8a52: jmp    21b8a56
-    0x21b8a54: xor    eax,eax
-    0x21b8a56: add    rsp,0x50
-    0x21b8a5a: pop    rbx
-    0x21b8a5b: pop    r12
-    0x21b8a5d: pop    r13
-    0x21b8a5f: pop    r14
-    0x21b8a61: pop    r15
-    0x21b8a63: ret
-    */
-    if (distance) xp2::unimplemented(0x21b8910);
+bool Instance::CanReach(const PlotCoord& location, unsigned numTurns, bool movesRemain,
+                        unsigned distance, PlotCoord* goodLocation) const {
+    if (distance && !placement_) throw std::logic_error("planner requires formation placement rules");
     for (unsigned i = 0; i < m_availablePlots.size(); ++i) {
         const auto& move = m_availablePlots.data()[i];
-        if (move.ReachablePosition != location || move.NumTurns > numTurns ||
-            (movesRemain && move.MovesRemaining.raw <= 0)) continue;
-        if (goodLocation) *goodLocation = move.ReachablePosition;
+        const auto& plot = move.ReachablePosition;
+        if (distance ? unsigned(placement_->map.GetPlotDistance(plot, location)) != distance
+                     : plot != location) continue;
+        if (move.NumTurns > numTurns || (movesRemain && move.MovesRemaining.raw <= 0)) continue;
+        if (distance) {
+            const auto& movement = grants_->players.at(m_unit->GetOwner()).movement;
+            if (movement.GetFormation(m_unit->GetID()) != &placement_->formation)
+                throw std::logic_error("planner placement is bound to a different formation");
+            const auto& grid = grants_->occupants;
+            const auto layer = m_unit->GetLocationLayer(grid);
+            std::vector<const Simulation::Movement::Unit*> occupants;
+            for (auto key : grid.GetUnits(plot, layer)) {
+                const auto player = grants_->players.find(key.owner);
+                const auto* unit = player == grants_->players.end() ? nullptr :
+                    RecycledIDContainer<const Unit::Instance>::Find(player->second.units, key.id);
+                occupants.push_back(unit ? &player->second.movement.units.at(unit->GetID()) : nullptr);
+            }
+            if (placement_->GetFriendlyUnitsOfTypeCount(occupants, false) && plot != m_unit->GetLocation())
+                continue;
+        }
+        if (goodLocation) *goodLocation = plot;
         return true;
     }
     return false;
