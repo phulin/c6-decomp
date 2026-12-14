@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/Player.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 namespace GameCore::AI::Trade {
 
@@ -25,106 +26,50 @@ AutoVariableString Player::toString() const {
     xp2::unimplemented(0x21b49b0);
 }
 
-// XP2 pending 0x21b50b0
+// Linux XP2 RVA 0x21b50b0
 Player::Player() {
-    /* XP2 assembly
-    0x21b50b0: mov    BYTE PTR [rdi],0x0
-    0x21b50b3: mov    QWORD PTR [rdi+0x8],0x0
-    0x21b50bb: mov    QWORD PTR [rdi+0x10],0xffffffffffffffff
-    0x21b50c3: mov    DWORD PTR [rdi+0x18],0xffffffff
-    0x21b50ca: ret
-    */
-    xp2::unimplemented(0x21b50b0);
+    m_Initialized = false;
+    m_player = nullptr;
+    m_controlId = UINT32_MAX;
+    m_turnsSinceRailroadTree = -1;
+    m_bestTechDrivenRoad = RouteTypes{-1};
 }
 
 // Linux XP2 RVA 0x21b50d0
 Player::~Player() = default;
 
-// XP2 pending 0x21b50e0
+// Linux XP2 RVA 0x21b50e0
 bool Player::Initialize(GameCore::Player::Instance * player, GameCore::IDType econControlId) {
-    /* XP2 assembly
-    0x21b50e0: cmp    BYTE PTR [rdi],0x0
-    0x21b50e3: je     21b50e8
-    0x21b50e5: mov    al,0x1
-    0x21b50e7: ret
-    0x21b50e8: mov    QWORD PTR [rdi+0x8],rsi
-    0x21b50ec: mov    DWORD PTR [rdi+0x10],edx
-    0x21b50ef: mov    DWORD PTR [rdi+0x14],0xffffffff
-    0x21b50f6: mov    BYTE PTR [rdi],0x1
-    0x21b50f9: mov    al,0x1
-    0x21b50fb: ret
-    */
-    xp2::unimplemented(0x21b50e0);
+    if (!m_Initialized) {
+        m_player = player;
+        m_controlId = econControlId;
+        m_turnsSinceRailroadTree = -1;
+        m_Initialized = true;
+    }
+    return true;
 }
 
-// XP2 pending 0x21b5100
+// Linux XP2 RVA 0x21b5100
 void Player::Uninitialize() {
-    /* XP2 assembly
-    0x21b5100: cmp    BYTE PTR [rdi],0x0
-    0x21b5103: je     21b5117
-    0x21b5105: mov    BYTE PTR [rdi],0x0
-    0x21b5108: mov    QWORD PTR [rdi+0x8],0x0
-    0x21b5110: mov    DWORD PTR [rdi+0x10],0xffffffff
-    0x21b5117: ret
-    */
-    xp2::unimplemented(0x21b5100);
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_player = nullptr;
+    m_controlId = UINT32_MAX;
 }
 
-// XP2 pending 0x21b5120
+// Linux XP2 RVA 0x21b5120
 void Player::AddNewTradeUnit(GameCore::Unit::Instance * unit) {
-    /* XP2 assembly
-    0x21b5120: push   r15
-    0x21b5122: push   r14
-    0x21b5124: push   rbx
-    0x21b5125: sub    rsp,0x10
-    0x21b5129: mov    r15,rsi
-    0x21b512c: mov    r14,rdi
-    0x21b512f: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21b5134: mov    rbx,rax
-    0x21b5137: mov    rdi,r15
-    0x21b513a: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x21b513f: mov    rdi,rbx
-    0x21b5142: mov    esi,eax
-    0x21b5144: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x21b5149: test   rax,rax
-    0x21b514c: je     21b518e
-    0x21b514e: mov    rdi,rax
-    0x21b5151: call   1e45f30 <GameCore::Definition::Unit::IsMakeTradeRoute() const@plt>
-    0x21b5156: test   al,al
-    0x21b5158: je     21b518e
-    0x21b515a: mov    esi,DWORD PTR [r14+0x10]
-    0x21b515e: mov    rdi,r15
-    0x21b5161: call   1e67db0 <GameCore::Unit::Instance::SetAiController(unsigned int)@plt>
-    0x21b5166: lea    r14,[rsp+0x8]
-    0x21b516b: mov    rdi,r14
-    0x21b516e: mov    rsi,r15
-    0x21b5171: call   1e750e0 <GameCore::Unit::Instance::GetMovesRemaining() const@plt>
-    0x21b5176: mov    rbx,rsp
-    0x21b5179: xor    esi,esi
-    0x21b517b: mov    rdi,rbx
-    0x21b517e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21b5183: mov    rdi,r14
-    0x21b5186: mov    rsi,rbx
-    0x21b5189: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x21b518e: add    rsp,0x10
-    0x21b5192: pop    rbx
-    0x21b5193: pop    r14
-    0x21b5195: pop    r15
-    0x21b5197: ret
-    */
-    xp2::unimplemented(0x21b5120);
+    auto& grants = *m_player->game->grants;
+    const auto* definition = unit->GetDefinition(grants);
+    if (!definition || !definition->IsMakeTradeRoute()) return;
+    unit->SetAiController(m_controlId);
+    // The final positive-moves comparison has no consumer in this build.
+    (void)grants.players.at(unit->GetOwner()).movement.units.at(unit->GetID()).GetMovesRemaining();
 }
 
-// XP2 pending 0x21b51a0
+// Linux XP2 RVA 0x21b51a0
 void Player::UnlockNewRoute(GameCore::RouteTypes route) {
-    /* XP2 assembly
-    0x21b51a0: mov    eax,DWORD PTR [rdi+0x18]
-    0x21b51a3: cmp    eax,esi
-    0x21b51a5: cmovl  eax,esi
-    0x21b51a8: mov    DWORD PTR [rdi+0x18],eax
-    0x21b51ab: ret
-    */
-    xp2::unimplemented(0x21b51a0);
+    if (m_bestTechDrivenRoad < route) m_bestTechDrivenRoad = route;
 }
 
 // XP2 pending 0x21b51b0

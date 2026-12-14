@@ -13,6 +13,7 @@
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Trade/City.hpp"
+#include "GameCore/AI/Trade/Player.hpp"
 #include "FixedPointT.hpp"
 #include "XP2/Types.hpp"
 
@@ -20,6 +21,8 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/Gold.hpp"
 
+#include <algorithm>
+#include <array>
 #include <memory>
 #include <vector>
 
@@ -456,6 +459,20 @@ namespace Simulation::AICities {
 
 }
 
+namespace Types::LinearAlloc {
+template<>
+struct DefaultInlineStatic<FixedPointT<8>, 4, Platform::StaticHeapAllocator<1, 0>> {
+    static constexpr unsigned inline_capacity = 4;
+    FixedPointT<8>* inline_data() {
+        void* storage = m_aInlineBuffer;
+        std::size_t room = sizeof(m_aInlineBuffer);
+        return static_cast<FixedPointT<8>*>(std::align(16, sizeof(FixedPointT<8>) * inline_capacity, storage, room));
+    }
+private:
+    unsigned char m_aInlineBuffer[32];
+};
+}
+
 namespace GameCore::AI {
 
 struct Economic {
@@ -463,10 +480,34 @@ struct Economic {
         SLUSH_FUND, PURCHASE_SAVING, EXPANSION_SAVING, GREAT_PERSON_SAVING, NUM_SAVINGS_ACCOUNTS
     };
 
-    Simulation::AICities::Int balance_q8 = 0;
-    std::vector<Simulation::AICities::Int> savings_q8{0, 0, 0, 0};
+    bool m_Initialized = false;
     GameCore::Player::Instance* m_player = nullptr;
+    FAutoVariable<Control::ControlPriority, Economic> m_priority{};
+    Message::Handle m_turnActivatedSignal{}, m_startTurnSignal{}, m_offTurnSignal{}, m_newUnitCallback{};
+    bool m_doneOffTurn = false;
+    FAutoVariable<FixedPoint, Economic> m_currentBalance{};
+    FAutoVariable<FixedPoint, Economic> m_cityIncome{}, m_religiousIncome{}, m_diplomaticIncome{};
+    FAutoVariable<FixedPoint, Economic> m_percentageBonusesIncome{}, m_cityExpenses{};
+    FAutoVariable<int, Economic> m_turnsWithNegativeIncome{};
+    FAutoVariable<int, Economic> m_totalSavingWeight{};
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_savingWeights{};
     FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, Economic> m_yieldPriorityBoost{};  // 0x200
+    FAutoVariable<::Types::InlineVector<FixedPoint, 4>, Economic> m_savings{};
+    FAutoVariable<Trade::Player, Economic> m_tradeManager{};
+
+    // Standalone bindings for the resolved leader list and game definitions.
+    const GameCore::Game::GreatPeople* people = nullptr;
+    YieldTypes goldYield{-1};
+    void bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline);
+    auto& savings() { return m_savings.m_value; }
+    void setSavings(std::array<FixedPoint, 4> values) { std::copy(values.begin(), values.end(), savings().begin()); }
+    auto& balance() { return m_currentBalance.m_value; }
+    auto incomeBreakdown() const {
+        return std::array{m_cityIncome.m_value, m_religiousIncome.m_value, m_diplomaticIncome.m_value,
+                          m_percentageBonusesIncome.m_value, m_cityExpenses.m_value};
+    }
+    int deficitTurns() const { return m_turnsWithNegativeIncome.m_value; }
+    auto& tradeManager() { return m_tradeManager.m_value; }
     auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
     bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
 
@@ -475,25 +516,18 @@ public:
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x20a3260
     void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x20a34b0
-    static void Construct();
-    // XP2 declaration 0x20a3b80
-    void Destruct();
-    // XP2 declaration 0x20a3c80
+    Economic();
+    ~Economic();
     bool Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x20a3f70
     void InitArchive();
-    // XP2 declaration 0x20a3fe0
     void InitializeSignals();
     // XP2 declaration 0x20a4280
     void InitializePostLoad();
     // XP2 declaration 0x20a42d0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x20a4380
     bool IsInitialized() const;
-    // XP2 declaration 0x20a4390
     void Uninitialize();
-    // XP2 declaration 0x20a44b0
     void AnalyzeIncome();
     // XP2 declaration 0x20a47a0
     bool TryPurchasePlot(const GameCore::PlotCoord & location);
@@ -504,14 +538,10 @@ public:
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;
     // DWARF: bool CanAfford(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
     bool CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
-    // XP2 declaration 0x20a5920
     // DWARF: void Spend(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings);
     void Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings);
-    // XP2 declaration 0x20a5a60
     GameCore::PlayerTypes GetOwner() const;
-    // XP2 declaration 0x20a5a70
     void UnlockNewTradeRoute(GameCore::RouteTypes route);
-    // XP2 declaration 0x20a5a90
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x20a6470
     void PurchaseGreatPeople();
@@ -519,9 +549,7 @@ public:
     void PurchasePlots();
     // XP2 declaration 0x20a6d80
     void PayOffTribes();
-    // XP2 declaration 0x20a7050
     void DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded);
-    // XP2 declaration 0x20a7440
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
     // XP2 declaration 0x20a7470
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);

@@ -5,6 +5,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Message/Functions.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -24,6 +25,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
@@ -36,6 +39,7 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+#include <tuple>
 
 namespace Simulation::AICities {
 
@@ -1123,8 +1127,8 @@ void CityBuild::CheckForWonder() {
 
 // Linux XP2 RVA 0x20a4af0
 bool Economic::TryPurchaseUnit(CityManager& manager, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation) {
-    auto& military = savings_q8.at(1);
-    auto& general = savings_q8.at(0);
+    const auto& military = savings().at(1).raw;
+    const auto& general = savings().at(0).raw;
     for (auto* build : manager.ordered()) {
         if (limit && &build->city() != limit) continue;
         const auto* purchase = build->purchase;
@@ -1136,25 +1140,24 @@ bool Economic::TryPurchaseUnit(CityManager& manager, const GameCore::City::Insta
         const Simulation::AICities::Int combined = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(military) + general);
         const Simulation::AICities::Int twice = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(cost) * 2);
         if (!(combined > cost && (military > cost / 2 || general > twice)) &&
-            !(threat && balance_q8 >= cost)) continue;
+            !(threat && balance().raw >= cost)) continue;
         Simulation::CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
         Simulation::PurchaseRequest request;
         if (!commands.MakeUnit(unit, formation, purchase->center, Simulation::PurchaseYield::gold, request) ||
             !commands.CanStart(request)) continue;
         commands.Start(request);
         if (threat) {
-            for (auto& saved : savings_q8) {
-                auto amount = std::min(cost, saved);
+            for (auto& saved : savings()) {
+                const auto amount = std::min(cost, saved.raw);
                 cost = Simulation::AICities::sub(cost, amount);
-                saved = Simulation::AICities::sub(saved, amount);
-                balance_q8 = Simulation::AICities::sub(balance_q8, amount);
+                saved.raw = Simulation::AICities::sub(saved.raw, amount);
+                balance().raw = Simulation::AICities::sub(balance().raw, amount);
                 if (cost <= 0) break;
             }
+            balance().raw = Simulation::AICities::sub(balance().raw, cost);
         } else {
-            general = Simulation::AICities::sub(general, std::max(0, Simulation::AICities::sub(cost, military)));
-            military = std::max(0, Simulation::AICities::sub(military, cost));
+            Spend(FixedPoint::FromRaw(cost), SAVINGS_TYPE::PURCHASE_SAVING);
         }
-        balance_q8 = Simulation::AICities::sub(balance_q8, cost);
         return true;
     }
     return false;
@@ -6790,8 +6793,8 @@ void Economic::Read(Serialization::IStream & stream) {
     ::xp2::unimplemented(0x20a3260);
 }
 
-// XP2 pending 0x20a34b0
-void Economic::Construct() {
+// Linux XP2 RVA 0x20a34b0
+Economic::Economic() {
     /* XP2 assembly
     0x20a34b0: push   rbp
     0x20a34b1: push   r15
@@ -7160,11 +7163,13 @@ void Economic::Construct() {
     0x20a3b75: mov    rdi,QWORD PTR [rsp+0x8]
     0x20a3b7a: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20a34b0);
+    m_priority.m_value = Control::ControlPriority{3};
+    // Standalone city and military orders can precede a leader list binding.
+    savings().resize(unsigned(SAVINGS_TYPE::NUM_SAVINGS_ACCOUNTS));
 }
 
-// XP2 pending 0x20a3b80
-void Economic::Destruct() {
+// Linux XP2 RVA 0x20a3b80
+Economic::~Economic() {
     /* XP2 assembly
     0x20a3b80: push   rbx
     0x20a3b81: mov    rbx,rdi
@@ -7210,10 +7215,18 @@ void Economic::Destruct() {
     0x20a3c6b: pop    rbx
     0x20a3c6c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
-    ::xp2::unimplemented(0x20a3b80);
 }
 
-// XP2 pending 0x20a3c80
+void Economic::bindSavings(std::array<int, 4> weights, YieldTypes gold, const GameCore::Game::GreatPeople& timeline) {
+    if (IsInitialized()) throw std::logic_error("economic list already initialized");
+    auto& list = m_savingWeights.m_value;
+    list.resize(weights.size());
+    std::copy(weights.begin(), weights.end(), list.begin());
+    goldYield = gold;
+    people = &timeline;
+}
+
+// Linux XP2 RVA 0x20a3c80
 bool Economic::Initialize(GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x20a3c80: push   rbp
@@ -7410,7 +7423,27 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
     0x20a3f61: pop    rbp
     0x20a3f62: ret
     */
-    ::xp2::unimplemented(0x20a3c80);
+    if (IsInitialized()) return true;
+    if (!player || !player->game || !player->GetTreasury() || !people || int(goldYield) < 0 ||
+        m_savingWeights.m_value.size() != 4)
+        return false;
+    m_player = player;
+    unsigned total = 0;
+    for (int weight : m_savingWeights.m_value) total += unsigned(weight);
+    if (!total) return false;
+    m_totalSavingWeight.m_value = int(total);
+    setSavings({});
+    tradeManager().Initialize(player, 0);
+    balance() = 0;
+    m_cityIncome.m_value = m_religiousIncome.m_value = m_diplomaticIncome.m_value = 0;
+    m_percentageBonusesIncome.m_value = m_cityExpenses.m_value = 0;
+    m_turnsWithNegativeIncome.m_value = 0;
+    auto& boosts = yieldPriorityBoosts();
+    boosts.resize(std::max(boosts.size(), unsigned(goldYield) + 1));
+    std::fill(boosts.begin(), boosts.end(), FixedPoint{});
+    if (player->game->GetConfiguration(player->GetID()).IsMinor()) InitializeSignals();
+    m_Initialized = true;
+    return true;
 }
 
 // XP2 pending 0x20a3f70
@@ -7451,7 +7484,7 @@ void Economic::InitArchive() {
     ::xp2::unimplemented(0x20a3f70);
 }
 
-// XP2 pending 0x20a3fe0
+// Linux XP2 RVA 0x20a3fe0
 void Economic::InitializeSignals() {
     /* XP2 assembly
     0x20a3fe0: push   r15
@@ -7608,7 +7641,20 @@ void Economic::InitializeSignals() {
     0x20a426c: mov    rdi,rbx
     0x20a426f: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20a3fe0);
+    if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
+    auto& signals = m_player->GetSignals();
+    m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+        DoTurnActivate(Control::ControlPriority{priority}, first);
+    });
+    // XP2 0x20a8440 clears the guard. The wrapper at 0x20a83fa returns true.
+    m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+        m_doneOffTurn = false;
+        return true;
+    });
+    m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &Economic::DoOffTurn));
+    m_newUnitCallback = signals.unit_created.SubscribeHandle([this](Unit::Instance* unit) {
+        tradeManager().AddNewTradeUnit(unit);
+    });
 }
 
 // XP2 pending 0x20a4280
@@ -7697,16 +7743,12 @@ void Economic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     ::xp2::unimplemented(0x20a42d0);
 }
 
-// XP2 pending 0x20a4380
+// Linux XP2 RVA 0x20a4380
 bool Economic::IsInitialized() const {
-    /* XP2 assembly
-    0x20a4380: mov    al,BYTE PTR [rdi+0x98]
-    0x20a4386: ret
-    */
-    ::xp2::unimplemented(0x20a4380);
+    return m_Initialized;
 }
 
-// XP2 pending 0x20a4390
+// Linux XP2 RVA 0x20a4390
 void Economic::Uninitialize() {
     /* XP2 assembly
     0x20a4390: push   rbx
@@ -7765,10 +7807,19 @@ void Economic::Uninitialize() {
     0x20a44aa: pop    rbx
     0x20a44ab: ret
     */
-    ::xp2::unimplemented(0x20a4390);
+    if (!IsInitialized()) return;
+    m_Initialized = false;
+    m_turnActivatedSignal.Unsubscribe();
+    m_startTurnSignal.Unsubscribe();
+    m_offTurnSignal.Unsubscribe();
+    m_newUnitCallback.Unsubscribe();
+    m_savingWeights.m_value.clear();
+    yieldPriorityBoosts().clear();
+    tradeManager().Uninitialize();
+    people = nullptr;
 }
 
-// XP2 pending 0x20a44b0
+// Linux XP2 RVA 0x20a44b0
 void Economic::AnalyzeIncome() {
     /* XP2 assembly
     0x20a44b0: push   rbp
@@ -7952,7 +8003,27 @@ void Economic::AnalyzeIncome() {
     0x20a4797: pop    rbp
     0x20a4798: ret
     */
-    ::xp2::unimplemented(0x20a44b0);
+    auto& cityIncome = m_cityIncome.m_value;
+    auto& religion = m_religiousIncome.m_value;
+    auto& diplomacy = m_diplomaticIncome.m_value;
+    auto& bonuses = m_percentageBonusesIncome.m_value;
+    cityIncome = religion = diplomacy = bonuses = 0;
+    const auto* upkeep = m_player->active_upkeep();
+    if (!upkeep) throw std::logic_error("economic income analysis requires active treasury inputs");
+    const auto& gold = upkeep->gold;
+    m_cityExpenses.m_value.raw = m_player->GetTreasury()->GetTotalMaintenance(gold);
+    for (const auto& city : gold.cities)
+        cityIncome += FixedPoint::FromRaw(city.rates ? city.rates->GetYield(int(goldYield)) : city.yield_q8);
+    religion.raw = gold.beliefs_q8;
+    diplomacy.raw = gold.tokens_q8;
+    diplomacy += FixedPoint::FromRaw(gold.tributaries_q8);
+    auto percent = FixedPoint::FromRaw(gold.tributaries_percent_q8);
+    percent += FixedPoint::FromRaw(gold.great_people_percent_q8);
+    bonuses = cityIncome;
+    bonuses += religion;
+    bonuses += diplomacy;
+    bonuses *= percent;
+    bonuses.raw /= 100;
 }
 
 // XP2 pending 0x20a47a0
@@ -8448,24 +8519,22 @@ bool Economic::TryUpgradeUnit(GameCore::Unit::Instance* unit) {
     using Simulation::AICities::Int;
     using Simulation::AICities::Id;
     using Simulation::AICities::sub;
-    auto& purchase = savings_q8.at(1);
-    auto& slush = savings_q8.at(0);
+    const auto purchase = savings().at(1).raw;
+    const auto slush = savings().at(0).raw;
     auto& game = *m_player->game;
     GameCore::Unit::Commands::Request request;
     request.runtime_id = GameCore::Unit::Commands::Upgrade::GetCommandType(*game.commands);
     auto& upgrades = *GameCore::Unit::Upgrade::Manager::Edit(*game.components);
     Int cost = static_cast<Int>(static_cast<Id>(upgrades.GetUpgradeCost(unit)) << 8);
     if (static_cast<Int>(static_cast<Id>(slush) + purchase) >= cost) {
-        slush = sub(slush, std::max(0, sub(cost, purchase)));
-        purchase = std::max(0, sub(purchase, cost));
-        balance_q8 = sub(balance_q8, cost);
+        Spend(FixedPoint::FromRaw(cost), SAVINGS_TYPE::PURCHASE_SAVING);
     } else {
-        if (balance_q8 <= cost) return false;
-        for (auto& saved : savings_q8) {
-            const auto amount = std::min(cost, saved);
+        if (balance().raw <= cost) return false;
+        for (auto& saved : savings()) {
+            const auto amount = std::min(cost, saved.raw);
             cost = sub(cost, amount);
-            saved = sub(saved, amount);
-            balance_q8 = sub(balance_q8, amount);
+            saved.raw = sub(saved.raw, amount);
+            balance().raw = sub(balance().raw, amount);
             if (cost <= 0) break;
         }
     }
@@ -8545,133 +8614,33 @@ bool Economic::CanPurchasePlot(const GameCore::PlotCoord & location) const {
 
 // Linux XP2 RVA 0x20a5850
 bool Economic::CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const {
-    const int saved = savings_q8.at(static_cast<unsigned>(savings));
+    const int saved = m_savings.m_value[unsigned(savings)].raw;
     const int fraction = int(256u - unsigned(maxSlushFundPercentage.raw));
     const int minimum = int((std::int64_t(fraction) * cost.raw) >> 8);
-    return saved >= minimum && int(unsigned(saved) + savings_q8.at(0)) >= cost.raw;
+    return saved >= minimum && int(unsigned(saved) + m_savings.m_value[0].raw) >= cost.raw;
 }
 
-// XP2 pending 0x20a5920
+// Linux XP2 RVA 0x20a5920
 void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {
-    /* XP2 assembly
-    0x20a5920: push   rbp
-    0x20a5921: push   r15
-    0x20a5923: push   r14
-    0x20a5925: push   r13
-    0x20a5927: push   r12
-    0x20a5929: push   rbx
-    0x20a592a: sub    rsp,0x28
-    0x20a592e: mov    ebp,edx
-    0x20a5930: mov    r14,rsi
-    0x20a5933: mov    r13,rdi
-    0x20a5936: lea    rbx,[r13+0x228]
-    0x20a593d: mov    rdi,rbx
-    0x20a5940: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a5945: movsxd rsi,ebp
-    0x20a5948: mov    rdi,rax
-    0x20a594b: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a5950: mov    r15,rax
-    0x20a5953: mov    rdi,rbx
-    0x20a5956: call   1f2a010 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a595b: xor    esi,esi
-    0x20a595d: mov    rdi,rax
-    0x20a5960: call   1f8ecd0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x20a5965: mov    r12,rax
-    0x20a5968: lea    rbx,[rsp+0x20]
-    0x20a596d: mov    rdi,rbx
-    0x20a5970: mov    rsi,r14
-    0x20a5973: mov    rdx,r15
-    0x20a5976: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a597b: lea    rbp,[rsp+0x10]
-    0x20a5980: xor    esi,esi
-    0x20a5982: mov    rdi,rbp
-    0x20a5985: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a598a: mov    rdi,rbx
-    0x20a598d: mov    rsi,rbp
-    0x20a5990: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a5995: lea    rdi,[rsp+0x8]
-    0x20a599a: test   al,al
-    0x20a599c: je     20a59ab
-    0x20a599e: mov    rsi,r14
-    0x20a59a1: mov    rdx,r15
-    0x20a59a4: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a59a9: jmp    20a59b2
-    0x20a59ab: xor    esi,esi
-    0x20a59ad: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a59b2: lea    rsi,[rsp+0x8]
-    0x20a59b7: mov    rdi,r12
-    0x20a59ba: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a59bf: lea    rbx,[rsp+0x18]
-    0x20a59c4: mov    rdi,rbx
-    0x20a59c7: mov    rsi,r15
-    0x20a59ca: mov    rdx,r14
-    0x20a59cd: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a59d2: lea    rbp,[rsp+0x10]
-    0x20a59d7: xor    esi,esi
-    0x20a59d9: mov    rdi,rbp
-    0x20a59dc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a59e1: mov    rdi,rbx
-    0x20a59e4: mov    rsi,rbp
-    0x20a59e7: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a59ec: lea    rdi,[rsp+0x8]
-    0x20a59f1: test   al,al
-    0x20a59f3: je     20a5a02
-    0x20a59f5: mov    rsi,r15
-    0x20a59f8: mov    rdx,r14
-    0x20a59fb: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a5a00: jmp    20a5a09
-    0x20a5a02: xor    esi,esi
-    0x20a5a04: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5a09: lea    rsi,[rsp+0x8]
-    0x20a5a0e: mov    rdi,r15
-    0x20a5a11: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x20a5a16: lea    rbx,[r13+0x118]
-    0x20a5a1d: add    r13,0x128
-    0x20a5a24: lea    rbp,[rsp+0x8]
-    0x20a5a29: mov    rdi,rbp
-    0x20a5a2c: mov    rsi,r13
-    0x20a5a2f: mov    rdx,r14
-    0x20a5a32: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a5a37: mov    rdi,rbx
-    0x20a5a3a: mov    rsi,rbp
-    0x20a5a3d: call   1f23f60 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::operator=(FixedPointT<8u>&&)@plt>
-    0x20a5a42: add    rsp,0x28
-    0x20a5a46: pop    rbx
-    0x20a5a47: pop    r12
-    0x20a5a49: pop    r13
-    0x20a5a4b: pop    r14
-    0x20a5a4d: pop    r15
-    0x20a5a4f: pop    rbp
-    0x20a5a50: ret
-    */
-    ::xp2::unimplemented(0x20a5920);
+    using Simulation::AICities::sub;
+    auto& account = m_savings.m_value.at(unsigned(savings));
+    auto& slush = m_savings.m_value[unsigned(SAVINGS_TYPE::SLUSH_FUND)];
+    slush.raw = sub(slush.raw, std::max(0, sub(cost.raw, account.raw)));
+    account.raw = std::max(0, sub(account.raw, cost.raw));
+    balance().raw = sub(balance().raw, cost.raw);
 }
 
-// XP2 pending 0x20a5a60
+// Linux XP2 RVA 0x20a5a60
 GameCore::PlayerTypes Economic::GetOwner() const {
-    /* XP2 assembly
-    0x20a5a60: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x20a5a67: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    ::xp2::unimplemented(0x20a5a60);
+    return PlayerTypes{m_player->GetID()};
 }
 
-// XP2 pending 0x20a5a70
+// Linux XP2 RVA 0x20a5a70
 void Economic::UnlockNewTradeRoute(GameCore::RouteTypes route) {
-    /* XP2 assembly
-    0x20a5a70: push   rbx
-    0x20a5a71: mov    ebx,esi
-    0x20a5a73: add    rdi,0x298
-    0x20a5a7a: call   1f87330 <FAutoVariable<GameCore::AI::Trade::Player, GameCore::AI::Economic>::edit()@plt>
-    0x20a5a7f: mov    rdi,rax
-    0x20a5a82: mov    esi,ebx
-    0x20a5a84: pop    rbx
-    0x20a5a85: jmp    1faf6a0 <GameCore::AI::Trade::Player::UnlockNewRoute(GameCore::RouteTypes)@plt>
-    */
-    ::xp2::unimplemented(0x20a5a70);
+    tradeManager().UnlockNewRoute(route);
 }
 
-// XP2 pending 0x20a5a90
+// Linux XP2 RVA 0x20a5a90
 void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x20a5a90: push   rbp
@@ -9281,7 +9250,87 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     0x20a63cb: mov    rdi,rbx
     0x20a63ce: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x20a5a90);
+    using Simulation::AICities::sub;
+    using enum SAVINGS_TYPE;
+    if (!IsInitialized() || priority != m_priority.m_value || !firstActivation) return;
+    const auto& config = m_player->game->GetConfiguration(m_player->GetID());
+    // XP2 excludes barbarians and Free Cities. Major orders remain external.
+    if (!config.IsMinor()) return;
+    const auto& treasury = *m_player->GetTreasury();
+    const auto delta = FixedPoint::FromRaw(sub(treasury.GetGoldBalance(), balance().raw));
+    const auto income = FixedPoint::FromRaw(treasury.GetLastIncome());
+    auto& turns = m_turnsWithNegativeIncome.m_value;
+    turns = delta.raw < 0 ? int(unsigned(turns) + 1) : 0;
+
+    auto& accounts = savings();
+    FixedPoint assigned;
+    for (unsigned i = 0; i < accounts.size(); ++i) {
+        FixedPoint share{float(m_savingWeights.m_value[i]) / float(m_totalSavingWeight.m_value)};
+        share *= delta;
+        accounts[i] += share;
+        assigned += share;
+        if (accounts[i].raw < 0) {
+            assigned.raw = sub(assigned.raw, accounts[i].raw);
+            accounts[i] = 0;
+        }
+    }
+    auto& boost = yieldPriorityBoosts()[unsigned(goldYield)];
+    boost = 0;
+    if (income.raw < 0) {
+        boost = income;
+        boost *= FixedPoint{-0.2f};
+    }
+
+    auto& slush = accounts[unsigned(SLUSH_FUND)];
+    auto& expansion = accounts[unsigned(EXPANSION_SAVING)];
+    if (FixedPoint{150} < expansion) {
+        slush += FixedPoint::FromRaw(sub(expansion.raw, FixedPoint{150}.raw));
+        expansion = 150;
+    }
+    bool available = false;
+    for (unsigned i = 0; i < people->classes.size(); ++i)
+        if (people->IsClassAvailable(i)) {
+            available = true;
+            break;
+        }
+    if (!available) {
+        auto& reserved = accounts[unsigned(GREAT_PERSON_SAVING)];
+        slush += reserved;
+        reserved = 0;
+    }
+
+    // The slush fund absorbs rounding and the shares clipped at zero.
+    slush += FixedPoint::FromRaw(sub(delta.raw, assigned.raw));
+    if (slush.raw < 0) {
+        if (treasury.GetGoldBalance() <= 0) {
+            setSavings({});
+        } else {
+            int shortfall = sub(0, slush.raw);
+            slush = 0;
+            for (auto& account : accounts) {
+                const int amount = std::min(shortfall, account.raw);
+                account.raw = sub(account.raw, amount);
+                shortfall = sub(shortfall, amount);
+            }
+        }
+    }
+    balance() = FixedPoint::FromRaw(treasury.GetGoldBalance());
+
+    // Contract processing and discretionary purchases precede maintenance in XP2.
+    if (!config.IsHuman() && delta.raw < 0) {
+        FixedPoint needed;
+        auto threshold = delta;
+        threshold *= FixedPoint{-3};
+        if (treasury.GetGoldBalance() < threshold.raw) {
+            needed.raw = sub(0, delta.raw);
+        } else if (turns >= 11) {
+            auto scaled = delta;
+            scaled *= FixedPoint{-20};
+            needed.raw = std::max(256, int(std::int64_t(scaled.raw) * 256 / treasury.GetGoldBalance()));
+        }
+        DestroyUnitsForMaintenance(needed);
+        turns = 0;
+    }
 }
 
 // XP2 pending 0x20a6470
@@ -10031,299 +10080,49 @@ void Economic::PayOffTribes() {
     ::xp2::unimplemented(0x20a6d80);
 }
 
-// XP2 pending 0x20a7050
+// Linux XP2 RVA 0x20a7050
 void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded) {
-    /* XP2 assembly
-    0x20a7050: push   rbp
-    0x20a7051: push   r15
-    0x20a7053: push   r14
-    0x20a7055: push   r13
-    0x20a7057: push   r12
-    0x20a7059: push   rbx
-    0x20a705a: sub    rsp,0x78
-    0x20a705e: mov    r14,rsi
-    0x20a7061: mov    QWORD PTR [rsp+0x40],rdi
-    0x20a7066: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x20a706d: call   1fb1030 <GameCore::Player::Instance::GetTreasury() const@plt>
-    0x20a7072: mov    rdi,rax
-    0x20a7075: call   1f9a7d0 <GameCore::Player::Treasury::GetMaintDiscountPerUnit() const@plt>
-    0x20a707a: mov    DWORD PTR [rsp+0x30],eax
-    0x20a707e: lea    rbx,[rsp+0x48]
-    0x20a7083: xor    esi,esi
-    0x20a7085: mov    rdi,rbx
-    0x20a7088: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a708d: mov    rdi,r14
-    0x20a7090: mov    rsi,rbx
-    0x20a7093: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a7098: test   al,al
-    0x20a709a: je     20a741a
-    0x20a70a0: lea    r12,[rsp+0x70]
-    0x20a70a5: lea    rbp,[rsp+0x28]
-    0x20a70aa: mov    QWORD PTR [rsp+0x68],r14
-    0x20a70af: nop
-    0x20a70b0: mov    rax,QWORD PTR [rsp+0x40]
-    0x20a70b5: mov    rdi,QWORD PTR [rax+0xa0]
-    0x20a70bc: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x20a70c1: mov    rbx,rax
-    0x20a70c4: mov    rdi,rbx
-    0x20a70c7: call   1f21ba0 <GameCore::Player::Units::begin()@plt>
-    0x20a70cc: mov    QWORD PTR [rsp+0x70],rax
-    0x20a70d1: mov    rdi,rbx
-    0x20a70d4: call   1fb4c90 <GameCore::Player::Units::end()@plt>
-    0x20a70d9: mov    QWORD PTR [rsp+0x28],rax
-    0x20a70de: mov    rdi,r12
-    0x20a70e1: mov    rsi,rbp
-    0x20a70e4: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a70e9: test   al,al
-    0x20a70eb: je     20a73e0
-    0x20a70f1: xor    eax,eax
-    0x20a70f3: mov    QWORD PTR [rsp+0x38],rax
-    0x20a70f8: xor    eax,eax
-    0x20a70fa: mov    QWORD PTR [rsp+0x18],rax
-    0x20a70ff: xor    eax,eax
-    0x20a7101: mov    QWORD PTR [rsp+0x20],rax
-    0x20a7106: mov    DWORD PTR [rsp+0x10],0x0
-    0x20a710e: mov    DWORD PTR [rsp+0x14],0x0
-    0x20a7116: xor    r15d,r15d
-    0x20a7119: jmp    20a7260
-    0x20a711e: xor    ebx,ebx
-    0x20a7120: xor    esi,esi
-    0x20a7122: mov    rdi,r14
-    0x20a7125: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x20a712a: mov    ebp,eax
-    0x20a712c: cmp    r13d,0xffffffff
-    0x20a7130: jne    20a71b8
-    0x20a7136: mov    rdi,r14
-    0x20a7139: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x20a713e: mov    rdi,rax
-    0x20a7141: call   1f56ce0 <GameCore::Definition::Unit::GetMaintenance() const@plt>
-    0x20a7146: cmp    eax,DWORD PTR [rsp+0x30]
-    0x20a714a: jle    20a71b8
-    0x20a714c: mov    al,0x1
-    0x20a714e: mov    QWORD PTR [rsp+0x38],rax
-    0x20a7153: cmp    QWORD PTR [rsp+0x18],0x0
-    0x20a7159: je     20a71c5
-    0x20a715b: mov    rax,QWORD PTR [rsp+0x20]
-    0x20a7160: and    al,0x1
-    0x20a7162: mov    esi,DWORD PTR [rsp+0x34]
-    0x20a7166: je     20a71cf
-    0x20a7168: mov    edx,DWORD PTR [rsp+0x14]
-    0x20a716c: cmp    edx,esi
-    0x20a716e: jne    20a71e5
-    0x20a7170: mov    eax,r15d
-    0x20a7173: and    al,0x1
-    0x20a7175: movzx  eax,al
-    0x20a7178: movzx  ecx,bl
-    0x20a717b: cmp    eax,ecx
-    0x20a717d: jne    20a7217
-    0x20a7183: mov    eax,DWORD PTR [rsp+0x10]
-    0x20a7187: cmp    ebp,eax
-    0x20a7189: jl     20a718e
-    0x20a718b: mov    ebx,r15d
-    0x20a718e: cmovl  edx,esi
-    0x20a7191: mov    DWORD PTR [rsp+0x14],edx
-    0x20a7195: cmovle eax,ebp
-    0x20a7198: mov    DWORD PTR [rsp+0x10],eax
-    0x20a719c: movzx  ecx,BYTE PTR [rsp+0xf]
-    0x20a71a1: jl     20a71aa
-    0x20a71a3: mov    rax,QWORD PTR [rsp+0x20]
-    0x20a71a8: mov    ecx,eax
-    0x20a71aa: mov    rax,QWORD PTR [rsp+0x18]
-    0x20a71af: cmovl  rax,r14
-    0x20a71b3: jmp    20a7247
-    0x20a71b8: mov    ebx,r15d
-    0x20a71bb: lea    rbp,[rsp+0x28]
-    0x20a71c0: jmp    20a7333
-    0x20a71c5: mov    eax,DWORD PTR [rsp+0x34]
-    0x20a71c9: mov    DWORD PTR [rsp+0x14],eax
-    0x20a71cd: jmp    20a71d3
-    0x20a71cf: mov    DWORD PTR [rsp+0x14],esi
-    0x20a71d3: mov    DWORD PTR [rsp+0x10],ebp
-    0x20a71d7: mov    al,0x1
-    0x20a71d9: mov    QWORD PTR [rsp+0x20],rax
-    0x20a71de: mov    QWORD PTR [rsp+0x18],r14
-    0x20a71e3: jmp    20a71bb
-    0x20a71e5: cmp    esi,edx
-    0x20a71e7: mov    eax,DWORD PTR [rsp+0x10]
-    0x20a71eb: jb     20a71f0
-    0x20a71ed: mov    ebx,r15d
-    0x20a71f0: cmovb  edx,esi
-    0x20a71f3: mov    DWORD PTR [rsp+0x14],edx
-    0x20a71f7: cmovb  eax,ebp
-    0x20a71fa: mov    DWORD PTR [rsp+0x10],eax
-    0x20a71fe: movzx  ecx,BYTE PTR [rsp+0xf]
-    0x20a7203: jb     20a720c
-    0x20a7205: mov    rax,QWORD PTR [rsp+0x20]
-    0x20a720a: mov    ecx,eax
-    0x20a720c: mov    rax,QWORD PTR [rsp+0x18]
-    0x20a7211: cmovb  rax,r14
-    0x20a7215: jmp    20a7247
-    0x20a7217: test   bl,bl
-    0x20a7219: jne    20a721e
-    0x20a721b: mov    ebx,r15d
-    0x20a721e: cmovne edx,esi
-    0x20a7221: mov    DWORD PTR [rsp+0x14],edx
-    0x20a7225: mov    eax,DWORD PTR [rsp+0x10]
-    0x20a7229: cmovne eax,ebp
-    0x20a722c: mov    DWORD PTR [rsp+0x10],eax
-    0x20a7230: movzx  ecx,BYTE PTR [rsp+0xf]
-    0x20a7235: jne    20a723e
-    0x20a7237: mov    rax,QWORD PTR [rsp+0x20]
-    0x20a723c: mov    ecx,eax
-    0x20a723e: mov    rax,QWORD PTR [rsp+0x18]
-    0x20a7243: cmovne rax,r14
-    0x20a7247: mov    QWORD PTR [rsp+0x18],rax
-    0x20a724c: mov    eax,ecx
-    0x20a724e: mov    QWORD PTR [rsp+0x20],rax
-    0x20a7253: jmp    20a71bb
-    0x20a7258: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20a7260: mov    rdi,r12
-    0x20a7263: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x20a7268: mov    r14,rax
-    0x20a726b: mov    rdi,r14
-    0x20a726e: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x20a7273: test   al,al
-    0x20a7275: jne    20a7330
-    0x20a727b: mov    rdi,r14
-    0x20a727e: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x20a7283: test   al,al
-    0x20a7285: jne    20a7330
-    0x20a728b: mov    rdi,r14
-    0x20a728e: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x20a7293: mov    rdi,rax
-    0x20a7296: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x20a729b: test   al,al
-    0x20a729d: je     20a7330
-    0x20a72a3: mov    rdi,r14
-    0x20a72a6: call   1e0b440 <GameCore::Unit::Instance::GetAiController() const@plt>
-    0x20a72ab: mov    r13d,eax
-    0x20a72ae: cmp    r13d,0xffffffff
-    0x20a72b2: sete   bpl
-    0x20a72b6: mov    rdi,r14
-    0x20a72b9: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x20a72be: lea    rbx,[rsp+0x48]
-    0x20a72c3: mov    rdi,rbx
-    0x20a72c6: mov    rsi,rax
-    0x20a72c9: call   1e6a980 <GameCore::Unit::Experience::GetPromotions() const@plt>
-    0x20a72ce: mov    rdi,rbx
-    0x20a72d1: call   1e67270 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20a72d6: mov    DWORD PTR [rsp+0x34],eax
-    0x20a72da: mov    rdi,rbx
-    0x20a72dd: call   1eb7f90 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x20a72e2: mov    rdi,r14
-    0x20a72e5: call   1e9ef10 <GameCore::Unit::IInstance::GetPlot() const@plt>
-    0x20a72ea: test   rax,rax
-    0x20a72ed: mov    BYTE PTR [rsp+0xf],bpl
-    0x20a72f2: je     20a711e
-    0x20a72f8: mov    rdi,r14
-    0x20a72fb: call   1e9ef10 <GameCore::Unit::IInstance::GetPlot() const@plt>
-    0x20a7300: mov    rdi,rax
-    0x20a7303: call   1fb9548 <GameCore::Map::Plot::Instance::GetOwner() const@plt>
-    0x20a7308: mov    ebx,eax
-    0x20a730a: mov    rax,QWORD PTR [rsp+0x40]
-    0x20a730f: mov    rdi,QWORD PTR [rax+0xa0]
-    0x20a7316: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20a731b: cmp    ebx,eax
-    0x20a731d: sete   bl
-    0x20a7320: jmp    20a7120
-    0x20a7325: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x20a7330: mov    ebx,r15d
-    0x20a7333: mov    rdi,r12
-    0x20a7336: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x20a733b: mov    rdi,r12
-    0x20a733e: mov    rsi,rbp
-    0x20a7341: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x20a7346: mov    r15d,ebx
-    0x20a7349: test   al,al
-    0x20a734b: jne    20a7260
-    0x20a7351: mov    r15,QWORD PTR [rsp+0x38]
-    0x20a7356: test   r15b,0x1
-    0x20a735a: mov    r14,QWORD PTR [rsp+0x68]
-    0x20a735f: je     20a73f2
-    0x20a7365: lea    rdi,[rsp+0x48]
-    0x20a736a: call   1f840e0 <GameCore::Unit::Commands::Request::Request()@plt>
-    0x20a736f: call   1ecaff0 <GameCore::Unit::Commands::Delete::GetCommandType()@plt>
-    0x20a7374: mov    DWORD PTR [rsp+0x48],eax
-    0x20a7378: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a737d: mov    rbx,QWORD PTR [rax]
-    0x20a7380: xor    ecx,ecx
-    0x20a7382: xor    r8d,r8d
-    0x20a7385: mov    rdi,rax
-    0x20a7388: mov    rsi,QWORD PTR [rsp+0x18]
-    0x20a738d: lea    rdx,[rsp+0x48]
-    0x20a7392: call   QWORD PTR [rbx+0x50]
-    0x20a7395: test   al,al
-    0x20a7397: je     20a73e5
-    0x20a7399: mov    rdi,QWORD PTR [rsp+0x18]
-    0x20a739e: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x20a73a3: mov    rdi,rax
-    0x20a73a6: call   1f56ce0 <GameCore::Definition::Unit::GetMaintenance() const@plt>
-    0x20a73ab: sub    eax,DWORD PTR [rsp+0x30]
-    0x20a73af: mov    rdi,r12
-    0x20a73b2: mov    esi,eax
-    0x20a73b4: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a73b9: mov    rdi,r14
-    0x20a73bc: mov    rsi,r12
-    0x20a73bf: call   1f51510 <FixedPointT<8u>::operator-=(FixedPointT<8u> const&)@plt>
-    0x20a73c4: call   1efba00 <GameCore::Unit::Commands::Manager::Edit()@plt>
-    0x20a73c9: mov    rcx,QWORD PTR [rax]
-    0x20a73cc: mov    rdi,rax
-    0x20a73cf: mov    rsi,QWORD PTR [rsp+0x18]
-    0x20a73d4: lea    rdx,[rsp+0x48]
-    0x20a73d9: call   QWORD PTR [rcx+0x60]
-    0x20a73dc: jmp    20a73e8
-    0x20a73de: xchg   ax,ax
-    0x20a73e0: xor    r15d,r15d
-    0x20a73e3: jmp    20a73f2
-    0x20a73e5: xor    r15d,r15d
-    0x20a73e8: lea    rdi,[rsp+0x48]
-    0x20a73ed: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x20a73f2: xor    esi,esi
-    0x20a73f4: lea    rbx,[rsp+0x48]
-    0x20a73f9: mov    rdi,rbx
-    0x20a73fc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a7401: mov    rdi,r14
-    0x20a7404: mov    rsi,rbx
-    0x20a7407: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x20a740c: test   r15b,0x1
-    0x20a7410: je     20a741a
-    0x20a7412: test   al,al
-    0x20a7414: jne    20a70b0
-    0x20a741a: add    rsp,0x78
-    0x20a741e: pop    rbx
-    0x20a741f: pop    r12
-    0x20a7421: pop    r13
-    0x20a7423: pop    r14
-    0x20a7425: pop    r15
-    0x20a7427: pop    rbp
-    0x20a7428: ret
-    0x20a7429: jmp    20a742b
-    0x20a742b: mov    rbx,rax
-    0x20a742e: lea    rdi,[rsp+0x48]
-    0x20a7433: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x20a7438: mov    rdi,rbx
-    0x20a743b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x20a7050);
+    using Simulation::AICities::sub;
+    auto& game = *m_player->game;
+    const int discount = m_player->GetTreasury()->GetMaintDiscountPerUnit();
+    const auto maintenance = [&](const Unit::Instance& unit) {
+        const auto type = unsigned(unit.GetType());
+        if (const auto* upkeep = m_player->active_upkeep(); upkeep && type < upkeep->gold.units.size())
+            return upkeep->gold.units[type].cost;
+        if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+            if (const auto* def = Definitions::GetUnitDefinitions().At(type)) return def->GetMaintenance();
+        throw std::logic_error("missing economic unit maintenance definition");
+    };
+    while (maintenanceNeeded.raw > 0) {
+        Unit::Instance* selected = nullptr;
+        std::tuple<unsigned, bool, int> best;
+        for (auto& [id, unit] : m_player->EditUnits()->units) {
+            if (unit.operations.IsDelayedDeath() || unit.health.IsDead() || !unit.GetLocation().IsValid() ||
+                unit.GetAiController() != UINT32_MAX || maintenance(unit) <= discount) continue;
+            const auto* plot = game.map ? unit.GetPlot(*game.map) : nullptr;
+            const bool home = plot && m_player->roster->player.world.cities.plots.at(plot->index).owner == m_player->GetID();
+            const auto rank = std::tuple{unsigned(unit.promotions.size()), !home, unit.health.GetCombat(false)};
+            if (!selected || rank < best) {
+                selected = &unit;
+                best = rank;
+            }
+        }
+        if (!selected) return;
+        auto* upgrades = game.components ? Unit::Upgrade::Manager::Edit(*game.components) : nullptr;
+        if (!upgrades || !game.commands) throw std::logic_error("missing economic dismissal bindings");
+        auto request = Unit::Commands::Delete::MakeRequest(*game.commands);
+        const FixedPoint saved{sub(maintenance(*selected), discount)};
+        if (!Simulation::UnitCommands::TryUpgradeCommand(*upgrades, *selected, request)) return;
+        maintenanceNeeded.raw = sub(maintenanceNeeded.raw, saved.raw);
+    }
 }
 
-// XP2 pending 0x20a7440
+// Linux XP2 RVA 0x20a7440
 GameCore::AI::OffTurnProcessingStatus Economic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    /* XP2 assembly
-    0x20a7440: push   rbx
-    0x20a7441: mov    rbx,rsi
-    0x20a7444: cmp    BYTE PTR [rdi+0x110],0x0
-    0x20a744b: je     20a7451
-    0x20a744d: xor    eax,eax
-    0x20a744f: pop    rbx
-    0x20a7450: ret
-    0x20a7451: mov    BYTE PTR [rdi+0x110],0x1
-    0x20a7458: call   1f35950 <GameCore::AI::Economic::AnalyzeIncome()@plt>
-    0x20a745d: mov    rdi,rbx
-    0x20a7460: pop    rbx
-    0x20a7461: jmp    1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
-    */
-    ::xp2::unimplemented(0x20a7440);
+    if (m_doneOffTurn) return OffTurnProcessingStatus::NOT_PROCESSED;
+    m_doneOffTurn = true;
+    AnalyzeIncome();
+    return shouldContinue();
 }
 
 // XP2 pending 0x20a7470

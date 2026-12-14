@@ -4484,40 +4484,40 @@ void purchases() {
     auto& m = f.manager;
     auto& e = m.economy;
     auto& treasury = f.purchase.treasury;
-    e.balance_q8 = 600 * gold;
-    e.savings_q8 = {60 * gold, 60 * gold, 180 * gold};
+    e.balance() = 600;
+    e.setSavings({60, 60, 180});
     check(!e.TryPurchaseUnit(m, nullptr, 0, 0), "strict savings threshold");
-    e.savings_q8[0] = 240 * gold;
+    e.savings()[0].raw = 240 * gold;
     check(!e.TryPurchaseUnit(m, &f.record, 0, 0) && treasury.GetGoldBalance() == 600 * gold,
           "both strict secondary thresholds equal");
-    ++e.savings_q8[1];
-    check(e.TryPurchaseUnit(m, nullptr, 0, 0) && e.savings_q8[0] == 180 * gold + 1 &&
-          e.savings_q8[1] == 0 && e.balance_q8 == 480 * gold && treasury.GetGoldBalance() == 480 * gold,
+    ++e.savings()[1].raw;
+    check(e.TryPurchaseUnit(m, nullptr, 0, 0) && e.savings()[0].raw == 180 * gold + 1 &&
+          e.savings()[1].raw == 0 && e.balance().raw == 480 * gold && treasury.GetGoldBalance() == 480 * gold,
           "normal purchase spends military first");
     a.setThreatState(GameCore::AI::Control::ControlPriority{1}, false);
-    e.savings_q8 = {40 * gold, 20 * gold, 100 * gold};
-    e.balance_q8 = 120 * gold;
+    e.setSavings({40, 20, 100});
+    e.balance() = 120;
     f.turns.players[0].active = false;
-    check(!e.TryPurchaseUnit(m, &f.record, 0, 0) && e.savings_q8[0] == 40 * gold, "paused by command gate");
+    check(!e.TryPurchaseUnit(m, &f.record, 0, 0) && e.savings()[0].raw == 40 * gold, "paused by command gate");
     f.turns.players[0].active = true;
-    check(e.TryPurchaseUnit(m, &f.record, 0, 0) && e.balance_q8 == 0 &&
-          e.savings_q8 == std::vector<Int>{0, 0, 40 * gold}, "threat uses balance equality and savings in order");
-    e.balance_q8 = 240 * gold;
+    check(e.TryPurchaseUnit(m, &f.record, 0, 0) && e.balance().raw == 0 &&
+          std::ranges::equal(e.savings(), std::array<GameCore::FixedPoint, 4>{0, 0, 40, 0}), "threat uses balance equality and savings in order");
+    e.balance() = 240;
     f.purchased.clear();
     setEfficiencies(a, {{0, true, 1, 1}, {1, true, 0, 0}});
     f.queue.entries.push_back({project});
     f.training.requirements = [&](Int i, Int, bool) { return i || f.purchased.empty(); };
     check(a.DoTurn(1) && f.purchased.empty(), "wrong priority does nothing");
-    check(a.DoTurn(2) && f.purchased == std::vector<Int>{0, 1} && e.balance_q8 == 0 &&
-          e.savings_q8[2] == 0 && treasury.GetGoldBalance() == 120 * gold && f.gameplay.calls == 0,
+    check(a.DoTurn(2) && f.purchased == std::vector<Int>{0, 1} && e.balance().raw == 0 &&
+          e.savings()[2].raw == 0 && treasury.GetGoldBalance() == 120 * gold && f.gameplay.calls == 0,
           "reselect after each purchase, uncovered cost deducted once");
     Int reads = 0;
     f.training.requirements = [&](Int, Int, bool) { ++reads; return true; };
     f.turns.players[0].human = true;
-    e.balance_q8 = 120 * gold;
+    e.balance() = 120;
     check(a.DoTurn(2) && reads == 2 && f.purchased.size() == 2, "selection precedes human gate");
     a.DoTurnDeactivate(2);
-    check(e.balance_q8 == 120 * gold && f.queue.Front()->item == project, "city deactivation has no effects");
+    check(e.balance().raw == 120 * gold && f.queue.Front()->item == project, "city deactivation has no effects");
 }
 
 void observe(Fixture& f, GameCore::AI::Targets& targets) {
@@ -5932,26 +5932,13 @@ int main() {
 
 // XP2 test 0x20a3110 Economic::Write
 // XP2 test 0x20a3260 Economic::Read
-// XP2 test 0x20a34b0 Economic::Economic
-// XP2 test 0x20a3b80 Economic::~Economic
-// XP2 test 0x20a3c80 Economic::Initialize
 // XP2 test 0x20a3f70 Economic::InitArchive
-// XP2 test 0x20a3fe0 Economic::InitializeSignals
 // XP2 test 0x20a4280 Economic::InitializePostLoad
 // XP2 test 0x20a42d0 Economic::AddPlayerAgenda
-// XP2 test 0x20a4380 Economic::IsInitialized
-// XP2 test 0x20a4390 Economic::Uninitialize
-// XP2 test 0x20a44b0 Economic::AnalyzeIncome
 // XP2 test 0x20a47a0 Economic::TryPurchasePlot
 // XP2 test 0x20a5050 Economic::TryPurchaseBuilding
 // XP2 test 0x20a5770 Economic::CanPurchasePlot
-// XP2 test 0x20a5920 Economic::Spend
-// XP2 test 0x20a5a60 Economic::GetOwner
-// XP2 test 0x20a5a70 Economic::UnlockNewTradeRoute
-// XP2 test 0x20a5a90 Economic::DoTurnActivate
 // XP2 test 0x20a6470 Economic::PurchaseGreatPeople
 // XP2 test 0x20a69f0 Economic::PurchasePlots
 // XP2 test 0x20a6d80 Economic::PayOffTribes
-// XP2 test 0x20a7050 Economic::DestroyUnitsForMaintenance
-// XP2 test 0x20a7440 Economic::DoOffTurn
 // XP2 test 0x20a7470 Economic::ReceiveContract

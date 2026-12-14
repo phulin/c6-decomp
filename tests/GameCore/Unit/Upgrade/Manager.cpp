@@ -5,6 +5,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
@@ -215,6 +216,135 @@ struct UpgradeTree : Fixture {
     ~UpgradeTree() { trees.Uninitialize(); }
 };
 
+void economic_spending(UpgradeTree& f) {
+    using GameCore::FixedPoint;
+    using GameCore::RouteTypes;
+    using enum GameCore::AI::Economic::SAVINGS_TYPE;
+    auto& budget = f.owner.GetEconomicAI();
+    auto& treasury = f.player.treasury;
+    check(!budget.IsInitialized() && budget.GetOwner() == GameCore::PlayerTypes{0} &&
+          budget.tradeManager().bestRoad() == RouteTypes{-1}, "economic owner and initial road");
+    budget.UnlockNewTradeRoute(RouteTypes{3});
+    budget.UnlockNewTradeRoute(RouteTypes{1});
+    budget.tradeManager().UnlockNewRoute(RouteTypes{-1});
+    check(budget.tradeManager().bestRoad() == RouteTypes{3}, "road unlock keeps the signed maximum");
+
+    GameCore::Game::GreatPeople people;
+    people.classes.resize(1);
+    people.present.push_back({0, -1, 0, 0});
+    budget.bindSavings({1, 1, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(budget.Initialize(&f.owner) && budget.IsInitialized(), "bind city-state economic listener");
+    auto activate = [&] { f.owner.GetSignals().turn_activate.Emit(3, true); };
+    f.owner.GetSignals().turn_activate.Emit(2, true);
+    f.owner.GetSignals().turn_activate.Emit(3, false);
+    for (auto level : {init::major, init::barbarian, init::free_cities}) {
+        f.config.slots[0].level = level;
+        activate();
+    }
+    check(budget.balance() == 0, "skip wrong priority, repeats and unsupported actors");
+    f.config.slots[0].level = Religion::minor_level;
+    f.owner.GetSignals().unit_created.Emit(&f.old());
+    check(f.old().controller == UINT32_MAX, "trade listener ignores ordinary units");
+    f.grants.types[warrior].trader = true;
+    f.owner.GetSignals().unit_created.Emit(&f.old());
+    check(f.old().GetAiController() == 0, "new trader goes to the economic controller");
+    treasury.SetGoldBalance(800 * 256 + 3);
+    activate();
+    const auto& accounts = budget.savings();
+    check(accounts[0].raw == 250 * 256 + 3 && accounts[1] == 200 && accounts[2] == 150 && accounts[3] == 200,
+          "expansion cap and three Q8 remainder ticks go to slush");
+    people.present.clear();
+    activate();
+    check(accounts[0].raw == 450 * 256 + 3 && accounts[3] == 0, "unavailable classes release their reserves");
+    budget.Spend(50, EXPANSION_SAVING);
+    check(accounts[2] == 100 && accounts[0].raw == 450 * 256 + 3, "spend from the selected account first");
+    budget.Spend(FixedPoint::FromRaw(230 * 256 + 2), PURCHASE_SAVING);
+    check(accounts[1] == 0 && accounts[0].raw == 420 * 256 + 1 && budget.balance().raw == 520 * 256 + 1 &&
+          treasury.GetGoldBalance() == 800 * 256 + 3 && !budget.CanAfford(1, PURCHASE_SAVING, FixedPoint{0.5f}),
+          "fractional shortfall reduces slush, cached balance and future affordability only");
+    budget.Spend(500, SLUSH_FUND);
+    check(accounts[0] == 0 && budget.balance().raw == 20 * 256 + 1, "slush alias reads the updated account");
+    budget.Uninitialize();
+    activate();
+    check(!budget.IsInitialized() && budget.balance().raw == 20 * 256 + 1 &&
+          budget.tradeManager().bestRoad() == RouteTypes{3}, "detach listener without clearing unlocked road");
+    budget.bindSavings({1, 1, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(budget.Initialize(&f.owner), "rebind the economic listener");
+    f.config.slots[0].status = 3;
+    budget.setSavings({0, 6, 10, 0});
+    budget.balance() = 16;
+    treasury.SetGoldBalance(8 * 256);
+    activate();
+    check(accounts[0] == 0 && accounts[1] == 0 && accounts[2] == 8 && budget.deficitTurns() == 1,
+          "clipped deficit drains purchase savings first and a human skips dismissal");
+    treasury.SetGoldBalance(0);
+    activate();
+    check(std::ranges::equal(accounts, std::array<FixedPoint, 4>{}) && budget.deficitTurns() == 2,
+          "negative residual at zero treasury clears every account");
+    budget.Uninitialize();
+    check(f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u, "budget operations leave gameplay RNG untouched");
+}
+
+void economic_maintenance(UpgradeTree& f) {
+    auto& budget = f.budget;
+    auto& treasury = f.player.treasury;
+    GameCore::Player::Influence influence;
+    PlayerUpkeep upkeep{f.techs, f.player.techs, treasury, f.culture, f.player.culture, influence, f.resources};
+    std::array<UnitUpkeep, count> costs{};
+    costs[warrior] = {3, 1, 0, 0};
+    upkeep.gold.units = costs;
+    f.roster.manager.upkeep = &upkeep;
+    GameCore::Game::GreatPeople people;
+    const GameCore::YieldTypes gold{2};
+    budget.bindSavings({0, 1, 0, 0}, gold, people);
+    check(budget.Initialize(&f.owner), "initialize maintenance budget");
+    using Status = GameCore::AI::OffTurnProcessingStatus;
+    GameCore::City::Gold cities[]{{2 * 256}, {5 * 256}};
+    upkeep.gold.cities = cities;
+    upkeep.gold.beliefs_q8 = 256;
+    upkeep.gold.tokens_q8 = 3 * 256;
+    upkeep.gold.tributaries_q8 = 256;
+    upkeep.gold.tributaries_percent_q8 = 10 * 256;
+    upkeep.gold.great_people_percent_q8 = 15 * 256;
+    auto& signals = f.owner.GetSignals();
+    int polls = 0;
+    auto poll = [&] { ++polls; return Status::PROCESSED_STOP; };
+    check(signals.off_turn_processing.Dispatch(GameCore::AI::ShouldContinueFunction{poll}) &&
+          budget.incomeBreakdown() == std::array<GameCore::FixedPoint, 5>{7, 1, 4, 3, 3},
+          "off-turn analysis separates gold sources, percentages and maintenance");
+    check(budget.DoOffTurn(poll) == Status::NOT_PROCESSED && polls == 1, "one analysis per turn");
+    upkeep.gold = {.units = costs};
+    check(signals.start_new_turn.Dispatch(f.priority) && budget.DoOffTurn(poll) == Status::PROCESSED_STOP &&
+          polls == 2 && budget.incomeBreakdown() == std::array<GameCore::FixedPoint, 5>{0, 0, 0, 0, 3},
+          "new turn resets the economic guard before the next continuation");
+    treasury.SetGoldBalance(8 * 256);
+    auto activate = [&] { budget.DoTurnActivate(f.priority, true); };
+    activate();
+    treasury.SetMaintDiscountPerUnit(3);
+    budget.DestroyUnitsForMaintenance(1);
+    check(f.view.record, "discount covers the entire maintenance cost");
+    treasury.SetMaintDiscountPerUnit(0);
+    f.old().controller = 1;
+    budget.DestroyUnitsForMaintenance(3);
+    check(f.view.record, "assigned units protected from maintenance dismissal");
+    f.old().controller = UINT32_MAX;
+    f.old().health.damage = 1;
+    check(!treasury.DoTaxForGold(upkeep.gold), "deficit stays above bankruptcy");
+    activate();
+    check(f.view.record && budget.balance() == 5 && budget.savings()[1] == 5 && budget.YieldBonus(gold).raw == 156 &&
+          budget.deficitTurns() == 0, "negative last income boosts gold even when the delete command rejects");
+    f.old().health.damage = 0;
+    check(!treasury.DoTaxForGold(upkeep.gold), "deficit stays above bankruptcy");
+    activate();
+    check(!f.view.record && !f.player.FindByID(old_id) && budget.balance() == 2 && treasury.GetGoldBalance() == 2 * 256 &&
+          f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u, "deficit deletes the live unit without a gold refund or RNG");
+    treasury.SetGoldBalance(0);
+    activate();
+    check(budget.balance() == 0 && budget.savings()[1] == 0, "zero balance clears remaining savings");
+    budget.Uninitialize();
+    f.roster.manager.upkeep = nullptr;
+}
+
 void military_upgrade(UpgradeTree& f) {
     using GameCore::FixedPoint;
     using enum GameCore::AI::Economic::SAVINGS_TYPE;
@@ -226,35 +356,44 @@ void military_upgrade(UpgradeTree& f) {
     rows[0].UnitType = GameCore::UnitTypes{warrior};
     rows[1].UnitType = GameCore::UnitTypes{sword};
     rows[0].RawEfficiency = rows[1].RawEfficiency = FixedPoint{1};
-    f.budget.balance_q8 = 110 * 256;
-    f.budget.savings_q8 = {55 * 256, 55 * 256, 0, 0};
+    f.budget.balance() = 110;
+    f.budget.setSavings({55, 55, 0, 0});
     auto affordable = [&] { return f.budget.CanAfford(110, PURCHASE_SAVING, FixedPoint{0.5f}); };
     check(affordable(), "exact purchase share and total");
-    --f.budget.savings_q8[0];
+    --f.budget.savings()[0].raw;
     check(!affordable(), "combined budget one Q8 tick short");
-    ++f.budget.savings_q8[0];
+    ++f.budget.savings()[0].raw;
     auto activate = [&] { f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, true); };
     activate();
     check(!f.old().operations.IsDelayedDeath(), "equal efficiency skips the upgrade");
     ++rows[1].RawEfficiency.raw;
-    ++f.budget.savings_q8[0];
-    --f.budget.savings_q8[1];
+    ++f.budget.savings()[0].raw;
+    --f.budget.savings()[1].raw;
     activate();
-    check(!affordable() && f.budget.balance_q8 == 110 * 256, "slush cannot exceed half the upgrade cost");
-    --f.budget.savings_q8[0];
-    ++f.budget.savings_q8[1];
+    check(!affordable() && f.budget.balance().raw == 110 * 256, "slush cannot exceed half the upgrade cost");
+    --f.budget.savings()[0].raw;
+    ++f.budget.savings()[1].raw;
     f.config.slots[0].status = 3;
     activate();
-    check(f.budget.balance_q8 == 110 * 256, "human retains purchase savings");
+    check(f.budget.balance().raw == 110 * 256, "human retains purchase savings");
     f.config.slots[0].status = 1;
     f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{3}, true);
     f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, false);
-    check(f.budget.balance_q8 == 110 * 256, "wrong priority and repeat activation skip upgrades");
+    check(f.budget.balance().raw == 110 * 256, "wrong priority and repeat activation skip upgrades");
+    GameCore::Game::GreatPeople people;
+    f.budget.bindSavings({1, 1, 0, 0}, GameCore::YieldTypes{2}, people);
+    check(f.budget.Initialize(&f.owner), "initialize live budget before military activation");
+    f.owner.GetSignals().turn_activate.Emit(3, true);
+    check(f.budget.balance() == 200 && f.budget.savings()[1] == 100 && affordable(), "economic priority funds upgrade");
     activate();
     auto* next = f.player.FindByID(new_id);
     check(next && next->type == sword && f.old().operations.IsDelayedDeath() &&
-          !f.budget.balance_q8 && f.player.treasury.GetGoldBalance() == 90 * 256 && f.gameplay.calls == 601,
-          "one positive Q8 tick upgrades the minor through the command without RNG");
+          f.budget.balance() == 90 && f.budget.savings()[0] == 90 && f.budget.savings()[1] == 0 &&
+          !affordable() && f.player.treasury.GetGoldBalance() == 90 * 256 && f.gameplay.calls == 601,
+          "one positive Q8 tick upgrades through the command, leaving a shared balance without RNG");
+    f.owner.GetSignals().turn_activate.Emit(3, true);
+    check(f.budget.savings()[0] == 90 && !affordable(), "matching treasury does not credit the spent gold again");
+    f.budget.Uninitialize();
     f.owner.grand_strategic_ai = nullptr;
 }
 
@@ -276,34 +415,36 @@ void upgrade_tree(UpgradeTree& f) {
 
     auto& budget = f.owner.GetEconomicAI();
     check(&budget == &f.budget, "shared purchase and upgrade savings");
-    budget.balance_q8 = 110 * 256;
-    budget.savings_q8 = {5 * 256, 20 * 256, 100 * 256, 0};
+    budget.balance() = 110;
+    budget.setSavings({5, 20, 100, 0});
     f.config.slots[0].status = 3;
     bt::UpgradeUnitsNode::Execute(action.Data, tree, f.trees, f.owner);
-    check(f.view.record && budget.balance_q8 == 110 * 256, "human does not act");
+    check(f.view.record && budget.balance().raw == 110 * 256, "human does not act");
     f.config.slots[0].status = 1;
-    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings_q8[0] == 5 * 256, "fallback requires strictly greater balance");
-    ++budget.balance_q8;
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings()[0].raw == 5 * 256, "fallback requires strictly greater balance");
+    ++budget.balance().raw;
     f.processor.players[0].active = false;
-    check(!budget.TryUpgradeUnit(&f.old()) && budget.balance_q8 == 1 &&
-          budget.savings_q8 == std::vector<int>{0, 0, 15 * 256, 0}, "fallback drains in order before inactive turn rejection");
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.balance().raw == 1 &&
+          std::ranges::equal(budget.savings(), std::array<GameCore::FixedPoint, 4>{0, 0, 15, 0}), "fallback drains in order before inactive turn rejection");
     f.processor.players[0].active = true;
     auto& moves = f.player.movement.units.at(old_id).remaining_q8;
     const auto saved = moves;
     moves = 0;
-    budget.balance_q8 = 120 * 256;
-    budget.savings_q8 = {80 * 256, 40 * 256, 0, 0};
-    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings_q8[0] == 10 * 256 && !budget.savings_q8[1] &&
-          budget.balance_q8 == 10 * 256 && f.player.treasury.GetGoldBalance() == 200 * 256, "movement rejection retains budget debit");
+    budget.balance() = 120;
+    budget.setSavings({80, 40, 0, 0});
+    check(!budget.TryUpgradeUnit(&f.old()) && budget.savings()[0].raw == 10 * 256 && !budget.savings()[1].raw &&
+          budget.balance() == 10 && f.player.treasury.GetGoldBalance() == 200 * 256 &&
+          !budget.CanAfford(110, GameCore::AI::Economic::SAVINGS_TYPE::PURCHASE_SAVING, 1) &&
+          f.gameplay.calls == 601, "movement rejection retains the debit and blocks another upgrade");
     moves = saved;
-    budget.balance_q8 = 110 * 256;
-    budget.savings_q8 = {70 * 256, 40 * 256, 0, 0};
+    budget.balance() = 110;
+    budget.setSavings({70, 40, 0, 0});
     tree.m_actionStates[1] = BT_SUCCESS;
     tree.DoGameCoreActions(f.priority);
     auto* next = f.player.FindByID(new_id);
     check(next && next->type == sword && next->processed_turn && f.old().operations.IsDelayedDeath() &&
-          f.player.treasury.GetGoldBalance() == 90 * 256 && !budget.balance_q8 &&
-          !budget.savings_q8[0] && !budget.savings_q8[1], "registered action upgrades at exact combined savings");
+          f.player.treasury.GetGoldBalance() == 90 * 256 && !budget.balance().raw &&
+          !budget.savings()[0].raw && !budget.savings()[1].raw, "registered action upgrades at exact combined savings");
     check(f.resources.Stock()[0].amounts[0] == 100 && f.gameplay.calls == 601, "minor stock and RNG unchanged");
 
     auto* replacement = f.control.findUnit(new_id);
@@ -1001,6 +1142,8 @@ void failed_creation() {
 } // namespace
 
 int main() {
+    economic_spending(*std::make_unique<UpgradeTree>());
+    economic_maintenance(*std::make_unique<UpgradeTree>());
     military_upgrade(*std::make_unique<UpgradeTree>());
     upgrade_tree(*std::make_unique<UpgradeTree>());
     upgrade_failed_view(*std::make_unique<UpgradeTree>());
