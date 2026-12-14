@@ -7,6 +7,14 @@ from special_members import Native, compile_probe, relocated_body
 
 # Factory Create, allocate_shared, constructor, complete destructor, deleting destructor.
 ENTRIES = {
+    "AllCapitalCities": ("0x2457720", "0x2457a60", "0x2457d30", "0x233e120", "0x233e190"),
+    "OwnerPlayer": ("0x2460880", "0x2460bc0", "0x2460e90", "0x2430d70", "0x2430da0"),
+    "OwnerUnit": ("0x2461110", "0x2461460", "0x2461720", "0x2430dc0", "0x2430df0"),
+    "TeamCapitalCities": ("0x2465500", "0x2465840", "0x2465b10", "0x23425a0", "0x2342610"),
+    "TeamUnits": ("0x2467070", "0x24673b0", "0x2467680", "0x2342f40", "0x2342fb0"),
+    "PlayerUnitCombatResults": ("0x256f520", "0x256f860", "0x256fb30", "0x239fbd0", "0x239fc30"),
+    "TeamCities": ("0x256feb0", "0x2570200", "0x25704c0", "0x239fe30", "0x239fea0"),
+    "TeamDistricts": ("0x2570780", "0x2570ac0", "0x2570d90", "0x23a0230", "0x23a02a0"),
     "AllCapturedCities": ("0x24582d0", "0x2458610", "0x24588e0", "0x233e560", "0x233e5c0"),
     "AllTeams": ("0x245a010", "0x245a360", "0x245a630", "0x233ed60", "0x233ee00"),
     "MajorOpposingTeams": ("0x245d8d0", "0x245dc10", "0x245dee0", "0x2340060", "0x2340100"),
@@ -16,9 +24,10 @@ ENTRIES = {
 
 
 def probe(name):
+    context = "events::PlotEvents" if name == "PlayerUnitCombatResults" else "collections::Roster"
     return f'''#include "GameEffects/Collections/{name}.hpp"
 using GameEffects::Collections::{name};
-extern "C" void make_{name}(void* storage, c6::modifiers::collections::Roster& roster) {{
+extern "C" void make_{name}(void* storage, c6::modifiers::{context}& roster) {{
     new(storage) {name}(roster);
 }}
 extern "C" void destroy_{name}({name}* p) {{ p->~{name}(); }}
@@ -65,14 +74,15 @@ extern "C" void release_base(c6::modifiers::SimpleCollection* p) { delete p; }
         table = tables[owner]
         require(table["0x50"] == complete and table["0x58"] == deleting and table["0x0"] == "0x23270e0",
                 f"{owner}: unexpected XP2 slots")
-        for addr, variants in ((ctor, ["C2"]), (complete, ["D1", "D2"]), (deleting, ["D0"])):
+        destructors = ["D2"] if name in ("OwnerPlayer", "OwnerUnit") else ["D1", "D2"]
+        for addr, variants in ((ctor, ["C2"]), (complete, destructors), (deleting, ["D0"])):
             require(sorted(s for s, _ in native.raw[addr]) == [symbol(owner, v) for v in variants], addr)
         require(any("::allocate_shared<" in op and owner in op for op in native.body(factory)) and
                 "call QWORD PTR [rax]" in native.body(factory), factory)
         alloc = native.body(allocate)
         call = next(i for i, op in enumerate(alloc) if owner + "::" + name + "()@plt" in op)
         require("add r15,0x18" in alloc[:call] and alloc[call - 1] == "mov rdi,r15", allocate)
-        if name in ("TeamCapturedCities", "PlayerCapturedCities"):
+        if name in ("TeamCapturedCities", "PlayerCapturedCities", "PlayerUnitCombatResults"):
             # The nested object starts at +0x18. The ID at +0x58 is in the +0x68 zero store.
             require("movups XMMWORD PTR [rbx+0x68],xmm0" in alloc[:call] and
                     "xorps xmm0,xmm0" in alloc[call - 12:call] and
@@ -86,13 +96,19 @@ extern "C" void release_base(c6::modifiers::SimpleCollection* p) { delete p; }
                    and m["kind"] == "field"]
         for addr, method in ((ctor, "Handle"), (complete, "Unsubscribe")):
             require(sum(f"::Handle::{method}()@plt" in op for op in native.body(addr)) == len(handles), addr)
-        require(len(handles) in (1, 3) and
-                sum("::Handle::~Handle()@plt" in op for op in native.body(complete)) == 2 * len(handles),
+        if name in ("OwnerPlayer", "OwnerUnit"):
+            require(not handles and "movups XMMWORD PTR [rbx+0x58],xmm0" in native.body(ctor)
+                    and any("::~shared_ptr()@plt" in op for op in native.body(complete)), name)
+        else:
+            require(len(handles) in (1, 2, 3), name)
+        require(sum("::Handle::~Handle()@plt" in op for op in native.body(complete)) == 2 * len(handles),
                 complete)
         # Relocate the local delete caller's non-null arm to the native D0 address.
         # The native and local base classes differ, so check direct calls separately.
         d1 = symbol(owner, "D1")
         c1 = symbol(owner, "C1")[:-1] + "RN2c69modifiers11collections6RosterE"
+        if name == "PlayerUnitCombatResults":
+            c1 = symbol(owner, "C1")[:-1] + "RN2c69modifiers6events10PlotEventsE"
         for caller, target in (("make_", c1), ("destroy_", d1)):
             require(relocated_body(code[caller + name], {target: 5}) == bytes.fromhex("e900000000"), name)
         ops = native.body(deleting)
@@ -103,7 +119,7 @@ extern "C" void release_base(c6::modifiers::SimpleCollection* p) { delete p; }
         with native.image.open("rb") as image:
             image.seek(start)
             require(local == bytes.fromhex("4885ff7412") + image.read(18) + b"\xc3", deleting)
-    print("Verified five collection factories, XP2 lifetime entries and Clang caller probes.")
+    print(f"Verified {len(ENTRIES)} collection factories, XP2 lifetime entries and Clang caller probes.")
 
 
 if __name__ == "__main__":

@@ -73,6 +73,56 @@ struct Rules : OwnerFixture {
     }
 };
 
+void player_combat() {
+    Rules f;
+    auto factory = f.events.Collection(14, "COLLECTION_PLAYER_COMBAT_RESULTS").value();
+    auto& signal = f.game.GetSignals().combat_occurred;
+    auto one = f.objects.MakeObject(&f.game.players[1]);
+    auto unknown = std::make_shared<ModifierObject>(77);
+    auto collection = factory.create(unknown);
+    Objects items{one};
+    check(factory.type == 14 && collection && collection->IsStreamingCollection() &&
+          !collection->GetItems(items) && items == Objects{one}, "combat stream has no snapshot");
+    init::StartingUnit other{1, 1, 9};
+    Participant home(f, f.unit), away(f, other);
+    ranged_operations::Results result;
+    using ranged_operations::Slot;
+    Random expected{true};
+    expected.Reset(456);
+    int count = 0;
+    std::weak_ptr<ModifierObject> temporary;
+    collection->GetOnItemsAddedOrRemoved().Subscribe([&](const Object& object, bool added) {
+        auto* event = dynamic_cast<ev::CombatResultsObject*>(object.get());
+        check(added && event && event->GetCombatResults() == &result && temporary.expired(),
+              "fresh combat event points to emitted result");
+        temporary = object;
+        for (int i = 0; i < 3; ++i) check(event->GetRandomValue(i) == expected.Get(100), "combat draw order");
+        if (++count == 1) check(collection->Initialize(one), "rebind to defender during dispatch");
+        if (count == 4) collection.reset();
+    });
+    auto emit = [&](int wanted) {
+        signal.Emit(result);
+        check(count == wanted && temporary.expired() && f.gameplay == expected,
+              "one temporary and three draws per matching result");
+    };
+    result.SetUnit(Slot::interceptor, &home.actor);
+    emit(0);
+    result.SetUnit(Slot::attacker, &away.actor);
+    emit(0);
+    result.SetUnit(Slot::attacker, &home.actor);
+    emit(1);
+    emit(1);
+    result.SetUnit(Slot::defender, &away.actor);
+    emit(2);
+    check(collection->Initialize(unknown), "absent player interface keeps previous ID");
+    result.SetUnit(Slot::attacker, nullptr);
+    emit(3);
+    result.SetUnit(Slot::attacker, &away.actor);
+    emit(4);
+    emit(4);
+    check(!collection && signal.Empty(), "self-release disconnects combat subscription");
+}
+
 void deaths() {
     Rules f;
     auto& signals = f.game.GetSignals();
@@ -234,6 +284,7 @@ void opponent() {
 } // namespace
 
 int main() {
+    player_combat();
     deaths();
     artifact();
     district();

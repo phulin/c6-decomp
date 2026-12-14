@@ -1,4 +1,10 @@
 rva	implementation	test	status	limits
+0x233e120	GameEffects::Collections::AllCapitalCities::~AllCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x233e190	GameEffects::Collections::AllCapitalCities::~AllCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x233e1d0	GameEffects::Collections::AllCapitalCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x233e400	GameEffects::Collections::AllCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233e540	GameEffects::Collections::AllCapitalCities::OnPlayerCapitalCityChanged	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x233e550	GameEffects::Collections::AllCapitalCities::OnPlayerRemovedFromGame	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x233e560	GameEffects::Collections::AllCapturedCities::~AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x233e5c0	GameEffects::Collections::AllCapturedCities::~AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x233e600	GameEffects::Collections::AllCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
@@ -15,12 +21,27 @@ rva	implementation	test	status	limits
 0x2340160	GameEffects::Collections::MajorOpposingTeams::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x2340280	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x2340480	GameEffects::Collections::MajorOpposingTeams::OnPlayerRemovedFromOrAddedToGame	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340d50	GameEffects::Collections::OwnerPlayer::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340db0	GameEffects::Collections::OwnerPlayer::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340e70	GameEffects::Collections::OwnerUnit::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2340ed0	GameEffects::Collections::OwnerUnit::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23425a0	GameEffects::Collections::TeamCapitalCities::~TeamCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2342610	GameEffects::Collections::TeamCapitalCities::~TeamCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2342650	GameEffects::Collections::TeamCapitalCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x2342830	GameEffects::Collections::TeamCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2342970	GameEffects::Collections::TeamCapitalCities::OnPlayerCapitalCityChanged	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2342980	GameEffects::Collections::TeamCapitalCities::OnPlayerRemovedFromGame	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x2342990	GameEffects::Collections::TeamCapturedCities::~TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x23429f0	GameEffects::Collections::TeamCapturedCities::~TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x2342a30	GameEffects::Collections::TeamCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x2342a40	GameEffects::Collections::TeamCapturedCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp and tests/c6/melee_operations/melee_operations.cpp conquest_decisions	implemented	Factory zeroes team at offset 0x58. No owner query in XP2.
 0x2342b00	GameEffects::Collections::TeamCapturedCities::OnCityConquered	tests/c6/modifiers/events/external_types.cpp and tests/c6/melee_operations/melee_operations.cpp conquest_decisions	implemented	-
 0x2342b80	GameEffects::Collections::TeamCapturedCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2342f40	GameEffects::Collections::TeamUnits::~TeamUnits	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2342fb0	GameEffects::Collections::TeamUnits::~TeamUnits	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2342ff0	GameEffects::Collections::TeamUnits::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x23431f0	GameEffects::Collections::TeamUnits::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2343330	GameEffects::Collections::TeamUnits::OnUnitCreatedOrDestroyed	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x239e6d0	GameEffects::Collections::PlayerCapturedCities::~PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x239e770	GameEffects::Collections::PlayerCapturedCities::~PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x239e7b0	GameEffects::Collections::PlayerCapturedCities::IsStreamingCollection	tests/c6/modifiers/events/external_types.cpp	implemented	-
@@ -28,10 +49,46 @@ rva	implementation	test	status	limits
 0x239e7d0	GameEffects::Collections::PlayerCapturedCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x239e9f0	GameEffects::Collections::PlayerCapturedCities::OnCityConquered	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x239ea70	GameEffects::Collections::PlayerCapturedCities::OnCityOccupied	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x239fbd0	GameEffects::Collections::PlayerUnitCombatResults::~PlayerUnitCombatResults	tests/c6/modifiers/plot_events.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x239fc30	GameEffects::Collections::PlayerUnitCombatResults::~PlayerUnitCombatResults	tests/c6/modifiers/plot_events.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x239fca0	GameEffects::Collections::PlayerUnitCombatResults::OnInitialize	tests/c6/modifiers/plot_events.cpp	implemented	Missing player interface preserves the factory zero or previously cached ID.
+0x239fd80	GameEffects::Collections::PlayerUnitCombatResults::OnCombatOccurred	tests/c6/modifiers/plot_events.cpp	implemented	Checks attacker then defender. A matching result constructs one temporary wrapper with three gameplay RNG draws. Computed C++ checks only.
+0x239fe30	GameEffects::Collections::TeamCities::~TeamCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x239fea0	GameEffects::Collections::TeamCities::~TeamCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x239fee0	GameEffects::Collections::TeamCities::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x23a00e0	GameEffects::Collections::TeamCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Absent city transfer state means no transfer.
+0x23a0220	GameEffects::Collections::TeamCities::OnCityBuiltOrDestroyed	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23a0230	GameEffects::Collections::TeamDistricts::~TeamDistricts	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x23a02a0	GameEffects::Collections::TeamDistricts::~TeamDistricts	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x23a02e0	GameEffects::Collections::TeamDistricts::GetItems	tests/c6/modifiers/events/external_types.cpp	implemented	Live slot maps. An absent manager contributes no items.
+0x23a04f0	GameEffects::Collections::TeamDistricts::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23a0630	GameEffects::Collections::TeamDistricts::OnDistrictConstructedOrDestroyed	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23f9f90	GameEffects::Collections::AllCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23fa070	GameEffects::Collections::AllCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
 0x23fa580	GameEffects::Collections::AllTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Player destruction signal already carries the player ID.
 0x23fb060	GameEffects::Collections::MajorOpposingTeams::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Player destruction signal already carries the player ID.
+0x23fc560	GameEffects::Collections::TeamCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23fc640	GameEffects::Collections::TeamCapitalCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23fc8d0	GameEffects::Collections::TeamUnits::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x23fc9b0	GameEffects::Collections::TeamUnits::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x240e800	GameEffects::Collections::TeamCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Absent city transfer state means no transfer.
+0x240e8f0	GameEffects::Collections::TeamCities::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	Absent city transfer state means no transfer.
+0x240e9e0	GameEffects::Collections::TeamDistricts::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x240eac0	GameEffects::Collections::TeamDistricts::OnInitialize	tests/c6/modifiers/events/external_types.cpp	implemented	-
+0x2430d70	GameEffects::Collections::OwnerPlayer::~OwnerPlayer	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2430da0	GameEffects::Collections::OwnerPlayer::~OwnerPlayer	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2430dc0	GameEffects::Collections::OwnerUnit::~OwnerUnit	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2430df0	GameEffects::Collections::OwnerUnit::~OwnerUnit	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2457d30	GameEffects::Collections::AllCapitalCities::AllCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x24588e0	GameEffects::Collections::AllCapturedCities::AllCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x245a630	GameEffects::Collections::AllTeams::AllTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
 0x245dee0	GameEffects::Collections::MajorOpposingTeams::MajorOpposingTeams	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x2460e90	GameEffects::Collections::OwnerPlayer::OwnerPlayer	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2461720	GameEffects::Collections::OwnerUnit::OwnerUnit	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2465b10	GameEffects::Collections::TeamCapitalCities::TeamCapitalCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x24663e0	GameEffects::Collections::TeamCapturedCities::TeamCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x2467680	GameEffects::Collections::TeamUnits::TeamUnits	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
 0x256c2d0	GameEffects::Collections::PlayerCapturedCities::PlayerCapturedCities	tests/c6/modifiers/events/external_types.cpp	implemented	RosterCollection stores the game context and ordered unsubscribe functions. Native layout differs. See tools/team_collection_assembly.py.
+0x256fb30	GameEffects::Collections::PlayerUnitCombatResults::PlayerUnitCombatResults	tests/c6/modifiers/plot_events.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x25704c0	GameEffects::Collections::TeamCities::TeamCities	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.
+0x2570d90	GameEffects::Collections::TeamDistricts::TeamDistricts	tests/c6/modifiers/events/external_types.cpp	implemented	Standalone context and member layout differ. See tools/team_collection_assembly.py.

@@ -1,3 +1,10 @@
+#include "GameEffects/Collections/AllCapitalCities.hpp"
+#include "GameEffects/Collections/TeamCapitalCities.hpp"
+#include "GameEffects/Collections/TeamCities.hpp"
+#include "GameEffects/Collections/TeamDistricts.hpp"
+#include "GameEffects/Collections/TeamUnits.hpp"
+#include "GameEffects/Collections/OwnerPlayer.hpp"
+#include "GameEffects/Collections/OwnerUnit.hpp"
 #include "GameEffects/Collections/AllTeams.hpp"
 #include "GameEffects/Collections/MajorOpposingTeams.hpp"
 #include "GameEffects/Collections/AllCapturedCities.hpp"
@@ -632,6 +639,20 @@ CollectionFactory MakeFactory(Roster& data, std::uint32_t type) {
 
 std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string_view name) {
     if (team_objects) {
+        if (name == GameEffects::Collections::AllCapitalCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::AllCapitalCities>(*this, type);
+        if (name == GameEffects::Collections::TeamCapitalCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::TeamCapitalCities>(*this, type);
+        if (name == GameEffects::Collections::TeamCities::GetTypeName())
+            return MakeFactory<GameEffects::Collections::TeamCities>(*this, type);
+        if (name == GameEffects::Collections::TeamDistricts::GetTypeName())
+            return MakeFactory<GameEffects::Collections::TeamDistricts>(*this, type);
+        if (name == GameEffects::Collections::TeamUnits::GetTypeName())
+            return MakeFactory<GameEffects::Collections::TeamUnits>(*this, type);
+        if (name == GameEffects::Collections::OwnerPlayer::GetTypeName())
+            return MakeFactory<GameEffects::Collections::OwnerPlayer>(*this, type);
+        if (name == GameEffects::Collections::OwnerUnit::GetTypeName())
+            return MakeFactory<GameEffects::Collections::OwnerUnit>(*this, type);
         if (name == GameEffects::Collections::AllTeams::GetTypeName())
             return MakeFactory<GameEffects::Collections::AllTeams>(*this, type);
         if (name == GameEffects::Collections::MajorOpposingTeams::GetTypeName())

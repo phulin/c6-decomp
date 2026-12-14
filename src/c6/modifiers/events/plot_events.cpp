@@ -1,3 +1,4 @@
+#include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
 #include "c6/modifiers/events/plot_events.hpp"
 #include "GameEffects/Collections/AllArtifactExtractions.hpp"
 #include "GameEffects/Collections/AllUnitDeaths.hpp"
@@ -106,6 +107,7 @@ std::optional<CollectionFactory> PlotEvents::Collection(Hash type, std::string_v
     };
     if (name == AllArtifactExtractions::GetTypeName()) return make.operator()<AllArtifactExtractions>();
     if (name == AllUnitDeaths::GetTypeName()) return make.operator()<AllUnitDeaths>();
+    if (name == PlayerUnitCombatResults::GetTypeName()) return make.operator()<PlayerUnitCombatResults>();
     if (name == CombatResults::GetTypeName()) return make.operator()<CombatResults>();
     return {};
 }

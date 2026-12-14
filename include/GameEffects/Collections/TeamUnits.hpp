@@ -1,32 +1,22 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
 
 namespace GameEffects::Collections {
 
-class TeamUnits : public GameEffects::Collections::SimpleCollection {
+class TeamUnits final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x2342f40
-    // XP2 declaration 0x2342fb0
-    virtual ~TeamUnits();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x2342ff0
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit TeamUnits(c6::modifiers::collections::Roster&);
+    TeamUnits(const TeamUnits&) = delete;
+    TeamUnits& operator=(const TeamUnits&) = delete;
+    ~TeamUnits() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x23431f0
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x2343330
     void OnUnitCreatedOrDestroyed();
-public:
-    // XP2 declaration 0x2467680
-    TeamUnits();
-private:
-    GameCore::Message::Handle m_OnUnitCreatedEventHandle;  // 0x58
-    GameCore::Message::Handle m_OnUnitDestroyedEventHandle;  // 0x68
 };
 
 } // namespace GameEffects::Collections

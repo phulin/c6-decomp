@@ -1,28 +1,22 @@
 #pragma once
 
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
 
 namespace GameEffects::Collections {
 
-class OwnerPlayer : public GameEffects::Collections::SimpleCollection {
+class OwnerPlayer final : public c6::modifiers::collections::RosterCollection {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x2340d50
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit OwnerPlayer(c6::modifiers::collections::Roster&);
+    OwnerPlayer(const OwnerPlayer&) = delete;
+    OwnerPlayer& operator=(const OwnerPlayer&) = delete;
+    ~OwnerPlayer() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x2340db0
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-public:
-    // XP2 declaration 0x2430d70
-    // XP2 declaration 0x2430da0
-    virtual ~OwnerPlayer();
-    // XP2 declaration 0x2460e90
-    OwnerPlayer();
-private:
-    GameEffects::ModifierObjectReference m_Object;  // 0x58
+    c6::modifiers::Object m_Object;
 };
 
 } // namespace GameEffects::Collections

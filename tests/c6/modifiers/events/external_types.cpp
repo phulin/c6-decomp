@@ -1,3 +1,4 @@
+#include "c6/city_transfer/city_transfer.hpp"
 #include "c6/initialization/player_events.hpp"
 #include "c6/modifiers/events/external_types.hpp"
 #include "c6/requirements/collection.hpp"
@@ -34,6 +35,134 @@ struct VictoryRoster : OwnerFixture {
         roster.majors = {&second, &dead, &rival, &first};
     }
 };
+
+void inferred_owners() {
+    VictoryRoster f;
+    f.roster.team_objects = &f.objects;
+    auto players = f.roster.Factory(1, "COLLECTION_OWNER_PLAYER").value();
+    auto units = f.roster.Factory(2, "COLLECTION_OWNER_UNIT").value();
+    check(!players.create(f.first.object) && !units.create(f.player_owner), "missing owner interface");
+    f.game.player_to_index[0] = 0;
+    f.objects.rules[{ev::Source::promotion, 9}] = {17, {}};
+    auto subtype = f.objects.MakePromotion(&f.unit, 9);
+    auto player = players.create(subtype);
+    auto unit = units.create(subtype);
+    auto primary = f.objects.MakeObject(&f.unit);
+    modifiers::Objects out{f.home};
+    check(player && unit && player->GetOwner() == subtype && player->GetItems(out) &&
+          out == modifiers::Objects{f.home, f.player_owner}, "infer primary player from promotion");
+    check(unit->GetItems(out) && out == modifiers::Objects{f.home, f.player_owner, primary},
+          "infer primary unit and append");
+    check(!unit->Initialize(f.player_owner) && unit->Items(out) && out == modifiers::Objects{primary},
+          "failed interface query preserves the cached object");
+    f.grants.State(0).units.erase(42);
+    check(unit->Items(out) && out == modifiers::Objects{primary} && !unit->Initialize(subtype) &&
+          !unit->GetItems(out) && out == modifiers::Objects{primary}, "stale unit clears cache on lookup");
+    f.processor.players[0].valid = false;
+    check(!player->Initialize(subtype) && !player->GetItems(out), "stale player lookup");
+}
+
+void live_subjects() {
+    VictoryRoster f;
+    auto& roster = f.roster;
+    check(!roster.Factory(1, "COLLECTION_TEAM_UNITS"), "need game and object pool");
+    roster.team_objects = &f.objects;
+    f.game.lists.alive = {2, 1, 3, 0};
+    for (int id : f.game.lists.alive) {
+        f.game.players[id].id = id;
+        f.processor.players[id].valid = true;
+        f.processor.players[id].alive = id != 3;
+        f.config.slots[id].team = id == 2 ? 2 : 5;
+    }
+    city_transfer::World transfers{f.cities};
+    f.cities.transfers = &transfers;
+    f.city.identity.capital = true;
+    auto add = [&](int id, std::uint32_t serial, bool capital) -> auto& {
+        auto& city = f.cities.players[id].cities.try_emplace(serial, WorkerCityID{id, serial}, f.religion).first->second;
+        city.identity.capital = capital;
+        return city;
+    };
+    auto& foreign = add(2, 0x10002, true);
+    auto& minor = add(1, 0x10003, true);
+    auto& town = add(1, 0x20001, false);
+    auto& dead = add(3, 0x10000, true);
+    add(0, 0x10001, true).queue.effects.delayed_death = true;
+    auto& army = f.grants.State(1).units;
+    auto& first = army.try_emplace(0x20001, 1, 3, 0x20001).first->second;
+    army.try_emplace(0x10002, 1, 3, 0x10002).first->second.operations.delayed_death = true;
+    auto& last = army.try_emplace(0x10003, 1, 3, 0x10003).first->second;
+    PlayerDistrictProduction manager;
+    f.game.players[0].districts = &manager;
+    manager.districts.emplace(f.district.id, &f.district);
+    auto& signals = f.game.GetSignals();
+    const auto calls = f.gameplay.GetCallCount();
+    auto object = [&](const auto& value) { return f.objects.MakeObject(&value); };
+    {
+        auto make = [&](const char* name) {
+            auto factory = roster.Factory(10, name).value();
+            auto view = factory.create(f.first.object);
+            modifiers::Objects out{f.home};
+            check(view && factory.type == 10 && !view->IsStreamingCollection(), "bound snapshot");
+            if (name != std::string_view("COLLECTION_ALL_CAPITAL_CITIES"))
+                check(view->GetItems(out) && out == modifiers::Objects{f.home}, "no team leaves output intact");
+            check(view->Initialize(f.player_owner), "reinitialize snapshot");
+            return view;
+        };
+        auto all = make("COLLECTION_ALL_CAPITAL_CITIES");
+        auto capitals = make("COLLECTION_TEAM_CAPITAL_CITIES");
+        auto cities = make("COLLECTION_TEAM_CITIES");
+        auto districts = make("COLLECTION_TEAM_DISTRICTS");
+        auto units = make("COLLECTION_TEAM_UNITS");
+        modifiers::Objects out{f.home};
+        check(all->GetItems(out) && out == modifiers::Objects{f.home, object(foreign), object(minor),
+              object(dead), object(f.city)}, "all capitals trusts GetAlive, skips delayed death");
+        check(capitals->Items(out) && out == modifiers::Objects{object(minor), object(f.city)},
+              "team capitals recheck life");
+        check(cities->Items(out) && out == modifiers::Objects{object(town), object(minor), object(f.city)},
+              "player order then slot order");
+        check(units->Items(out) && out == modifiers::Objects{object(first), object(last), object(f.unit)},
+              "unit order and delayed death");
+        check(districts->Items(out) && out.empty(), "incomplete district");
+        f.state.complete = true;
+        check(districts->Items(out) && out == modifiers::Objects{object(f.district)}, "completed district");
+        f.district.marked_for_delete = true;
+        check(districts->Items(out) && out.empty(), "district marked for deletion");
+        f.config.slots[0].team = 2;
+        check(cities->Items(out) && out == modifiers::Objects{object(foreign), object(f.city)} &&
+              units->Items(out) && out == modifiers::Objects{object(f.unit)}, "read current owner team");
+        std::string events;
+        all->GetOnChanged().Subscribe([&] {
+            events += 'a';
+            if (events == "a") check(all->OnInitialize(), "rebind during dispatch");
+        });
+        capitals->GetOnChanged().Subscribe([&] { events += 'c'; });
+        cities->GetOnChanged().Subscribe([&] { events += 't'; });
+        districts->GetOnChanged().Subscribe([&] { events += 'd'; });
+        units->GetOnChanged().Subscribe([&] { events += 'u'; });
+        signals.capital_city_changed.Emit(&minor);
+        signals.player_destroyed.Emit(1);
+        check(events == "acca", "rebind takes effect on next emission");
+        transfers.state(minor).transferring = true;
+        signals.city_built.Emit(&minor, true);
+        signals.city_destroyed.Emit(&minor);
+        check(events == "acca", "transfer suppresses both callbacks");
+        transfers.state(minor).transferring = false;
+        signals.city_built.Emit(&minor, false);
+        signals.city_destroyed.Emit(&minor);
+        signals.district_constructed.Emit(&f.district, false);
+        signals.district_destroyed.Emit(&f.district);
+        signals.unit_created.Emit(&first, nullptr);
+        units->GetOnChanged().Subscribe([&] { units.reset(); });
+        signals.unit_destroyed.Emit(&first);
+        signals.unit_destroyed.Emit(&first);
+        check(events == "accattdduu" && !units, "unfiltered invalidation and self-release");
+    }
+    check(signals.capital_city_changed.Empty() && signals.player_destroyed.Empty() &&
+          signals.city_built.Empty() && signals.city_destroyed.Empty() &&
+          signals.district_constructed.Empty() && signals.district_destroyed.Empty() &&
+          signals.unit_created.Empty() && signals.unit_destroyed.Empty() &&
+          f.gameplay.GetCallCount() == calls, "release all listeners without RNG");
+}
 
 void live_teams() {
     VictoryRoster f;
@@ -383,6 +512,8 @@ void resolution_prices() {
 } // namespace
 
 int main() {
+    inferred_owners();
+    live_subjects();
     live_teams();
     capture_streams();
     team_players();

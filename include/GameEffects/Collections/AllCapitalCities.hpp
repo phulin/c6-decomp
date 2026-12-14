@@ -1,34 +1,23 @@
 #pragma once
 
-#include "GameCore/Message/Handle.hpp"
-#include "xp2/types.hpp"
-#include "c6/modifiers/modifiers.hpp"
+#include "c6/modifiers/collections/roster.hpp"
 
 namespace GameEffects::Collections {
 
-class AllCapitalCities : public GameEffects::Collections::SimpleCollection {
+class AllCapitalCities final : public c6::modifiers::collections::RosterCollection {
 public:
-    // XP2 declaration 0x233e120
-    // XP2 declaration 0x233e190
-    virtual ~AllCapitalCities();
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-protected:
-    // XP2 declaration 0x233e1d0
-    virtual bool GetItems(GameEffects::ModifierObjectReferenceList & items);
+    explicit AllCapitalCities(c6::modifiers::collections::Roster&);
+    AllCapitalCities(const AllCapitalCities&) = delete;
+    AllCapitalCities& operator=(const AllCapitalCities&) = delete;
+    ~AllCapitalCities() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool GetItems(c6::modifiers::Objects&) override;
+    bool OnInitialize() override;
+
 private:
-    // XP2 declaration 0x233e400
-    virtual bool OnInitialize(const GameEffects::CollectionParameters & parameters);
-    // XP2 declaration 0x233e540
     void OnPlayerCapitalCityChanged();
-    // XP2 declaration 0x233e550
     void OnPlayerRemovedFromGame();
-public:
-    // XP2 declaration 0x2457d30
-    AllCapitalCities();
-private:
-    GameCore::Message::Handle m_PlayerCapitalCityChangedEventHandle;  // 0x58
-    GameCore::Message::Handle m_PlayerRemovedFromGameEventHandle;  // 0x68
 };
 
 } // namespace GameEffects::Collections

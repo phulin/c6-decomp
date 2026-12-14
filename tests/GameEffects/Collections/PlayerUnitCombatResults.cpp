@@ -1,7 +1,3 @@
 #include "GameEffects/Collections/PlayerUnitCombatResults.hpp"
 
-// XP2 test 0x239fbd0 PlayerUnitCombatResults::~PlayerUnitCombatResults
-// XP2 test 0x239fc30 PlayerUnitCombatResults::~PlayerUnitCombatResults
-// XP2 test 0x239fca0 PlayerUnitCombatResults::OnInitialize
-// XP2 test 0x239fd80 PlayerUnitCombatResults::OnCombatOccurred
-// XP2 test 0x256fb30 PlayerUnitCombatResults::PlayerUnitCombatResults
+// Factory and behavior checks in tests/c6/modifiers/plot_events.cpp.

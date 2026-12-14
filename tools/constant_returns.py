@@ -103,8 +103,9 @@ def verify():
             symbol, = native.symbols[a]
             require(symbol.startswith(methods[a]["owner"] + "::" + method + "("), a)
             local = symbol.replace(DEAL + "::", "c6::deals::Item::").replace("std::__1::", "std::")
-            if method == "GetItems":
-                local = row["implementation"] + "(GameEffects::ModifierObjectReferenceList&)"
+            if method == "GetItems" or (method == "Remove" and local not in entries):
+                # Reconstructed methods accept simulator objects. Require a unique overload.
+                local, = (key for key in entries if key.startswith(row["implementation"] + "("))
             _, size = native.raw[a][0]
             expected = result(original, int(a, 16), size, method)
             actual = result(compiled, *entries[local], method)
