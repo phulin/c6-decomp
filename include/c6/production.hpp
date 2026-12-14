@@ -491,10 +491,11 @@ struct TrainingDefinition {
 struct TagRepository {
     using Id = std::uint32_t;
     using Pair = std::pair<Id, Id>;
-    using IndexVector = std::vector<std::tuple<Id, Id>>;
+    struct TypeDetails { Id hash; std::string kind; };
     std::vector<std::string> type_names{}, tag_names{};
     std::vector<Pair> hash_types{}, type_tags{};
-    std::vector<std::string> type_kinds{}, vocabularies{};
+    std::vector<TypeDetails> type_details{};
+    std::vector<std::string> vocabularies{};
     std::vector<Id> tag_vocabularies{};
     std::vector<Pair> tag_types{};
 
@@ -510,6 +511,17 @@ struct TagRepository {
     bool GetTagIndex(const char* name, Id& index) const;
     bool GetTagLookupId(const char* name, Id& index) const;
     [[nodiscard]] std::span<const Pair> GetTypeTagRange(Id index) const;
+    [[nodiscard]] std::span<const Pair> GetTagTypeRange(Id tag) const;
+    [[nodiscard]] std::vector<Id> GetTaggedTypes(Id tag) const;
+    [[nodiscard]] std::vector<Id> GetTaggedTypes(const char* tag) const;
+    [[nodiscard]] std::vector<Id> GetTaggedTypesByKind(Id tag, const char* kind) const;
+    [[nodiscard]] std::vector<Id> GetTaggedTypesByKind(const char* tag, const char* kind) const;
+    [[nodiscard]] std::vector<Id> GetTypeTags(Id hash) const;
+    [[nodiscard]] std::vector<Id> GetTypeTags(const char* type) const;
+    [[nodiscard]] const char* GetTagName(Id tag) const;
+    [[nodiscard]] std::vector<Id> GetVocabularyTags(const char* vocabulary) const;
+    [[nodiscard]] const char* GetTagVocabulary(Id tag) const;
+    [[nodiscard]] const char* GetTagVocabulary(const char* tag) const;
     [[nodiscard]] bool HasTag(Id hash, Id tag) const;
     [[nodiscard]] bool HasTag(Id hash, const char* tag) const;
     [[nodiscard]] bool HasTag(Id hash, const std::string& tag) const;
@@ -520,38 +532,6 @@ struct TagRepository {
 public:
     // XP2 declaration 0x290dfa0
     void Destruct();
-    // XP2 declaration 0x2d52e00
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypes(GameCore::Tag::Repository::TagLookupId tagId) const;
-    std::vector<unsigned int> GetTaggedTypes(Id tagId) const;
-    // XP2 declaration 0x2d52ec0
-    // DWARF: std::__1::tuple<std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *>, std::__1::__wrap_iter<const std::__1::tuple<unsigned int, unsigned int> *> > GetTagTypeRange(GameCore::Tag::Repository::ContainerIndex tag_index) const;
-    std::tuple<TagRepository::IndexVector::const_iterator, TagRepository::IndexVector::const_iterator> GetTagTypeRange(Id tag_index) const;
-    // XP2 declaration 0x2d52f10
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypes(const char * szTagName) const;
-    std::vector<unsigned int> GetTaggedTypes(const char * szTagName) const;
-    // XP2 declaration 0x2d52f80
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypesByKind(GameCore::Tag::Repository::TagLookupId tagId, const char * szKindName) const;
-    std::vector<unsigned int> GetTaggedTypesByKind(Id tagId, const char * szKindName) const;
-    // XP2 declaration 0x2d530b0
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const;
-    std::vector<unsigned int> GetTaggedTypesByKind(const char * szTagName, const char * szKindName) const;
-    // XP2 declaration 0x2d53110
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTypeTags(GameCore::Tag::Repository::TypeHash typeHash) const;
-    std::vector<unsigned int> GetTypeTags(Id typeHash) const;
-    // XP2 declaration 0x2d53280
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetTypeTags(const char * szTypeName) const;
-    std::vector<unsigned int> GetTypeTags(const char * szTypeName) const;
-    // XP2 declaration 0x2d53350
-    // DWARF: const char * GetTagName(GameCore::Tag::Repository::TagLookupId tagId) const;
-    const char * GetTagName(Id tagId) const;
-    // XP2 declaration 0x2d53560
-    // DWARF: std::__1::vector<unsigned int, std::__1::allocator<unsigned int> > GetVocabularyTags(const char * szVocabularyName) const;
-    std::vector<unsigned int> GetVocabularyTags(const char * szVocabularyName) const;
-    // XP2 declaration 0x2d53670
-    // DWARF: const char * GetTagVocabulary(GameCore::Tag::Repository::TagLookupId tagId) const;
-    const char * GetTagVocabulary(Id tagId) const;
-    // XP2 declaration 0x2d536f0
-    const char * GetTagVocabulary(const char * szTagName) const;
 };
 
 struct CompletionYields {

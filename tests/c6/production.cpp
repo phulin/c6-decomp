@@ -1270,7 +1270,7 @@ void CheckTagConstruction() {
                              {"D", "ALPHA"}, {"A", nullptr}, {"A", "ALPHA"}, {"A", "BETA"}};
     const auto repo = Tags::Construct(types, vocabularies, tags, links);
     using Pairs = std::vector<Tags::Pair>;
-    Check(repo.type_names == std::vector<std::string>{"A", "B", "C"} && repo.type_kinds[2] == "Z" &&
+    Check(repo.type_names == std::vector<std::string>{"A", "B", "C"} && repo.type_details[2].kind == "Z" &&
           repo.hash_types == Pairs{{2, 1}, {100, 0}, {100, 2}} && repo.vocabularies[1] == "TWO" &&
           repo.tag_names == std::vector<std::string>{"ALPHA", "BETA"} &&
           repo.tag_vocabularies == std::vector<Tags::Id>{1, 0}, "type hashes and resolved vocabularies");
@@ -1278,6 +1278,43 @@ void CheckTagConstruction() {
           repo.tag_types == Pairs{{0, 0}, {0, 2}, {1, 0}, {1, 0}} && repo.HasTag("A", "BETA") &&
           !repo.HasTag("B", "BAD"), "sorted forward and reverse links retain duplicates and skip misses");
     Check(Tags::Construct({}, {}, {}, {}).type_tags.empty(), "empty query results");
+}
+
+void CheckTagQueries() {
+    using Tags = c6::TagRepository;
+    using Ids = std::vector<Tags::Id>;
+    const Tags::TypeRow types[]{{"A", UINT32_MAX, "UNIT"}, {"B", 7, "UNIT_AIR"},
+                                {"C", 3, "UNIT"}, {"D", 7, "OTHER"}};
+    const std::string vocabularies[]{"EMPTY", "FIRST", "SECOND"};
+    const Tags::TagRow tags[]{{"ALPHA", "SECOND"}, {"BETA", "FIRST"}, {"GAMMA", "SECOND"}};
+    const Tags::Link links[]{{"C", "ALPHA"}, {"B", "GAMMA"}, {"B", "ALPHA"},
+                             {"A", "ALPHA"}, {"B", "ALPHA"}};
+    auto repo = Tags::Construct(types, vocabularies, tags, links);
+    const auto range = repo.GetTagTypeRange(0);
+    const auto gap = repo.GetTagTypeRange(1);
+    Check(range.data() == repo.tag_types.data() && range.size() == 4 &&
+          gap.empty() && gap.data() == range.data() + 4 && repo.GetTagTypeRange(UINT32_MAX).empty(),
+          "reverse ranges retain the insertion position for a tag without links");
+    Check(repo.GetTaggedTypes(0u) == Ids{UINT32_MAX, 7, 7, 3} &&
+          repo.GetTaggedTypes("GAMMA") == Ids{7} && repo.GetTaggedTypes("BETA").empty() &&
+          repo.GetTaggedTypes("alpha").empty(), "type hashes follow link order including duplicates");
+    Check(repo.GetTaggedTypesByKind(0u, "UNIT") == Ids{UINT32_MAX, 3} &&
+          repo.GetTaggedTypesByKind("ALPHA", "UNIT_AIR") == Ids{7, 7} &&
+          repo.GetTaggedTypesByKind("ALPHA", "unit").empty() &&
+          repo.GetTaggedTypesByKind("UNKNOWN", "UNIT").empty(), "kind must match exactly");
+    Check(repo.GetTypeTags(7u) == Ids{0, 0, 2} && repo.GetTypeTags("B") == Ids{0, 0, 2} &&
+          repo.GetTypeTags("D").empty() && repo.GetTypeTags("UNKNOWN").empty() &&
+          repo.GetTypeTags(8u).empty(), "hash collisions select the first type and retain repeated tags");
+    Check(repo.GetTagName(1) == repo.tag_names[1].c_str() && !repo.GetTagName(3) &&
+          repo.GetTagVocabulary("ALPHA") == repo.vocabularies[2].c_str() &&
+          repo.GetTagVocabulary(1u) == repo.vocabularies[1].c_str() &&
+          !repo.GetTagVocabulary(UINT32_MAX) && !repo.GetTagVocabulary("UNKNOWN"),
+          "tag and vocabulary pointers refer to repository strings");
+    Check(repo.GetVocabularyTags("SECOND") == Ids{0, 2} && repo.GetVocabularyTags("FIRST") == Ids{1} &&
+          repo.GetVocabularyTags("EMPTY").empty() && repo.GetVocabularyTags("second").empty(),
+          "vocabulary scans include tags without linked types");
+    repo.tag_vocabularies[1] = UINT32_MAX;
+    Check(!repo.GetTagVocabulary("BETA"), "vocabulary sentinel produces a null pointer");
 }
 
 void CheckQueueText() {
@@ -3453,6 +3490,7 @@ int main() {
         CheckComponentConstruction();
         CheckDistrictIteration();
         CheckTagConstruction();
+        CheckTagQueries();
         CheckQueueText();
         CheckBuildRequests();
         CheckBuildDispatch();
@@ -3576,14 +3614,3 @@ int main() {
 // XP2 test 0x2c8f5d0 Districts::End
 
 // XP2 test 0x290dfa0 Repository::~Repository
-// XP2 test 0x2d52e00 Repository::GetTaggedTypes
-// XP2 test 0x2d52ec0 Repository::GetTagTypeRange
-// XP2 test 0x2d52f10 Repository::GetTaggedTypes
-// XP2 test 0x2d52f80 Repository::GetTaggedTypesByKind
-// XP2 test 0x2d530b0 Repository::GetTaggedTypesByKind
-// XP2 test 0x2d53110 Repository::GetTypeTags
-// XP2 test 0x2d53280 Repository::GetTypeTags
-// XP2 test 0x2d53350 Repository::GetTagName
-// XP2 test 0x2d53560 Repository::GetVocabularyTags
-// XP2 test 0x2d53670 Repository::GetTagVocabulary
-// XP2 test 0x2d536f0 Repository::GetTagVocabulary

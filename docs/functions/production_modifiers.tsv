@@ -209,12 +209,23 @@ rva	implementation	test	status	limits
 0x2ba60b0	c6::PlayerUnitProduction::ChangeExtraUnitCopyTag	tests/c6/production_modifiers/production_modifiers.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
 0x2d52d40	c6::TagRepository::GetTypeIndex	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Sorted type names.
 0x2d52da0	c6::TagRepository::GetTagIndex	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Sorted tag names.
+0x2d52e00	c6::TagRepository::GetTaggedTypes	tests/c6/production.cpp CheckTagQueries	implemented	Type row hashes in reverse-link order with duplicates.
+0x2d52ec0	c6::TagRepository::GetTagTypeRange	tests/c6/production.cpp CheckTagQueries	implemented	Equal range over tag-indexed links represented as a span.
+0x2d52f10	c6::TagRepository::GetTaggedTypes	tests/c6/production.cpp CheckTagQueries	implemented	Named tag lookup returns an empty vector on a miss.
 0x2d52f70	c6::TagRepository::GetTagLookupId	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Delegates to the name table.
+0x2d52f80	c6::TagRepository::GetTaggedTypesByKind	tests/c6/production.cpp CheckTagQueries	implemented	Exact kind comparison on each linked type.
+0x2d530b0	c6::TagRepository::GetTaggedTypesByKind	tests/c6/production.cpp CheckTagQueries	implemented	Named lookup delegates to the ID overload.
+0x2d53110	c6::TagRepository::GetTypeTags	tests/c6/production.cpp CheckTagQueries	implemented	First type for the hash, retaining repeated tag IDs.
 0x2d531d0	c6::TagRepository::GetTypeIndex	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Sorted hash to type index table.
 0x2d53230	c6::TagRepository::GetTypeTagRange	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Supplied pairs grouped by type index.
+0x2d53280	c6::TagRepository::GetTypeTags	tests/c6/production.cpp CheckTagQueries	implemented	Type name to ordered tag IDs.
+0x2d53350	c6::TagRepository::GetTagName	tests/c6/production.cpp CheckTagQueries	implemented	Borrowed tag name or null outside the table.
 0x2d53390	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Hash and tag index.
 0x2d533e0	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Hash and C string.
 0x2d53420	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Hash and tag string.
 0x2d53470	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Type name and tag index.
 0x2d534c0	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Two C strings.
 0x2d53510	c6::TagRepository::HasTag	tests/c6/production_modifiers/production_modifiers.cpp CheckTagRepository	implemented	Type name and tag string.
+0x2d53560	c6::TagRepository::GetVocabularyTags	tests/c6/production.cpp CheckTagQueries	implemented	First matching vocabulary, then all tag indices in table order.
+0x2d53670	c6::TagRepository::GetTagVocabulary	tests/c6/production.cpp CheckTagQueries	implemented	Borrowed vocabulary or null for an invalid tag or UINT32_MAX vocabulary.
+0x2d536f0	c6::TagRepository::GetTagVocabulary	tests/c6/production.cpp CheckTagQueries	implemented	Named lookup returns null on a miss.
