@@ -171,8 +171,16 @@ and call counts. The recorded inputs already contain the four Q8 operands.
 The tests for calculating these operands, gating retaliation, allocating
 overkill and composing melee damage are instruction-derived synthetic cases.
 So are the live roster, promotion, proposal lifetime and air support tests.
-There was no live engine run or full melee result comparison. The separate
-`tests/damage.py` archive replay checks the existing inner damage routine.
+The separate `tests/damage.py` archive replay checks the inner damage routine.
+
+The [focused live rules comparison](../tests/rules.py) calls the initialized
+XP2 combat rules and compares 5,555 raw Q8 wound penalties across all integer
+damage percentages from 0 through 100. Another 189 rows compare average
+unit damage in both directions. They vary base and modified strength around
+zero independently and probe fractional modifiers near whole points. For
+example, a base of zero raised to 20 by modifiers takes 65 damage against a
+strength of 20. Raising the base to one raw Q8 unit while keeping the same
+total drops damage to 30. These probes exclude RNG and full melee results.
 
 ## Applying unit damage and healing
 

@@ -1,4 +1,5 @@
 #include "c6/calendar.hpp"
+#include "c6/combat.hpp"
 #include "c6/congress/congress.hpp"
 #include "c6/growth.hpp"
 #include "c6/production.hpp"
@@ -51,6 +52,15 @@ int main(int argc, char** argv) {
             for (int i = 0; i < 64; ++i)
                 std::cout << ' ' << ballot.GetPlayerVotes(i);
             std::cout << '\n';
+            break;
+        }
+        case 7:
+            std::cout << c6::combat::GetStrengthReductionForDamage(a, b, c) << '\n';
+            break;
+        case 8: {
+            const c6::combat::Strength unit{a, b}, opponent{c, 0};
+            std::cout << c6::combat::CalculateUnitVsUnitDamage(unit, opponent) << ' '
+                      << c6::combat::CalculateUnitVsUnitDamage(opponent, unit) << '\n';
             break;
         }
         case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {

@@ -38,6 +38,24 @@ def rows():
             for amount in (2**31 - 1, -2**31, 0, 3):
                 yield 6, slot, amount, 0
 
+    # Raw Q8 wound penalties for every HP loss, including mitigation around
+    # full immunity and both the stock multiplier and explicit overrides.
+    for damaged in range(101):
+        for mitigation in (-25, 0, 1, 25, 33, 50, 75, 99, 100, 101, 125):
+            for multiplier in (-1, 0, 5, 10, 15):
+                yield 7, damaged, mitigation, multiplier
+
+    # Average unit damage in both directions. Vary base and modified strength
+    # independently across zero and sample fractional penalties around each
+    # whole point of the stock wounded range.
+    for base in (-1, 0, 1, 10 * 256, 20 * 256, 40 * 256):
+        for total in (-1, 0, 1, 20 * 256):
+            yield 8, base, total - base, 20 * 256
+    for opponent in (10, 20, 30, 45, 60):
+        for penalty in range(11):
+            for offset in (-1, 0, 1):
+                yield 8, 30 * 256, -penalty * 256 + offset, opponent * 256
+
     # Kind 10 + model carries base production, progression parameter and
     # count (or completion percent). Model 7 needs a later era to change cost.
     for base in (-1, 0, 1, 25, 54, 65, 80, 199, 400, 1000):

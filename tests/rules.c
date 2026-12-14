@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #define CALENDAR "_ZN8GameCore4Game8Calendar"
+#define COMBAT "_ZN8GameCore5Rules6Combat8Instance"
 #define ECONOMIC "_ZN8GameCore5Rules8Economic8Instance"
 #define RESOLUTION "8GameCore8Congress10Resolution"
 #define UTILITIES "_ZN8GameCore9Utilities"
@@ -31,6 +32,11 @@ int compare_rules(void *module)
     // The Linux ABI passes these nontrivial Q8 values by address.
     int32_t *(*housing)(int32_t *, const void *, int) =
         dlsym(module, ECONOMIC "26GetHousingSurplusReductionEi");
+    const void *(*get_combat)(void) = dlsym(module, "_ZN8GameCore5Rules6Combat3GetEv");
+    int32_t *(*wounds)(int32_t *, const void *, int, int, int, void *) =
+        dlsym(module, COMBAT "29GetStrengthReductionForDamageEiiiPNS_6Combat7ResultsE");
+    int (*damage)(const void *, const int32_t *, const int32_t *, const int32_t *, const int32_t *, bool) =
+        dlsym(module, COMBAT "25CalculateUnitVsUnitDamageE11FixedPointTILj8EES4_S4_S4_b");
     int (*remaining)(int, const int32_t *, const int32_t *) =
         dlsym(module, UTILITIES "16ComputeTurnsLeftEi11FixedPointTILj8EES2_");
     int (*percent)(int, const int32_t *) =
@@ -71,12 +77,15 @@ int compare_rules(void *module)
         !needed || !happiness || !modifier || !housing || !remaining || !percent)
         return 201;
 
+    if (!get_combat || !wounds || !damage)
+        return 217;
+    const void *combat = get_combat();
     const void *rules = get_rules();
     const unsigned calendar = hash("CALENDAR_STANDARD");
     const unsigned speed = hash("GAMESPEED_STANDARD");
     const unsigned era = hash("ERA_ANCIENT");
     const char *path = getenv("C6_RULES_RESULTS");
-    if (!path || !rules)
+    if (!path || !rules || !combat)
         return 202;
     FILE *out = fopen(path, "wx");
     if (!out)
@@ -125,6 +134,17 @@ int compare_rules(void *module)
             for (int i = 0; i < 64; ++i)
                 fprintf(out, " %d", votes(ballot, i));
             fputc('\n', out);
+            break;
+        }
+        case 7:
+            if (wounds(&reduction, combat, a, b, c, NULL) != &reduction)
+                return 218;
+            fprintf(out, "%d\n", reduction);
+            break;
+        case 8: {
+            const int32_t zero = 0;
+            fprintf(out, "%d %d\n", damage(combat, &a, &b, &c, &zero, true),
+                    damage(combat, &c, &zero, &a, &b, true));
             break;
         }
         case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 18: {
