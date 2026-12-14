@@ -4942,9 +4942,7 @@ int main(int argc, char** argv) {
 // XP2 test 0x20f42d0 GlobalAi::Read
 // XP2 test 0x20f59a0 GlobalAi::GlobalAi
 // XP2 test 0x20f6760 GlobalAi::~GlobalAi
-// XP2 test 0x20f8560 GlobalAi::OnPlayerIntroduced
 // XP2 test 0x20f99d0 GlobalAi::InitArchive
-// XP2 test 0x20f9a10 GlobalAi::InitializeAiSystems
 // XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
 // XP2 test 0x20fb210 GlobalAi::Get
@@ -4954,7 +4952,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x2118e40 GlobalAi::GetGovernorModifierAnalyzers
 // XP2 test 0x2118f90 GlobalAi::GetGovernorPromotionModifierAnalyzers
 // XP2 test 0x2127d20 GlobalAi::GetCommemorationModifierAnalyzers
-// XP2 test 0x2183450 GlobalAi::GetReligiousManager
 // XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
 // XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers
 // XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers

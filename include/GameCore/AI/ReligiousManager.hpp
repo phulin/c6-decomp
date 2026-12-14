@@ -13,26 +13,19 @@ public:
     // XP2 declaration 0x2182a20
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2182a40
     ReligiousManager();
-    // XP2 declaration 0x2182a50
     ~ReligiousManager();
     // XP2 declaration 0x2182a60
     ReligiousManager(GameCore::AI::ReligiousManager && rhs);
     // XP2 declaration 0x2182aa0
     GameCore::AI::ReligiousManager & operator=(GameCore::AI::ReligiousManager && rhs);
-    // XP2 declaration 0x2182b00
     void Initialize();
-    // XP2 declaration 0x2182e80
+    bool empty() const { return m_aPlayerReligious.empty(); }
     void Destroy();
-    // XP2 declaration 0x2182ec0
     GameCore::AI::Religious & GetReligiousAi(GameCore::PlayerTypes player);
-    // XP2 declaration 0x2182f30
     const GameCore::AI::Religious & GetReligiousAi(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x2182fa0
     void OnPlayerIntroduced(GameCore::PlayerTypes ePlayer);
 private:
-    // XP2 declaration 0x2182fb0
     GameCore::AI::Religious & AddReligiousAi(GameCore::PlayerTypes player);
     // XP2 declaration 0x2183120
     void RemoveReligiousAi(GameCore::PlayerTypes player);

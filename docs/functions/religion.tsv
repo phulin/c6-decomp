@@ -132,7 +132,7 @@ rva	implementation	test	status	limits
 0x2b622f0	GameCore::Player::Religion::GetPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
 0x2b62490	GameCore::Player::Religion::GetReligiousPressurePerGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	-
 0x2b624b0	GameCore::Player::Religion::EditPlayer	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-
-0x2b624c0	GameCore::AI::Religious::ChoosePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Only sets the pending flag, later AI activation external
+0x2b624c0	GameCore::AI::Religious::ChoosePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Set the manager-owned m_mustFoundPantheon flag. The stock selector uses alive majors and the later choice stays external.
 0x2b625c0	GameCore::City::Religion::IsReligionIgnorePressure	tests/GameCore/Player/Religion.cpp incoming_and_forecast	implemented	Reads city flag
 0x2b625d0	GameCore::Player::Religion::GetSpreadDistance	tests/GameEffects/Effects/Religion.cpp pressure	implemented	-
 0x2b82780	Simulation::Religion::ReligionStats::GetNumCitiesFollowingReligion	tests/GameCore/Player/Religion.cpp belief_yields	implemented	Ordered cities of ever-alive players

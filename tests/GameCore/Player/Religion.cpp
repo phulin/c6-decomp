@@ -2,6 +2,15 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "ConstructionFixture.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/BeliefClass.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 
 #include <iostream>
 #include <limits>
@@ -224,8 +233,9 @@ void pantheon_eligibility() {
     check(!p.CanCreatePantheon(false, f.game, f.world), "founded religion");
     p.id = f.world.pantheon_player = 6;
     check(p.CanCreatePantheon(false, f.game, f.world), "type zero does not block");
-    p.ai.ChoosePantheon();
-    check(p.ai.pantheon_pending && f.state.GetActivePantheon(f.world) == none, "queue AI choice only");
+    GameCore::AI::Religious ai;
+    ai.ChoosePantheon();
+    check(ai.pantheonPending() && f.state.GetActivePantheon(f.world) == none, "queue AI choice only");
 }
 
 void found_pantheon() {
@@ -544,8 +554,115 @@ void turn_spread() {
     check(far.entries.back().type == 0, "created type zero still spreads");
 }
 
+void religious_ai() {
+    using namespace GameCore;
+    using Priority = AI::Control::ControlPriority;
+    Simulation::Test::DefinitionContext context;
+    context.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+    auto& game = context.game;
+    AI::Control::Manager control;
+    AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame active(&global);
+    Fixture f;
+    Simulation::World::Religion world;
+    active.components.religion_index = active.components.GetComponentCount();
+    active.components.AddComponent(std::make_unique<GameReligionComponent>(f.game, world), "GameReligion");
+    for (int id : {63, 4, 1, 62}) {
+        auto& player = game.players[id];
+        player.id = id;
+        player.game = &game;
+        player.ever_alive = true;
+        context.processor.players[id].valid = true;
+        auto& slot = context.config.slots[id];
+        slot.SetAsAI();
+        slot.level = id == 63 ? Simulation::Initialization::barbarian :
+                     id == 62 ? Simulation::Initialization::free_cities :
+                     id == 4 ? minor_level : Simulation::Initialization::major;
+    }
+    game.lists.majors = {1};
+    game.lists.minors = {4};
+    game.lists.free = {62};
+    game.lists.barbarians = {63};
+    auto& minor = game.players[4];
+    minor.ai_control = &control;
+    control.owner = &minor;
+    control.players = game.player_view.storage;
+    auto& manager = active.game.GetGlobalAi().GetReligiousManager();
+    const auto before = game.gameplay;
+    const auto sync = active.game.gameplay;
+    global.InitializeAiSystems();
+    auto& ai = minor.GetReligiousAI();
+    const auto& readonly = std::as_const(minor);
+    check(ai.GetOwner() == PlayerTypes{4} && &readonly.GetReligiousAI() == &ai &&
+          &std::as_const(manager).GetReligiousAi(PlayerTypes{4}) == &ai &&
+          manager.GetReligiousAi(PlayerTypes{-1}).GetOwner() == PlayerTypes{1} &&
+          std::as_const(manager).GetReligiousAi(PlayerTypes{60}).GetOwner() == PlayerTypes{1} &&
+          game.players[62].GetReligiousAI().GetOwner() == PlayerTypes{62} &&
+          game.players[63].GetReligiousAI().GetOwner() == PlayerTypes{63},
+          "all owner groups, both player overloads and the native first-entry fallback");
+    check(ai.GetAutoArchive().GetID() == Player::ComponentID{4, 0x39, 0}.GetBits() &&
+          !ai.IsReligionComplete() && ai.GetFavoredReligion() == ReligionTypes{-1} &&
+          minor.GetSignals().do_turn.size() == 1 && control.update.size() == 1,
+          "participant archive and single player and control subscriptions");
+    manager.OnPlayerIntroduced(PlayerTypes{-1});
+    manager.OnPlayerIntroduced(PlayerTypes{4});
+    check(&ai == &minor.GetReligiousAI() && control.update.size() == 1, "duplicate introduction keeps the original object");
+    ai.SetFavoredReligion(ReligionTypes{9});
+    ai.yieldPriorityBoosts()[5].raw = 35;
+    ai.yieldPriorityBoosts()[1].raw = -24;
+    ai.DoTurnActivate(Priority{1}, true);
+    control.DoTurnActivate(false, game.gameplay);
+    check(!ai.IsReligionComplete() && ai.GetFavoredReligion() == ReligionTypes{9} &&
+          ai.DoTurn(Priority{1}) && ai.YieldBonus(YieldTypes{5}).raw == 35,
+          "priority mismatch and resumed activation leave state intact");
+    control.DoTurnActivate(true, game.gameplay);
+    check(ai.IsReligionComplete() && ai.GetFavoredReligion() == ReligionTypes{1} &&
+          ai.YieldBonus(YieldTypes{5}).raw == 35, "first activation sees an empty belief list and the registered founder");
+    control.DoTurn(true, game.gameplay);
+    check(control.IsDoneTurn() && !ai.YieldBonus(YieldTypes{5}).raw && ai.YieldBonus(YieldTypes{1}).raw == -24,
+          "control poll clears only faith on the minor path");
+    auto& tribe = game.players[63].GetReligiousAI();
+    tribe.yieldPriorityBoosts()[5].raw = -100;
+    check(tribe.DoTurn(Priority{2}) && !tribe.YieldBonus(YieldTypes{5}).raw, "barbarian ends before major orders");
+    auto poll = control.update.front();
+    manager.Destroy();
+    check(manager.empty() && control.update.empty() && minor.GetSignals().do_turn.empty() &&
+          minor.GetSignals().turn_activate.Empty() && poll(2), "teardown revokes cached and player slots");
+    auto& rows = const_cast<Definition::BeliefCollection&>(context.context.m_pkDefinitions->GetBeliefDefinitions());
+    Definition::BeliefClass type;
+    type.SetCollectionIndex(3);
+    auto row = std::make_unique<Definition::Belief>();
+    row->SetCollectionIndex(0);
+    row->SetBeliefClassTypeReference(&type);
+    rows.push_back(std::move(row));
+    AI::BeliefAnalysis analysis;
+    analysis.Initialize(BeliefTypes{0}, &minor);
+    AI::BeliefAnalysis moved(std::move(analysis));
+    check(moved.GetBelief() == BeliefTypes{0} && moved.GetBeliefClass() == BeliefClassTypes{3} &&
+          moved.GetBonus().raw == -256 && !moved.IsTaken() && analysis.GetBelief() == BeliefTypes{-1},
+          "belief owner initialization and move retain class, default bonus and availability");
+    global.OnPlayerIntroduced(&minor, PlayerIntroductionTypes{0});
+    control.DoTurnActivate(true, game.gameplay);
+    check(!minor.GetReligiousAI().IsReligionComplete() && poll(2) && control.update.size() == 1,
+          "available belief keeps the reintroduced owner incomplete");
+    manager.Destroy();
+    check(game.gameplay.GetSeed() == before.GetSeed() && game.gameplay.GetCallCount() == before.GetCallCount() &&
+          active.game.gameplay.GetSeed() == sync.GetSeed() && active.game.gameplay.GetCallCount() == sync.GetCallCount(),
+          "owner registration, activation and polling consume no gameplay RNG");
+}
+
 void religion_activation() {
     FaithFixture f;
+    Simulation::Test::DefinitionContext context;
+    GameCore::AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame active(&global);
+    auto& player = context.game.players[1];
+    player.id = 1;
+    player.game = &context.game;
+    context.processor.players[1].valid = true;
+    context.game.lists.majors = {1};
+    global.InitializeAiSystems();
+    f.owner.parent = &player;
     auto& p = f.owner;
     p.id = 1;
     auto& state = f.world.players.at(p.id);
@@ -561,14 +678,15 @@ void religion_activation() {
     f.state.SetNextReligionDirty();
     p.DoReligion(f.game, f.in, f);
     check(f.events == "U0SCFPRB" && state.GetFaithBalance() == 6400 &&
-          p.ai.pantheon_pending && !state.HasCreatedPantheon() && !f.state.turns,
+          player.GetReligiousAI().pantheonPending() && !state.HasCreatedPantheon() && !f.state.turns,
           "preview, write, pending choice, unconditional forecast and notifications");
     f.events.clear();
-    p.ai.pantheon_pending = false;
+    global.GetReligiousManager().Destroy();
+    global.InitializeAiSystems();
     f.in.is_human = true;
     f.alter_on_signal = true;
     p.DoReligion(f.game, f.in, f);
-    check(!p.ai.pantheon_pending && state.GetFaithBalance() == 6406 &&
+    check(!player.GetReligiousAI().pantheonPending() && state.GetFaithBalance() == 6406 &&
           f.projected == 6401 && f.events == "SCFPRB",
           "single yield evaluation, live balance after callback, no human AI");
     f.world.DoTurn(order);
@@ -578,12 +696,12 @@ void religion_activation() {
     f.in.in_anarchy = true;
     f.events.clear();
     p.DoReligion(f.game, f.in, f);
-    check(!p.ai.pantheon_pending && f.events == "PRB", "no rotation eligibility, still checks choices");
+    check(!player.GetReligiousAI().pantheonPending() && f.events == "PRB", "no rotation eligibility, still checks choices");
 
     f.world.pantheon_player = p.id;
     state.pantheon = 15;
     p.DoReligion(f.game, f.in, f);
-    check(!p.ai.pantheon_pending, "existing pantheon prevents AI request");
+    check(!player.GetReligiousAI().pantheonPending(), "existing pantheon prevents AI request");
 
     p.id = 5;
     f.state.majority = 2;
@@ -1093,6 +1211,7 @@ int main() {
         faith_purchases();
         faith_notifications();
         turn_spread();
+        religious_ai();
         religion_activation();
         granary_and_population();
         allocation();
@@ -1107,24 +1226,11 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x20ddec0 Religious::GetFavoredReligion
-// XP2 test 0x2171d60 Religious::Initialize
-// XP2 test 0x2171ea0 Religious::InitializeBeliefAnalyzers
-// XP2 test 0x2172470 Religious::Religious
-// XP2 test 0x2172b00 Religious::~Religious
-// XP2 test 0x2172c20 Religious::~Religious
-// XP2 test 0x2172c40 Religious::InitializeArchive
-// XP2 test 0x2172cb0 Religious::InitializeSignals
 // XP2 test 0x2173190 Religious::InitializePostLoad
-// XP2 test 0x21731e0 Religious::Uninitialize
 // XP2 test 0x21733a0 Religious::ChoosePantheonBelief
 // XP2 test 0x21734a0 Religious::TryPurchaseUnit
 // XP2 test 0x2173700 Religious::TryPurchaseBuilding
-// XP2 test 0x21738a0 Religious::GetOwner
 // XP2 test 0x21738b0 Religious::GetBestCityForMissionary
-// XP2 test 0x2173990 Religious::DoTurnActivate
-// XP2 test 0x2173ee0 Religious::DoTurn
 // XP2 test 0x2174670 Religious::OnReligionCreated
 // XP2 test 0x2174a00 Religious::OnReligiousBeliefAdded
 // XP2 test 0x2174bb0 Religious::ReceiveContract
@@ -1135,9 +1241,6 @@ int main() {
 // XP2 test 0x2175d90 Religious::PurchaseGreatPeople
 // XP2 test 0x21760c0 Religious::LogBeliefAnalyzers
 // XP2 test 0x21761c0 Religious::PostAutoArchiveCreate
-// XP2 test 0x2183460 Religious::GetAutoArchive
-// XP2 test 0x21d6410 Religious::IsReligionComplete
-// XP2 test 0x2ca03e0 Religious::SetFavoredReligion
 
 // XP2 test 0x28af250 Religion::operator=
 // XP2 test 0x28c2c50 Religion::~Religion

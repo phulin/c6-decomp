@@ -14,6 +14,7 @@
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
+#include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -625,6 +626,7 @@ public:
 private:
     VictorySupportFunctions m_victorySupport; // 0x3b8
     std::unique_ptr<DiplomaticActionEvaluators> m_diplomaticActionEvaluators; // 0x3e0
+    ReligiousManager m_religiousManager; // 0x408
 public:
     GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
@@ -727,11 +729,9 @@ public:
     // XP2 declaration 0x20f6760
     void Destruct();
     void Initialize();
-    // XP2 declaration 0x20f8560
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
     // XP2 declaration 0x20f99d0
     void InitArchive();
-    // XP2 declaration 0x20f9a10
     void InitializeAiSystems();
     void InitializeAnalyzers();
     void InitializeModifierAnalyzers();
@@ -791,7 +791,6 @@ public:
     Lists::Handler<int>& GetTacticsMoveHandler();
     Lists::Handler<int>& GetHomelandMoveHandler();
     GameCore::AI::Operation::OperationConditionFunctions & GetOperationsSupport();
-    // XP2 declaration 0x2183450
     GameCore::AI::ReligiousManager & GetReligiousManager();
     Lists::Handler<bool>& GetTechsHandler();
     const GameCore::AI::UnitEfficiencyManager & GetUnitEfficiencyManager() const;

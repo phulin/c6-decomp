@@ -557,7 +557,7 @@ void test_hotseat_camps() {
               manager.control->IsInitialized() && manager.control->owner == &owner &&
               manager.control->controllers.size() == 2 && owner.roster && owner.m_pkHomelandAI && owner.m_pkTacticalAI &&
               owner.GetHomelandAI().IsInitialized() && owner.GetTacticalAI().IsInitialized() &&
-              owner.GetSignals().do_turn.size() == 2 && units.barbarians == &manager,
+              owner.GetSignals().do_turn.size() == 3 && units.barbarians == &manager,
               "camp scenario binds both unit controllers and the live tribe manager");
         const auto& targets = owner.GetTargets();
         // Scouts already have their role when placement grants sight, before priority 4 collects targets.
@@ -660,7 +660,7 @@ void test_hotseat_camps() {
                     check(&GameCore::AI::GlobalAi::Get() == &game.game.GetGlobalAi() &&
                           ids.MOVE_EXPLORE == GameCore::AI::MoveType{1} &&
                           ids.MOVE_WANDER_NEAR_CAMP == GameCore::AI::MoveType{11} &&
-                          owner.GetSignals().do_turn.size() == 2 && same_random(before, game.game.gameplay),
+                          owner.GetSignals().do_turn.size() == 3 && same_random(before, game.game.gameplay),
                           "nested teardown preserves the spawning game's move bindings, signals and random stream");
                 }
                 check(GameCore::AI::GlobalAi::GetLeaderType(&owner) == GameCore::LeaderTypes{0},

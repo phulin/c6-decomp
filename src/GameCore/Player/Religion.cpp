@@ -13,6 +13,9 @@
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Simulation/UnitAiTurns.hpp"
 
 #include <algorithm>
 #include <limits>
@@ -599,7 +602,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2b624c0
 void Religious::ChoosePantheon() {
-    pantheon_pending = true;
+    m_mustFoundPantheon.edit() = true;
 }
 
 } // namespace GameCore::AI
@@ -926,7 +929,7 @@ void Religion::DoReligion(const GameCore::Game::Religion& game, const Simulation
     ChangeFaithBalance(delta, in.world, effects);
     if (!in.world.players.at(id).HasCreatedPantheon() &&
         CanCreatePantheon(true, game, in.world) && !in.is_human) {
-        ai.ChoosePantheon();
+        EditPlayer().GetReligiousAI().ChoosePantheon();
     }
     SpreadMyReligion(game);
     game.UpdateNextReligionForCities();
@@ -1391,13 +1394,9 @@ void Religion::RecomputeNextReligion(const GameCore::Game::Religion& game) {
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20ddec0
+// Linux XP2 RVA 0x20ddec0
 GameCore::ReligionTypes Religious::GetFavoredReligion() const {
-    /* XP2 assembly
-    0x20ddec0: mov    eax,DWORD PTR [rdi+0xe8]
-    0x20ddec6: ret
-    */
-    ::xp2::unimplemented(0x20ddec0);
+    return m_favoredReligion.m_value;
 }
 
 // Linux XP2 RVA 0x2127fa0
@@ -1407,7 +1406,7 @@ FixedPointT<8> Religious::YieldBonus(GameCore::YieldTypes yield) const {
     return index < boosts.size() ? boosts[index] : FixedPointT<8>{};
 }
 
-// XP2 pending 0x2171d60
+// Linux XP2 RVA 0x2171d60
 bool Religious::Initialize(GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x2171d60: push   rbp
@@ -1488,57 +1487,34 @@ bool Religious::Initialize(GameCore::Player::Instance * player) {
     0x2171e9b: pop    rbp
     0x2171e9c: ret
     */
-    ::xp2::unimplemented(0x2171d60);
+    m_player = player;
+    InitializeArchive();
+    InitializeSignals();
+    InitializeBeliefAnalyzers();
+    m_favoredReligion.edit() = ReligionTypes{-1};
+    m_mustFoundPantheon.edit() = false;
+    m_isReligionComplete.edit() = false;
+    m_onlyConvertOwnCities.edit() = false;
+    const auto count = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+        ? Definitions::GetYieldDefinitions().GetCount() : 0u;
+    // Partial host catalogs can omit the six stock yields, including faith (5).
+    m_yieldPriorityBoost.edit().assign(std::max<unsigned>(count, 6u), FixedPoint{0});
+    m_isInitialized.edit() = true;
+    return m_isInitialized.m_value;
 }
 
-// XP2 pending 0x2171ea0
+// Linux XP2 RVA 0x2171ea0
 void Religious::InitializeBeliefAnalyzers() {
-    /* XP2 assembly
-    0x2171ea0: push   r15
-    0x2171ea2: push   r14
-    0x2171ea4: push   r12
-    0x2171ea6: push   rbx
-    0x2171ea7: push   rax
-    0x2171ea8: mov    r14,rdi
-    0x2171eab: call   1ea46f0 <GameCore::Definitions::GetBeliefDefinitions()@plt>
-    0x2171eb0: mov    rdi,rax
-    0x2171eb3: call   1f3dfb0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Belief>::GetCount() const@plt>
-    0x2171eb8: mov    ebx,eax
-    0x2171eba: lea    r15,[r14+0x160]
-    0x2171ec1: mov    rdi,r15
-    0x2171ec4: call   1e15cd0 <FAutoVariable<Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2171ec9: mov    r12d,ebx
-    0x2171ecc: mov    rdi,rax
-    0x2171ecf: mov    rsi,r12
-    0x2171ed2: call   1eca560 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x2171ed7: test   ebx,ebx
-    0x2171ed9: je     2171f0d
-    0x2171edb: xor    ebx,ebx
-    0x2171edd: nop    DWORD PTR [rax]
-    0x2171ee0: mov    rdi,r15
-    0x2171ee3: call   1e15cd0 <FAutoVariable<Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Religious>::edit()@plt>
-    0x2171ee8: mov    rdi,rax
-    0x2171eeb: mov    rsi,rbx
-    0x2171eee: call   1e03730 <Types::Vector<GameCore::AI::BeliefAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2171ef3: mov    rdx,QWORD PTR [r14+0xa0]
-    0x2171efa: mov    rdi,rax
-    0x2171efd: mov    esi,ebx
-    0x2171eff: call   1f31600 <GameCore::AI::BeliefAnalysis::Initialize(GameCore::BeliefTypes, GameCore::Player::Instance const*)@plt>
-    0x2171f04: add    rbx,0x1
-    0x2171f08: cmp    r12,rbx
-    0x2171f0b: jne    2171ee0
-    0x2171f0d: add    rsp,0x8
-    0x2171f11: pop    rbx
-    0x2171f12: pop    r12
-    0x2171f14: pop    r14
-    0x2171f16: pop    r15
-    0x2171f18: ret
-    */
-    ::xp2::unimplemented(0x2171ea0);
+    const auto count = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+        ? Definitions::GetBeliefDefinitions().GetCount() : 0u;
+    auto& beliefs = m_beliefAnalyzers.edit();
+    beliefs.resize(count);
+    for (unsigned i = 0; i < count; ++i)
+        beliefs[i].Initialize(static_cast<BeliefTypes>(i), m_player);
 }
 
-// XP2 pending 0x2172470
-void Religious::Construct() {
+// Linux XP2 RVA 0x2172470
+Religious::Religious() {
     /* XP2 assembly
     0x2172470: push   rbp
     0x2172471: push   r15
@@ -1883,12 +1859,11 @@ void Religious::Construct() {
     0x2172ae8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
     0x2172aed: jmp    217295b
     */
-    ::xp2::unimplemented(0x2172470);
 }
 
-// XP2 pending 0x2172b00
-// XP2 pending 0x2172c20
-void Religious::Destruct() {
+// Linux XP2 RVA 0x2172c20
+// Linux XP2 RVA 0x2172b00
+Religious::~Religious() {
     /* XP2 assembly
     0x2172b00: push   rbx
     0x2172b01: mov    rbx,rdi
@@ -1943,57 +1918,16 @@ void Religious::Destruct() {
     0x2172c1a: pop    rbx
     0x2172c1b: jmp    1e50f50 <GameCore::AI::IReligious::~IReligious()@plt>
     */
-    /* XP2 assembly
-    0x2172c20: push   rbx
-    0x2172c21: mov    rbx,rdi
-    0x2172c24: call   1f90120 <GameCore::AI::Religious::~Religious()@plt>
-    0x2172c29: mov    rdi,rbx
-    0x2172c2c: pop    rbx
-    0x2172c2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2172b00);
 }
 
-// XP2 pending 0x2172c40
+// Linux XP2 RVA 0x2172c40
 void Religious::InitializeArchive() {
-    /* XP2 assembly
-    0x2172c40: push   r14
-    0x2172c42: push   rbx
-    0x2172c43: push   rax
-    0x2172c44: mov    rbx,rdi
-    0x2172c47: lea    r14,[rbx+0x8]
-    0x2172c4b: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2172c52: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x2172c57: test   al,al
-    0x2172c59: je     2172c96
-    0x2172c5b: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2172c62: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2172c67: mov    rbx,rsp
-    0x2172c6a: xor    edx,edx
-    0x2172c6c: mov    ecx,0x39
-    0x2172c71: mov    rdi,rbx
-    0x2172c74: mov    esi,eax
-    0x2172c76: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x2172c7b: mov    rdi,rbx
-    0x2172c7e: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x2172c83: mov    rdi,r14
-    0x2172c86: mov    rsi,rax
-    0x2172c89: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2172c8e: add    rsp,0x8
-    0x2172c92: pop    rbx
-    0x2172c93: pop    r14
-    0x2172c95: ret
-    0x2172c96: mov    esi,0xffffffff
-    0x2172c9b: mov    rdi,r14
-    0x2172c9e: add    rsp,0x8
-    0x2172ca2: pop    rbx
-    0x2172ca3: pop    r14
-    0x2172ca5: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x2172c40);
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x39, 0}.GetBits()
+        : UINT32_MAX);
 }
 
-// XP2 pending 0x2172cb0
+// Linux XP2 RVA 0x2172cb0
 void Religious::InitializeSignals() {
     /* XP2 assembly
     0x2172cb0: push   r15
@@ -2278,7 +2212,16 @@ void Religious::InitializeSignals() {
     0x2173182: mov    rdi,rbx
     0x2173185: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x2172cb0);
+    if (!m_player->game || !m_player->ai_control) return;
+    const auto& slot = m_player->game->GetConfiguration(m_player->GetID());
+    if (!slot.IsMinor() && slot.level != Simulation::Initialization::barbarian &&
+        !m_player->IsFreeCities(m_player->game->config)) return;
+    if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
+    // The manager owns this receiver. Control caches its poll separately at
+    // 0x201e21e, while the host already dispatches activation via turn_activate.
+    turns_ = std::make_unique<Simulation::UnitAiTurns<Religious>>(*m_player, *this, nullptr);
+    m_turnActivatedSignal = turns_->activate();
+    m_doTurnSignal = turns_->update();
 }
 
 // XP2 pending 0x2173190
@@ -2312,7 +2255,7 @@ void Religious::InitializePostLoad() {
     ::xp2::unimplemented(0x2173190);
 }
 
-// XP2 pending 0x21731e0
+// Linux XP2 RVA 0x21731e0
 void Religious::Uninitialize() {
     /* XP2 assembly
     0x21731e0: push   r14
@@ -2400,7 +2343,13 @@ void Religious::Uninitialize() {
     0x217339c: pop    r14
     0x217339e: ret
     */
-    ::xp2::unimplemented(0x21731e0);
+    m_beliefAnalyzers.edit().clear();
+    m_yieldPriorityBoost.edit().clear();
+    m_turnActivatedSignal.Unsubscribe();
+    m_doTurnSignal.Unsubscribe();
+    turns_.reset();
+    m_player = nullptr;
+    m_isInitialized.edit() = false;
 }
 
 // XP2 pending 0x21733a0
@@ -2774,13 +2723,9 @@ bool Religious::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::B
     ::xp2::unimplemented(0x2173700);
 }
 
-// XP2 pending 0x21738a0
+// Linux XP2 RVA 0x21738a0
 GameCore::PlayerTypes Religious::GetOwner() const {
-    /* XP2 assembly
-    0x21738a0: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x21738a7: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    ::xp2::unimplemented(0x21738a0);
+    return PlayerTypes{m_player->GetID()};
 }
 
 // XP2 pending 0x21738b0
@@ -2850,7 +2795,7 @@ GameCore::PlotCoord Religious::GetBestCityForMissionary(const GameCore::Unit::In
     ::xp2::unimplemented(0x21738b0);
 }
 
-// XP2 pending 0x2173990
+// Linux XP2 RVA 0x2173990
 void Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x2173990: push   rbp
@@ -3197,10 +3142,26 @@ void Religious::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     0x2173ed7: mov    rdi,rbp
     0x2173eda: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x2173990);
+    if (priority != m_priority.m_value || !firstActivation) return;
+    // Stock pantheon rotation only queues majors. Their choice is external.
+    if (!m_isReligionComplete.m_value) {
+        m_isReligionComplete.edit() = true;
+        for (const auto& belief : m_beliefAnalyzers.m_value) {
+            if (!belief.IsTaken()) {
+                m_isReligionComplete.edit() = false;
+                break;
+            }
+        }
+    }
+    const auto* game = Context::Globals::GetGame();
+    const auto* religion = game && game->components ? Game::Religion::Get(*game->components) : nullptr;
+    if (!religion) return;
+    if (const auto* founded = religion->GetReligionCreatedByPlayer(m_player->GetID())) {
+        m_favoredReligion.edit() = ReligionTypes{founded->type};
+    }
 }
 
-// XP2 pending 0x2173ee0
+// Linux XP2 RVA 0x2173ee0
 bool Religious::DoTurn(GameCore::AI::Control::ControlPriority priority) {
     /* XP2 assembly
     0x2173ee0: push   rbp
@@ -3663,7 +3624,12 @@ bool Religious::DoTurn(GameCore::AI::Control::ControlPriority priority) {
     0x2174665: mov    rdi,rbx
     0x2174668: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x2173ee0);
+    if (priority != m_priority.m_value) return true;
+    m_yieldPriorityBoost.edit().at(5) = FixedPoint{0};
+    const auto& slot = m_player->game->GetConfiguration(m_player->GetID());
+    if (slot.IsHuman() || !slot.IsMajor()) return true;
+    // Major civilization orders are external.
+    return true;
 }
 
 // XP2 pending 0x2174670
@@ -5386,36 +5352,19 @@ void Religious::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
     ::xp2::unimplemented(0x21761c0);
 }
 
-// XP2 pending 0x2183460
+// Linux XP2 RVA 0x2183460
 FAutoArchive & Religious::GetAutoArchive() {
-    /* XP2 assembly
-    0x2183460: lea    rax,[rdi+0x8]
-    0x2183464: ret
-    */
-    ::xp2::unimplemented(0x2183460);
+    return m_syncArchive;
 }
 
-// XP2 pending 0x21d6410
+// Linux XP2 RVA 0x21d6410
 bool Religious::IsReligionComplete() const {
-    /* XP2 assembly
-    0x21d6410: mov    al,BYTE PTR [rdi+0x118]
-    0x21d6416: ret
-    */
-    ::xp2::unimplemented(0x21d6410);
+    return m_isReligionComplete.m_value;
 }
 
-// XP2 pending 0x2ca03e0
+// Linux XP2 RVA 0x2ca03e0
 void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
-    /* XP2 assembly
-    0x2ca03e0: push   rax
-    0x2ca03e1: mov    DWORD PTR [rsp+0x4],esi
-    0x2ca03e5: add    rdi,0xd8
-    0x2ca03ec: lea    rsi,[rsp+0x4]
-    0x2ca03f1: call   1f3e3d0 <void CopyAssignment<GameCore::ReligionTypes, FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious> >(FAutoVariable<GameCore::ReligionTypes, GameCore::AI::Religious>&, GameCore::ReligionTypes const&)@plt>
-    0x2ca03f6: pop    rax
-    0x2ca03f7: ret
-    */
-    ::xp2::unimplemented(0x2ca03e0);
+    m_favoredReligion.edit() = rel;
 }
 
 } // namespace GameCore::AI

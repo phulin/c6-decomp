@@ -762,6 +762,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             Factory::Edit().Initialize();
         }
         if (scouts) scouts->initialize();
+        global_ai.InitializeAiSystems();
     } catch (...) {
         scouts.reset();
         components.UninitializeComponents();

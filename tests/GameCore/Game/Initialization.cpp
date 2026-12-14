@@ -3267,4 +3267,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2b31ab0 Instance::GetCivilizationDescription
 // XP2 test 0x2b32ae0 Instance::GetEspionageAI
 // XP2 test 0x2b32b20 Instance::GetEspionageAI
-// XP2 test 0x2b32ba0 Instance::GetReligiousAI

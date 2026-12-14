@@ -1304,6 +1304,10 @@ void Initializer::InitializePlayers() {
 // Linux XP2 RVA 0x29f5830
 void Initializer::InitializeAISystems() {
     effects.Run(Step::global_ai_systems);
+    if (auto* active = GameCore::Context::Globals::GetGame();
+        active && active->HasGlobalAi() && active->GetGlobalAi().IsInitialized() &&
+        GameCore::Context::Globals::GetContext() && &GameCore::Context::Globals::GetContext()->stream.game == this)
+        active->GetGlobalAi().InitializeAiSystems();
     for (Id id : lists.alive) effects.Run(Step::ai_post_load, id);
     for (Id id : lists.barbarians) {
         for (Id other : lists.ever_alive) {
@@ -3677,54 +3681,14 @@ const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
 
 // Linux XP2 RVA 0x2b32b60
 GameCore::AI::Religious & Instance::GetReligiousAI() {
-    /* XP2 assembly
-    0x2b32b60: push   r14
-    0x2b32b62: push   rbx
-    0x2b32b63: push   rax
-    0x2b32b64: mov    r14,rdi
-    0x2b32b67: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2b32b6c: mov    rdi,rax
-    0x2b32b6f: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2b32b74: mov    rdi,rax
-    0x2b32b77: call   1e267a0 <GameCore::AI::GlobalAi::GetReligiousManager()@plt>
-    0x2b32b7c: mov    rbx,rax
-    0x2b32b7f: mov    rdi,r14
-    0x2b32b82: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2b32b87: mov    rdi,rbx
-    0x2b32b8a: mov    esi,eax
-    0x2b32b8c: call   1e2ab80 <GameCore::AI::ReligiousManager::GetReligiousAi(GameCore::PlayerTypes)@plt>
-    0x2b32b91: add    rsp,0x8
-    0x2b32b95: pop    rbx
-    0x2b32b96: pop    r14
-    0x2b32b98: ret
-    */
-    return EditReligion()->ai;
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetReligiousManager();
+    return manager.GetReligiousAi(PlayerTypes{GetID()});
 }
 
-// XP2 pending 0x2b32ba0
+// Linux XP2 RVA 0x2b32ba0
 const GameCore::AI::Religious & Instance::GetReligiousAI() const {
-    /* XP2 assembly
-    0x2b32ba0: push   r14
-    0x2b32ba2: push   rbx
-    0x2b32ba3: push   rax
-    0x2b32ba4: mov    r14,rdi
-    0x2b32ba7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2b32bac: mov    rdi,rax
-    0x2b32baf: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2b32bb4: mov    rdi,rax
-    0x2b32bb7: call   1e267a0 <GameCore::AI::GlobalAi::GetReligiousManager()@plt>
-    0x2b32bbc: mov    rbx,rax
-    0x2b32bbf: mov    rdi,r14
-    0x2b32bc2: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2b32bc7: mov    rdi,rbx
-    0x2b32bca: mov    esi,eax
-    0x2b32bcc: call   1e2ab80 <GameCore::AI::ReligiousManager::GetReligiousAi(GameCore::PlayerTypes)@plt>
-    0x2b32bd1: add    rsp,0x8
-    0x2b32bd5: pop    rbx
-    0x2b32bd6: pop    r14
-    0x2b32bd8: ret
-    */
-    ::xp2::unimplemented(0x2b32ba0);
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetReligiousManager();
+    return manager.GetReligiousAi(PlayerTypes{GetID()});
 }
 
 // Linux XP2 RVA 0x2cd3630

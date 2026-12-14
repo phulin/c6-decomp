@@ -5838,7 +5838,7 @@ void threats() {
     check(!trees.FindById(originalTree) && !military.GetOperation(0x10000) && f.control.controllers.empty(),
           "tree destruction retires the attached operation");
     a.eventTrees()[5] = none;
-    Simulation::Test::DefinitionContext context;
+    Simulation::Test::DefinitionContext context(f.game);
     context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto& pseudo = const_cast<GameCore::Definition::PseudoYieldCollection&>(
         context.context.m_pkDefinitions->GetPseudoYieldDefinitions());
@@ -5869,8 +5869,12 @@ void threats() {
     const auto base = GameCore::PseudoYieldTypes(1);
     auto& victory = strategic.victoryStrategy();
     auto& economy = player.GetEconomicAI();
+    GameCore::AI::GlobalAi global;
+    treeGame.game.global_ai = &global;
+    f.turns.players[0].valid = true;
+    global.GetReligiousManager().OnPlayerIntroduced(GameCore::PlayerTypes{0});
     auto& religion = player.GetReligiousAI();
-    check(&economy == &m.economy && &religion == &f.roster.grants.religion.ai &&
+    check(&economy == &m.economy && &religion == &global.GetReligiousManager().GetReligiousAi(GameCore::PlayerTypes{0}) &&
           player.GetGrandStrategicAI().GetUnitPriorityBoost(GameCore::UnitTypes(1)) == -3 &&
           !strategic.YieldBonus(production).raw, "production and valuation share the player AI bindings");
     auto& priority = strategic.GetYieldPriorityBoosts();

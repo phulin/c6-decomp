@@ -1,6 +1,10 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/AI/IReligious.hpp"
+#include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include <memory>
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
 #include "FixedPointT.hpp"
@@ -233,34 +237,39 @@ struct PantheonEffects : FaithEffects {
 
 }
 
+namespace Simulation { template<class Receiver> struct UnitAiTurns; }
+
 namespace GameCore::AI {
 
-struct Religious {
-    bool pantheon_pending = false;
-    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, Religious> m_yieldPriorityBoost{};  // 0x138
+struct Religious : IReligious {
+private:
+    FAutoArchiveClassContainer<Religious> m_syncArchive{*this, "AI::Religious"};
+    Player::Instance* m_player{};
+    FAutoVariable<bool, Religious> m_isInitialized{"m_isInitialized", m_syncArchive};
+    FAutoVariable<Control::ControlPriority, Religious> m_priority{"m_priority", m_syncArchive, Control::ControlPriority{2}};
+    FAutoVariable<ReligionTypes, Religious> m_favoredReligion{"m_favoredReligion", m_syncArchive, ReligionTypes{-1}};
+    FAutoVariable<bool, Religious> m_mustFoundPantheon{"m_mustFoundPantheon", m_syncArchive};
+    FAutoVariable<bool, Religious> m_isReligionComplete{"m_isReligionComplete", m_syncArchive};
+    FAutoVariable<bool, Religious> m_onlyConvertOwnCities{"m_onlyConvertOwnCities", m_syncArchive};
+    template<class T> using Values = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<Values<FixedPointT<8>>, Religious> m_yieldPriorityBoost{"m_yieldPriorityBoost", m_syncArchive};
+    FAutoVariable<Values<BeliefAnalysis>, Religious> m_beliefAnalyzers{"m_beliefAnalyzers", m_syncArchive};
+    std::unique_ptr<Simulation::UnitAiTurns<Religious>> turns_;
+    Message::Handle m_turnActivatedSignal, m_doTurnSignal;
+public:
+    bool pantheonPending() const { return m_mustFoundPantheon.m_value; }
     auto& yieldPriorityBoosts() { return m_yieldPriorityBoost.m_value; }
     void ChoosePantheon();
-
-public:
-    // XP2 declaration 0x20ddec0
     GameCore::ReligionTypes GetFavoredReligion() const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x2171d60
     bool Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x2171ea0
     void InitializeBeliefAnalyzers();
-    // XP2 declaration 0x2172470
-    static void Construct();
-    // XP2 declaration 0x2172b00
-    // XP2 declaration 0x2172c20
-    void Destruct();
-    // XP2 declaration 0x2172c40
+    Religious();
+    ~Religious() override;
     void InitializeArchive();
-    // XP2 declaration 0x2172cb0
     void InitializeSignals();
     // XP2 declaration 0x2173190
     void InitializePostLoad();
-    // XP2 declaration 0x21731e0
     void Uninitialize();
     // XP2 declaration 0x21733a0
     GameCore::BeliefTypes ChoosePantheonBelief() const;
@@ -268,13 +277,10 @@ public:
     bool TryPurchaseUnit(GameCore::City::Instance * city, GameCore::UnitTypes unit, GameCore::MilitaryFormationTypes eMilitaryFormation);
     // XP2 declaration 0x2173700
     bool TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::BuildingTypes building);
-    // XP2 declaration 0x21738a0
     GameCore::PlayerTypes GetOwner() const;
     // XP2 declaration 0x21738b0
     GameCore::PlotCoord GetBestCityForMissionary(const GameCore::Unit::Instance * missionary) const;
-    // XP2 declaration 0x2173990
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x2173ee0
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
     // XP2 declaration 0x2174670
     void OnReligionCreated();
@@ -296,12 +302,8 @@ public:
     void LogBeliefAnalyzers();
     // XP2 declaration 0x21761c0
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
-    // XP2 declaration 0x2183460
-    // DWARF: FAutoArchive & GetAutoArchive();
     FAutoArchive & GetAutoArchive();
-    // XP2 declaration 0x21d6410
     bool IsReligionComplete() const;
-    // XP2 declaration 0x2ca03e0
     void SetFavoredReligion(GameCore::ReligionTypes rel);
 };
 
@@ -333,7 +335,6 @@ struct Religion {
     Simulation::Religion::Q8 faith_rate_change = 0;
     std::int32_t faith_per_peaceful_founder = 0;
     std::vector<Simulation::Religion::BeliefYield> belief_yields{};
-    GameCore::AI::Religious ai{};
     Simulation::PlotCoord holy_city{-9999, -9999};
     Simulation::Religion::Id great_person_founder = Simulation::Religion::none;
     Simulation::Religion::Id beliefs_earned = 0;

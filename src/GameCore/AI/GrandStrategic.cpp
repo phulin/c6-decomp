@@ -3834,7 +3834,8 @@ FixedPointT<8> GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
     total += m_yieldSensitivityBoost.m_value[static_cast<int>(yield)].raw;
     if (m_pPlayer && m_pPlayer->GetCityManager())
         total += m_pPlayer->GetEconomicAI().YieldBonus(yield).raw;
-    if (m_pPlayer && m_pPlayer->GetReligion())
+    if (auto* game = Context::Globals::GetGame();
+        m_pPlayer && game && game->HasGlobalAi() && !game->GetGlobalAi().GetReligiousManager().empty())
         total += m_pPlayer->GetReligiousAI().YieldBonus(yield).raw;
     return FixedPointT<8>::FromRaw(static_cast<std::int32_t>(total));
 }

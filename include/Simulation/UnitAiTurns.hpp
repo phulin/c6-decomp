@@ -29,7 +29,7 @@ template<class Receiver> struct UnitAiTurns final : GameCore::Message::ISignal {
             auto players = storage.lock();
             if (!ai || !manager || !players || !players->view || !player->player_signals ||
                 player->ai_control != manager.get() ||
-                player->*binding != ai.get() || (manager->owner && manager->owner != player)) return {};
+                (binding && player->*binding != ai.get()) || (manager->owner && manager->owner != player)) return {};
             return ai;
         }
     };

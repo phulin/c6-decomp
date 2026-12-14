@@ -5200,8 +5200,8 @@ void GlobalAi::Initialize() {
     m_eState = InitializationState::INITIALIZED;
 }
 
-// XP2 pending 0x20f8560
-void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason) {
+// Linux XP2 RVA 0x20f8560
+void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
     /* XP2 assembly
     0x20f8560: push   r15
     0x20f8562: push   r14
@@ -5230,7 +5230,7 @@ void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, G
     0x20f85aa: pop    r15
     0x20f85ac: ret
     */
-    ::xp2::unimplemented(0x20f8560);
+    if (pkPlayer) m_religiousManager.OnPlayerIntroduced(PlayerTypes{pkPlayer->GetID()});
 }
 
 // XP2 pending 0x20f99d0
@@ -5259,7 +5259,7 @@ void GlobalAi::InitArchive() {
     ::xp2::unimplemented(0x20f99d0);
 }
 
-// XP2 pending 0x20f9a10
+// Linux XP2 RVA 0x20f9a10
 void GlobalAi::InitializeAiSystems() {
     /* XP2 assembly
     0x20f9a10: push   rbx
@@ -5271,7 +5271,7 @@ void GlobalAi::InitializeAiSystems() {
     0x20f9a2a: pop    rbx
     0x20f9a2b: jmp    1e960d0 <GameCore::AI::ReligiousManager::Initialize()@plt>
     */
-    ::xp2::unimplemented(0x20f9a10);
+    m_religiousManager.Initialize();
 }
 
 // Linux XP2 RVA 0x20f9a30
@@ -6309,6 +6309,7 @@ void GlobalAi::Uninitialize() {
         m_diplomaticActionEvaluators->Uninitialize();
         m_diplomaticActionEvaluators.reset();
     }
+    m_religiousManager.Destroy();
     // XP2 resets only this subset, leaving list queries alive until destruction.
     m_favoredCivicQuery.Uninitialize();
     m_favoredPolicyQuery.Uninitialize();
@@ -6707,13 +6708,9 @@ Operation::OperationConditionFunctions& GlobalAi::GetOperationsSupport() {
     return m_operationsSupport;
 }
 
-// XP2 pending 0x2183450
+// Linux XP2 RVA 0x2183450
 GameCore::AI::ReligiousManager & GlobalAi::GetReligiousManager() {
-    /* XP2 assembly
-    0x2183450: lea    rax,[rdi+0x408]
-    0x2183457: ret
-    */
-    ::xp2::unimplemented(0x2183450);
+    return m_religiousManager;
 }
 
 // Linux XP2 RVA 0x218a100

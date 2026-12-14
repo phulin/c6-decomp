@@ -825,7 +825,6 @@ public:
     // XP2 declaration 0x2b32b20
     const GameCore::AI::Espionage & GetEspionageAI() const;
     GameCore::AI::Religious & GetReligiousAI();
-    // XP2 declaration 0x2b32ba0
     const GameCore::AI::Religious & GetReligiousAI() const;
     GameCore::Player::PlayerID GetComponentID() const;
 };
