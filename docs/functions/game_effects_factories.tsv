@@ -1,6 +1,13 @@
 rva	implementation	test	status	limits
 0x236d290	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetTypeName	tests/GameEffects/Factories/factories.cpp CheckEffectFactory	implemented	-
 0x236d2a0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetTypeInfo	tests/GameEffects/Factories/factories.cpp CheckEffectFactory	implemented	-
+0x236d3e0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AttachModifier	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d3f0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::DetachModifier	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d400	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::BeforeUpdate	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d410	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::AfterUpdate	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d6a0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::Remove	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d6e0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetMetaDataValue	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
+0x236d6f0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetMetaDataValue	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
 0x241b250	GameEffects::IModifierCollection::IModifierCollection	tests/GameEffects/Factories/factories.cpp CheckCollectionFactory	implemented	-
 0x241b3a0	GameEffects::IModifierCollection::~IModifierCollection	tests/GameEffects/Factories/factories.cpp CheckCollectionFactory	implemented	-
 0x241b730	GameEffects::CollectionParameters::CollectionParameters	tests/GameEffects/Factories/factories.cpp CheckCollectionFactory	implemented	-
@@ -18,6 +25,7 @@ rva	implementation	test	status	limits
 0x241ecd0	GameEffects::IRequirementDefinition::IRequirementDefinition	tests/GameEffects/Factories/factories.cpp CheckRequirementFactory	implemented	-
 0x241ece0	GameEffects::IRequirementSetDefinition::IRequirementSetDefinition	tests/GameEffects/Factories/factories.cpp CheckRequirementSetFactory	implemented	-
 0x2423800	GameEffects::IModifierEffect::IModifierEffect	tests/GameEffects/Factories/factories.cpp CheckEffectFactory	implemented	-
+0x24348a0	GameEffects::Effects::GrantStrengthPerAdjacentUnitType::SupportsRemove	tools/effect_interface_assembly.py verify	implemented	Stateless override. Compiled body and direct and virtual callers only.
 0x2439e10	GameEffects::IModifierObject::~IModifierObject	tests/GameEffects/Factories/factories.cpp CheckCollectionFactory	implemented	-
 0x2439e20	GameEffects::IModifierObject::~IModifierObject	tools/factory_assembly.py check_abstract_destructors	implemented	Unreachable deleting destructor verified by Clang 18 and objdump.
 0x243a180	GameEffects::IRequirementSet::~IRequirementSet	tests/GameEffects/Factories/factories.cpp CheckRequirementSetFactory	implemented	-

@@ -12,29 +12,21 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x236d2b0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x236d3e0
-    virtual void AttachModifier(int modifierId);
-    // XP2 declaration 0x236d3f0
-    virtual void DetachModifier(int modifierId);
-    // XP2 declaration 0x236d400
-    virtual void BeforeUpdate(int modifierId);
-    // XP2 declaration 0x236d410
-    virtual void AfterUpdate(int modifierId);
+    bool Initialize(const GameEffects::EffectParameters & parameters) override;
+    void AttachModifier(int modifierId) override;
+    void DetachModifier(int modifierId) override;
+    void BeforeUpdate(int modifierId) override;
+    void AfterUpdate(int modifierId) override;
     // XP2 declaration 0x236d420
-    virtual bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId);
-    // XP2 declaration 0x236d6a0
-    virtual bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId);
+    bool Apply(const GameEffects::ModifierObjectReference & object, int modifierId) override;
+    bool Remove(const GameEffects::ModifierObjectReference & object, int modifierId) override;
     // XP2 declaration 0x236d6b0
-    virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    // XP2 declaration 0x236d6e0
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const override;
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    // XP2 declaration 0x236d6f0
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const override;
     // DWARF: virtual bool GetMetaDataValue(const std::__1::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::__1::string & value) const;
-    virtual bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x24348a0
-    virtual bool SupportsRemove() const;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const override;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x24348b0
     // XP2 declaration 0x24348e0
     virtual ~GrantStrengthPerAdjacentUnitType();

@@ -89,37 +89,17 @@ bool GrantStrengthPerAdjacentUnitType::Initialize(const GameEffects::EffectParam
     xp2::unimplemented(0x236d2b0);
 }
 
-// XP2 pending 0x236d3e0
-void GrantStrengthPerAdjacentUnitType::AttachModifier(int modifierId) {
-    /* XP2 assembly
-    0x236d3e0: ret
-    */
-    xp2::unimplemented(0x236d3e0);
-}
+// Linux XP2 RVA 0x236d3e0
+void GrantStrengthPerAdjacentUnitType::AttachModifier(int) {}
 
-// XP2 pending 0x236d3f0
-void GrantStrengthPerAdjacentUnitType::DetachModifier(int modifierId) {
-    /* XP2 assembly
-    0x236d3f0: ret
-    */
-    xp2::unimplemented(0x236d3f0);
-}
+// Linux XP2 RVA 0x236d3f0
+void GrantStrengthPerAdjacentUnitType::DetachModifier(int) {}
 
-// XP2 pending 0x236d400
-void GrantStrengthPerAdjacentUnitType::BeforeUpdate(int modifierId) {
-    /* XP2 assembly
-    0x236d400: ret
-    */
-    xp2::unimplemented(0x236d400);
-}
+// Linux XP2 RVA 0x236d400
+void GrantStrengthPerAdjacentUnitType::BeforeUpdate(int) {}
 
-// XP2 pending 0x236d410
-void GrantStrengthPerAdjacentUnitType::AfterUpdate(int modifierId) {
-    /* XP2 assembly
-    0x236d410: ret
-    */
-    xp2::unimplemented(0x236d410);
-}
+// Linux XP2 RVA 0x236d410
+void GrantStrengthPerAdjacentUnitType::AfterUpdate(int) {}
 
 // XP2 pending 0x236d420
 bool GrantStrengthPerAdjacentUnitType::Apply(const GameEffects::ModifierObjectReference & object, int modifierId) {
@@ -285,14 +265,8 @@ bool GrantStrengthPerAdjacentUnitType::Apply(const GameEffects::ModifierObjectRe
     xp2::unimplemented(0x236d420);
 }
 
-// XP2 pending 0x236d6a0
-bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference & object, int modifierId) {
-    /* XP2 assembly
-    0x236d6a0: mov    al,0x1
-    0x236d6a2: ret
-    */
-    xp2::unimplemented(0x236d6a0);
-}
+// Linux XP2 RVA 0x236d6a0
+bool GrantStrengthPerAdjacentUnitType::Remove(const GameEffects::ModifierObjectReference&, int) { return true; }
 
 // XP2 pending 0x236d6b0
 void GrantStrengthPerAdjacentUnitType::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -313,32 +287,14 @@ void GrantStrengthPerAdjacentUnitType::PushTextArguments(GameEffects::LocalizedS
     xp2::unimplemented(0x236d6b0);
 }
 
-// XP2 pending 0x236d6e0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const {
-    /* XP2 assembly
-    0x236d6e0: xor    eax,eax
-    0x236d6e2: ret
-    */
-    xp2::unimplemented(0x236d6e0);
-}
+// Linux XP2 RVA 0x236d6e0
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string&, GameEffects::ModifierObjectReference, int, GameCore::FixedPoint&) const { return false; }
 
-// XP2 pending 0x236d6f0
-bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const {
-    /* XP2 assembly
-    0x236d6f0: xor    eax,eax
-    0x236d6f2: ret
-    */
-    xp2::unimplemented(0x236d6f0);
-}
+// Linux XP2 RVA 0x236d6f0
+bool GrantStrengthPerAdjacentUnitType::GetMetaDataValue(const std::string&, GameEffects::ModifierObjectReference, int, std::string&) const { return false; }
 
-// XP2 pending 0x24348a0
-bool GrantStrengthPerAdjacentUnitType::SupportsRemove() const {
-    /* XP2 assembly
-    0x24348a0: mov    al,0x1
-    0x24348a2: ret
-    */
-    xp2::unimplemented(0x24348a0);
-}
+// Linux XP2 RVA 0x24348a0
+bool GrantStrengthPerAdjacentUnitType::SupportsRemove() const { return true; }
 
 // XP2 pending 0x24348b0
 // XP2 pending 0x24348e0

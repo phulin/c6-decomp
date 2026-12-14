@@ -14,6 +14,7 @@
 
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 
 namespace {
 using namespace GameEffects;
@@ -55,7 +56,49 @@ struct Effect final : IModifierEffect {
         if (!params.Definition) throw std::invalid_argument("missing definition");
         return params.Owner != nullptr;
     }
+    void AttachModifier(int id) override { attached = id; }
+    void DetachModifier(int id) override { if (attached == id) attached = -1; }
+    void BeforeUpdate(int id) override { updating = id; }
+    void AfterUpdate(int id) override { if (updating == id) updating = -1; }
+    bool Apply(const ModifierObjectReference& object, int id) override {
+        return object && attached == id && updating == id;
+    }
+    bool Remove(const ModifierObjectReference& object, int id) override {
+        return object && attached == id && updating == -1;
+    }
+    bool SupportsRemove() const override { return attached != -1; }
+    void PushTextArguments(LocalizedString&, int id, ModifierObjectReference object) const override {
+        Check(object && attached == id, "text subject and modifier id");
+    }
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int,
+                          GameCore::FixedPoint&) const override { return false; }
+    bool GetMetaDataValue(const std::string& name, ModifierObjectReference object, int id,
+                          std::string& value) const override {
+        if (!object || id != attached) return false;
+        value = name;
+        return true;
+    }
+    int attached = -1;
+    int updating = -1;
 };
+
+void CheckEffectDispatch(IModifierEffect& effect, const ModifierObjectReference& owner) {
+    static_assert(sizeof(IModifierEffect) == 8 && !std::has_virtual_destructor_v<IModifierEffect>);
+    Check(!effect.SupportsRemove(), "unattached effect");
+    effect.AttachModifier(17);
+    effect.BeforeUpdate(17);
+    Check(effect.Apply(owner, 17) && !effect.Apply(owner, 16), "subject and id through interface");
+    effect.AfterUpdate(17);
+    Check(effect.SupportsRemove() && effect.Remove(owner, 17), "remove after update");
+    LocalizedString text;
+    effect.PushTextArguments(text, 17, owner);
+    GameCore::FixedPoint number;
+    std::string value;
+    Check(!effect.GetMetaDataValue("field", owner, 17, number) &&
+          effect.GetMetaDataValue("field", owner, 17, value) && value == "field", "metadata overloads");
+    effect.DetachModifier(17);
+    Check(!effect.SupportsRemove(), "detach through interface");
+}
 
 void CheckEffectFactory(Instance& game) {
     using Native = EffectFactory<Effects::GrantStrengthPerAdjacentUnitType>;
@@ -94,6 +137,7 @@ void CheckEffectFactory(Instance& game) {
     auto a = effects.Create(params);
     auto b = effects.Create(params);
     Check(a && b && a != b && Effect::live == 2, "fresh effect instances");
+    CheckEffectDispatch(*a, owner);
     a.reset();
     b.reset();
     Check(Effect::live == 0, "derived effect destroyed through shared base reference");
