@@ -180,6 +180,8 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
     if (railRequests != 1 || events.order != std::vector{1, 2, 3} || requested() != PlotCoord{5, 7} || city.currentRoutes() ||
         !unit.HasProcessedTurn() || view.controller || owner.GetDiplomaticAI().WantsToBefriend(GameCore::PlayerTypes{1}))
         throw std::runtime_error("ranked trade order");
+    if (routes.CountTempRoutes() != 2 || !routes.GetTempRoute(from, local) || !routes.GetTempRoute(from, foreign))
+        throw std::runtime_error("trade ranking previews");
     const std::array<std::uint32_t, 3> yieldHashes{101, 102, 103};
     std::stringstream beforeStart;
     Serialization::OStream before{beforeStart, world.defs, yieldHashes};
@@ -273,6 +275,12 @@ void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& rout
         throw std::runtime_error("domestic route start");
     routes.CancelRoute(from, local);
     if (city.currentRoutes() || railRequests != 1 || world.gameplay.GetCallCount()) throw std::runtime_error("trade cancellation or RNG");
+
+    // Ranking creates previews with the same ID. Starting a previewed route removes the first matching ID,
+    // leaving the domestic preview after the final start. Isolate the next knowledge check.
+    const auto* preview = routes.GetTempRoute(from, local);
+    if (!preview || routes.CountTempRoutes() != 1) throw std::runtime_error("remaining trade order preview");
+    routes.DestroyTempRoute(*preview);
 
     Globals::ms_pkCurrentGame = prior;
     economy.Uninitialize();
@@ -380,6 +388,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     CheckClearedTradeValue(trade.GetBestTradeCity());
     knowledge.m_knownCities[0].m_population = 9;
     refresh();
+    if (!rules.temporary.empty() || game.gameplay.GetCallCount()) throw std::runtime_error("trade valuation side effects");
     CheckTradeOrders(world, rules, builds);
     knowledge.relations = war;
     trade.IncrementTurn(game);

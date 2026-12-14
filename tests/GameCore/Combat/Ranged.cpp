@@ -1290,6 +1290,10 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     a.unit.range = 1;
     a.unit.ai_type = 3;
     control.trackUpgrade(a.unit);
+    f.grants.experience = [&](auto& unit) -> GameCore::Unit::Experience& {
+        check(&unit == &a.unit, "tactical promotion candidate");
+        return a.xp;
+    };
     f.grants.types.resize(1);
     f.grants.types[0].ranged = a.move.ranged_combat;
     f.grants.types[0].combat = a.move.combat;
@@ -1377,6 +1381,12 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
         tactical.bindTurn(owner, {archer});
         b.unit.SetAiPlanner(nullptr);
         c.unit.SetAiPlanner(nullptr);
+        // The live controller recruits the entire roster once the defender probe ends.
+        for (const auto id : {first, last}) {
+            a.player.formations.erase(id);
+            a.player.units.erase(id);
+            f.grants.State(0).units.erase(id);
+        }
     }
     if (level == Initialization::free_cities) {
         list.begin()->TargetType = AI::AiTargetType{types.FindIndex("TARGET_RELIGIOUS_CIVILIAN")};

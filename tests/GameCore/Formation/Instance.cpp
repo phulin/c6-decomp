@@ -4890,8 +4890,12 @@ void cityStateOpening() {
     check(control.IsDoneTurn() && f.orderPriorities == std::vector<int>{3} &&
           inserted == std::vector<int>{7} && cities.size() == 1 &&
           unit.HasProcessedTurn() && unit.operations.IsDelayedDeath() && !unit.GetLocation().IsValid() &&
-          unit.operations.queue.empty() && !f.grants.occupants.GetUnitCount(start, 0) && homeland.remainingUnits().empty(),
+          !f.grants.occupants.GetUnitCount(start, 0) && homeland.remainingUnits().empty(),
           "zero scores leave the legal founder in place for one Found City operation");
+    // FoundCity::Start sets bAction only (0x2d9e66e). Activate stops on delayed death before continuing the node.
+    check(unit.operations.queue.size() == 1 && unit.operations.queue.front().runtime_id == 7 &&
+          a.operations.unit.activity == ops::operation && !unit.operations.timer,
+          "the AI founder retains its single Found City node without a human animation timer");
     const auto& city = cities.begin()->second;
     check(city.GetLocation() == start && city.IsCapital() && city.center_complete && city.city.population == 1 &&
           player.capital == start && city.turn.culture.plots_acquired == 6 && city.HasCityBuildAI() &&
