@@ -457,12 +457,11 @@ public:
     Simulation::PlotCoord GetReservedPlot(Simulation::AICities::Id controller, unsigned int tag) const;
     // XP2 declaration 0x1fdf8b0
     void ReleaseReservation(int curHold, GameCore::IDType controller);
-    // XP2 declaration 0x1fdf910
-    // DWARF: void GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & buildUnitHash, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & unitStartingIndex, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & locations, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & improvementHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestImprovements(int numBestImprovements, GameCore::FixedPoint minScore, std::vector<unsigned int> & buildUnitHash, std::vector<int> & unitStartingIndex, std::vector<int> & locations, std::vector<unsigned int> & improvementHashes, std::vector<int> & scores) const;
-    // XP2 declaration 0x1fdfed0
-    // DWARF: void GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & itemHashes, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
-    void GetBestQueueItems(unsigned int numItems, GameCore::FixedPoint minScore, std::vector<unsigned int> & itemHashes, std::vector<int> & scores) const;
+    using HashList = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
+    using IntList = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    void GetBestImprovements(int numBestImprovements, FixedPoint minScore, HashList& buildUnitHash,
+        IntList& unitStartingIndex, IntList& locations, HashList& improvementHashes, IntList& scores) const;
+    void GetBestQueueItems(unsigned int numItems, FixedPoint minScore, HashList& itemHashes, IntList& scores) const;
     // XP2 declaration 0x1fe0830
     bool DesiresGarrison(const GameCore::Unit::Instance * unit) const;
     void AssignDefender(GameCore::Unit::Instance * defender);

@@ -16,13 +16,9 @@ public:
 
     CityBuild(GameCore::Cache::City::Instance * pkParent);
     ~CityBuild();
-    // XP2 declaration 0x2705d90
     void Initialize(const GameCore::AI::CityBuild * pkCityAi, bool bInitializeChildObjects);
-    // XP2 declaration 0x2705da0
     void Update(const GameCore::AI::CityBuild * pkCityAi, bool bUpdateChildObjects);
     void Uninitialize();
-    // XP2 declaration 0x2705dc0
-    // DWARF: static void Fill(const GameCore::AI::CityBuild * pkCityAi, GameCore::Cache::AI::CityBuild::Values & kValues);
     static void Fill(const GameCore::AI::CityBuild * pkCityAi, Values & kValues);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // DWARF: const Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & GetBuildUnits() const;

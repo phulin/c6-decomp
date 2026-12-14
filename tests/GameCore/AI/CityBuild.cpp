@@ -1,3 +1,4 @@
+#include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/BehaviorTree/DecodeTriggerNode.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
@@ -358,6 +359,7 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     centerDistrict.combat = &combat;
     OuterDefenseRepair repair{f.zoning.districts, effects, 2, 100, 10, 3};
     f.projects.repair = &repair;
+    f.project_defs[0].hash = GameCore::Definitions::GetProjectDefinitions().At(0)->GetTypeHash();
     f.project_defs[0].outer_repair = true;
     f.queue.project_multipliers_q8 = {256, 256};
     f.rates.locked = true;
@@ -373,6 +375,11 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     check(info.ProjectPresentValue[0].raw == 600 * 248 && city.ProjectValue(0) == 600 * 248 &&
           city.GetBestProject(score) == 0 && score == 600 * 248, "repair value reaches city decisions");
 
+    GameCore::Cache::AI::CityBuild cache(nullptr);
+    cache.Initialize(&city, false);
+    check(cache.GetBuildRecommendations().size() == 1 && cache.GetBuildRecommendations()[0] == row.GetTypeHash() &&
+          cache.GetBuildRecommendationScores()[0] == (600 * 248 >> 8),
+          "computed repair bid reaches queue publication with fractional bits discarded");
     f.queue.entries.push_back({project});
     f.queue.projects_q8[0] = 4 * 256;
     f.queue.overflow_q8 = 256;
@@ -385,6 +392,9 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     global.m_valueHorizons[1] = 1;
     evaluator.Execute(3);
     check(city.ProjectValue(0) == invalid_value, "shortened horizon replaces previous repair bid");
+    cache.Update(&city, true);
+    check(!cache.GetBuildRecommendations().size() && !cache.GetBuildRecommendationScores().size(),
+          "expired repair bid disappears from both cache vectors");
     global.m_valueHorizons[1] = 100;
     f.stats.counts[0] = 1;
     evaluator.Execute(3);
@@ -530,6 +540,16 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
           ai.ImprovementValue(0, &site) == 23 * 256 && ai.ImprovementValue(0, nullptr) == 23 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == 23 * 256 && best == type && !clear &&
           tile.improvement == -1, "clear owned tile publishes a positive bid without installing the improvement");
+    GameCore::Cache::AI::CityBuild cache(nullptr);
+    cache.Initialize(&ai, true);
+    check(cache.GetBuildUnits().size() == 2 && cache.GetBuilderIndices()[1] == 1 &&
+          cache.GetRecommendedImprovementSpots().size() == 1 && cache.GetRecommendedImprovementSpots()[0] == site.index &&
+          cache.GetRecommendedImprovements()[0] == 0x81234567u && cache.GetRecommendedImprovementScores()[0] == 23,
+          "cache publishes computed improvement only for the matching builder");
+    CityBuild::HashList aiHashes, aiImprovements;
+    CityBuild::IntList aiIndices, aiPlots, aiScores;
+    ai.GetBestImprovements(3, 23, aiHashes, aiIndices, aiPlots, aiImprovements, aiScores);
+    check(aiHashes.size() == 2 && !aiScores.size() && aiIndices[1] == 0, "strict improvement minimum");
     {
         GameCore::AI::Research science;
         CultureAi culture;
@@ -541,6 +561,10 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         row.tech = row.civic = 0;
         evaluator.Execute(0);
         check(ai.ImprovementValue(0, &site) == invalid_value, "unbound future estimates invalidate the bid");
+        cache.Update(&ai, false);
+        check(!cache.GetRecommendedImprovementSpots().size() && !cache.GetRecommendedImprovements().size() &&
+              !cache.GetRecommendedImprovementScores().size() && cache.GetBuilderIndices()[1] == 0,
+              "cache refresh removes the invalidated bid and recomputes offsets");
 
         auto& techs = f.roster.grants.techs;
         auto& civics = f.roster.grants.culture;
@@ -1159,6 +1183,67 @@ void districtValues() {
           "completed district invalidates the former bid");
 }
 
+void recommendationOrder(Fixture& f) {
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    auto& origin = ai.evaluators[0].GetEvaluation();
+    auto& firstPlot = const_cast<GameCore::AI::CityPlotInfo&>(ai.evaluators[1].GetEvaluation());
+    constexpr int improvements[]{9, 2, 6, 4};
+    for (int i = 0; i < 4; ++i) {
+        auto& info = const_cast<GameCore::AI::CityPlotInfo&>(ai.evaluators[1 + i].GetEvaluation());
+        auto& plot = f.rules.plots.at(f.map.GetPlotIndex(info.Location));
+        plot.owner = 0;
+        plot.city_id = first;
+        plot.feature = plot.improvement = plot.resource = -1;
+        plot.terrain = 0;
+        info.Owned = info.CanBuildImprovement = true;
+        info.ImprovementPresentValue[0] = improvements[i];
+    }
+    // Isolate ranking from the pending unit and wonder value producers.
+    origin.UnitPresentValue[0] = 4;
+    origin.UnitPresentValue[1] = 3;
+    origin.UnitPresentValue[4] = 90;
+    f.unit_defs[4].prerequisite_population = f.record.city.GetPopulation() + 1;
+    f.project_defs[0].outer_repair = false;
+    GameCore::AI::CityBuild::HashList hashes;
+    GameCore::AI::CityBuild::IntList scores;
+    ai.GetBestQueueItems(3, 0, hashes, scores);
+    check(hashes.size() == 1 && hashes[0] == 0x81000000u && scores[0] == 4,
+          "first legal score raises the cutoff even with two slots open");
+    origin.UnitPresentValue[2] = 5;
+    origin.UnitPresentValue[3] = 5;
+    ai.GetBestQueueItems(3, 0, hashes, scores);
+    check(hashes.size() == 3 && hashes[0] == 0x81000002u && hashes[1] == 0x81000003u && hashes[2] == 0x81000000u &&
+          scores[0] == 5 && scores[1] == 5 && scores[2] == 4,
+          "strict running cutoff before capacity, stable ties and live training legality");
+    ai.GetBestQueueItems(3, 5, hashes, scores);
+    check(!hashes.size() && !scores.size(), "queue minimum excludes equal scores");
+    origin.BuildingAdjacencyBonuses[1] = 7;
+    origin.ProjectPresentValue[0] = 8;
+    firstPlot.CanPlaceBuilding = true;
+    firstPlot.BuildingAdjacencyBonuses[1].SetRaw(8 * 256 + 1);
+    auto& secondPlot = const_cast<GameCore::AI::CityPlotInfo&>(ai.evaluators[2].GetEvaluation());
+    secondPlot.CanPlaceBuilding = true;
+    secondPlot.BuildingAdjacencyBonuses[1] = 6;
+    GameCore::Cache::AI::CityBuild cache(nullptr);
+    cache.Initialize(&ai, false);
+    const auto& recommendations = cache.GetBuildRecommendations();
+    const auto& values = cache.GetBuildRecommendationScores();
+    check(recommendations.size() == 3 && recommendations[0] == 0x91000001u && recommendations[1] == 0x99000001u &&
+          recommendations[2] == 0x81000003u && values[0] == 8 && values[1] == 8 && values[2] == 5,
+          "replace first minimum, merge duplicate building by maximum and sort before integer conversion");
+    const auto& spots = cache.GetRecommendedImprovementSpots();
+    const auto& bids = cache.GetRecommendedImprovementScores();
+    check(spots.size() == 3 && spots[0] == f.map.GetPlotIndex(ai.evaluators[4].GetEvaluation().Location) &&
+          bids[0] == 4 && bids[1] == 2 && bids[2] == 6 && cache.GetBuilderIndices()[1] == 3,
+          "fourth improvement replaces the first address even though the second score is lower");
+    f.queue.effects.delayed_death = true;
+    cache.Update(&ai, true);
+    check(!recommendations.size() && !values.size() && !f.gameplay.calls,
+          "legality is rechecked without consuming gameplay RNG");
+    f.queue.effects.delayed_death = false;
+}
+
 void plotEvaluations() {
     using namespace GameCore::Definitions;
     using Hex = FoundCity::CityHexspace;
@@ -1193,6 +1278,34 @@ void plotEvaluations() {
     ai.evaluation.plots = nullptr;
     ai.InitializePlotAnalyzers();
     check(ai.evaluators.empty(), "unknown civilization level skips plot initialization");
+    for (unsigned i = 0; i < 5; ++i) {
+        append(GetUnitDefinitions(), [i](auto& row) {
+            row.m_UnitTypeHash = 0x81000000u + i;
+            row.SetBuildCharges(i == 0 || i == 2 ? 3 : 0);
+        });
+    }
+    {
+        using Cache = GameCore::Cache::AI::CityBuild;
+        Cache::Values values;
+        auto& data = values.m_kVariants;
+        data.CityID = 99;
+        data.BuildRecommendationHashes.push_back(42);
+        data.BuildRecommendationScores.push_back(10);
+        data.BestImprovementSpots.push_back(8);
+        data.BestImprovementHashes.push_back(10);
+        data.BestImprovementScores.push_back(14);
+        Cache::Fill(nullptr, values);
+        check(data.CityID == 99 && data.BuildRecommendationHashes.size() == 1 && data.BestImprovementSpots.size() == 1,
+              "null city AI leaves cache values untouched");
+        Cache::Fill(&ai, values);
+        check(data.CityID == f.record.GetID() && data.BuildUnitHashes.size() == 2 &&
+              data.BuildUnitHashes[0] == 0x81000000u && data.BuildUnitHashes[1] == 0x81000002u &&
+              data.BuilderStartingIndices.size() == 2 && data.BuilderStartingIndices[0] == 0 &&
+              data.BuilderStartingIndices[1] == 0 && !data.BestImprovementSpots.size() &&
+              !data.BestImprovementHashes.size() && !data.BestImprovementScores.size() &&
+              !data.BuildRecommendationHashes.size() && !data.BuildRecommendationScores.size(),
+              "attached city publishes builder groups and clears stale bids before evaluation");
+    }
     check(ai.BestExpectedYieldFor(GameCore::BuildingTypes{1}).raw == invalid_value, "no building evaluator");
     append(GetCivilizationLevelDefinitions(), [](auto& row) {
         row.m_CivilizationLevelTypeHash = Religion::minor_level;
@@ -1221,16 +1334,18 @@ void plotEvaluations() {
     production.SetYieldReference(GetYieldDefinitions().At(1));
     production.SetYieldChange(1);
     append(GetImprovementDefinitions(), [&](auto& row) {
+        row.m_ImprovementTypeHash = 0x81234567u;
         row.m_YieldChanges.push_back(&production);
         for (const auto& unit : valid) row.m_ValidBuildUnits.push_back(&unit);
     });
     append(GetImprovementDefinitions(), [](auto&) {});
     append(GetProjectDefinitions(), [](auto& row) {
+        row.hash = 0x99000001u;
         row.SetIsOuterDefenseRepair(true);
         row.SetMaxPlayerInstances(1);
     });
     append(GetBuildingDefinitions(), [](auto& row) { row.SetIsIsWonder(true); });
-    append(GetBuildingDefinitions(), [](auto&) {});
+    append(GetBuildingDefinitions(), [](auto& row) { row.m_BuildingTypeHash = 0x91000001u; });
     f.defs.districts = {{py::city_center}, {301}};
     append(GetResourceDefinitions(), [](auto&) {});
     append(GetFeatureDefinitions(), [](auto&) {});
@@ -1411,6 +1526,7 @@ void plotEvaluations() {
     check(!ai.GetBestPlotToBuy().IsValid() && ai.NumUnimprovedResources(resource) == 1,
           "purchase location clears and the resource count uses player ownership across cities");
     repairProjectValues(f, city_center, catalog.global_ai);
+    recommendationOrder(f);
     f.record.identity.location = {12, 0};
     ai.InitializePlotAnalyzers();
     check(ai.plots.size() < ai.evaluators.size() && !ai.evaluators.back().GetEvaluation().Location.IsValid(),
@@ -3337,8 +3453,6 @@ int main() {
 // XP2 test 0x1fdf520 CityBuild::IsReserved
 // XP2 test 0x1fdf600 CityBuild::TryReservePlot
 // XP2 test 0x1fdf8b0 CityBuild::ReleaseReservation
-// XP2 test 0x1fdf910 CityBuild::GetBestImprovements
-// XP2 test 0x1fdfed0 CityBuild::GetBestQueueItems
 // XP2 test 0x1fe0830 CityBuild::DesiresGarrison
 // XP2 test 0x1fe09a0 CityBuild::BestExpectedYieldFor
 // XP2 test 0x1fe0a80 CityBuild::Init
