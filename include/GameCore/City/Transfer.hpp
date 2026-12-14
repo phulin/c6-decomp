@@ -136,6 +136,8 @@ namespace GameCore::AI {
 template<class T>
 using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definitions::GetAllianceDefinitions>;
 
+enum class DiplomaticPreference : int { DISFAVORED = -1, NEUTRAL = 0, FAVORED = 1 };
+
 struct Diplomatic {
 private:
     GameCore::Player::Instance* m_pPlayer = nullptr; // 0xa0

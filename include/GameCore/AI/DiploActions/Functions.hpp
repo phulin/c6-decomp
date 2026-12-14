@@ -4,6 +4,8 @@
 
 namespace GameCore::AI::DiploActions {
 
+enum class ActionScaling : int { MINOR, MODERATE, MAJOR };
+
 // XP2 declaration 0x20844d0
 GameCore::FixedPoint GetActionCost(const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, const GameCore::AI::Diplomatic * diplo, GameCore::AI::DiplomaticActions action);
 // XP2 declaration 0x2084750
