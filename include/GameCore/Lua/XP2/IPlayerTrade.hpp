@@ -11,7 +11,6 @@ public:
     virtual void PushMethods(lua_State * L, int t);
     IPlayerTrade();
 protected:
-    // XP2 declaration 0x2cebd30
     static int32_t lCalcFavorPerTurnFromTradePartners(lua_State * L);
 };
 

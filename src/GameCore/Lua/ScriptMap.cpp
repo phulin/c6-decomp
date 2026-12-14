@@ -89,7 +89,7 @@ std::optional<int> playerArg(lua_State* L, ScriptMapBindings& host) {
     return int(host.PlayerID(IPlayer::GetInstance(L, 1)));
 }
 
-int river(lua_State* L, decltype(&c6::terrain::RiverEdits::SetNEOfRiver) edit) {
+int editRiver(lua_State* L, decltype(&c6::terrain::RiverEdits::SetNEOfRiver) edit) {
     const auto& p = plotArg(L);
     const bool present = lua_toboolean(L, 2);
     const int flow = checked(L, 3);
@@ -269,17 +269,17 @@ int IMapTerrainBuilder::lGetAdjacentFeatureCount(lua_State* L) {
 
 // Lua entry for 0x2ccde60
 int IMapTerrainBuilder::lSetNEOfRiver(lua_State* L) {
-    return river(L, &c6::terrain::RiverEdits::SetNEOfRiver);
+    return editRiver(L, &c6::terrain::RiverEdits::SetNEOfRiver);
 }
 
 // Lua entry for 0x2ccdf70
 int IMapTerrainBuilder::lSetWOfRiver(lua_State* L) {
-    return river(L, &c6::terrain::RiverEdits::SetWOfRiver);
+    return editRiver(L, &c6::terrain::RiverEdits::SetWOfRiver);
 }
 
 // Lua entry for 0x2cce080
 int IMapTerrainBuilder::lSetNWOfRiver(lua_State* L) {
-    return river(L, &c6::terrain::RiverEdits::SetNWOfRiver);
+    return editRiver(L, &c6::terrain::RiverEdits::SetNWOfRiver);
 }
 
 // Lua entry for 0x2cce2d0

@@ -15,9 +15,7 @@ public:
     virtual void PushMethods(lua_State * L, int t);
     IPlayerTrade();
 protected:
-    // XP2 declaration 0x2cdda00
     static int32_t lCountOutgoingRoutes(lua_State * L);
-    // XP2 declaration 0x2cdda10
     static int32_t lGetOutgoingRouteCapacity(lua_State * L);
 };
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "xp2/types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
@@ -31,10 +33,8 @@ namespace coastal_lowland {
 const c6::climate::Manager& GetSharedData(lua_State* L);
 }
 const GameCore::Map::Player::Visibility::Instance * GetVisibilityInstance(lua_State* L, GameCore::PlayerTypes ePlayer);
-// XP2 declaration 0x2ce0e40
 bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination);
-// XP2 declaration 0x2ce0ec0
-void PushVector(lua_State * L, const GameCore::FixedPointBufferVector & aVector);
+void PushVector(lua_State * L, const std::vector<std::int32_t>& amounts);
 // XP2 declaration 0x2ce7070
 void Push(lua_State * L, GameCore::Lua::TempUnitArray & kTempArray);
 // XP2 declaration 0x2d40190

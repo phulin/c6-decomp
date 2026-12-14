@@ -779,111 +779,25 @@ const GameCore::Map::Player::Visibility::Instance* GetVisibilityInstance(
     return &manager->GetVisibility(int(ePlayer));
 }
 
-// XP2 pending 0x2ce0e40
-bool GetOriginAndDestination(lua_State * L, int iFromIndex, GameCore::Player::CityID & kOrigin, GameCore::Player::CityID & kDestination) {
-    /* XP2 assembly
-    0x2ce0e40: push   rbp
-    0x2ce0e41: push   r15
-    0x2ce0e43: push   r14
-    0x2ce0e45: push   rbx
-    0x2ce0e46: push   rax
-    0x2ce0e47: mov    r14,rdx
-    0x2ce0e4a: mov    r15,rsi
-    0x2ce0e4d: mov    rbx,rdi
-    0x2ce0e50: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ce0e55: cmp    eax,0x6
-    0x2ce0e58: jl     2ce0eae
-    0x2ce0e5a: mov    esi,0x2
-    0x2ce0e5f: mov    rdi,rbx
-    0x2ce0e62: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce0e67: mov    ebp,eax
-    0x2ce0e69: mov    esi,0x3
-    0x2ce0e6e: mov    rdi,rbx
-    0x2ce0e71: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce0e76: mov    rdi,r15
-    0x2ce0e79: mov    esi,ebp
-    0x2ce0e7b: mov    edx,eax
-    0x2ce0e7d: call   1e72800 <GameCore::Player::ComponentID::Set(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2ce0e82: mov    esi,0x4
-    0x2ce0e87: mov    rdi,rbx
-    0x2ce0e8a: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce0e8f: mov    ebp,eax
-    0x2ce0e91: mov    esi,0x5
-    0x2ce0e96: mov    rdi,rbx
-    0x2ce0e99: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce0e9e: mov    rdi,r14
-    0x2ce0ea1: mov    esi,ebp
-    0x2ce0ea3: mov    edx,eax
-    0x2ce0ea5: call   1e72800 <GameCore::Player::ComponentID::Set(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2ce0eaa: mov    al,0x1
-    0x2ce0eac: jmp    2ce0eb0
-    0x2ce0eae: xor    eax,eax
-    0x2ce0eb0: add    rsp,0x8
-    0x2ce0eb4: pop    rbx
-    0x2ce0eb5: pop    r14
-    0x2ce0eb7: pop    r15
-    0x2ce0eb9: pop    rbp
-    0x2ce0eba: ret
-    */
-    xp2::unimplemented(0x2ce0e40);
+// Linux XP2 RVA 0x2ce0e40
+bool GetOriginAndDestination(lua_State* L, int first, Player::CityID& origin, Player::CityID& destination) {
+    // All callers pass 2. XP2 also requires a slot after the four city components.
+    if (lua_gettop(L) < first + 4) return false;
+    const int owner = lua_tointeger(L, first);
+    origin.Set(owner, lua_tointeger(L, first + 1));
+    const int other = lua_tointeger(L, first + 2);
+    destination.Set(other, lua_tointeger(L, first + 3));
+    return true;
 }
 
-// XP2 pending 0x2ce0ec0
-void PushVector(lua_State * L, const GameCore::FixedPointBufferVector & aVector) {
-    /* XP2 assembly
-    0x2ce0ec0: push   rbp
-    0x2ce0ec1: push   r15
-    0x2ce0ec3: push   r14
-    0x2ce0ec5: push   r13
-    0x2ce0ec7: push   r12
-    0x2ce0ec9: push   rbx
-    0x2ce0eca: push   rax
-    0x2ce0ecb: mov    r15,rsi
-    0x2ce0ece: mov    r14,rdi
-    0x2ce0ed1: mov    rdi,r15
-    0x2ce0ed4: call   1e65870 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::FixedBuffer<FixedPointT<8u> > >::size() const@plt>
-    0x2ce0ed9: xor    edx,edx
-    0x2ce0edb: mov    rdi,r14
-    0x2ce0ede: mov    esi,eax
-    0x2ce0ee0: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2ce0ee5: mov    rdi,r15
-    0x2ce0ee8: call   1f9f100 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::FixedBuffer<FixedPointT<8u> > >::begin() const@plt>
-    0x2ce0eed: mov    rbx,rax
-    0x2ce0ef0: mov    rdi,r15
-    0x2ce0ef3: call   1e2bda0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::FixedBuffer<FixedPointT<8u> > >::end() const@plt>
-    0x2ce0ef8: mov    r15,rax
-    0x2ce0efb: cmp    rbx,r15
-    0x2ce0efe: je     2ce0f4f
-    0x2ce0f00: mov    r13d,0x1
-    0x2ce0f06: mov    r12,rsp
-    0x2ce0f09: nop    DWORD PTR [rax+0x0]
-    0x2ce0f10: mov    rdi,r12
-    0x2ce0f13: mov    rsi,rbx
-    0x2ce0f16: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2ce0f1b: mov    rdi,r12
-    0x2ce0f1e: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x2ce0f23: cvtss2sd xmm0,xmm0
-    0x2ce0f27: mov    rdi,r14
-    0x2ce0f2a: call   1e24050 <lua_pushnumber(lua_State*, double)@plt>
-    0x2ce0f2f: lea    ebp,[r13+0x1]
-    0x2ce0f33: mov    esi,0xfffffffe
-    0x2ce0f38: mov    rdi,r14
-    0x2ce0f3b: mov    edx,r13d
-    0x2ce0f3e: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2ce0f43: add    rbx,0x4
-    0x2ce0f47: mov    r13d,ebp
-    0x2ce0f4a: cmp    r15,rbx
-    0x2ce0f4d: jne    2ce0f10
-    0x2ce0f4f: add    rsp,0x8
-    0x2ce0f53: pop    rbx
-    0x2ce0f54: pop    r12
-    0x2ce0f56: pop    r13
-    0x2ce0f58: pop    r14
-    0x2ce0f5a: pop    r15
-    0x2ce0f5c: pop    rbp
-    0x2ce0f5d: ret
-    */
-    xp2::unimplemented(0x2ce0ec0);
+// Linux XP2 RVA 0x2ce0ec0
+void PushVector(lua_State* L, const std::vector<std::int32_t>& amounts) {
+    lua_createtable(L, static_cast<int>(amounts.size()), 0);
+    int index = 1;
+    for (auto raw : amounts) {
+        Args::pushValue(L, c6::FixedPointT<8>{raw});
+        lua_rawseti(L, -2, index++);
+    }
 }
 
 // XP2 pending 0x2ce7070

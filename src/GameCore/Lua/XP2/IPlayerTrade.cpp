@@ -1,3 +1,7 @@
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/components/world_turn.hpp"
+#include "c6/trade/trade.hpp"
+#include "c6/congress/congress.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
 
 namespace GameCore::Lua::XP2 {
@@ -16,14 +20,16 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x2cebd10
 IPlayerTrade::IPlayerTrade() = default;
 
-// XP2 pending 0x2cebd30
-int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State * L) {
-    /* XP2 assembly
-    0x2cebd30: mov    rsi,QWORD PTR [rip+0xe33539]        # 3b1f270 <GameCore::Player::Trade::CalcFavorPerTurnFromTradePartners() const+0xf890b0>
-    0x2cebd37: xor    edx,edx
-    0x2cebd39: jmp    1f70120 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Trade::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cebd30);
+// Linux XP2 RVA 0x2cebd30
+int32_t IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
+    const auto* player = GetInstance(L, 1);
+    const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
+    const auto* routes = game ? c6::components::TradeComponent::Get(*game) : nullptr;
+    const auto* congress = game ? c6::congress::Manager::Get(*game) : nullptr;
+    const int favor = routes && congress
+        ? player->CalcFavorPerTurnFromTradePartners(*routes, congress->favor_per_partner) : 0;
+    Args::pushValue(L, favor);
+    return 1;
 }
 
 } // namespace GameCore::Lua::XP2

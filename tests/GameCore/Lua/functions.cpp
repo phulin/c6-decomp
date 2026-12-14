@@ -5,8 +5,6 @@
 // XP2 test 0x2ccb9c0 GetSharedData
 // XP2 test 0x2ccba00 GetCurrentGameTurn
 // XP2 test 0x2ccbd40 PushRiverInfo
-// XP2 test 0x2ce0e40 GetOriginAndDestination
-// XP2 test 0x2ce0ec0 PushVector
 // XP2 test 0x2ce7070 Push
 // XP2 test 0x2d40190 GetCityIDFromDistrict
 // XP2 test 0x2d450e0 FillScratchMap

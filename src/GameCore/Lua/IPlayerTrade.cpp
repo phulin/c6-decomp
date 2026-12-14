@@ -1,3 +1,6 @@
+#include "GameCore/Lua/ScriptMap.hpp"
+#include "c6/components/world_turn.hpp"
+#include "c6/trade/trade.hpp"
 #include "GameCore/Lua/IPlayerTrade.hpp"
 
 namespace GameCore::Lua {
@@ -16,24 +19,18 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
 // Linux XP2 RVA 0x2cdd9e0
 IPlayerTrade::IPlayerTrade() = default;
 
-// XP2 pending 0x2cdda00
-int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State * L) {
-    /* XP2 assembly
-    0x2cdda00: mov    rsi,QWORD PTR [rip+0xe36921]        # 3b14328 <GameCore::Player::Trade::CountOutgoingRoutes() const+0xf7e558>
-    0x2cdda07: xor    edx,edx
-    0x2cdda09: jmp    1f70120 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Trade::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdda00);
+// Linux XP2 RVA 0x2cdda00
+int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State* L) {
+    const auto* player = GetInstance(L, 1);
+    const auto* game = ScriptMapBindings::Get(L).map.world.game.components;
+    Args::pushValue(L, player->CountOutgoingRoutes(game ? c6::components::TradeComponent::Get(*game) : nullptr));
+    return 1;
 }
 
-// XP2 pending 0x2cdda10
-int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State * L) {
-    /* XP2 assembly
-    0x2cdda10: mov    rsi,QWORD PTR [rip+0xe372c1]        # 3b14cd8 <GameCore::Player::Trade::GetOutgoingRouteCapacity() const+0xf7ef18>
-    0x2cdda17: xor    edx,edx
-    0x2cdda19: jmp    1f70120 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>::BasicLuaMethod<int>(lua_State*, int (GameCore::Player::Trade::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cdda10);
+// Linux XP2 RVA 0x2cdda10
+int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State* L) {
+    Args::pushValue(L, GetInstance(L, 1)->capacity);
+    return 1;
 }
 
 } // namespace GameCore::Lua
