@@ -3,7 +3,6 @@
 // XP2 test 0x1fe50e0 CultureAi::HasAnalyzedPolicyTree
 // XP2 test 0x20292f0 CultureAi::InitArchive
 // XP2 test 0x20293b0 CultureAi::InitializeLists
-// XP2 test 0x202b230 CultureAi::CivicValue
 // XP2 test 0x202ce70 CultureAi::Initialize
 // XP2 test 0x202cf40 CultureAi::GetCulture
 // XP2 test 0x202cf60 CultureAi::GetCulture

@@ -2,13 +2,15 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI {
 
 class CivicAnalysis {
     friend struct ImprovementTimingTest;
 public:
+    using Rows = Types::Vector<CivicAnalysis, Types::LinearAlloc::Default<1, 0>>;
+
     // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a400
@@ -18,23 +20,16 @@ public:
     ~CivicAnalysis();
     // XP2 declaration 0x202a870
     void Execute(const uint32_t nThreadID);
-    // XP2 declaration 0x202acd0
-    // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1, 0> > & civicAnalysis, bool isFavored);
-    void CalculateFullValue(const std::vector<GameCore::AI::CivicAnalysis> & civicAnalysis, bool isFavored);
+    void CalculateFullValue(const Rows& civicAnalysis, bool isFavored);
     bool IsOwned() const;
     int TurnsNeeded() const;
     GameCore::CivicTypes NextCivicNeeded() const;
     GameCore::CivicTypes GoalCivic() const;
-    // XP2 declaration 0x2037970
     GameCore::FixedPoint Value() const;
-    // XP2 declaration 0x20379b0
     void Increase(GameCore::FixedPoint value);
     bool HasBoost() const;
-    // XP2 declaration 0x203c850
     GameCore::AI::CivicAnalysis & operator=(const GameCore::AI::CivicAnalysis &);
-    // XP2 declaration 0x2047c60
     CivicAnalysis(const GameCore::AI::CivicAnalysis &);
-    // XP2 declaration 0x2053150
     GameCore::FixedPoint SoloValue() const;
 private:
     static const int ALLOWED_DEPTH = 3;
@@ -48,8 +43,8 @@ private:
     GameCore::FixedPoint m_fullValue;  // 0x14
     int m_turnsToUnlock;  // 0x18
     GameCore::CivicTypes m_nextCivicNeeded;  // 0x1c
-    std::vector<GameCore::GovernmentTypes> m_unlockedGovts;  // 0x20
-    std::vector<GameCore::PolicyTypes> m_unlockedPolicies;  // 0x38
+    Types::Vector<GovernmentTypes, Types::LinearAlloc::Default<1, 0>> m_unlockedGovts;  // 0x20
+    Types::Vector<PolicyTypes, Types::LinearAlloc::Default<1, 0>> m_unlockedPolicies;  // 0x38
 };
 
 } // namespace GameCore::AI

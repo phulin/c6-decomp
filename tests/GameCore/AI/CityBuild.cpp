@@ -108,6 +108,12 @@ int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), voi
 int sqlite3_close(sqlite3*);
 }
 
+namespace {
+void check(bool value, const char* message) {
+    if (!value) throw std::runtime_error(message);
+}
+}
+
 namespace GameCore::AI {
 
 struct TargetsTest {
@@ -117,12 +123,125 @@ struct TargetsTest {
 };
 
 struct ImprovementTimingTest {
+    static void treeValues(Player::Treasury& treasury, Player::Influence& influence, Player::Resources& resources) {
+        Game::Techs techRules;
+        Game::Culture civicRules;
+        techRules.definitions.resize(7);
+        civicRules.definitions.resize(7);
+        // 4 is shared within a level, 1 reappears on a different level.
+        // 5 is beyond the depth limit. Only the tech walk prunes the owned branch through 3.
+        techRules.nodes = {{0, true, -256, {1, 2, 3}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
+                           {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}};
+        civicRules.nodes = {{0, true, -256, {1, 2, 3, -1, 7}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
+                            {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}};
+        Player::Techs known{techRules};
+        Player::Culture acquired{civicRules};
+        known.acquired[3] = acquired.acquired[3] = true;
+        Simulation::PlayerUpkeep upkeep{techRules, known, treasury, civicRules, acquired, influence, resources};
+        Player::Instance player;
+        player.upkeep = &upkeep;
+
+        auto value = FixedPoint::FromRaw(INT32_MAX);
+        check(&(value += FixedPoint::FromRaw(1)) == &value && value.raw == INT32_MIN && value < FixedPoint{0},
+              "Q8 wrap and signed comparison");
+        check(&(value *= FixedPoint{1.5f}) == &value && value.raw == 1073741824, "Q8 wide product and low word");
+        value = FixedPoint::FromRaw(-3);
+        value *= FixedPoint{1.5f};
+        check(value.raw == -5, "Q8 negative fractional product");
+
+        TechTreeAnalysis::Rows techs;
+        CivicAnalysis::Rows civics;
+        TechAnalyzer researchJob;
+        CivicAnalyzer civicJob;
+        researchJob.Execute(1);
+        civicJob.Execute(1);
+        check(researchJob.IsUpdated() && civicJob.IsUpdated(), "unbound tree jobs finish");
+        researchJob.ResetTurn();
+        civicJob.ResetTurn();
+        researchJob.Initialize(techs);
+        civicJob.Initialize(civics);
+        check(!researchJob.IsUpdated() && !civicJob.IsUpdated(), "binding keeps the reset state");
+        researchJob.Execute(2);
+        civicJob.Execute(2);
+        check(researchJob.IsUpdated() && civicJob.IsUpdated(), "empty tree jobs finish");
+        researchJob.ResetTurn();
+        researchJob.SetUpdated();
+        check(researchJob.IsUpdated(), "research job restored after load");
+
+        constexpr int scores[] = {4, 7, -20, 11, 13, 100, 17};
+        for (int i = 0; i < 7; ++i) {
+            auto& tech = techs.emplace_back();
+            auto& civic = civics.emplace_back();
+            tech.m_player = civic.m_player = &player;
+            tech.m_tech = TechTypes{i};
+            civic.m_civic = CivicTypes{i};
+            tech.m_value = civic.m_soloValue = FixedPoint::FromRaw(scores[i]);
+            tech.m_hasTech = civic.m_isOwned = i == 3;
+        }
+        auto& tech = techs[0];
+        auto& civic = civics[0];
+        tech.Increase(FixedPoint::FromRaw(6));
+        civic.Increase(FixedPoint::FromRaw(6));
+        tech.CalculateFullValue(techs, true);
+        civic.CalculateFullValue(civics, true);
+        check(tech.Value().raw == 6 && civic.Value().raw == 6, "negative durations preserve scores");
+        tech.m_turnsToResearch = civic.m_turnsToUnlock = 0;
+        tech.CalculateFullValue(techs, true);
+        civic.CalculateFullValue(civics, true);
+        // Tech (6 + 7 + 13 + 7) * 1.5, civic (4 + 7 + 11 + 13 + 7 + 17) * 1.5.
+        check(tech.Value().raw == 49 && civic.Value().raw == 88 &&
+              tech.SoloValue().raw == 4 && civic.SoloValue().raw == 4,
+              "three levels, per-level deduplication, negative scores and final favored scaling");
+        known.acquired[3] = false;
+        tech.CalculateFullValue(techs, false);
+        civic.CalculateFullValue(civics, false);
+        check(tech.Value().raw == 104 && civic.Value().raw == 59,
+              "tech reuses full value and reads live ownership, civic starts over");
+        techs[3].Increase(8);
+        civics[3].Increase(-2);
+        check(techs[3].Value() == FixedPoint{0} && civics[3].Value() == FixedPoint{-2},
+              "only the tech increment checks cached ownership");
+
+        tech.m_units.push_back(UnitTypes{9});
+        tech.m_units.push_back(UnitTypes{2});
+        tech.m_buildings.push_back(BuildingTypes{7});
+        civic.m_unlockedGovts.push_back(GovernmentTypes{3});
+        civic.m_unlockedPolicies.push_back(PolicyTypes{5});
+        TechTreeAnalysis techCopy(tech);
+        CivicAnalysis civicCopy(civic);
+        TechTreeAnalysis assignedTech;
+        CivicAnalysis assignedCivic;
+        check(&(assignedTech = techCopy) == &assignedTech && &(assignedCivic = civicCopy) == &assignedCivic,
+              "analysis assignment returns its destination");
+        techCopy.Reset();
+        civicCopy.m_unlockedGovts.clear();
+        civicCopy.m_unlockedPolicies.clear();
+        check(techCopy.GetNumTurns() == -1 && !techCopy.GetNumUnits() && techCopy.m_buildings.empty() &&
+              techCopy.Value() == tech.Value() && techCopy.SoloValue() == tech.SoloValue() &&
+              techCopy.GoalTech() == tech.GoalTech(), "reset only clears duration and unlock lists");
+        check(tech.GetNumUnits() == 2 && assignedTech.GetUnit(0) == UnitTypes{9} &&
+              assignedTech.GetUnit(1) == UnitTypes{2} && assignedTech.m_buildings[0] == BuildingTypes{7} &&
+              assignedTech.m_player == &player && assignedTech.Value() == tech.Value() &&
+              assignedCivic.m_player == &player && assignedCivic.Value() == civic.Value() &&
+              assignedCivic.SoloValue() == civic.SoloValue() && civic.m_unlockedGovts.size() == 1 &&
+              assignedCivic.m_unlockedGovts[0] == GovernmentTypes{3} && assignedCivic.m_unlockedPolicies[0] == PolicyTypes{5},
+              "copies retain values, player and independent ordered unlock lists");
+
+        Research research;
+        CultureAi culture;
+        research.BindAnalysis(player, std::move(techs), 0);
+        culture.BindAnalysis(player, std::move(civics));
+        check(research.TechValue(TechTypes{0}).raw == 104 && culture.CivicValue(CivicTypes{0}).raw == 59 &&
+              research.TechValue(TechTypes{-1}) == FixedPoint{-9999} &&
+              culture.CivicValue(CivicTypes{-1}) == FixedPoint{-9999}, "bound tree values and absent goals");
+    }
+
     static void Bind(Research& science, CultureAi& culture, Player::Instance& player) {
-        std::vector<TechTreeAnalysis> techs(4);
-        std::vector<CivicAnalysis> civics(4);
+        TechTreeAnalysis::Rows techs;
+        CivicAnalysis::Rows civics;
         for (int i = 0; i < 4; ++i) {
-            techs[i].m_tech = TechTypes{i};
-            civics[i].m_civic = CivicTypes{i};
+            techs.emplace_back().m_tech = TechTypes{i};
+            civics.emplace_back().m_civic = CivicTypes{i};
         }
         techs[0].m_nextTech = TechTypes{1};
         techs[0].m_turnsToResearch = 3;
@@ -149,10 +268,6 @@ constexpr PlotCoord center{12, 8};
 constexpr Id first = 65536;
 constexpr Int gold = 256;
 constexpr ProductionItem unit{Kind::unit, 0}, building{Kind::building, 0}, project{Kind::project, 0};
-
-void check(bool value, const char* message) {
-    if (!value) throw std::runtime_error(message);
-}
 
 void setCityEvent(GameCore::AI::CityBuild& build, unsigned index, const char* name) {
     auto& events = build.eventHandles();
@@ -845,6 +960,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         activeCulture.queue = {0};
         GameCore::Player::Influence influence;
         GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+        ImprovementTimingTest::treeValues(f.roster.grants.treasury, influence, resources);
         PlayerUpkeep upkeep{f.techs, techs, f.roster.grants.treasury, rules, activeCulture, influence, resources};
         upkeep.culture_turn.yield.beliefs_q8 = 2 * 256;
         GameCore::Player::Instance participant;

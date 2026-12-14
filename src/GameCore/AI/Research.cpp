@@ -1,4 +1,5 @@
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
@@ -2644,7 +2645,7 @@ bool Research::ReceiveContract(GameCore::AI::Control::Handle & contract) {
 // Linux XP2 RVA 0x2186f60
 int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
     if (tech == TechTypes{-1}) return 0;
-    const auto& analysis = m_treeAnalysis.m_value.at(static_cast<int>(tech));
+    const auto& analysis = m_treeAnalysis.m_value[static_cast<int>(tech)];
     if (analysis.HasTech()) return 0;
     const int turns = analysis.GetNumTurns() > 0 ? analysis.GetNumTurns() : 500;
     const TechTypes current{m_pPlayer->GetTechs()->GetResearchingTech()};
@@ -2652,30 +2653,10 @@ int Research::EstimatedTurnsToResearch(GameCore::TechTypes tech) const {
     return static_cast<int>(static_cast<unsigned>(turns) + m_turnsRemainingOnCurrentResearch.m_value);
 }
 
-// XP2 pending 0x2187000
-GameCore::FixedPoint Research::TechValue(GameCore::TechTypes tech) const {
-    /* XP2 assembly
-    0x2187000: push   rbx
-    0x2187001: mov    rbx,rdi
-    0x2187004: cmp    edx,0xffffffff
-    0x2187007: je     218702b
-    0x2187009: add    rsi,0x208
-    0x2187010: movsxd rax,edx
-    0x2187013: mov    rdi,rsi
-    0x2187016: mov    rsi,rax
-    0x2187019: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x218701e: mov    rdi,rbx
-    0x2187021: mov    rsi,rax
-    0x2187024: call   1f0bf10 <GameCore::AI::TechTreeAnalysis::Value() const@plt>
-    0x2187029: jmp    218703a
-    0x218702b: mov    rsi,QWORD PTR [rip+0x1985356]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x2187032: mov    rdi,rbx
-    0x2187035: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x218703a: mov    rax,rbx
-    0x218703d: pop    rbx
-    0x218703e: ret
-    */
-    xp2::unimplemented(0x2187000);
+// Linux XP2 RVA 0x2187000
+FixedPoint Research::TechValue(TechTypes tech) const {
+    if (tech == TechTypes{-1}) return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    return m_treeAnalysis.m_value[static_cast<int>(tech)].Value();
 }
 
 // XP2 pending 0x2187040

@@ -65,6 +65,9 @@ FixedPointT.FixedPointT	3	0x1fcc8b0	-	3	b82bf5bcf5bc31684ed2669cd22f8aa5fa7a13d7
 FixedPointT.GetRaw	1	0x2c9b110	-	1	685c50dc211adfcdcbace21ffeb7c92da08413d3a3c939367707324526c7930b
 FixedPointT.Round	1	0x206f400	-	1	21c25743e30f6debfd3efdb0c50d413c033b0929e05a62b3b6946694f52ceac4
 FixedPointT.SetRaw	1	0x21c1020	-	1	77a6f158cef70baf7f51fb404db7ebe7b2aa14c8a6677325fef228e8e01ae5ce
+FixedPointT.operator*=	1	0x1fe2590	-	1	6724b50fa7f45f6168f57090c6961d2440010986142556e37ad9ab5f6da11212
+FixedPointT.operator+=	1	0x1fe5330	-	1	91843170cb6746ccab9b1f6cd19d1108ba5cbb8f973ec1da19b65313d63ba673
+FixedPointT.operator<	1	0x1fe4bb0	-	1	d7100e36a94afc97f3ee91697c0576a8c77866dbe4a2d4edd6fe72f4f3bfb208
 FixedPointT.operator=	2	0x1fcdc10	-	2	a843c46241806a9fc288bef177b3fd8eda794b6ab3612f364e7708c746102d56
 GameCore.AutoRegister.AutoRegister	39	0x29eb740	GameCore.AutoRegister.AutoRegister	1	e0c847d88ba448ccde628297aa58e0df9f557804b7897b7d1b18eaa0772f5ef4
 IndexList.DoReset	26	0x1ff7210	IndexList.DoReset	8	fe8488873f3ae4d6a7649ec054965798d42bd6c50d425938a9aa407de2b13b6a

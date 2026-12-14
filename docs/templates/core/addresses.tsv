@@ -4489,6 +4489,9 @@ rva	operation	archetype
 0x2c9b110		FixedPointT.GetRaw
 0x206f400		FixedPointT.Round
 0x21c1020		FixedPointT.SetRaw
+0x1fe2590		FixedPointT.operator*=
+0x1fe5330		FixedPointT.operator+=
+0x1fe4bb0		FixedPointT.operator<
 0x1fcdc10		FixedPointT.operator=
 0x1fceb70		FixedPointT.operator=
 0x29eb740		GameCore.AutoRegister.AutoRegister

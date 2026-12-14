@@ -81,7 +81,7 @@ private:
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
 public:
     // The host can supply completed analysis rows before native job scheduling is available.
-    void BindAnalysis(Player::Instance& player, std::vector<TechTreeAnalysis>&& rows, int remaining) {
+    void BindAnalysis(Player::Instance& player, TechTreeAnalysis::Rows&& rows, int remaining) {
         m_pPlayer = &player;
         m_treeAnalysis.m_value = std::move(rows);
         m_turnsRemainingOnCurrentResearch.m_value = remaining;
@@ -90,7 +90,6 @@ public:
         return static_cast<unsigned>(tech) < m_treeAnalysis.m_value.size();
     }
     int EstimatedTurnsToResearch(GameCore::TechTypes tech) const;
-    // XP2 declaration 0x2187000
     GameCore::FixedPoint TechValue(GameCore::TechTypes tech) const;
     // XP2 declaration 0x2187040
     bool HasTechBoostFor(GameCore::TechTypes tech) const;
@@ -125,7 +124,7 @@ private:
     TechAnalyzer m_treeAnalyzer;  // 0x148
     FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::Research> m_managedContracts;  // 0x180
     FAutoVariable<BoostManager, Research> m_boostManager;  // 0x1a8
-    FAutoVariable<std::vector<GameCore::AI::TechTreeAnalysis>, GameCore::AI::Research> m_treeAnalysis;  // 0x1f8
+    FAutoVariable<TechTreeAnalysis::Rows, GameCore::AI::Research> m_treeAnalysis;  // 0x1f8
     FAutoVariable<std::vector<int>, GameCore::AI::Research> m_turnsToResearchUnit;  // 0x220
     ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> m_researchTarget;  // 0x248
     FAutoVariable<IndexList<bool, Definition::TechnologyCollection, &Definitions::GetTechnologyDefinitions>, Research> m_favoredTechs;  // 0x260

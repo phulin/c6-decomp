@@ -1,4 +1,5 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 
@@ -1056,30 +1057,10 @@ void CultureAi::InitializeLists() {
     xp2::unimplemented(0x20293b0);
 }
 
-// XP2 pending 0x202b230
-GameCore::FixedPoint CultureAi::CivicValue(GameCore::CivicTypes civic) const {
-    /* XP2 assembly
-    0x202b230: push   rbx
-    0x202b231: mov    rbx,rdi
-    0x202b234: cmp    edx,0xffffffff
-    0x202b237: je     202b25b
-    0x202b239: add    rsi,0x4f8
-    0x202b240: movsxd rax,edx
-    0x202b243: mov    rdi,rsi
-    0x202b246: mov    rsi,rax
-    0x202b249: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202b24e: mov    rdi,rbx
-    0x202b251: mov    rsi,rax
-    0x202b254: call   1eafeb0 <GameCore::AI::CivicAnalysis::Value() const@plt>
-    0x202b259: jmp    202b26a
-    0x202b25b: mov    rsi,QWORD PTR [rip+0x1ae1126]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x202b262: mov    rdi,rbx
-    0x202b265: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x202b26a: mov    rax,rbx
-    0x202b26d: pop    rbx
-    0x202b26e: ret
-    */
-    xp2::unimplemented(0x202b230);
+// Linux XP2 RVA 0x202b230
+FixedPoint CultureAi::CivicValue(CivicTypes civic) const {
+    if (civic == CivicTypes{-1}) return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    return m_civicAnalyzers.m_value[static_cast<int>(civic)].Value();
 }
 
 // Linux XP2 RVA 0x202bd40
@@ -2064,7 +2045,7 @@ const GameCore::Player::Culture & CultureAi::GetCulture() const {
 // Linux XP2 RVA 0x202cf80
 int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
     if (civic == CivicTypes{-1}) return 0;
-    const auto& analysis = m_civicAnalyzers.m_value.at(static_cast<int>(civic));
+    const auto& analysis = m_civicAnalyzers.m_value[static_cast<int>(civic)];
     if (analysis.IsOwned()) return 0;
     const int turns = analysis.TurnsNeeded() > 0 ? analysis.TurnsNeeded() : 500;
     const auto* culture = m_player->GetCulture();

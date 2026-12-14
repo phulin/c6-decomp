@@ -28,6 +28,19 @@ struct FixedPointT {
     }
 
     constexpr bool operator==(const FixedPointT&) const = default;
+    // Linux XP2 RVA 0x1fe4bb0
+    constexpr bool operator<(const FixedPointT& other) const { return raw < other.raw; }
+    // Linux XP2 RVA 0x1fe5330
+    constexpr FixedPointT& operator+=(const FixedPointT& other) {
+        raw = static_cast<Raw>(static_cast<std::uint32_t>(raw) + other.raw);
+        return *this;
+    }
+    // Linux XP2 RVA 0x1fe2590
+    constexpr FixedPointT& operator*=(const FixedPointT& other) {
+        const auto product = static_cast<std::int64_t>(raw) * other.raw;
+        raw = static_cast<Raw>(static_cast<std::uint64_t>(product) >> Bits);
+        return *this;
+    }
     // Linux XP2 RVA 0x2c9b110
     constexpr Raw GetRaw() const { return raw; }
     // Linux XP2 RVA 0x21c1020

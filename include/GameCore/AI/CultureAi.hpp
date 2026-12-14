@@ -34,7 +34,6 @@ private:
     // XP2 declaration 0x20293b0
     void InitializeLists();
 public:
-    // XP2 declaration 0x202b230
     GameCore::FixedPoint CivicValue(GameCore::CivicTypes civic) const;
     CultureAi();
     CultureAi_GreatWorks& greatWorkManager() { return m_greatWorkManager.m_value; }
@@ -46,7 +45,7 @@ public:
     GameCore::Player::Culture & GetCulture();
     // XP2 declaration 0x202cf60
     const GameCore::Player::Culture & GetCulture() const;
-    void BindAnalysis(Player::Instance& player, std::vector<CivicAnalysis>&& rows) {
+    void BindAnalysis(Player::Instance& player, CivicAnalysis::Rows&& rows) {
         m_player = &player;
         m_civicAnalyzers.m_value = std::move(rows);
     }
@@ -164,7 +163,7 @@ private:
     ResolutionAnalyzer m_threadedResolutionAnalyzer;  // 0x470
     RockBandAnalyzer m_threadedRockbandAnalyzer;  // 0x4a8
     bool m_changingGovernment;  // 0x4e0
-    FAutoVariable<std::vector<GameCore::AI::CivicAnalysis>, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
+    FAutoVariable<CivicAnalysis::Rows, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
     FAutoVariable<std::vector<GameCore::AI::PolicyAnalysis>, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
     FAutoVariable<std::vector<GameCore::AI::ResolutionAnalysis>, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
     FAutoVariable<std::vector<GameCore::AI::RockBandAnalysis>, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560

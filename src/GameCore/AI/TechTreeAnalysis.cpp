@@ -1,4 +1,8 @@
 #include "GameCore/AI/TechTreeAnalysis.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include <algorithm>
+#include <stdexcept>
 
 namespace GameCore::AI {
 
@@ -210,20 +214,11 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech, const GameCore::Play
     xp2::unimplemented(0x2184190);
 }
 
-// XP2 pending 0x21843a0
+// Linux XP2 RVA 0x21843a0
 void TechTreeAnalysis::Reset() {
-    /* XP2 assembly
-    0x21843a0: push   rbx
-    0x21843a1: mov    rbx,rdi
-    0x21843a4: mov    DWORD PTR [rbx+0x1c],0xffffffff
-    0x21843ab: lea    rdi,[rbx+0x20]
-    0x21843af: call   1eb7580 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21843b4: add    rbx,0x38
-    0x21843b8: mov    rdi,rbx
-    0x21843bb: pop    rbx
-    0x21843bc: jmp    1f63360 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x21843a0);
+    m_turnsToResearch = -1;
+    m_units.clear();
+    m_buildings.clear();
 }
 
 // XP2 pending 0x21843d0
@@ -473,188 +468,40 @@ void TechTreeAnalysis::Evaluate() {
     xp2::unimplemented(0x21843d0);
 }
 
-// XP2 pending 0x2184770
-void TechTreeAnalysis::CalculateFullValue(const std::vector<GameCore::AI::TechTreeAnalysis> & techAnalysis, bool isFavored) {
-    /* XP2 assembly
-    0x2184770: push   rbp
-    0x2184771: push   r15
-    0x2184773: push   r14
-    0x2184775: push   r13
-    0x2184777: push   r12
-    0x2184779: push   rbx
-    0x218477a: sub    rsp,0x68
-    0x218477e: mov    QWORD PTR [rsp+0x20],rsi
-    0x2184783: mov    r14,rdi
-    0x2184786: cmp    DWORD PTR [r14+0x1c],0x0
-    0x218478b: js     2184985
-    0x2184791: mov    DWORD PTR [rsp+0x10],edx
-    0x2184795: lea    rbx,[rsp+0x50]
-    0x218479a: mov    rdi,rbx
-    0x218479d: call   1f402c0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21847a2: mov    rdi,rbx
-    0x21847a5: mov    rsi,r14
-    0x21847a8: call   1e7ec70 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::TechTypes const&)@plt>
-    0x21847ad: call   1f5c360 <GameCore::Game::Techs::Get()@plt>
-    0x21847b2: mov    QWORD PTR [rsp+0x30],rax
-    0x21847b7: lea    rax,[r14+0x14]
-    0x21847bb: mov    QWORD PTR [rsp+0x18],rax
-    0x21847c0: xor    ebx,ebx
-    0x21847c2: lea    rbp,[rsp+0x50]
-    0x21847c7: lea    r15,[rsp+0x8]
-    0x21847cc: mov    rdi,rbp
-    0x21847cf: call   1f14080 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x21847d4: test   eax,eax
-    0x21847d6: je     2184953
-    0x21847dc: lea    rdi,[rsp+0x38]
-    0x21847e1: call   1f402c0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21847e6: mov    DWORD PTR [rsp+0x14],ebx
-    0x21847ea: mov    rdi,rbp
-    0x21847ed: call   1ed4a70 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21847f2: mov    r12,rax
-    0x21847f5: mov    rdi,rbp
-    0x21847f8: call   1fb24e0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21847fd: mov    QWORD PTR [rsp+0x28],rax
-    0x2184802: cmp    r12,rax
-    0x2184805: je     2184920
-    0x218480b: movsxd rbx,DWORD PTR [r12]
-    0x218480f: cmp    ebx,DWORD PTR [r14]
-    0x2184812: je     2184850
-    0x2184814: mov    rdi,QWORD PTR [rsp+0x20]
-    0x2184819: mov    rsi,rbx
-    0x218481c: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2184821: mov    rbp,rax
-    0x2184824: xor    esi,esi
-    0x2184826: mov    rdi,r15
-    0x2184829: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x218482e: add    rbp,0x10
-    0x2184832: mov    rdi,rbp
-    0x2184835: mov    rsi,r15
-    0x2184838: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x218483d: test   al,al
-    0x218483f: cmovne rbp,r15
-    0x2184843: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2184848: mov    rsi,rbp
-    0x218484b: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2184850: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2184855: mov    esi,ebx
-    0x2184857: call   1e47180 <GameCore::Game::Techs::GetTechPrerequisites(GameCore::TechTypes) const@plt>
-    0x218485c: mov    rbp,rax
-    0x218485f: mov    rdi,rbp
-    0x2184862: call   1e0ed30 <eastl::vector<GameCore::TechTypes, eastl::allocator>::begin() const@plt>
-    0x2184867: mov    rbx,rax
-    0x218486a: mov    rdi,rbp
-    0x218486d: call   1f7d9b0 <eastl::vector<GameCore::TechTypes, eastl::allocator>::end() const@plt>
-    0x2184872: mov    r15,rax
-    0x2184875: cmp    rbx,r15
-    0x2184878: lea    rbp,[rsp+0x38]
-    0x218487d: je     2184909
-    0x2184883: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2184890: mov    eax,DWORD PTR [rbx]
-    0x2184892: mov    DWORD PTR [rsp+0x8],eax
-    0x2184896: mov    rdi,QWORD PTR [r14+0x8]
-    0x218489a: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x218489f: mov    esi,DWORD PTR [rsp+0x8]
-    0x21848a3: mov    rdi,rax
-    0x21848a6: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x21848ab: test   al,al
-    0x21848ad: jne    2184900
-    0x21848af: mov    rdi,rbp
-    0x21848b2: call   1ed4a70 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21848b7: mov    r13,rax
-    0x21848ba: mov    rdi,rbp
-    0x21848bd: call   1fb24e0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21848c2: cmp    r13,rax
-    0x21848c5: je     21848df
-    0x21848c7: mov    ecx,DWORD PTR [rsp+0x8]
-    0x21848cb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21848d0: cmp    DWORD PTR [r13+0x0],ecx
-    0x21848d4: je     21848df
-    0x21848d6: add    r13,0x4
-    0x21848da: cmp    rax,r13
-    0x21848dd: jne    21848d0
-    0x21848df: mov    rdi,rbp
-    0x21848e2: call   1fb24e0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21848e7: cmp    r13,rax
-    0x21848ea: jne    2184900
-    0x21848ec: mov    rdi,rbp
-    0x21848ef: lea    rsi,[rsp+0x8]
-    0x21848f4: call   1e7ec70 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::TechTypes const&)@plt>
-    0x21848f9: nop    DWORD PTR [rax+0x0]
-    0x2184900: add    rbx,0x4
-    0x2184904: cmp    rbx,r15
-    0x2184907: jne    2184890
-    0x2184909: add    r12,0x4
-    0x218490d: cmp    r12,QWORD PTR [rsp+0x28]
-    0x2184912: lea    r15,[rsp+0x8]
-    0x2184917: jne    218480b
-    0x218491d: nop    DWORD PTR [rax]
-    0x2184920: mov    r12,r15
-    0x2184923: lea    rbp,[rsp+0x50]
-    0x2184928: mov    rdi,rbp
-    0x218492b: lea    r15,[rsp+0x38]
-    0x2184930: mov    rsi,r15
-    0x2184933: call   1e8ce00 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2184938: mov    ebx,DWORD PTR [rsp+0x14]
-    0x218493c: add    ebx,0x1
-    0x218493f: mov    rdi,r15
-    0x2184942: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2184947: cmp    ebx,0x3
-    0x218494a: mov    r15,r12
-    0x218494d: jb     21847cc
-    0x2184953: cmp    BYTE PTR [rsp+0x10],0x0
-    0x2184958: je     218497b
-    0x218495a: lea    rdi,[rsp+0x38]
-    0x218495f: movss  xmm0,DWORD PTR [rip+0xc779e1]        # 2dfc348 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x98>
-    0x2184967: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x218496c: lea    rsi,[rsp+0x38]
-    0x2184971: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2184976: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x218497b: lea    rdi,[rsp+0x50]
-    0x2184980: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2184985: add    rsp,0x68
-    0x2184989: pop    rbx
-    0x218498a: pop    r12
-    0x218498c: pop    r13
-    0x218498e: pop    r14
-    0x2184990: pop    r15
-    0x2184992: pop    rbp
-    0x2184993: ret
-    0x2184994: jmp    21849a0
-    0x2184996: jmp    21849a0
-    0x2184998: jmp    21849a0
-    0x218499a: jmp    21849a7
-    0x218499c: jmp    21849a7
-    0x218499e: jmp    21849a7
-    0x21849a0: mov    rbx,rax
-    0x21849a3: jmp    21849b4
-    0x21849a5: jmp    21849a7
-    0x21849a7: mov    rbx,rax
-    0x21849aa: lea    rdi,[rsp+0x38]
-    0x21849af: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21849b4: lea    rdi,[rsp+0x50]
-    0x21849b9: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21849be: mov    rdi,rbx
-    0x21849c1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2184770);
+// Linux XP2 RVA 0x2184770
+void TechTreeAnalysis::CalculateFullValue(const Rows& techAnalysis, bool isFavored) {
+    if (m_turnsToResearch < 0) return;
+
+    Types::Vector<TechTypes, Types::LinearAlloc::Default<1, 0>> level;
+    level.push_back(m_tech);
+    const auto* game = m_player->game;
+    const auto* rules = game && game->components ? Game::Techs::Get(*game->components) : nullptr;
+    if (!rules) {
+        if (const auto* upkeep = m_player->active_upkeep()) rules = &upkeep->tech_rules;
+        else if (game && game->grants) rules = &game->grants->techs;
+        else throw std::logic_error("missing techs for tree analysis");
+    }
+    for (int depth = 0; depth < ALLOWED_DEPTH && !level.empty(); ++depth) {
+        decltype(level) next;
+        for (const auto tech : level) {
+            // The goal's contribution is already in the running value.
+            if (tech != m_tech)
+                m_fullValue += std::max(techAnalysis[static_cast<int>(tech)].m_value, FixedPoint{0});
+            for (const auto id : rules->GetTechPrerequisites(static_cast<int>(tech))) {
+                if (!m_player->GetTechs()->HasTech(*rules, id) && std::ranges::find(next, TechTypes{id}) == next.end())
+                    next.push_back(TechTypes{id});
+            }
+        }
+        level = next;
+    }
+    if (isFavored) m_fullValue *= FixedPoint{1.5f};
 }
 
 // Linux XP2 RVA 0x2189d00
 GameCore::TechTypes TechTreeAnalysis::GoalTech() const { return m_tech; }
 
-// XP2 pending 0x2189d20
-GameCore::FixedPoint TechTreeAnalysis::Value() const {
-    /* XP2 assembly
-    0x2189d20: push   rbx
-    0x2189d21: mov    rbx,rdi
-    0x2189d24: add    rsi,0x14
-    0x2189d28: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2189d2d: mov    rax,rbx
-    0x2189d30: pop    rbx
-    0x2189d31: ret
-    */
-    xp2::unimplemented(0x2189d20);
-}
+// Linux XP2 RVA 0x2189d20
+FixedPoint TechTreeAnalysis::Value() const { return m_fullValue; }
 
 // Linux XP2 RVA 0x2189d70
 GameCore::TechTypes TechTreeAnalysis::NextTech() const { return m_nextTech; }
@@ -668,134 +515,27 @@ bool TechTreeAnalysis::HasBoost() const { return m_hasBoost; }
 // Linux XP2 RVA 0x2189f60
 bool TechTreeAnalysis::HasTech() const { return m_hasTech; }
 
-// XP2 pending 0x2189fb0
-int TechTreeAnalysis::GetNumUnits() const {
-    /* XP2 assembly
-    0x2189fb0: add    rdi,0x20
-    0x2189fb4: jmp    1e74f50 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x2189fb0);
-}
+// Linux XP2 RVA 0x2189fb0
+int TechTreeAnalysis::GetNumUnits() const { return static_cast<int>(m_units.size()); }
 
-// XP2 pending 0x2189fc0
-GameCore::UnitTypes TechTreeAnalysis::GetUnit(int i) const {
-    /* XP2 assembly
-    0x2189fc0: push   rax
-    0x2189fc1: add    rdi,0x20
-    0x2189fc5: movsxd rsi,esi
-    0x2189fc8: call   1f11a30 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2189fcd: mov    eax,DWORD PTR [rax]
-    0x2189fcf: pop    rcx
-    0x2189fd0: ret
-    */
-    xp2::unimplemented(0x2189fc0);
-}
+// Linux XP2 RVA 0x2189fc0
+UnitTypes TechTreeAnalysis::GetUnit(int i) const { return m_units[i]; }
 
-// XP2 pending 0x218a000
-void TechTreeAnalysis::Increase(GameCore::FixedPoint amount) {
-    /* XP2 assembly
-    0x218a000: push   rax
-    0x218a001: cmp    BYTE PTR [rdi+0x18],0x0
-    0x218a005: je     218a009
-    0x218a007: pop    rax
-    0x218a008: ret
-    0x218a009: add    rdi,0x14
-    0x218a00d: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x218a012: pop    rax
-    0x218a013: ret
-    */
-    xp2::unimplemented(0x218a000);
+// Linux XP2 RVA 0x218a000
+void TechTreeAnalysis::Increase(FixedPoint amount) {
+    if (!m_hasTech) m_fullValue += amount;
 }
 
 // Linux XP2 RVA 0x218a5f0
 bool TechTreeAnalysis::IsLeaf() const { return m_isLeaf; }
 
-// XP2 pending 0x218d860
-TechTreeAnalysis::TechTreeAnalysis(const GameCore::AI::TechTreeAnalysis &) {
-    /* XP2 assembly
-    0x218d860: push   r15
-    0x218d862: push   r14
-    0x218d864: push   rbx
-    0x218d865: mov    r15,rsi
-    0x218d868: mov    rbx,rdi
-    0x218d86b: movups xmm0,XMMWORD PTR [r15]
-    0x218d86f: movups XMMWORD PTR [rbx],xmm0
-    0x218d872: lea    rdi,[rbx+0x10]
-    0x218d876: lea    rsi,[r15+0x10]
-    0x218d87a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x218d87f: lea    rdi,[rbx+0x14]
-    0x218d883: lea    rsi,[r15+0x14]
-    0x218d887: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x218d88c: mov    rax,QWORD PTR [r15+0x18]
-    0x218d890: mov    QWORD PTR [rbx+0x18],rax
-    0x218d894: lea    r14,[rbx+0x20]
-    0x218d898: lea    rsi,[r15+0x20]
-    0x218d89c: mov    rdi,r14
-    0x218d89f: call   1e80dc0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x218d8a4: add    rbx,0x38
-    0x218d8a8: add    r15,0x38
-    0x218d8ac: mov    rdi,rbx
-    0x218d8af: mov    rsi,r15
-    0x218d8b2: call   1f9bf50 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x218d8b7: pop    rbx
-    0x218d8b8: pop    r14
-    0x218d8ba: pop    r15
-    0x218d8bc: ret
-    0x218d8bd: mov    rbx,rax
-    0x218d8c0: mov    rdi,r14
-    0x218d8c3: call   1f66f10 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x218d8c8: mov    rdi,rbx
-    0x218d8cb: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x218d860);
-}
+// Linux XP2 RVA 0x218d860
+TechTreeAnalysis::TechTreeAnalysis(const TechTreeAnalysis&) = default;
 
-// XP2 pending 0x2190b00
-GameCore::FixedPoint TechTreeAnalysis::SoloValue() const {
-    /* XP2 assembly
-    0x2190b00: push   rbx
-    0x2190b01: mov    rbx,rdi
-    0x2190b04: add    rsi,0x10
-    0x2190b08: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2190b0d: mov    rax,rbx
-    0x2190b10: pop    rbx
-    0x2190b11: ret
-    */
-    xp2::unimplemented(0x2190b00);
-}
+// Linux XP2 RVA 0x2190b00
+FixedPoint TechTreeAnalysis::SoloValue() const { return m_value; }
 
-// XP2 pending 0x2190b20
-GameCore::AI::TechTreeAnalysis & TechTreeAnalysis::operator=(const GameCore::AI::TechTreeAnalysis &) {
-    /* XP2 assembly
-    0x2190b20: push   r14
-    0x2190b22: push   rbx
-    0x2190b23: push   rax
-    0x2190b24: mov    rbx,rsi
-    0x2190b27: mov    r14,rdi
-    0x2190b2a: movups xmm0,XMMWORD PTR [rbx]
-    0x2190b2d: movups XMMWORD PTR [r14],xmm0
-    0x2190b31: lea    rdi,[r14+0x10]
-    0x2190b35: lea    rsi,[rbx+0x10]
-    0x2190b39: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2190b3e: lea    rdi,[r14+0x14]
-    0x2190b42: lea    rsi,[rbx+0x14]
-    0x2190b46: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2190b4b: mov    rax,QWORD PTR [rbx+0x18]
-    0x2190b4f: mov    QWORD PTR [r14+0x18],rax
-    0x2190b53: lea    rdi,[r14+0x20]
-    0x2190b57: lea    rsi,[rbx+0x20]
-    0x2190b5b: call   1e040c0 <Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2190b60: lea    rdi,[r14+0x38]
-    0x2190b64: add    rbx,0x38
-    0x2190b68: mov    rsi,rbx
-    0x2190b6b: call   1f7cbd0 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2190b70: mov    rax,r14
-    0x2190b73: add    rsp,0x8
-    0x2190b77: pop    rbx
-    0x2190b78: pop    r14
-    0x2190b7a: ret
-    */
-    xp2::unimplemented(0x2190b20);
-}
+// Linux XP2 RVA 0x2190b20
+TechTreeAnalysis& TechTreeAnalysis::operator=(const TechTreeAnalysis&) = default;
 
 } // namespace GameCore::AI

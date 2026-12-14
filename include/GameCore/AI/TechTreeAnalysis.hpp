@@ -2,13 +2,15 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
-#include <vector>
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI {
 
 class TechTreeAnalysis {
     friend struct ImprovementTimingTest;
 public:
+    using Rows = Types::Vector<TechTreeAnalysis, Types::LinearAlloc::Default<1, 0>>;
+
     // XP2 declaration 0x2184070
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -16,32 +18,22 @@ public:
     ~TechTreeAnalysis();
     // XP2 declaration 0x2184190
     void Initialize(GameCore::TechTypes tech, const GameCore::Player::Instance & player);
-    // XP2 declaration 0x21843a0
     void Reset();
     // XP2 declaration 0x21843d0
     void Evaluate();
-    // XP2 declaration 0x2184770
-    // DWARF: void CalculateFullValue(const Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> > & techAnalysis, bool isFavored);
-    void CalculateFullValue(const std::vector<GameCore::AI::TechTreeAnalysis> & techAnalysis, bool isFavored);
+    void CalculateFullValue(const Rows& techAnalysis, bool isFavored);
     GameCore::TechTypes GoalTech() const;
-    // XP2 declaration 0x2189d20
     GameCore::FixedPoint Value() const;
     GameCore::TechTypes NextTech() const;
     int GetNumTurns() const;
     bool HasBoost() const;
     bool HasTech() const;
-    // XP2 declaration 0x2189fb0
     int GetNumUnits() const;
-    // XP2 declaration 0x2189fc0
     GameCore::UnitTypes GetUnit(int i) const;
-    // XP2 declaration 0x218a000
     void Increase(GameCore::FixedPoint amount);
     bool IsLeaf() const;
-    // XP2 declaration 0x218d860
     TechTreeAnalysis(const GameCore::AI::TechTreeAnalysis &);
-    // XP2 declaration 0x2190b00
     GameCore::FixedPoint SoloValue() const;
-    // XP2 declaration 0x2190b20
     GameCore::AI::TechTreeAnalysis & operator=(const GameCore::AI::TechTreeAnalysis &);
 private:
     static const int MAX_UNITS_PER_TECH = 3;
@@ -57,8 +49,8 @@ private:
     bool m_isLeaf;  // 0x1a
     bool m_isRepeatable;  // 0x1b
     int m_turnsToResearch;  // 0x1c
-    std::vector<GameCore::UnitTypes> m_units;  // 0x20
-    std::vector<GameCore::BuildingTypes> m_buildings;  // 0x38
+    Types::Vector<UnitTypes, Types::LinearAlloc::Default<1, 0>> m_units;  // 0x20
+    Types::Vector<BuildingTypes, Types::LinearAlloc::Default<1, 0>> m_buildings;  // 0x38
 };
 
 } // namespace GameCore::AI

@@ -1,4 +1,8 @@
 #include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include <algorithm>
+#include <stdexcept>
 
 namespace GameCore::AI {
 
@@ -468,173 +472,36 @@ void CivicAnalysis::Execute(const uint32_t nThreadID) {
     xp2::unimplemented(0x202a870);
 }
 
-// XP2 pending 0x202acd0
-void CivicAnalysis::CalculateFullValue(const std::vector<GameCore::AI::CivicAnalysis> & civicAnalysis, bool isFavored) {
-    /* XP2 assembly
-    0x202acd0: push   rbp
-    0x202acd1: push   r15
-    0x202acd3: push   r14
-    0x202acd5: push   r13
-    0x202acd7: push   r12
-    0x202acd9: push   rbx
-    0x202acda: sub    rsp,0x68
-    0x202acde: mov    ebp,edx
-    0x202ace0: mov    QWORD PTR [rsp+0x20],rsi
-    0x202ace5: mov    rbx,rdi
-    0x202ace8: cmp    DWORD PTR [rbx+0x18],0x0
-    0x202acec: js     202aef3
-    0x202acf2: lea    rdi,[rbx+0x14]
-    0x202acf6: xor    esi,esi
-    0x202acf8: mov    QWORD PTR [rsp+0x18],rdi
-    0x202acfd: call   1f3afa0 <FixedPointT<8u>::operator=(int)@plt>
-    0x202ad02: lea    rdi,[rsp+0x38]
-    0x202ad07: call   1faea00 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202ad0c: lea    rdi,[rsp+0x50]
-    0x202ad11: call   1faea00 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x202ad16: add    rbx,0x8
-    0x202ad1a: lea    rdi,[rsp+0x38]
-    0x202ad1f: mov    rsi,rbx
-    0x202ad22: call   1f697a0 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::CivicTypes const&)@plt>
-    0x202ad27: mov    DWORD PTR [rsp+0x10],ebp
-    0x202ad2b: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
-    0x202ad30: mov    QWORD PTR [rsp+0x28],rax
-    0x202ad35: xor    ebp,ebp
-    0x202ad37: lea    rbx,[rsp+0x38]
-    0x202ad3c: lea    r15,[rsp+0x50]
-    0x202ad41: mov    rdi,rbx
-    0x202ad44: call   1f6dc60 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x202ad49: test   eax,eax
-    0x202ad4b: je     202aeb7
-    0x202ad51: mov    DWORD PTR [rsp+0x14],ebp
-    0x202ad55: mov    rdi,rbx
-    0x202ad58: call   1e825b0 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x202ad5d: mov    r12,rax
-    0x202ad60: mov    rdi,rbx
-    0x202ad63: call   1f8b170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x202ad68: mov    QWORD PTR [rsp+0x30],rax
-    0x202ad6d: cmp    r12,rax
-    0x202ad70: lea    rbx,[rsp+0x8]
-    0x202ad75: je     202ae8f
-    0x202ad7b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x202ad80: movsxd rbp,DWORD PTR [r12]
-    0x202ad84: cmp    rbp,0xffffffffffffffff
-    0x202ad88: je     202ae80
-    0x202ad8e: mov    rdi,QWORD PTR [rsp+0x20]
-    0x202ad93: call   1fb4770 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x202ad98: cmp    ebp,eax
-    0x202ad9a: jge    202ae80
-    0x202ada0: mov    rdi,QWORD PTR [rsp+0x20]
-    0x202ada5: mov    rsi,rbp
-    0x202ada8: call   1eaeab0 <Types::Vector<GameCore::AI::CivicAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x202adad: mov    r14,rbx
-    0x202adb0: mov    rbx,rax
-    0x202adb3: xor    esi,esi
-    0x202adb5: mov    rdi,r14
-    0x202adb8: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x202adbd: add    rbx,0x10
-    0x202adc1: mov    rdi,rbx
-    0x202adc4: mov    rsi,r14
-    0x202adc7: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x202adcc: test   al,al
-    0x202adce: cmovne rbx,r14
-    0x202add2: mov    rdi,QWORD PTR [rsp+0x18]
-    0x202add7: mov    rsi,rbx
-    0x202adda: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x202addf: mov    rdi,QWORD PTR [rsp+0x28]
-    0x202ade4: mov    esi,ebp
-    0x202ade6: call   1e60970 <GameCore::Game::Culture::GetCivicPrerequisites(GameCore::CivicTypes) const@plt>
-    0x202adeb: mov    rbp,rax
-    0x202adee: mov    rdi,rbp
-    0x202adf1: call   1ed7cd0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::size() const@plt>
-    0x202adf6: mov    esi,eax
-    0x202adf8: mov    rdi,r15
-    0x202adfb: call   1f8b120 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::reserve(unsigned long)@plt>
-    0x202ae00: mov    rdi,rbp
-    0x202ae03: call   1e6c440 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::begin() const@plt>
-    0x202ae08: mov    r13,rax
-    0x202ae0b: mov    rdi,rbp
-    0x202ae0e: call   1f493c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::end() const@plt>
-    0x202ae13: mov    rbp,rax
-    0x202ae16: cmp    r13,rbp
-    0x202ae19: lea    rbx,[rsp+0x8]
-    0x202ae1e: je     202ae80
-    0x202ae20: mov    eax,DWORD PTR [r13+0x0]
-    0x202ae24: mov    DWORD PTR [rsp+0x8],eax
-    0x202ae28: mov    rdi,r15
-    0x202ae2b: call   1e825b0 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x202ae30: mov    r14,rax
-    0x202ae33: mov    rdi,r15
-    0x202ae36: call   1f8b170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x202ae3b: cmp    r14,rax
-    0x202ae3e: je     202ae5e
-    0x202ae40: mov    ecx,DWORD PTR [rsp+0x8]
-    0x202ae44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x202ae50: cmp    DWORD PTR [r14],ecx
-    0x202ae53: je     202ae5e
-    0x202ae55: add    r14,0x4
-    0x202ae59: cmp    rax,r14
-    0x202ae5c: jne    202ae50
-    0x202ae5e: mov    rdi,r15
-    0x202ae61: call   1f8b170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x202ae66: cmp    r14,rax
-    0x202ae69: jne    202ae76
-    0x202ae6b: mov    rdi,r15
-    0x202ae6e: mov    rsi,rbx
-    0x202ae71: call   1f697a0 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::CivicTypes const&)@plt>
-    0x202ae76: add    r13,0x4
-    0x202ae7a: cmp    r13,rbp
-    0x202ae7d: jne    202ae20
-    0x202ae7f: nop
-    0x202ae80: add    r12,0x4
-    0x202ae84: cmp    r12,QWORD PTR [rsp+0x30]
-    0x202ae89: jne    202ad80
-    0x202ae8f: lea    rbx,[rsp+0x38]
-    0x202ae94: mov    rdi,rbx
-    0x202ae97: mov    rsi,r15
-    0x202ae9a: call   1f4a5b0 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x202ae9f: mov    ebp,DWORD PTR [rsp+0x14]
-    0x202aea3: add    ebp,0x1
-    0x202aea6: mov    rdi,r15
-    0x202aea9: call   1f54720 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202aeae: cmp    ebp,0x3
-    0x202aeb1: jb     202ad41
-    0x202aeb7: cmp    BYTE PTR [rsp+0x10],0x0
-    0x202aebc: je     202aedf
-    0x202aebe: lea    rdi,[rsp+0x8]
-    0x202aec3: movss  xmm0,DWORD PTR [rip+0xdd147d]        # 2dfc348 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x98>
-    0x202aecb: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x202aed0: lea    rsi,[rsp+0x8]
-    0x202aed5: mov    rdi,QWORD PTR [rsp+0x18]
-    0x202aeda: call   1f43590 <FixedPointT<8u>::operator*=(FixedPointT<8u> const&)@plt>
-    0x202aedf: lea    rdi,[rsp+0x50]
-    0x202aee4: call   1ee8170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202aee9: lea    rdi,[rsp+0x38]
-    0x202aeee: call   1ee8170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202aef3: add    rsp,0x68
-    0x202aef7: pop    rbx
-    0x202aef8: pop    r12
-    0x202aefa: pop    r13
-    0x202aefc: pop    r14
-    0x202aefe: pop    r15
-    0x202af00: pop    rbp
-    0x202af01: ret
-    0x202af02: jmp    202af13
-    0x202af04: jmp    202af13
-    0x202af06: jmp    202af13
-    0x202af08: mov    rbx,rax
-    0x202af0b: jmp    202af20
-    0x202af0d: jmp    202af13
-    0x202af0f: jmp    202af13
-    0x202af11: jmp    202af13
-    0x202af13: mov    rbx,rax
-    0x202af16: lea    rdi,[rsp+0x50]
-    0x202af1b: call   1ee8170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202af20: lea    rdi,[rsp+0x38]
-    0x202af25: call   1ee8170 <Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x202af2a: mov    rdi,rbx
-    0x202af2d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x202acd0);
+// Linux XP2 RVA 0x202acd0
+void CivicAnalysis::CalculateFullValue(const Rows& civicAnalysis, bool isFavored) {
+    if (m_turnsToUnlock < 0) return;
+
+    m_fullValue = 0;
+    Types::Vector<CivicTypes, Types::LinearAlloc::Default<1, 0>> level, next;
+    level.push_back(m_civic);
+    const auto* game = m_player->game;
+    const auto* rules = game && game->components ? Game::Culture::Get(*game->components) : nullptr;
+    if (!rules) {
+        if (const auto* upkeep = m_player->active_upkeep()) rules = &upkeep->civic_rules;
+        else if (game && game->grants) rules = &game->grants->civics;
+        else throw std::logic_error("missing civics for tree analysis");
+    }
+    for (int depth = 0; depth < ALLOWED_DEPTH && !level.empty(); ++depth) {
+        for (const auto civic : level) {
+            const int index = static_cast<int>(civic);
+            if (index == -1 || index >= static_cast<int>(civicAnalysis.size())) continue;
+            m_fullValue += std::max(civicAnalysis[index].m_soloValue, FixedPoint{0});
+            const auto prerequisites = rules->GetCivicPrerequisites(index);
+            next.reserve(prerequisites.size());
+            for (const auto id : prerequisites) {
+                if (std::ranges::find(next, CivicTypes{id}) == next.end())
+                    next.push_back(CivicTypes{id});
+            }
+        }
+        level = next;
+        next.clear();
+    }
+    if (isFavored) m_fullValue *= FixedPoint{1.5f};
 }
 
 // Linux XP2 RVA 0x2037920
@@ -649,118 +516,22 @@ GameCore::CivicTypes CivicAnalysis::NextCivicNeeded() const { return m_nextCivic
 // Linux XP2 RVA 0x2037960
 GameCore::CivicTypes CivicAnalysis::GoalCivic() const { return m_civic; }
 
-// XP2 pending 0x2037970
-GameCore::FixedPoint CivicAnalysis::Value() const {
-    /* XP2 assembly
-    0x2037970: push   rbx
-    0x2037971: mov    rbx,rdi
-    0x2037974: add    rsi,0x14
-    0x2037978: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x203797d: mov    rax,rbx
-    0x2037980: pop    rbx
-    0x2037981: ret
-    */
-    xp2::unimplemented(0x2037970);
-}
+// Linux XP2 RVA 0x2037970
+FixedPoint CivicAnalysis::Value() const { return m_fullValue; }
 
-// XP2 pending 0x20379b0
-void CivicAnalysis::Increase(GameCore::FixedPoint value) {
-    /* XP2 assembly
-    0x20379b0: add    rdi,0x14
-    0x20379b4: jmp    1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x20379b0);
-}
+// Linux XP2 RVA 0x20379b0
+void CivicAnalysis::Increase(FixedPoint value) { m_fullValue += value; }
 
 // Linux XP2 RVA 0x203b700
 bool CivicAnalysis::HasBoost() const { return m_hasBoost; }
 
-// XP2 pending 0x203c850
-GameCore::AI::CivicAnalysis & CivicAnalysis::operator=(const GameCore::AI::CivicAnalysis &) {
-    /* XP2 assembly
-    0x203c850: push   r14
-    0x203c852: push   rbx
-    0x203c853: push   rax
-    0x203c854: mov    rbx,rsi
-    0x203c857: mov    r14,rdi
-    0x203c85a: movups xmm0,XMMWORD PTR [rbx]
-    0x203c85d: movups XMMWORD PTR [r14],xmm0
-    0x203c861: lea    rdi,[r14+0x10]
-    0x203c865: lea    rsi,[rbx+0x10]
-    0x203c869: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x203c86e: lea    rdi,[r14+0x14]
-    0x203c872: lea    rsi,[rbx+0x14]
-    0x203c876: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x203c87b: mov    rax,QWORD PTR [rbx+0x18]
-    0x203c87f: mov    QWORD PTR [r14+0x18],rax
-    0x203c883: lea    rdi,[r14+0x20]
-    0x203c887: lea    rsi,[rbx+0x20]
-    0x203c88b: call   1e873a0 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x203c890: lea    rdi,[r14+0x38]
-    0x203c894: add    rbx,0x38
-    0x203c898: mov    rsi,rbx
-    0x203c89b: call   1e1f040 <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x203c8a0: mov    rax,r14
-    0x203c8a3: add    rsp,0x8
-    0x203c8a7: pop    rbx
-    0x203c8a8: pop    r14
-    0x203c8aa: ret
-    */
-    xp2::unimplemented(0x203c850);
-}
+// Linux XP2 RVA 0x203c850
+CivicAnalysis& CivicAnalysis::operator=(const CivicAnalysis&) = default;
 
-// XP2 pending 0x2047c60
-CivicAnalysis::CivicAnalysis(const GameCore::AI::CivicAnalysis &) {
-    /* XP2 assembly
-    0x2047c60: push   r15
-    0x2047c62: push   r14
-    0x2047c64: push   rbx
-    0x2047c65: mov    r15,rsi
-    0x2047c68: mov    rbx,rdi
-    0x2047c6b: movups xmm0,XMMWORD PTR [r15]
-    0x2047c6f: movups XMMWORD PTR [rbx],xmm0
-    0x2047c72: lea    rdi,[rbx+0x10]
-    0x2047c76: lea    rsi,[r15+0x10]
-    0x2047c7a: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2047c7f: lea    rdi,[rbx+0x14]
-    0x2047c83: lea    rsi,[r15+0x14]
-    0x2047c87: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2047c8c: mov    rax,QWORD PTR [r15+0x18]
-    0x2047c90: mov    QWORD PTR [rbx+0x18],rax
-    0x2047c94: lea    r14,[rbx+0x20]
-    0x2047c98: lea    rsi,[r15+0x20]
-    0x2047c9c: mov    rdi,r14
-    0x2047c9f: call   1f27660 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2047ca4: add    rbx,0x38
-    0x2047ca8: add    r15,0x38
-    0x2047cac: mov    rdi,rbx
-    0x2047caf: mov    rsi,r15
-    0x2047cb2: call   1f31bb0 <Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2047cb7: pop    rbx
-    0x2047cb8: pop    r14
-    0x2047cba: pop    r15
-    0x2047cbc: ret
-    0x2047cbd: mov    rbx,rax
-    0x2047cc0: mov    rdi,r14
-    0x2047cc3: call   1fb8c70 <Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2047cc8: mov    rdi,rbx
-    0x2047ccb: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2047c60);
-}
+// Linux XP2 RVA 0x2047c60
+CivicAnalysis::CivicAnalysis(const CivicAnalysis&) = default;
 
-// XP2 pending 0x2053150
-GameCore::FixedPoint CivicAnalysis::SoloValue() const {
-    /* XP2 assembly
-    0x2053150: push   rbx
-    0x2053151: mov    rbx,rdi
-    0x2053154: add    rsi,0x10
-    0x2053158: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x205315d: mov    rax,rbx
-    0x2053160: pop    rbx
-    0x2053161: ret
-    */
-    xp2::unimplemented(0x2053150);
-}
+// Linux XP2 RVA 0x2053150
+FixedPoint CivicAnalysis::SoloValue() const { return m_soloValue; }
 
 } // namespace GameCore::AI

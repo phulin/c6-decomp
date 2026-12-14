@@ -22,7 +22,6 @@
 // XP2 test 0x2186db0 Research::HasTech
 // XP2 test 0x2186dd0 Research::GetBestResearchAgreementTech
 // XP2 test 0x2186f00 Research::ReceiveContract
-// XP2 test 0x2187000 Research::TechValue
 // XP2 test 0x2187040 Research::HasTechBoostFor
 // XP2 test 0x2187060 Research::IncreasePriority
 // XP2 test 0x2187100 Research::AddFavoredTech
