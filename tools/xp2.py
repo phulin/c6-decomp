@@ -24,8 +24,9 @@ def show(folder, addresses):
     missing = selected - meta["index"].keys()
     require(not missing, f"no ELF function at {sorted(missing)}")
     homes = {}
-    if (folder / "homes.tsv").exists():
-        homes = {r["rva"]: r for r in read_tsv(folder / "homes.tsv") if r["rva"] in selected}
+    report = ROOT / "target/graph/classification.tsv"
+    if report.exists():
+        homes = {r["rva"]: r for r in read_tsv(report) if r["rva"] in selected}
     symbols = {}
     for r in read_tsv(folder.parent / "graph/symbols.tsv"):
         if r["rva"] in selected:
@@ -35,10 +36,11 @@ def show(folder, addresses):
             print(f"// {a}  " + " | ".join(symbols[a]))
             if a in homes:
                 h = homes[a]
-                if h["status"] == "folded":
-                    print("// Reconstruct with enclosing function", h["parent_rva"], h["home"])
+                print("//", h["status"], "-", h["reason"])
+                if h["parent_rva"]:
+                    print("// Reconstruct with enclosing function", h["parent_rva"], h["location"])
                 else:
-                    print("// Indexed locations", h["declaration"], h["home"], h["test"])
+                    print("// Indexed locations", h["declaration"], h["location"], h["test"])
             pos, size = meta["index"][a]
             listing.seek(pos)
             body = listing.read(size).decode()

@@ -3,32 +3,41 @@ import argparse
 import json
 import re
 
-from inventory import MODULE, ROOT, require
+from inventory import MODULE, ROOT, digest, require
 from xp2 import evidence
 
 BODY = re.compile(
-    r'^(?P<head>// XP2 pending (?P<addr>0x[0-9a-f]+)\n[^\n]+ \{\n)'
-    r'(?:    /\* XP2 assembly\n.*?^    \*/\n)?'
-    r'(?P<tail>    throw "TODO: reconstruct (?P=addr)";\n\})', re.M | re.S)
+    r'^(?P<head>(?:// XP2 pending 0x[0-9a-f]+\n)+[^\n]+ \{\n)'
+    r'(?:    /\* XP2 assembly\n(?:(?!^    \*/).)*^    \*/\n)*'
+    r'(?P<tail>    xp2::unimplemented\((?P<addr>0x[0-9a-f]+)\);\n\})', re.M | re.S)
+MARKER = re.compile(r"^// XP2 pending (0x[0-9a-f]+)$", re.M)
 
 
 class Listings:
     def __init__(self, folder):
         meta = json.loads((folder / "assembly.json").read_text())
-        require(meta["sha256"] == MODULE, "wrong XP2 assembly cache")
+        require(meta["sha256"] == MODULE and meta["listing"] == digest(folder / "assembly.txt"), "wrong XP2 assembly cache")
         self.index = meta["index"]
         self.data = (folder / "assembly.txt").read_bytes()
 
     def render(self, text, path):
-        def insert(m):
-            a = m["addr"]
+        def block(a):
             start, size = self.index[a]
             body = self.data[start:start + size].decode()
             require(body.startswith(f"    {a}:") and body.endswith("\n"), f"invalid listing for {a}")
             body = body.replace("*/", "* /").replace("/*", "/ *")
-            return m["head"] + "    /* XP2 assembly\n" + body + "    */\n" + m["tail"]
+            return "    /* XP2 assembly\n" + body + "    */\n"
 
-        result, count = BODY.subn(insert, text)
+        count = 0
+
+        def insert(m):
+            nonlocal count
+            addresses = MARKER.findall(m["head"])
+            require(m["addr"] == addresses[0], f"wrong pending address in {path}")
+            count += len(addresses)
+            return m["head"] + "".join(map(block, addresses)) + m["tail"]
+
+        result = BODY.sub(insert, text)
         require(count == text.count("// XP2 pending ") == result.count("/* XP2 assembly\n"),
                 f"unmatched pending body or extra listing in {path}")
         return result

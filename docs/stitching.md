@@ -1,80 +1,53 @@
-# Working on the in-tree XP2 scaffold
+# Implementing and auditing XP2 functions
 
-Edit the actual C++ checkout. Missing declarations, definitions and tests live
-in the owning module under `include/c6`, `src` and `tests`. A small number of
-private classes live in a source file. All pending code is in disabled
-`#if 0 // XP2 scaffold` blocks. These are editing locations. Neither a placeholder
-nor a generated test counts toward behavioral coverage.
+The [address inventory](scaffold_inventory.tsv) gives a module for each
+pending address in the initial active tree. Its baseline is the 61,281
+method entries from commit `168eeac0` plus 2,092 namespace entries.
+The module is the path without extension under `include`, `src` and
+`tests`. Keep the row when promoting a function. Update the module
+when moving pending code. Add a row when placing a new pending body.
 
-For example, inspect the pending research cost getter and locate the original
-instructions from a checkout with access to the primary offline cache.
+## Find and implement a function
+
+1. Select a simulation candidate using the [runtime worklist](runtime_worklist.md)
+   and the [whole-image classification](classification.md). Find its
+   declaration, pending definition and test marker by RVA, for example
+   `rg 'XP2 .* 0x206d490' include src tests`. Read the GNU objdump listing in
+   the body or run `python3 tools/xp2.py 0x206d490`.
+2. Check DWARF ownership and the [split class decisions](scaffold_owners.tsv).
+   Some simulator views share a native class. The table lists the native
+   file and line, module for imported pending declarations where applicable
+   and implementation modules. Multiple destructor entry points can share
+   one declaration and definition. Inspect each listing.
+3. Implement the behavior. Remove the listing and the three pending markers.
+   Put `// Linux XP2 RVA 0x...` directly above the definition. Preserve
+   the other addresses sharing a body. Replace the test marker with a
+   direct test and register it. Record the implementation, test and limits
+   in the [function records](functions/README.md).
+4. Build and run focused tests. Then run both checks below. The first
+   verifies the working tree and writes an index. The second verifies the
+   listing text, including each address in shared definitions.
 
 ```sh
-git grep -n 'XP2 .* 0x20a0e60' -- include/c6 src tests
-python3 tools/xp2.py 0x20a0e60
+python3 tools/stitch_audit.py
+python3 tools/inline_assembly.py
 ```
 
-The lookup prints the GNU objdump Intel listing as a block comment. The local
-[reference headers](classes.md) contain the same assembly inside the native
-class. Keep original instructions out of Git. The tracked declarations keep
-addresses and logical placement. An index's line numbers describe its last
-audit. The source tags are authoritative when lines move.
+## Evidence
 
-## Implement a function
+The [original import findings](scaffold_import.tsv) record historical paths.
+The audit checks the corresponding decisions for [class owners](scaffold_owners.tsv),
+[repeated tags](scaffold_tags.tsv), [shared bodies](scaffold_shared.tsv)
+and [additional addresses](scaffold_outside.tsv). For repeated tags,
+`primary_occurrence` counts matches in the primary file starting at one.
+Reconstruct a mapped closure within its enclosing function. The audit checks
+the enclosing signature against the native symbol and verifies its source path.
 
-1. Pick a simulation candidate. Search for `XP2 declaration .* stock` to
-   find addresses selected by the stock graph. The full scaffold includes
-   infrastructure, presentation and built-in AI that are outside our goal.
-2. Read the nearby active C++, relevant RE notes, and the assembly. Consult
-   [resolved owners](scaffold_owners.tsv) before enabling a split
-   class. DWARF signatures can refer to native aliases or types represented
-   differently in the simulator. A class may also have multiple destructor
-   entry points or an existing equivalent helper.
-3. Move the declaration and implementation into active code in that module.
-   Use the simulator's logical types. Remove the assembly comment and all
-   three pending markers for the address. Put `// Linux XP2 RVA 0x...` immediately above the active
-   definition. Preserve other pending methods and their guards. When an
-   inline definition replaces the source placeholder, remove the placeholder.
-4. Replace the test sketch with a direct test, register it and update the
-   [function records](functions/README.md). New modules with only placeholders
-   stay out of CMake until their first implementation. Register new sources
-   and checks in CMake and the focused launcher in `tests/checks.rs`.
-5. Run the focused checks and `python3 tools/stitch_audit.py`. The audit
-   compares the original scaffold inventory and current records to live
-   markers, including nested directories. It writes
-   `target/classes/homes.tsv` in this checkout. Each pending address must
-   have exactly one declaration, source and test in the same module.
-   Existing shared implementations can have several documented sites.
-
-## Placement evidence
-
-The [original import findings](scaffold_import.tsv) are fixed audit inputs.
-Each entry has a decision in one of four tables. Keep the decisions current
-when moving code. The import records describe the initial tree.
-
-* [Class owners](scaffold_owners.tsv) give the native header and line,
-  simulator module, declaration target and other implementation sites.
-  Follow DWARF for ownership and inheritance. A native target retains its
-  own type when the simulator uses several views of that type or combines
-  distinct classes. A `c6::` target names an existing class. Some classes
-  have no pending methods left.
-* [Repeated addresses](scaffold_tags.tsv) identify the primary implementation
-  and any additional sites for the same native body. When the same file
-  has multiple tags for an address, `primary_occurrence` counts matching
-  tags from one in file order. Count the RVA once.
-* [Shared bodies and signatures](scaffold_shared.tsv) give the declaration
-  home for the two internal-linkage route tables and the city operation
-  handler. Each shared address has one source and one test.
-* [Additional stock addresses](scaffold_outside.tsv) link compiler-generated
-  closures to their enclosing functions. Reconstruct each closure with its
-  parent. The audit checks each parent signature against the demangled
-  symbol and indexes its location with status `folded`. Entries marked
-  `scaffold` have their own declaration, definition and test markers.
-  Library-owned bodies stay out of the scaffold. Use standard C++ or
-  upstream EASTL where appropriate. Keep game-owned methods that accept
-  or return library types, and test any observable ordering or RNG effects.
-
-`tools/stitch.py` was the one-time staging importer. Do not regenerate
-over the working C++. The [offline generator](classes.md) can refresh the
-local evidence independently. A linked worktree without its own cache can
-read the primary checkout's generated files through the lookup and audit.
+After generating the [graph](graph.md), run `python3 tools/classes.py` to
+extract DWARF with LLVM 18, check GNU objdump instruction bytes against the
+pinned image, index classes and methods and run isolated accessor checks.
+Use `--render-only` to refresh the indexes using existing local inputs.
+The raw types, enums and incomplete declarations are JSON Lines files in
+`target/classes`. The class and method indexes use original DWARF lines.
+`homes.tsv` records C++ sites and closure parents at the last successful audit.
+A linked checkout can read the primary checkout's assembly and DWARF evidence.
