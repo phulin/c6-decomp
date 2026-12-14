@@ -143,7 +143,7 @@ struct Manager {
     CheckTime check_time{};
     // A registration may outlive its control. Both remain at stable addresses.
     std::shared_ptr<void> signal_lifetime = std::make_shared<int>();
-    [[nodiscard]] bool DispatchOffTurn();
+    [[nodiscard]] bool DispatchOffTurn(bool activating = false);
     [[nodiscard]] bool Find(std::uint32_t id);
     [[nodiscard]] bool Find(std::uint32_t id) const;
     [[nodiscard]] std::int32_t GetPlayer() const noexcept;

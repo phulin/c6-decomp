@@ -8545,72 +8545,12 @@ bool Economic::CanPurchasePlot(const GameCore::PlotCoord & location) const {
     ::xp2::unimplemented(0x20a5770);
 }
 
-// XP2 pending 0x20a5850
+// Linux XP2 RVA 0x20a5850
 bool Economic::CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const {
-    /* XP2 assembly
-    0x20a5850: push   rbp
-    0x20a5851: push   r15
-    0x20a5853: push   r14
-    0x20a5855: push   r13
-    0x20a5857: push   r12
-    0x20a5859: push   rbx
-    0x20a585a: sub    rsp,0x28
-    0x20a585e: mov    r12,rcx
-    0x20a5861: mov    QWORD PTR [rsp],rsi
-    0x20a5865: mov    rbx,rdi
-    0x20a5868: add    rbx,0x238
-    0x20a586f: movsxd r15,edx
-    0x20a5872: mov    rdi,rbx
-    0x20a5875: mov    rsi,r15
-    0x20a5878: call   1f0e830 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20a587d: mov    r13,rax
-    0x20a5880: lea    rbp,[rsp+0x18]
-    0x20a5885: mov    esi,0x1
-    0x20a588a: mov    rdi,rbp
-    0x20a588d: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a5892: lea    r14,[rsp+0x10]
-    0x20a5897: mov    rdi,r14
-    0x20a589a: mov    rsi,rbp
-    0x20a589d: mov    rdx,r12
-    0x20a58a0: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20a58a5: lea    rbp,[rsp+0x20]
-    0x20a58aa: mov    rdi,rbp
-    0x20a58ad: mov    rsi,r14
-    0x20a58b0: mov    r14,QWORD PTR [rsp]
-    0x20a58b4: mov    rdx,r14
-    0x20a58b7: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20a58bc: mov    rdi,r13
-    0x20a58bf: mov    rsi,rbp
-    0x20a58c2: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a58c7: test   al,al
-    0x20a58c9: je     20a5903
-    0x20a58cb: mov    rdi,rbx
-    0x20a58ce: mov    rsi,r15
-    0x20a58d1: call   1f0e830 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20a58d6: mov    rbp,rax
-    0x20a58d9: xor    esi,esi
-    0x20a58db: mov    rdi,rbx
-    0x20a58de: call   1f0e830 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20a58e3: lea    rbx,[rsp+0x8]
-    0x20a58e8: mov    rdi,rbx
-    0x20a58eb: mov    rsi,rbp
-    0x20a58ee: mov    rdx,rax
-    0x20a58f1: call   1e08610 <FixedPointT<8u>::operator+(FixedPointT<8u> const&) const@plt>
-    0x20a58f6: mov    rdi,rbx
-    0x20a58f9: mov    rsi,r14
-    0x20a58fc: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x20a5901: jmp    20a5905
-    0x20a5903: xor    eax,eax
-    0x20a5905: add    rsp,0x28
-    0x20a5909: pop    rbx
-    0x20a590a: pop    r12
-    0x20a590c: pop    r13
-    0x20a590e: pop    r14
-    0x20a5910: pop    r15
-    0x20a5912: pop    rbp
-    0x20a5913: ret
-    */
-    ::xp2::unimplemented(0x20a5850);
+    const int saved = savings_q8.at(static_cast<unsigned>(savings));
+    const int fraction = int(256u - unsigned(maxSlushFundPercentage.raw));
+    const int minimum = int((std::int64_t(fraction) * cost.raw) >> 8);
+    return saved >= minimum && int(unsigned(saved) + savings_q8.at(0)) >= cost.raw;
 }
 
 // XP2 pending 0x20a5920

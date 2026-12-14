@@ -6,6 +6,11 @@
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -39,6 +44,7 @@ int sqlite3_close(sqlite3*);
 
 namespace GameCore::AI {
 struct MilitaryTest {
+    static const auto& Jobs(const Military& military) { return military.m_opEvaluators; }
     static void Update(Military& military) { military.UpdateOps(); }
     static int Current(const Military& military, unsigned type) { return military.m_currentOperationTypes[type]; }
     static const auto& Evaluate(Military& military) {
@@ -1444,6 +1450,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     GameCore::Rules::Players::Shared::Instance placement{world.map, formation, raiders.grants.movement.units, 0, 0};
     CityRangeAttack::DistrictStrength strength{world.grants, placement};
     GameCore::Game::GlobalParameters parameters;
+    auto* priorParameters = std::exchange(GameCore::Context::Globals::ms_pkParameters, &parameters);
     GameCore::Game::DiplomaticRelations relations{3};
     GameCore::Diplomacy::Manager sessions;
     Contact::Manager contacts{game, relations, sessions, 0};
@@ -1463,10 +1470,26 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     world.builder.areas.try_emplace(4);
     world.builder.definitions.resize(1);
     world.builder.definitions[0].camp = true;
+    auto warrior = std::make_unique<GameCore::Definition::Unit>();
+    warrior->SetCollectionIndex(0);
+    warrior->SetUnitType("UNIT_WARRIOR");
+    warrior->SetIsCanTrain(true);
+    warrior->SetCombat(20);
+    warrior->SetBaseMoves(2);
+    std::array<TrainingDefinition, 1> definitions{};
+    definitions[0].hash = warrior->GetUnitTypeHash();
+    definitions[0].domain = 2;
+    definitions[0].combat = 20;
+    auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    check(!units.GetCount(), "empty synthetic unit catalog");
+    units.push_back(std::move(warrior));
+    std::array<GameCore::AI::Control::Manager, 3> controls;
+    std::array<GameCore::AI::GrandStrategic, 3> strategies;
+    std::array<GameCore::AI::CultureAi, 3> cultures;
     std::array<GameCore::AI::Targets, 3> targets;
     for (int id : game.lists.alive) {
         game.player_to_index[id] = id;
-        game.turn_state(id).valid = true;
+        game.turn_state(id).valid = game.turn_state(id).alive = true;
         sight.InitializePlayer(id);
         auto& player = game.players[id];
         player.external_targets = &targets[id];
@@ -1481,6 +1504,47 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
                 world.yields.plots.at(index).improvement = 0;
                 sight.EditVisibility(id).SetGroupRevealed(Visibility::combined, index, true);
             }
+        }
+        auto& control = controls[id];
+        player.ai_control = &control;
+        control.owner = &player;
+        control.player = id;
+        control.initialized = true;
+        control.players = game.player_view.storage;
+        player.roster->manager.ai_control = &control;
+        player.grand_strategic_ai = &strategies[id];
+        player.culture_ai = &cultures[id];
+        control.BeginTurn();
+        check(control.HasOutOfTurnProcessing() && !controllers[id].HasAnalyzedForces(),
+              "military start signal requests off-turn work");
+        control.DoTurn(false, world.gameplay);
+        check(!control.HasOutOfTurnProcessing() && !controllers[id].HasAnalyzedForces(),
+              "unfinished strategy blocks even barbarian analysis");
+
+        // Calculate efficiencies before recording any army observations.
+        PlayerUnitProduction prices;
+        prices.entries.resize(1);
+        prices.entries.front().cost = 40;
+        prices.build_units = {0};
+        UnitTraining available{definitions, prices, nullptr, false};
+        PlayerPromotions promotions{world.gameplay, 1, {}, {}};
+        auto& roster = player.roster->grants;
+        Initialization::UnitManager manager{roster, available, promotions};
+        roster.unit_manager = &manager;
+        auto& production = strategies[id].GetUnitProduction();
+        production.Initialize(&player);
+        production.CalculateBestUnits();
+        roster.unit_manager = nullptr;
+        check(production.IsReady() && production.GetUnitEfficiency(GameCore::UnitTypes{0}).raw == 256,
+              "unobserved warrior yields neutral production efficiency");
+        if (id != 0) {
+            control.DoTurn(false, world.gameplay);
+            check(!controllers[id].HasAnalyzedForces(), "nonbarbarian analysis waits for policy readiness");
+            JobSubmission submission(ai.m_aiJobList);
+            cultures[id].SubmitPolicyAnalysis(ai);
+            ai.RunJobs();
+            ai.WaitForJobs();
+            check(cultures[id].HasAnalyzedPolicyTree(), "empty policy analysis completes on the live job list");
         }
         if (id != 1) targets[id].UpdateKnowledgeBase({}, player, sites, strength);
         knowledge.m_playerArmies[id].m_armySize.resize(1);
@@ -1503,8 +1567,6 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     check(freeJobs.size() == 3 && freeJobs[0].GetEnemy() == PlayerTypes{0} &&
           freeJobs[1].GetEnemy() == PlayerTypes{2} && !freeJobs[2].GetOp() &&
           !freeJobs[0].IsValid() && !freeJobs[1].IsValid(), "Free Cities raids follow live enemy order");
-    GameCore::AI::GrandStrategic strategy;
-    game.players[2].grand_strategic_ai = &strategy;
     auto& knowledge = targets[2].EditKnowledgeBase();
     auto& known = knowledge.m_knownCities.emplace_back();
     known.m_id = GameCore::Player::CityID{PlayerTypes{2}, 9};
@@ -1531,9 +1593,10 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     check(available[7].IsValid() && available[7].GetTarget() == sea &&
           available[7].Value().raw == 100 * 256, "naval operation uses nearby water");
     const auto& guarded = available[4];
+    const auto* campDef = guarded.GetOp();
     check(guarded.GetTarget() == middle && guarded.GetOdds() == 0.9f * std::pow(0.97f, 3.0f) &&
           guarded.Value().raw == 150 * 256, "a remembered defender shifts the attack to the next camp");
-    OperationDef strict = *guarded.GetOp();
+    OperationDef strict = *campDef;
     strict.MinOddsOfSuccess = guarded.GetOdds();
     OperationEvaluator rejected(&game.players[2]);
     rejected.Initialize(strict, PlayerTypes{-1});
@@ -1553,20 +1616,17 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     using GameCore::AI::MilitaryTest;
     const auto seed = world.gameplay.GetSeed();
     world.cities.BindPlotYields(world.yields);
-    std::array<GameCore::AI::Control::Manager, 3> controls;
     std::array<bt::Manager, 3> trees;
     for (int id : game.lists.alive) {
         auto& player = game.players[id];
-        controls[id].player = id;
-        controls[id].initialized = true;
-        player.ai_control = &controls[id];
-        player.player_signals = std::make_unique<GameCore::Player::Signals>();
         player.behavior_trees = &trees[id];
         trees[id].grants = &world.grants;
         trees[id].Initialize(&player);
     }
-    MilitaryTest::Update(controllers[0]);
-    MilitaryTest::Update(controllers[1]);
+    controls[0].DoTurnActivate(true, world.gameplay);
+    controls[1].DoTurnActivate(true, world.gameplay);
+    check(controllers[0].HasAnalyzedForces() && controllers[1].HasAnalyzedForces() &&
+          !cultures[0].HasAnalyzedPolicyTree() && !ai.AreJobsRunning(), "only barbarians bypass policy analysis");
     check(!controllers[0].GetAllOperations().size() && !controllers[1].GetAllOperations().size() &&
           controls[0].controllers.empty() && controls[1].controllers.empty(),
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
@@ -1577,7 +1637,57 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         bt::Factory::Edit().Initialize();
         bt::BehaviorTree::InitializeUpdateFunctions();
         auto& defense = controllers[2];
-        MilitaryTest::Update(defense);
+        auto& control = controls[2];
+        auto& signals = game.players[2].GetSignals();
+        GameCore::AI::CityManager citiesAI{defenders};
+        auto& build = citiesAI.allocateBuild();
+        build.BindCity(city);
+        build.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
+        city.identity.capital = true;
+        city.districts.parent = &city;
+        city.districts.world = &world.cities;
+        GameCore::Player::Districts districts{{}, {}};
+        GameCore::City::Districts zoning{districts, world.yields, {}};
+        city.queue.effects.districts = &zoning;
+
+        int tail = 0;
+        auto after = signals.off_turn_processing.Subscribe([&](GameCore::AI::ShouldContinueFunction) {
+            ++tail;
+            return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+        });
+        check(GameCore::Context::Globals::GetMap() == &map, "military uses the active map regions");
+        control.suppress_off_turn = true;
+        control.DoTurn(false, world.gameplay);
+        check(!defense.HasAnalyzedForces() && !tail, "suppressed inactive poll skips all jobs");
+        control.suppress_off_turn = false;
+        control.DoTurn(false, world.gameplay);
+        check(control.HasOutOfTurnProcessing() && defense.HasAnalyzedForces() && !ai.AreJobsRunning() && !tail &&
+              MilitaryTest::Jobs(defense).at(4).GetTarget() == middle && !defense.GetAllOperations().size(),
+              "inactive evaluation stops before the next signal, waits and defers self-start");
+        const int combat = GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_UNIT_COMBAT");
+        check(!defense.IsOnWarFooting() && !defense.IsPreparingForWarWith(PlayerTypes{1}) &&
+              !defense.GetRegionalStrengthOf(PlayerTypes{2}) && defense.GetDesiredTech() == GameCore::TechTypes{-1} &&
+              defense.GetLevyValues().size() == 64 && defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 256,
+              "one minor capital without regional forces receives one combat preference point");
+        control.DoTurn(false, world.gameplay);
+        check(!control.HasOutOfTurnProcessing() && tail == 1, "completed off-turn work is not repeated");
+        control.DoTurnActivate(false, world.gameplay);
+        check(!defense.GetAllOperations().size(), "repeat activation skips operation selection");
+        control.BeginTurn();
+        check(!defense.HasAnalyzedForces(), "next turn reopens evaluation");
+        const int before = tail;
+        std::vector<int> order;
+        auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool first) {
+            order.push_back(priority);
+            check(first && defense.HasAnalyzedForces() && !ai.AreJobsRunning() &&
+                  defense.GetAllOperations().size() == unsigned(priority <= 2),
+                  "only priority two starts the operation after the job barrier");
+        });
+        defenders.manager.DoTurnActivate(false, {});
+        check(tail == before + 2 && order == std::vector<int>{4, 3, 2, 1, 0} &&
+              !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
+              "player activation drains the continue and idle passes before priorities without gameplay RNG");
+        observer.Unsubscribe();
         auto* selected = defense.EditOperation(0x10000);
         check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
               selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&
@@ -1595,11 +1705,11 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
               tree->GetControlId() == selected->GetTreeControlId() && controls[2].controllers.size() == 1 &&
               controls[2].Find(tree->GetControlId()) && int(controls[2].controllers.front().run_priority) == 3,
               "camp tree links the selected operation and its priority-three controller");
-        check(!defense.StartMilitaryOperation(*guarded.GetOp(), PlayerTypes{-1}, near, home) &&
+        check(!defense.StartMilitaryOperation(*campDef, PlayerTypes{-1}, near, home) &&
               defense.GetAllOperations().size() == 1, "current type count blocks duplicate explicit start");
 
         OperationEvaluator backup(&game.players[2]);
-        backup.Initialize(*guarded.GetOp(), PlayerTypes{-1});
+        backup.Initialize(*campDef, PlayerTypes{-1});
         backup.SetBackupTargetSearch(middle, 20, selected);
         backup.Execute(0);
         check(backup.IsValid() && backup.GetTarget() == last && backup.GetRally() == middle &&
@@ -1611,6 +1721,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         MilitaryTest::Update(defense);
         check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0) && tree->m_markForDestroy,
               "prior quota blocks immediate replacement before inactive cleanup");
+        city.queue.effects.districts = nullptr;
         trees[2].Uninitialize();
         bt::Factory::Edit().Uninitialize();
         // The builders append rows. Remove this catalog before loading the assault nodes.
@@ -1626,8 +1737,6 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     bt::BehaviorTree::InitializeUpdateFunctions();
     auto& raidsAI = controllers[1];
     const auto& raid = raidsAI.allowedOperations()[0];
-    GameCore::AI::GrandStrategic freeStrategy;
-    game.players[1].grand_strategic_ai = &freeStrategy;
     auto& status = world.config.slots[1].status;
     const auto previous = std::exchange(status, 3);
     check(!raidsAI.StartMilitaryOperation(raid, PlayerTypes{2}, home, middle) &&
@@ -1673,9 +1782,11 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         game.players[id].ai_control = nullptr;
     }
     city.queue.effects.units = nullptr;
-    game.players[1].grand_strategic_ai = nullptr;
-    game.players[2].grand_strategic_ai = nullptr;
+    GameCore::Context::Globals::ms_pkParameters = priorParameters;
     for (int id : game.lists.alive) {
+        game.players[id].grand_strategic_ai = nullptr;
+        game.players[id].culture_ai = nullptr;
+        game.players[id].roster->manager.ai_control = nullptr;
         game.players[id].external_targets = nullptr;
         world.grants.State(id).statistics = nullptr;
     }
@@ -1711,6 +1822,10 @@ void military_lists() {
         CREATE TABLE Difficulties(DifficultyType, Name);
         INSERT INTO Difficulties VALUES ('ONE','One'), ('TWO','Two');
         CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+        CREATE TABLE PseudoYields(PseudoYieldType, DefaultValue DEFAULT 0);
+        INSERT INTO PseudoYields(PseudoYieldType) VALUES ('PSEUDOYIELD_UNIT_EXPLORER'),
+            ('PSEUDOYIELD_UNIT_NAVAL_COMBAT'),('PSEUDOYIELD_UNIT_COMBAT'),
+            ('PSEUDOYIELD_STANDING_ARMY_VALUE'),('PSEUDOYIELD_NUCLEAR_WEAPON');
         CREATE TABLE AiScoutUses(ScoutUseType);
         INSERT INTO AiScoutUses VALUES ('DEFAULT_LAND_SCOUTS');
         CREATE TABLE UnitPromotionClasses(PromotionClassType, Name);
@@ -1823,6 +1938,9 @@ void military_lists() {
     fixture->global_ai.Initialize();
     for (auto* player : {&barb, &free, &minor, &child, &missing, &inactive}) player->InitializeAiSystems();
 
+    check(inactive.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
+          inactive.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
+          !inactive.GetSignals().turn_activate.Empty(), "turn subscriptions do not require a personality");
     const auto& raids = controllers[0].allowedOperations();
     check(raids.size() == 3 && raids[0].OpName == "Barbarian Builder Capture" && int(raids[0].Priority) == 3 &&
           raids[1].OpName == "Barbarian Attack" && int(raids[1].Priority) == 3 &&
@@ -1860,9 +1978,19 @@ void military_lists() {
     child.InitializeAgenda(0);
     check(controllers[3].perWarLimits()[1] == 0 && controllers[3].GetAllowedOperationTypes()[1] == 8,
           "agenda handicap gate is per player and per handler");
+    military.Uninitialize();
+    check(!free.GetSignals().start_new_turn.GetSubscriptionCount() &&
+          !free.GetSignals().off_turn_processing.GetSubscriptionCount() && free.GetSignals().turn_activate.Empty(),
+          "military teardown removes all turn callbacks");
     military.Initialize(&free);
     check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10 &&
           military.GetScoutUses()[0].raw == 0 && world->gameplay.GetCallCount() == 0, "reset without RNG");
+    controllers[5].Uninitialize();
+    world->config.slots[5].level = Initialization::major;
+    inactive.InitializeAiSystems();
+    check(!inactive.GetSignals().start_new_turn.GetSubscriptionCount() &&
+          !inactive.GetSignals().off_turn_processing.GetSubscriptionCount() &&
+          inactive.GetSignals().turn_activate.Empty(), "major military orders remain external");
     fixture->global_ai.Uninitialize();
     free.InitializeAgenda(0);
     check(limits[1] == 10, "no agenda dispatch after global teardown");

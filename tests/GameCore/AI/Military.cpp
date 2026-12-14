@@ -6,8 +6,6 @@
 // XP2 test 0x2148990 Military::NeedsMoreMilitary
 // XP2 test 0x2148ff0 Military::OnPlayerConnectionChanged
 // XP2 test 0x21490a0 Military::OnCityConquered
-// XP2 test 0x2149ac0 Military::UpgradeUnits
-// XP2 test 0x2149d00 Military::DoTurnActivate
 // XP2 test 0x214bcd0 Military::AnalyzeExplorers
 // XP2 test 0x214c670 Military::GetOperationForTree
 // XP2 test 0x214c710 Military::PrepareForWarWith

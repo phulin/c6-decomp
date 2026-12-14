@@ -502,7 +502,6 @@ public:
     bool TryUpgradeUnit(GameCore::Unit::Instance * unit);
     // XP2 declaration 0x20a5770
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;
-    // XP2 declaration 0x20a5850
     // DWARF: bool CanAfford(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
     bool CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
     // XP2 declaration 0x20a5920

@@ -2,6 +2,7 @@
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
@@ -213,6 +214,49 @@ struct UpgradeTree : Fixture {
 
     ~UpgradeTree() { trees.Uninitialize(); }
 };
+
+void military_upgrade(UpgradeTree& f) {
+    using GameCore::FixedPoint;
+    using enum GameCore::AI::Economic::SAVINGS_TYPE;
+    GameCore::AI::GrandStrategic strategy;
+    f.owner.grand_strategic_ai = &strategy;
+    f.military.bind(f.owner);
+    auto& rows = strategy.GetUnitProduction().m_offenseUnits;
+    rows.resize(2);
+    rows[0].UnitType = GameCore::UnitTypes{warrior};
+    rows[1].UnitType = GameCore::UnitTypes{sword};
+    rows[0].RawEfficiency = rows[1].RawEfficiency = FixedPoint{1};
+    f.budget.balance_q8 = 110 * 256;
+    f.budget.savings_q8 = {55 * 256, 55 * 256, 0, 0};
+    auto affordable = [&] { return f.budget.CanAfford(110, PURCHASE_SAVING, FixedPoint{0.5f}); };
+    check(affordable(), "exact purchase share and total");
+    --f.budget.savings_q8[0];
+    check(!affordable(), "combined budget one Q8 tick short");
+    ++f.budget.savings_q8[0];
+    auto activate = [&] { f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, true); };
+    activate();
+    check(!f.old().operations.IsDelayedDeath(), "equal efficiency skips the upgrade");
+    ++rows[1].RawEfficiency.raw;
+    ++f.budget.savings_q8[0];
+    --f.budget.savings_q8[1];
+    activate();
+    check(!affordable() && f.budget.balance_q8 == 110 * 256, "slush cannot exceed half the upgrade cost");
+    --f.budget.savings_q8[0];
+    ++f.budget.savings_q8[1];
+    f.config.slots[0].status = 3;
+    activate();
+    check(f.budget.balance_q8 == 110 * 256, "human retains purchase savings");
+    f.config.slots[0].status = 1;
+    f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{3}, true);
+    f.military.DoTurnActivate(GameCore::AI::Control::ControlPriority{2}, false);
+    check(f.budget.balance_q8 == 110 * 256, "wrong priority and repeat activation skip upgrades");
+    activate();
+    auto* next = f.player.FindByID(new_id);
+    check(next && next->type == sword && f.old().operations.IsDelayedDeath() &&
+          !f.budget.balance_q8 && f.player.treasury.GetGoldBalance() == 90 * 256 && f.gameplay.calls == 601,
+          "one positive Q8 tick upgrades the minor through the command without RNG");
+    f.owner.grand_strategic_ai = nullptr;
+}
 
 void upgrade_tree(UpgradeTree& f) {
     using enum bt::ACTION_STATE;
@@ -957,6 +1001,7 @@ void failed_creation() {
 } // namespace
 
 int main() {
+    military_upgrade(*std::make_unique<UpgradeTree>());
     upgrade_tree(*std::make_unique<UpgradeTree>());
     upgrade_failed_view(*std::make_unique<UpgradeTree>());
     upgrade_dismissals(*std::make_unique<UpgradeTree>());

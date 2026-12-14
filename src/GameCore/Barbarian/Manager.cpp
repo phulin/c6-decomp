@@ -1,4 +1,6 @@
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/RegionEvaluator.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
@@ -345,12 +347,20 @@ static void remove_marked(GameCore::AI::Control::Manager& ai) {
 
 namespace GameCore::AI::Control {
 
+static void waitForJobs(Manager& control) {
+    if (control.owner && !control.players.expired() && GlobalAi::IsInstanced())
+        Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+    if (control.run) control.run(Manager::Step::wait);
+}
+
 // Linux XP2 RVA 0x201e660
 void Manager::BeginTurn() {
     if (run) run(Step::process_ai);
     has_out_of_turn_processing = false;
     has_out_of_turn_processing = begin_signal && begin_signal(-1);
     for (auto& notify : begin) has_out_of_turn_processing |= notify(-1);
+    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
+        has_out_of_turn_processing |= owner->GetSignals().start_new_turn.Dispatch(ControlPriority{-1});
     for (auto& controller : controllers) {
         if (!controller.IsValid()) controller.MarkForDestroy();
     }
@@ -385,12 +395,19 @@ namespace GameCore::AI::Control {
 
 // The player collector remembers any non-idle reply. Stop also ends the
 // dispatch, while a manager still processes all its own cities.
-bool Manager::DispatchOffTurn() {
+bool Manager::DispatchOffTurn(bool activating) {
     bool more = off_turn_signal && off_turn_signal();
     for (auto& notify : off_turn) {
         auto status = notify(check_time);
         more |= status != Simulation::OffTurnStatus::idle;
-        if (status == Simulation::OffTurnStatus::stop) break;
+        if (status == Simulation::OffTurnStatus::stop) return true;
+    }
+    if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals) {
+        // The active retry loop permits more work. Inactive polling yields
+        // after the first subscriber that processes a job.
+        more |= owner->GetSignals().off_turn_processing.Dispatch(ShouldContinueFunction{[activating] {
+            return activating ? OffTurnProcessingStatus::PROCESSED_CONTINUE : OffTurnProcessingStatus::PROCESSED_STOP;
+        }});
     }
     return more;
 }
@@ -400,7 +417,7 @@ void Manager::DoTurn(bool active, GameCore::Random& gameplay) {
     if (!active) {
         if (!suppress_off_turn) {
             has_out_of_turn_processing = DispatchOffTurn();
-            if (run) run(Step::wait);
+            waitForJobs(*this);
         }
         return;
     }
@@ -410,7 +427,7 @@ void Manager::DoTurn(bool active, GameCore::Random& gameplay) {
     }
     while (priority >= 0) {
         Simulation::poll_priority(*this);
-        if (run) run(Step::wait);
+        waitForJobs(*this);
         if (human && IsDoneTurn() && run) run(Step::end_processing);
     }
 }
@@ -435,11 +452,11 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
     step(Step::lock);
     running_as_human = human;
     if (!running_as_human && !human) step(Step::process_ai);
-    step(Step::wait);
+    waitForJobs(*this);
     // The native retry counter starts at -1 and stops on reaching 25.
     for (Simulation::Int pass = 0; pass < 26; ++pass) {
-        bool more = DispatchOffTurn();
-        step(Step::wait);
+        bool more = DispatchOffTurn(true);
+        waitForJobs(*this);
         if (!more) break;
     }
     has_out_of_turn_processing = false;

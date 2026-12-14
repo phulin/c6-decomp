@@ -105,10 +105,8 @@ public:
 private:
     bool belowOperationLimit(int type, int majorWars);
     void UpdateOps();
-    // XP2 declaration 0x2149ac0
     void UpgradeUnits();
 public:
-    // XP2 declaration 0x2149d00
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
     GameCore::AI::OffTurnProcessingStatus UpdateOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);

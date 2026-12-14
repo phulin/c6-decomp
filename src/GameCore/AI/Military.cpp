@@ -1,4 +1,9 @@
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -13,9 +18,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Requirements/Player.hpp"
-#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CultureAi.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -599,55 +602,78 @@ void Military::InitializeLists(const GameCore::Player::Instance * player) {
     0x214635a: call   1f76d40 <_Unwind_Resume@plt>
     */
     m_doneOffTurn = false;
-    if (!GlobalAi::HasAiPersonality(player)) return;
-
-    if (!Context::Globals::GetContext() || !Context::Globals::GetGameplayDatabase())
-        throw std::logic_error("military lists require a gameplay database");
-    const auto leader = GlobalAi::GetLeaderType(player);
-    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
-    const char* list = "Default_List";
-    if (leader != LeaderTypes{-1}) {
-        const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
-        const char* name = row->GetLeaderType();
-        const CivilizationTypes civ{player->GetCivilizationType(player->game->config)};
-        const HandicapTypes handicap{player->difficulty};
-        ai.GetOperationsHandler().ExecuteLeaderQuery(GetAllowedOperationTypes(), name, civ, handicap);
-        m_syncArchive.variables[2].dirty = true;
-        ai.GetPerWarOperationsHandler().ExecuteLeaderQuery(m_perWarOperationTypes, name, civ, handicap);
-        m_syncArchive.variables[10].dirty = true;
-        ai.GetUnitPreferenceHandler().ExecuteLeaderQuery(m_defaultUnitPreferences, name, civ, handicap);
-        ai.GetScoutUseHandler().ExecuteLeaderQuery(GetScoutUses(), name, civ, handicap);
-        for (; row; row = row->GetInheritLeaderReference()) {
-            if (const char* inherited = row->GetOperationList()) {
-                list = inherited;
-                break;
+    if (GlobalAi::HasAiPersonality(player)) {
+        if (!Context::Globals::GetContext() || !Context::Globals::GetGameplayDatabase())
+            throw std::logic_error("military lists require a gameplay database");
+        const auto leader = GlobalAi::GetLeaderType(player);
+        auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+        const char* list = "Default_List";
+        if (leader != LeaderTypes{-1}) {
+            const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+            const char* name = row->GetLeaderType();
+            const CivilizationTypes civ{player->GetCivilizationType(player->game->config)};
+            const HandicapTypes handicap{player->difficulty};
+            ai.GetOperationsHandler().ExecuteLeaderQuery(GetAllowedOperationTypes(), name, civ, handicap);
+            m_syncArchive.variables[2].dirty = true;
+            ai.GetPerWarOperationsHandler().ExecuteLeaderQuery(m_perWarOperationTypes, name, civ, handicap);
+            m_syncArchive.variables[10].dirty = true;
+            ai.GetUnitPreferenceHandler().ExecuteLeaderQuery(m_defaultUnitPreferences, name, civ, handicap);
+            ai.GetScoutUseHandler().ExecuteLeaderQuery(GetScoutUses(), name, civ, handicap);
+            for (; row; row = row->GetInheritLeaderReference()) {
+                if (const char* inherited = row->GetOperationList()) {
+                    list = inherited;
+                    break;
+                }
             }
+        } else {
+            GetAllowedOperationTypes().assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_syncArchive.variables[2].dirty = true;
+            m_perWarOperationTypes.assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_syncArchive.variables[10].dirty = true;
+            m_defaultUnitPreferences.assign(Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
+            m_syncArchive.variables[13].dirty = true;
+            m_scoutUsePreferences.Reset(FixedPoint{0});
         }
-    } else {
-        GetAllowedOperationTypes().assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
-        m_syncArchive.variables[2].dirty = true;
-        m_perWarOperationTypes.assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
-        m_syncArchive.variables[10].dirty = true;
-        m_defaultUnitPreferences.assign(Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
-        m_syncArchive.variables[13].dirty = true;
-        m_scoutUsePreferences.Reset(FixedPoint{0});
+        Operation::Operation::InitializeDefinitionList(list, m_allowedOperations);
+        m_syncArchive.variables[3].dirty = true;
+        m_currentOperationTypes.assign(m_allowedOperationTypes.size(), 0);
+        m_syncArchive.variables[11].dirty = true;
+        m_modifiedUnitPreferences.assign(m_defaultUnitPreferences.size(), FixedPoint{0});
+        m_syncArchive.variables[12].dirty = true;
+        m_pseudoYieldPreferences.assign(Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+        m_syncArchive.variables[23].dirty = true;
+        m_playerRivals.assign(64, false);
+        m_syncArchive.variables[22].dirty = true;
+        m_prepareForWarWith.assign(64, false);
+        m_syncArchive.variables[19].dirty = true;
+        m_levyMilitaryCost.assign(64, FixedPoint{0});
+        m_syncArchive.variables[20].dirty = true;
+        m_levyMilitaryValue.assign(64, FixedPoint{0});
     }
-    Operation::Operation::InitializeDefinitionList(list, m_allowedOperations);
-    m_syncArchive.variables[3].dirty = true;
-    m_currentOperationTypes.assign(m_allowedOperationTypes.size(), 0);
-    m_syncArchive.variables[11].dirty = true;
-    m_modifiedUnitPreferences.assign(m_defaultUnitPreferences.size(), FixedPoint{0});
-    m_syncArchive.variables[12].dirty = true;
-    m_pseudoYieldPreferences.assign(Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
-    m_syncArchive.variables[23].dirty = true;
-    m_playerRivals.assign(64, false);
-    m_syncArchive.variables[22].dirty = true;
-    m_prepareForWarWith.assign(64, false);
-    m_syncArchive.variables[19].dirty = true;
-    m_levyMilitaryCost.assign(64, FixedPoint{0});
-    m_syncArchive.variables[20].dirty = true;
-    m_levyMilitaryValue.assign(64, FixedPoint{0});
-    // Signal subscriptions at 0x2145fcb also run for slots without a personality.
+
+    // 0x2145fcb is also reached without an AI personality. Only attach the
+    // standalone NPC scheduler to supported actors. Major orders stay external.
+    m_turnActivateSignal.Unsubscribe();
+    m_startNewTurnSignal.Unsubscribe();
+    m_offturnProcessingSignal.Unsubscribe();
+    const auto& config = player->game->config.GetPlayerConfiguration(player->GetID());
+    if (!config.IsMinor() && !player->IsFreeCities(player->game->config) &&
+        config.level != Simulation::Initialization::barbarian) return;
+    if (auto* control = m_player->ai_control) {
+        control->players = m_player->game->player_view.storage;
+        control->owner = m_player;
+    }
+    if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
+    auto& signals = m_player->GetSignals();
+    m_turnActivateSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+        DoTurnActivate(Control::ControlPriority{priority}, first);
+    });
+    // InitializeLists lambda at 0x214d580 clears the per-turn guard.
+    m_startNewTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+        m_doneOffTurn = false;
+        return true; // std::function wrapper at 0x214d53a
+    });
+    m_offturnProcessingSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &Military::UpdateOffTurn));
 }
 
 // Linux XP2 RVA 0x2146360
@@ -1995,159 +2021,37 @@ void Military::UpdateOps() {
     tree->ChangeOwnerName("Military Op");
 }
 
-// XP2 pending 0x2149ac0
+// Linux XP2 RVA 0x2149ac0
 void Military::UpgradeUnits() {
-    /* XP2 assembly
-    0x2149ac0: push   rbp
-    0x2149ac1: push   r15
-    0x2149ac3: push   r14
-    0x2149ac5: push   r13
-    0x2149ac7: push   r12
-    0x2149ac9: push   rbx
-    0x2149aca: sub    rsp,0x68
-    0x2149ace: mov    r15,rdi
-    0x2149ad1: lea    rdi,[rsp+0x8]
-    0x2149ad6: xor    esi,esi
-    0x2149ad8: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2149add: mov    rdi,QWORD PTR [r15+0x98]
-    0x2149ae4: call   1f3b350 <GameCore::Player::Instance::GetEconomicAI()@plt>
-    0x2149ae9: mov    r14,rax
-    0x2149aec: mov    rdi,QWORD PTR [r15+0x98]
-    0x2149af3: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x2149af8: mov    rdi,rax
-    0x2149afb: call   1ee9f70 <GameCore::AI::GrandStrategic::GetUnitProduction()@plt>
-    0x2149b00: mov    r13,rax
-    0x2149b03: mov    rdi,QWORD PTR [r15+0x98]
-    0x2149b0a: call   1f9dbc0 <GameCore::Player::Instance::EditUnits()@plt>
-    0x2149b0f: mov    rbx,rax
-    0x2149b12: mov    rdi,rbx
-    0x2149b15: call   1f21ba0 <GameCore::Player::Units::begin()@plt>
-    0x2149b1a: mov    QWORD PTR [rsp+0x30],rax
-    0x2149b1f: mov    rdi,rbx
-    0x2149b22: call   1fb4c90 <GameCore::Player::Units::end()@plt>
-    0x2149b27: mov    QWORD PTR [rsp+0x28],rax
-    0x2149b2c: lea    rdi,[rsp+0x30]
-    0x2149b31: lea    rsi,[rsp+0x28]
-    0x2149b36: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2149b3b: test   al,al
-    0x2149b3d: je     2149cf1
-    0x2149b43: mov    QWORD PTR [rsp+0x38],r15
-    0x2149b48: mov    QWORD PTR [rsp+0x40],r14
-    0x2149b4d: xor    eax,eax
-    0x2149b4f: mov    QWORD PTR [rsp+0x20],rax
-    0x2149b54: lea    rbx,[rsp+0x30]
-    0x2149b59: lea    rbp,[rsp+0x28]
-    0x2149b5e: mov    QWORD PTR [rsp+0x10],r13
-    0x2149b63: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2149b70: mov    rdi,rbx
-    0x2149b73: call   1e522b0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator*()@plt>
-    0x2149b78: mov    r12,rax
-    0x2149b7b: mov    rdi,r12
-    0x2149b7e: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x2149b83: test   al,al
-    0x2149b85: jne    2149ca0
-    0x2149b8b: mov    rdi,r12
-    0x2149b8e: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2149b93: mov    rdi,rax
-    0x2149b96: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x2149b9b: test   al,al
-    0x2149b9d: je     2149ca0
-    0x2149ba3: call   1fb2320 <GameCore::Unit::Upgrade::Manager::Get()@plt>
-    0x2149ba8: mov    rdi,rax
-    0x2149bab: mov    rsi,r12
-    0x2149bae: call   1f80ba0 <GameCore::Unit::Upgrade::Manager::GetUpgradeUnitType(GameCore::Unit::Instance const*) const@plt>
-    0x2149bb3: cmp    eax,0xffffffff
-    0x2149bb6: je     2149ca0
-    0x2149bbc: lea    r14,[rsp+0x60]
-    0x2149bc1: mov    rdi,r14
-    0x2149bc4: mov    rsi,r13
-    0x2149bc7: mov    edx,eax
-    0x2149bc9: call   1e20290 <GameCore::AI::UnitProduction::GetUnitEfficiency(GameCore::UnitTypes) const@plt>
-    0x2149bce: mov    rdi,r12
-    0x2149bd1: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x2149bd6: lea    r15,[rsp+0x58]
-    0x2149bdb: mov    rdi,r15
-    0x2149bde: mov    rsi,r13
-    0x2149be1: mov    edx,eax
-    0x2149be3: call   1e20290 <GameCore::AI::UnitProduction::GetUnitEfficiency(GameCore::UnitTypes) const@plt>
-    0x2149be8: lea    r13,[rsp+0x18]
-    0x2149bed: mov    rdi,r13
-    0x2149bf0: mov    rsi,r14
-    0x2149bf3: mov    rdx,r15
-    0x2149bf6: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x2149bfb: mov    rdi,r13
-    0x2149bfe: lea    rsi,[rsp+0x8]
-    0x2149c03: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2149c08: test   al,al
-    0x2149c0a: je     2149c90
-    0x2149c10: call   1fb2320 <GameCore::Unit::Upgrade::Manager::Get()@plt>
-    0x2149c15: xor    edx,edx
-    0x2149c17: xor    ecx,ecx
-    0x2149c19: mov    rdi,rax
-    0x2149c1c: mov    rsi,r12
-    0x2149c1f: call   1f716d0 <GameCore::Unit::Upgrade::Manager::CanUpgrade(GameCore::Unit::Instance const*, bool, Data::TypedVariantMap*) const@plt>
-    0x2149c24: test   al,al
-    0x2149c26: je     2149c90
-    0x2149c28: call   1fb2320 <GameCore::Unit::Upgrade::Manager::Get()@plt>
-    0x2149c2d: mov    rdi,rax
-    0x2149c30: mov    rsi,r12
-    0x2149c33: call   1ea9580 <GameCore::Unit::Upgrade::Manager::GetUpgradeCost(GameCore::Unit::Instance const*) const@plt>
-    0x2149c38: lea    r14,[rsp+0x50]
-    0x2149c3d: mov    rdi,r14
-    0x2149c40: mov    esi,eax
-    0x2149c42: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2149c47: lea    r15,[rsp+0x48]
-    0x2149c4c: mov    rdi,r15
-    0x2149c4f: movss  xmm0,DWORD PTR [rip+0xcb26fd]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x2149c57: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x2149c5c: mov    edx,0x1
-    0x2149c61: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2149c66: mov    rsi,r14
-    0x2149c69: mov    rcx,r15
-    0x2149c6c: call   1fa7f40 <GameCore::AI::Economic::CanAfford(FixedPointT<8u>, GameCore::AI::Economic::SAVINGS_TYPE, FixedPointT<8u>) const@plt>
-    0x2149c71: test   al,al
-    0x2149c73: mov    r13,QWORD PTR [rsp+0x10]
-    0x2149c78: je     2149ca0
-    0x2149c7a: lea    rdi,[rsp+0x8]
-    0x2149c7f: lea    rsi,[rsp+0x18]
-    0x2149c84: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2149c89: mov    QWORD PTR [rsp+0x20],r12
-    0x2149c8e: jmp    2149ca0
-    0x2149c90: mov    r13,QWORD PTR [rsp+0x10]
-    0x2149c95: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2149ca0: mov    rdi,rbx
-    0x2149ca3: call   1e055c0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator++()@plt>
-    0x2149ca8: mov    rdi,rbx
-    0x2149cab: mov    rsi,rbp
-    0x2149cae: call   1ecf280 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::iterator const&)@plt>
-    0x2149cb3: test   al,al
-    0x2149cb5: jne    2149b70
-    0x2149cbb: mov    rbx,QWORD PTR [rsp+0x20]
-    0x2149cc0: test   rbx,rbx
-    0x2149cc3: mov    rbp,QWORD PTR [rsp+0x38]
-    0x2149cc8: je     2149cf1
-    0x2149cca: mov    rdi,QWORD PTR [rbp+0x98]
-    0x2149cd1: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2149cd6: test   al,al
-    0x2149cd8: jne    2149cf1
-    0x2149cda: mov    rdi,QWORD PTR [rbp+0x98]
-    0x2149ce1: call   1f3b350 <GameCore::Player::Instance::GetEconomicAI()@plt>
-    0x2149ce6: mov    rdi,rax
-    0x2149ce9: mov    rsi,rbx
-    0x2149cec: call   1e2d8d0 <GameCore::AI::Economic::TryUpgradeUnit(GameCore::Unit::Instance*)@plt>
-    0x2149cf1: add    rsp,0x68
-    0x2149cf5: pop    rbx
-    0x2149cf6: pop    r12
-    0x2149cf8: pop    r13
-    0x2149cfa: pop    r14
-    0x2149cfc: pop    r15
-    0x2149cfe: pop    rbp
-    0x2149cff: ret
-    */
-    xp2::unimplemented(0x2149ac0);
+    FixedPoint best{0};
+    Unit::Instance* candidate = nullptr;
+    auto& game = *m_player->game;
+    auto* units = m_player->EditUnits();
+    if (!units) throw std::logic_error("missing military unit roster");
+    for (auto& [id, unit] : units->units) {
+        if (unit.operations.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
+        const auto* upgrades = game.components ? Unit::Upgrade::Manager::Get(*game.components) : nullptr;
+        if (!upgrades) throw std::logic_error("missing unit upgrade manager");
+        const int target = upgrades->GetUpgradeUnitType(&unit);
+        if (target == -1) continue;
+        if (!m_player->grand_strategic_ai) throw std::logic_error("missing military upgrade efficiencies");
+        const auto& production = m_player->GetGrandStrategicAI().GetUnitProduction();
+        const auto next = production.GetUnitEfficiency(UnitTypes{target});
+        const auto current = production.GetUnitEfficiency(UnitTypes{unit.GetType()});
+        const auto gain = FixedPoint::FromRaw(int(unsigned(next.raw) - unsigned(current.raw)));
+        if (gain.raw <= best.raw || !upgrades->CanUpgrade(&unit, false, nullptr)) continue;
+        const FixedPoint cost{upgrades->GetUpgradeCost(&unit)};
+        if (!m_player->GetCityManager()) throw std::logic_error("missing military upgrade budget");
+        if (!m_player->GetEconomicAI().CanAfford(cost, Economic::SAVINGS_TYPE::PURCHASE_SAVING, FixedPoint{0.5f}))
+            continue;
+        best = gain;
+        candidate = &unit;
+    }
+    if (candidate && !game.config.GetPlayerConfiguration(m_player->GetID()).IsHuman())
+        m_player->GetEconomicAI().TryUpgradeUnit(candidate);
 }
 
-// XP2 pending 0x2149d00
+// Linux XP2 RVA 0x2149d00
 void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x2149d00: push   rbp
@@ -2414,7 +2318,10 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     0x214a0ee: mov    rdi,rbx
     0x214a0f1: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2149d00);
+    if (priority != m_priority || !firstActivation) return;
+    UpdateOps();
+    UpgradeUnits();
+    // Pending emergency city operations and nonhuman veteran naming (including RNG).
 }
 
 // Linux XP2 RVA 0x214a100

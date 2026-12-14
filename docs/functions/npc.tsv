@@ -5,9 +5,9 @@ rva	implementation	test	status	limits
 0x201e590	GameCore::AI::Control::Manager::DestroyController(AIController&)	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
 0x201e5e0	GameCore::AI::Control::Manager::Find	tests/GameCore/Barbarian/Manager.cpp control	implemented	Full live ID membership. Recycled storage supplied as live IDs.
 0x201e620	GameCore::AI::Control::Manager::Find const	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
-0x201e660	GameCore::AI::Control::Manager::BeginTurn	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Host listeners and jobs. Stable registration order.
-0x201e880	GameCore::AI::Control::Manager::DoTurnActivate	tests/GameCore/Barbarian/Manager.cpp control	implemented	Host timer, locking, AI jobs, signal collection and reporting. Stable listeners.
-0x201eb70	GameCore::AI::Control::Manager::DoTurn	tests/GameCore/Barbarian/Manager.cpp control_turn	implemented	Host listeners and jobs. Stable registration order.
+0x201e660	GameCore::AI::Control::Manager::BeginTurn	tests/GameCore/Barbarian/Manager.cpp controller_lifetime, evaluate_operations	implemented	Dispatch the bound player start signal at priority -1 after host listeners. Host processing and cleanup hooks.
+0x201e880	GameCore::AI::Control::Manager::DoTurnActivate	tests/GameCore/Barbarian/Manager.cpp control, evaluate_operations	implemented	Bound player off-turn signals use PROCESSED_CONTINUE at 0x201f9e0. Wait for global jobs before retries and after each pass, then dispatch priorities. Host timer, locks, processing and reporting.
+0x201eb70	GameCore::AI::Control::Manager::DoTurn	tests/GameCore/Barbarian/Manager.cpp control_turn, evaluate_operations	implemented	Bound player inactive polls use PROCESSED_STOP at 0x201fa80 and wait for global jobs. Active polls also wait after each priority. Host listeners precede player signals.
 0x201edb0	GameCore::AI::Control::Manager::DoTurnDeactivate	tests/GameCore/Barbarian/Manager.cpp control_turn	implemented	Host listeners and jobs. Stable registration order.
 0x201f020	GameCore::AI::Control::Manager::IsDoneTurn	tests/GameCore/Barbarian/Manager.cpp control_turn	implemented	-
 0x201f2b0	GameCore::AI::Control::Manager::GetPlayer	tests/GameCore/Barbarian/Manager.cpp controller_lifetime	implemented	Full live IDs. Controller callback presence supplied.
