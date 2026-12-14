@@ -90,7 +90,7 @@ static_assert(sizeof(GameCore::AI::GameModifierAnalysis) == 224);
 
 void Creation(World& w) {
     GameCore::Definition::BehaviorTreeCollection rows;
-    for (const auto [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}}) {
+    for (const auto& [name, index] : {std::pair{"notify", 2u}, {"empty", 1u}, {"notify", 0u}}) {
         auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
         row->SetTreeName(name);
         row->SetCollectionIndex(index);

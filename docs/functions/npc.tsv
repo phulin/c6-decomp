@@ -60,7 +60,7 @@ rva	implementation	test	status	limits
 0x2826b60	c6::BarbarianTribe::CreateSupportUnit	tests/c6/npc.cpp units	implemented	Resolved optional support tag.
 0x2826c10	c6::BarbarianTribe::StartCityAttackBehaviorTree	tests/c6/npc.cpp operations	implemented	Host operation, tree and signal calls. Operation hash resolved.
 0x2826d80	c6::BarbarianTribe::StartRaidingBehaviorTree	tests/c6/npc.cpp operations	implemented	Host operation, tree and signal calls. Operation hashes resolved.
-0x2826f00	c6::BarbarianTribe::OnBehaviorTreeNotice	tests/c6/npc.cpp external_city_orders	implemented	Host resolves notice city, handicap and operation results. No behavior tree execution.
+0x2826f00	c6::BarbarianTribe::OnBehaviorTreeNotice	tests/c6/npc.cpp external_city_orders	implemented	Bound scout tree resolves its trigger city during execution. Other notices, handicap and operation results use host services.
 0x2827260	c6::BarbarianTribe::OnCitySpotted	tests/c6/npc.cpp external_city_orders	implemented	Live scout and city, major roster and resolved handicap. Bound builder resolves city and player, stable camp views supply the trigger plot. The caller supplies signal and report. Also tested by tests/c6/unit_sight/unit_sight.cpp scout_discovery.
 0x2827580	c6::BarbarianTribe::SetRequiredSpawn	tests/c6/npc.cpp external_spawns	implemented	-
 0x2827830	c6::BarbarianTribe::HasUnit	tests/c6/npc.cpp external_spawns	implemented	Resolved tags and training permission. Uses current player knowledge.

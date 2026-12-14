@@ -59,8 +59,8 @@ A city sighting requires an `NpcUnit` bound to its live roster record. For an af
 * Initialize the [builder](builder.md) and point the game's `GetSignals().build` at it. Call `BindCamps` after player setup to replace the improvement creation listener and use live eligibility and optional visibility. The listener consumes the same game RNG as `CreateCamps`, inside the builder call. Reset detaches it. Keep all borrowed state alive until then. Supply area, lake, coast and region metadata. With no binding, the caller supplies eligibility, visibility and the builder result.
 * `CreateSpecificTribe` takes a name index. `CreateTribeOfType` allows name reuse and draws even from a single name. Both accept a negative plot for an unplaced tribe. A missing nonnegative plot or an existing improvement rejects before any draw. The guarded builder runs before type-based name selection and the improvement remains on name failure. Explicit creation skips the automatic camp counts and history. `CreateTribeUnits` falls back to the camp when the requested plot is absent. A short result returns false and keeps the placed units. `SetNeededSpawns` replaces the ordered tag list for future activation.
 * `GetTribeType` on the manager returns the stored name index, whereas the tribe method follows the definition link. `GetRampagingTribes` lists the stored IDs of dead tribes with a target. Raid score includes the independently resettable count of turns in hostile territory.
-* Route [unit sight](unit_sight.md) through `UnitSawPlot`. The dispatch at `0x2c45f33` and subscription at `0x282d83a` both use the signal at offset `0x10c8`. The tribe ignores missing cities, nonmajor owners and further reports while a scouting controller is assigned. For an accepted sighting supply `scouting_order` to return a controller ID or the invalid ID. Name settings override type settings. Human targets use their difficulty and other targets use 3. The unit receives its target before the city signal and report, even on allocation failure.
-* Supply completion notices and their live city through `notice_city`. A missing result has no effect. For a scouting notice bind `control` to the same ordered units as the NPC. It clears target players only on matching units without delayed death. XP2 relocations at `0x3b14900` and `0x3b14e30` identify the two follow-up operation requests. Thresholds, bribes and failed requests can defer the city to a later activation. A raid notice leaves its current raid handle intact and can therefore defer an attack. The caller can override either whole listener with `city_spotted` or `tree_notice`.
+* Route [unit sight](unit_sight.md) through `UnitSawPlot`. The dispatch at `0x2c45f33` and subscription at `0x282d83a` both use the signal at offset `0x10c8`. The tribe ignores missing cities, nonmajor owners and further reports while a scouting controller is assigned. For an accepted sighting the bound builder resolves the live player and city. Supply stable camp plot views through `campPlots` for the lifetime of the scouting triggers. The tribe assigns the trigger before registering at priority 3 and recording the tree ID. Name settings override type settings. Human targets use their difficulty and other targets use 3. The unit receives its target before the city signal and report, even on allocation failure.
+* A scouting notice resolves the city through the assigned tree before the temporary tree sweep. Supply the city through `notice_city` for other notices. A missing result has no effect. For a scouting notice bind `control` to the same ordered units as the NPC. It clears target players only on matching units without delayed death. XP2 relocations at `0x3b14900` and `0x3b14e30` identify the two follow-up operation requests. Thresholds, bribes and failed requests can defer the city to a later activation. A raid notice leaves its current raid handle intact and can therefore defer an attack. The caller can override either whole listener with `city_spotted` or `tree_notice`.
 * `StartOperationWithCityTarget` takes the caller's exact operation and city. On a failed initial request with forces still unanalyzed, the host runs its analysis and job barrier before one retry. Operation acceptance, controller registration, trigger binding, strategy and all behavior tree execution remain external. The simulation does not choose a force or select a target city.
 
 ## Tribe turns
@@ -157,6 +157,22 @@ intermediate calls and cannot establish which branch ran.
 
 ### Configured behavior trees
 
+[Tree creation](functions/tree_creation.tsv) uses a shared game factory.
+Bind the live definition collection with `Factory::configure` and initialize
+the returned array in collection-index order with the factory's prototype
+manager and the prototype flag. Keep the definitions and factory alive.
+Each NPC manager borrows this factory. The first matching name hash wins.
+The copy remaps shared slots once per data type and source index, so
+separate trees can change their own values independently. A failed copy
+returns its slot to the free-list head and consumes a generation.
+City-state production registers at city priority and saves the tree ID
+before assigning the trigger. Human and major decisions remain external.
+
+Run `python3 -B tools/tree_creation.py` to check the native caller sites,
+factory ownership and emitted Clang lifetime probes. The tests use
+resolved synthetic nodes. Database construction and game-wide factory
+lookup remain pending.
+
 [Tree execution](functions/tree_execution.tsv) covers the common
 manager and tree passes for already resolved nodes. The
 [fixture](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp) installs
@@ -175,7 +191,7 @@ The raid-score test changes the score from the live game signal before
 the threshold comparison, and owner notices pass through the player's
 signals. Tests use synthetic trees and check no gameplay draws.
 
-Nine partial entries retain verified inline assembly. The local registry
+Partial entries retain verified inline assembly. The local registry
 uses dense indices for the three selectors, four decorators, raid-score
 decision and notification leaf. Other payloads and the SQL factory,
 leader triggers, event subscriptions, contract pruning and cancellation,

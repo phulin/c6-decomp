@@ -2,7 +2,7 @@
 #include "c6/initialization/discovery.hpp"
 #include "c6/npc.hpp"
 #include "c6/plot_yield/plot_views.hpp"
-#include "construction_fixture.hpp"
+#include "c6/wonders/wonders.hpp"
 #include "c6/espionage.hpp"
 
 #include <algorithm>
@@ -23,7 +23,7 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
-struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
+struct Fixture : init::Effects, religion::FaithEffects, religion::Effects, movement::Reporter {
     init::Configuration config;
     Processor processor;
     Random gameplay, map_random;
@@ -76,6 +76,16 @@ struct Fixture : init::Effects, religion::FaithEffects, movement::Reporter {
     void PurchaseSignal(Id, Id, Id) override {}
     void BalanceSignal(Id, Id) override {}
     void Report(Id, religion::FaithReport) override {}
+    void GiveFreeTokenToPlayer(Id, Id) override {}
+    void CityChangedReligion(religion::CityReligion&, Id, Id) override {}
+    void ReportReligion(const religion::CityReligion&, Id) override {}
+    void PlayerSignal(Id, Id, Id) override {}
+    void SetHasCityConvertedBy(Id, Id, const religion::CityReligion&) override {}
+    void ReportFollowers(const religion::CityReligion&) override {}
+    bool ReligiousAlliance(Id, Id) const override { return false; }
+    Id TradePressure(const religion::CityReligion&, const religion::CityReligion&, Id, bool) const override {
+        return 0;
+    }
 };
 
 void modifiers() {
@@ -313,8 +323,7 @@ void scout_discovery() {
     std::string trace;
     f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
     f.sight.unit_saw_plot = [&](const Unit& u, const Map::Plot& p) { m.UnitSawPlot(u, p); };
-    auto effects = std::make_unique<test::ConstructionFixture>();
-    religion::GameReligion religion{f.map, *effects};
+    religion::GameReligion religion{f.map, f};
     found_city::World cities{f.units, religion};
     auto& target = cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;
     builder::World build{cities, f.tiles};
@@ -330,9 +339,14 @@ void scout_discovery() {
     row->SetCollectionIndex(0);
     rows.push_back(std::move(row));
     GameCore::AI::BehaviorTree::Factory factory;
-    factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
+    auto& prototype = factory.configure(rows)[0];
+    prototype.Initialize(1, factory.prototypeManager(), true);
+    using namespace GameCore::AI::BehaviorTree;
+    prototype.m_definitions[0] = {NODE_SHAPE::NS_LEAF, NODE_TYPE::NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    prototype.m_decisionStates[0].Jump = 1;
     AIControl control;
     control.initialized = true;
+    m.control = &control;
     GameCore::AI::BehaviorTree::Manager trees;
     auto& player = f.game.players[0];
     f.config.slots[0].level = init::barbarian;
@@ -363,6 +377,15 @@ void scout_discovery() {
     f.sight.DoUpdateMap(unit, {5,5}, entries, true);
     check(trace == "VSV" && tribe.scouting_tree == 65536 && unit.barbarian_target == 1 &&
           m.allowed_raid_turn[1] == 14 && !f.gameplay.calls, "visibility before notice and repeat cooldown");
+    tribe.bribes = {0, 1};
+    auto disconnect = player.GetSignals().behavior_tree_notification.Subscribe(
+        [&](unsigned id, int index) { m.OnBehaviorTreeNotice(id, index); });
+    const GameCore::AI::Control::ControlPriority priority{3};
+    trees.DoTurnActivate(priority, true);
+    check(trees.DoTurn(priority) && !trees.FindById(tribe.scouting_tree) && control.controllers.empty() &&
+          tribe.scouted.size() == 1 && tribe.scouted[0].owner == 1 && tribe.scouted[0].id == 21 &&
+          !f.gameplay.calls, "live notice queues the bribed city before the one-use sweep");
+    disconnect();
 }
 
 void movement_updates() {
