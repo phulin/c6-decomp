@@ -2,22 +2,29 @@
 
 #include "xp2/types.hpp"
 
+#include <array>
+#include <iosfwd>
+
 namespace GameCore::AI::BehaviorTree {
+
+enum class DataTypes : int {
+    UNIT_LIST, TECH_LIST, BUILDING_LIST, INT_DATA, BOOL_DATA, MAP_POINT_DATA,
+    STRING_DATA, IMPROVEMENT_LIST, ID_LIST, FIXED_POINT_DATA, DISTRICT_LIST,
+    CIVICS_LIST, NUM_TREE_DATA_TYPES
+};
+
+inline constexpr int dataTypeCount = static_cast<int>(DataTypes::NUM_TREE_DATA_TYPES);
 
 class DataEntry {
 public:
-    // XP2 declaration 0x26c3700
-    void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x26c3790
-    void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x26c4b00
-    DataEntry(unsigned int stringHash);
-    // XP2 declaration 0x26c6bd0
+    explicit DataEntry(unsigned stringHash);
     DataEntry();
-private:
-    xp2::Type<"const int"> UNINITIALIZED_INDEX;
-    unsigned int LabelHash;  // 0x0
-    xp2::Type<"int[12]"> Indices;  // 0x4
+    void Write(std::ostream& out) const;
+    void Read(std::istream& in);
+
+    static constexpr int UNINITIALIZED_INDEX = -1;
+    unsigned LabelHash;
+    std::array<int, dataTypeCount> Indices;
 };
 
 } // namespace GameCore::AI::BehaviorTree

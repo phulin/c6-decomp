@@ -1,0 +1,634 @@
+rva	implementation	test	status	limits
+0x26b2270	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b22b0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b2330	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b2340	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b2390	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b3190	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b33e0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b3420	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b35a0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26b35f0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b3600	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b3640	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b37c0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b37d0	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26b3810	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c3260	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c32b0	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3300	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3350	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c33a0	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c33f0	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3440	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3490	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c34e0	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3530	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3580	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c35d0	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3620	GameCore::AI::BehaviorTree::board_stream::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3660	GameCore::AI::BehaviorTree::board_stream::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Supplied definition hash spans and synthetic stream bytes.
+0x26c3700	GameCore::AI::BehaviorTree::DataEntry::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c3790	GameCore::AI::BehaviorTree::DataEntry::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c3840	GameCore::AI::BehaviorTree::StringTable::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c38a0	GameCore::AI::BehaviorTree::StringTable::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c38f0	GameCore::AI::BehaviorTree::Blackboard::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c3a00	GameCore::AI::BehaviorTree::Blackboard::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26c4270	GameCore::AI::BehaviorTree::Blackboard::toString	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Standard string with reserved storage.
+0x26c42b0	GameCore::AI::BehaviorTree::StringTable::StringTable	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c42c0	GameCore::AI::BehaviorTree::StringTable::GetIndex	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c43a0	GameCore::AI::BehaviorTree::StringTable::Clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c43b0	GameCore::AI::BehaviorTree::StringTable::SetIndex	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c4460	GameCore::AI::BehaviorTree::Blackboard::Blackboard	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c46a0	GameCore::AI::BehaviorTree::Blackboard::~Blackboard	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c4740	GameCore::AI::BehaviorTree::Blackboard::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c4810	GameCore::AI::BehaviorTree::Blackboard::Clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c48b0	GameCore::AI::BehaviorTree::Blackboard::JobHolder::~JobHolder	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c48c0	GameCore::AI::BehaviorTree::Blackboard::CleanJobs	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c4920	GameCore::AI::BehaviorTree::Blackboard::AddJobs	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c4990	GameCore::AI::BehaviorTree::Blackboard::GetJobs	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c4b00	GameCore::AI::BehaviorTree::DataEntry::DataEntry	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c4bb0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4bd0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4bf0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4c10	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4c30	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4c50	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4c70	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4c90	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4cb0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4cd0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4cf0	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4d10	GameCore::AI::BehaviorTree::BlackboardVector::BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4d90	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4da0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4db0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4dc0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4dd0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4de0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4df0	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e00	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e10	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e20	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e30	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e40	GameCore::AI::BehaviorTree::BlackboardVector::~BlackboardVector	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e50	GameCore::AI::BehaviorTree::StringTable::~StringTable	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c4e60	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e70	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e80	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4e90	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4ea0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4eb0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4ec0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4ed0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4ee0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4ef0	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f00	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f10	GameCore::AI::BehaviorTree::BlackboardVector::reserve	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f20	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f40	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f60	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4f80	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4fa0	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4fc0	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c4fe0	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5000	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5020	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5040	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5060	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5080	GameCore::AI::BehaviorTree::BlackboardVector::clear	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5190	GameCore::AI::BehaviorTree::Blackboard::JobHolder::JobHolder	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26c5260	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5370	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5480	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5520	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5570	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c55c0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5630	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c56f0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5800	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c58a0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c59a0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5ab0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5eb0	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c5fc0	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c60d0	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6170	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6280	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6390	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6430	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c64d0	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6570	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6610	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6720	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6830	GameCore::AI::BehaviorTree::BlackboardData::~BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c6bd0	GameCore::AI::BehaviorTree::DataEntry::DataEntry	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26c7590	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c79e0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c7e30	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c8540	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c86d0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c8860	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c8cb0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c9100	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c9290	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26c96e0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ca320	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26ca360	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ca390	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ca3a0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ca3f0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26caa60	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26caaa0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26caad0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26caae0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cab30	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb1a0	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26cb1e0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb210	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb220	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb270	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb2c0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb2e0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb2f0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb340	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb380	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb3a0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb3b0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb400	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb440	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb470	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb480	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb4d0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb520	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb550	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb560	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cb5b0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cbc20	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26cbc60	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cbc90	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cbca0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cbcf0	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc360	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26cc3a0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc3d0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc3e0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc430	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc480	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc4a0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc4b0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cc500	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ccc60	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26ccca0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cccd0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ccce0	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ccd30	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cd3a0	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26cd3e0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cd410	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cd420	GameCore::AI::BehaviorTree::BlackboardData::Reset	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cd470	GameCore::AI::BehaviorTree::BlackboardData::BlackboardData	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26cd490	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd590	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd5d0	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd6d0	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd710	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd810	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd850	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd950	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cd990	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cda90	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdad0	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdbd0	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdc10	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdd10	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdd50	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cde50	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cde90	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdf90	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cdfd0	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce0d0	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce110	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce210	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce250	GameCore::AI::BehaviorTree::BlackboardVector::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce350	GameCore::AI::BehaviorTree::BlackboardData::Deserialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce390	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce500	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce660	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce7d0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ce930	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ceaa0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cec00	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ced70	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cedc0	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cef30	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cef80	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf0f0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf140	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf2b0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf300	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf470	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf5d0	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf740	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cf8a0	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cfa10	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cfa60	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cfbd0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cfd30	GameCore::AI::BehaviorTree::BlackboardVector::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26cfea0	GameCore::AI::BehaviorTree::BlackboardData::Serialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26d1270	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d12b0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d12f0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d1330	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d1370	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d14c0	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d1520	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d16c0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d1750	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d1770	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1780	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d17d0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d17f0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1800	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1850	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1870	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1880	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d18d0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d18f0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1900	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1950	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1970	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d1980	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d19d0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d2220	GameCore::AI::BehaviorTree::BehaviorTreePriority::operator<	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d2d90	GameCore::AI::BehaviorTree::BehaviorTreePriority::operator<	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d3310	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d3320	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d4410	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d4450	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d44f0	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d4570	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d4580	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d45d0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d45f0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d4600	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d4650	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d4ea0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d4f00	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d4f40	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d4fd0	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d4fe0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d5020	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d5080	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d50c0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d50d0	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d50f0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d5100	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d5120	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d5130	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7180	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d71c0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d7250	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d72e0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d7340	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d7580	GameCore::AI::BehaviorTree::BehaviorTreePriority::BehaviorTreePriority	tests/GameCore/AI/BehaviorTree/Blackboard.cpp priorities	implemented	Signed priority and turn comparison.
+0x26d75e0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d7680	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26d7df0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7e00	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7e20	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7e30	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7e50	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26d7e60	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26da230	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26da280	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26da290	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26da2d0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26db290	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dc9c0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dca00	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dca40	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dca80	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dcae0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dcb20	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dcb60	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcb70	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcb90	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcba0	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcbe0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcc00	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcc10	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcc30	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dcc40	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26dda40	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26dda80	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ddbd0	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ddbe0	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ddc30	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ddc50	GameCore::AI::BehaviorTree::BlackboardVector::size	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ddc60	GameCore::AI::BehaviorTree::BlackboardVector::at	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26ddca0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26deb80	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e22c0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e22d0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e22e0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2360	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2390	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e23a0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e23b0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e23c0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2440	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2470	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2480	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2490	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e24a0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2520	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2550	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2560	GameCore::AI::BehaviorTree::Blackboard::GetList<int>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2570	GameCore::AI::BehaviorTree::Blackboard::GetList<int>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2580	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2600	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2630	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2640	GameCore::AI::BehaviorTree::Blackboard::GetList<bool>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2650	GameCore::AI::BehaviorTree::Blackboard::GetList<bool>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2660	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e26e0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2710	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2720	GameCore::AI::BehaviorTree::Blackboard::GetList<GameCore::PlotCoord>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2730	GameCore::AI::BehaviorTree::Blackboard::GetList<GameCore::PlotCoord>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2740	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e27c0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e27f0	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2800	GameCore::AI::BehaviorTree::Blackboard::GetList<String::BasicT<String::BasicStringAlloc, ASCII> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2810	GameCore::AI::BehaviorTree::Blackboard::GetList<String::BasicT<String::BasicStringAlloc, ASCII> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2820	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e28a0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e28d0	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e28e0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e28f0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2900	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2980	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e29b0	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e29c0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e29d0	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e29e0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2a60	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2a90	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2aa0	GameCore::AI::BehaviorTree::Blackboard::GetList<FixedPointT<8> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2ab0	GameCore::AI::BehaviorTree::Blackboard::GetList<FixedPointT<8> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2ac0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2b40	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2b70	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2b80	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2b90	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2ba0	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2c20	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2c50	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2c60	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2c70	GameCore::AI::BehaviorTree::Blackboard::GetList<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2c80	GameCore::AI::BehaviorTree::BlackboardVector::emplace	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2d00	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e2d30	GameCore::AI::BehaviorTree::SharedData::Initialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26e2da0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::UNIT_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2ea0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::TECH_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e2fa0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BUILDING_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e30a0	GameCore::AI::BehaviorTree::Blackboard::Get<int, GameCore::AI::BehaviorTree::INT_DATA>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e3170	GameCore::AI::BehaviorTree::Blackboard::Get<FixedPointT<8>, GameCore::AI::BehaviorTree::FIXED_POINT_DATA>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e3250	GameCore::AI::BehaviorTree::Blackboard::Get<bool, GameCore::AI::BehaviorTree::BOOL_DATA>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e3320	GameCore::AI::BehaviorTree::Blackboard::Get<GameCore::PlotCoord, GameCore::AI::BehaviorTree::MAP_POINT_DATA>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e33f0	GameCore::AI::BehaviorTree::Blackboard::Get<String::BasicT<String::BasicStringAlloc, ASCII>, GameCore::AI::BehaviorTree::STRING_DATA>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e34f0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::IMPROVEMENT_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e35f0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::DISTRICT_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e36f0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::CIVICS_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e37f0	GameCore::AI::BehaviorTree::Blackboard::Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::ID_LIST>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26e3cb0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3ce0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3d10	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3d30	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3d50	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3d80	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3db0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3de0	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3e10	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3e30	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3e60	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3e90	GameCore::AI::BehaviorTree::BlackboardData::Data	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3ea0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3ec0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3ee0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3f00	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3f20	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3f40	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3f60	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3f80	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3fa0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3fc0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e3fe0	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e4000	GameCore::AI::BehaviorTree::BlackboardVector::operator[]	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e71f0	GameCore::AI::BehaviorTree::Blackboard::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Indexer keeps the original source pointers.
+0x26e7360	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7390	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e73c0	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e73f0	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7420	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7450	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7480	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e74b0	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e74e0	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7510	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7540	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e7570	GameCore::AI::BehaviorTree::BlackboardVector::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26e75f0	GameCore::AI::BehaviorTree::StringTable::operator=	tests/GameCore/AI/BehaviorTree/Blackboard.cpp tags	implemented	Supplied 32-bit tag hashes.
+0x26eded0	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee120	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee150	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee2b0	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee370	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee3c0	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee3f0	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee420	GameCore::AI::BehaviorTree::SharedData::Zero	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee430	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee450	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee470	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee490	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee4b0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee4d0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee4f0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee510	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee530	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee550	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee570	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee590	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee5b0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee5d0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee5f0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee610	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee630	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee650	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee670	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee690	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee6b0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee6d0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee6f0	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ee710	GameCore::AI::BehaviorTree::SharedData::Reinit	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeb20	GameCore::AI::BehaviorTree::SharedData::DataType	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeb30	GameCore::AI::BehaviorTree::SharedData::Index	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeb40	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeb60	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeb80	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeba0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eebc0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eebe0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eec00	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eec20	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eec40	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eec60	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eec80	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeca0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eecc0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eece0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eed00	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eed20	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eed40	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eed60	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eed80	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eeda0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eedc0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eede0	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eee00	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eee20	GameCore::AI::BehaviorTree::SharedData::Release	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ef0a0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef0d0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef100	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef130	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef160	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef190	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef1c0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef1f0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef220	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef250	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef280	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef2b0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef2e0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef310	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef340	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef370	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef3d0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef400	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef430	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef460	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef490	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef4c0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef4f0	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef520	GameCore::AI::BehaviorTree::SharedData::Read	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef550	GameCore::AI::BehaviorTree::Blackboard::GetList<const bool>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef560	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef570	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef580	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef590	GameCore::AI::BehaviorTree::Blackboard::GetList<const GameCore::PlotCoord>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5a0	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5b0	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5c0	GameCore::AI::BehaviorTree::Blackboard::GetList<const int>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5d0	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5e0	GameCore::AI::BehaviorTree::Blackboard::GetList<const unsigned int>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef5f0	GameCore::AI::BehaviorTree::Blackboard::GetList<const String::BasicT<String::BasicStringAlloc, ASCII> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef600	GameCore::AI::BehaviorTree::Blackboard::GetList<const FixedPointT<8> >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef610	GameCore::AI::BehaviorTree::Blackboard::GetList<unsigned int>	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef620	GameCore::AI::BehaviorTree::Blackboard::GetList<const Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > >	tests/GameCore/AI/BehaviorTree/Blackboard.cpp boardState	implemented	Job pointers are borrowed. Current turn supplied directly.
+0x26ef630	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef680	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef6d0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef720	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ef760	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef7b0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ef7f0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef840	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef890	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef8e0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef930	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26ef970	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26ef9c0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26efa00	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efa50	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efaa0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efaf0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26efb30	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efb80	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26efbc0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efc10	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efc60	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efcb0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26efd50	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efda0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efdf0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efe40	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efe90	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26efee0	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26eff20	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26eff70	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26effb0	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26f0000	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26f0040	GameCore::AI::BehaviorTree::SharedData::Write	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	XP2 format only. Synthetic little-endian streams and supplied definition hashes.
+0x26f0090	GameCore::AI::BehaviorTree::SharedData::Get	tests/GameCore/AI/BehaviorTree/Blackboard.cpp handles	implemented	Const views share the mutable backing list. Unsigned scalars view signed integer storage.
+0x26f00d0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0120	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0130	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0180	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0190	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f01a0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f01f0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0200	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0250	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0260	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0270	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f02c0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f02d0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f02e0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0330	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0340	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0350	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f03a0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f03b0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f03c0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0410	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0420	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0430	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0480	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0490	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f04a0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f04f0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0500	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0550	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0560	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0570	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f05c0	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f05d0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f05e0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0630	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0640	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0650	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f06a0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f06b0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0700	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0710	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0720	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0770	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0780	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0790	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f07e0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f07f0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0840	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0850	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f08a0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f08b0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0900	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0910	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0960	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0970	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0980	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f09d0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f09e0	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0a30	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0a40	GameCore::AI::BehaviorTree::BlackboardVector::free	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0a90	GameCore::AI::BehaviorTree::BlackboardData::NextUnused	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.
+0x26f0aa0	GameCore::AI::BehaviorTree::BlackboardData::Uninitialize	tests/GameCore/AI/BehaviorTree/Blackboard.cpp slots	implemented	Standard containers and string storage.

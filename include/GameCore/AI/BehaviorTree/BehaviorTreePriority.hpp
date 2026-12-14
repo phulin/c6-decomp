@@ -1,97 +1,76 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/message_stream/message_stream.hpp"
+
+#include <algorithm>
+#include <span>
+#include <vector>
 
 namespace GameCore::AI::BehaviorTree {
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::BuildingTypes">> {
-public:
-    // XP2 declaration 0x26cb1a0
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d7580
-    BehaviorTreePriority(GameCore::BuildingTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-private:
-    GameCore::BuildingTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
+enum class BEHAVIOR_TREE_PRIORITY : int {
+    BTP_NO_PRIORITY, BTP_LOW_PRIORITY, BTP_MEDIUM_PRIORITY, BTP_HIGH_PRIORITY
 };
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::CivicTypes">> {
+template<class T>
+class BehaviorTreePriority {
 public:
-    // XP2 declaration 0x26cd3a0
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d1520
-    BehaviorTreePriority(GameCore::CivicTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-    // XP2 declaration 0x26d2d90
-    // DWARF: bool operator<(const GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes> & other) const;
-    bool operator<(const BehaviorTreePriority<xp2::Type<"GameCore::CivicTypes">> & other) const;
-private:
-    GameCore::CivicTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
+    // Linux XP2 template BehaviorTreePriority.default
+    BehaviorTreePriority() : Item(static_cast<T>(-1)), NumTurns(-1), Priority{} {}
+
+    // Linux XP2 template BehaviorTreePriority.value
+    BehaviorTreePriority(T item, int turns, BEHAVIOR_TREE_PRIORITY priority)
+        : Item(item), NumTurns(turns), Priority(priority) {}
+
+    // Linux XP2 template BehaviorTreePriority.less
+    bool operator<(const BehaviorTreePriority& other) const {
+        return Priority == other.Priority ? NumTurns < other.NumTurns : Priority > other.Priority;
+    }
+
+    T Item;
+    int NumTurns;
+    BEHAVIOR_TREE_PRIORITY Priority;
 };
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::DistrictTypes">> {
-public:
-    // XP2 declaration 0x26ccc60
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d4fd0
-    BehaviorTreePriority(GameCore::DistrictTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-private:
-    GameCore::DistrictTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
-};
+template<class T>
+using PriorityList = std::vector<BehaviorTreePriority<T>>;
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::ImprovementTypes">> {
-public:
-    // XP2 declaration 0x26cbc20
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d44f0
-    BehaviorTreePriority(GameCore::ImprovementTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-private:
-    GameCore::ImprovementTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
-};
+using DefinitionHashes = std::span<const unsigned>;
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::TechTypes">> {
-public:
-    // XP2 declaration 0x26caa60
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d14c0
-    BehaviorTreePriority(GameCore::TechTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-    // XP2 declaration 0x26d2220
-    // DWARF: bool operator<(const GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes> & other) const;
-    bool operator<(const BehaviorTreePriority<xp2::Type<"GameCore::TechTypes">> & other) const;
-private:
-    GameCore::TechTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
-};
+namespace board_stream {
+using c6::message_stream::Read;
+using c6::message_stream::Write;
 
-template<> class BehaviorTreePriority<xp2::Type<"GameCore::UnitTypes">> {
-public:
-    // XP2 declaration 0x26ca320
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d7250
-    BehaviorTreePriority(GameCore::UnitTypes item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-private:
-    GameCore::UnitTypes Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
-};
+inline int index(DefinitionHashes hashes, unsigned hash) {
+    if (hash < hashes.size()) return static_cast<int>(hash);
+    if (hash == UINT32_MAX) return -1;
+    auto pos = std::ranges::find(hashes, hash);
+    return pos == hashes.end() ? -1 : static_cast<int>(pos - hashes.begin());
+}
 
-template<> class BehaviorTreePriority<xp2::Type<"unsigned int">> {
-public:
-    // XP2 declaration 0x26cc360
-    BehaviorTreePriority();
-    // XP2 declaration 0x26d1750
-    BehaviorTreePriority(unsigned int item, int turns, GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY priority);
-private:
-    unsigned int Item;  // 0x0
-    int NumTurns;  // 0x4
-    GameCore::AI::BehaviorTree::BEHAVIOR_TREE_PRIORITY Priority;  // 0x8
-};
+// Linux XP2 template BehaviorTreePriority.write
+template<class T>
+void Write(std::ostream& out, const BehaviorTreePriority<T>& item, DefinitionHashes hashes) {
+    unsigned key = static_cast<unsigned>(item.Item);
+    if constexpr (!std::is_same_v<T, unsigned>) {
+        if (key < hashes.size()) key = hashes[key];
+        else if (index(hashes, key) == -1) key = UINT32_MAX;
+    }
+    Write(out, key);
+    Write(out, item.NumTurns);
+    Write(out, item.Priority);
+}
 
+// Linux XP2 template BehaviorTreePriority.read
+template<class T>
+void Read(std::istream& in, BehaviorTreePriority<T>& item, DefinitionHashes hashes) {
+    unsigned key;
+    Read(in, key);
+    if constexpr (std::is_same_v<T, unsigned>) item.Item = key;
+    else item.Item = static_cast<T>(index(hashes, key));
+    Read(in, item.NumTurns);
+    Read(in, item.Priority);
+}
+} // namespace board_stream
 } // namespace GameCore::AI::BehaviorTree

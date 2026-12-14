@@ -61,6 +61,9 @@ def main():
     import lua_template_assembly
     lua_groups = lua_template_assembly.review(evidence(), listings)
     print(f"{sum(map(len, lua_groups.values())):,} Lua template listings verified")
+    import blackboard_assembly
+    storage = blackboard_assembly.review(evidence(), listings)
+    print(f"{sum(map(len, storage.values())):,} behavior tree storage listings verified")
     import type_assembly
     type_groups = type_assembly.review(evidence(), listings)
     print(f"{sum(map(len, type_groups.values())):,} type lookup listings verified")
