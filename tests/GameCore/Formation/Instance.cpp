@@ -4970,7 +4970,13 @@ void cityStateOpening(int monumentCulture) {
     player.research_ai = &research;
     player.culture_ai = &culture;
     player.military_ai = &military;
+    f.defs.districts = {{PlotYield::city_center}};
+    std::array<ZoningDefinition, 1> zones{};
+    GameCore::Player::Districts districts{zones, {0}};
+    districts.owner = &player;
     PlotYield::DistrictState center{0, true};
+    DistrictWork cityCenter{center, -1};
+    GameCore::City::Districts zoning{districts, f.yields, {&cityCenter}};
     // Two production per turn, no discount. The Warrior gets the new
     // melee-strength bonus. One more point of Culture reverses the choice.
     constexpr int warriorValue = (100 - 40 / 2) * (256 + 128);
@@ -4981,6 +4987,8 @@ void cityStateOpening(int monumentCulture) {
     f.cities.dispatch = [&](FoundCity::Step step, auto* city, auto*, int) {
         if (step == FoundCity::Step::district_complete) {
             work.center = f.map.GetPlotIndex(city->GetLocation());
+            zoning.center = cityCenter.plot = work.center;
+            cityCenter.SetCity(*city);
             f.yields.plots.at(work.center).district = &center;
             city->yields->buildings.resize(1);
             completion.emplace(city->buildings, 0);
@@ -4988,6 +4996,7 @@ void cityStateOpening(int monumentCulture) {
             building.completion = &*completion;
             construction.city = city;
             city->queue.effects.buildings = &construction;
+            city->queue.effects.districts = &zoning;
             f.training.city = &city->city;
             city->queue.effects.units = &f.training;
         } else if (step == FoundCity::Step::city_ai) {
