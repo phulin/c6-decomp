@@ -33,6 +33,9 @@
 
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/AiMapChange.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -930,6 +933,10 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     auto a = f.add(0);
     auto& unit = a.unit;
     const auto id = unit.GetID();
+    f.grants.types[1].combat = 10;
+    f.grants.types[1].base_moves = 3;
+    f.grants.types[1].formation_class = f.grants.types[0].formation_class;
+    auto scout = f.add(1, 0);
     f.grants.experience = f.military.experience;
     auto& xp = f.xp(unit);
     control.trackUpgrade(unit);
@@ -957,20 +964,33 @@ void promotionMoves(Test::DefinitionContext& definitions) {
         INSERT INTO DynamicModifiers VALUES ('MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS','COLLECTION_OWNER','EFFECT_GRANT_AIR_SLOTS');
         INSERT INTO Modifiers VALUES ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS',0,0,0,0,NULL,NULL,0,0);
         INSERT INTO UnitPromotionModifiers VALUES ('PROMOTION_FLIGHT_DECK','FLIGHT_DECK_BONUS_AIRCRAFT_SLOT');
+        INSERT INTO DynamicModifiers VALUES
+            ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST');
+        INSERT INTO Modifiers VALUES
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,0,0),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,0,0);
+        INSERT INTO UnitPromotionModifiers VALUES
+            ('PROMOTION_RANGER','RANGER_IGNORE_FOREST_MOVEMENT_PENALTY'),
+            ('PROMOTION_ALPINE','ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY');
+        INSERT INTO ModifierArguments VALUES
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Ignore','true',NULL,NULL,NULL),
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Type','FOREST',NULL,NULL,NULL),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Ignore','true',NULL,NULL,NULL),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Type','HILLS',NULL,NULL,NULL);
     )", nullptr, nullptr, nullptr), "promotion catalog tables");
-    for (auto name : {"MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS", "COLLECTION_OWNER", "EFFECT_GRANT_AIR_SLOTS"}) {
+    for (auto name : {"MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS", "COLLECTION_OWNER", "EFFECT_GRANT_AIR_SLOTS",
+                      "MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST", "EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"}) {
         auto insert = std::unique_ptr<Database::IDatabaseQuery1>(connection->Query("INSERT INTO Types VALUES (?, ?)", -1));
         check(insert && insert->Bind(1, name, false) && insert->Bind(2, int(MakeHash(name))), "bind promotion type");
         insert->Step();
     }
     GameEffects::ObjectPool objects;
     Modifiers::EffectBindings bindings;
-    auto collection = std::make_shared<Modifiers::CollectionFactory>();
-    collection->type = MakeHash("COLLECTION_OWNER");
-    bindings.modifiers.collections.push_back(collection);
-    auto effect = std::make_shared<Modifiers::EffectFactory>();
-    effect->type = MakeHash("EFFECT_GRANT_AIR_SLOTS");
-    bindings.modifiers.effects.push_back(effect);
+    for (auto name : {"EFFECT_GRANT_AIR_SLOTS", "EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"}) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(name);
+        bindings.modifiers.effects.push_back(effect);
+    }
     GameEffects::Instance effects(objects, std::move(bindings));
     f.game.game_effects = &effects.GetModifierSystem();
     GameCore::Game::Instance game;
@@ -994,7 +1014,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
 
     auto& rows = const_cast<GameCore::Definition::UnitPromotionCollection&>(
         GameCore::Definitions::GetUnitPromotionDefinitions());
-    for (auto name : {"PROMOTION_FLIGHT_DECK", "SAME_LEVEL", "HIGHER_LEVEL"}) {
+    for (auto name : {"PROMOTION_FLIGHT_DECK", "SAME_LEVEL", "HIGHER_LEVEL", "PROMOTION_RANGER", "PROMOTION_ALPINE"}) {
         auto row = std::make_unique<GameCore::Definition::UnitPromotion>();
         row->SetCollectionIndex(rows.size());
         row->SetUnitPromotionType(name);
@@ -1002,6 +1022,8 @@ void promotionMoves(Test::DefinitionContext& definitions) {
         rows.push_back(std::move(row));
     }
     f.promotions[2].prerequisites = {0};
+    const auto recon = MakeHash("PROMOTION_CLASS_RECON");
+    f.promotions[3].promotion_class = f.promotions[4].promotion_class = recon;
     auto& production = strategy.GetUnitProduction();
     auto& units = production.m_offenseUnits;
     units.resize(2);
@@ -1043,6 +1065,48 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     check(run() && xp.HasPromotion(2) && !xp.HasPromotion(1) && unit.HasProcessedTurn() &&
           unit.health.damage == 0 && xp.level == 3 && !f.gameplay.calls,
           "higher level beats earlier legal row with no random tie break");
+
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto yield = std::make_unique<GameCore::Definition::Yield>();
+    yield->SetYieldType("YIELD_PRODUCTION");
+    yield->SetDefaultValue(1.0f);
+    yield->SetCollectionIndex(yields.size());
+    yields.push_back(std::move(yield));
+    f.costs.entries.resize(2);
+    f.costs.entries[1].cost = 30;
+    f.builder.tiles.at(scout.unit.GetPlot(f.map)->index).area = 7;
+    f.builder.areas.try_emplace(7);
+    f.classes[1].promotion_class = recon;
+    auto& scoutXp = f.xp(scout.unit);
+    scout.operations.moves = &movement;
+    auto& scoutContext = f.contexts.at(scout.unit.GetID());
+    scoutContext.player_human = scoutContext.unit_human = false;
+    control.trackUpgrade(scout.unit);
+    const auto ranger = database.GetModifierDefinitions(database.GetUnitPromotionModifiersSql(), "PROMOTION_RANGER");
+    AI::ValueManager::ModList terrainMods;
+    auto& terrainMod = terrainMods.emplace_back();
+    check(ranger.size() == 1 && global->GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(ranger.front()), terrainMod) &&
+          terrainMod.EffectAnalyzerData && dynamic_cast<AI::AdjustUnitTerrainEffect*>(terrainMod.EffectAnalyzer),
+          "registered terrain effect owns its analysis data");
+    AI::GameModifierAnalysis info;
+    AI::AiMapChanges changes;
+    info.ExpectedBonusValue = 2;
+    info.Player = &player;
+    auto analyze = [&] { return terrainMod.EffectAnalyzer->Analyze(info, terrainMod.EffectAnalyzerData, changes); };
+    check(analyze() && info.ExpectedBonusValue == 2, "absent unit has no terrain benefit");
+    info.Unit = &scout.unit;
+    scout.unit.operations.delayed_death = true;
+    check(analyze() && info.ExpectedBonusValue == 2, "dying unit has no terrain benefit");
+    scout.unit.operations.delayed_death = false;
+    check(analyze() && info.ExpectedBonusValue == 22 && !changes.size(),
+          "scout cost times 0.33 truncated before doubling accumulated bonus on unexplored area");
+    check(AI::ValueManager::Value(UnitPromotionTypes{3}, Q8{}, 0, 3, scout.unit, &terrainMods) == Q8{18},
+          "terrain analysis exceeds the level floor");
+    scout.operations.unit.remaining_q8 = 256;
+    scoutXp.can_promote = true;
+    check(run() && scoutXp.HasPromotion(3) && !scoutXp.HasPromotion(4) && scout.unit.HasProcessedTurn() &&
+          !f.gameplay.calls, "Ranger precedes Alpine on tied live terrain scores");
     definitions.game.map_instance = previousMap;
     Globals::ms_pkParameters = previousParams;
     Globals::ms_pkCurrentGame = previousGame;

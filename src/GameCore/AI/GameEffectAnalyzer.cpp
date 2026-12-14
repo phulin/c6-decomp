@@ -1,6 +1,7 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
+#include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
@@ -2946,6 +2947,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     0x20e7c12: mov    rdi,r13
     0x20e7c15: call   1f76d40 <_Unwind_Resume@plt>
     */
+    static AdjustUnitTerrainEffect ignoreTerrain;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"), &ignoreTerrain);
     static OwnerAnalyzer owner;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_OWNER"), &owner);
 }
@@ -3117,9 +3120,11 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
 
     // These effect hashes are absent from the constructor's XP2 registration
     // table. Do not mistake an unrecovered analyzer for a missing native one.
+    const auto registered = m_effectAnalyzers.find(effect);
     const auto found = m_collectionAnalyzers.find(collection);
     if (found == m_collectionAnalyzers.end() || !definition->subject_set.empty() ||
-        (effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
+        (registered == m_effectAnalyzers.end() &&
+         effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_RIVERS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_SHORES") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXERT_ZOC") &&
@@ -3127,10 +3132,14 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_NUM_ATTACKS") &&
          effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_ATTACK_AND_MOVE")))
         throw std::logic_error("unsupported AI modifier analysis for " + mod->GetId());
-    analyzer.EffectAnalyzer = nullptr;
+    if (analyzer.EffectAnalyzerData) throw std::logic_error("AI modifier analyzer already owns data");
+    analyzer.EffectAnalyzer = registered == m_effectAnalyzers.end() ? nullptr : registered->second;
     analyzer.CollectionAnalyzer = found->second;
     analyzer.ModifierId = mod->GetId();
-    return false;
+    if (!analyzer.EffectAnalyzer) return false;
+    const GameEffects::ArgumentList arguments(definition->arguments.begin(), definition->arguments.end());
+    analyzer.EffectAnalyzerData = analyzer.EffectAnalyzer->InitializeData(arguments);
+    return analyzer.EffectAnalyzerData != nullptr;
 }
 
 bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
@@ -3245,7 +3254,10 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
     const int depth = analysis.AnalysisDepth;
     analysis.AnalysisDepth = static_cast<int>(static_cast<unsigned>(depth) + 1);
     if (depth > 2) return false;
-    if (!SupportsOwnerAmenity(analyzer)) {
+    const bool terrain = !analyzer.SubjectRequirementHash &&
+        dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+        dynamic_cast<const AdjustUnitTerrainEffect*>(analyzer.EffectAnalyzer);
+    if (!terrain && !SupportsOwnerAmenity(analyzer)) {
         analysis.AnalysisDepth = depth;
         return false;
     }
