@@ -75,6 +75,7 @@ private:
     bool m_hasKill;  // 0x60
     friend struct Formation::Movement;
     friend class GameCore::AI::InfluenceMap;
+    friend class GameCore::AI::Homeland;
     Simulation::Initialization::StartingGrants* grants_{};
     Rules::Players::Shared::Instance* placement_{};
     const Game::DiplomaticRelations* diplomacy_{};

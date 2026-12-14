@@ -1515,14 +1515,14 @@ void CheckBreadthFirstCallbacks() {
 
     GameCore::AI::Planning::PlotsOnly out;
     out.Initialize(route.units.at(7), true, 2);
-    Check(!out.GetsCombatInfo() && out.require_moves && out.positions.capacity() >= 61,
+    Check(!out.GetsCombatInfo() && out.m_mustHaveMovesRemaining && out.m_plots.capacity() >= 61,
           "plot-only radius reserve and filter");
     out.AddReachablePosition({3, 1}, {}, 2, 0, false);
     out.AddReachablePosition({3, 1}, {}, 1, 1, true);
     out.AddReachablePosition({4, 1}, {}, 1, -1, false);
     out.AddReachablePosition({4, 1}, {3, 1}, 2, 8, false);
     out.Initialize(route.units.at(7), false, 1);
-    Check(out.positions == std::vector<PlotCoord>{{4, 1}}, "filter exact zero and deduplicate without clearing");
+    Check(std::vector<PlotCoord>(out.begin(), out.end()) == std::vector<PlotCoord>{{4, 1}}, "filter exact zero and deduplicate without clearing");
     f.SetScratchPointer1(&out);
     child.remaining_q8 = 111;
     Check(f.BreadthFirstPlanningChildNodeAdd(&parent, child, 5) && child.remaining_q8 == 111 &&
@@ -1530,7 +1530,7 @@ void CheckBreadthFirstCallbacks() {
           child.turn == 1, "plot child event five skips copying the movement preview");
     child.cache.SetNumFriendlyUnitsOfType(1);
     f.reach.units = [&](auto, int) { return std::span<const SearchOccupant>(units); };
-    Check(f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3) && out.positions.size() == 1,
+    Check(f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3) && out.m_plots.size() == 1,
           "first other-owner occupant blocks visible stop");
     units.front().owner = 5;
     s.flags = 0x2014;
@@ -1538,16 +1538,16 @@ void CheckBreadthFirstCallbacks() {
         Check(options == 0x89, "reachable placement receives converted flags");
         return 2;
     };
-    Check(f.BreadthFirstPlanningPathNodeAdd(&parent, child, 3) && out.positions.size() == 1 &&
-          f.BreadthFirstPlanningPathNodeAdd(&parent, child, 5) && out.positions.back() == child.location(),
+    Check(f.BreadthFirstPlanningPathNodeAdd(&parent, child, 3) && out.m_plots.size() == 1 &&
+          f.BreadthFirstPlanningPathNodeAdd(&parent, child, 5) && out.m_plots.back() == child.location(),
           "event five accepts nonzero placement while close requires null parent");
     child.x = 3;
     child.cache.mountain = true;
     f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3);
-    Check(out.positions.size() == 2, "visible mountain excluded");
+    Check(out.m_plots.size() == 2, "visible mountain excluded");
     child.cache.visible = false;
     f.BreadthFirstPlanningPathNodeAdd(nullptr, child, 3);
-    Check(out.positions.size() == 3, "hidden node still reaches placement");
+    Check(out.m_plots.size() == 3, "hidden node still reaches placement");
 }
 
 void CheckReachablePlots() {
@@ -1559,7 +1559,7 @@ void CheckReachablePlots() {
     GameCore::AI::Planning::PlotsOnly out;
     pool.BreadthFirstSearch(route.input, start, out, true, 0, 0);
     pool.BreadthFirstSearch(route.input, start, out, true, 3, 0);
-    Check(out.positions.empty(), "unsupported turn limits return before acquisition");
+    Check(out.begin() == out.end(), "unsupported turn limits return before acquisition");
     pool.Initialize(map);
     auto& finder = *pool.finders.front();
     finder.path.queries = route.s.queries;
@@ -1568,15 +1568,15 @@ void CheckReachablePlots() {
     finder.reach.in_zoc = [](auto) { return false; };
     route.formation.remaining_q8 = 256;
     pool.BreadthFirstSearch(route.input, start, out, false, 1, 0);
-    Check(out.positions == std::vector<PlotCoord>{{0, 0}, {1, 0}} &&
+    Check(std::vector<PlotCoord>(out.begin(), out.end()) == std::vector<PlotCoord>{{0, 0}, {1, 0}} &&
           finder.GetInfo() == 0x900 && !finder.GetLastNode() && !finder.GetScratchPointer1() &&
           finder.path.destination == PlotCoord::Default() && finder.max_turns == 1,
           "one turn includes zero balance and exhausts the frontier");
     route.formation.has_moved = true;
-    out.positions.clear();
-    out.require_moves = true;
+    out.m_plots.clear();
+    out.m_mustHaveMovesRemaining = true;
     pool.BreadthFirstSearch(route.input, start, out, true, 2, 0x200);
-    Check(out.positions == std::vector<PlotCoord>{{0, 0}, {1, 0}, {3, 0}} &&
+    Check(std::vector<PlotCoord>(out.begin(), out.end()) == std::vector<PlotCoord>{{0, 0}, {1, 0}, {3, 0}} &&
           finder.GetInfo() == 0xa00 && finder.GetScratchBuffer().GetStartingMovementRemaining() == 512 &&
           !finder.heuristic && finder.normal({4, 0}).turn == 2,
           "two full turns with exact-zero balances filtered and prior movement flag");
@@ -2686,10 +2686,6 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x213cd30 PlotsOnly::begin
-// XP2 test 0x213cd40 PlotsOnly::end
-// XP2 test 0x21b78b0 PlotsOnly::PlotsOnly
-// XP2 test 0x21b78c0 PlotsOnly::~PlotsOnly
 
 // XP2 test 0x293bdf0 Instance::~Instance
 

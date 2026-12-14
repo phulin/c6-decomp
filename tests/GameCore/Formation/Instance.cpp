@@ -23,9 +23,25 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
 
 #include <array>
 #include <stdexcept>
+
+namespace GameCore::AI {
+struct HomelandExplorerTest {
+    static constexpr auto valid = Homeland::IsValidExplorerEndTurnPlot;
+    static constexpr auto revealed = Homeland::ExpectedNumRevealedTiles;
+    static constexpr auto unseen = Homeland::ExpectedNumUnseenTiles;
+    static constexpr auto area = Homeland::GetClosestUnrevealedPlotInArea;
+    static void explore(Homeland& ai, bool released) { ai.PlotExplorerMoves(released); }
+};
+} // namespace GameCore::AI
 
 namespace {
 using namespace Simulation;
@@ -547,6 +563,180 @@ void decodeUnits() {
     check(update() == BT_SUCCESS && b.unit.GetAiController() == 19 && control.findUnit(b.unit.id) &&
           control.findUnit(b.unit.id)->controller == 19,
           "newly controlled singleton visible to subsequent decisions");
+}
+
+void explorerMoves() {
+    namespace AI = GameCore::AI;
+    using Explorer = AI::HomelandExplorerTest;
+    using Globals = GameCore::Context::Globals;
+    auto* previous = Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<Test::DefinitionContext>();
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.processor.players[0].valid = true;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Religion::minor_level;
+    f.game.allocation = {0};
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    AI::GrandStrategic strategy;
+    strategy.bind(player);
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    auto& danger = influence.bindMap(f.map);
+    danger.resize(f.map.GetPlotCount());
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation();
+    const auto* cell = f.neighbor(0);
+    const auto destination = cell->location;
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    MovementOrders orders{f, a, rules, influence};
+    control.trackUpgrade(unit);
+
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    f.game.visibility = &sight;
+    auto& view = sight.EditVisibility(0);
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    context->game.map_instance = f.game.map_instance = &map;
+    GameCore::Game::Climate::Manager atmosphere{f.climate, &f.yields};
+    RandomEvents::Manager events{atmosphere};
+    GameCore::Game::Climate::ClimateData weather{events};
+    atmosphere.Initialize(&weather);
+    GameCore::Map::Terrain::Manager terrainManager{atmosphere, &f.map};
+    map.terrain_manager = &terrainManager;
+    GameCore::Unit::Sight::Manager unitSight{f.grants, f.yields, sight};
+    f.grants.unit_sight = &unitSight;
+    UnitPillage::World pillage{f.builder, f};
+    GameCore::Map::Route::Builder routes{pillage, f.climate};
+    harvest.routes = &routes;
+    GameCore::Formation::Movement pool{{false, true}};
+    pool.Initialize(f.map);
+    AI::Planning::Instance planner;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+        f.builder.tiles.at(i).area = 1;
+        f.yields.plots.at(i).terrain = 0;
+    }
+    f.builder.areas.try_emplace(1);
+    f.grants.plot = [&](const Unit&, const GameCore::Map::IInstance::Plot& tile) {
+        const auto& live = f.yields.plots.at(tile.index);
+        return Initialization::PlacementPlot{.terrain = live.GetTerrainType(), .owner = live.GetOwner(),
+            .impassable = live.impassable, .revealed = view.IsRevealed(tile.index)};
+    };
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.bindSearch(pool, view, {1, 2, 1, 2});
+    planner.Initialize(&unit, targets, 1);
+    unit.SetAiPlanner(&planner);
+    unit.sight = 1;
+    const auto plot = map.View(cell->index);
+    const auto home = map.View(f.p->index);
+    const auto who = GameCore::PlayerTypes{0};
+    bool hut = true, road = true;
+    check(!Explorer::revealed(nullptr, who, 1, hut, road) && !hut && !road &&
+          !Explorer::unseen(nullptr, who, 1), "null sight inputs clear both flags");
+    check(!Explorer::valid(&unit, &plot), "unrevealed landing rejected");
+    view.SetGroupRevealed(Visibility::combined, f.p->index, true);
+    view.SetGroupRevealed(Visibility::combined, cell->index, true);
+    view.SetGroupVisibilityCount(Visibility::combined, f.p->index, 1);
+    view.SetGroupVisibilityCount(Visibility::combined, cell->index, 1);
+    check(!Explorer::valid(&unit, &home) && Explorer::valid(&unit, &plot), "explorer must change location");
+    weather.storms.emplace_back(0, 1, cell->index, cell->index, 0, 1);
+    weather.active_storms = {0};
+    check(!Explorer::valid(&unit, &plot), "active storm veto");
+    weather.active_storms.clear();
+    f.other(0).owner = 1;
+    rules.players[1].player = &f.grants.State(1).movement;
+    rules.players[1].alive = rules.players[1].valid = true;
+    rules.relations = {2, {0}, {-1}, {false}};
+    f.processor.turn = targets.GetReleaseTurn() - 1;
+    check(Explorer::valid(&unit, &plot), "enemy territory before release returns immediately");
+    ++f.processor.turn;
+    check(!Explorer::valid(&unit, &plot), "enemy territory after release rejected");
+    rules.relations.war_types[0] = -1;
+    check(!Explorer::valid(&unit, &plot), "closed borders rejected");
+    rules.relations.alliance_types[0] = 0;
+    check(Explorer::valid(&unit, &plot), "alliance allows foreign landing");
+    f.other(0).owner = -1;
+    f.grants.layer_zero_counts[cell->index] = 1;
+    check(!Explorer::valid(&unit, &plot), "occupied landing rejected");
+    f.grants.layer_zero_counts.erase(cell->index);
+    pillage.routes.at(f.p->index).type = 0;
+    check(Explorer::revealed(&plot, who, 1, hut, road) == 5 && !hut && road &&
+          Explorer::unseen(&plot, who, 1) == 5, "visible road and five new neighbors");
+    view.SetGroupVisibilityCount(Visibility::combined, f.p->index, 0);
+    check(Explorer::unseen(&plot, who, 1) == 6, "a revealed tile can still be unseen");
+    view.SetGroupVisibilityCount(Visibility::combined, f.p->index, 1);
+    const auto* nearest = Explorer::area(origin, 1, &unit);
+    check(nearest && !view.IsRevealed(nearest->plot.index) && !Explorer::area(origin, 2, &unit),
+          "area search excludes revealed cells and other areas");
+    AI::Homeland::Locations forbidden;
+    auto find = [&](bool first) {
+        return AI::Homeland::FindExplorationPoint(&unit, 0x40, player, forbidden, first, nullptr);
+    };
+    check(!AI::Homeland::FindExplorationPoint(nullptr, 0x40, player, forbidden, true, nullptr).IsValid() &&
+          !forbidden.size(), "no reservation for null explorer");
+    check(find(true) == destination && forbidden.size() == 1 && forbidden.back() == origin,
+          "live one-turn search reserves the origin");
+    forbidden.push_back(destination);
+    check(!find(false).IsValid() && forbidden.size() == 3, "reserved plot cannot be reused");
+    forbidden.clear();
+    danger[cell->index] = 1;
+    check(!find(false).IsValid(), "later passes skip positive influence and regional fallback");
+    forbidden.clear();
+    check(find(true) == nearest->plot.GetLocation() && forbidden.size() == 1,
+          "first pass tests the closest unrevealed area destination");
+    danger[cell->index] = 0;
+    GameCore::Definition::AllowedMoveCollection moves;
+    auto row = std::make_unique<GameCore::Definition::AllowedMove>();
+    row->SetAllowedMoveType("Explore Land");
+    row->SetCollectionIndex(0);
+    moves.push_back(std::move(row));
+    AI::Homeland homeland;
+    homeland.bindTurn(player, 27, moves, std::array{1});
+    const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
+    unit.ai_type = 3;
+    check(run() && homeland.remainingUnits() == GameCore::IdList{id} && unit.operations.queue.empty(),
+          "other unit roles are left for later moves");
+    unit.ai_type = 2;
+    unit.health.damage = (unit.health.max_damage >> 1) + 1;
+    Explorer::explore(homeland, false);
+    check(unit.operations.queue.empty(), "more than half damage suppresses exploration");
+    --unit.health.damage;
+    unit.operations.timer = 1;
+    f.processor.turn = targets.GetReleaseTurn();
+    check(run() && !unit.HasProcessedTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
+          unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x40 &&
+          unit.operations.queue.front().parameters->target == destination && !f.gameplay.calls,
+          "release turn submits one owned order and leaves the explorer available");
+    Explorer::explore(homeland, false);
+    check(unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x42 &&
+          !unit.HasProcessedTurn() && !f.gameplay.calls, "unreleased order avoids enemy territory");
+    unit.SetAiPlanner(nullptr);
+    f.grants.unit_sight = nullptr;
+    context->game.map_instance = nullptr;
+    Globals::ms_pkCurrentContext = previous;
 }
 
 void homelandMoves() {
@@ -1169,6 +1359,7 @@ int main() {
     protectUnitNode();
     decodeUnits();
     homelandMoves();
+    explorerMoves();
     formationNode();
     factories();
     requests();

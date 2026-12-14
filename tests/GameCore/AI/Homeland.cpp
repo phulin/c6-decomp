@@ -8,7 +8,6 @@
 // XP2 test 0x21354c0 Homeland::IsInitialized
 // XP2 test 0x21354d0 Homeland::Uninitialize
 // XP2 test 0x21358a0 Homeland::PlotUnescortedCivilianAttackMoves
-// XP2 test 0x2135c60 Homeland::PlotExplorerMoves
 // XP2 test 0x2136150 Homeland::PlotFirstTurnSettlerMoves
 // XP2 test 0x2136af0 Homeland::PlotGreatPersonMoves
 // XP2 test 0x2136de0 Homeland::PlotGoodyHutMoves
@@ -22,8 +21,3 @@
 // XP2 test 0x21394e0 Homeland::PlotWanderMoves
 // XP2 test 0x2139860 Homeland::PlotSupportFormationMoves
 // XP2 test 0x2139dd0 Homeland::PlotBuilderResourceGrab
-// XP2 test 0x213a5d0 Homeland::FindExplorationPoint
-// XP2 test 0x213b490 Homeland::IsValidExplorerEndTurnPlot
-// XP2 test 0x213b6e0 Homeland::ExpectedNumRevealedTiles
-// XP2 test 0x213b8a0 Homeland::ExpectedNumUnseenTiles
-// XP2 test 0x213bc10 Homeland::GetClosestUnrevealedPlotInArea

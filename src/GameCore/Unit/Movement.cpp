@@ -2135,10 +2135,10 @@ namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b78d0
 void PlotsOnly::Initialize(const Simulation::Movement::Unit& unit, bool moves_required, int32_t turns) {
-    require_moves = moves_required;
+    m_mustHaveMovesRemaining = moves_required;
     // The separate range read has no effect on the capacity calculation.
     const uint32_t radius = static_cast<uint32_t>(unit.GetMaxMoves()) * static_cast<uint32_t>(turns);
-    positions.reserve(static_cast<int32_t>(1u + 3u * radius * (radius + 1)));
+    m_plots.reserve(static_cast<int32_t>(1u + 3u * radius * (radius + 1)));
 }
 
 // Linux XP2 RVA 0x294a9d0
@@ -2147,8 +2147,8 @@ bool PlotsOnly::GetsCombatInfo() const { return false; }
 // Linux XP2 RVA 0x21b7910
 void PlotsOnly::AddReachablePosition(Simulation::PlotCoord p, Simulation::PlotCoord, uint32_t, int32_t remaining_q8,
                                      bool combat) {
-    if (combat || (require_moves && remaining_q8 == 0)) return;
-    if (std::find(positions.begin(), positions.end(), p) == positions.end()) positions.push_back(p);
+    if (combat || (m_mustHaveMovesRemaining && remaining_q8 == 0)) return;
+    if (std::find(m_plots.begin(), m_plots.end(), p) == m_plots.end()) m_plots.push_back(p);
 }
 
 } // namespace GameCore::AI::Planning
@@ -3139,37 +3139,17 @@ void Player::FinishFormationMoves(Id id, Reporter& reports) {
 
 namespace GameCore::AI::Planning {
 
-// XP2 pending 0x213cd30
-PlotsOnly::iterator PlotsOnly::begin() {
-    /* XP2 assembly
-    0x213cd30: jmp    1e08160 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    */
-    ::xp2::unimplemented(0x213cd30);
-}
+// Linux XP2 RVA 0x213cd30
+PlotsOnly::iterator PlotsOnly::begin() { return m_plots.begin(); }
 
-// XP2 pending 0x213cd40
-PlotsOnly::iterator PlotsOnly::end() {
-    /* XP2 assembly
-    0x213cd40: jmp    1edd650 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    */
-    ::xp2::unimplemented(0x213cd40);
-}
+// Linux XP2 RVA 0x213cd40
+PlotsOnly::iterator PlotsOnly::end() { return m_plots.end(); }
 
-// XP2 pending 0x21b78b0
-void PlotsOnly::Construct() {
-    /* XP2 assembly
-    0x21b78b0: jmp    1f42af0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    ::xp2::unimplemented(0x21b78b0);
-}
+// Linux XP2 RVA 0x21b78b0
+PlotsOnly::PlotsOnly() = default;
 
-// XP2 pending 0x21b78c0
-void PlotsOnly::Destruct() {
-    /* XP2 assembly
-    0x21b78c0: jmp    1f47f30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    ::xp2::unimplemented(0x21b78c0);
-}
+// Linux XP2 RVA 0x21b78c0
+PlotsOnly::~PlotsOnly() = default;
 
 } // namespace GameCore::AI::Planning
 
@@ -3315,13 +3295,13 @@ void Movement::Destruct() {
     ::xp2::unimplemented(0x2945f30);
 }
 
-// Linux XP2 RVA 0x29498d0
-template<> void Movement::BreadthFirstSearch<AI::Planning::Instance>(const Instance* group,
-        AI::Planning::Instance& output, bool reset, int turns, unsigned flags) {
+template<class Output>
+void Movement::searchWithPlanner(const Instance* group, const AI::Planning::Instance& planner,
+                                 Output& output, bool reset, int turns, unsigned flags) {
     if (turns != 1 && turns != 2) return;
-    if (!output.pool_ || group != output.formation() || !group)
+    if (!planner.pool_ || group != planner.formation() || !group)
         throw std::logic_error("planner search requires its live formation and bound finder pool");
-    auto& pool = *output.pool_;
+    auto& pool = *planner.pool_;
     auto& f = *pool.AcquirePathFinder();
     auto oldQueries = std::move(f.path.queries);
     auto oldReach = std::move(f.reach);
@@ -3332,11 +3312,20 @@ template<> void Movement::BreadthFirstSearch<AI::Planning::Instance>(const Insta
     };
     std::unique_ptr<void, decltype(restore)> lock(&f, restore);
     f.path.queries.portals = oldQueries.portals;
-    output.bindFinder(f);
-    auto& grants = *output.grants_;
-    const Simulation::Movement::PathFormation input{group, output.placement_->units, group->GetOwner(),
-        group->GetBarbarianTribeIndex(grants), grants.game.IsHuman(group->GetOwner()), output.placement_->plot_unit_limit};
+    planner.bindFinder(f);
+    auto& grants = *planner.grants_;
+    const Simulation::Movement::PathFormation input{group, planner.placement_->units, group->GetOwner(),
+        group->GetBarbarianTribeIndex(grants), grants.game.IsHuman(group->GetOwner()), planner.placement_->plot_unit_limit};
     planningSearch(pool, f, input, group->GetLocation(), output, reset, turns, flags);
+}
+
+template void Movement::searchWithPlanner(const Instance*, const AI::Planning::Instance&,
+    AI::Planning::PlotsOnly&, bool, int, unsigned);
+
+// Linux XP2 RVA 0x29498d0
+template<> void Movement::BreadthFirstSearch<AI::Planning::Instance>(const Instance* group,
+        AI::Planning::Instance& output, bool reset, int turns, unsigned flags) {
+    searchWithPlanner(group, output, output, reset, turns, flags);
 }
 
 // Linux XP2 RVA 0x2949ce0

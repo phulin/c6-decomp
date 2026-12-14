@@ -73,7 +73,6 @@ private:
     void AssignMoves();
     // XP2 declaration 0x21358a0
     void PlotUnescortedCivilianAttackMoves();
-    // XP2 declaration 0x2135c60
     void PlotExplorerMoves(bool hasBeenReleased);
     void PlotEndTurnMoves();
     // XP2 declaration 0x2136150
@@ -105,22 +104,18 @@ private:
     void PlotBuilderResourceGrab();
     void ExecuteCurrentMoves();
 public:
-    // XP2 declaration 0x213a5d0
+    using Locations = ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     // DWARF: static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, uint moveFlags, const GameCore::Player::Instance & unitOwner, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
-    static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, std::vector<Simulation::PlotCoord> & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
+    static GameCore::PlotCoord FindExplorationPoint(const GameCore::Unit::Instance * unit, unsigned int moveFlags, const GameCore::Player::Instance & unitOwner, Locations & forbiddenLocations, bool isFirstExploreMove, GameCore::Interfaces::ILogFile1 * log);
 private:
-    // XP2 declaration 0x213b490
     static bool IsValidExplorerEndTurnPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot);
-    // XP2 declaration 0x213b6e0
     static int ExpectedNumRevealedTiles(const GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes player, int baseVisibility, bool & hasGoodyHut, bool & hasRoad);
-    // XP2 declaration 0x213b8a0
     static int ExpectedNumUnseenTiles(const GameCore::Map::Plot::Instance * plot, GameCore::PlayerTypes player, int baseVisibility);
     friend struct HomelandRegionTest;
+    friend struct HomelandExplorerTest;
     static const GameCore::Map::Plot::Instance * GetClosestUnrevealedPlotInRegions(const GameCore::PlotCoord & origin, const GameCore::IdList & regionIds, const GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x213bc10
     static const GameCore::Map::Plot::Instance * GetClosestUnrevealedPlotInArea(const GameCore::PlotCoord & origin, GameCore::IDType areaId, const GameCore::Unit::Instance * unit);
     // DWARF: void MoveToSafestPoint(GameCore::Unit::Instance * unit, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & usedSafeyPoints);
-    using Locations = ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
     void MoveToSafestPoint(Unit::Instance* unit, Locations& usedSafetyPoints);
     ::FAutoArchiveClassContainer<GameCore::AI::Homeland> m_syncArchive{*this, "AI::Homeland"};  // 0x0
     bool m_Initialized;  // 0x98

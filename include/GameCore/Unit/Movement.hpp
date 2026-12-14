@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/IInstance.hpp"
@@ -826,27 +827,20 @@ struct ReachabilityQueries {
 namespace GameCore::AI::Planning {
 
 struct PlotsOnly {
-    using iterator = Simulation::PlotCoord*;
+    using PlotCoordVector = ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
+    using iterator = PlotCoordVector::iterator;
 
-    std::vector<Simulation::PlotCoord> positions{};
-    bool require_moves = false;
+    PlotCoordVector m_plots;
+    bool m_mustHaveMovesRemaining = false;
 
+    PlotsOnly();
+    ~PlotsOnly();
+    iterator begin();
+    iterator end();
     void Initialize(const Simulation::Movement::Unit&, bool moves_required, std::int32_t turns);
     [[nodiscard]] bool GetsCombatInfo() const;
     void AddReachablePosition(Simulation::PlotCoord, Simulation::PlotCoord parent, std::uint32_t turn,
                               std::int32_t remaining_q8, bool combat);
-
-public:
-    // XP2 declaration 0x213cd30
-    // DWARF: GameCore::AI::Planning::PlotsOnly::iterator begin();
-    iterator begin();
-    // XP2 declaration 0x213cd40
-    // DWARF: GameCore::AI::Planning::PlotsOnly::iterator end();
-    iterator end();
-    // XP2 declaration 0x21b78b0
-    static void Construct();
-    // XP2 declaration 0x21b78c0
-    void Destruct();
 };
 
 } // namespace GameCore::AI::Planning
@@ -894,6 +888,8 @@ struct Movement {
     void Initialize(const GameCore::Map::IInstance&);
     void Uninitialize();
     MovementPathFinder* AcquirePathFinder();
+    template<class Output>
+    static void searchWithPlanner(const Instance*, const AI::Planning::Instance&, Output&, bool, int, unsigned);
     void BreadthFirstSearch(const Simulation::Movement::PathFormation&, Simulation::PlotCoord origin, GameCore::AI::Planning::PlotsOnly&,
                             bool full_moves, std::int32_t turns, std::uint32_t flags);
 
