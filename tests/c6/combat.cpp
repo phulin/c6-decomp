@@ -1021,6 +1021,16 @@ void check_strength_rules()
     auto& rules = *instance;
     rules.state = 55;
     rules.turn = 12;
+    manager.InitializePostLoad();
+    check(rules.state == 55 && rules.turn == 12, "post-load preserves the loaded combat state");
+    check(rules.GetPopulationDefenseBoost(5, 2) == 768 &&
+          rules.GetPopulationDefenseBoost(-5, 2) == -512 &&
+          !rules.GetPopulationDefenseBoost(1, 257) &&
+          !rules.GetPopulationDefenseBoost(10, 0), "Q8 division precedes population ceiling");
+    try {
+        (void)rules.GetPopulationDefenseBoost(1, 1 << 24);
+        check(false, "wrapped Q8 divisor must not divide by zero");
+    } catch (const std::invalid_argument&) {}
     rules.Initialize();
     check(!rules.state && rules.turn == 12, "initialize resets only the rules word");
     c6::diplomacy::PlayerDiplomacy first, second;

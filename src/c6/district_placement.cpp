@@ -614,6 +614,15 @@ DistrictWork* World::EditDistrict(Id owner, Hash id) const {
     return it == players.end() || !it->second ? nullptr : found_city::lookup(*it->second, id);
 }
 
+// Linux XP2 RVA 0x28cf0e0
+DistrictWork* World::GetDefensibleDistrict(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    const auto* plot = terrain.builder.yields.map.GetPlot(location);
+    if (!plot) return nullptr;
+    auto* district = EditDistrictAt(Hash(plot->index));
+    return district && district->combat && IsDefensible(*district) ? district : nullptr;
+}
+
 // Linux XP2 RVA 0x286e340
 DistrictWork* World::EditDistrictAt(Hash index) const {
     const auto& rules = terrain.builder.yields;

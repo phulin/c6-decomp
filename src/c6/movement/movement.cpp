@@ -1,4 +1,5 @@
 #include "c6/fixed_point.hpp"
+#include "c6/recycled_id_container.hpp"
 #include "c6/movement/movement.hpp"
 #include "c6/movement/movement_definitions.hpp"
 #include "c6/diplomacy/diplomacy.hpp"
@@ -715,6 +716,68 @@ const PlacementDistrict* Placement::GetEnemyDistrict(PlotCoord dest, int32_t pla
     const auto& district = plot(dest).district;
     return district && district->owner != -1 && IsAtWarWith(district->owner, player)
         ? &*district : nullptr;
+}
+
+// Linux XP2 RVA 0x28cea90
+bool Placement::IsEnemyAt(const Unit& unit, int x, int y) const {
+    return IsEnemyAt(unit, PlotCoord{x, y});
+}
+
+// Linux XP2 RVA 0x28ceac0
+bool Placement::IsEnemyAt(const Unit& unit, const Map::Plot* plot) const {
+    return plot && IsEnemyAt(unit, plot->location.x, plot->location.y);
+}
+
+namespace {
+const Unit* resolveUnit(const Placement& placement, const NotificationTarget& key) {
+    const auto player = placement.players.find(key.owner);
+    if (player == placement.players.end() || !player->second.player) return nullptr;
+    const auto& units = player->second.player->units;
+    if (key.id == UINT32_MAX) return nullptr;
+    if (const auto unit = units.find(key.id); unit != units.end()) return &unit->second;
+    // Movement maps use full IDs. Native player lookups also accept an old generation.
+    using Slots = RecycledIDContainer<Unit>;
+    for (const auto& [id, unit] : units)
+        if (Slots::Slot(id) == Slots::Slot(key.id)) return &unit;
+    return nullptr;
+}
+} // namespace
+
+// Linux XP2 RVA 0x28cedf0
+bool Placement::HasReligiousDefender(UnitIDs list, int defender, int attacker, uint32_t options) const {
+    const bool check_visibility = attacker != -1 && players.at(attacker).visibility;
+    for (const auto& key : list) {
+        const auto* unit = resolveUnit(*this, key);
+        if (!unit || delayed_death(*unit) || unit->owner == attacker ||
+            (defender != -1 && unit->owner != defender)) continue;
+        if (check_visibility && !IsUnitVisible(attacker, unit, 0)) continue;
+        if ((options & 4) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (unit->religious_strength > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2be1310
+bool Placement::HasRivalUnit(const Formation& group, UnitIDs list) const {
+    std::vector<const Unit*> members;
+    if (!group.GetUnits(units, members)) return false;
+    for (const auto* member : members)
+        for (const auto& key : list)
+            if (const auto* other = resolveUnit(*this, key); other && AreRivalUnits(*member, *other))
+                return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2be15f0
+bool Placement::HasRivalUnit(UnitIDs first, UnitIDs second) const {
+    for (const auto& key : first) {
+        const auto* member = resolveUnit(*this, key);
+        if (!member) continue;
+        for (const auto& candidate : second)
+            if (const auto* other = resolveUnit(*this, candidate); other && AreRivalUnits(*member, *other))
+                return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28ce9d0

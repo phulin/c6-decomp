@@ -290,6 +290,11 @@ void legality() {
     check(GetCombatType(&a, &d) == Type::ranged && GetCombatType(&a, &f.site) == Type::ranged &&
           GetCombatType(nullptr, &d) == Type::none && GetCombatType(nullptr, &f.site) == Type::none,
           "combat type selection");
+    check(w.TestRangedAttackInto(shooter, to.x, to.y) && w.TestRangedAttackInto(shooter, f.grid.GetPlot(to)) &&
+          !w.TestRangedAttackInto(shooter, nullptr) && w.CanAttackTarget(shooter, 0, &d, Type::none) &&
+          !w.CanAttackTarget(shooter, -1, &d, Type::ranged) &&
+          !w.CanAttackTarget(shooter, 0, static_cast<const Unit*>(nullptr), Type::ranged),
+          "plot validators and player target checks");
     a.bombard_combat = 25;
     check(GetCombatType(&a, &d) == Type::melee && !w.TestRangedAttackInto(shooter, to),
           "tie falls back to melee then fails the melee strength gate");
@@ -333,7 +338,7 @@ void legality() {
     f.d.group.formation.members.push_back(2);
     check(!w.CanAttackTarget(shooter, defender, Type::ranged), "escorted support");
     f.target.district = f.site;
-    check(w.TestRangedAttackInto(shooter, to) && !w.CanAttackTarget(shooter, 0, nullptr, Type::ranged) &&
+    check(w.TestRangedAttackInto(shooter, to) && !w.CanAttackTarget(shooter, 0, static_cast<const Site*>(nullptr), Type::ranged) &&
           w.CanAttackTarget(shooter, 0, &f.site, Type::ranged), "district priority");
     f.target.district->defensible = false;
     check(!w.TestRangedAttackInto(shooter, to), "nondefensible district falls back to unit");
@@ -1270,6 +1275,22 @@ void district_strike() {
         [&](WorkerCityID) { return &source; }, [&](auto&) -> ops::Manager& { return f.d.manager; },
         [&](auto&) { return f.d.actor.xp; }};
     w.strikes = &strikes;
+    auto& target = f.d.move;
+    auto allowed = [&] { return w.CanAttackTarget(f.d.actor, &source, &target, Type::ranged); };
+    check(allowed() && !w.CanAttackTarget(f.d.actor, &source, nullptr, Type::ranged) &&
+          !w.CanAttackTarget(f.d.actor, nullptr, &target, Type::ranged), "district target and null checks");
+    const auto domain = target.domain, formation = target.formation_class;
+    target.domain = 1;
+    check(!allowed(), "district excludes air");
+    target.domain = domain;
+    for (Id blocked : {1, 2}) {
+        target.formation_class = blocked;
+        check(!allowed(), "district excludes support and civilian formations");
+    }
+    target.formation_class = formation;
+    state.outer_damage = 100;
+    check(!allowed(), "district cannot attack with collapsed defenses");
+    state.outer_damage = 0;
     f.site.owner = 0;
     f.district.strike = &source;
     Results r{nullptr, &f.d.actor, nullptr, to};
@@ -2060,21 +2081,11 @@ int main() {
 }
 
 // XP2 test 0x28c9780 Manager::Uninitialize
-// XP2 test 0x28cca90 Manager::RangedAttackInto
-// XP2 test 0x28ccac0 Manager::RangedAttackInto
-// XP2 test 0x28cd070 Manager::TestRangedAttackInto
-// XP2 test 0x28cd0a0 Manager::TestRangedAttackInto
-// XP2 test 0x28cd0e0 Manager::TestRangedAttackInto
-// XP2 test 0x28cd110 Manager::TestRangedAttackInto
 // XP2 test 0x28ce400 Manager::WMDStrikeInto
 // XP2 test 0x28ce4f0 Manager::WMDStrikeInto
 // XP2 test 0x28ce5f0 Manager::GetBestAntiAir
 // XP2 test 0x28ce960 Manager::WMDStrikeInto
 // XP2 test 0x28ce990 Manager::WMDStrikeInto
-// XP2 test 0x28cea90 Manager::IsEnemyAt
-// XP2 test 0x28ceac0 Manager::IsEnemyAt
-// XP2 test 0x28cedf0 Manager::HasReligiousDefender
-// XP2 test 0x28cf0e0 Manager::GetDefensibleDistrict
 // XP2 test 0x28cf370 Manager::GenerateICBMCombatResults
 // XP2 test 0x28d4a40 Manager::GenerateUnitICBMCombatResults
 // XP2 test 0x28d4d70 Manager::GenerateCityICBMCombatResults

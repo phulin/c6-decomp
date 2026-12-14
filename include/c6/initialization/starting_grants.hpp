@@ -184,6 +184,7 @@ struct StartingUnit {
     bool RestoreVisibility(StartingGrants&);
     [[nodiscard]] const UnitType* GetDefinition(const StartingGrants&) const;
     [[nodiscard]] Id GetType() const;
+    int GetFormationID(const StartingGrants& grants) const;
     [[nodiscard]] Hash GetID() const;
     [[nodiscard]] Id GetOwner() const;
     [[nodiscard]] bool HasProcessedTurn() const;
@@ -278,8 +279,6 @@ public:
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2c27370
     void SetImmobile(bool bValue);
-    // XP2 declaration 0x2c283a0
-    int GetFormationID() const;
     void ChangeDisasterCharges(int change, skip_turn::Effects* reports = nullptr);
     // XP2 declaration 0x2c28d20
     const char * GetName() const;

@@ -99,6 +99,7 @@ struct World {
     [[nodiscard]] Plunder GetPlunderType(const Plot&) const;
     [[nodiscard]] Id CalculateImprovementPlunder(const StartingUnit*, Id type) const;
     [[nodiscard]] Id CalculateDistrictPlunder(const StartingUnit*, Id type) const;
+    Id CalculateAdditionalDistrictPlunder(const StartingUnit* unit, Id district, Id amount) const;
     [[nodiscard]] Id CalculateAdditionalPlunder(const StartingUnit*, Id improvement, Id amount) const;
     [[nodiscard]] Id GetPlunderAmount(const StartingUnit&, const Plot&, bool scaled) const;
     [[nodiscard]] Id GetAdditionalPlunderAmounts(const StartingUnit*, const Plot&, bool scaled,

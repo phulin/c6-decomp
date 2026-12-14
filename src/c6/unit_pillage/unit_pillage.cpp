@@ -435,6 +435,12 @@ Id World::CalculateDistrictPlunder(const StartingUnit* unit, Id type) const {
     return Scale(unit, lookup(districts, type).amount);
 }
 
+// Linux XP2 RVA 0x2be0900
+Id World::CalculateAdditionalDistrictPlunder(const StartingUnit* unit, Id district, Id amount) const {
+    if (Hash(district) >= build.yields.defs.districts.size()) return 0;
+    return Scale(unit, amount);
+}
+
 // Linux XP2 RVA 0x2be09d0
 Id World::CalculateAdditionalPlunder(const StartingUnit* unit, Id improvement, Id amount) const {
     if (Hash(improvement) >= build.yields.defs.improvements.size()) return 0;

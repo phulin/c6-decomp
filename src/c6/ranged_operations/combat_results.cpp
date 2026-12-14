@@ -3,6 +3,9 @@
 #include "c6/ranged_operations/ranged_operations.hpp"
 #include "c6/unit_lifetime/unit_lifetime.hpp"
 
+#include "c6/district_placement.hpp"
+#include "GameCore/Types/functions.hpp"
+
 #include <algorithm>
 
 namespace c6::ranged_operations {
@@ -437,6 +440,124 @@ void Results::SetEra(Slot slot, Id value) {
     EditCombatMember(slot)->SetEra(value);
 }
 
+// Linux XP2 RVA 0x28e27b0
+void Member::Clear() {
+    id.Reset();
+    static_cast<combat::MemberDamage&>(*this) = {};
+    damage_from = outer = final_outer = maximum = outer_max = xp = 0;
+    sub_type = UINT32_MAX;
+    era = -1;
+    location.SetInvalid();
+    flags = 0;
+}
+
+// Linux XP2 RVA 0x28e3120
+void Results::Clear() {
+    location.SetInvalid();
+    alt_source.SetInvalid();
+    type = Type::none;
+    defense_type = wmd = UINT32_MAX;
+    advances = retaliates = captured = location_pillaged = false;
+    wmd_status = WMDStatus::none;
+    individual_placement = district_major = false;
+    execution = true;
+    // Clear resets retaliation, unlike construction. Inactive damage entries survive.
+    attacker = nullptr;
+    attacking_district = nullptr;
+    attack.Clear();
+    defender = nullptr;
+    district = nullptr;
+    defense.Clear();
+    interceptor.actor = nullptr;
+    interceptor.district = nullptr;
+    interceptor.hit.Clear();
+    anti_air.actor = nullptr;
+    anti_air.district = nullptr;
+    anti_air.hit.Clear();
+    damage_member_count = 0;
+}
+
+// Linux XP2 RVA 0x28e3df0
+void Results::SetLocation(const PlotCoord* value) {
+    if (value) location = *value;
+}
+
+// Linux XP2 RVA 0x28e3e00
+void Results::SetAltSourceLocation(const PlotCoord* value) {
+    if (value) alt_source = *value;
+}
+
+// Linux XP2 RVA 0x28e3ab0
+const char* Results::GetCombatName() const {
+    return GetCombatName(type);
+}
+
+// Linux XP2 RVA 0x28e3ac0
+const char* Results::GetCombatName(Type value) {
+    switch (value) {
+    case Type::none: return "NO_COMBAT";
+    case Type::melee: return "COMBAT_MELEE";
+    case Type::ranged: return "COMBAT_RANGED";
+    case Type::air: return "COMBAT_AIR";
+    case Type::bombard: return "COMBAT_BOMBARD";
+    case Type::religious: return "COMBAT_RELIGIOUS";
+    case Type::icbm: return "COMBAT_ICBM";
+    default: return "Unknown";
+    }
+}
+
+// Linux XP2 RVA 0x28e3b50
+const char* Results::GetDefenseName() const {
+    return GetDefenseName(defense_type);
+}
+
+// Linux XP2 RVA 0x28e3b60
+const char* Results::GetDefenseName(Hash value) {
+    switch (value) {
+    case UINT32_MAX: return "NO_DEFENSE";
+    case TurnDistrict::garrison: return "DISTRICT_DEFENSE_GARRISON";
+    case TurnDistrict::outer: return "DISTRICT_DEFENSE_OUTER";
+    default: return "Unknown";
+    }
+}
+
+// Linux XP2 RVA 0x28e3ba0
+const char* Results::GetCombatVsName() const {
+    return GetCombatVsName(GetVersusType());
+}
+
+// Linux XP2 RVA 0x28e3bb0
+const char* Results::GetCombatVsName(Hash value) {
+    switch (value) {
+    case 0xc6867715: return "COMBAT_VS_UNKNOWN";
+    case 0x58e7998b: return "COMBAT_UNIT_VS_UNIT";
+    case 0xc2f3d823: return "COMBAT_UNIT_VS_DISTRICT";
+    case 0x068286ea: return "COMBAT_DISTRICT_VS_UNIT";
+    case 0xc24a4f19: return "COMBAT_DISTRICT_VS_DISTRICT";
+    case 0xadac056f: return "COMBAT_UNIT_VS_LOCATION";
+    case 0xad159255: return "COMBAT_DISTRICT_VS_LOCATION";
+    default: return "Unknown";
+    }
+}
+
+// Linux XP2 RVA 0x28e39c0
+const char* Results::GetMemberTypeName(Slot slot, const district_placement::World& sites) const {
+    const auto* member = GetCombatMember(slot);
+    if (!member || !member->IsValid()) return "Unknown";
+    if (member->IsUnit()) {
+        const auto key = member->GetUnitID();
+        auto& players = sites.terrain.builder.game.grants.players;
+        const auto player = players.find(key.owner);
+        if (player != players.end())
+            if (const auto* unit = player->second.FindByID(key.id))
+                return GameCore::Types::GetName(GameCore::UnitTypes(unit->GetType()));
+    } else if (member->IsDistrict()) {
+        if (const auto* site = sites.EditDistrict(member->GetDistrictID()))
+            return GameCore::Types::GetName(GameCore::DistrictTypes(site->GetType()));
+    }
+    return "Unknown";
+}
+
 } // namespace c6::ranged_operations
 
 namespace c6::ranged_operations {
@@ -556,25 +677,6 @@ void Member::AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextTy
     0x26ace6f: ret
     */
     ::xp2::unimplemented(0x26acdf0);
-}
-
-// XP2 pending 0x28e27b0
-void Member::Clear() {
-    /* XP2 assembly
-    0x28e27b0: push   rbx
-    0x28e27b1: mov    rbx,rdi
-    0x28e27b4: call   1ec5f80 <GameCore::Player::ComponentID::Reset()@plt>
-    0x28e27b9: mov    DWORD PTR [rbx+0x1a],0x0
-    0x28e27c0: xorps  xmm0,xmm0
-    0x28e27c3: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x28e27c7: mov    QWORD PTR [rbx+0x28],0xffffffffffffffff
-    0x28e27cf: lea    rdi,[rbx+0x20]
-    0x28e27d3: call   1e3dd70 <GameCore::PlotCoord::SetInvalid()@plt>
-    0x28e27d8: mov    WORD PTR [rbx+0x18],0x0
-    0x28e27de: pop    rbx
-    0x28e27df: ret
-    */
-    ::xp2::unimplemented(0x28e27b0);
 }
 
 // XP2 pending 0x28e27e0
@@ -1360,41 +1462,6 @@ GameCore::Combat::Results & Results::Assign(const GameCore::Combat::Results & rh
     ::xp2::unimplemented(0x28e3000);
 }
 
-// XP2 pending 0x28e3120
-void Results::Clear() {
-    /* XP2 assembly
-    0x28e3120: push   r15
-    0x28e3122: push   r14
-    0x28e3124: push   rbx
-    0x28e3125: mov    r14,rdi
-    0x28e3128: lea    rdi,[r14+0x48]
-    0x28e312c: call   1e3dd70 <GameCore::PlotCoord::SetInvalid()@plt>
-    0x28e3131: lea    rdi,[r14+0x40]
-    0x28e3135: call   1e3dd70 <GameCore::PlotCoord::SetInvalid()@plt>
-    0x28e313a: movaps xmm0,XMMWORD PTR [rip+0x64232f]        # 2f25470 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x980>
-    0x28e3141: movups XMMWORD PTR [r14+0x50],xmm0
-    0x28e3146: mov    WORD PTR [r14+0x68],0x0
-    0x28e314d: movabs rax,0xa629ecf700000000
-    0x28e3157: mov    QWORD PTR [r14+0x60],rax
-    0x28e315b: lea    r15,[r14+0x70]
-    0x28e315f: mov    rbx,0xffffffffffffffe0
-    0x28e3166: cs nop WORD PTR [rax+rax*1+0x0]
-    0x28e3170: mov    QWORD PTR [r14+rbx*1+0x20],0x0
-    0x28e3179: mov    QWORD PTR [r14+rbx*1+0x40],0x0
-    0x28e3182: mov    rdi,r15
-    0x28e3185: call   1f8f010 <GameCore::Combat::Member::Clear()@plt>
-    0x28e318a: add    r15,0x48
-    0x28e318e: add    rbx,0x8
-    0x28e3192: jne    28e3170
-    0x28e3194: mov    DWORD PTR [r14+0x190],0x0
-    0x28e319f: pop    rbx
-    0x28e31a0: pop    r14
-    0x28e31a2: pop    r15
-    0x28e31a4: ret
-    */
-    ::xp2::unimplemented(0x28e3120);
-}
-
 // XP2 pending 0x28e3350
 void Results::Write(::Data::TypedVariantMap & kTo) {
     /* XP2 assembly
@@ -1785,223 +1852,6 @@ bool Results::Read(const ::Data::TypedVariantMap & kFrom) {
     0x28e3908: ret
     */
     ::xp2::unimplemented(0x28e3660);
-}
-
-// XP2 pending 0x28e39c0
-const char * Results::GetMemberTypeName(GameCore::Combat::CombatMemberTypes eMemberType) const {
-    /* XP2 assembly
-    0x28e39c0: push   r15
-    0x28e39c2: push   r14
-    0x28e39c4: push   rbx
-    0x28e39c5: sub    rsp,0x10
-    0x28e39c9: call   1eab5d0 <GameCore::Combat::Results::GetCombatMember(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x28e39ce: mov    rbx,rax
-    0x28e39d1: lea    r14,[rip+0x51a599]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x28e39d8: test   rbx,rbx
-    0x28e39db: je     28e3a62
-    0x28e39e1: mov    rdi,rbx
-    0x28e39e4: call   1edbb40 <GameCore::Combat::Member::IsValid() const@plt>
-    0x28e39e9: test   al,al
-    0x28e39eb: je     28e3a62
-    0x28e39ed: mov    rdi,rbx
-    0x28e39f0: call   1e67ec0 <GameCore::Combat::Member::IsUnit() const@plt>
-    0x28e39f5: test   al,al
-    0x28e39f7: je     28e3a27
-    0x28e39f9: lea    r15,[rsp+0x8]
-    0x28e39fe: mov    rdi,r15
-    0x28e3a01: mov    rsi,rbx
-    0x28e3a04: call   1e83de0 <GameCore::Combat::Member::GetUnitID() const@plt>
-    0x28e3a09: mov    rdi,r15
-    0x28e3a0c: call   1e34320 <GameCore::Unit::CManager::GetUnit(GameCore::Player::ComponentID const&)@plt>
-    0x28e3a11: test   rax,rax
-    0x28e3a14: je     28e3a62
-    0x28e3a16: mov    rdi,rax
-    0x28e3a19: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x28e3a1e: mov    edi,eax
-    0x28e3a20: call   1e96810 <GameCore::Types::GetName(GameCore::UnitTypes)@plt>
-    0x28e3a25: jmp    28e3a5f
-    0x28e3a27: mov    rdi,rbx
-    0x28e3a2a: call   1fb7cd0 <GameCore::Combat::Member::IsDistrict() const@plt>
-    0x28e3a2f: test   al,al
-    0x28e3a31: je     28e3a62
-    0x28e3a33: lea    r15,[rsp+0x8]
-    0x28e3a38: mov    rdi,r15
-    0x28e3a3b: mov    rsi,rbx
-    0x28e3a3e: call   1f1bfc0 <GameCore::Combat::Member::GetDistrictID() const@plt>
-    0x28e3a43: mov    rdi,r15
-    0x28e3a46: call   1eb3f60 <GameCore::City::CManager::GetDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x28e3a4b: test   rax,rax
-    0x28e3a4e: je     28e3a62
-    0x28e3a50: mov    rdi,rax
-    0x28e3a53: call   1fb92a0 <GameCore::District::Instance::GetType() const@plt>
-    0x28e3a58: mov    edi,eax
-    0x28e3a5a: call   1ec4cb0 <GameCore::Types::GetName(GameCore::DistrictTypes)@plt>
-    0x28e3a5f: mov    r14,rax
-    0x28e3a62: mov    rax,r14
-    0x28e3a65: add    rsp,0x10
-    0x28e3a69: pop    rbx
-    0x28e3a6a: pop    r14
-    0x28e3a6c: pop    r15
-    0x28e3a6e: ret
-    */
-    ::xp2::unimplemented(0x28e39c0);
-}
-
-// XP2 pending 0x28e3ab0
-const char * Results::GetCombatName() const {
-    /* XP2 assembly
-    0x28e3ab0: mov    edi,DWORD PTR [rdi+0x50]
-    0x28e3ab3: jmp    1f0ee20 <GameCore::Combat::Results::GetCombatName(GameCore::CombatTypes)@plt>
-    */
-    ::xp2::unimplemented(0x28e3ab0);
-}
-
-// XP2 pending 0x28e3ac0
-const char * Results::GetCombatName(GameCore::CombatTypes eType) {
-    /* XP2 assembly
-    0x28e3ac0: cmp    edi,0x46a0d8c4
-    0x28e3ac6: jle    28e3ae8
-    0x28e3ac8: cmp    edi,0x5e2f7467
-    0x28e3ace: jg     28e3b05
-    0x28e3ad0: cmp    edi,0x46a0d8c5
-    0x28e3ad6: je     28e3b1d
-    0x28e3ad8: cmp    edi,0x4fc9163d
-    0x28e3ade: jne    28e3b35
-    0x28e3ae0: lea    rax,[rip+0x6419fa]        # 2f254e1 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x9f1>
-    0x28e3ae7: ret
-    0x28e3ae8: cmp    edi,0xffffffff
-    0x28e3aeb: je     28e3b25
-    0x28e3aed: cmp    edi,0x2ca3edd1
-    0x28e3af3: je     28e3b3d
-    0x28e3af5: cmp    edi,0x2ec4ce4d
-    0x28e3afb: jne    28e3b35
-    0x28e3afd: lea    rax,[rip+0x658f61]        # 2f3ca65 <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x19a5>
-    0x28e3b04: ret
-    0x28e3b05: cmp    edi,0x5e2f7468
-    0x28e3b0b: je     28e3b2d
-    0x28e3b0d: cmp    edi,0x61c414a2
-    0x28e3b13: jne    28e3b35
-    0x28e3b15: lea    rax,[rip+0x6419df]        # 2f254fb <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa0b>
-    0x28e3b1c: ret
-    0x28e3b1d: lea    rax,[rip+0x6419cc]        # 2f254f0 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa00>
-    0x28e3b24: ret
-    0x28e3b25: lea    rax,[rip+0x64199e]        # 2f254ca <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x9da>
-    0x28e3b2c: ret
-    0x28e3b2d: lea    rax,[rip+0x6419d3]        # 2f25507 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa17>
-    0x28e3b34: ret
-    0x28e3b35: lea    rax,[rip+0x51a435]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x28e3b3c: ret
-    0x28e3b3d: lea    rax,[rip+0x641990]        # 2f254d4 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0x9e4>
-    0x28e3b44: ret
-    */
-    ::xp2::unimplemented(0x28e3ac0);
-}
-
-// XP2 pending 0x28e3b50
-const char * Results::GetDefenseName() const {
-    /* XP2 assembly
-    0x28e3b50: mov    edi,DWORD PTR [rdi+0x54]
-    0x28e3b53: jmp    1eaefa0 <GameCore::Combat::Results::GetDefenseName(GameCore::DefenseTypes)@plt>
-    */
-    ::xp2::unimplemented(0x28e3b50);
-}
-
-// XP2 pending 0x28e3b60
-const char * Results::GetDefenseName(GameCore::DefenseTypes eType) {
-    /* XP2 assembly
-    0x28e3b60: cmp    edi,0xffffffff
-    0x28e3b63: je     28e3b7d
-    0x28e3b65: cmp    edi,0x5e97d629
-    0x28e3b6b: je     28e3b85
-    0x28e3b6d: cmp    edi,0x6da56a3d
-    0x28e3b73: jne    28e3b8d
-    0x28e3b75: lea    rax,[rip+0x6419a7]        # 2f25523 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa33>
-    0x28e3b7c: ret
-    0x28e3b7d: lea    rax,[rip+0x641994]        # 2f25518 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa28>
-    0x28e3b84: ret
-    0x28e3b85: lea    rax,[rip+0x6419ae]        # 2f2553a <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa4a>
-    0x28e3b8c: ret
-    0x28e3b8d: lea    rax,[rip+0x51a3dd]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x28e3b94: ret
-    */
-    ::xp2::unimplemented(0x28e3b60);
-}
-
-// XP2 pending 0x28e3ba0
-const char * Results::GetCombatVsName() const {
-    /* XP2 assembly
-    0x28e3ba0: push   rax
-    0x28e3ba1: call   1e90870 <GameCore::Combat::Results::GetVersusType() const@plt>
-    0x28e3ba6: mov    edi,eax
-    0x28e3ba8: pop    rax
-    0x28e3ba9: jmp    1f5d370 <GameCore::Combat::Results::GetCombatVsName(GameCore::CombatVersusTypes)@plt>
-    */
-    ::xp2::unimplemented(0x28e3ba0);
-}
-
-// XP2 pending 0x28e3bb0
-const char * Results::GetCombatVsName(GameCore::CombatVersusTypes eType) {
-    /* XP2 assembly
-    0x28e3bb0: cmp    edi,0xc2f3d822
-    0x28e3bb6: jle    28e3bd8
-    0x28e3bb8: cmp    edi,0x68286e9
-    0x28e3bbe: jg     28e3bf8
-    0x28e3bc0: cmp    edi,0xc2f3d823
-    0x28e3bc6: je     28e3c10
-    0x28e3bc8: cmp    edi,0xc6867715
-    0x28e3bce: jne    28e3c28
-    0x28e3bd0: lea    rax,[rip+0x64197d]        # 2f25554 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa64>
-    0x28e3bd7: ret
-    0x28e3bd8: cmp    edi,0xad159255
-    0x28e3bde: je     28e3c18
-    0x28e3be0: cmp    edi,0xadac056f
-    0x28e3be6: je     28e3c30
-    0x28e3be8: cmp    edi,0xc24a4f19
-    0x28e3bee: jne    28e3c28
-    0x28e3bf0: lea    rax,[rip+0x6419b3]        # 2f255aa <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xaba>
-    0x28e3bf7: ret
-    0x28e3bf8: cmp    edi,0x68286ea
-    0x28e3bfe: je     28e3c20
-    0x28e3c00: cmp    edi,0x58e7998b
-    0x28e3c06: jne    28e3c28
-    0x28e3c08: lea    rax,[rip+0x641957]        # 2f25566 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa76>
-    0x28e3c0f: ret
-    0x28e3c10: lea    rax,[rip+0x641963]        # 2f2557a <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xa8a>
-    0x28e3c17: ret
-    0x28e3c18: lea    rax,[rip+0x6419bf]        # 2f255de <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xaee>
-    0x28e3c1f: ret
-    0x28e3c20: lea    rax,[rip+0x64196b]        # 2f25592 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xaa2>
-    0x28e3c27: ret
-    0x28e3c28: lea    rax,[rip+0x51a342]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
-    0x28e3c2f: ret
-    0x28e3c30: lea    rax,[rip+0x64198f]        # 2f255c6 <typeinfo name for GameCore::Combat::Manager::DetonateWMD(GameCore::PlayerTypes, GameCore::WMDTypes, GameCore::PlotCoord const&)::$_0+0xad6>
-    0x28e3c37: ret
-    */
-    ::xp2::unimplemented(0x28e3bb0);
-}
-
-// XP2 pending 0x28e3df0
-void Results::SetLocation(const GameCore::PlotCoord * pkLocation) {
-    /* XP2 assembly
-    0x28e3df0: test   rsi,rsi
-    0x28e3df3: je     28e3dfc
-    0x28e3df5: mov    rax,QWORD PTR [rsi]
-    0x28e3df8: mov    QWORD PTR [rdi+0x48],rax
-    0x28e3dfc: ret
-    */
-    ::xp2::unimplemented(0x28e3df0);
-}
-
-// XP2 pending 0x28e3e00
-void Results::SetAltSourceLocation(const GameCore::PlotCoord * pkLocation) {
-    /* XP2 assembly
-    0x28e3e00: test   rsi,rsi
-    0x28e3e03: je     28e3e0c
-    0x28e3e05: mov    rax,QWORD PTR [rsi]
-    0x28e3e08: mov    QWORD PTR [rdi+0x40],rax
-    0x28e3e0c: ret
-    */
-    ::xp2::unimplemented(0x28e3e00);
 }
 
 // XP2 pending 0x28e3e20

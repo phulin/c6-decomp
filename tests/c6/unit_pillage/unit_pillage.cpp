@@ -638,6 +638,9 @@ void plunder() {
     player.live = nullptr;
     player.district_percent = 25;
     check(w.GetPlunderType(f.p) == Plunder::culture && w.CalculateDistrictPlunder(&unit, 0) == 110 &&
+          w.CalculateAdditionalDistrictPlunder(&unit, 0, 10) == 55 &&
+          w.CalculateAdditionalDistrictPlunder(nullptr, 0, 10) == 10 &&
+          w.CalculateAdditionalDistrictPlunder(&unit, -1, 10) == 0 &&
           w.GetPlunderAmount(unit, f.p, true) == 137 &&
           w.GetAdditionalPlunderAmounts(&unit, f.p, true, Plunder::gold) == 16, "district priority");
     f.plot.improvement = -1;

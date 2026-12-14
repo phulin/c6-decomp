@@ -42,6 +42,9 @@ struct StrengthRules : components::Component {
     };
     std::map<std::int32_t, Player> players{};
     void Initialize() override;
+    void InitializePostLoad() override;
+    [[nodiscard]] std::int32_t GetPopulationDefenseBoost(std::int32_t population,
+                                                        std::int32_t population_per_strength) const;
     [[nodiscard]] std::int32_t GetDiplomaticCombatBonus(const MeleeUnit*, CombatType) const;
     [[nodiscard]] std::int32_t GetEspionageCombatBonus(const MeleeUnit*, std::int32_t opponent) const;
 };

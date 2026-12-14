@@ -193,9 +193,13 @@ void defenders() {
     f.state.outer_damage = 0;
     f.destination.district = movement::PlacementDistrict{63, 0, true};
     check(m.IsEnemy(63, 0) && m.GetEnemyDefensibleDistrict(target, 0) &&
-        !m.TestRangedAttackInto(a, target) && !m.RangedAttackInto(a, target), "enemy district protection");
+        !m.TestRangedAttackInto(a, target) && !m.RangedAttackInto(a, target) &&
+        !m.RangedAttackInto(a, target.x, target.y) && !m.RangedAttackInto(a, f.field.GetPlot(target)) &&
+        !m.RangedAttackInto(a, nullptr) && a.HasRemainingAttacks(), "enemy district protection");
     f.destination.district->defensible = false;
-    check(!m.GetEnemyDefensibleDistrict(target, 0) && m.TestRangedAttackInto(a, target), "exposed unit");
+    check(!m.GetEnemyDefensibleDistrict(target, 0) && m.TestRangedAttackInto(a, target) &&
+          m.TestRangedAttackInto(a, target.x, target.y) && m.TestRangedAttackInto(a, f.field.GetPlot(target)) &&
+          !m.TestRangedAttackInto(a, nullptr), "exposed unit");
     check(!m.GetBestDefender(target, 1, &a, 1) && !m.GetBestDefender(target, -1, &a, 5) &&
         m.GetBestDefender(target, 63, &a, 1) == &u, "owner, movement and combat filters");
     f.visible(false);
@@ -552,7 +556,7 @@ void resolution() {
     u.operations.automation = 3;
     f.moves.activity = skip_turn::sleep;
     f.log.clear();
-    check(m.RangedAttackInto(f.source, target) && u.operations.automation == -1 && f.log == "PFAD",
+    check(m.RangedAttackInto(f.source, f.field.GetPlot(target)) && u.operations.automation == -1 && f.log == "PFAD",
         "automated defender wakes before damage");
 }
 

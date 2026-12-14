@@ -499,6 +499,11 @@ void CheckVisibility() {
     Check(!r.HasVisibleEnemyUnit(0, {}, &blocks) && !blocks &&
           !r.HasVisibleEnemyUnit(0, b.list) && !r.HasVisibleEnemyUnit(0, b.list, nullptr),
           "player checks reset even empty output and omit religious rivalry");
+    const c6::NotificationTarget ours[]{{0, 1, 99}, {0, 1, 1}};
+    const c6::NotificationTarget others[]{{3, 1, 1}, {1, 1, 0x20001}};
+    Check(!r.HasRivalUnit(b.group, ours) && !r.HasRivalUnit(ours, ours) &&
+          r.HasRivalUnit(b.group, others) && r.HasRivalUnit(ours, others),
+          "rival lookup skips missing slots and resolves equal unit IDs by owner");
     Check(r.HasRivalUnit(b.group, out) && r.HasVisibleEnemyUnit(&b.group, b.list),
           "visible religious rival without obstruction query");
     Check(r.HasRivalUnit(b.group, out, &blocks) && blocks &&
@@ -538,6 +543,16 @@ void CheckDefenders() {
     b.dead = nullptr;
     a.religious_strength = u.religious_strength = 2;
     Check(best(0x108) == &u, "religious priority");
+    const c6::NotificationTarget ids[]{{1, 1, 88}, {0, 1, 1}, {1, 1, 1}};
+    Check(r.HasReligiousDefender(ids, -1, 0, 0) && !r.HasReligiousDefender(ids, 2, 0, 0) &&
+          !r.HasReligiousDefender(ids, 1, 0, 4), "religious owner and movement checks");
+    b.seen = false;
+    Check(!r.HasReligiousDefender(ids, 1, 0, 0x100) && r.HasReligiousDefender(ids, 1, -1, 0),
+          "only an absent observer skips visibility");
+    b.seen = true;
+    b.dead = &u;
+    Check(!r.HasReligiousDefender(ids, -1, 0, 0), "delayed death and own unit skipped");
+    b.dead = nullptr;
     a.religious_strength = 0;
     a.bypass_combat = true;
     u.formation_class = 1;
@@ -550,7 +565,8 @@ void CheckDefenders() {
     Check(best(0x124) == &v && r.GetBestDefender(pos, 1, 0, &a, 0x108) == &u
         && !r.GetBestDefender(pos, -1, 0, nullptr, 0x108), "owner and layer filters");
     r.relations.war_types[0] = 0;
-    Check(r.IsEnemyAt(a, pos), "enemy combat defender");
+    Check(r.IsEnemyAt(a, pos) && r.IsEnemyAt(a, pos.x, pos.y) && r.IsEnemyAt(a, b.map.GetPlot(pos)) &&
+          !r.IsEnemyAt(a, nullptr), "enemy combat defender");
     v.domain = 1;
     Check(!best(0x111) && !r.IsEnemyAt(a, pos), "inactive air defender");
     v.activity = 0x5ff1bbdf;

@@ -97,6 +97,12 @@ movement::MovementModifiers& StartingUnit::EditMovementModifiers(StartingGrants&
     return grants.players.at(owner).movement.units.at(id).modifiers;
 }
 
+// Linux XP2 RVA 0x2c283a0
+int StartingUnit::GetFormationID(const StartingGrants& grants) const {
+    const auto* group = grants.players.at(owner).movement.GetFormation(id);
+    return group ? static_cast<int>(group->GetID()) : -1;
+}
+
 // Linux XP2 RVA 0x21a3c00
 movement::Formation* StartingUnit::EditFormation(StartingGrants& grants) {
     auto& roster = grants.players.at(owner).movement;
@@ -2260,23 +2266,6 @@ void StartingUnit::SetImmobile(bool bValue) {
     0x2c27388: ret
     */
     ::xp2::unimplemented(0x2c27370);
-}
-
-// XP2 pending 0x2c283a0
-int StartingUnit::GetFormationID() const {
-    /* XP2 assembly
-    0x2c283a0: push   rax
-    0x2c283a1: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x2c283a6: test   rax,rax
-    0x2c283a9: je     2c283b4
-    0x2c283ab: mov    rdi,rax
-    0x2c283ae: pop    rax
-    0x2c283af: jmp    1ec3150 <GameCore::Formation::Instance::GetID() const@plt>
-    0x2c283b4: mov    eax,0xffffffff
-    0x2c283b9: pop    rcx
-    0x2c283ba: ret
-    */
-    ::xp2::unimplemented(0x2c283a0);
 }
 
 // Linux XP2 RVA 0x2c28c90

@@ -594,6 +594,18 @@ void city_roster() {
           !f.sites.EditDistrict({0, 3, UINT32_MAX}) && f.sites.EditDistrict(0, 0xff010001) == b &&
           !f.sites.EditDistrict(1, 1) && !f.sites.EditDistrict(0, 3) && !f.sites.EditDistrict(65, 9),
           "district slot lookup ignores component type and generation but requires a valid player");
+    const auto location = f.p->location;
+    check(!f.sites.GetDefensibleDistrict(PlotCoord::Default()) && !f.sites.GetDefensibleDistrict(location),
+          "invalid plot and nondefensible district");
+    a->combat->garrison_max = 100;
+    check(f.sites.GetDefensibleDistrict(location) == a, "current district slot independent of generation");
+    a->state.pillaged = true;
+    check(!f.sites.GetDefensibleDistrict(location), "pillaged district cannot defend");
+    a->state.pillaged = false;
+    a->combat->garrison_max = 0;
+    f.cities.plots[f.p->index].SetDistrict(3);
+    check(!f.sites.GetDefensibleDistrict(location), "unoccupied player slot");
+    f.cities.plots[f.p->index].SetDistrict(0x10009);
     f.plot.city_id = 42;
     roster.ids.insert(roster.ids.begin(), 0x20003);
     check(!roster.GetDistrictByIndex(0) && !roster.EditDistrictByIndex(0) &&

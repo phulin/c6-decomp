@@ -978,6 +978,7 @@ struct PlacementPlayer {
     void RemoveEmbarkUnitPass(std::int32_t type);
 };
 
+using UnitIDs = std::span<const NotificationTarget>;
 using Occupants = std::span<const Unit* const>;
 
 // Bound to one formation. Supply live locations, ordered occupancy by layer
@@ -1047,6 +1048,11 @@ struct Placement {
     [[nodiscard]] const Unit* GetBestDefender(PlotCoord, std::int32_t defender_owner,
         std::int32_t attacker_owner, const Unit* attacker, std::uint32_t flags) const;
     [[nodiscard]] const PlacementDistrict* GetEnemyDistrict(PlotCoord, std::int32_t player) const;
+    bool IsEnemyAt(const Unit& unit, int x, int y) const;
+    bool IsEnemyAt(const Unit& unit, const Map::Plot* plot) const;
+    bool HasReligiousDefender(UnitIDs list, int defender, int attacker, uint32_t options) const;
+    bool HasRivalUnit(const Formation& group, UnitIDs list) const;
+    bool HasRivalUnit(UnitIDs first, UnitIDs second) const;
     [[nodiscard]] bool IsEnemyAt(const Unit&, PlotCoord) const;
     [[nodiscard]] bool IsEnemyCity(PlotCoord, std::int32_t player) const;
 

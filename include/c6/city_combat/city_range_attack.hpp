@@ -142,6 +142,8 @@ struct Manager {
     [[nodiscard]] const movement::PlacementDistrict* GetEnemyDefensibleDistrict(PlotCoord, Int) const;
     static bool IsBetterDefenderThan(const Unit*, const Unit*);
     [[nodiscard]] Unit* GetBestDefender(PlotCoord, Int owner, const District*, Hash flags) const;
+    bool TestRangedAttackInto(const District& district, int x, int y) const;
+    bool TestRangedAttackInto(const District& district, const Map::Plot* plot) const;
     [[nodiscard]] bool TestRangedAttackInto(const District&, PlotCoord) const;
     static Int GetDistrictStrengthReductionForDamage(Int damage_percent, Int reduction_percent);
     static Int GetAttackStrengthModifier(const District&, const Modifiers&);
@@ -161,6 +163,8 @@ struct Manager {
     [[nodiscard]] bool IsInAlliedLand(PlotCoord, const Unit*) const;
     void ApplyWarWeariness(const Results&) const;
     void ResolveCombat(Results&) const;
+    bool RangedAttackInto(District& district, int x, int y) const;
+    bool RangedAttackInto(District& district, const Map::Plot* plot) const;
     bool RangedAttackInto(District&, PlotCoord) const;
 private:
     void Emit(Step, const Results&) const;

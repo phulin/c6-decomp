@@ -278,6 +278,26 @@ Unit* Manager::GetBestDefender(PlotCoord plot, Int owner, const District* attack
     return best;
 }
 
+// Linux XP2 RVA 0x28cd0e0
+bool Manager::TestRangedAttackInto(const District& district, int x, int y) const {
+    return TestRangedAttackInto(district, PlotCoord{x, y});
+}
+
+// Linux XP2 RVA 0x28cd110
+bool Manager::TestRangedAttackInto(const District& district, const Map::Plot* plot) const {
+    return plot && TestRangedAttackInto(district, plot->location.x, plot->location.y);
+}
+
+// Linux XP2 RVA 0x28cca90
+bool Manager::RangedAttackInto(District& district, int x, int y) const {
+    return RangedAttackInto(district, PlotCoord{x, y});
+}
+
+// Linux XP2 RVA 0x28ccac0
+bool Manager::RangedAttackInto(District& district, const Map::Plot* plot) const {
+    return plot && RangedAttackInto(district, plot->location);
+}
+
 // Linux XP2 RVA 0x28cd010
 bool Manager::TestRangedAttackInto(const District& attacker, PlotCoord target) const {
     const auto* enemy = placement.GetEnemyDistrict(target, attacker.key.owner);

@@ -436,14 +436,14 @@ void test_unit_editors() {
     expect(before.individual == 13 && before.person_class == 6 && before.charges == 2,
            "great person views refer to all three fields");
     auto* group = b.EditFormation(g);
-    expect(group && group == roster.GetFormation(b.id) && group != a.EditFormation(g),
+    expect(group && b.GetFormationID(g) == int(group->GetID()) && group == roster.GetFormation(b.id) && group != a.EditFormation(g),
            "formation lookup uses owner and unit");
     group->has_moved = true;
     expect(roster.GetFormation(b.id)->has_moved, "formation edits reach live roster");
     moving.formation.reset();
-    expect(!b.EditFormation(g), "detached formation");
+    expect(!b.EditFormation(g) && b.GetFormationID(g) == -1, "detached formation");
     moving.formation = second;
-    expect(!b.EditFormation(g) && !roster.formations.contains(second), "unresolved formation creates no entry");
+    expect(!b.EditFormation(g) && b.GetFormationID(g) == -1 && !roster.formations.contains(second), "unresolved formation creates no entry");
     expect(!f.gameplay.calls && !f.map_random.calls, "component edits consume no draws");
 }
 
@@ -1758,7 +1758,6 @@ int main() {
 // XP2 test 0x2c26a90 Instance::IsKindOf
 // XP2 test 0x2c26aa0 Instance::IsFinalKindOf
 // XP2 test 0x2c27370 Instance::SetImmobile
-// XP2 test 0x2c283a0 Instance::GetFormationID
 // XP2 test 0x2c28d20 Instance::GetName
 // XP2 test 0x2c28e00 Instance::GetNoDefensiveBonusCount
 // XP2 test 0x2c29040 Instance::ChangeUpgradeDiscount

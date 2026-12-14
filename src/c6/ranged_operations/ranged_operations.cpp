@@ -330,6 +330,31 @@ bool World::TestPriorityTargetAttackInto(const Actor& a, PlotCoord location) con
     return CanAttackTarget(a, actor(*defender), GetCombatType(&unit, defender));
 }
 
+// Linux XP2 RVA 0x28cd070
+bool World::TestRangedAttackInto(const Actor& unit, int x, int y) const {
+    return TestRangedAttackInto(unit, PlotCoord{x, y});
+}
+
+// Linux XP2 RVA 0x28cd0a0
+bool World::TestRangedAttackInto(const Actor& unit, const Map::Plot* plot) const {
+    return plot && TestRangedAttackInto(unit, plot->location.x, plot->location.y);
+}
+
+// Linux XP2 RVA 0x2be0630
+bool World::CanAttackTarget(const Actor& context, Id player, const Unit* defender, Type) const {
+    return player != -1 && defender && CanAttackPlayer(context, player, defender->owner);
+}
+
+// Linux XP2 RVA 0x2be05b0
+bool World::CanAttackTarget(const Actor& context, const city_range_attack::District* source, const Unit* defender, Type) const {
+    if (!source || !defender ||
+        !source->combat.CanAttack(source->OuterHP(), source->defenses.max_ranged_strength_trained,
+                                  source->city.turn.combat)) return false;
+    if (defender->domain == 1 || defender->formation_class == 2 || defender->formation_class == 1)
+        return false;
+    return CanAttackPlayer(context, source->key.owner, defender->owner);
+}
+
 // Linux XP2 RVA 0x28ccde0
 bool World::TestRangedAttackInto(const Actor& a, PlotCoord location) const {
     if (a.GetAttacksRemaining() <= 0) return false;
@@ -1296,156 +1321,6 @@ void World::Uninitialize() {
     ::xp2::unimplemented(0x28c9780);
 }
 
-// XP2 pending 0x28cca90
-bool World::RangedAttackInto(GameCore::District::Instance * pkDistrict, int iX, int iY) {
-    /* XP2 assembly
-    0x28cca90: push   r14
-    0x28cca92: push   rbx
-    0x28cca93: push   rax
-    0x28cca94: mov    rbx,rdi
-    0x28cca97: mov    r14,rsp
-    0x28cca9a: mov    rdi,r14
-    0x28cca9d: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x28ccaa2: mov    rdi,rbx
-    0x28ccaa5: mov    rsi,r14
-    0x28ccaa8: call   1e03ed0 <GameCore::Combat::Manager::RangedAttackInto(GameCore::District::Instance*, GameCore::PlotCoord const&)@plt>
-    0x28ccaad: add    rsp,0x8
-    0x28ccab1: pop    rbx
-    0x28ccab2: pop    r14
-    0x28ccab4: ret
-    */
-    ::xp2::unimplemented(0x28cca90);
-}
-
-// XP2 pending 0x28ccac0
-bool World::RangedAttackInto(GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x28ccac0: push   r14
-    0x28ccac2: push   rbx
-    0x28ccac3: push   rax
-    0x28ccac4: mov    rbx,rdi
-    0x28ccac7: test   rsi,rsi
-    0x28ccaca: je     28ccae4
-    0x28ccacc: mov    r14,rsp
-    0x28ccacf: mov    rdi,r14
-    0x28ccad2: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x28ccad7: mov    rdi,rbx
-    0x28ccada: mov    rsi,r14
-    0x28ccadd: call   1e03ed0 <GameCore::Combat::Manager::RangedAttackInto(GameCore::District::Instance*, GameCore::PlotCoord const&)@plt>
-    0x28ccae2: jmp    28ccae6
-    0x28ccae4: xor    eax,eax
-    0x28ccae6: add    rsp,0x8
-    0x28ccaea: pop    rbx
-    0x28ccaeb: pop    r14
-    0x28ccaed: ret
-    */
-    ::xp2::unimplemented(0x28ccac0);
-}
-
-// XP2 pending 0x28cd070
-bool World::TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, int iX, int iY) {
-    /* XP2 assembly
-    0x28cd070: push   r14
-    0x28cd072: push   rbx
-    0x28cd073: push   rax
-    0x28cd074: mov    rbx,rdi
-    0x28cd077: mov    r14,rsp
-    0x28cd07a: mov    rdi,r14
-    0x28cd07d: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x28cd082: mov    rdi,rbx
-    0x28cd085: mov    rsi,r14
-    0x28cd088: call   1ed4f50 <GameCore::Combat::Manager::TestRangedAttackInto(GameCore::Unit::Instance const*, GameCore::PlotCoord const&)@plt>
-    0x28cd08d: add    rsp,0x8
-    0x28cd091: pop    rbx
-    0x28cd092: pop    r14
-    0x28cd094: ret
-    */
-    ::xp2::unimplemented(0x28cd070);
-}
-
-// XP2 pending 0x28cd0a0
-bool World::TestRangedAttackInto(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x28cd0a0: push   rbp
-    0x28cd0a1: push   r14
-    0x28cd0a3: push   rbx
-    0x28cd0a4: mov    rbx,rsi
-    0x28cd0a7: mov    r14,rdi
-    0x28cd0aa: test   rbx,rbx
-    0x28cd0ad: je     28cd0d1
-    0x28cd0af: mov    rdi,rbx
-    0x28cd0b2: call   1fb8a58 <GameCore::Map::Plot::Instance::GetX() const@plt>
-    0x28cd0b7: mov    ebp,eax
-    0x28cd0b9: mov    rdi,rbx
-    0x28cd0bc: call   1fb8910 <GameCore::Map::Plot::Instance::GetY() const@plt>
-    0x28cd0c1: mov    rdi,r14
-    0x28cd0c4: mov    esi,ebp
-    0x28cd0c6: mov    edx,eax
-    0x28cd0c8: pop    rbx
-    0x28cd0c9: pop    r14
-    0x28cd0cb: pop    rbp
-    0x28cd0cc: jmp    1f64cf0 <GameCore::Combat::Manager::TestRangedAttackInto(GameCore::Unit::Instance const*, int, int)@plt>
-    0x28cd0d1: xor    eax,eax
-    0x28cd0d3: pop    rbx
-    0x28cd0d4: pop    r14
-    0x28cd0d6: pop    rbp
-    0x28cd0d7: ret
-    */
-    ::xp2::unimplemented(0x28cd0a0);
-}
-
-// XP2 pending 0x28cd0e0
-bool World::TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, int iX, int iY) {
-    /* XP2 assembly
-    0x28cd0e0: push   r14
-    0x28cd0e2: push   rbx
-    0x28cd0e3: push   rax
-    0x28cd0e4: mov    rbx,rdi
-    0x28cd0e7: mov    r14,rsp
-    0x28cd0ea: mov    rdi,r14
-    0x28cd0ed: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x28cd0f2: mov    rdi,rbx
-    0x28cd0f5: mov    rsi,r14
-    0x28cd0f8: call   1f32fe0 <GameCore::Combat::Manager::TestRangedAttackInto(GameCore::District::Instance const*, GameCore::PlotCoord const&)@plt>
-    0x28cd0fd: add    rsp,0x8
-    0x28cd101: pop    rbx
-    0x28cd102: pop    r14
-    0x28cd104: ret
-    */
-    ::xp2::unimplemented(0x28cd0e0);
-}
-
-// XP2 pending 0x28cd110
-bool World::TestRangedAttackInto(const GameCore::District::Instance * pkDistrict, const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x28cd110: push   rbp
-    0x28cd111: push   r14
-    0x28cd113: push   rbx
-    0x28cd114: mov    rbx,rsi
-    0x28cd117: mov    r14,rdi
-    0x28cd11a: test   rbx,rbx
-    0x28cd11d: je     28cd141
-    0x28cd11f: mov    rdi,rbx
-    0x28cd122: call   1fb8a58 <GameCore::Map::Plot::Instance::GetX() const@plt>
-    0x28cd127: mov    ebp,eax
-    0x28cd129: mov    rdi,rbx
-    0x28cd12c: call   1fb8910 <GameCore::Map::Plot::Instance::GetY() const@plt>
-    0x28cd131: mov    rdi,r14
-    0x28cd134: mov    esi,ebp
-    0x28cd136: mov    edx,eax
-    0x28cd138: pop    rbx
-    0x28cd139: pop    r14
-    0x28cd13b: pop    rbp
-    0x28cd13c: jmp    1f310c0 <GameCore::Combat::Manager::TestRangedAttackInto(GameCore::District::Instance const*, int, int)@plt>
-    0x28cd141: xor    eax,eax
-    0x28cd143: pop    rbx
-    0x28cd144: pop    r14
-    0x28cd146: pop    rbp
-    0x28cd147: ret
-    */
-    ::xp2::unimplemented(0x28cd110);
-}
-
 // XP2 pending 0x28ce400
 bool World::WMDStrikeInto(GameCore::Unit::Instance * pkAttacker, const GameCore::PlotCoord & kLocation, GameCore::WMDTypes eWMD) {
     /* XP2 assembly
@@ -1903,188 +1778,6 @@ bool World::WMDStrikeInto(GameCore::Unit::Instance * pkUnit, const GameCore::Map
     0x28ce9c8: ret
     */
     ::xp2::unimplemented(0x28ce990);
-}
-
-// XP2 pending 0x28cea90
-bool World::IsEnemyAt(const GameCore::Unit::Instance * pkUnit, int iX, int iY) {
-    /* XP2 assembly
-    0x28cea90: push   r14
-    0x28cea92: push   rbx
-    0x28cea93: push   rax
-    0x28cea94: mov    rbx,rdi
-    0x28cea97: mov    r14,rsp
-    0x28cea9a: mov    rdi,r14
-    0x28cea9d: call   1e00330 <GameCore::PlotCoord::PlotCoord(int, int)@plt>
-    0x28ceaa2: mov    rdi,rbx
-    0x28ceaa5: mov    rsi,r14
-    0x28ceaa8: call   1fb0990 <GameCore::Combat::Manager::IsEnemyAt(GameCore::Unit::Instance const*, GameCore::PlotCoord const&)@plt>
-    0x28ceaad: add    rsp,0x8
-    0x28ceab1: pop    rbx
-    0x28ceab2: pop    r14
-    0x28ceab4: ret
-    */
-    ::xp2::unimplemented(0x28cea90);
-}
-
-// XP2 pending 0x28ceac0
-bool World::IsEnemyAt(const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) {
-    /* XP2 assembly
-    0x28ceac0: push   rbp
-    0x28ceac1: push   r14
-    0x28ceac3: push   rbx
-    0x28ceac4: mov    rbx,rsi
-    0x28ceac7: mov    r14,rdi
-    0x28ceaca: test   rbx,rbx
-    0x28ceacd: je     28ceaf1
-    0x28ceacf: mov    rdi,rbx
-    0x28cead2: call   1fb8a58 <GameCore::Map::Plot::Instance::GetX() const@plt>
-    0x28cead7: mov    ebp,eax
-    0x28cead9: mov    rdi,rbx
-    0x28ceadc: call   1fb8910 <GameCore::Map::Plot::Instance::GetY() const@plt>
-    0x28ceae1: mov    rdi,r14
-    0x28ceae4: mov    esi,ebp
-    0x28ceae6: mov    edx,eax
-    0x28ceae8: pop    rbx
-    0x28ceae9: pop    r14
-    0x28ceaeb: pop    rbp
-    0x28ceaec: jmp    1fb33a0 <GameCore::Combat::Manager::IsEnemyAt(GameCore::Unit::Instance const*, int, int)@plt>
-    0x28ceaf1: xor    eax,eax
-    0x28ceaf3: pop    rbx
-    0x28ceaf4: pop    r14
-    0x28ceaf6: pop    rbp
-    0x28ceaf7: ret
-    */
-    ::xp2::unimplemented(0x28ceac0);
-}
-
-// XP2 pending 0x28cedf0
-bool World::HasReligiousDefender(const GameCore::Map::ComponentIDFixedVector & kPlotUnits, GameCore::PlayerTypes eDefendingPlayer, GameCore::PlayerTypes eAttackingPlayer, unsigned int uiOptions) {
-    /* XP2 assembly
-    0x28cedf0: push   rbp
-    0x28cedf1: push   r15
-    0x28cedf3: push   r14
-    0x28cedf5: push   r13
-    0x28cedf7: push   r12
-    0x28cedf9: push   rbx
-    0x28cedfa: push   rax
-    0x28cedfb: mov    DWORD PTR [rsp+0x4],ecx
-    0x28cedff: mov    r13d,edx
-    0x28cee02: mov    r15d,esi
-    0x28cee05: mov    rbx,rdi
-    0x28cee08: cmp    r13d,0xffffffff
-    0x28cee0c: je     28cee1b
-    0x28cee0e: mov    edi,r13d
-    0x28cee11: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x28cee16: mov    r12,rax
-    0x28cee19: jmp    28cee1e
-    0x28cee1b: xor    r12d,r12d
-    0x28cee1e: mov    rdi,rbx
-    0x28cee21: call   1e20be0 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::begin() const@plt>
-    0x28cee26: mov    rbp,rax
-    0x28cee29: jmp    28cee34
-    0x28cee2b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x28cee30: add    rbp,0x8
-    0x28cee34: mov    rdi,rbx
-    0x28cee37: call   1fa7910 <Types::Vector<GameCore::Player::ComponentID, Types::LinearAlloc::DefaultInline<GameCore::Player::ComponentID, 8u, 1u, 51u> >::end() const@plt>
-    0x28cee3c: cmp    rbp,rax
-    0x28cee3f: je     28ceed4
-    0x28cee45: mov    rdi,rbp
-    0x28cee48: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x28cee4d: mov    r14,rax
-    0x28cee50: test   r14,r14
-    0x28cee53: je     28cee30
-    0x28cee55: mov    rdi,r14
-    0x28cee58: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x28cee5d: test   al,al
-    0x28cee5f: jne    28cee30
-    0x28cee61: mov    rdi,r14
-    0x28cee64: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28cee69: cmp    eax,r13d
-    0x28cee6c: je     28cee30
-    0x28cee6e: cmp    r15d,0xffffffff
-    0x28cee72: je     28cee81
-    0x28cee74: mov    rdi,r14
-    0x28cee77: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x28cee7c: cmp    eax,r15d
-    0x28cee7f: jne    28cee30
-    0x28cee81: test   r12,r12
-    0x28cee84: je     28cee95
-    0x28cee86: mov    rdi,r12
-    0x28cee89: mov    rsi,r14
-    0x28cee8c: call   1e6a4f0 <GameCore::Map::Player::Visibility::Instance::IsVisible(GameCore::Unit::Instance const*) const@plt>
-    0x28cee91: test   al,al
-    0x28cee93: je     28cee30
-    0x28cee95: test   BYTE PTR [rsp+0x4],0x4
-    0x28cee9a: je     28ceeb8
-    0x28cee9c: mov    rdi,r14
-    0x28cee9f: call   1f16830 <GameCore::Unit::Instance::CanMove() const@plt>
-    0x28ceea4: test   al,al
-    0x28ceea6: je     28cee30
-    0x28ceea8: mov    rdi,r14
-    0x28ceeab: call   1ecfc60 <GameCore::Unit::Instance::IsCargo() const@plt>
-    0x28ceeb0: test   al,al
-    0x28ceeb2: jne    28cee30
-    0x28ceeb8: mov    rdi,r14
-    0x28ceebb: call   1f0a840 <GameCore::Unit::Instance::GetReligion() const@plt>
-    0x28ceec0: mov    rdi,rax
-    0x28ceec3: call   1fb89d8 <GameCore::Unit::Religion::GetReligiousStrength() const@plt>
-    0x28ceec8: test   eax,eax
-    0x28ceeca: jle    28cee30
-    0x28ceed0: mov    al,0x1
-    0x28ceed2: jmp    28ceed6
-    0x28ceed4: xor    eax,eax
-    0x28ceed6: add    rsp,0x8
-    0x28ceeda: pop    rbx
-    0x28ceedb: pop    r12
-    0x28ceedd: pop    r13
-    0x28ceedf: pop    r14
-    0x28ceee1: pop    r15
-    0x28ceee3: pop    rbp
-    0x28ceee4: ret
-    */
-    ::xp2::unimplemented(0x28cedf0);
-}
-
-// XP2 pending 0x28cf0e0
-GameCore::District::Instance * World::GetDefensibleDistrict(const GameCore::PlotCoord & kLocation) {
-    /* XP2 assembly
-    0x28cf0e0: push   rbx
-    0x28cf0e1: sub    rsp,0x10
-    0x28cf0e5: mov    rbx,rdi
-    0x28cf0e8: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x28cf0ed: test   al,al
-    0x28cf0ef: je     28cf147
-    0x28cf0f1: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x28cf0f6: mov    rcx,QWORD PTR [rax]
-    0x28cf0f9: mov    rdi,rax
-    0x28cf0fc: call   QWORD PTR [rcx+0xd0]
-    0x28cf102: mov    rdi,rax
-    0x28cf105: mov    rsi,rbx
-    0x28cf108: call   1e61430 <GameCore::Map::CityContainer::GetCityAttributes(GameCore::PlotCoord const&) const@plt>
-    0x28cf10d: lea    rbx,[rsp+0x8]
-    0x28cf112: mov    rdi,rbx
-    0x28cf115: mov    rsi,rax
-    0x28cf118: call   1e09c10 <GameCore::Map::Plot::CityAttributes::GetDistrict() const@plt>
-    0x28cf11d: mov    rdi,rbx
-    0x28cf120: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x28cf125: test   al,al
-    0x28cf127: je     28cf147
-    0x28cf129: lea    rdi,[rsp+0x8]
-    0x28cf12e: call   1e5fb60 <GameCore::City::CManager::EditDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x28cf133: mov    rbx,rax
-    0x28cf136: test   rbx,rbx
-    0x28cf139: je     28cf147
-    0x28cf13b: mov    rdi,rbx
-    0x28cf13e: call   1f6bb70 <GameCore::District::Instance::IsDefensible() const@plt>
-    0x28cf143: test   al,al
-    0x28cf145: jne    28cf149
-    0x28cf147: xor    ebx,ebx
-    0x28cf149: mov    rax,rbx
-    0x28cf14c: add    rsp,0x10
-    0x28cf150: pop    rbx
-    0x28cf151: ret
-    */
-    ::xp2::unimplemented(0x28cf0e0);
 }
 
 // XP2 pending 0x28cf370

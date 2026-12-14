@@ -9,6 +9,8 @@
 
 #include <array>
 
+namespace c6::district_placement { struct World; }
+
 namespace c6::ranged_operations {
 
 using Hash = std::uint32_t;
@@ -33,6 +35,7 @@ enum class Slot : Hash { attacker, defender, interceptor, anti_air };
 // accessors store whole points and expose the signed low word of each statistic.
 struct Member : combat::MemberDamage {
     Member();
+    void Clear();
 
     [[nodiscard]] bool IsValid() const;
     [[nodiscard]] bool IsUnit() const;
@@ -93,8 +96,6 @@ public:
     // XP2 declaration 0x26acdf0
     // DWARF: GameCore::Combat::Member::PreviewText * FindPreviewText(GameCore::Combat::Member::PreviewTextType eType);
     ::xp2::Type<"GameCore::Combat::Member::PreviewText"> * FindPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType);
-    // XP2 declaration 0x28e27b0
-    void Clear();
     // XP2 declaration 0x28e27e0
     // DWARF: void Write(Data::TypedVariantMap & kTo);
     void Write(::Data::TypedVariantMap & kTo);
@@ -187,6 +188,17 @@ struct Results {
     void SetStrengthModifier(Slot, Id);
     void SetEra(Slot, Id);
 
+    void Clear();
+    void SetLocation(const PlotCoord* value);
+    void SetAltSourceLocation(const PlotCoord* value);
+    const char* GetCombatName() const;
+    static const char* GetCombatName(Type value);
+    const char* GetDefenseName() const;
+    static const char* GetDefenseName(Hash value);
+    const char* GetCombatVsName() const;
+    static const char* GetCombatVsName(Hash value);
+    const char* GetMemberTypeName(Slot slot, const district_placement::World& sites) const;
+
 public:
     // XP2 declaration 0x21678e0
     void Destruct();
@@ -207,32 +219,12 @@ public:
     GameCore::WMDStatus GetWMDStatus() const;
     // XP2 declaration 0x28e3000
     GameCore::Combat::Results & Assign(const GameCore::Combat::Results & rhs);
-    // XP2 declaration 0x28e3120
-    void Clear();
     // XP2 declaration 0x28e3350
     // DWARF: void Write(Data::TypedVariantMap & kTo);
     void Write(::Data::TypedVariantMap & kTo);
     // XP2 declaration 0x28e3660
     // DWARF: bool Read(const Data::TypedVariantMap & kFrom);
     bool Read(const ::Data::TypedVariantMap & kFrom);
-    // XP2 declaration 0x28e39c0
-    const char * GetMemberTypeName(GameCore::Combat::CombatMemberTypes eMemberType) const;
-    // XP2 declaration 0x28e3ab0
-    const char * GetCombatName() const;
-    // XP2 declaration 0x28e3ac0
-    static const char * GetCombatName(GameCore::CombatTypes eType);
-    // XP2 declaration 0x28e3b50
-    const char * GetDefenseName() const;
-    // XP2 declaration 0x28e3b60
-    static const char * GetDefenseName(GameCore::DefenseTypes eType);
-    // XP2 declaration 0x28e3ba0
-    const char * GetCombatVsName() const;
-    // XP2 declaration 0x28e3bb0
-    static const char * GetCombatVsName(GameCore::CombatVersusTypes eType);
-    // XP2 declaration 0x28e3df0
-    void SetLocation(const GameCore::PlotCoord * pkLocation);
-    // XP2 declaration 0x28e3e00
-    void SetAltSourceLocation(const GameCore::PlotCoord * pkLocation);
     // XP2 declaration 0x28e3e20
     void SetWMDStrikeRange(int iRange);
     // XP2 declaration 0x28e3e30

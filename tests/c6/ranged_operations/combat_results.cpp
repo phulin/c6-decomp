@@ -1,5 +1,14 @@
 #include "c6/ranged_operations/combat_results.hpp"
 
+#include "c6/district_placement.hpp"
+#include "construction_fixture.hpp"
+#include "definition_context.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/Repository.hpp"
+
+#include <string_view>
 #include <iostream>
 #include <stdexcept>
 
@@ -120,16 +129,50 @@ void slots() {
     check(r.damage_member_count == -2, "no lower count clamp");
 }
 
+void member_names() {
+    test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    test::ConstructionFixture f;
+    district_placement::World sites{f.world, {}};
+    auto& units = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    auto unit = std::make_unique<GameCore::Definition::Unit>();
+    unit->m_UnitType = "UNIT_TEST";
+    units.push_back(std::move(unit));
+    auto& districts = const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+    auto district = std::make_unique<GameCore::Definition::District>();
+    district->m_DistrictType = "DISTRICT_TEST";
+    districts.push_back(std::move(district));
+    PlayerDistrictProduction player{};
+    sites.players[0] = &player;
+    plot_yield::DistrictState state{0};
+    DistrictWork work{state, 0};
+    player.AddAt(0x10005, work);
+    f.grants.State(0).units.try_emplace(0x10004, 0, 0, 0x10004);
+    Results r;
+    const auto name = [&](Slot slot) { return std::string_view(r.GetMemberTypeName(slot, sites)); };
+    check(name(Slot(77)) == "Unknown" && name(Slot::attacker) == "Unknown", "empty combat slots");
+    r.attack.SetID({0, 1, 4});
+    r.defense.SetID({0, 3, 5});
+    check(name(Slot::attacker) == "UNIT_TEST" && name(Slot::defender) == "DISTRICT_TEST",
+          "member names resolve player slots before catalog lookup");
+    r.attack.SetID({0, 1, 8});
+    check(name(Slot::attacker) == "Unknown", "missing member slot");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
 void outcome() {
+    using namespace std::string_view_literals;
     Results r;
     check(r.GetLocation() == PlotCoord::Default() && r.GetAltSourceLocation() == PlotCoord::Default() &&
           r.GetType() == Type::none && r.GetDefenseType() == UINT32_MAX && r.GetDefenderRetaliates() &&
           !r.GetAttackerAdvances() && !r.GetLocationIsPillaged() && !r.captured &&
           !r.GetAttackIsRanged() && !r.GetAttackIsBombard(), "initial outcome");
     PlotCoord location{44, 77};
-    r.SetLocation(location);
+    r.SetLocation(&location);
+    r.SetLocation(nullptr);
     location.y = -7;
-    r.SetAltSourceLocation(location);
+    r.SetAltSourceLocation(&location);
+    r.SetAltSourceLocation(nullptr);
     location.x = 0;
     check(r.GetLocation() == PlotCoord{44, 77} && r.GetAltSourceLocation() == PlotCoord{44, -7},
           "independent coordinate copies");
@@ -149,6 +192,30 @@ void outcome() {
     r.SetLocationIsPillaged(true);
     check(r.GetAttackerAdvances() && !r.GetDefenderRetaliates() && r.captured && r.GetLocationIsPillaged(),
           "independent outcome flags");
+    check(r.GetCombatName() == "Unknown"sv && r.GetDefenseName() == "Unknown"sv &&
+          r.GetCombatVsName() == "COMBAT_VS_UNKNOWN"sv &&
+          Results::GetCombatName(Type::air) == "COMBAT_AIR"sv &&
+          Results::GetDefenseName(0x6da56a3d) == "DISTRICT_DEFENSE_OUTER"sv &&
+          Results::GetCombatVsName(0xc2f3d823) == "COMBAT_UNIT_VS_DISTRICT"sv &&
+          Results::GetCombatVsName(0) == "Unknown"sv, "result keys distinguish unknown versus and missing hash");
+    r.SetDefenderRetaliates(true);
+    r.attack.SetID({2, 1, 7});
+    r.attack.SetCombatStrength(-12);
+    r.attack.SetFlag(1, true);
+    r.attack.Clear();
+    check(!r.attack.IsValid() && r.attack.GetID().type == 1 && !r.attack.GetCombatStrength() &&
+          !r.attack.GetFlag(1), "member reset retains component kind");
+    r.defense.SetExperience(20);
+    r.anti_air.hit.SetDamageTo(17);
+    r.interceptor.hit.SetEra(3);
+    r.damage_members[0].SetDamageTo(99);
+    r.SetDamageMemberCount(1);
+    r.Clear();
+    check(r.GetCombatName() == "NO_COMBAT"sv && r.GetDefenseName() == "NO_DEFENSE"sv &&
+          !r.retaliates && !r.advances && !r.captured && !r.location_pillaged &&
+          !r.location.IsValid() && !r.alt_source.IsValid() && !r.defense.GetExperience() &&
+          !r.anti_air.hit.GetDamageTo() && r.interceptor.hit.GetEra() == -1 && !r.damage_member_count &&
+          r.damage_members[0].GetDamageTo() == 99, "clear disables retaliation and preserves inactive damage slots");
 }
 } // namespace
 
@@ -158,6 +225,7 @@ int main() {
         statistics();
         slots();
         outcome();
+        member_names();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
@@ -167,7 +235,6 @@ int main() {
 // XP2 test 0x2168350 Member::~Member
 // XP2 test 0x26acd50 Member::AddPreviewText
 // XP2 test 0x26acdf0 Member::FindPreviewText
-// XP2 test 0x28e27b0 Member::Clear
 // XP2 test 0x28e27e0 Member::Write
 // XP2 test 0x28e2cd0 Member::Read
 // XP2 test 0x28e3d10 Member::SetID
@@ -187,17 +254,7 @@ int main() {
 // XP2 test 0x28e09c0 Results::GetAttackerAdvancedVisualization
 // XP2 test 0x28e0a30 Results::GetWMDStatus
 // XP2 test 0x28e3000 Results::operator=
-// XP2 test 0x28e3120 Results::Clear
 // XP2 test 0x28e3350 Results::Write
 // XP2 test 0x28e3660 Results::Read
-// XP2 test 0x28e39c0 Results::GetMemberTypeName
-// XP2 test 0x28e3ab0 Results::GetCombatName
-// XP2 test 0x28e3ac0 Results::GetCombatName
-// XP2 test 0x28e3b50 Results::GetDefenseName
-// XP2 test 0x28e3b60 Results::GetDefenseName
-// XP2 test 0x28e3ba0 Results::GetCombatVsName
-// XP2 test 0x28e3bb0 Results::GetCombatVsName
-// XP2 test 0x28e3df0 Results::SetLocation
-// XP2 test 0x28e3e00 Results::SetAltSourceLocation
 // XP2 test 0x28e3e20 Results::SetWMDStrikeRange
 // XP2 test 0x28e3e30 Results::SetWMDStatus

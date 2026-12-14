@@ -842,6 +842,20 @@ void StrengthRules::Initialize()
     state = 0;
 }
 
+// Linux XP2 RVA 0x2bd8940
+void StrengthRules::InitializePostLoad() {}
+
+// Linux XP2 RVA 0x2bde1a0
+std::int32_t StrengthRules::GetPopulationDefenseBoost(std::int32_t population,
+                                                      std::int32_t population_per_strength) const
+{
+    if (!population_per_strength) return 0;
+    const auto divisor = q8(population_per_strength);
+    if (!divisor) throw std::invalid_argument("population per strength wraps to zero in Q8");
+    const auto quotient = low_i32((std::int64_t(q8(population)) * 256) / divisor);
+    return FixedPointT<8>::FromFloat(std::ceil(float(quotient) / 256.0f));
+}
+
 // Linux XP2 RVA 0x2bdbbd0
 std::int32_t StrengthRules::GetDiplomaticCombatBonus(const MeleeUnit* unit, CombatType type) const
 {
