@@ -1,14 +1,10 @@
 #include "GameCore/Cache/City/Instance.hpp"
 
 // XP2 test 0x271a5f0 Instance::Initialize
-// XP2 test 0x271a7c0 Instance::Fill
 // XP2 test 0x271a830 Instance::Update
-// XP2 test 0x271aa30 Instance::Check
 // XP2 test 0x271ab50 Instance::Update
 // XP2 test 0x271ab70 Instance::Update
 // XP2 test 0x271ab90 Instance::Update
-// XP2 test 0x271abb0 Instance::Fill
-// XP2 test 0x271abe0 Instance::Fill
 // XP2 test 0x271ac50 Instance::GetDistrictID
 // XP2 test 0x271ac90 Instance::GetYield
 // XP2 test 0x271ad10 Instance::GetBuildingYield

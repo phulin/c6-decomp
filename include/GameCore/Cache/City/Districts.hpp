@@ -16,15 +16,10 @@ public:
 
     Districts(GameCore::Cache::City::Instance * pkParent);
     ~Districts();
-    // XP2 declaration 0x2715650
-    void Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects);
-    // XP2 declaration 0x2715690
-    // DWARF: static void Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues);
-    static void Fill(const GameCore::City::Districts * pkCityDistricts, Values & kValues);
-    // XP2 declaration 0x27156d0
+    void Initialize(const GameCore::City::Instance* city, bool, int populationPerDistrict);
+    static void Fill(const GameCore::City::Instance* city, Values& values, int populationPerDistrict);
     void Uninitialize();
-    // XP2 declaration 0x27156e0
-    void Update(const GameCore::City::Districts * pkCityDistricts, bool bUpdateChildObjects, bool bSyncCheck);
+    void Update(const GameCore::City::Instance* city, bool, bool, int populationPerDistrict);
     // XP2 declaration 0x2715720
     void Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
@@ -46,9 +41,7 @@ public:
     bool IsContaminated(GameCore::DistrictTypes eDistrictType) const;
     int GetNumZonedDistrictsRequiringPopulation() const;
     int GetNumAllowedDistrictsRequiringPopulation() const;
-    // XP2 declaration 0x2715c80
-    // DWARF: static void Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues);
-    static void Check(const GameCore::City::Districts * pkCityDistricts, const Values & kValues);
+    static void Check(const GameCore::City::Instance* city, const Values&, int populationPerDistrict);
     // DWARF: const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
     const DistrictIDList & GetList() const;
 private:

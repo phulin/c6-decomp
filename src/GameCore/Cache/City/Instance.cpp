@@ -2,6 +2,8 @@
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Player/CityID.hpp"
 
+#include "c6/city_transfer/city_transfer.hpp"
+
 namespace GameCore::Cache::City {
 
 // Linux XP2 RVA 0x270bb30
@@ -138,40 +140,29 @@ void Instance::Initialize(const GameCore::City::Instance * pkCity, bool bInitial
     xp2::unimplemented(0x271a5f0);
 }
 
-// XP2 pending 0x271a7c0
-void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues) {
-    /* XP2 assembly
-    0x271a7c0: push   r14
-    0x271a7c2: push   rbx
-    0x271a7c3: push   rax
-    0x271a7c4: mov    rbx,rsi
-    0x271a7c7: mov    r14,rdi
-    0x271a7ca: call   1e6e6a0 <GameCore::Cache::City::Instance::Fill(GameCore::City::Instance const*, GameCore::City::Reflection::Constants1*)@plt>
-    0x271a7cf: lea    rsi,[rbx+0x18]
-    0x271a7d3: xor    edx,edx
-    0x271a7d5: mov    rdi,r14
-    0x271a7d8: call   1e73850 <GameCore::Cache::City::Instance::Fill(GameCore::City::Instance const*, GameCore::City::Reflection::Variants1*, bool)@plt>
-    0x271a7dd: lea    rsi,[rbx+0x38]
-    0x271a7e1: mov    rdi,r14
-    0x271a7e4: call   1f1f0c0 <GameCore::City::Instance::GetCityYields(std::__1::vector<GameAttribute, std::__1::allocator<GameAttribute> >&) const@plt>
-    0x271a7e9: lea    rsi,[rbx+0x50]
-    0x271a7ed: mov    rdi,r14
-    0x271a7f0: call   1fae570 <GameCore::City::Instance::GetCityBuildingYields(std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >&) const@plt>
-    0x271a7f5: mov    rsi,rbx
-    0x271a7f8: sub    rsi,0xffffffffffffff80
-    0x271a7fc: mov    edx,0x1
-    0x271a801: mov    rdi,r14
-    0x271a804: call   1ee0690 <GameCore::City::Instance::GetCityBuildingPotentialYields(std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >&, bool) const@plt>
-    0x271a809: add    rbx,0x68
-    0x271a80d: xor    edx,edx
-    0x271a80f: mov    rdi,r14
-    0x271a812: mov    rsi,rbx
-    0x271a815: add    rsp,0x8
-    0x271a819: pop    rbx
-    0x271a81a: pop    r14
-    0x271a81c: jmp    1ee0690 <GameCore::City::Instance::GetCityBuildingPotentialYields(std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >&, bool) const@plt>
-    */
-    xp2::unimplemented(0x271a7c0);
+// Linux XP2 RVA 0x271a7c0
+void Instance::Fill(const GameCore::City::Instance* city, Values& values, const c6::city_transfer::World& transfers) {
+    Fill(city, &values.m_kConstants);
+    Fill(city, &values.m_kVariants, false, transfers);
+    // GetCityYields requests steps. The simulator retains only the raw
+    // components and their bounds, without localized history.
+    std::vector<c6::GameAttribute> yields;
+    city->GetCityYields(yields);
+    values.m_axCityYields.clear();
+    values.m_axCityYields.reserve(yields.size());
+    using Q8 = c6::FixedPointT<8>;
+    auto copyBounds = [](TrackedValue& target, const c6::TrackedValue& source) {
+        if (source.minimum_q8) target.SetMinValue(Q8{*source.minimum_q8});
+        if (source.maximum_q8) target.SetMaxValue(Q8{*source.maximum_q8});
+    };
+    for (const auto& yield : yields) {
+        auto& row = values.m_axCityYields.emplace_back(true, Q8{yield.base.total_q8}, Q8{yield.modifier.total_q8});
+        copyBounds(row.Base(), yield.base);
+        copyBounds(row.Modifier(), yield.modifier);
+    }
+    city->GetCityBuildingYields(values.m_aCityBuildingYields);
+    city->GetCityBuildingPotentialYields(values.m_aCityBuildingPotentialYieldsWithCityPower, true);
+    city->GetCityBuildingPotentialYields(values.m_aCityBuildingPotentialYieldsWithoutCityPower, false);
 }
 
 // XP2 pending 0x271a830
@@ -324,32 +315,10 @@ void Instance::Update(const GameCore::City::Instance * pkCity, bool bUpdateChild
     xp2::unimplemented(0x271a830);
 }
 
-// XP2 pending 0x271aa30
-void Instance::Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues) {
-    /* XP2 assembly
-    0x271aa30: push   r14
-    0x271aa32: push   rbx
-    0x271aa33: sub    rsp,0x98
-    0x271aa3a: mov    rbx,rdi
-    0x271aa3d: mov    r14,rsp
-    0x271aa40: mov    rdi,r14
-    0x271aa43: call   1e7d090 <GameCore::Cache::City::Instance::Values::Values()@plt>
-    0x271aa48: mov    rdi,rbx
-    0x271aa4b: mov    rsi,r14
-    0x271aa4e: call   1f31c10 <GameCore::Cache::City::Instance::Fill(GameCore::City::Instance const*, GameCore::Cache::City::Instance::Values&)@plt>
-    0x271aa53: mov    rdi,rsp
-    0x271aa56: call   1f07560 <GameCore::Cache::City::Instance::Values::~Values()@plt>
-    0x271aa5b: add    rsp,0x98
-    0x271aa62: pop    rbx
-    0x271aa63: pop    r14
-    0x271aa65: ret
-    0x271aa66: mov    rbx,rax
-    0x271aa69: mov    rdi,rsp
-    0x271aa6c: call   1f07560 <GameCore::Cache::City::Instance::Values::~Values()@plt>
-    0x271aa71: mov    rdi,rbx
-    0x271aa74: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x271aa30);
+// Linux XP2 RVA 0x271aa30
+void Instance::Check(const GameCore::City::Instance* city, const Values&, const c6::city_transfer::World& transfers) {
+    Values scratch;
+    Fill(city, scratch, transfers);
 }
 
 // Linux XP2 RVA 0x271aa80
@@ -397,55 +366,26 @@ void Instance::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & 
     xp2::unimplemented(0x271ab90);
 }
 
-// XP2 pending 0x271abb0
-void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Constants1 * pkData) {
-    /* XP2 assembly
-    0x271abb0: mov    eax,DWORD PTR [rdi+0xb0]
-    0x271abb6: mov    DWORD PTR [rsi],eax
-    0x271abb8: mov    rax,QWORD PTR [rdi+0xc8]
-    0x271abbf: mov    QWORD PTR [rsi+0x4],rax
-    0x271abc3: mov    eax,DWORD PTR [rdi+0xf8]
-    0x271abc9: mov    DWORD PTR [rsi+0xc],eax
-    0x271abcc: mov    al,BYTE PTR [rdi+0x2a0]
-    0x271abd2: mov    BYTE PTR [rsi+0x10],al
-    0x271abd5: ret
-    */
-    xp2::unimplemented(0x271abb0);
+// Linux XP2 RVA 0x271abb0
+void Instance::Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Constants1* data) {
+    data->m_id = city->key.id;
+    data->m_kLocation = city->identity.location;
+    data->m_eOriginalOwner = PlayerTypes(city->identity.original_owner);
+    data->m_bOriginalCapital = city->original_capital;
 }
 
-// XP2 pending 0x271abe0
-void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Variants1 * pkData, bool bOnlyChanged) {
-    /* XP2 assembly
-    0x271abe0: push   r14
-    0x271abe2: push   rbx
-    0x271abe3: push   rax
-    0x271abe4: mov    r14,rsi
-    0x271abe7: mov    rbx,rdi
-    0x271abea: mov    eax,DWORD PTR [rbx+0x270]
-    0x271abf0: mov    DWORD PTR [r14+0x8],eax
-    0x271abf4: mov    eax,DWORD PTR [rbx+0xe0]
-    0x271abfa: mov    DWORD PTR [r14],eax
-    0x271abfd: mov    eax,DWORD PTR [rbx+0x228]
-    0x271ac03: mov    DWORD PTR [r14+0x4],eax
-    0x271ac07: lea    rsi,[rbx+0x8a8]
-    0x271ac0e: lea    rdi,[r14+0x10]
-    0x271ac12: call   1ec8340 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
-    0x271ac17: mov    al,BYTE PTR [rbx+0x288]
-    0x271ac1d: mov    BYTE PTR [r14+0x18],al
-    0x271ac21: mov    al,BYTE PTR [rbx+0x210]
-    0x271ac27: mov    BYTE PTR [r14+0x19],al
-    0x271ac2b: mov    al,BYTE PTR [rbx+0x2b8]
-    0x271ac31: mov    BYTE PTR [r14+0x1a],al
-    0x271ac35: xor    esi,esi
-    0x271ac37: mov    rdi,rbx
-    0x271ac3a: call   1e0fb90 <GameCore::City::Instance::IsOccupied(bool) const@plt>
-    0x271ac3f: mov    BYTE PTR [r14+0x1b],al
-    0x271ac43: add    rsp,0x8
-    0x271ac47: pop    rbx
-    0x271ac48: pop    r14
-    0x271ac4a: ret
-    */
-    xp2::unimplemented(0x271abe0);
+// Linux XP2 RVA 0x271abe0
+void Instance::Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Variants1* data, bool, const c6::city_transfer::World& transfers) {
+    data->m_iPopulation = city->city.population;
+    data->m_eOwner = PlayerTypes(city->key.owner);
+    data->m_eOwnerBeforeOccupation = PlayerTypes(city->identity.owner_before_occupation);
+    data->m_szName = city->name;
+    data->m_bCapital = city->identity.capital;
+    data->m_bDelayedDeath = city->queue.effects.delayed_death;
+    const auto& states = transfers.states.at(city->key.owner);
+    const auto it = states.find(city->key.id);
+    data->m_bTransferring = it != states.end() && it->second.transferring;
+    data->m_bOccupied = transfers.IsOccupied(*city, false);
 }
 
 // XP2 pending 0x271ac50

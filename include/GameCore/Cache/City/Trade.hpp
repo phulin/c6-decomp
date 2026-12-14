@@ -12,6 +12,8 @@ struct Variants1 {
 };
 }
 
+namespace c6::initialization { struct Initializer; }
+
 namespace GameCore::Cache::City {
 
 // Implicit special members.
@@ -31,19 +33,12 @@ public:
     };
 
     Trade(GameCore::Cache::City::Instance * pkParent);
-    // XP2 declaration 0x2720c40
-    void Initialize(const GameCore::City::Trade * pkCityTrade, bool bInitailizeChildObjects);
-    // XP2 declaration 0x2720c80
-    // DWARF: static void Fill(const GameCore::City::Trade * pkCityTrade, GameCore::Cache::City::Trade::Values & kValues);
-    static void Fill(const GameCore::City::Trade * pkCityTrade, Values & kValues);
-    // XP2 declaration 0x2720de0
-    void Update(const GameCore::City::Trade * pkCityTrade, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x2720e10
-    // DWARF: static void Check(const GameCore::City::Trade * pkCityTrade, const GameCore::Cache::City::Trade::Values & kValues);
-    static void Check(const GameCore::City::Trade * pkCityTrade, const Values & kValues);
+    void Initialize(const GameCore::City::Trade* city, bool, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    static void Fill(const GameCore::City::Trade* city, Values& values, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    void Update(const GameCore::City::Trade* city, bool, bool syncCheck, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
+    static void Check(const GameCore::City::Trade* city, const Values&, c6::trade::Manager& trade, const c6::initialization::Initializer& players);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
-    // XP2 declaration 0x2720ec0
-    static void Fill(const GameCore::Trade::Route * pkRoute, GameCore::CityTrade::Reflection::CityRouteInfo1 & kValues);
+    static void Fill(const GameCore::Trade::Route* route, GameCore::CityTrade::Reflection::CityRouteInfo1& values, c6::trade::Manager& trade);
     GameCore::Cache::City::Instance * GetCity() const;
     bool HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const;
     bool HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const;

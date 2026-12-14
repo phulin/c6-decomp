@@ -1,6 +1,8 @@
 #include "GameCore/Cache/City/Districts.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 
+#include "c6/found_city/found_city.hpp"
+
 namespace GameCore::Cache::City {
 
 // Linux XP2 RVA 0x2715630
@@ -9,85 +11,35 @@ Districts::Districts(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pk
 // Linux XP2 RVA 0x2715640
 Districts::~Districts() = default;
 
-// XP2 pending 0x2715650
-void Districts::Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x2715650: push   r14
-    0x2715652: push   rbx
-    0x2715653: push   rax
-    0x2715654: mov    r14,rsi
-    0x2715657: mov    rbx,rdi
-    0x271565a: mov    rdi,r14
-    0x271565d: call   1e69580 <GameCore::City::Districts::GetList() const@plt>
-    0x2715662: lea    rdi,[rbx+0x8]
-    0x2715666: mov    rsi,rax
-    0x2715669: call   1e8f5a0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x271566e: lea    rsi,[rbx+0x20]
-    0x2715672: mov    rdi,r14
-    0x2715675: add    rsp,0x8
-    0x2715679: pop    rbx
-    0x271567a: pop    r14
-    0x271567c: jmp    1fb1150 <GameCore::Cache::City::Districts::Fill(GameCore::City::Districts const*, GameCore::Cache::City::Districts::Values&)@plt>
-    */
-    xp2::unimplemented(0x2715650);
+// Linux XP2 RVA 0x2715650
+void Districts::Initialize(const GameCore::City::Instance* city, bool, int populationPerDistrict) {
+    const auto& ids = city->GetDistricts().GetList();
+    m_kDistricts.clear();
+    m_kDistricts.push_back(ids.data(), static_cast<unsigned>(ids.size()));
+    Fill(city, m_kValues, populationPerDistrict);
 }
 
-// XP2 pending 0x2715690
-void Districts::Fill(const GameCore::City::Districts * pkCityDistricts, GameCore::Cache::City::Districts::Values & kValues) {
-    /* XP2 assembly
-    0x2715690: push   r14
-    0x2715692: push   rbx
-    0x2715693: push   rax
-    0x2715694: mov    r14,rsi
-    0x2715697: mov    rbx,rdi
-    0x271569a: mov    esi,0x1
-    0x271569f: xor    edx,edx
-    0x27156a1: mov    ecx,0x1
-    0x27156a6: xor    r8d,r8d
-    0x27156a9: xor    r9d,r9d
-    0x27156ac: call   1fb89f0 <GameCore::City::Districts::GetNumDistricts(bool, bool, bool, bool, bool) const@plt>
-    0x27156b1: mov    DWORD PTR [r14],eax
-    0x27156b4: mov    rdi,rbx
-    0x27156b7: call   1ece160 <GameCore::City::Districts::GetNumAllowedDistricts() const@plt>
-    0x27156bc: mov    DWORD PTR [r14+0x4],eax
-    0x27156c0: add    rsp,0x8
-    0x27156c4: pop    rbx
-    0x27156c5: pop    r14
-    0x27156c7: ret
-    */
-    xp2::unimplemented(0x2715690);
+// Linux XP2 RVA 0x2715690
+void Districts::Fill(const GameCore::City::Instance* city, Values& values, int populationPerDistrict) {
+    const auto* production = city->GetDistricts().production;
+    if (!production) throw std::logic_error("city cache requires bound district production");
+    values.m_kVariants.m_iNumZonedDistrictsRequiringPopulation =
+        production->GetNumDistricts(true, false, true, false, false);
+    values.m_kVariants.m_iNumAllowedDistrictsRequiringPopulation =
+        production->GetNumAllowedDistricts(city->city, populationPerDistrict);
 }
 
-// XP2 pending 0x27156d0
+// Linux XP2 RVA 0x27156d0
 void Districts::Uninitialize() {
-    /* XP2 assembly
-    0x27156d0: add    rdi,0x8
-    0x27156d4: jmp    1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x27156d0);
+    m_kDistricts.clear();
 }
 
-// XP2 pending 0x27156e0
-void Districts::Update(const GameCore::City::Districts * pkCityDistricts, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x27156e0: push   r14
-    0x27156e2: push   rbx
-    0x27156e3: push   rax
-    0x27156e4: mov    r14,rsi
-    0x27156e7: mov    rbx,rdi
-    0x27156ea: mov    rdi,r14
-    0x27156ed: call   1e69580 <GameCore::City::Districts::GetList() const@plt>
-    0x27156f2: lea    rdi,[rbx+0x8]
-    0x27156f6: mov    rsi,rax
-    0x27156f9: call   1e8f5a0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27156fe: lea    rsi,[rbx+0x20]
-    0x2715702: mov    rdi,r14
-    0x2715705: add    rsp,0x8
-    0x2715709: pop    rbx
-    0x271570a: pop    r14
-    0x271570c: jmp    1fb1150 <GameCore::Cache::City::Districts::Fill(GameCore::City::Districts const*, GameCore::Cache::City::Districts::Values&)@plt>
-    */
-    xp2::unimplemented(0x27156e0);
+// Linux XP2 RVA 0x27156e0
+void Districts::Update(const GameCore::City::Instance* city, bool, bool, int populationPerDistrict) {
+    const auto& ids = city->GetDistricts().GetList();
+    m_kDistricts.clear();
+    m_kDistricts.push_back(ids.data(), static_cast<unsigned>(ids.size()));
+    Fill(city, m_kValues, populationPerDistrict);
 }
 
 // XP2 pending 0x2715720
@@ -602,16 +554,10 @@ int Districts::GetNumAllowedDistrictsRequiringPopulation() const {
     return m_kValues.m_kVariants.m_iNumAllowedDistrictsRequiringPopulation;
 }
 
-// XP2 pending 0x2715c80
-void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues) {
-    /* XP2 assembly
-    0x2715c80: push   rax
-    0x2715c81: mov    rsi,rsp
-    0x2715c84: call   1fb1150 <GameCore::Cache::City::Districts::Fill(GameCore::City::Districts const*, GameCore::Cache::City::Districts::Values&)@plt>
-    0x2715c89: pop    rax
-    0x2715c8a: ret
-    */
-    xp2::unimplemented(0x2715c80);
+// Linux XP2 RVA 0x2715c80
+void Districts::Check(const GameCore::City::Instance* city, const Values&, int populationPerDistrict) {
+    Values scratch;
+    Fill(city, scratch, populationPerDistrict);
 }
 
 // Linux XP2 RVA 0x277a700

@@ -1,119 +1,37 @@
 #include "GameCore/Cache/City/Buildings.hpp"
 
+#include "c6/production.hpp"
+
 namespace GameCore::Cache::City {
 
 // Linux XP2 RVA 0x270dcd0
 Buildings::Buildings(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
-// XP2 pending 0x270dce0
-void Buildings::Initialize(const GameCore::City::Buildings * pkCityBuildings, bool bInitailizeChildObjects) {
-    /* XP2 assembly
-    0x270dce0: xor    edx,edx
-    0x270dce2: xor    ecx,ecx
-    0x270dce4: jmp    1e52340 <GameCore::Cache::City::Buildings::Update(GameCore::City::Buildings const*, bool, bool)@plt>
-    */
-    xp2::unimplemented(0x270dce0);
+// Linux XP2 RVA 0x270dce0
+void Buildings::Initialize(const GameCore::City::Buildings* city, bool) {
+    Update(city, false, false);
 }
 
-// XP2 pending 0x270dcf0
-void Buildings::Update(const GameCore::City::Buildings * pkCityBuildings, bool bUpdateChildObjects, bool bSyncCheck) {
-    /* XP2 assembly
-    0x270dcf0: push   r14
-    0x270dcf2: push   rbx
-    0x270dcf3: push   rax
-    0x270dcf4: mov    r14,rsi
-    0x270dcf7: mov    rbx,rdi
-    0x270dcfa: test   ecx,ecx
-    0x270dcfc: je     270dd06
-    0x270dcfe: mov    rdi,r14
-    0x270dd01: call   1e62250 <GameCore::Cache::City::Buildings::Check(GameCore::City::Buildings const*, GameCore::Cache::City::Buildings::Values const&)@plt>
-    0x270dd06: add    rbx,0x8
-    0x270dd0a: mov    rdi,r14
-    0x270dd0d: mov    rsi,rbx
-    0x270dd10: add    rsp,0x8
-    0x270dd14: pop    rbx
-    0x270dd15: pop    r14
-    0x270dd17: jmp    1f03920 <GameCore::Cache::City::Buildings::Fill(GameCore::City::Buildings const*, GameCore::Cache::City::Buildings::Values&)@plt>
-    */
-    xp2::unimplemented(0x270dcf0);
+// Linux XP2 RVA 0x270dcf0
+void Buildings::Update(const GameCore::City::Buildings* city, bool, bool syncCheck) {
+    if (syncCheck) Check(city, m_kValues);
+    Fill(city, m_kValues);
 }
 
-// XP2 pending 0x270dd20
-void Buildings::Check(const GameCore::City::Buildings * pkCityBuildings, const Buildings::Values & kValues) {
-    /* XP2 assembly
-    0x270dd20: push   r14
-    0x270dd22: push   rbx
-    0x270dd23: sub    rsp,0x38
-    0x270dd27: mov    rbx,rdi
-    0x270dd2a: mov    r14,rsp
-    0x270dd2d: mov    rdi,r14
-    0x270dd30: call   1f125a0 <GameCore::Cache::City::Buildings::Values::Values()@plt>
-    0x270dd35: mov    rdi,rbx
-    0x270dd38: mov    rsi,r14
-    0x270dd3b: call   1f03920 <GameCore::Cache::City::Buildings::Fill(GameCore::City::Buildings const*, GameCore::Cache::City::Buildings::Values&)@plt>
-    0x270dd40: mov    rdi,rsp
-    0x270dd43: call   1e115f0 <GameCore::Cache::City::Buildings::Values::~Values()@plt>
-    0x270dd48: add    rsp,0x38
-    0x270dd4c: pop    rbx
-    0x270dd4d: pop    r14
-    0x270dd4f: ret
-    0x270dd50: mov    rbx,rax
-    0x270dd53: mov    rdi,rsp
-    0x270dd56: call   1e115f0 <GameCore::Cache::City::Buildings::Values::~Values()@plt>
-    0x270dd5b: mov    rdi,rbx
-    0x270dd5e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x270dd20);
+// Linux XP2 RVA 0x270dd20
+void Buildings::Check(const GameCore::City::Buildings* city, const Values&) {
+    Values scratch;
+    Fill(city, scratch);
 }
 
-// XP2 pending 0x270dd70
-void Buildings::Fill(const GameCore::City::Buildings * pkCityBuildings, Buildings::Values & kValues) {
-    /* XP2 assembly
-    0x270dd70: push   r15
-    0x270dd72: push   r14
-    0x270dd74: push   r13
-    0x270dd76: push   r12
-    0x270dd78: push   rbx
-    0x270dd79: mov    rbx,rsi
-    0x270dd7c: mov    r14,rdi
-    0x270dd7f: lea    r12,[r14+0x8]
-    0x270dd83: mov    rdi,r12
-    0x270dd86: call   1fad870 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x270dd8b: lea    r13,[rbx+0x8]
-    0x270dd8f: mov    r15d,eax
-    0x270dd92: mov    rdi,r13
-    0x270dd95: mov    rsi,r15
-    0x270dd98: call   1e3d9d0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x270dd9d: mov    rdi,r13
-    0x270dda0: call   1e37920 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x270dda5: mov    r13,rax
-    0x270dda8: mov    rdi,r12
-    0x270ddab: call   1eee6f0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x270ddb0: lea    rdx,[r15+r15*1]
-    0x270ddb4: mov    rdi,r13
-    0x270ddb7: mov    rsi,rax
-    0x270ddba: call   1e25e30 <memcpy@plt>
-    0x270ddbf: add    rbx,0x20
-    0x270ddc3: mov    rdi,rbx
-    0x270ddc6: mov    rsi,r15
-    0x270ddc9: call   1ea5b40 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x270ddce: mov    rdi,rbx
-    0x270ddd1: call   1efab60 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x270ddd6: mov    rbx,rax
-    0x270ddd9: add    r14,0x20
-    0x270dddd: mov    rdi,r14
-    0x270dde0: call   1f02b50 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x270dde5: mov    rdi,rbx
-    0x270dde8: mov    rsi,rax
-    0x270ddeb: mov    rdx,r15
-    0x270ddee: pop    rbx
-    0x270ddef: pop    r12
-    0x270ddf1: pop    r13
-    0x270ddf3: pop    r14
-    0x270ddf5: pop    r15
-    0x270ddf7: jmp    1e25e30 <memcpy@plt>
-    */
-    xp2::unimplemented(0x270dd70);
+// Linux XP2 RVA 0x270dd70
+void Buildings::Fill(const GameCore::City::Buildings* city, Values& values) {
+    const auto& entries = city->entries;
+    const auto count = static_cast<unsigned>(entries.size());
+    values.m_aiBuildingLoc.resize(count);
+    for (unsigned i = 0; i < count; ++i) values.m_aiBuildingLoc.data()[i] = entries[i].location;
+    values.m_abPillaged.resize(count);
+    for (unsigned i = 0; i < count; ++i) values.m_abPillaged.data()[i] = entries[i].pillaged;
 }
 
 // XP2 pending 0x270de00
@@ -203,87 +121,18 @@ int Buildings::GetBuildingLocation(GameCore::BuildingTypes eBuilding) const {
     xp2::unimplemented(0x270de90);
 }
 
-// XP2 pending 0x270ded0
-int Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
-    /* XP2 assembly
-    0x270ded0: push   rbp
-    0x270ded1: push   r14
-    0x270ded3: push   rbx
-    0x270ded4: mov    ebp,esi
-    0x270ded6: mov    r14,rdi
-    0x270ded9: add    r14,0x10
-    0x270dedd: mov    rdi,r14
-    0x270dee0: call   1e5c080 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x270dee5: mov    rbx,rax
-    0x270dee8: mov    rdi,r14
-    0x270deeb: call   1eca790 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x270def0: xor    ecx,ecx
-    0x270def2: cmp    rbx,rax
-    0x270def5: je     270df16
-    0x270def7: nop    WORD PTR [rax+rax*1+0x0]
-    0x270df00: movsx  edx,WORD PTR [rbx]
-    0x270df03: xor    esi,esi
-    0x270df05: cmp    edx,ebp
-    0x270df07: sete   sil
-    0x270df0b: add    ecx,esi
-    0x270df0d: add    rbx,0x2
-    0x270df11: cmp    rax,rbx
-    0x270df14: jne    270df00
-    0x270df16: mov    eax,ecx
-    0x270df18: pop    rbx
-    0x270df19: pop    r14
-    0x270df1b: pop    rbp
-    0x270df1c: ret
-    */
-    xp2::unimplemented(0x270ded0);
+// Linux XP2 RVA 0x270ded0
+int Buildings::GetNumBuildingsAtLocation(int plot) const {
+    int count = 0;
+    for (unsigned i = 0; i < m_kValues.m_aiBuildingLoc.size(); ++i)
+        if (m_kValues.m_aiBuildingLoc[i] == plot) ++count;
+    return count;
 }
 
-// XP2 pending 0x270df20
-void Buildings::GetBuildingsAtLocation(int iPlotIndex, Buildings::BuildingTypeArray & kBuildings) const {
-    /* XP2 assembly
-    0x270df20: push   rbp
-    0x270df21: push   r15
-    0x270df23: push   r14
-    0x270df25: push   r13
-    0x270df27: push   r12
-    0x270df29: push   rbx
-    0x270df2a: push   rax
-    0x270df2b: mov    r14,rdx
-    0x270df2e: mov    r15d,esi
-    0x270df31: mov    rbp,rdi
-    0x270df34: add    rbp,0x10
-    0x270df38: mov    rdi,rbp
-    0x270df3b: call   1e5c080 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x270df40: mov    r13,rax
-    0x270df43: mov    rdi,rbp
-    0x270df46: call   1eca790 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x270df4b: mov    rbp,rax
-    0x270df4e: cmp    r13,rbp
-    0x270df51: je     270df84
-    0x270df53: sub    rbp,r13
-    0x270df56: xor    ebx,ebx
-    0x270df58: lea    r12,[rsp+0x4]
-    0x270df5d: nop    DWORD PTR [rax]
-    0x270df60: movsx  eax,WORD PTR [r13+rbx*2+0x0]
-    0x270df66: cmp    eax,r15d
-    0x270df69: jne    270df7a
-    0x270df6b: mov    DWORD PTR [rsp+0x4],ebx
-    0x270df6f: mov    rdi,r14
-    0x270df72: mov    rsi,r12
-    0x270df75: call   1e01730 <Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::BuildingTypes&&)@plt>
-    0x270df7a: add    rbx,0x1
-    0x270df7e: add    rbp,0xfffffffffffffffe
-    0x270df82: jne    270df60
-    0x270df84: add    rsp,0x8
-    0x270df88: pop    rbx
-    0x270df89: pop    r12
-    0x270df8b: pop    r13
-    0x270df8d: pop    r14
-    0x270df8f: pop    r15
-    0x270df91: pop    rbp
-    0x270df92: ret
-    */
-    xp2::unimplemented(0x270df20);
+// Linux XP2 RVA 0x270df20
+void Buildings::GetBuildingsAtLocation(int plot, BuildingTypeArray& buildings) const {
+    for (unsigned i = 0; i < m_kValues.m_aiBuildingLoc.size(); ++i)
+        if (m_kValues.m_aiBuildingLoc[i] == plot) buildings.push_back(static_cast<GameCore::BuildingTypes>(i));
 }
 
 // XP2 pending 0x270dfa0

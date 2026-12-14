@@ -1,0 +1,21 @@
+rva	implementation	test	status	limits
+0x270dce0	GameCore::Cache::City::Buildings::Initialize	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Forwards both flags as false.
+0x270dcf0	GameCore::Cache::City::Buildings::Update	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Sync check precedes unconditional refresh.
+0x270dd20	GameCore::Cache::City::Buildings::Check	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Release Check fills a temporary without comparing the supplied values.
+0x270dd70	GameCore::Cache::City::Buildings::Fill	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Gather signed short locations then bool flags from the live interleaved CityBuilding entries in definition order.
+0x270ded0	GameCore::Cache::City::Buildings::GetNumBuildingsAtLocation	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Signed comparison includes negative locations.
+0x270df20	GameCore::Cache::City::Buildings::GetBuildingsAtLocation	tests/GameCore/Cache/city_snapshots.cpp live_buildings	implemented	Append matching definition indices without clearing output.
+0x2715650	GameCore::Cache::City::Districts::Initialize	tests/GameCore/Cache/city_snapshots.cpp live_districts	implemented	Copy ordered city IDs before counts regardless of flags.
+0x2715690	GameCore::Cache::City::Districts::Fill	tests/GameCore/Cache/city_snapshots.cpp live_districts	implemented	Pass the parent record to bind live district production and population, with the rule supplied explicitly. Unbound production is unsupported.
+0x27156d0	GameCore::Cache::City::Districts::Uninitialize	tests/GameCore/Cache/city_snapshots.cpp live_districts	implemented	Clear IDs only.
+0x27156e0	GameCore::Cache::City::Districts::Update	tests/GameCore/Cache/city_snapshots.cpp live_districts	implemented	Copy ordered city IDs before counts regardless of flags.
+0x2715c80	GameCore::Cache::City::Districts::Check	tests/GameCore/Cache/city_snapshots.cpp live_districts	implemented	Release Check fills a temporary without comparing the supplied values.
+0x271a7c0	GameCore::Cache::City::Instance::Fill	tests/GameCore/Cache/city_snapshots.cpp live_instance	implemented	Bound city yield calculations in native order, powered potential first. IncludeSteps is true per 0x28977d0. Simulator supplies raw components and bounds without localized step history.
+0x271aa30	GameCore::Cache::City::Instance::Check	tests/GameCore/Cache/city_snapshots.cpp live_instance	implemented	Release Check fills a temporary without comparing the supplied values.
+0x271abb0	GameCore::Cache::City::Instance::Fill	tests/GameCore/Cache/city_snapshots.cpp live_instance	implemented	Read identity location and original owner plus record ID and founding capital flag.
+0x271abe0	GameCore::Cache::City::Instance::Fill	tests/GameCore/Cache/city_snapshots.cpp live_instance	implemented	OnlyChanged is unused. Read transfer flag without inserting absent state and apply occupation penalty exemption.
+0x2720c40	GameCore::Cache::City::Trade::Initialize	tests/GameCore/Cache/city_snapshots.cpp live_trade	implemented	Clear active posts only before filling.
+0x2720c80	GameCore::Cache::City::Trade::Fill	tests/GameCore/Cache/city_snapshots.cpp live_trade	implemented	Explicit player roster and trade graph. Ever-alive slots only. Callback bodies 0x2721110 and 0x2721200 append before filling, outgoing first.
+0x2720de0	GameCore::Cache::City::Trade::Update	tests/GameCore/Cache/city_snapshots.cpp live_trade	implemented	Sync check before unconditional refill.
+0x2720e10	GameCore::Cache::City::Trade::Check	tests/GameCore/Cache/city_snapshots.cpp live_trade	implemented	Release Check fills a temporary without comparing the supplied values.
+0x2720ec0	GameCore::Cache::City::Trade::Fill	tests/GameCore/Cache/city_snapshots.cpp live_trade	implemented	Uses manager definition count and live signed Q8 endpoint calculations per yield, inheriting their rule coverage.

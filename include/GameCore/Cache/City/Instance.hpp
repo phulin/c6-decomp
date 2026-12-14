@@ -23,6 +23,8 @@
 #include <string>
 #include <vector>
 
+namespace c6::city_transfer { struct World; }
+
 namespace GameCore::Cache::City {
 
 // Implicit special members.
@@ -46,14 +48,10 @@ public:
     Instance();
     // XP2 declaration 0x271a5f0
     void Initialize(const GameCore::City::Instance * pkCity, bool bInitializeChildObjects);
-    // XP2 declaration 0x271a7c0
-    // DWARF: static void Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::City::Instance::Values & kValues);
-    static void Fill(const GameCore::City::Instance * pkCity, Values & kValues);
+    static void Fill(const GameCore::City::Instance* city, Values& values, const c6::city_transfer::World& transfers);
     // XP2 declaration 0x271a830
     void Update(const GameCore::City::Instance * pkCity, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x271aa30
-    // DWARF: static void Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues);
-    static void Check(const GameCore::City::Instance * pkCity, const Values & kValues);
+    static void Check(const GameCore::City::Instance* city, const Values&, const c6::city_transfer::World& transfers);
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x271ab50
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventData, bool bUpdateChildObjects);
@@ -61,10 +59,8 @@ public:
     void Update(const GameCore::Cache::CityBuildQueue::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x271ab90
     void Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kEventData, bool bUpdateChildObjects);
-    // XP2 declaration 0x271abb0
-    static void Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Constants1 * pkData);
-    // XP2 declaration 0x271abe0
-    static void Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Variants1 * pkData, bool bOnlyChanged);
+    static void Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Constants1* data);
+    static void Fill(const GameCore::City::Instance* city, GameCore::City::Reflection::Variants1* data, bool, const c6::city_transfer::World& transfers);
     // XP2 declaration 0x271ac50
     unsigned int GetDistrictID() const;
     // XP2 declaration 0x271ac90

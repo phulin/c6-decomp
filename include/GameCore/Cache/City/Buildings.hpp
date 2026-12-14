@@ -29,17 +29,11 @@ public:
     };
 
     Buildings(GameCore::Cache::City::Instance * pkParent);
-    // XP2 declaration 0x270dce0
-    void Initialize(const GameCore::City::Buildings * pkCityBuildings, bool bInitailizeChildObjects);
-    // XP2 declaration 0x270dcf0
-    void Update(const GameCore::City::Buildings * pkCityBuildings, bool bUpdateChildObjects, bool bSyncCheck);
+    void Initialize(const GameCore::City::Buildings* city, bool);
+    void Update(const GameCore::City::Buildings* city, bool, bool syncCheck);
 protected:
-    // XP2 declaration 0x270dd20
-    // DWARF: static void Check(const GameCore::City::Buildings * pkCityBuildings, const GameCore::Cache::City::Buildings::Values & kValues);
-    static void Check(const GameCore::City::Buildings * pkCityBuildings, const Values & kValues);
-    // XP2 declaration 0x270dd70
-    // DWARF: static void Fill(const GameCore::City::Buildings * pkCityBuildings, GameCore::Cache::City::Buildings::Values & kValues);
-    static void Fill(const GameCore::City::Buildings * pkCityBuildings, Values & kValues);
+    static void Check(const GameCore::City::Buildings* city, const Values&);
+    static void Fill(const GameCore::City::Buildings* city, Values& values);
 public:
     // XP2 declaration 0x270de00
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEntry, bool bUpdateChildObjects);
@@ -48,11 +42,8 @@ public:
     bool HasBuilding(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x270de90
     int GetBuildingLocation(GameCore::BuildingTypes eBuilding) const;
-    // XP2 declaration 0x270ded0
-    int GetNumBuildingsAtLocation(int iPlotIndex) const;
-    // XP2 declaration 0x270df20
-    // DWARF: void GetBuildingsAtLocation(int iPlotIndex, GameCore::Cache::City::Buildings::BuildingTypeArray & kBuildings) const;
-    void GetBuildingsAtLocation(int iPlotIndex, BuildingTypeArray & kBuildings) const;
+    int GetNumBuildingsAtLocation(int plot) const;
+    void GetBuildingsAtLocation(int plot, BuildingTypeArray& buildings) const;
     // XP2 declaration 0x270dfa0
     bool IsPillaged(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x270dfe0

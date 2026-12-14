@@ -1,14 +1,8 @@
 #include "GameCore/Cache/City/Buildings.hpp"
 
-// XP2 test 0x270dce0 Buildings::Initialize
-// XP2 test 0x270dcf0 Buildings::Update
-// XP2 test 0x270dd20 Buildings::Check
-// XP2 test 0x270dd70 Buildings::Fill
 // XP2 test 0x270de00 Buildings::Update
 // XP2 test 0x270de50 Buildings::HasBuilding
 // XP2 test 0x270de90 Buildings::GetBuildingLocation
-// XP2 test 0x270ded0 Buildings::GetNumBuildingsAtLocation
-// XP2 test 0x270df20 Buildings::GetBuildingsAtLocation
 // XP2 test 0x270dfa0 Buildings::IsPillaged
 // XP2 test 0x270dfe0 Buildings::GetNumGreatWorkSlots
 // XP2 test 0x270e060 Buildings::GetGreatWorkInSlot
