@@ -5,6 +5,7 @@
 #include "c6/found_city/found_city.hpp"
 #include "c6/map/instance.hpp"
 #include "c6/plot_yield/plot_yield.hpp"
+#include "c6/production_stream.hpp"
 #include "c6/turn.hpp"
 
 #include <algorithm>
@@ -778,6 +779,16 @@ void CityTurnManager::DoTurnActivate(const CityTurnInputs& inputs) const {
     state->power.DoTurnActivate({completion.buildings, state->queue, inputs.power});
 }
 
+// Linux XP2 RVA 0x28c8fe0
+void CityTurnManager::DoTurn() {}
+
+// Linux XP2 RVA 0x28c8ff0
+void CityTurnManager::DoTurnDeactivate() {
+    if (state) {
+        build_queue::DoTurnDeactivate(state->queue);
+    }
+}
+
 }  // namespace c6
 
 namespace c6 {
@@ -1305,31 +1316,6 @@ void CityTurnManager::Destruct() {
     0x28c8f20: ret
     */
     ::xp2::unimplemented(0x28c8f20);
-}
-
-// XP2 pending 0x28c8fe0
-void CityTurnManager::DoTurn() {
-    /* XP2 assembly
-    0x28c8fe0: ret
-    */
-    ::xp2::unimplemented(0x28c8fe0);
-}
-
-// XP2 pending 0x28c8ff0
-void CityTurnManager::DoTurnDeactivate() {
-    /* XP2 assembly
-    0x28c8ff0: push   rax
-    0x28c8ff1: mov    rdi,QWORD PTR [rdi]
-    0x28c8ff4: test   rdi,rdi
-    0x28c8ff7: je     28c9007
-    0x28c8ff9: call   1eace90 <GameCore::City::Instance::EditBuildQueue()@plt>
-    0x28c8ffe: mov    rdi,rax
-    0x28c9001: pop    rax
-    0x28c9002: jmp    1e1b110 <GameCore::City::BuildQueue::DoTurnDeactivate()@plt>
-    0x28c9007: pop    rax
-    0x28c9008: ret
-    */
-    ::xp2::unimplemented(0x28c8ff0);
 }
 
 } // namespace c6

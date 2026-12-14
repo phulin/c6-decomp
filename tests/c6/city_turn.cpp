@@ -823,6 +823,14 @@ void test_granary() {
           queue.GetConstructionPlot(monument) == center && queue.overflow_q8 == 1023 &&
           queue.GetCurrentBuildProgress() == 0 && !queue.pending_front && rng.calls == 1,
           "restore external order and carry in the live city before second activation");
+    owner.manager.DoTurn();
+    owner.manager.DoTurnDeactivate();
+    std::stringstream after_deactivation;
+    stream.Write(after_deactivation, queue);
+    check(after_deactivation.str() == next_save.str() && state.GetProjectProduction() &&
+          district.attacks_remaining == 0 && owner.trace.empty() &&
+          rng.calls == 1 && rng.seed == 0x41c67ea6,
+          "city turn and deactivation preserve the order and overflow until activation");
     game.activate(2);
     check(owner.trace == std::vector<std::string_view>{
               "culture", "identity", "citizens", "combat", "power", "transfer"},
@@ -909,6 +917,8 @@ void test_activation_guards() {
     CityTurnInputs inputs{completion, border, {}, {}};
     CityTurnManager manager;
     manager.DoTurnActivate(inputs);
+    manager.DoTurn();
+    manager.DoTurnDeactivate();
     CityTurnState state{city, queue, citizens};
     manager.state = &state;
     const auto reject = [&] {
@@ -1015,8 +1025,6 @@ int main() {
 
 // XP2 test 0x28c8f10 TurnManager::TurnManager
 // XP2 test 0x28c8f20 TurnManager::~TurnManager
-// XP2 test 0x28c8fe0 TurnManager::DoTurn
-// XP2 test 0x28c8ff0 TurnManager::DoTurnDeactivate
 
 // XP2 test 0x2921270 Combat::Combat
 // XP2 test 0x2921280 Combat::~Combat

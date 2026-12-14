@@ -460,16 +460,14 @@ struct CityTurnManager {
     void Initialize(found_city::Record&);
     void DoFoundCity();
     void DoTurnActivate(const CityTurnInputs& inputs) const;
+    void DoTurn();
+    void DoTurnDeactivate();
 
 public:
     // XP2 declaration 0x28c8f10
     static void Construct();
     // XP2 declaration 0x28c8f20
     void Destruct();
-    // XP2 declaration 0x28c8fe0
-    void DoTurn();
-    // XP2 declaration 0x28c8ff0
-    void DoTurnDeactivate();
 };
 
 }  // namespace c6
