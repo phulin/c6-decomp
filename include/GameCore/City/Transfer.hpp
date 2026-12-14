@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/StateVector.hpp"
 #include "GameCore/AI/ActionEvalVector.hpp"
 #include "GameCore/Message/Handle.hpp"
@@ -176,6 +177,7 @@ private:
         return value;
     }(); // 0x6188
     bool m_tradeWithHuman = false; // 0x61e8
+    TreeModifierList m_influenceModifiers; // 0x61f0
 public:
     const GameCore::Player::Diplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
@@ -343,9 +345,7 @@ public:
     GameCore::AI::DiplomaticPreference GetAllianceDesirability(GameCore::AllianceTypes alliance) const;
     bool GetTradeWithHuman() const;
     void ClearRequestedItems();
-    // XP2 declaration 0x208ec30
-    // DWARF: const Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> > & GetInfluenceModifiers() const;
-    const std::vector<GameCore::AI::ModifierAnalyzer> & GetInfluenceModifiers() const;
+    const TreeModifierList& GetInfluenceModifiers() const;
     // XP2 declaration 0x20a09a0
     GameCore::AI::ActionEvalVector & EditDiploActionEvaluators();
     // XP2 declaration 0x2112e60

@@ -2,6 +2,17 @@
 #include "DefinitionContext.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/DeclareWarEvaluator.hpp"
+#include "GameCore/AI/GrantInfluenceEvaluator.hpp"
+#include "GameCore/AI/JointWarEvaluator.hpp"
+#include "GameCore/AI/MinorCivWarEvaluator.hpp"
+#include "GameCore/AI/SurpriseWarEvaluator.hpp"
+#include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/DiplomaticStartState.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
@@ -795,6 +806,164 @@ void stockContact() {
     global.Uninitialize();
     f.game.player_lifecycle.diplomacy = nullptr;
     GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
+
+void warEvaluators() {
+    using namespace GameCore::AI;
+    using GameCore::FixedPoint;
+    using GameCore::WarTypes;
+    using GameCore::PlayerTypes;
+    namespace def = GameCore::Definition;
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    auto& actions = const_cast<def::DiplomaticActionCollection&>(GameCore::Definitions::GetDiplomaticActionDefinitions());
+    for (auto* name : {"DIPLOACTION_DECLARE_FORMAL_WAR", "DIPLOACTION_DECLARE_SURPRISE_WAR",
+                       "DIPLOACTION_DECLARE_WAR_MINOR_CIV", "DIPLOACTION_THIRD_PARTY_WAR"}) {
+        auto action = std::make_unique<def::DiplomaticAction>();
+        action->SetCollectionIndex(actions.GetCount());
+        action->SetDiplomaticActionType(name);
+        actions.push_back(std::move(action));
+    }
+    GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    global.Initialize();
+    global.m_valueHorizons = {10, 30, 50, 20};
+    f.game.lists.majors = {1, 2};
+    f.game.lists.minors = {0, 5};
+    GameCore::Game::DiplomaticRelations relations{6};
+    std::array<GameCore::Player::Diplomacy, 6> diplomacy;
+    for (int id : {0, 1, 2, 5}) {
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+        f.turns.players[id].valid = true;
+        f.turns.players[id].major = id == 1 || id == 2;
+        f.config.slots[id].level = f.turns.players[id].major ? init::major : Religion::minor_level;
+        f.config.slots[id].SetAsAI();
+        diplomacy[id].player = id;
+        relations.players[id] = &diplomacy[id];
+    }
+    auto& owner = f.game.players[0];
+    auto& other = f.game.players[5];
+    auto& major = f.game.players[1];
+    owner.ever_alive = true;
+    GrandStrategic strategy;
+    strategy.bind(owner);
+    auto targets = std::make_unique<Targets>();
+    owner.external_targets = targets.get();
+    Roster roster{f.source};
+    GameCore::Player::Influence influence, recipient;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, roster.grants.techs, roster.grants.treasury, f.culture, roster.grants.culture,
+                        influence, resources};
+    upkeep.diplomacy = &diplomacy[0];
+    roster.manager.upkeep = &upkeep;
+    diplomacy[0].alive_majors = {1, 2};
+    DismissalCommands::Player levy;
+    Influence::EnvoyOrders envoys{relations};
+    envoys.players.emplace(5, Influence::EnvoyPlayer{recipient, levy, Influence::Kind::minor});
+    envoys.alive = {0, 1, 2, 5};
+    f.game.GetSignals().envoys = &envoys;
+    auto& ai = owner.GetDiplomaticAI();
+    ai.Initialize(&owner);
+    other.m_pkDiplomaticAi = &f.world.diplomacy.at(5);
+    auto& preferences = ai.EditDiplomaticPreferences();
+    preferences.assign(4, -1);
+    const auto calls = f.gameplay.GetCallCount();
+    const auto seed = f.gameplay.GetSeed();
+    constexpr WarTypes formal{Diplomacy::War::formal};
+    constexpr WarTypes surprise{Diplomacy::War::surprise};
+    constexpr FixedPoint invalid{-9999};
+    check(DeclareWarEvaluator::Desirability(owner, other, &ai, formal) == invalid &&
+          SurpriseWarEvaluator::Desirability(owner, other, &ai, surprise) == invalid &&
+          MinorCivWarEvaluator::Desirability(owner, major, &ai) == invalid,
+          "disfavored action precedes the minor-war level gate");
+    f.config.slots[1].SetAsHuman();
+    ms_bForceDeclarWarWithHuman = true;
+    check(DeclareWarEvaluator::Desirability(owner, major, &ai, formal) == FixedPoint{20} &&
+          DeclareWarEvaluator::Desirability(owner, other, &ai, formal) == invalid,
+          "forced declaration bypasses preference only for a human opponent");
+    ms_bForceDeclarWarWithHuman = false;
+    preferences[0] = 1;
+    check(DeclareWarEvaluator::Desirability(owner, other, &ai, formal) == FixedPoint{0},
+          "favored declaration uses the fresh handler's zero value and penalties");
+    preferences[2] = 1;
+    check(MinorCivWarEvaluator::Desirability(owner, major, &ai) == FixedPoint{0},
+          "major target excluded after preference");
+    check(ThirdPartyWarEvaluator::Desirability(owner, other, &ai) == invalid &&
+          JointWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{0},
+          "no major war and no eligible early denouncement");
+    ai.OnHasMet(&owner, &major);
+    diplomacy[1].denounced_turn[0] = 1;
+    check(DeclareWarEvaluator::Desirability(owner, major, &ai, formal) == invalid &&
+          JointWarEvaluator::Desirability(owner, major, &ai) == FixedPoint{0} &&
+          JointWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{-4999.5f},
+          "contact caches the invalid war value, excludes the selected partner and halves negative joint value");
+    for (int id : {1, 2}) relations.war_types.at(relations.index(0, id)) = int(formal);
+    check(SurpriseWarEvaluator::Desirability(owner, major, &ai, surprise) == FixedPoint{-1} &&
+          SurpriseWarEvaluator::Desirability(owner, other, &ai, surprise) == invalid &&
+          ThirdPartyWarEvaluator::Desirability(owner, major, &ai) == invalid,
+          "major war count gate differs from disfavor and an enemy cannot join");
+    preferences[3] = 1;
+    check(ThirdPartyWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{10100},
+          "missing-state worth plus fifty for each active major war");
+    check(ValueManager::Value(surprise, 1, 5, owner, PlayerTypes{5}, false) == invalid,
+          "no known target preserves the invalid war value before costs");
+    preferences[1] = 1;
+    check(SurpriseWarEvaluator::Desirability(owner, other, &ai, formal) == FixedPoint{5},
+          "surprise war applies the threat floor even to an invalid target value");
+    relations.SetHasMet(0, 2, 1);
+    check(ValueManager::WarmongerCost(formal, 2, 0, owner, PlayerTypes{5}) == FixedPoint{0},
+          "met third party contributes a normalized zero");
+
+    const auto& mods = other.GetDiplomaticAI().GetInfluenceModifiers();
+    check(mods.empty() && ValueManager::InfluenceValue(3, 1, 0, 30, owner, other, &mods) == FixedPoint{0},
+          "unconfigured recipient has no trait benefits");
+    const auto grant = [&] { return GrantInfluenceEvaluator::Desirability(owner, other, &ai); };
+    check(grant() == FixedPoint{50} && GrantInfluenceEvaluator::Desirability(owner, major, &ai) == FixedPoint{0},
+          "unclaimed minor and major recipient");
+    f.turns.players[5].alive = false;
+    check(grant() == FixedPoint{0}, "dead city-state excluded");
+    f.turns.players[5].alive = true;
+    auto& received = envoys.players.at(5).received;
+    received[0] = 2;
+    received[1] = 4;
+    levy.suzerain = 1;
+    influence.tokens_to_give = 1;
+    influence.tokens_per_threshold = 1;
+    check(grant() == FixedPoint{0}, "tie does not displace suzerain");
+    ++influence.tokens_to_give;
+    check(grant() == FixedPoint{75} && MinorCivWarEvaluator::Desirability(owner, other, &ai) == invalid,
+          "projected lead earns influence, favored war retains unadjusted target value when behind");
+    received[0] = 4;
+    check(MinorCivWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{0},
+          "favored attack is suppressed at two or more tokens tied for the lead");
+    preferences[2] = 0;
+    received[0] = 1;
+    relations.alliance_types.at(relations.index(0, 1)) = 0;
+    check(MinorCivWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{-800},
+          "allied suzerain clears the war value before subtracting the penalty");
+    relations.alliance_types.at(relations.index(0, 1)) = -1;
+    relations.SetHasDeclaredFriendship(0, 1, true, 1);
+    check(MinorCivWarEvaluator::Desirability(owner, other, &ai) == FixedPoint{-10199},
+          "friendship adds two hundred to lost influence without clearing the war value");
+    levy.suzerain = 0;
+    check(grant() == FixedPoint{0}, "no bonus for defending own suzerainty");
+    check(DeclareWarEvaluator::Cost(owner, other, &ai, formal) == FixedPoint{0} &&
+          SurpriseWarEvaluator::Cost(owner, other, &ai, surprise) == FixedPoint{0} &&
+          MinorCivWarEvaluator::Cost(owner, other, &ai) == FixedPoint{0} &&
+          JointWarEvaluator::Cost(owner, other, &ai) == FixedPoint{0} &&
+          ThirdPartyWarEvaluator::Cost(owner, other, &ai) == FixedPoint{0} &&
+          GrantInfluenceEvaluator::Cost(owner, other, &ai) == FixedPoint{0},
+          "all six contact costs are zero");
+    check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+          "contact scores do not advance gameplay RNG");
+    f.game.GetSignals().envoys = nullptr;
+    roster.manager.upkeep = nullptr;
+    owner.external_targets = nullptr;
+    other.m_pkDiplomaticAi = nullptr;
+    ai.Uninitialize();
+    global.Uninitialize();
 }
 
 void occupation() {
@@ -3435,6 +3604,7 @@ int main() {
         checkProposePeaceEvaluator();
         diplomaticValues();
         stockContact();
+        warEvaluators();
         occupation();
         palace_works();
         transfer_snapshots();
@@ -3546,7 +3716,6 @@ int main() {
 // XP2 test 0x208eb70 Diplomatic::GetAllianceDesirability
 // XP2 test 0x208ebe0 Diplomatic::GetTradeWithHuman
 // XP2 test 0x208ec00 Diplomatic::ClearRequestedItems
-// XP2 test 0x208ec30 Diplomatic::GetInfluenceModifiers
 // XP2 test 0x20a09a0 Diplomatic::EditDiploActionEvaluators
 // XP2 test 0x2112e60 Diplomatic::EditAlliancePreferences
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor

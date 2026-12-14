@@ -6,9 +6,7 @@ namespace GameCore::AI {
 
 class JointWarEvaluator {
 public:
-    // XP2 declaration 0x2088990
     static GameCore::FixedPoint Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic *);
-    // XP2 declaration 0x20889a0
     static GameCore::FixedPoint Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo);
     // XP2 declaration 0x2088bb0
     static bool IsReady(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, bool);

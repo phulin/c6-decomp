@@ -1,109 +1,28 @@
 #include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
 
+#include "GameCore/AI/WarEvaluation.hpp"
+#include "GameCore/AI/DiploActions/Functions.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20892a0
-GameCore::FixedPoint ThirdPartyWarEvaluator::Cost(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic *) {
-    /* XP2 assembly
-    0x20892a0: push   rbx
-    0x20892a1: mov    rbx,rdi
-    0x20892a4: xor    esi,esi
-    0x20892a6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20892ab: mov    rax,rbx
-    0x20892ae: pop    rbx
-    0x20892af: ret
-    */
-    xp2::unimplemented(0x20892a0);
+// Linux XP2 RVA 0x20892a0
+GameCore::FixedPoint ThirdPartyWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
+    return 0;
 }
 
-// XP2 pending 0x20892b0
+// Linux XP2 RVA 0x20892b0
 GameCore::FixedPoint ThirdPartyWarEvaluator::Desirability(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & other, const GameCore::AI::Diplomatic * diplo) {
-    /* XP2 assembly
-    0x20892b0: push   rbp
-    0x20892b1: push   r15
-    0x20892b3: push   r14
-    0x20892b5: push   r13
-    0x20892b7: push   r12
-    0x20892b9: push   rbx
-    0x20892ba: sub    rsp,0x18
-    0x20892be: mov    r14,rcx
-    0x20892c1: mov    r15,rdx
-    0x20892c4: mov    rbx,rsi
-    0x20892c7: mov    r13,rdi
-    0x20892ca: mov    rdi,rbx
-    0x20892cd: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x20892d2: mov    rdi,rax
-    0x20892d5: call   1e4d620 <GameCore::Player::Diplomacy::NumMajorCivWars() const@plt>
-    0x20892da: test   eax,eax
-    0x20892dc: je     20892ff
-    0x20892de: mov    rdi,rbx
-    0x20892e1: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x20892e6: mov    r12,rax
-    0x20892e9: mov    rdi,r15
-    0x20892ec: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20892f1: mov    rdi,r12
-    0x20892f4: mov    esi,eax
-    0x20892f6: call   1fb8b98 <GameCore::Player::Diplomacy::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x20892fb: test   al,al
-    0x20892fd: je     208930e
-    0x20892ff: mov    rsi,QWORD PTR [rip+0x1a83082]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x2089306: mov    rdi,r13
-    0x2089309: jmp    20893be
-    0x208930e: mov    rbp,QWORD PTR [rip+0x1a81773]        # 3b0aa88 <GameCore::AI::INDEX_DIPLOACTION_THIRD_PARTY_WAR-0xf5f10>
-    0x2089315: mov    r8d,DWORD PTR [rbp+0x0]
-    0x2089319: lea    r12,[rsp+0x10]
-    0x208931e: mov    rdi,r12
-    0x2089321: mov    rsi,rbx
-    0x2089324: mov    rdx,r15
-    0x2089327: mov    rcx,r14
-    0x208932a: call   1f69890 <GameCore::AI::DiploActions::GetActionWorth(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions)@plt>
-    0x208932f: mov    rdi,rbx
-    0x2089332: call   1ec5310 <GameCore::Player::Instance::GetDiplomacy() const@plt>
-    0x2089337: mov    rdi,rax
-    0x208933a: call   1e4d620 <GameCore::Player::Diplomacy::NumMajorCivWars() const@plt>
-    0x208933f: imul   esi,eax,0x32
-    0x2089342: lea    rbx,[rsp+0x8]
-    0x2089347: mov    rdi,rbx
-    0x208934a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x208934f: mov    rdi,r12
-    0x2089352: mov    rsi,rbx
-    0x2089355: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x208935a: mov    r8d,DWORD PTR [rbp+0x0]
-    0x208935e: mov    DWORD PTR [rsp],0x1
-    0x2089365: lea    rbx,[rsp+0x8]
-    0x208936a: mov    r9d,0x2
-    0x2089370: mov    rdi,rbx
-    0x2089373: mov    rdx,r15
-    0x2089376: mov    rcx,r14
-    0x2089379: call   1f46f80 <GameCore::AI::DiploActions::GetThreatValue(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions, GameCore::AI::DiploActions::ActionScaling, bool)@plt>
-    0x208937e: mov    rdi,r12
-    0x2089381: mov    rsi,rbx
-    0x2089384: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x2089389: mov    r8d,DWORD PTR [rbp+0x0]
-    0x208938d: mov    DWORD PTR [rsp],0x1
-    0x2089394: lea    rbx,[rsp+0x8]
-    0x2089399: mov    r9d,0x1
-    0x208939f: mov    rdi,rbx
-    0x20893a2: mov    rdx,r15
-    0x20893a5: mov    rcx,r14
-    0x20893a8: call   1f866a0 <GameCore::AI::DiploActions::GetTrustValue(GameCore::Player::Instance const&, GameCore::Player::Instance const&, GameCore::AI::Diplomatic const*, GameCore::AI::DiplomaticActions, GameCore::AI::DiploActions::ActionScaling, bool)@plt>
-    0x20893ad: mov    rdi,r12
-    0x20893b0: mov    rsi,rbx
-    0x20893b3: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x20893b8: mov    rdi,r13
-    0x20893bb: mov    rsi,r12
-    0x20893be: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20893c3: mov    rax,r13
-    0x20893c6: add    rsp,0x18
-    0x20893ca: pop    rbx
-    0x20893cb: pop    r12
-    0x20893cd: pop    r13
-    0x20893cf: pop    r14
-    0x20893d1: pop    r15
-    0x20893d3: pop    rbp
-    0x20893d4: ret
-    */
-    xp2::unimplemented(0x20892b0);
+    namespace eval = Simulation::WarEvaluation;
+    const auto* diplomacy = owner.GetDiplomacy();
+    const auto* relations = eval::Relations(owner);
+    if (!diplomacy || !relations || !diplomacy->NumMajorCivWars(*relations) ||
+        eval::AtWar(owner, other.GetID(), relations)) return eval::invalid;
+    const auto action = GlobalAi::Get().indices.DIPLOACTION_THIRD_PARTY_WAR;
+    auto value = DiploActions::GetActionWorth(owner, other, diplo, action);
+    value += FixedPoint{50 * diplomacy->NumMajorCivWars(*relations)};
+    value += DiploActions::GetThreatValue(owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);
+    value += DiploActions::GetTrustValue(owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+    return value;
 }
 
 // XP2 pending 0x20893e0

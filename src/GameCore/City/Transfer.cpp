@@ -14,6 +14,8 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Unit/RockBand.hpp"
@@ -2670,8 +2672,8 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
     m_warEndedSignal.Unsubscribe();
     m_denouncementHandle.Unsubscribe();
     m_denouncementEndedHandle.Unsubscribe();
-    if (player->GetLevel(game.config) == Simulation::Initialization::barbarian ||
-        !GlobalAi::HasAiPersonality(player)) return;
+    if (!GlobalAi::HasAiPersonality(player) ||
+        player->GetLevel(game.config) == Simulation::Initialization::barbarian) return;
     if (Context::Globals::GetDefinitions()) {
         const auto leader = GlobalAi::GetLeaderType(player);
         if (leader == LeaderTypes{-1}) {
@@ -2681,6 +2683,26 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
             active->GetGlobalAi().GetDiploActionHandler().ExecuteLeaderQuery(
                 EditDiplomaticPreferences(), row->GetLeaderType(),
                 CivilizationTypes{player->GetCivilizationType(game.config)}, HandicapTypes{player->difficulty});
+            // 0x205c492..0x205c607. Count each matching trait modifier only once.
+            const auto* tags = active->effects ? Context::Globals::GetTags() : nullptr;
+            if (tags) {
+                const auto definitions = active->effects->GetDatabaseUtility().GetModifierDefinitions(
+                    GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql(), row->GetLeaderType());
+                const auto& requirements = active->effects->GetRequirementSystem();
+                auto& analyzer = active->GetGlobalAi().GetEffectAnalyzer();
+                m_influenceModifiers.reserve(definitions.size());
+                for (const auto& definition : definitions) {
+                    auto set = requirements.GetRequirementSetDefinition(definition->subject_set);
+                    if (!set) continue;
+                    for (const auto& id : set->GetRequirements()) {
+                        const auto leaf = requirements.GetRequirementDefinition(id);
+                        if (!leaf || !tags->HasTag(leaf->GetTypeId(), "INFLUENCE_REQUIREMENT")) continue;
+                        analyzer.InitializeModifierAnalysis(std::make_shared<Simulation::Modifiers::DefinitionRef>(definition),
+                                                            m_influenceModifiers.emplace_back());
+                        break;
+                    }
+                }
+            }
         }
     }
     if (game.config.IsWorldBuilderEditor()) return;
@@ -4207,6 +4229,7 @@ void Diplomatic::Uninitialize() {
     for (auto& handler : m_diploActionEvaluator.m_value) handler.Uninitialize();
     m_diplomaticStates.m_value.Uninitialize();
     m_diploActionEvaluator.m_value.Uninitialize();
+    m_influenceModifiers.clear();
     m_diplomaticScores.m_value.clear();
     m_baseDiploScores.m_value.clear();
     m_visibleScores.m_value.clear();
@@ -13934,13 +13957,9 @@ void Diplomatic::ClearRequestedItems() {
     m_requestedItems.edit().clear();
 }
 
-// XP2 pending 0x208ec30
-const std::vector<GameCore::AI::ModifierAnalyzer> & Diplomatic::GetInfluenceModifiers() const {
-    /* XP2 assembly
-    0x208ec30: lea    rax,[rdi+0x61f0]
-    0x208ec37: ret
-    */
-    ::xp2::unimplemented(0x208ec30);
+// Linux XP2 RVA 0x208ec30
+const TreeModifierList& Diplomatic::GetInfluenceModifiers() const {
+    return m_influenceModifiers;
 }
 
 // XP2 pending 0x20a09a0

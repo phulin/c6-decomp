@@ -1,3 +1,4 @@
+#include "GameCore/AI/WarEvaluation.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
@@ -12183,73 +12184,14 @@ FixedPoint ValueManager::CityCaptureValue(const Player::CityID& city, FixedPoint
     return FixedPoint::FromRaw(std::max(add(value.raw, warScore.raw), 0));
 }
 
-// XP2 pending 0x21cf190
+// Linux XP2 RVA 0x21cf190
 GameCore::FixedPoint ValueManager::Value(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
-    /* XP2 assembly
-    0x21cf190: push   rbp
-    0x21cf191: push   r15
-    0x21cf193: push   r14
-    0x21cf195: push   r13
-    0x21cf197: push   r12
-    0x21cf199: push   rbx
-    0x21cf19a: sub    rsp,0x28
-    0x21cf19e: mov    r14d,r9d
-    0x21cf1a1: mov    r15,r8
-    0x21cf1a4: mov    r13,rdx
-    0x21cf1a7: mov    r12d,esi
-    0x21cf1aa: mov    rbx,rdi
-    0x21cf1ad: lea    rbp,[rsp+0x20]
-    0x21cf1b2: mov    rdi,rbp
-    0x21cf1b5: mov    rsi,r13
-    0x21cf1b8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cf1bd: mov    rdi,rbx
-    0x21cf1c0: mov    rsi,rbp
-    0x21cf1c3: mov    rcx,r15
-    0x21cf1c6: mov    r8d,r14d
-    0x21cf1c9: call   1e7f670 <GameCore::AI::ValueManager::WarValue(FixedPointT<8u>, int, GameCore::Player::Instance const&, GameCore::PlayerTypes)@plt>
-    0x21cf1ce: mov    rsi,QWORD PTR [rip+0x193d1b3]        # 3b0c388 <GameCore::AI::ValueManager::INVALID_PV+0xcd9208>
-    0x21cf1d5: mov    rdi,rbx
-    0x21cf1d8: call   1f2e9f0 <FixedPointT<8u>::operator!=(FixedPointT<8u> const&) const@plt>
-    0x21cf1dd: test   al,al
-    0x21cf1df: je     21cf245
-    0x21cf1e1: mov    al,BYTE PTR [rsp+0x60]
-    0x21cf1e5: test   al,al
-    0x21cf1e7: jne    21cf245
-    0x21cf1e9: lea    rdi,[rsp+0x18]
-    0x21cf1ee: mov    rsi,r13
-    0x21cf1f1: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cf1f6: lea    rbp,[rsp+0x8]
-    0x21cf1fb: mov    rdi,rbp
-    0x21cf1fe: mov    rcx,r15
-    0x21cf201: mov    r8d,r14d
-    0x21cf204: call   1fa0ef0 <GameCore::AI::ValueManager::WarCost(FixedPointT<8u>, int, GameCore::Player::Instance const&, GameCore::PlayerTypes)@plt>
-    0x21cf209: mov    rdi,rbx
-    0x21cf20c: mov    rsi,rbp
-    0x21cf20f: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cf214: cmp    r12d,0xffffffff
-    0x21cf218: je     21cf245
-    0x21cf21a: lea    rdi,[rsp+0x10]
-    0x21cf21f: mov    rsi,r13
-    0x21cf222: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21cf227: lea    rbp,[rsp+0x8]
-    0x21cf22c: mov    rdi,rbp
-    0x21cf22f: mov    r8,r15
-    0x21cf232: mov    r9d,r14d
-    0x21cf235: call   1f221d0 <GameCore::AI::ValueManager::WarmongerCost(GameCore::WarTypes, FixedPointT<8u>, int, GameCore::Player::Instance const&, GameCore::PlayerTypes)@plt>
-    0x21cf23a: mov    rdi,rbx
-    0x21cf23d: mov    rsi,rbp
-    0x21cf240: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21cf245: mov    rax,rbx
-    0x21cf248: add    rsp,0x28
-    0x21cf24c: pop    rbx
-    0x21cf24d: pop    r12
-    0x21cf24f: pop    r13
-    0x21cf251: pop    r14
-    0x21cf253: pop    r15
-    0x21cf255: pop    rbp
-    0x21cf256: ret
-    */
-    ::xp2::unimplemented(0x21cf190);
+    auto value = WarValue(discountRate, startTurn, player, opponent);
+    if (value.raw != Simulation::AICities::invalid_value && !ignoreCosts) {
+        value += WarCost(discountRate, startTurn, player, opponent);
+        if (war != WarTypes{-1}) value += WarmongerCost(war, discountRate, startTurn, player, opponent);
+    }
+    return value;
 }
 
 // Linux XP2 RVA 0x21cf260
@@ -16047,170 +15989,38 @@ GameCore::FixedPoint ValueManager::WarCost(GameCore::FixedPoint discountRate, in
     return cost;
 }
 
-// XP2 pending 0x21d3430
+// Linux XP2 RVA 0x21d3430
 GameCore::FixedPoint ValueManager::WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
-    /* XP2 assembly
-    0x21d3430: push   rbp
-    0x21d3431: push   r15
-    0x21d3433: push   r14
-    0x21d3435: push   r13
-    0x21d3437: push   r12
-    0x21d3439: push   rbx
-    0x21d343a: sub    rsp,0x18
-    0x21d343e: mov    r13d,r9d
-    0x21d3441: mov    r12,r8
-    0x21d3444: xor    esi,esi
-    0x21d3446: mov    QWORD PTR [rsp+0x8],rdi
-    0x21d344b: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d3450: call   1f58e90 <GameCore::Game::DiplomaticRelations::Get()@plt>
-    0x21d3455: mov    r15,rax
-    0x21d3458: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x21d345d: mov    rdi,rax
-    0x21d3460: call   1f67580 <GameCore::Player::Manager::GetAliveMajorIDs() const@plt>
-    0x21d3465: mov    r14,rax
-    0x21d3468: mov    rdi,r14
-    0x21d346b: call   1e93750 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x21d3470: mov    rbp,rax
-    0x21d3473: mov    rdi,r14
-    0x21d3476: call   1e53530 <eastl::vector<GameCore::PlayerTypes, eastl::fixed_vector_allocator<4ul, 65ul, 4ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x21d347b: mov    rbx,rax
-    0x21d347e: cmp    rbp,rbx
-    0x21d3481: je     21d350d
-    0x21d3487: nop    WORD PTR [rax+rax*1+0x0]
-    0x21d3490: mov    r14d,DWORD PTR [rbp+0x0]
-    0x21d3494: mov    rdi,r12
-    0x21d3497: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d349c: cmp    r14d,r13d
-    0x21d349f: je     21d3504
-    0x21d34a1: cmp    r14d,eax
-    0x21d34a4: je     21d3504
-    0x21d34a6: mov    rdi,r12
-    0x21d34a9: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d34ae: mov    rdi,r15
-    0x21d34b1: mov    esi,eax
-    0x21d34b3: mov    edx,r14d
-    0x21d34b6: call   1f55760 <GameCore::Game::DiplomaticRelations::HasMet(GameCore::PlayerTypes, GameCore::PlayerTypes) const@plt>
-    0x21d34bb: test   al,al
-    0x21d34bd: je     21d3504
-    0x21d34bf: xor    esi,esi
-    0x21d34c1: mov    r14,rsp
-    0x21d34c4: mov    rdi,r14
-    0x21d34c7: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d34cc: mov    rax,QWORD PTR [rip+0x194e7cd]        # 3b21ca0 <GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS-0xdeab8>
-    0x21d34d3: mov    edx,DWORD PTR [rax]
-    0x21d34d5: mov    r14,rbx
-    0x21d34d8: mov    rbx,r15
-    0x21d34db: lea    r15,[rsp+0x10]
-    0x21d34e0: mov    rdi,r15
-    0x21d34e3: mov    rsi,rsp
-    0x21d34e6: mov    rcx,r12
-    0x21d34e9: mov    r8d,r13d
-    0x21d34ec: call   1edd2c0 <GameCore::AI::ValueManager::NormalizePseudoYields(FixedPointT<8u>, GameCore::PseudoYieldTypes, GameCore::Player::Instance const*, GameCore::PlayerTypes)@plt>
-    0x21d34f1: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21d34f6: mov    rsi,r15
-    0x21d34f9: mov    r15,rbx
-    0x21d34fc: mov    rbx,r14
-    0x21d34ff: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d3504: add    rbp,0x4
-    0x21d3508: cmp    rbx,rbp
-    0x21d350b: jne    21d3490
-    0x21d350d: mov    rax,QWORD PTR [rsp+0x8]
-    0x21d3512: add    rsp,0x18
-    0x21d3516: pop    rbx
-    0x21d3517: pop    r12
-    0x21d3519: pop    r13
-    0x21d351b: pop    r14
-    0x21d351d: pop    r15
-    0x21d351f: pop    rbp
-    0x21d3520: ret
-    */
-    ::xp2::unimplemented(0x21d3430);
+    FixedPoint cost{0};
+    const auto* relations = Simulation::WarEvaluation::Relations(player);
+    if (!relations) return cost;
+    for (const int major : player.game->GetAliveMajorIDs()) {
+        if (major == static_cast<int>(opponent) || major == player.GetID() ||
+            !relations->valid(std::min(player.GetID(), major)) || !relations->HasMet(player.GetID(), major)) continue;
+        // XP2 passes a literal zero at 0x21d34bf, independently of the war type.
+        cost += NormalizePseudoYields(0, PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_DIPLOMATIC_BONUS")},
+                                      &player, opponent);
+    }
+    return cost;
 }
 
-// XP2 pending 0x21d35e0
+// Linux XP2 RVA 0x21d35e0
 GameCore::FixedPoint ValueManager::InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ModList * mods) {
-    /* XP2 assembly
-    0x21d35e0: push   rbp
-    0x21d35e1: push   r15
-    0x21d35e3: push   r14
-    0x21d35e5: push   r13
-    0x21d35e7: push   r12
-    0x21d35e9: push   rbx
-    0x21d35ea: sub    rsp,0x118
-    0x21d35f1: mov    rbp,r9
-    0x21d35f4: mov    r13d,r8d
-    0x21d35f7: mov    ebx,ecx
-    0x21d35f9: mov    QWORD PTR [rsp+0x18],rdx
-    0x21d35fe: mov    r15d,esi
-    0x21d3601: mov    r12,rdi
-    0x21d3604: mov    r14,QWORD PTR [rsp+0x150]
-    0x21d360c: mov    rdi,r14
-    0x21d360f: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d3614: mov    rdi,rbp
-    0x21d3617: mov    esi,eax
-    0x21d3619: call   1f09ab0 <GameCore::Player::Instance::IsAtWarWith(GameCore::PlayerTypes) const@plt>
-    0x21d361e: test   al,al
-    0x21d3620: je     21d3631
-    0x21d3622: xor    esi,esi
-    0x21d3624: mov    rdi,r12
-    0x21d3627: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d362c: jmp    21d36e0
-    0x21d3631: lea    rdi,[rsp+0x8]
-    0x21d3636: xor    esi,esi
-    0x21d3638: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21d363d: lea    rdi,[rsp+0x38]
-    0x21d3642: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21d3647: mov    DWORD PTR [rsp+0xec],ebx
-    0x21d364e: mov    DWORD PTR [rsp+0xf0],r13d
-    0x21d3656: mov    QWORD PTR [rsp+0xb8],rbp
-    0x21d365e: mov    rdi,r14
-    0x21d3661: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21d3666: mov    rbx,QWORD PTR [rsp+0x158]
-    0x21d366e: mov    DWORD PTR [rsp+0x78],eax
-    0x21d3672: mov    DWORD PTR [rsp+0x40],r15d
-    0x21d3677: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21d367c: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x21d3681: movss  DWORD PTR [rsp+0xf4],xmm0
-    0x21d368a: test   rbx,rbx
-    0x21d368d: je     21d36c9
-    0x21d368f: lea    rdi,[rsp+0x20]
-    0x21d3694: call   1e2b250 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d3699: lea    rdi,[rsp+0x10]
-    0x21d369e: lea    rsi,[rsp+0x38]
-    0x21d36a3: lea    rcx,[rsp+0x20]
-    0x21d36a8: mov    rdx,rbx
-    0x21d36ab: call   1f800a0 <GameCore::AI::ValueManager::ModifierValue(GameCore::AI::GameModifierAnalysis&, Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1u, 0u> > const&, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x21d36b0: lea    rdi,[rsp+0x8]
-    0x21d36b5: lea    rsi,[rsp+0x10]
-    0x21d36ba: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x21d36bf: lea    rdi,[rsp+0x20]
-    0x21d36c4: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d36c9: lea    rsi,[rsp+0x8]
-    0x21d36ce: mov    rdi,r12
-    0x21d36d1: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d36d6: lea    rdi,[rsp+0x38]
-    0x21d36db: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d36e0: mov    rax,r12
-    0x21d36e3: add    rsp,0x118
-    0x21d36ea: pop    rbx
-    0x21d36eb: pop    r12
-    0x21d36ed: pop    r13
-    0x21d36ef: pop    r14
-    0x21d36f1: pop    r15
-    0x21d36f3: pop    rbp
-    0x21d36f4: ret
-    0x21d36f5: mov    rbx,rax
-    0x21d36f8: lea    rdi,[rsp+0x20]
-    0x21d36fd: call   1e19810 <Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d3702: jmp    21d3709
-    0x21d3704: jmp    21d3706
-    0x21d3706: mov    rbx,rax
-    0x21d3709: lea    rdi,[rsp+0x38]
-    0x21d370e: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x21d3713: mov    rdi,rbx
-    0x21d3716: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x21d35e0);
+    const auto* relations = Simulation::WarEvaluation::Relations(player);
+    if (Simulation::WarEvaluation::AtWar(player, recipient.GetID(), relations)) return 0;
+    FixedPoint value{0};
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.Player = &player;
+    analysis.Opponent = PlayerTypes{recipient.GetID()};
+    analysis.Count = numTokens;
+    analysis.DiscountRate = discountRate.raw / 256.0f;
+    if (mods) {
+        AiMapChanges changes;
+        value += ModifierValue(analysis, *mods, changes);
+    }
+    return value;
 }
 
 // Linux XP2 RVA 0x21d3720
