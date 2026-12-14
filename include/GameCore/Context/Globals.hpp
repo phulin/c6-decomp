@@ -16,7 +16,6 @@ public:
     static GameCore::Game::Instance * EditGame();
     static GameCore::Configuration::Game::Instance * EditConfiguration();
     static GameCore::Context::Instance * EditContext();
-    // XP2 declaration 0x290b8a0
     static const GameCore::Map::Instance * GetMap();
     // XP2 declaration 0x290b8b0
     static GameCore::Map::Instance * EditMap();

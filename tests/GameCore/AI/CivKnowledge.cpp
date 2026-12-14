@@ -1,6 +1,5 @@
 #include "GameCore/AI/CivKnowledge.hpp"
 
-// XP2 test 0x1fcd160 CivKnowledge::NumKnownCamps
 // XP2 test 0x1fe5730 CivKnowledge::GetAverageYield
 // XP2 test 0x1fe5760 CivKnowledge::GetYieldError
 // XP2 test 0x1ffd320 CivKnowledge::Write
@@ -12,12 +11,9 @@
 // XP2 test 0x2000e90 CivKnowledge::GenerateCalculatedValues
 // XP2 test 0x2000fb0 CivKnowledge::DestroyCity
 // XP2 test 0x2001130 CivKnowledge::UpdateWonder
-// XP2 test 0x2001230 CivKnowledge::UpdateUnit
-// XP2 test 0x20012b0 CivKnowledge::UpdateBarbarianCamp
 // XP2 test 0x2001370 CivKnowledge::IntroducePlayer
 // XP2 test 0x20013a0 CivKnowledge::RemovePlayer
 // XP2 test 0x2001490 CivKnowledge::IsAnyoneBuilding
-// XP2 test 0x2001520 CivKnowledge::GetNumKnownUnits
 // XP2 test 0x2001890 CivKnowledge::GetFullArmyAt
 // XP2 test 0x20019e0 CivKnowledge::GetFullArmyIn
 // XP2 test 0x2001b60 CivKnowledge::GetArmyStrength
@@ -28,10 +24,8 @@
 // XP2 test 0x2002030 CivKnowledge::GetPlayerKnowledge
 // XP2 test 0x2002070 CivKnowledge::LogCivKnowledge
 // XP2 test 0x20039c0 CivKnowledge::GetKnownCities
-// XP2 test 0x2004220 CivKnowledge::GetArmyKnowledge
 // XP2 test 0x206dfa0 CivKnowledge::GetWarKnowledge
 // XP2 test 0x20bd100 CivKnowledge::GetTotalHostileArmiesOfType
-// XP2 test 0x2167530 CivKnowledge::GetKnownBarbCamps
 // XP2 test 0x21aca50 CivKnowledge::EditWarKnowledge
 // XP2 test 0x21b0ed0 CivKnowledge::operator=
 // XP2 test 0x21d6870 CivKnowledge::GetTradeKnowledge

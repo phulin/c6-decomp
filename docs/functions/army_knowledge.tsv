@@ -1,0 +1,28 @@
+rva	implementation	test	status	limits	assembly
+0x290b8a0	GameCore::Context::Globals::GetMap	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Simulator game and map are reached through the current context stream. Null without a context.	-
+0x1ffec50	GameCore::AI::ArmyKnowledge::Initialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Resize to the current definition count, preserving surviving buckets.	-
+0x1ffec80	GameCore::AI::ArmyKnowledge::IncrementTurn	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Increment unsigned age, erasing in place when the previous age was at least 21.	-
+0x1ffed10	GameCore::AI::ArmyKnowledge::AddUnit	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	DWARF CivKnowledge.h UnitInfo and AddUnit use IDType. Calls at 0x2001291 and 0x2001a95 resolve unit, area and region IDs to unsigned int. First full ID match in the type bucket. Live plot area required, absent region gives UINT32_MAX. Negative type defensively rejected outside the native valid domain.	-
+0x1ffeee0	GameCore::AI::ArmyKnowledge::operator[]	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Zero for missing type.	-
+0x1ffef20	GameCore::AI::ArmyKnowledge::GetUnit	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Full ID or UINT32_MAX for either out-of-bounds index.	-
+0x1ffef80	GameCore::AI::ArmyKnowledge::At	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Inclusive unsigned age and distance, requires current map.	-
+0x1fff100	GameCore::AI::ArmyKnowledge::UnitsIn	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Exact area OR region match, including sentinel. Invalid type preserves destination.	-
+0x1fff1a0	GameCore::AI::ArmyKnowledge::Units	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Replace output in stored order. Invalid type leaves output intact.	-
+0x1fff230	GameCore::AI::ArmyKnowledge::Reset	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Clear sightings, retaining type buckets.	-
+0x20bcfb0	GameCore::AI::ArmyKnowledge::size	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Count type buckets.	-
+0x20f3390	GameCore::AI::ArmyKnowledge::begin	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First bucket.	-
+0x20f33a0	GameCore::AI::ArmyKnowledge::end	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	One past final bucket.	-
+0x21b1010	GameCore::AI::ArmyKnowledge::operator=	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Deep copy nested lists, including self assignment.	-
+0x1fff470	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Invalid location, zero age and absent guard.	-
+0x1fff490	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy coordinates without sampling defenders.	-
+0x1fff4b0	GameCore::AI::BarbarianKnowledge::IncrementTurn	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Wrapping 32-bit age.	-
+0x1fff4c0	GameCore::AI::BarbarianKnowledge::UpdateCamp	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Existing defender selection at 0x28c9e70 uses the live layer zero roster and movement records, no attacker, unrestricted owner, flags 1. Retains stored location. Requires synchronized movement records.	-
+0x20043a0	GameCore::AI::BarbarianKnowledge::~BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	No owned resources.	-
+0x2008550	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy coordinates, age and guard.	-
+0x2167540	GameCore::AI::BarbarianKnowledge::GetLocation	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Reference to stored coordinates.	-
+0x1fcd160	GameCore::AI::CivKnowledge::NumKnownCamps	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Current camp count.	-
+0x2001230	GameCore::AI::CivKnowledge::UpdateUnit	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Validate coordinates before accessing the owner bucket. Assumes initialized participant. Automatic sight dispatch and CivKnowledge turn orchestration remain pending.	-
+0x20012b0	GameCore::AI::CivKnowledge::UpdateBarbarianCamp	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First coordinate match (predicate 0x2002410), otherwise append before sampling.	-
+0x2001520	GameCore::AI::CivKnowledge::GetNumKnownUnits	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Use the specified player and unit type.	-
+0x2004220	GameCore::AI::CivKnowledge::GetArmyKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Reference to the participant army.	-
+0x2167530	GameCore::AI::CivKnowledge::GetKnownBarbCamps	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Reference to the camp list.	-

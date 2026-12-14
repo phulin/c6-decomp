@@ -45,7 +45,7 @@ rva	implementation	test	status	limits	assembly
 0x1fffcb0	GameCore::AI::TradeKnowledge::~TradeKnowledge	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Default member cleanup releases the populated best trade city.	-
 0x2000370	GameCore::AI::CivKnowledge::CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Construct the city, 64 army, camp, player, war and yield lists and trade knowledge. Unit index setup remains partial.	inline
 0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release trade knowledge, lists and armies. Uninitialize remains partial for populated camp, player and war state.	inline
-0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release observations and participant armies. Camp, player and war lists pending.	inline
+0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release observations and participant armies. Release camp list. Player and war lists pending.	inline
 0x20008a0	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First matching component ID, including owner. Predicate at 0x20023b0.	-
 0x1fe5710	GameCore::AI::CivKnowledge::NumKnownCities	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city count.	-
 0x2167550	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city by index.	-

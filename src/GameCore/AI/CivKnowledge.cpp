@@ -1,4 +1,5 @@
 #include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -8,13 +9,9 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fcd160
+// Linux XP2 RVA 0x1fcd160
 unsigned int CivKnowledge::NumKnownCamps() const {
-    /* XP2 assembly
-    0x1fcd160: add    rdi,0x638
-    0x1fcd167: jmp    1e01d10 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x1fcd160);
+    return m_barbarians.size();
 }
 
 // Linux XP2 RVA 0x1fe5710
@@ -683,6 +680,7 @@ void CivKnowledge::Uninitialize() {
     decltype(m_knownCities){}.swap(m_knownCities);
     decltype(m_yieldAverage){}.swap(m_yieldAverage);
     decltype(m_yieldError){}.swap(m_yieldError);
+    m_barbarians = BarbarianKnowledgeList{};
     if (game)
         for (auto participant : game->config.participants)
             m_playerArmies.at(participant).Uninitialize();
@@ -1429,121 +1427,22 @@ void CivKnowledge::UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::
     xp2::unimplemented(0x2001130);
 }
 
-// XP2 pending 0x2001230
-void CivKnowledge::UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, GameCore::IDType unitId) {
-    /* XP2 assembly
-    0x2001230: push   rbp
-    0x2001231: push   r15
-    0x2001233: push   r14
-    0x2001235: push   r13
-    0x2001237: push   r12
-    0x2001239: push   rbx
-    0x200123a: push   rax
-    0x200123b: mov    DWORD PTR [rsp+0x4],r9d
-    0x2001240: mov    r15d,r8d
-    0x2001243: mov    rbx,rcx
-    0x2001246: mov    r13d,edx
-    0x2001249: mov    r14d,esi
-    0x200124c: mov    rbp,rdi
-    0x200124f: mov    r12d,DWORD PTR [rsp+0x40]
-    0x2001254: mov    rdi,rbx
-    0x2001257: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x200125c: test   al,al
-    0x200125e: je     2001296
-    0x2001260: movsxd rax,r14d
-    0x2001263: lea    rax,[rax+rax*2]
-    0x2001267: lea    rdi,[rax*8+0x18]
-    0x200126f: add    rdi,rbp
-    0x2001272: mov    esi,r13d
-    0x2001275: mov    rdx,rbx
-    0x2001278: mov    ecx,r15d
-    0x200127b: mov    r8d,DWORD PTR [rsp+0x4]
-    0x2001280: mov    r9d,r12d
-    0x2001283: add    rsp,0x8
-    0x2001287: pop    rbx
-    0x2001288: pop    r12
-    0x200128a: pop    r13
-    0x200128c: pop    r14
-    0x200128e: pop    r15
-    0x2001290: pop    rbp
-    0x2001291: jmp    1f53560 <GameCore::AI::ArmyKnowledge::AddUnit(GameCore::UnitTypes, GameCore::PlotCoord const&, unsigned int, GameCore::MilitaryFormationTypes, unsigned int)@plt>
-    0x2001296: add    rsp,0x8
-    0x200129a: pop    rbx
-    0x200129b: pop    r12
-    0x200129d: pop    r13
-    0x200129f: pop    r14
-    0x20012a1: pop    r15
-    0x20012a3: pop    rbp
-    0x20012a4: ret
-    */
-    xp2::unimplemented(0x2001230);
+// Linux XP2 RVA 0x2001230
+void CivKnowledge::UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, unsigned int unitId) {
+    if (location.IsValid())
+        m_playerArmies.at(int(owner)).AddUnit(unit, location, damage, formation, unitId);
 }
 
-// XP2 pending 0x20012b0
+// Linux XP2 RVA 0x20012b0
 void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot) {
-    /* XP2 assembly
-    0x20012b0: push   r15
-    0x20012b2: push   r14
-    0x20012b4: push   r13
-    0x20012b6: push   r12
-    0x20012b8: push   rbx
-    0x20012b9: sub    rsp,0x10
-    0x20012bd: mov    r14,rsi
-    0x20012c0: mov    r15,rdi
-    0x20012c3: add    r15,0x638
-    0x20012ca: mov    rdi,r15
-    0x20012cd: call   1f66730 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x20012d2: mov    rbx,rax
-    0x20012d5: mov    rdi,r15
-    0x20012d8: call   1e068e0 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20012dd: mov    r12,rax
-    0x20012e0: mov    QWORD PTR [rsp],r14
-    0x20012e4: cmp    rbx,r12
-    0x20012e7: je     2001308
-    0x20012e9: mov    r13,rsp
-    0x20012ec: nop    DWORD PTR [rax+0x0]
-    0x20012f0: mov    rdi,r13
-    0x20012f3: mov    rsi,rbx
-    0x20012f6: call   2002410 <GameCore::AI::CivKnowledge::UpdateBarbarianCamp(GameCore::Map::Plot::Instance const&)::$_6::operator()(GameCore::AI::BarbarianKnowledge const&) const>
-    0x20012fb: test   al,al
-    0x20012fd: jne    2001308
-    0x20012ff: add    rbx,0x10
-    0x2001303: cmp    r12,rbx
-    0x2001306: jne    20012f0
-    0x2001308: mov    rdi,r15
-    0x200130b: call   1e068e0 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001310: cmp    rbx,rax
-    0x2001313: jne    2001343
-    0x2001315: mov    rbx,rsp
-    0x2001318: mov    rdi,rbx
-    0x200131b: mov    rsi,r14
-    0x200131e: call   1e49c50 <GameCore::AI::BarbarianKnowledge::BarbarianKnowledge(GameCore::Map::Plot::Instance const&)@plt>
-    0x2001323: mov    rdi,r15
-    0x2001326: mov    rsi,rbx
-    0x2001329: call   1f89ea0 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::BarbarianKnowledge&&)@plt>
-    0x200132e: mov    rdi,r15
-    0x2001331: mov    esi,eax
-    0x2001333: call   1e30090 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::get_iterator(unsigned int) const@plt>
-    0x2001338: mov    rbx,rax
-    0x200133b: mov    rdi,rsp
-    0x200133e: call   1e51a80 <GameCore::AI::BarbarianKnowledge::~BarbarianKnowledge()@plt>
-    0x2001343: mov    rdi,rbx
-    0x2001346: mov    rsi,r14
-    0x2001349: call   1e52c90 <GameCore::AI::BarbarianKnowledge::UpdateCamp(GameCore::Map::Plot::Instance const&)@plt>
-    0x200134e: add    rsp,0x10
-    0x2001352: pop    rbx
-    0x2001353: pop    r12
-    0x2001355: pop    r13
-    0x2001357: pop    r14
-    0x2001359: pop    r15
-    0x200135b: ret
-    0x200135c: mov    rbx,rax
-    0x200135f: mov    rdi,rsp
-    0x2001362: call   1e51a80 <GameCore::AI::BarbarianKnowledge::~BarbarianKnowledge()@plt>
-    0x2001367: mov    rdi,rbx
-    0x200136a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20012b0);
+    for (auto& camp : m_barbarians) {
+        if (camp.GetLocation() == plot.plot.GetLocation()) {
+            camp.UpdateCamp(plot);
+            return;
+        }
+    }
+    m_barbarians.push_back(BarbarianKnowledge(plot));
+    m_barbarians[m_barbarians.size() - 1].UpdateCamp(plot);
 }
 
 // XP2 pending 0x2001370
@@ -1655,17 +1554,9 @@ bool CivKnowledge::IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyC
     xp2::unimplemented(0x2001490);
 }
 
-// XP2 pending 0x2001520
+// Linux XP2 RVA 0x2001520
 int CivKnowledge::GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const {
-    /* XP2 assembly
-    0x2001520: movsxd rax,esi
-    0x2001523: lea    rax,[rax+rax*2]
-    0x2001527: lea    rdi,[rdi+rax*8]
-    0x200152b: add    rdi,0x18
-    0x200152f: mov    esi,edx
-    0x2001531: jmp    1e99970 <GameCore::AI::ArmyKnowledge::operator[](unsigned int) const@plt>
-    */
-    xp2::unimplemented(0x2001520);
+    return m_playerArmies.at(int(player))[unsigned(unit)];
 }
 
 // Linux XP2 RVA 0x2001540
@@ -2544,16 +2435,9 @@ const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCiti
     xp2::unimplemented(0x20039c0);
 }
 
-// XP2 pending 0x2004220
+// Linux XP2 RVA 0x2004220
 const GameCore::AI::ArmyKnowledge & CivKnowledge::GetArmyKnowledge(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x2004220: movsxd rax,esi
-    0x2004223: lea    rax,[rax+rax*2]
-    0x2004227: lea    rax,[rdi+rax*8]
-    0x200422b: add    rax,0x18
-    0x200422f: ret
-    */
-    xp2::unimplemented(0x2004220);
+    return m_playerArmies.at(int(player));
 }
 
 // XP2 pending 0x206dfa0
@@ -2579,13 +2463,9 @@ int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) con
     xp2::unimplemented(0x20bd100);
 }
 
-// XP2 pending 0x2167530
+// Linux XP2 RVA 0x2167530
 const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
-    /* XP2 assembly
-    0x2167530: lea    rax,[rdi+0x638]
-    0x2167537: ret
-    */
-    xp2::unimplemented(0x2167530);
+    return m_barbarians;
 }
 
 // Linux XP2 RVA 0x2167550

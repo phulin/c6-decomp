@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <new>
@@ -178,12 +179,16 @@ public:
     const T* data() const { return m_kBlock.pBlock; }
     void resize(std::size_t count)
         requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> &&
-                  std::is_trivial_v<T>) {
+                  (std::is_trivial_v<T> ||
+                   (std::is_nothrow_move_constructible_v<T> && std::is_nothrow_default_constructible_v<T>))) {
         if (count > UINT32_MAX) throw std::length_error("cache array overflow");
         if (count > m_kBlock.nElements) {
             auto* next = std::allocator<T>{}.allocate(count);
             if (T* previous = data()) {
-                std::uninitialized_copy_n(previous, m_nCurrSize, next);
+                if constexpr (std::is_trivial_v<T>)
+                    std::uninitialized_copy_n(previous, m_nCurrSize, next);
+                else
+                    std::uninitialized_move_n(previous, m_nCurrSize, next);
                 std::destroy_n(previous, m_nCurrSize);
                 std::allocator<T>{}.deallocate(previous, m_kBlock.nElements);
             }
@@ -197,6 +202,19 @@ public:
         m_nCurrSize = static_cast<unsigned>(count);
     }
     unsigned int size() const { return m_nCurrSize; }
+    iterator begin() { return data(); }
+    const_iterator begin() const { return data(); }
+    iterator end() { return data() + size(); }
+    const_iterator end() const { return data() + size(); }
+    iterator erase(iterator pos)
+        requires (std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> &&
+                  std::is_nothrow_move_assignable_v<T>) {
+        auto* tail = std::move(pos + 1, end(), pos);
+        std::destroy_at(tail);
+        --m_nCurrSize;
+        return pos;
+    }
+    T& operator[](std::size_t i) { return m_kBlock.pBlock[i]; }
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }
 };
 

@@ -42,7 +42,16 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include <source_location>
+
+namespace GameCore::AI {
+struct BarbarianKnowledgeTest {
+    static int Age(const BarbarianKnowledge& camp) { return camp.m_turnsSinceObservation; }
+    static int Guard(const BarbarianKnowledge& camp) { return int(camp.m_guard); }
+};
+} // namespace GameCore::AI
 
 namespace Simulation::Test { void CheckTradeKnowledge(GameCore::Definition::Repository&); }
 
@@ -277,24 +286,133 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     auto stats = GameCore::Player::Stats::Construct(roster.grants, voter);
     roster.grants.statistics = &stats;
     roster.grants.max_melee = 39;
-    auto observe = [&](int owner, int type, int age, Coord at) -> GameCore::AI::UnitInfo& {
-        auto& army = knowledge.m_playerArmies[owner].m_armySize;
-        army.resize(2);
-        auto& unit = army[type].emplace_back();
-        unit.UnitId = unsigned(army[type].size());
-        unit.KnownDamage = 0;
-        unit.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
-        unit.TurnsSinceObservation = age;
-        unit.Location = at;
-        unit.AreaId = unit.RegionId = 0;
+    using Type = GameCore::UnitTypes;
+    using Rank = GameCore::MilitaryFormationTypes;
+    using Army = GameCore::AI::ArmyKnowledge;
+    using Camp = GameCore::AI::BarbarianKnowledge;
+    using CampTest = GameCore::AI::BarbarianKnowledgeTest;
+    static_assert(sizeof(Army) == 24 && sizeof(Camp) == 16 && sizeof(GameCore::AI::UnitInfo) == 32);
+    using Globals = GameCore::Context::Globals;
+    GameCore::Map::Player::Visibility::Manager sight{game};
+    Simulation::Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance map{world.map, terrain};
+    game.map_instance = &map;
+    auto& contextGame = Globals::GetContext()->stream.game;
+    contextGame.map_instance = &map;
+    check(Globals::GetMap() == &map);
+    auto& rows = const_cast<GameCore::Definition::UnitCollection&>(Globals::GetDefinitions()->GetUnitDefinitions());
+    for (const char* name : {"UNIT_FIRST", "UNIT_SECOND"}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetCollectionIndex(rows.size());
+        row->SetUnitType(name);
+        rows.push_back(std::move(row));
+    }
+    const Coord target{0, 4};
+    const Coord west{13, 4};
+    const Coord far{12, 4};
+    GameCore::Map::Region::Instance region;
+    region.Initialize(0x2000a);
+    map.regions.owners.resize(world.map.GetPlotCount());
+    map.regions.owners[world.map.GetPlotIndex(west)] = &region;
+    for (auto location : {target, west, far}) {
+        const int area = location == west ? 9 : 4;
+        world.builder.tiles.at(world.map.GetPlotIndex(location)).area = area;
+        world.builder.areas.try_emplace(area);
+    }
+
+    Army copy;
+    auto& army = knowledge.m_playerArmies[1];
+    army.IncrementTurn();
+    check(!army.size() && army.begin() == army.end());
+    army.Initialize();
+    knowledge.m_playerArmies[2].Initialize();
+    check(army.size() == 2 && army.end() - army.begin() == 2);
+    knowledge.UpdateUnit(Enemy{-1}, Type{0}, Coord::Default(), 0, Rank{0}, 9);
+    army.AddUnit(Type{2}, Coord::Default(), 0, Rank{0}, 2);
+    check(!army[0] && !army[2] && army.GetUnit(1, 0) == UINT32_MAX && army.GetUnit(2, 0) == UINT32_MAX);
+    for (unsigned id : {0x10001u, 0x20001u, 0x10002u, 0x10003u})
+        knowledge.UpdateUnit(Enemy{1}, Type{0}, target, 0, Rank{0}, id);
+    army.AddUnit(Type{1}, target, 0, Rank{0}, 0x10001);
+    check(knowledge.GetNumKnownUnits(Enemy{1}, Type{0}) == 4 && army[1] == 1);
+    for (int i = 0; i < 21; ++i) army.IncrementTurn();
+    check(army[0] == 4 && army[1] == 1 && army.At(0, target, 0, 20) == 0 && army.At(0, target, 0, 21) == 4);
+    army.AddUnit(Type{0}, west, UINT32_MAX, Rank{2}, 0x10002);
+    Army::UnitInfoList found;
+    check(army.Units(0, found) == 4 && found[2].UnitId == 0x10002 && found[2].KnownDamage == -1 &&
+          found[2].MilitaryFormation == Rank{2} && !found[2].TurnsSinceObservation &&
+          found[2].AreaId == 9 && found[2].RegionId == region.GetID() && found[2].Location == west);
+    check(!army.Units(2, found) && found.size() == 4 && found[0].RegionId == UINT32_MAX);
+    check(army.UnitsIn(0, 4, region.GetID(), found) == 4 && army.UnitsIn(0, 99, UINT32_MAX, found) == 3);
+    check(!army.UnitsIn(2, 4, 0, found) && found.size() == 3);
+    check(&knowledge.GetArmyKnowledge(Enemy{1}) == &army && &(copy = army) == &copy);
+    army.IncrementTurn();
+    check(army[0] == 1 && !army[1] && army.GetUnit(0, 0) == 0x10002 && !army.Units(1, found) && !found.size());
+    check(army.At(0, target, 3, 1) == 1 && !army.At(0, target, 2, 1) && !army.At(3, target, 3, 1));
+    check(copy[0] == 4 && copy.GetUnit(0, 1) == 0x20001);
+    copy = static_cast<const Army&>(copy);
+    const auto* bucket = copy.begin()->data();
+    copy.m_armySize.resize(5);
+    check(copy.begin()->data() == bucket && copy[0] == 4 && !copy[4]);
+    copy.m_armySize[4] = copy.m_armySize[0];
+    check(copy[4] == 4 && copy.m_armySize[4].data() != bucket);
+    copy.Initialize();
+    check(copy.size() == 2 && copy[1] == 1);
+    copy.m_armySize[1][0].TurnsSinceObservation = UINT32_MAX;
+    copy.IncrementTurn();
+    check(!copy[1] && copy[0] == 1);
+    army.Reset();
+    check(army.size() == 2 && !army[0]);
+
+    const GameCore::Map::Plot::Instance camp{terrain, *world.map.GetPlot(target)};
+    const GameCore::Map::Plot::Instance other{terrain, *world.map.GetPlot(west)};
+    Camp empty;
+    check(!empty.GetLocation().IsValid() && !CampTest::Age(empty) && CampTest::Guard(empty) == -1);
+    auto& grants = world.grants;
+    auto add = [&](unsigned id, int type, int combat, int layer) -> GameCore::Unit::Instance& {
+        auto& player = grants.State(1);
+        auto& unit = player.units.try_emplace(id, 1, type, id).first->second;
+        auto& moving = player.movement.units[id];
+        moving.owner = 1;
+        moving.type = type;
+        moving.combat = combat;
+        grants.occupants.AddUnit({1, id}, target, layer, world.map);
         return unit;
     };
-    const Coord target{0, 4};
-    observe(1, 0, 3, target);
-    observe(1, 0, 2, {13, 4});
-    observe(1, 0, 1, {12, 4});
-    observe(2, 1, 0, target);
-    observe(2, 0, 0, target);
+    add(0x10001, 8, 0, 0);
+    add(0x10002, 9, 99, 1);
+    auto& first = add(0x10003, 3, 12, 0);
+    auto& second = add(0x10004, 4, 12, 0);
+    auto& strongest = add(0x10005, 5, 14, 0);
+    grants.occupants.AddUnit({1, 0x20005}, target, 0, world.map);
+    Camp observed(camp);
+    check(observed.GetLocation() == target && CampTest::Guard(observed) == -1);
+    observed.UpdateCamp(camp);
+    observed.IncrementTurn();
+    const Camp saved(observed);
+    observed.UpdateCamp(other);
+    check(observed.GetLocation() == target && !CampTest::Age(observed) && CampTest::Guard(observed) == -1);
+    check(CampTest::Age(saved) == 1 && CampTest::Guard(saved) == 5 && saved.GetLocation() == target);
+    strongest.operations.delayed_death = true;
+    knowledge.UpdateBarbarianCamp(camp);
+    knowledge.UpdateBarbarianCamp(other);
+    const auto& camps = knowledge.GetKnownBarbCamps();
+    check(knowledge.NumKnownCamps() == 2 && CampTest::Guard(camps[0]) == 3 && CampTest::Guard(camps[1]) == -1);
+    first.operations.delayed_death = true;
+    knowledge.UpdateBarbarianCamp(camp);
+    check(knowledge.NumKnownCamps() == 2 && CampTest::Guard(camps[0]) == 4 && camps[1].GetLocation() == west);
+    second.operations.delayed_death = true;
+    knowledge.UpdateBarbarianCamp(camp);
+    check(CampTest::Guard(camps[0]) == -1);
+
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, target, 0, Rank{0}, 1);
+    army.IncrementTurn();
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, west, 0, Rank{0}, 2);
+    army.IncrementTurn();
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, far, 0, Rank{0}, 3);
+    army.IncrementTurn();
+    knowledge.UpdateUnit(Enemy{2}, Type{1}, target, 0, Rank{0}, 1);
+    knowledge.UpdateUnit(Enemy{2}, Type{0}, target, 0, Rank{0}, 2);
     knowledge.m_knownCities.reserve(3);
     for (int i = 0; i < 3; ++i) {
         auto& city = knowledge.m_knownCities.emplace_back();
@@ -327,15 +445,15 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(op.GetTargetStrength() == 31 + 20 + 12 + 14 + 39);
     check(op.m_knownEnemies.size() == 2 && int(op.m_knownEnemies[0].UnitType) == 0 &&
           op.m_knownEnemies[0].Num == 2 && op.m_knownEnemies[1].Num == 1);
-    auto& unit = knowledge.m_playerArmies[1].m_armySize[0][1];
-    unit.KnownDamage = 51;
-    unit.MilitaryFormation = GameCore::MilitaryFormationTypes{1};
+    knowledge.UpdateUnit(Enemy{1}, Type{0}, west, 51, Rank{1}, 2);
     roster.grants.formation_strength[1][1] = 3;
     check(knowledge.GetArmyAt(Enemy{1}, target, 3, info, 0, 2, false) ==
           23 + rules.COMBAT_CORPS_STRENGTH_MODIFIER() - int(51 * rules.COMBAT_WOUNDED_DAMAGE_MULTIPLIER() * 0.01f));
     game.config.participants = {1, 2};
     knowledge.Uninitialize();
-    check(!knowledge.NumKnownCities() && knowledge.m_playerArmies[1].m_armySize.empty());
+    check(!knowledge.NumKnownCities() && !knowledge.NumKnownCamps() && !army.size());
+    contextGame.map_instance = nullptr;
+    check(!Globals::GetMap() && !world.gameplay.GetCallCount());
     game.lists.alive.clear();
     op.UpdateEnemyInfo();
     check(!op.GetTargetStrength() && op.m_knownEnemies.empty() && op.m_knownEnemyDistricts.empty());

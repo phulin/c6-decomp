@@ -1,6 +1,42 @@
 #include "GameCore/AI/BarbarianKnowledge.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+
+#include <map>
+#include <vector>
 
 namespace GameCore::AI {
+
+namespace {
+// Bind the existing defender query to the plot's ordered occupants. The
+// attacker is absent, so there is no attacking formation or owner roster.
+const Unit::Instance* CampDefender(const Map::Plot::Instance& plot) {
+    const auto& grants = plot.terrain.world.build.game.grants;
+    const Formation::Instance formation;
+    const Simulation::Movement::Units attackers;
+    Rules::Players::Shared::Instance rules{plot.GetMap(), formation, attackers, -1, 0};
+    using Moving = Simulation::Movement::Unit;
+    std::vector<const Moving*> occupants;
+    std::map<const Moving*, const Unit::Instance*> roster;
+    rules.occupants = [&](PlotCoord location, int layer) -> Simulation::Movement::Occupants {
+        for (auto key : grants.occupants.GetUnits(location, layer)) {
+            const auto player = grants.players.find(key.owner);
+            if (player == grants.players.end()) continue;
+            const auto& units = player->second.units;
+            const auto found = units.find(key.id);
+            if (found == units.end() || found->second.GetID() != key.id) continue;
+            const auto* movement = &player->second.movement.units.at(key.id);
+            occupants.push_back(movement);
+            roster.emplace(movement, &found->second);
+        }
+        return occupants;
+    };
+    rules.delayed_death = [&](const Moving& unit) {
+        return roster.at(&unit)->operations.IsDelayedDeath();
+    };
+    const auto* best = rules.GetBestDefender(plot.plot.GetLocation(), -1, -1, nullptr, 1);
+    return best ? roster.at(best) : nullptr;
+}
+} // namespace
 
 // XP2 pending 0x1ffd930
 AutoVariableString BarbarianKnowledge::toString() const {
@@ -33,75 +69,24 @@ AutoVariableString BarbarianKnowledge::toString() const {
     xp2::unimplemented(0x1ffd930);
 }
 
-// XP2 pending 0x1fff470
-BarbarianKnowledge::BarbarianKnowledge() {
-    /* XP2 assembly
-    0x1fff470: push   rbx
-    0x1fff471: mov    rbx,rdi
-    0x1fff474: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x1fff479: movabs rax,0xffffffff00000000
-    0x1fff483: mov    QWORD PTR [rbx+0x8],rax
-    0x1fff487: pop    rbx
-    0x1fff488: ret
-    */
-    xp2::unimplemented(0x1fff470);
-}
+// Linux XP2 RVA 0x1fff470
+BarbarianKnowledge::BarbarianKnowledge()
+    : m_campLocation(PlotCoord::Default()), m_turnsSinceObservation(0), m_guard(UnitTypes{-1}) {}
 
-// XP2 pending 0x1fff490
-BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot) {
-    /* XP2 assembly
-    0x1fff490: push   rbx
-    0x1fff491: mov    rbx,rdi
-    0x1fff494: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x1fff499: movabs rax,0xffffffff00000000
-    0x1fff4a3: mov    QWORD PTR [rbx+0x8],rax
-    0x1fff4a7: pop    rbx
-    0x1fff4a8: ret
-    */
-    xp2::unimplemented(0x1fff490);
-}
+// Linux XP2 RVA 0x1fff490
+BarbarianKnowledge::BarbarianKnowledge(const GameCore::Map::Plot::Instance & plot)
+    : m_campLocation(plot.plot.GetLocation()), m_turnsSinceObservation(0), m_guard(UnitTypes{-1}) {}
 
-// XP2 pending 0x1fff4b0
+// Linux XP2 RVA 0x1fff4b0
 void BarbarianKnowledge::IncrementTurn() {
-    /* XP2 assembly
-    0x1fff4b0: add    DWORD PTR [rdi+0x8],0x1
-    0x1fff4b4: ret
-    */
-    xp2::unimplemented(0x1fff4b0);
+    m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
 }
 
-// XP2 pending 0x1fff4c0
+// Linux XP2 RVA 0x1fff4c0
 void BarbarianKnowledge::UpdateCamp(const GameCore::Map::Plot::Instance & plot) {
-    /* XP2 assembly
-    0x1fff4c0: push   rbp
-    0x1fff4c1: push   r14
-    0x1fff4c3: push   rbx
-    0x1fff4c4: sub    rsp,0x10
-    0x1fff4c8: mov    rbx,rdi
-    0x1fff4cb: mov    DWORD PTR [rbx+0x8],0x0
-    0x1fff4d2: lea    r14,[rsp+0x8]
-    0x1fff4d7: mov    rdi,r14
-    0x1fff4da: call   1e28000 <GameCore::Map::Plot::Instance::GetLocation() const@plt>
-    0x1fff4df: mov    ebp,0xffffffff
-    0x1fff4e4: mov    esi,0xffffffff
-    0x1fff4e9: mov    edx,0xffffffff
-    0x1fff4ee: xor    ecx,ecx
-    0x1fff4f0: mov    r8d,0x1
-    0x1fff4f6: mov    rdi,r14
-    0x1fff4f9: call   1ee2ad0 <GameCore::Combat::Manager::GetBestDefender(GameCore::PlotCoord const&, GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::Unit::Instance const*, unsigned int)@plt>
-    0x1fff4fe: test   rax,rax
-    0x1fff501: je     1fff50d
-    0x1fff503: mov    rdi,rax
-    0x1fff506: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x1fff50b: mov    ebp,eax
-    0x1fff50d: mov    DWORD PTR [rbx+0xc],ebp
-    0x1fff510: add    rsp,0x10
-    0x1fff514: pop    rbx
-    0x1fff515: pop    r14
-    0x1fff517: pop    rbp
-    0x1fff518: ret
-    */
-    xp2::unimplemented(0x1fff4c0);
+    m_turnsSinceObservation = 0;
+    const auto* guard = CampDefender(plot);
+    m_guard = guard ? UnitTypes{guard->GetType()} : UnitTypes{-1};
 }
 
 // XP2 pending 0x1fff520
@@ -128,40 +113,15 @@ void BarbarianKnowledge::LogBarbarianKnowledge(int gameTurn, GameCore::PlayerTyp
     xp2::unimplemented(0x1fff520);
 }
 
-// XP2 pending 0x20043a0
-BarbarianKnowledge::~BarbarianKnowledge() {
-    /* XP2 assembly
-    0x20043a0: ret
-    */
-    xp2::unimplemented(0x20043a0);
-}
+// Linux XP2 RVA 0x20043a0
+BarbarianKnowledge::~BarbarianKnowledge() = default;
 
-// XP2 pending 0x2008550
-BarbarianKnowledge::BarbarianKnowledge(const GameCore::AI::BarbarianKnowledge &) {
-    /* XP2 assembly
-    0x2008550: push   r14
-    0x2008552: push   rbx
-    0x2008553: push   rax
-    0x2008554: mov    rbx,rsi
-    0x2008557: mov    r14,rdi
-    0x200855a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x200855f: mov    rax,QWORD PTR [rbx+0x8]
-    0x2008563: mov    QWORD PTR [r14+0x8],rax
-    0x2008567: add    rsp,0x8
-    0x200856b: pop    rbx
-    0x200856c: pop    r14
-    0x200856e: ret
-    */
-    xp2::unimplemented(0x2008550);
-}
+// Linux XP2 RVA 0x2008550
+BarbarianKnowledge::BarbarianKnowledge(const GameCore::AI::BarbarianKnowledge &) = default;
 
-// XP2 pending 0x2167540
+// Linux XP2 RVA 0x2167540
 const GameCore::PlotCoord & BarbarianKnowledge::GetLocation() const {
-    /* XP2 assembly
-    0x2167540: mov    rax,rdi
-    0x2167543: ret
-    */
-    xp2::unimplemented(0x2167540);
+    return m_campLocation;
 }
 
 } // namespace GameCore::AI

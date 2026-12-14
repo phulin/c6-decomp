@@ -12,13 +12,15 @@ public:
     UnitInfo(GameCore::AI::UnitInfo &&);
     UnitInfo();
 
-    unsigned UnitId;  // 0x0
+    UnitInfo& operator=(const UnitInfo&) = default;
+
+    unsigned int UnitId;  // 0x0
     int KnownDamage;  // 0x4
     GameCore::MilitaryFormationTypes MilitaryFormation;  // 0x8
     unsigned int TurnsSinceObservation;  // 0xc
-    Simulation::PlotCoord Location = Simulation::PlotCoord::Default();  // 0x10
-    unsigned AreaId;  // 0x18
-    unsigned RegionId;  // 0x1c
+    GameCore::PlotCoord Location = GameCore::PlotCoord::Default();  // 0x10
+    unsigned int AreaId;  // 0x18
+    unsigned int RegionId;  // 0x1c
 };
 
 } // namespace GameCore::AI

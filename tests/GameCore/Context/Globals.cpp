@@ -1,6 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
 
-// XP2 test 0x290b8a0 Globals::GetMap
 // XP2 test 0x290b8b0 Globals::EditMap
 // XP2 test 0x290b920 Globals::GetPlayerManager
 // XP2 test 0x290b950 Globals::EditPlayer

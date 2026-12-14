@@ -55,17 +55,12 @@ GameCore::Context::Instance * Globals::EditContext() {
     return ms_pkCurrentContext;
 }
 
-// XP2 pending 0x290b8a0
+// Linux XP2 RVA 0x290b8a0
 const GameCore::Map::Instance * Globals::GetMap() {
-    /* XP2 assembly
-    0x290b8a0: push   rax
-    0x290b8a1: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x290b8a6: mov    rdi,rax
-    0x290b8a9: call   1e4f730 <GameCore::Game::Instance::GetMap()@plt>
-    0x290b8ae: pop    rcx
-    0x290b8af: ret
-    */
-    xp2::unimplemented(0x290b8a0);
+    const auto* context = GetContext();
+    if (!context) return nullptr;
+    const auto& game = context->stream.game;
+    return game.GetMap();
 }
 
 // XP2 pending 0x290b8b0

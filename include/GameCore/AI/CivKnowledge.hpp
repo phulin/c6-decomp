@@ -34,7 +34,6 @@ public:
     using BarbarianKnowledgeList = ::Types::Vector<BarbarianKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
     using PlayerKnowledgeList = ::Types::Vector<PlayerKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
     using WarKnowledgeList = ::Types::Vector<WarKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
-    // XP2 declaration 0x1fcd160
     unsigned int NumKnownCamps() const;
     unsigned int NumKnownCities() const;
     // XP2 declaration 0x1fe5730
@@ -69,9 +68,7 @@ public:
     void UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // XP2 declaration 0x2001130
     void UpdateWonder(GameCore::BuildingTypes wonder, const GameCore::PlotCoord & location);
-    // XP2 declaration 0x2001230
-    void UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, GameCore::IDType unitId);
-    // XP2 declaration 0x20012b0
+    void UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, unsigned int unitId);
     void UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot);
     // XP2 declaration 0x2001370
     void IntroducePlayer(GameCore::PlayerTypes player);
@@ -79,7 +76,6 @@ public:
     void RemovePlayer(GameCore::PlayerTypes player);
     // XP2 declaration 0x2001490
     bool IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const;
-    // XP2 declaration 0x2001520
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
     // DWARF: int GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, int referenceStrength, uint turnsSinceSeen, bool includeCityAttacks) const;
     int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
@@ -107,13 +103,11 @@ public:
     // XP2 declaration 0x20039c0
     // DWARF: const GameCore::AI::CivKnowledge::CityKnowledgeList & GetKnownCities() const;
     const CityKnowledgeList & GetKnownCities() const;
-    // XP2 declaration 0x2004220
     const GameCore::AI::ArmyKnowledge & GetArmyKnowledge(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x206dfa0
     const GameCore::AI::WarKnowledge & GetWarKnowledge(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x20bd100
     int GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const;
-    // XP2 declaration 0x2167530
     // DWARF: const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const GameCore::AI::CityKnowledge & GetKnownCity(unsigned int i) const;
