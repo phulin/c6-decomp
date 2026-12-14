@@ -87,8 +87,7 @@ struct FormArmy final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d81a70
-    void Destruct();
+    ~FormArmy() override;
 };
 
 struct FormCorps final : BaseHandler {
@@ -106,8 +105,7 @@ struct FormCorps final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d82890
-    void Destruct();
+    ~FormCorps() override;
 };
 
 struct EnterFormation final : BaseHandler {
@@ -125,8 +123,7 @@ struct EnterFormation final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d833e0
-    void Destruct();
+    ~EnterFormation() override;
 };
 
 struct ExitFormation final : BaseHandler {
@@ -140,8 +137,7 @@ struct ExitFormation final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d83400
-    void Destruct();
+    ~ExitFormation() override;
 };
 
 } // namespace c6::formation_commands

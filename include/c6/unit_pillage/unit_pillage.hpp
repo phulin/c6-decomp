@@ -173,8 +173,7 @@ public:
     static void SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement);
     // XP2 declaration 0x2da5c70
     static GameCore::Unit::Operations::Request MakeRequest();
-    // XP2 declaration 0x2da5d90
-    void Destruct();
+    ~Pillage() override;
 };
 
 struct Repair : skip_turn::BaseHandler {
@@ -204,8 +203,7 @@ public:
     static void Construct();
     // XP2 declaration 0x2daa590
     static bool MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2daa7c0
-    void Destruct();
+    ~Repair() override;
 };
 
 struct PillageRoute : skip_turn::BaseHandler {
@@ -221,8 +219,7 @@ struct PillageRoute : skip_turn::BaseHandler {
 public:
     // XP2 declaration 0x2da5ea0
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2da6200
-    void Destruct();
+    ~PillageRoute() override;
 };
 
 struct RepairRoute : skip_turn::BaseHandler {
@@ -238,8 +235,7 @@ struct RepairRoute : skip_turn::BaseHandler {
 public:
     // XP2 declaration 0x2daa8d0
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2daaa60
-    void Destruct();
+    ~RepairRoute() override;
 };
 
 } // namespace c6::unit_pillage

@@ -103,8 +103,7 @@ struct Delete final : BaseHandler {
     void Start(Unit*);
 
 public:
-    // XP2 declaration 0x2d7fc80
-    void Destruct();
+    ~Delete() override;
 };
 
 struct Unlevy final : BaseHandler {
@@ -121,8 +120,7 @@ struct Unlevy final : BaseHandler {
     void Start(Actor*, const Command&);
 
 public:
-    // XP2 declaration 0x2d91790
-    void Destruct();
+    ~Unlevy() override;
 };
 
 } // namespace c6::dismissal_commands

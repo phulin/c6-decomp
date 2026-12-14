@@ -473,17 +473,7 @@ GameCore::Unit::Operations::Types::TypeHash CauseDisaster::GetOperationHash() {
     xp2::unimplemented(0x2d999b0);
 }
 
-// XP2 pending 0x2d99a40
-CauseDisaster::~CauseDisaster() {
-    /* XP2 assembly
-    0x2d99a40: push   rbx
-    0x2d99a41: mov    rbx,rdi
-    0x2d99a44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d99a49: mov    rdi,rbx
-    0x2d99a4c: pop    rbx
-    0x2d99a4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d99a40);
-}
+// Linux XP2 RVA 0x2d99a40
+CauseDisaster::~CauseDisaster() = default;
 
 } // namespace GameCore::Unit::Operations::XP3

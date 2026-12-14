@@ -148,8 +148,7 @@ struct ExtractArtifact final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2d9dd40
-    void Destruct();
+    ~ExtractArtifact() override;
 };
 
 bool Register(Registry&, World&);

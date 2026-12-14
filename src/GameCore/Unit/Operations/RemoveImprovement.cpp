@@ -172,17 +172,7 @@ bool RemoveImprovement::CanStart(const GameCore::Unit::Instance * pkUnit, const 
     xp2::unimplemented(0x2da9df0);
 }
 
-// XP2 pending 0x2daa0a0
-RemoveImprovement::~RemoveImprovement() {
-    /* XP2 assembly
-    0x2daa0a0: push   rbx
-    0x2daa0a1: mov    rbx,rdi
-    0x2daa0a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2daa0a9: mov    rdi,rbx
-    0x2daa0ac: pop    rbx
-    0x2daa0ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2daa0a0);
-}
+// Linux XP2 RVA 0x2daa0a0
+RemoveImprovement::~RemoveImprovement() = default;
 
 } // namespace GameCore::Unit::Operations

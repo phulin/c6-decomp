@@ -516,13 +516,9 @@ int main() {
     dissent_command();
 }
 
-// XP2 test 0x2d7f970 CondemnHeretic::~CondemnHeretic
 
-// XP2 test 0x2d914e0 SpreadDissent::~SpreadDissent
 
-// XP2 test 0x2d930e0 CondemnHeretic::~CondemnHeretic
 
-// XP2 test 0x2da8ab0 ReligiousHeal::~ReligiousHeal
 
 // XP2 test 0x23cd9a0 AdjustAnyoneCondemnsFavor::GetTypeName
 // XP2 test 0x23cd9b0 AdjustAnyoneCondemnsFavor::GetTypeInfo

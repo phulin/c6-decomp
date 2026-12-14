@@ -270,52 +270,22 @@ void ConvertBarbarians::Start(ops::Manager& manager, const ops::Node&, ops::Star
 
 namespace c6::apostle_operations {
 
-// XP2 pending 0x2d9b910
-void ConvertBarbarians::Destruct() {
-    /* XP2 assembly
-    0x2d9b910: push   rbx
-    0x2d9b911: mov    rbx,rdi
-    0x2d9b914: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9b919: mov    rdi,rbx
-    0x2d9b91c: pop    rbx
-    0x2d9b91d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9b910);
-}
+// Linux XP2 RVA 0x2d9b910
+ConvertBarbarians::~ConvertBarbarians() = default;
 
 } // namespace c6::apostle_operations
 
 namespace c6::apostle_operations {
 
-// XP2 pending 0x2d9d0a0
-void EvangelizeBelief::Destruct() {
-    /* XP2 assembly
-    0x2d9d0a0: push   rbx
-    0x2d9d0a1: mov    rbx,rdi
-    0x2d9d0a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9d0a9: mov    rdi,rbx
-    0x2d9d0ac: pop    rbx
-    0x2d9d0ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9d0a0);
-}
+// Linux XP2 RVA 0x2d9d0a0
+EvangelizeBelief::~EvangelizeBelief() = default;
 
 } // namespace c6::apostle_operations
 
 namespace c6::apostle_operations {
 
-// XP2 pending 0x2da0400
-void LaunchInquisition::Destruct() {
-    /* XP2 assembly
-    0x2da0400: push   rbx
-    0x2da0401: mov    rbx,rdi
-    0x2da0404: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da0409: mov    rdi,rbx
-    0x2da040c: pop    rbx
-    0x2da040d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da0400);
-}
+// Linux XP2 RVA 0x2da0400
+LaunchInquisition::~LaunchInquisition() = default;
 
 } // namespace c6::apostle_operations
 

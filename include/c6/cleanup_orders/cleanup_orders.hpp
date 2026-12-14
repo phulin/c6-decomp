@@ -85,8 +85,7 @@ struct ClearContamination final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2d99fd0
-    void Destruct();
+    ~ClearContamination() override;
 };
 
 struct Retrain final : ops::BaseHandler {
@@ -99,8 +98,7 @@ struct Retrain final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dab340
-    void Destruct();
+    ~Retrain() override;
 };
 
 } // namespace c6::cleanup_orders

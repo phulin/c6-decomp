@@ -63,8 +63,7 @@ struct Deploy final : unit_operations::PreviewHandler {
     }
 
 public:
-    // XP2 declaration 0x2d9c440
-    void Destruct();
+    ~Deploy() override;
 };
 
 struct Patrol {

@@ -6,4 +6,3 @@
 // XP2 test 0x2dc7fd0 RestRepair::RestRepair
 // XP2 test 0x2dc8000 RestRepair::CanStart
 // XP2 test 0x2dc8520 RestRepair::GetOperationHash
-// XP2 test 0x2dc8530 RestRepair::~RestRepair

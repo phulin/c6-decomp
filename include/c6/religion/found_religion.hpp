@@ -56,8 +56,7 @@ private:
     initialization::StartingUnit& Actor(const ops::Manager&) const;
 
 public:
-    // XP2 declaration 0x2d9f010
-    void Destruct();
+    ~FoundReligion() override;
 };
 
 } // namespace c6::religious_units

@@ -230,7 +230,7 @@ struct BaseHandler {
     static const skip_turn::Parameters* GetParameters(const skip_turn::Parameters*);
     // Local registration helper for built-in and supplied handlers.
     explicit BaseHandler(std::uint32_t operation_hash) : hash(operation_hash) {}
-    virtual ~BaseHandler() = default;
+    virtual ~BaseHandler();
     bool Write(std::ostream&, const Node&) const;
     bool Read(std::istream&, Node&) const;
     const std::uint32_t hash;
@@ -265,7 +265,6 @@ private:
 public:
     // XP2 declaration 0x2d95600
     static void Construct();
-    // XP2 declaration 0x2d95620
     // XP2 declaration 0x2d96880
     void Destruct();
     // XP2 declaration 0x2d96840
@@ -288,8 +287,7 @@ struct SkipTurn : BaseHandler {
     void Start(Manager&, const Node&, StartData&) const override;
 
 public:
-    // XP2 declaration 0x2daca60
-    void Destruct();
+    ~SkipTurn() override;
 };
 
 struct MoveTo : BaseHandler {
@@ -320,8 +318,7 @@ public:
     bool Deactivate(Manager&, const Node&) const override;
 
 public:
-    // XP2 declaration 0x2da4df0
-    void Destruct();
+    ~MoveTo() override;
 };
 
 // Diagnostics for the last branch taken. The native message returns void.

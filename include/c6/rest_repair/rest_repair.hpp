@@ -46,8 +46,7 @@ struct RestRepair : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2dab1d0
-    void Destruct();
+    ~RestRepair() override;
 };
 
 struct Heal final : ops::BaseHandler {
@@ -63,8 +62,7 @@ struct Heal final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2d9ff80
-    void Destruct();
+    ~Heal() override;
 };
 
 struct Sleep final : ops::BaseHandler {
@@ -78,8 +76,7 @@ struct Sleep final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2daccd0
-    void Destruct();
+    ~Sleep() override;
 };
 
 struct Alert final : ops::BaseHandler {
@@ -98,8 +95,7 @@ struct Alert final : ops::BaseHandler {
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
 public:
-    // XP2 declaration 0x2d95cf0
-    void Destruct();
+    ~Alert() override;
 };
 
 // Adapt the existing standalone Fortify handler to queue dispatch.
@@ -118,8 +114,7 @@ struct Fortify final : ops::BaseHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2d9e0b0
-    void Destruct();
+    ~Fortify() override;
 };
 
 // Reuse the player's operation queues in combat and unit end-of-turn effects.

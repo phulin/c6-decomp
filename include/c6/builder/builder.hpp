@@ -361,8 +361,7 @@ public:
     class ClassParameters;
     // XP2 declaration 0x2dc2090
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dc3a10
-    void Destruct();
+    ~BuildImprovement() override;
 };
 
 } // namespace c6::builder

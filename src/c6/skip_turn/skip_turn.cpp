@@ -1548,16 +1548,15 @@ void BaseHandler::Construct() {
     ::xp2::unimplemented(0x2d95600);
 }
 
-// XP2 pending 0x2d95620
+// Linux XP2 RVA 0x2d95620
+BaseHandler::~BaseHandler() = default;
+
 // XP2 pending 0x2d96880
 void BaseHandler::Destruct() {
     /* XP2 assembly
-    0x2d95620: ret
-    */
-    /* XP2 assembly
     0x2d96880: ud2
     */
-    ::xp2::unimplemented(0x2d95620);
+    ::xp2::unimplemented(0x2d96880);
 }
 
 // XP2 pending 0x2d96840
@@ -1805,18 +1804,8 @@ void Manager::Destruct() {
 
 namespace c6::skip_turn {
 
-// XP2 pending 0x2da4df0
-void MoveTo::Destruct() {
-    /* XP2 assembly
-    0x2da4df0: push   rbx
-    0x2da4df1: mov    rbx,rdi
-    0x2da4df4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da4df9: mov    rdi,rbx
-    0x2da4dfc: pop    rbx
-    0x2da4dfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da4df0);
-}
+// Linux XP2 RVA 0x2da4df0
+MoveTo::~MoveTo() = default;
 
 } // namespace c6::skip_turn
 
@@ -1956,17 +1945,7 @@ GameCore::Unit::Operations::Node & Node::Assign(const GameCore::Unit::Operations
 
 namespace c6::skip_turn {
 
-// XP2 pending 0x2daca60
-void SkipTurn::Destruct() {
-    /* XP2 assembly
-    0x2daca60: push   rbx
-    0x2daca61: mov    rbx,rdi
-    0x2daca64: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2daca69: mov    rdi,rbx
-    0x2daca6c: pop    rbx
-    0x2daca6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2daca60);
-}
+// Linux XP2 RVA 0x2daca60
+SkipTurn::~SkipTurn() = default;
 
 } // namespace c6::skip_turn

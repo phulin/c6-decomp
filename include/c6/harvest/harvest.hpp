@@ -144,8 +144,7 @@ public:
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2d9fb40
     static GameCore::Unit::Operations::Request MakeRequest();
-    // XP2 declaration 0x2d9fb80
-    void Destruct();
+    ~HarvestResource() override;
 };
 
 struct BaseRemoveFeature {
@@ -166,8 +165,7 @@ struct RemoveFeature : skip_turn::BaseHandler {
 public:
     // XP2 declaration 0x2dc7350
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dc78c0
-    void Destruct();
+    ~RemoveFeature() override;
 };
 
 } // namespace c6::harvest

@@ -61,8 +61,7 @@ struct BuildingProduction final : BaseHandler {
 public:
     // XP2 declaration 0x2d7ea10
     static GameCore::UnitCommandTypes GetCommandType();
-    // XP2 declaration 0x2d7ef50
-    void Destruct();
+    ~BuildingProduction() override;
 };
 
 struct DistrictProduction : BaseHandler {
@@ -76,8 +75,7 @@ struct DistrictProduction : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d805f0
-    void Destruct();
+    ~DistrictProduction() override;
 };
 
 struct XP2DistrictProduction final : DistrictProduction {
@@ -89,8 +87,7 @@ struct XP2DistrictProduction final : DistrictProduction {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d93750
-    void Destruct();
+    ~XP2DistrictProduction() override;
 };
 
 struct ProjectProduction final : BaseHandler {
@@ -104,8 +101,7 @@ struct ProjectProduction final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d8f8f0
-    void Destruct();
+    ~ProjectProduction() override;
 };
 
 struct WonderProduction final : BaseHandler {
@@ -119,8 +115,7 @@ struct WonderProduction final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d92750
-    void Destruct();
+    ~WonderProduction() override;
 };
 
 struct HarvestWonder final : BaseHandler {
@@ -134,8 +129,7 @@ struct HarvestWonder final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d83920
-    void Destruct();
+    ~HarvestWonder() override;
 };
 
 } // namespace c6::production_commands

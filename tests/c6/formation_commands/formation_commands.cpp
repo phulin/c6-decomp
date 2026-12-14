@@ -466,11 +466,3 @@ int main() {
 
 // XP2 test 0x2d51f40 SingleUnit::toString
 // XP2 test 0x2d52040 SingleUnit::~SingleUnit
-
-// XP2 test 0x2d833e0 EnterFormation::~EnterFormation
-
-// XP2 test 0x2d83400 ExitFormation::~ExitFormation
-
-// XP2 test 0x2d81a70 FormArmy::~FormArmy
-
-// XP2 test 0x2d82890 FormCorps::~FormCorps

@@ -178,8 +178,7 @@ struct ReligiousHeal final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2da8ab0
-    void Destruct();
+    ~ReligiousHeal() override;
 };
 
 struct CondemnHeretic : cmd::BaseHandler {
@@ -197,8 +196,7 @@ protected:
     void Execute(cmd::Actor&, const cmd::Command&, bool expansion);
 
 public:
-    // XP2 declaration 0x2d7f970
-    void Destruct();
+    ~CondemnHeretic() override;
 };
 
 struct XP2CondemnHeretic final : CondemnHeretic {
@@ -209,8 +207,7 @@ struct XP2CondemnHeretic final : CondemnHeretic {
     void Start(cmd::Actor&, const cmd::Command&) override;
 
 public:
-    // XP2 declaration 0x2d930e0
-    void Destruct();
+    ~XP2CondemnHeretic() override;
 };
 
 void ChangeActionCharges(StartingUnit&, Id delta, ops::Effects&);
@@ -229,8 +226,7 @@ struct SpreadDissent final : cmd::BaseHandler {
     void Start(cmd::Actor&, const cmd::Command&) override;
 
 public:
-    // XP2 declaration 0x2d914e0
-    void Destruct();
+    ~SpreadDissent() override;
 };
 
 } // namespace c6::religious_actions

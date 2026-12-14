@@ -98,8 +98,7 @@ struct Airlift final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d7e620
-    void Destruct();
+    ~Airlift() override;
 };
 
 struct Paradrop final : BaseHandler {
@@ -119,8 +118,7 @@ struct Paradrop final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d8de70
-    void Destruct();
+    ~Paradrop() override;
 };
 
 struct Jump final : BaseHandler {
@@ -138,8 +136,7 @@ struct Jump final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d8b3a0
-    void Destruct();
+    ~Jump() override;
 };
 
 } // namespace c6::relocation_commands

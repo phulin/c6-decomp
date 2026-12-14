@@ -12,6 +12,5 @@
 // XP2 test 0x2dabf50 SacrificeUnit::MakeRequest
 // XP2 test 0x2dac010 SacrificeUnit::MakeParameters
 // XP2 test 0x2dac1d0 SacrificeUnit::GetOperationHash
-// XP2 test 0x2dac380 SacrificeUnit::~SacrificeUnit
 // XP2 test 0x2dac3a0 SacrificeUnit::EditParameters
 // XP2 test 0x2dac3b0 SacrificeUnit::GetParameters

@@ -376,17 +376,7 @@ GameCore::Unit::Operations::Request RemoveFeature::MakeRequest() {
     xp2::unimplemented(0x2da9030);
 }
 
-// XP2 pending 0x2da9730
-RemoveFeature::~RemoveFeature() {
-    /* XP2 assembly
-    0x2da9730: push   rbx
-    0x2da9731: mov    rbx,rdi
-    0x2da9734: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da9739: mov    rdi,rbx
-    0x2da973c: pop    rbx
-    0x2da973d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2da9730);
-}
+// Linux XP2 RVA 0x2da9730
+RemoveFeature::~RemoveFeature() = default;
 
 } // namespace GameCore::Unit::Operations

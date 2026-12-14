@@ -450,8 +450,7 @@ struct AirAttack final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2d95630
-    void Destruct();
+    ~AirAttack() override;
 };
 
 struct RangeAttack final : ops::BaseHandler {
@@ -474,8 +473,7 @@ struct RangeAttack final : ops::BaseHandler {
     bool Update(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2da77e0
-    void Destruct();
+    ~RangeAttack() override;
 };
 
 } // namespace c6::ranged_operations

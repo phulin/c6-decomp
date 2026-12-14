@@ -329,11 +329,8 @@ int main() {
     requests();
 }
 
-// XP2 test 0x2d9b910 ConvertBarbarians::~ConvertBarbarians
 
-// XP2 test 0x2d9d0a0 EvangelizeBelief::~EvangelizeBelief
 
-// XP2 test 0x2da0400 LaunchInquisition::~LaunchInquisition
 
 // XP2 test 0x23a5500 AdjustInquisitionStartCharges::GetTypeName
 // XP2 test 0x23a5510 AdjustInquisitionStartCharges::GetTypeInfo

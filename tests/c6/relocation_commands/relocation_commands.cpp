@@ -689,11 +689,8 @@ int main() {
     rejected();
 }
 
-// XP2 test 0x2d7e620 Airlift::~Airlift
 
-// XP2 test 0x2d8b3a0 Jump::~Jump
 
-// XP2 test 0x2d8de70 Paradrop::~Paradrop
 
 // XP2 test 0x23d8210 AdjustUnitJumpAbility::GetTypeName
 // XP2 test 0x23d8220 AdjustUnitJumpAbility::GetTypeInfo

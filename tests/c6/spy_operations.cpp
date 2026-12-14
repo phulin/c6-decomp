@@ -3098,77 +3098,53 @@ int main() {
 
 // XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler
 
-// XP2 test 0x2dae5a0 SpyCounterspy::~SpyCounterspy
 
 // XP2 test 0x2daec10 SpyDisruptRocketry::GetOperationConfirmationText
 // XP2 test 0x2daecd0 SpyDisruptRocketry::GetOperationDetailText
-// XP2 test 0x2daf6f0 SpyDisruptRocketry::~SpyDisruptRocketry
 
 // XP2 test 0x2dafb90 SpyGainSources::GetOperationConfirmationText
 // XP2 test 0x2dafc50 SpyGainSources::GetOperationDetailText
-// XP2 test 0x2db00a0 SpyGainSources::~SpyGainSources
 
 // XP2 test 0x2db0730 SpyGreatWorkHeist::GetOperationConfirmationText
 // XP2 test 0x2db07f0 SpyGreatWorkHeist::GetOperationDetailText
-// XP2 test 0x2db1360 SpyGreatWorkHeist::~SpyGreatWorkHeist
 
 // XP2 test 0x2db1a90 SpyListeningPost::GetOperationConfirmationText
 // XP2 test 0x2db1af0 SpyListeningPost::GetOperationDetailText
-// XP2 test 0x2db1c20 SpyListeningPost::~SpyListeningPost
 
 // XP2 test 0x2db2210 SpyRecruitPartisans::GetOperationConfirmationText
 // XP2 test 0x2db22d0 SpyRecruitPartisans::GetOperationDetailText
-// XP2 test 0x2db2490 SpyRecruitPartisans::~SpyRecruitPartisans
 
 // XP2 test 0x2db2ac0 SpySabotageProduction::GetOperationConfirmationText
 // XP2 test 0x2db2b80 SpySabotageProduction::GetOperationDetailText
-// XP2 test 0x2db35a0 SpySabotageProduction::~SpySabotageProduction
 
 // XP2 test 0x2db3c60 SpySiphonFunds::GetOperationConfirmationText
 // XP2 test 0x2db3d40 SpySiphonFunds::GetOperationDetailText
-// XP2 test 0x2db4590 SpySiphonFunds::~SpySiphonFunds
 
 // XP2 test 0x2db4c80 SpyStealTechBoost::GetOperationConfirmationText
 // XP2 test 0x2db4d40 SpyStealTechBoost::GetOperationDetailText
-// XP2 test 0x2db58d0 SpyStealTechBoost::~SpyStealTechBoost
 
-// XP2 test 0x2db6370 SpyTravelNewCity::~SpyTravelNewCity
 
-// XP2 test 0x2dbaa30 SpyCounterspy::~SpyCounterspy
 
-// XP2 test 0x2dbae50 SpyDisruptRocketry::~SpyDisruptRocketry
 
 // XP2 test 0x2dbb2e0 SpyFabricateScandal::GetOperationConfirmationText
 // XP2 test 0x2dbb3a0 SpyFabricateScandal::GetOperationDetailText
-// XP2 test 0x2dbce40 SpyFabricateScandal::~SpyFabricateScandal
 
 // XP2 test 0x2dbd2c0 SpyFomentUnrest::GetOperationConfirmationText
 // XP2 test 0x2dbd380 SpyFomentUnrest::GetOperationDetailText
-// XP2 test 0x2dbde70 SpyFomentUnrest::~SpyFomentUnrest
 
-// XP2 test 0x2dbe170 SpyGainSources::~SpyGainSources
 
-// XP2 test 0x2dbe5e0 SpyGreatWorkHeist::~SpyGreatWorkHeist
 
-// XP2 test 0x2dbe8b0 SpyListeningPost::~SpyListeningPost
 
 // XP2 test 0x2dbed80 SpyNeutralizeGovernor::GetOperationConfirmationText
 // XP2 test 0x2dbee40 SpyNeutralizeGovernor::GetOperationDetailText
-// XP2 test 0x2dbf9c0 SpyNeutralizeGovernor::~SpyNeutralizeGovernor
 
-// XP2 test 0x2dc08b0 SpyRecruitPartisans::~SpyRecruitPartisans
 
-// XP2 test 0x2dc0cc0 SpySabotageProduction::~SpySabotageProduction
 
-// XP2 test 0x2dc10d0 SpySiphonFunds::~SpySiphonFunds
 
-// XP2 test 0x2dc15c0 SpyStealTechBoost::~SpyStealTechBoost
 
-// XP2 test 0x2dc1bf0 SpyTravelNewCity::~SpyTravelNewCity
 
 // XP2 test 0x2dc9290 SpyBreachDam::GetOperationConfirmationText
 // XP2 test 0x2dc9350 SpyBreachDam::GetOperationDetailText
-// XP2 test 0x2dc9ef0 SpyBreachDam::~SpyBreachDam
 
 // XP2 test 0x23ce190 AdjustBoostAllSpies::GetTypeName
 // XP2 test 0x23ce1a0 AdjustBoostAllSpies::GetTypeInfo

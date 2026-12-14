@@ -523,68 +523,28 @@ const unit_operations::SingleLocation* teleport_operations::TeleportToCity::GetP
 
 namespace c6::teleport_operations {
 
-// XP2 pending 0x2da8260
-void ReBase::Destruct() {
-    /* XP2 assembly
-    0x2da8260: push   rbx
-    0x2da8261: mov    rbx,rdi
-    0x2da8264: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da8269: mov    rdi,rbx
-    0x2da826c: pop    rbx
-    0x2da826d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da8260);
-}
+// Linux XP2 RVA 0x2da8260
+ReBase::~ReBase() = default;
 
 } // namespace c6::teleport_operations
 
 namespace c6::teleport_operations {
 
-// XP2 pending 0x2db85f0
-void TeleportTo::Destruct() {
-    /* XP2 assembly
-    0x2db85f0: push   rbx
-    0x2db85f1: mov    rbx,rdi
-    0x2db85f4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db85f9: mov    rdi,rbx
-    0x2db85fc: pop    rbx
-    0x2db85fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db85f0);
-}
+// Linux XP2 RVA 0x2db85f0
+TeleportTo::~TeleportTo() = default;
 
 } // namespace c6::teleport_operations
 
 namespace c6::teleport_operations {
 
-// XP2 pending 0x2db8d70
-void TeleportToCity::Destruct() {
-    /* XP2 assembly
-    0x2db8d70: push   rbx
-    0x2db8d71: mov    rbx,rdi
-    0x2db8d74: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db8d79: mov    rdi,rbx
-    0x2db8d7c: pop    rbx
-    0x2db8d7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db8d70);
-}
+// Linux XP2 RVA 0x2db8d70
+TeleportToCity::~TeleportToCity() = default;
 
 } // namespace c6::teleport_operations
 
 namespace c6::teleport_operations::xp1 {
 
-// XP2 pending 0x2dc2000
-void TeleportToCity::Destruct() {
-    /* XP2 assembly
-    0x2dc2000: push   rbx
-    0x2dc2001: mov    rbx,rdi
-    0x2dc2004: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc2009: mov    rdi,rbx
-    0x2dc200c: pop    rbx
-    0x2dc200d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc2000);
-}
+// Linux XP2 RVA 0x2dc2000
+TeleportToCity::~TeleportToCity() = default;
 
 } // namespace c6::teleport_operations::xp1

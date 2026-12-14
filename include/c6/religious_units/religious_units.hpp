@@ -145,8 +145,7 @@ protected:
     void ApplySpread(ops::Manager&, ops::StartData&, bool per_population) const;
 
 public:
-    // XP2 declaration 0x2dadae0
-    void Destruct();
+    ~SpreadReligion() override;
 };
 
 struct RemoveHeresy : SpreadReligion {
@@ -160,8 +159,7 @@ struct RemoveHeresy : SpreadReligion {
                   bool visible_only) const override;
 
 public:
-    // XP2 declaration 0x2da9ce0
-    void Destruct();
+    ~RemoveHeresy() override;
 };
 
 namespace xp2 {
@@ -174,8 +172,7 @@ struct SpreadReligion : religious_units::SpreadReligion {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dc8cd0
-    void Destruct();
+    ~SpreadReligion() override;
 };
 } // namespace xp2
 } // namespace c6::religious_units

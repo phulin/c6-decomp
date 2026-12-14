@@ -8,7 +8,9 @@
 #include <array>
 #include <sstream>
 
+#include <algorithm>
 #include <iostream>
+#include <new>
 #include <stdexcept>
 
 namespace {
@@ -752,9 +754,25 @@ void external_selection() {
           "only the requested offer was selected");
 }
 
+void HandlerLifetimes() {
+    // Virtual complete destruction leaves caller-owned storage reusable.
+    alignas(Cancel) alignas(Wake) unsigned char storage[std::max(sizeof(Cancel), sizeof(Wake))];
+    BaseHandler* handler = new (storage) Cancel;
+    check(handler->GetHash() == cancel, "first handler");
+    handler->~BaseHandler();
+    handler = new (storage) Wake;
+    check(handler->GetHash() == wake, "reuse after complete destruction");
+    handler->~BaseHandler();
+
+    std::unique_ptr<BaseHandler> owned = std::make_unique<Cancel>();
+    owned = std::make_unique<Wake>();
+    check(owned->GetHash() == wake, "replace through deleting slot");
+}
+
 } // namespace
 
 int main() {
+    HandlerLifetimes();
     registration();
     priority_requests();
     command_messages();
@@ -801,41 +819,31 @@ int main() {
 // XP2 test 0x2d28770 UnitCommand::DebugPrintBody
 
 // XP2 test 0x2d7d0c0 BaseHandler::BaseHandler
-// XP2 test 0x2d7d1c0 BaseHandler::~BaseHandler
-// XP2 test 0x2d7e940 BaseHandler::~BaseHandler
 // XP2 test 0x2d7e880 BaseHandler::GetCommandHelpText
 
 // XP2 test 0x2d7ef70 Cancel::Register
 // XP2 test 0x2d7eff0 Cancel::Create
-// XP2 test 0x2d7f110 Cancel::~Cancel
 
 // XP2 test 0x20216d0 Command::~Command
 // XP2 test 0x2140350 Command::Command
 // XP2 test 0x21403f0 Command::Command
 
 // XP2 test 0x2d80040 DisperseClan::GetCommandHelpText
-// XP2 test 0x2d80110 DisperseClan::~DisperseClan
 
-// XP2 test 0x2d8f3e0 PriorityTarget::~PriorityTarget
 
 // XP2 test 0x2d8f910 Promote::Register
 // XP2 test 0x2d8f990 Promote::Create
-// XP2 test 0x2d90230 Promote::~Promote
 // XP2 test 0x2d90210 ClassParameters::~ClassParameters
 
 // XP2 test 0x2d90b00 RaidClan::GetCommandHelpText
-// XP2 test 0x2d90c90 RaidClan::~RaidClan
 
 // XP2 test 0x2140310 Request::Request
 // XP2 test 0x21403b0 Request::Request
 
-// XP2 test 0x2d92040 Upgrade::~Upgrade
 
 // XP2 test 0x2d92060 Wake::Register
 // XP2 test 0x2d920e0 Wake::Create
-// XP2 test 0x2d921f0 Wake::~Wake
 
-// XP2 test 0x2d94a70 Upgrade::~Upgrade
 
 // XP2 test 0x2d7be40 Manager::CreateComponent
 // XP2 test 0x2d7beb0 Manager::Manager

@@ -10,7 +10,6 @@
 // XP2 test 0x2d96ee0 BuildDistrict::SetAsRequestDistrictType
 // XP2 test 0x2d96ef0 BuildDistrict::MakeParameters
 // XP2 test 0x2d96f80 BuildDistrict::GetOperationHash
-// XP2 test 0x2d97040 BuildDistrict::~BuildDistrict
 // XP2 test 0x2d97060 BuildDistrict::EditParameters
 // XP2 test 0x2d97070 BuildDistrict::GetParameters
 // XP2 test 0x2d96940 ClassParameters::Write

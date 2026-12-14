@@ -1071,12 +1071,6 @@ int main() {
 // XP2 test 0x2bcd8d0 Builder::SetRoutePillaged
 // XP2 test 0x2bce230 Builder::RestoreVisualState
 
-// XP2 test 0x2da6690 PlantForest::~PlantForest
 
-// XP2 test 0x2dc5260 BuildImprovementAdjacent::~BuildImprovementAdjacent
 // XP2 test 0x2dc3c50 ClassParameters::toString
 // XP2 test 0x2dc5240 ClassParameters::~ClassParameters
-
-// XP2 test 0x2dc5da0 BuildRoute::~BuildRoute
-
-// XP2 test 0x2dc7b40 RemoveImprovement::~RemoveImprovement

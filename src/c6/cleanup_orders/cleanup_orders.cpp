@@ -224,35 +224,15 @@ void Retrain::Start(ops::Manager& manager, const ops::Node&, ops::StartData& dat
 
 namespace c6::cleanup_orders {
 
-// XP2 pending 0x2d99fd0
-void ClearContamination::Destruct() {
-    /* XP2 assembly
-    0x2d99fd0: push   rbx
-    0x2d99fd1: mov    rbx,rdi
-    0x2d99fd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d99fd9: mov    rdi,rbx
-    0x2d99fdc: pop    rbx
-    0x2d99fdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d99fd0);
-}
+// Linux XP2 RVA 0x2d99fd0
+ClearContamination::~ClearContamination() = default;
 
 } // namespace c6::cleanup_orders
 
 namespace c6::cleanup_orders {
 
-// XP2 pending 0x2dab340
-void Retrain::Destruct() {
-    /* XP2 assembly
-    0x2dab340: push   rbx
-    0x2dab341: mov    rbx,rdi
-    0x2dab344: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dab349: mov    rdi,rbx
-    0x2dab34c: pop    rbx
-    0x2dab34d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dab340);
-}
+// Linux XP2 RVA 0x2dab340
+Retrain::~Retrain() = default;
 
 } // namespace c6::cleanup_orders
 

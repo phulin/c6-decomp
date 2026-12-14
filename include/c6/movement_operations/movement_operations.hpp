@@ -53,8 +53,7 @@ struct AutomateExplore final : unit_operations::PreviewHandler {
     bool CheckComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2d96450
-    void Destruct();
+    ~AutomateExplore() override;
 };
 
 struct Embark final : ops::MoveTo {
@@ -67,8 +66,7 @@ struct Embark final : ops::MoveTo {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2d9ccb0
-    void Destruct();
+    ~Embark() override;
 };
 
 struct Disembark final : ops::MoveTo {
@@ -81,8 +79,7 @@ struct Disembark final : ops::MoveTo {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2d9cb40
-    void Destruct();
+    ~Disembark() override;
 };
 
 // Operation-side adapter for the shared SingleUnit payload.
@@ -111,8 +108,7 @@ struct MoveToUnit final : ops::BaseHandler {
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2da51a0
-    void Destruct();
+    ~MoveToUnit() override;
 };
 
 struct RouteTo final : ops::BaseHandler {
@@ -133,8 +129,7 @@ struct RouteTo final : ops::BaseHandler {
     bool TimerComplete(ops::Manager&, const ops::Node&, ops::ProcessingData&) const override;
 
 public:
-    // XP2 declaration 0x2dab6c0
-    void Destruct();
+    ~RouteTo() override;
 };
 
 struct WaitFor final : ops::BaseHandler {
@@ -152,8 +147,7 @@ struct WaitFor final : ops::BaseHandler {
     static void Insert(ops::Manager& actor, const ops::Manager& target);
 
 public:
-    // XP2 declaration 0x2dba4a0
-    void Destruct();
+    ~WaitFor() override;
 };
 
 struct SwapUnits final : ops::BaseHandler {
@@ -172,8 +166,7 @@ struct SwapUnits final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2db7e90
-    void Destruct();
+    ~SwapUnits() override;
 };
 
 } // namespace c6::movement_operations

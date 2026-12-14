@@ -2056,9 +2056,7 @@ int main() {
 // XP2 test 0x28dd7e0 Manager::ResolveUnitICBMCombat
 // XP2 test 0x28dd980 Manager::ResolveDistrictICBMCombat
 
-// XP2 test 0x2d95630 AirAttack::~AirAttack
 
-// XP2 test 0x2da77e0 RangeAttack::~RangeAttack
 
 // XP2 test 0x2355950 AdjustUnitBypassCombatUnit::GetTypeName
 // XP2 test 0x2355960 AdjustUnitBypassCombatUnit::GetTypeInfo

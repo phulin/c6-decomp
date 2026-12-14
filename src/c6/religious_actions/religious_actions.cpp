@@ -617,69 +617,29 @@ void SpreadDissent::Start(cmd::Actor& source, const cmd::Command& command) {
 
 namespace c6::religious_actions {
 
-// XP2 pending 0x2d7f970
-void CondemnHeretic::Destruct() {
-    /* XP2 assembly
-    0x2d7f970: push   rbx
-    0x2d7f971: mov    rbx,rdi
-    0x2d7f974: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d7f979: mov    rdi,rbx
-    0x2d7f97c: pop    rbx
-    0x2d7f97d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d7f970);
-}
+// Linux XP2 RVA 0x2d7f970
+CondemnHeretic::~CondemnHeretic() = default;
 
 } // namespace c6::religious_actions
 
 namespace c6::religious_actions {
 
-// XP2 pending 0x2d914e0
-void SpreadDissent::Destruct() {
-    /* XP2 assembly
-    0x2d914e0: push   rbx
-    0x2d914e1: mov    rbx,rdi
-    0x2d914e4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d914e9: mov    rdi,rbx
-    0x2d914ec: pop    rbx
-    0x2d914ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d914e0);
-}
+// Linux XP2 RVA 0x2d914e0
+SpreadDissent::~SpreadDissent() = default;
 
 } // namespace c6::religious_actions
 
 namespace c6::religious_actions {
 
-// XP2 pending 0x2d930e0
-void XP2CondemnHeretic::Destruct() {
-    /* XP2 assembly
-    0x2d930e0: push   rbx
-    0x2d930e1: mov    rbx,rdi
-    0x2d930e4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d930e9: mov    rdi,rbx
-    0x2d930ec: pop    rbx
-    0x2d930ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d930e0);
-}
+// Linux XP2 RVA 0x2d930e0
+XP2CondemnHeretic::~XP2CondemnHeretic() = default;
 
 } // namespace c6::religious_actions
 
 namespace c6::religious_actions {
 
-// XP2 pending 0x2da8ab0
-void ReligiousHeal::Destruct() {
-    /* XP2 assembly
-    0x2da8ab0: push   rbx
-    0x2da8ab1: mov    rbx,rdi
-    0x2da8ab4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da8ab9: mov    rdi,rbx
-    0x2da8abc: pop    rbx
-    0x2da8abd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da8ab0);
-}
+// Linux XP2 RVA 0x2da8ab0
+ReligiousHeal::~ReligiousHeal() = default;
 
 } // namespace c6::religious_actions
 

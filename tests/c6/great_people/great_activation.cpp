@@ -541,7 +541,6 @@ int main() {
 }
 
 // XP2 test 0x2d7d070 ActivateGreatPerson::MakeRequest
-// XP2 test 0x2d7d1d0 ActivateGreatPerson::~ActivateGreatPerson
 
 // XP2 test 0x2343d70 AddExpendedGreatPersonTiles::GetTypeName
 // XP2 test 0x2343d80 AddExpendedGreatPersonTiles::GetTypeInfo

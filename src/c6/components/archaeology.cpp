@@ -785,18 +785,8 @@ void World::Destruct() {
 
 namespace c6::archaeology {
 
-// XP2 pending 0x2d9dd40
-void ExtractArtifact::Destruct() {
-    /* XP2 assembly
-    0x2d9dd40: push   rbx
-    0x2d9dd41: mov    rbx,rdi
-    0x2d9dd44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9dd49: mov    rdi,rbx
-    0x2d9dd4c: pop    rbx
-    0x2d9dd4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9dd40);
-}
+// Linux XP2 RVA 0x2d9dd40
+ExtractArtifact::~ExtractArtifact() = default;
 
 } // namespace c6::archaeology
 

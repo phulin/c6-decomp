@@ -556,13 +556,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d95cf0 Alert::~Alert
-
-// XP2 test 0x2d9e0b0 Fortify::~Fortify
-
-// XP2 test 0x2d9ff80 Heal::~Heal
-
-// XP2 test 0x2dab1d0 RestRepair::~RestRepair
-
-// XP2 test 0x2daccd0 Sleep::~Sleep

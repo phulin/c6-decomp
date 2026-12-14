@@ -1691,35 +1691,15 @@ bool Routes::RestoreVisualState() {
 
 namespace c6::builder {
 
-// XP2 pending 0x2da6690
-void PlantForest::Destruct() {
-    /* XP2 assembly
-    0x2da6690: push   rbx
-    0x2da6691: mov    rbx,rdi
-    0x2da6694: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da6699: mov    rdi,rbx
-    0x2da669c: pop    rbx
-    0x2da669d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da6690);
-}
+// Linux XP2 RVA 0x2da6690
+PlantForest::~PlantForest() = default;
 
 } // namespace c6::builder
 
 namespace c6::builder {
 
-// XP2 pending 0x2dc5260
-void BuildImprovementAdjacent::Destruct() {
-    /* XP2 assembly
-    0x2dc5260: push   rbx
-    0x2dc5261: mov    rbx,rdi
-    0x2dc5264: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc5269: mov    rdi,rbx
-    0x2dc526c: pop    rbx
-    0x2dc526d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc5260);
-}
+// Linux XP2 RVA 0x2dc5260
+BuildImprovementAdjacent::~BuildImprovementAdjacent() = default;
 
 // XP2 pending 0x2dc3c50
 std::string AdjacentParameters::toString() const {
@@ -1779,34 +1759,14 @@ void AdjacentParameters::Destruct() {
 
 namespace c6::builder {
 
-// XP2 pending 0x2dc5da0
-void BuildRoute::Destruct() {
-    /* XP2 assembly
-    0x2dc5da0: push   rbx
-    0x2dc5da1: mov    rbx,rdi
-    0x2dc5da4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc5da9: mov    rdi,rbx
-    0x2dc5dac: pop    rbx
-    0x2dc5dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc5da0);
-}
+// Linux XP2 RVA 0x2dc5da0
+BuildRoute::~BuildRoute() = default;
 
 } // namespace c6::builder
 
 namespace c6::builder {
 
-// XP2 pending 0x2dc7b40
-void RemoveImprovement::Destruct() {
-    /* XP2 assembly
-    0x2dc7b40: push   rbx
-    0x2dc7b41: mov    rbx,rdi
-    0x2dc7b44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc7b49: mov    rdi,rbx
-    0x2dc7b4c: pop    rbx
-    0x2dc7b4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc7b40);
-}
+// Linux XP2 RVA 0x2dc7b40
+RemoveImprovement::~RemoveImprovement() = default;
 
 } // namespace c6::builder

@@ -2,8 +2,9 @@
 import unittest
 
 from allocator_assembly import CALLERS, MALLOC, META, REFERENCE, allocation_width
+from handler_assembly import check_bases, check_slots
 from inventory import ROOT
-from special_members import Native, compare_callers, compile_probe, require_return
+from special_members import Native, compare_callers, compile_probe, relocated_body, require_return
 
 
 class LifetimeGate(unittest.TestCase):
@@ -56,6 +57,30 @@ class LifetimeGate(unittest.TestCase):
             compare_callers(original, changed, ("test",))
         with self.assertRaises(ValueError):
             compare_callers(original, {}, ("test",))
+
+    def test_direct_relocation(self):
+        data = b"\xe8" + bytes(4)
+        instruction = "call 5 <body+0x5> 1: R_X86_64_PLT32 cleanup-0x4"
+        self.assertEqual(relocated_body([(data, instruction)], {"cleanup": 2}), bytes.fromhex("e8fdffffff"))
+        for old, new in [("cleanup", "wrong"), ("1:", "2:"), ("-0x4", "-0x8"), ("PLT32", "PC32")]:
+            with self.subTest(new=new), self.assertRaises(ValueError):
+                relocated_body([(data, instruction.replace(old, new))], {"cleanup": 2})
+
+    def test_virtual_slots(self):
+        rows = [dict(table="t", owner="A", rtti="A", subobject="0", slot=s, target=t)
+                for s, t in [("0x0", "complete"), ("0x8", "deleting")]]
+        check_slots(rows, "complete", "deleting")
+        for change in [dict(table="other"), dict(target="complete"), dict(subobject="8"), dict(slot="0x10")]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                check_slots([rows[0], rows[1] | change], "complete", "deleting")
+
+    def test_adjustment(self):
+        base = dict(name="Base", decl="public Base", offset=0)
+        types = {"A": {"bases": [base]}, "Base": {"bases": []}}
+        check_bases(types, "A", "Base")
+        for bases in [[base, base], [base | dict(offset=8)], [base | dict(decl="public virtual Base")]]:
+            with self.subTest(bases=bases), self.assertRaises(ValueError):
+                check_bases(types | {"A": {"bases": bases}}, "A", "Base")
 
     def test_allocate(self):
         body = ("shl rsi,0x3", "lea rdi,[rsi+rsi*4]", "lea rsi,[rip+0x4] # 2e16ebe <file>", *META, MALLOC)

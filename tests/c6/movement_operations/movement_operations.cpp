@@ -954,17 +954,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2d96450 AutomateExplore::~AutomateExplore
-
-// XP2 test 0x2d9cb40 Disembark::~Disembark
-
-// XP2 test 0x2d9ccb0 Embark::~Embark
-
-// XP2 test 0x2da51a0 MoveToUnit::~MoveToUnit
-
-// XP2 test 0x2dab6c0 RouteTo::~RouteTo
-
-// XP2 test 0x2db7e90 SwapUnits::~SwapUnits
-
-// XP2 test 0x2dba4a0 WaitFor::~WaitFor

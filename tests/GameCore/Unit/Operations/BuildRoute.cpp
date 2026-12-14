@@ -6,6 +6,5 @@
 // XP2 test 0x2d98e40 BuildRoute::BuildRoute
 // XP2 test 0x2d98e70 BuildRoute::CanStart
 // XP2 test 0x2d98fc0 BuildRoute::Start
-// XP2 test 0x2d99380 BuildRoute::~BuildRoute
 // XP2 test 0x2d98de0 ClassParameters::toString
 // XP2 test 0x2d99360 ClassParameters::~ClassParameters

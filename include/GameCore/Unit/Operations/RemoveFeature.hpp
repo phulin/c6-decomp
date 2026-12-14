@@ -19,8 +19,7 @@ public:
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
     // XP2 declaration 0x2da9030
     static GameCore::Unit::Operations::Request MakeRequest();
-    // XP2 declaration 0x2da9730
-    virtual ~RemoveFeature();
+    ~RemoveFeature() override;
 };
 
 } // namespace GameCore::Unit::Operations

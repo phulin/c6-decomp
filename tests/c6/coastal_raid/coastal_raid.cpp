@@ -589,10 +589,8 @@ int main() {
 // XP2 test 0x2d9a0e0 CoastalRaid::GetOperationType
 // XP2 test 0x2d9a140 CoastalRaid::Start
 // XP2 test 0x2d9a7c0 CoastalRaid::CanStart
-// XP2 test 0x2d9b040 CoastalRaid::~CoastalRaid
 
 // XP2 test 0x2dc5e60 CoastalRaid::GetOperationType
-// XP2 test 0x2dc68e0 CoastalRaid::~CoastalRaid
 
 // XP2 test 0x23d75f0 AdjustUnitAdvancedCoastalRaid::GetTypeName
 // XP2 test 0x23d7600 AdjustUnitAdvancedCoastalRaid::GetTypeInfo

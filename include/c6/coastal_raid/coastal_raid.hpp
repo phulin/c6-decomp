@@ -127,8 +127,7 @@ public:
     void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
     // XP2 declaration 0x2d9a7c0
     bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2d9b040
-    void Destruct();
+    ~CoastalRaid() override;
 };
 
 namespace xp2 {
@@ -146,8 +145,7 @@ struct CoastalRaid final : coastal_raid::CoastalRaid {
 public:
     // XP2 declaration 0x2dc5e60
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dc68e0
-    void Destruct();
+    ~CoastalRaid() override;
 };
 } // namespace xp2
 } // namespace c6::coastal_raid

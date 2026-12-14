@@ -24,17 +24,7 @@ GameCore::UnitOperationTypes Repair::GetOperationType() {
     xp2::unimplemented(0x2dc7c00);
 }
 
-// XP2 pending 0x2dc7ee0
-Repair::~Repair() {
-    /* XP2 assembly
-    0x2dc7ee0: push   rbx
-    0x2dc7ee1: mov    rbx,rdi
-    0x2dc7ee4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc7ee9: mov    rdi,rbx
-    0x2dc7eec: pop    rbx
-    0x2dc7eed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2dc7ee0);
-}
+// Linux XP2 RVA 0x2dc7ee0
+Repair::~Repair() = default;
 
 } // namespace GameCore::Unit::Operations::XP2

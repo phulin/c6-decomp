@@ -158,8 +158,7 @@ struct DesignatePark final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2d9c9d0
-    void Destruct();
+    ~DesignatePark() override;
 };
 
 struct VenueModifiers {
@@ -310,8 +309,7 @@ struct TourismBomb final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dca9a0
-    void Destruct();
+    ~TourismBomb() override;
 };
 
 // Register before binding manager contexts. Missing operation definitions are skipped.

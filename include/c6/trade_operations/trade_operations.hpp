@@ -87,8 +87,7 @@ struct MakeTradeRoute : unit_operations::PreviewHandler {
     bool Deactivate(ops::Manager&, const ops::Node&) const override;
 
 public:
-    // XP2 declaration 0x2da11a0
-    void Destruct();
+    ~MakeTradeRoute() override;
 };
 
 struct XP2MakeTradeRoute final : MakeTradeRoute {
@@ -100,8 +99,7 @@ struct XP2MakeTradeRoute final : MakeTradeRoute {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dc6cb0
-    void Destruct();
+    ~XP2MakeTradeRoute() override;
 };
 
 struct PlunderTradeRoute : commands::BaseHandler {
@@ -115,8 +113,7 @@ struct PlunderTradeRoute : commands::BaseHandler {
     void Start(commands::Actor&, const commands::Command&) override;
 
 public:
-    // XP2 declaration 0x2d8e9f0
-    void Destruct();
+    ~PlunderTradeRoute() override;
 };
 
 struct XP2PlunderTradeRoute final : PlunderTradeRoute {
@@ -127,8 +124,7 @@ struct XP2PlunderTradeRoute final : PlunderTradeRoute {
     void Start(commands::Actor&, const commands::Command&) override;
 
 public:
-    // XP2 declaration 0x2d94100
-    void Destruct();
+    ~XP2PlunderTradeRoute() override;
 };
 
 } // namespace c6::trade_operations

@@ -2936,17 +2936,7 @@ bool FoundCity::MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit:
     ::xp2::unimplemented(0x2d9e6f0);
 }
 
-// XP2 pending 0x2d9e7c0
-void FoundCity::Destruct() {
-    /* XP2 assembly
-    0x2d9e7c0: push   rbx
-    0x2d9e7c1: mov    rbx,rdi
-    0x2d9e7c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9e7c9: mov    rdi,rbx
-    0x2d9e7cc: pop    rbx
-    0x2d9e7cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9e7c0);
-}
+// Linux XP2 RVA 0x2d9e7c0
+FoundCity::~FoundCity() = default;
 
 } // namespace c6::found_city

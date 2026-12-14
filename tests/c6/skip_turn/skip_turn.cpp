@@ -2,7 +2,9 @@
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/fortify/fortify.hpp"
 
+#include <algorithm>
 #include <iostream>
+#include <new>
 #include <stdexcept>
 #include <string>
 
@@ -1661,10 +1663,26 @@ void Limits() {
     }
 }
 
+void HandlerLifetimes() {
+    // Virtual complete destruction leaves caller-owned storage reusable.
+    alignas(MoveTo) alignas(SkipTurn) unsigned char storage[std::max(sizeof(MoveTo), sizeof(SkipTurn))];
+    BaseHandler* handler = new (storage) MoveTo;
+    Check(handler->GetHash() == MoveTo::GetOperationHash(), "first handler");
+    handler->~BaseHandler();
+    handler = new (storage) SkipTurn;
+    Check(handler->GetHash() == SkipTurn::GetOperationHash(), "reuse after complete destruction");
+    handler->~BaseHandler();
+
+    std::unique_ptr<BaseHandler> owned = std::make_unique<MoveTo>();
+    owned = std::make_unique<SkipTurn>();
+    Check(owned->GetHash() == SkipTurn::GetOperationHash(), "replace through deleting slot");
+}
+
 }  // namespace
 
 int main() {
     try {
+        HandlerLifetimes();
         Legality();
         ManagerGates();
         Replacement();
@@ -1709,7 +1727,6 @@ int main() {
 // XP2 test 0x2d28b30 UnitOperation::DebugPrintBody
 
 // XP2 test 0x2d95600 BaseHandler::BaseHandler
-// XP2 test 0x2d95620 BaseHandler::~BaseHandler
 // XP2 test 0x2d96880 BaseHandler::~BaseHandler
 // XP2 test 0x2d96840 BaseHandler::GetOperationConfirmationText
 // XP2 test 0x2d96860 BaseHandler::GetOperationDetailText
@@ -1722,12 +1739,9 @@ int main() {
 // XP2 test 0x2da3230 Manager::~Manager
 // XP2 test 0x2da3260 Manager::~Manager
 
-// XP2 test 0x2da4df0 MoveTo::~MoveTo
 
 // XP2 test 0x2bea5d0 Node::operator=
 // XP2 test 0x2c3eef0 Node::Node
 // XP2 test 0x2da4200 Node::Node
 // XP2 test 0x2da6a40 Node::toString
 // XP2 test 0x2dba540 Node::operator=
-
-// XP2 test 0x2daca60 SkipTurn::~SkipTurn

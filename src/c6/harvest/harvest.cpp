@@ -581,18 +581,8 @@ GameCore::Unit::Operations::Request HarvestResource::MakeRequest() {
     ::xp2::unimplemented(0x2d9fb40);
 }
 
-// XP2 pending 0x2d9fb80
-void HarvestResource::Destruct() {
-    /* XP2 assembly
-    0x2d9fb80: push   rbx
-    0x2d9fb81: mov    rbx,rdi
-    0x2d9fb84: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9fb89: mov    rdi,rbx
-    0x2d9fb8c: pop    rbx
-    0x2d9fb8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9fb80);
-}
+// Linux XP2 RVA 0x2d9fb80
+HarvestResource::~HarvestResource() = default;
 
 } // namespace c6::harvest
 
@@ -620,17 +610,7 @@ GameCore::UnitOperationTypes RemoveFeature::GetOperationType() {
     ::xp2::unimplemented(0x2dc7350);
 }
 
-// XP2 pending 0x2dc78c0
-void RemoveFeature::Destruct() {
-    /* XP2 assembly
-    0x2dc78c0: push   rbx
-    0x2dc78c1: mov    rbx,rdi
-    0x2dc78c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc78c9: mov    rdi,rbx
-    0x2dc78cc: pop    rbx
-    0x2dc78cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc78c0);
-}
+// Linux XP2 RVA 0x2dc78c0
+RemoveFeature::~RemoveFeature() = default;
 
 } // namespace c6::harvest

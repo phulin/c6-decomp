@@ -19,8 +19,7 @@ public:
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x2dc8520
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    // XP2 declaration 0x2dc8530
-    virtual ~RestRepair();
+    ~RestRepair() override;
 };
 
 } // namespace GameCore::Unit::Operations::XP2

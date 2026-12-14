@@ -711,18 +711,8 @@ GameCore::Unit::Operations::Request Pillage::MakeRequest() {
     ::xp2::unimplemented(0x2da5c70);
 }
 
-// XP2 pending 0x2da5d90
-void Pillage::Destruct() {
-    /* XP2 assembly
-    0x2da5d90: push   rbx
-    0x2da5d91: mov    rbx,rdi
-    0x2da5d94: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da5d99: mov    rdi,rbx
-    0x2da5d9c: pop    rbx
-    0x2da5d9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da5d90);
-}
+// Linux XP2 RVA 0x2da5d90
+Pillage::~Pillage() = default;
 
 // XP2 pending 0x2da5360
 std::string Pillage::ClassParameters::toString() const {
@@ -814,18 +804,8 @@ GameCore::UnitOperationTypes PillageRoute::GetOperationType() {
     ::xp2::unimplemented(0x2da5ea0);
 }
 
-// XP2 pending 0x2da6200
-void PillageRoute::Destruct() {
-    /* XP2 assembly
-    0x2da6200: push   rbx
-    0x2da6201: mov    rbx,rdi
-    0x2da6204: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da6209: mov    rdi,rbx
-    0x2da620c: pop    rbx
-    0x2da620d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da6200);
-}
+// Linux XP2 RVA 0x2da6200
+PillageRoute::~PillageRoute() = default;
 
 } // namespace c6::unit_pillage
 
@@ -977,18 +957,8 @@ bool Repair::MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit:
     ::xp2::unimplemented(0x2daa590);
 }
 
-// XP2 pending 0x2daa7c0
-void Repair::Destruct() {
-    /* XP2 assembly
-    0x2daa7c0: push   rbx
-    0x2daa7c1: mov    rbx,rdi
-    0x2daa7c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2daa7c9: mov    rdi,rbx
-    0x2daa7cc: pop    rbx
-    0x2daa7cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2daa7c0);
-}
+// Linux XP2 RVA 0x2daa7c0
+Repair::~Repair() = default;
 
 // XP2 pending 0x2daa220
 std::string Repair::ClassParameters::toString() const {
@@ -1081,17 +1051,7 @@ GameCore::UnitOperationTypes RepairRoute::GetOperationType() {
     ::xp2::unimplemented(0x2daa8d0);
 }
 
-// XP2 pending 0x2daaa60
-void RepairRoute::Destruct() {
-    /* XP2 assembly
-    0x2daaa60: push   rbx
-    0x2daaa61: mov    rbx,rdi
-    0x2daaa64: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2daaa69: mov    rdi,rbx
-    0x2daaa6c: pop    rbx
-    0x2daaa6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2daaa60);
-}
+// Linux XP2 RVA 0x2daaa60
+RepairRoute::~RepairRoute() = default;
 
 } // namespace c6::unit_pillage

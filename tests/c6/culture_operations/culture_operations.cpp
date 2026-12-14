@@ -1049,9 +1049,7 @@ int main() {
 // XP2 test 0x2a0ac30 ParkData::operator=
 // XP2 test 0x2a816a0 ParkData::GetName
 
-// XP2 test 0x2d9c9d0 DesignatePark::~DesignatePark
 
-// XP2 test 0x2dca9a0 TourismBomb::~TourismBomb
 
 // XP2 test 0x2c2d2e0 RockBand::operator=
 // XP2 test 0x2c3d4b0 RockBand::~RockBand

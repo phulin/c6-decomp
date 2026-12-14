@@ -518,12 +518,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2d8e9f0 PlunderTradeRoute::~PlunderTradeRoute
 
-// XP2 test 0x2d94100 PlunderTradeRoute::~PlunderTradeRoute
 
-// XP2 test 0x2da11a0 MakeTradeRoute::~MakeTradeRoute
 // XP2 test 0x2da05f0 ClassParameters::toString
 // XP2 test 0x2da1180 ClassParameters::~ClassParameters
-
-// XP2 test 0x2dc6cb0 MakeTradeRoute::~MakeTradeRoute

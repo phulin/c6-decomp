@@ -270,8 +270,7 @@ struct PlantForest final : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2da6690
-    void Destruct();
+    ~PlantForest() override;
 };
 
 namespace base {
@@ -298,8 +297,7 @@ struct RemoveImprovement final : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dc7b40
-    void Destruct();
+    ~RemoveImprovement() override;
 };
 
 namespace base {
@@ -325,8 +323,7 @@ struct BuildRoute final : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dc5da0
-    void Destruct();
+    ~BuildRoute() override;
 };
 
 struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
@@ -351,8 +348,7 @@ struct BuildImprovementAdjacent final : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2dc5260
-    void Destruct();
+    ~BuildImprovementAdjacent() override;
 };
 
 } // namespace c6::builder

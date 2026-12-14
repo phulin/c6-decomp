@@ -516,18 +516,8 @@ GameCore::Unit::Operations::Types::TypeHash WMDStrike::GetOperationHash() {
     xp2::unimplemented(0x2db9e00);
 }
 
-// XP2 pending 0x2db9f70
-WMDStrike::~WMDStrike() {
-    /* XP2 assembly
-    0x2db9f70: push   rbx
-    0x2db9f71: mov    rbx,rdi
-    0x2db9f74: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db9f79: mov    rdi,rbx
-    0x2db9f7c: pop    rbx
-    0x2db9f7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2db9f70);
-}
+// Linux XP2 RVA 0x2db9f70
+WMDStrike::~WMDStrike() = default;
 
 // XP2 pending 0x2db9f90
 xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * WMDStrike::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {

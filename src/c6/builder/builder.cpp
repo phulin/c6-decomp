@@ -1696,18 +1696,8 @@ GameCore::UnitOperationTypes BuildImprovement::GetOperationType() {
     ::xp2::unimplemented(0x2dc2090);
 }
 
-// XP2 pending 0x2dc3a10
-void BuildImprovement::Destruct() {
-    /* XP2 assembly
-    0x2dc3a10: push   rbx
-    0x2dc3a11: mov    rbx,rdi
-    0x2dc3a14: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc3a19: mov    rdi,rbx
-    0x2dc3a1c: pop    rbx
-    0x2dc3a1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc3a10);
-}
+// Linux XP2 RVA 0x2dc3a10
+BuildImprovement::~BuildImprovement() = default;
 
 // XP2 pending 0x2dc2180
 bool BuildImprovement::ClassParameters::Write(::xp2::Type<"Data::TypedVariantMap"> & kParameters) const {

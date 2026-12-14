@@ -700,8 +700,7 @@ public:
     static GameCore::UnitOperationTypes GetOperationType();
     // XP2 declaration 0x2d9e6f0
     static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
-    // XP2 declaration 0x2d9e7c0
-    void Destruct();
+    ~FoundCity() override;
 };
 
 } // namespace c6::found_city

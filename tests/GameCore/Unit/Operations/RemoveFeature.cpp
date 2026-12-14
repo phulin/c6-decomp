@@ -6,4 +6,3 @@
 // XP2 test 0x2da8b70 RemoveFeature::RemoveFeature
 // XP2 test 0x2da8c30 RemoveFeature::Start
 // XP2 test 0x2da9030 RemoveFeature::MakeRequest
-// XP2 test 0x2da9730 RemoveFeature::~RemoveFeature

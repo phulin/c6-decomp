@@ -1729,35 +1729,15 @@ String::Basic Park::GetName() const {
 
 namespace c6::culture_operations {
 
-// XP2 pending 0x2d9c9d0
-void DesignatePark::Destruct() {
-    /* XP2 assembly
-    0x2d9c9d0: push   rbx
-    0x2d9c9d1: mov    rbx,rdi
-    0x2d9c9d4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9c9d9: mov    rdi,rbx
-    0x2d9c9dc: pop    rbx
-    0x2d9c9dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9c9d0);
-}
+// Linux XP2 RVA 0x2d9c9d0
+DesignatePark::~DesignatePark() = default;
 
 } // namespace c6::culture_operations
 
 namespace c6::culture_operations {
 
-// XP2 pending 0x2dca9a0
-void TourismBomb::Destruct() {
-    /* XP2 assembly
-    0x2dca9a0: push   rbx
-    0x2dca9a1: mov    rbx,rdi
-    0x2dca9a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dca9a9: mov    rdi,rbx
-    0x2dca9ac: pop    rbx
-    0x2dca9ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dca9a0);
-}
+// Linux XP2 RVA 0x2dca9a0
+TourismBomb::~TourismBomb() = default;
 
 } // namespace c6::culture_operations
 

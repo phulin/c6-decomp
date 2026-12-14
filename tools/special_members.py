@@ -82,15 +82,15 @@ class Native:
         return aliases
 
 
-def compile_probe(source, include, *, literal=None):
+def compile_probe(source, include, *, literal=None, compiler=None, flags=()):
     """Keep every section, instruction byte and relocation for exact caller comparisons."""
     work = ROOT / "target"
     work.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=work) as tmp:
         path = Path(tmp) / "probe.o"
-        subprocess.run([os.environ.get("CXX", "c++"), "-std=c++20", "-O3", "-DNDEBUG",
+        subprocess.run([compiler or os.environ.get("CXX", "c++"), "-std=c++20", "-O3", "-DNDEBUG",
                         "-fno-fast-math", "-ffp-contract=off", "-ffunction-sections",
-                        "-I", include, "-x", "c++", "-c", "-o", path, "-"],
+                        *flags, "-I", include, "-x", "c++", "-c", "-o", path, "-"],
                        input=source, text=True, check=True)
         dump = objdump(path, "-drwt", "-Mintel")
         require("file format elf64-x86-64" in dump, "unsupported compiler target")
@@ -129,6 +129,22 @@ def compile_probe(source, include, *, literal=None):
             require(name in sections and sections[name][0] == size, f"{symbol}: missing or truncated body")
             result[symbol] = sections[name][1]
         return result
+
+
+def relocated_body(body, targets):
+    """Resolve only direct rel32 calls and jumps, retaining all other instruction bytes."""
+    result = bytearray()
+    for data, instruction in body:
+        if data[:1] in (b"\xe8", b"\xe9"):
+            relocation = re.search(r" (\w+): R_X86_64_PLT32 (\w+)-0x4$", instruction)
+            require(data[1:] == bytes(4) and relocation and int(relocation[1], 16) == len(result) + 1
+                    and relocation[2] in targets, f"unexpected transfer: {instruction}")
+            delta = targets[relocation[2]] - (len(result) + 5)
+            data = data[:1] + delta.to_bytes(4, "little", signed=True)
+        else:
+            require("R_X86_64_" not in instruction, f"unexpected relocation: {instruction}")
+        result.extend(data)
+    return bytes(result)
 
 
 def require_return(body, label):

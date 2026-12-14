@@ -3733,35 +3733,15 @@ void World::ResolveDistrictICBMCombat(const GameCore::Combat::Results & kResults
 
 namespace c6::ranged_operations {
 
-// XP2 pending 0x2d95630
-void AirAttack::Destruct() {
-    /* XP2 assembly
-    0x2d95630: push   rbx
-    0x2d95631: mov    rbx,rdi
-    0x2d95634: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d95639: mov    rdi,rbx
-    0x2d9563c: pop    rbx
-    0x2d9563d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d95630);
-}
+// Linux XP2 RVA 0x2d95630
+AirAttack::~AirAttack() = default;
 
 } // namespace c6::ranged_operations
 
 namespace c6::ranged_operations {
 
-// XP2 pending 0x2da77e0
-void RangeAttack::Destruct() {
-    /* XP2 assembly
-    0x2da77e0: push   rbx
-    0x2da77e1: mov    rbx,rdi
-    0x2da77e4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da77e9: mov    rdi,rbx
-    0x2da77ec: pop    rbx
-    0x2da77ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da77e0);
-}
+// Linux XP2 RVA 0x2da77e0
+RangeAttack::~RangeAttack() = default;
 
 } // namespace c6::ranged_operations
 

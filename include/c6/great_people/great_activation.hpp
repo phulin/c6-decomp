@@ -143,8 +143,7 @@ struct ActivateGreatPerson final : unit_commands::BaseHandler {
 public:
     // XP2 declaration 0x2d7d070
     static GameCore::Unit::Commands::Request MakeRequest();
-    // XP2 declaration 0x2d7d1d0
-    void Destruct();
+    ~ActivateGreatPerson() override;
 };
 
 } // namespace c6::great_people

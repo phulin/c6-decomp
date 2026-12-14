@@ -24,17 +24,7 @@ GameCore::UnitOperationTypes Pillage::GetOperationType() {
     xp2::unimplemented(0x2dc6d70);
 }
 
-// XP2 pending 0x2dc7290
-Pillage::~Pillage() {
-    /* XP2 assembly
-    0x2dc7290: push   rbx
-    0x2dc7291: mov    rbx,rdi
-    0x2dc7294: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc7299: mov    rdi,rbx
-    0x2dc729c: pop    rbx
-    0x2dc729d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2dc7290);
-}
+// Linux XP2 RVA 0x2dc7290
+Pillage::~Pillage() = default;
 
 } // namespace GameCore::Unit::Operations::XP2

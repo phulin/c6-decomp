@@ -754,68 +754,28 @@ void SingleUnit::Destruct() {
 
 namespace c6::formation_commands {
 
-// XP2 pending 0x2d833e0
-void EnterFormation::Destruct() {
-    /* XP2 assembly
-    0x2d833e0: push   rbx
-    0x2d833e1: mov    rbx,rdi
-    0x2d833e4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d833e9: mov    rdi,rbx
-    0x2d833ec: pop    rbx
-    0x2d833ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d833e0);
-}
+// Linux XP2 RVA 0x2d833e0
+EnterFormation::~EnterFormation() = default;
 
 } // namespace c6::formation_commands
 
 namespace c6::formation_commands {
 
-// XP2 pending 0x2d83400
-void ExitFormation::Destruct() {
-    /* XP2 assembly
-    0x2d83400: push   rbx
-    0x2d83401: mov    rbx,rdi
-    0x2d83404: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d83409: mov    rdi,rbx
-    0x2d8340c: pop    rbx
-    0x2d8340d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d83400);
-}
+// Linux XP2 RVA 0x2d83400
+ExitFormation::~ExitFormation() = default;
 
 } // namespace c6::formation_commands
 
 namespace c6::formation_commands {
 
-// XP2 pending 0x2d81a70
-void FormArmy::Destruct() {
-    /* XP2 assembly
-    0x2d81a70: push   rbx
-    0x2d81a71: mov    rbx,rdi
-    0x2d81a74: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d81a79: mov    rdi,rbx
-    0x2d81a7c: pop    rbx
-    0x2d81a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d81a70);
-}
+// Linux XP2 RVA 0x2d81a70
+FormArmy::~FormArmy() = default;
 
 } // namespace c6::formation_commands
 
 namespace c6::formation_commands {
 
-// XP2 pending 0x2d82890
-void FormCorps::Destruct() {
-    /* XP2 assembly
-    0x2d82890: push   rbx
-    0x2d82891: mov    rbx,rdi
-    0x2d82894: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d82899: mov    rdi,rbx
-    0x2d8289c: pop    rbx
-    0x2d8289d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d82890);
-}
+// Linux XP2 RVA 0x2d82890
+FormCorps::~FormCorps() = default;
 
 } // namespace c6::formation_commands

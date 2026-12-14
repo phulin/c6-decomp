@@ -3939,18 +3939,8 @@ void SpyBaseHandler::Destruct() {
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2dae5a0
-void SpyCounterspy::Destruct() {
-    /* XP2 assembly
-    0x2dae5a0: push   rbx
-    0x2dae5a1: mov    rbx,rdi
-    0x2dae5a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dae5a9: mov    rdi,rbx
-    0x2dae5ac: pop    rbx
-    0x2dae5ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dae5a0);
-}
+// Linux XP2 RVA 0x2dae5a0
+SpyCounterspy::~SpyCounterspy() = default;
 
 } // namespace c6::spy_operations
 
@@ -4023,18 +4013,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2daecd0);
 }
 
-// XP2 pending 0x2daf6f0
-void SpyDisruptRocketry::Destruct() {
-    /* XP2 assembly
-    0x2daf6f0: push   rbx
-    0x2daf6f1: mov    rbx,rdi
-    0x2daf6f4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2daf6f9: mov    rdi,rbx
-    0x2daf6fc: pop    rbx
-    0x2daf6fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2daf6f0);
-}
+// Linux XP2 RVA 0x2daf6f0
+SpyDisruptRocketry::~SpyDisruptRocketry() = default;
 
 } // namespace c6::spy_operations
 
@@ -4185,18 +4165,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2dafc50);
 }
 
-// XP2 pending 0x2db00a0
-void SpyGainSources::Destruct() {
-    /* XP2 assembly
-    0x2db00a0: push   rbx
-    0x2db00a1: mov    rbx,rdi
-    0x2db00a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db00a9: mov    rdi,rbx
-    0x2db00ac: pop    rbx
-    0x2db00ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db00a0);
-}
+// Linux XP2 RVA 0x2db00a0
+SpyGainSources::~SpyGainSources() = default;
 
 } // namespace c6::spy_operations
 
@@ -4320,18 +4290,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db07f0);
 }
 
-// XP2 pending 0x2db1360
-void SpyGreatWorkHeist::Destruct() {
-    /* XP2 assembly
-    0x2db1360: push   rbx
-    0x2db1361: mov    rbx,rdi
-    0x2db1364: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db1369: mov    rdi,rbx
-    0x2db136c: pop    rbx
-    0x2db136d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db1360);
-}
+// Linux XP2 RVA 0x2db1360
+SpyGreatWorkHeist::~SpyGreatWorkHeist() = default;
 
 } // namespace c6::spy_operations
 
@@ -4389,18 +4349,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db1af0);
 }
 
-// XP2 pending 0x2db1c20
-void SpyListeningPost::Destruct() {
-    /* XP2 assembly
-    0x2db1c20: push   rbx
-    0x2db1c21: mov    rbx,rdi
-    0x2db1c24: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db1c29: mov    rdi,rbx
-    0x2db1c2c: pop    rbx
-    0x2db1c2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db1c20);
-}
+// Linux XP2 RVA 0x2db1c20
+SpyListeningPost::~SpyListeningPost() = default;
 
 } // namespace c6::spy_operations
 
@@ -4473,18 +4423,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db22d0);
 }
 
-// XP2 pending 0x2db2490
-void SpyRecruitPartisans::Destruct() {
-    /* XP2 assembly
-    0x2db2490: push   rbx
-    0x2db2491: mov    rbx,rdi
-    0x2db2494: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db2499: mov    rdi,rbx
-    0x2db249c: pop    rbx
-    0x2db249d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db2490);
-}
+// Linux XP2 RVA 0x2db2490
+SpyRecruitPartisans::~SpyRecruitPartisans() = default;
 
 } // namespace c6::spy_operations
 
@@ -4557,18 +4497,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db2b80);
 }
 
-// XP2 pending 0x2db35a0
-void SpySabotageProduction::Destruct() {
-    /* XP2 assembly
-    0x2db35a0: push   rbx
-    0x2db35a1: mov    rbx,rdi
-    0x2db35a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db35a9: mov    rdi,rbx
-    0x2db35ac: pop    rbx
-    0x2db35ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db35a0);
-}
+// Linux XP2 RVA 0x2db35a0
+SpySabotageProduction::~SpySabotageProduction() = default;
 
 } // namespace c6::spy_operations
 
@@ -4712,18 +4642,8 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db3d40);
 }
 
-// XP2 pending 0x2db4590
-void SpySiphonFunds::Destruct() {
-    /* XP2 assembly
-    0x2db4590: push   rbx
-    0x2db4591: mov    rbx,rdi
-    0x2db4594: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db4599: mov    rdi,rbx
-    0x2db459c: pop    rbx
-    0x2db459d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db4590);
-}
+// Linux XP2 RVA 0x2db4590
+SpySiphonFunds::~SpySiphonFunds() = default;
 
 } // namespace c6::spy_operations
 
@@ -4885,69 +4805,29 @@ namespace c6::spy_operations {
     ::xp2::unimplemented(0x2db4d40);
 }
 
-// XP2 pending 0x2db58d0
-void SpyStealTechBoost::Destruct() {
-    /* XP2 assembly
-    0x2db58d0: push   rbx
-    0x2db58d1: mov    rbx,rdi
-    0x2db58d4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db58d9: mov    rdi,rbx
-    0x2db58dc: pop    rbx
-    0x2db58dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db58d0);
-}
+// Linux XP2 RVA 0x2db58d0
+SpyStealTechBoost::~SpyStealTechBoost() = default;
 
 } // namespace c6::spy_operations
 
 namespace c6::spy_operations {
 
-// XP2 pending 0x2db6370
-void SpyTravelNewCity::Destruct() {
-    /* XP2 assembly
-    0x2db6370: push   rbx
-    0x2db6371: mov    rbx,rdi
-    0x2db6374: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2db6379: mov    rdi,rbx
-    0x2db637c: pop    rbx
-    0x2db637d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2db6370);
-}
+// Linux XP2 RVA 0x2db6370
+SpyTravelNewCity::~SpyTravelNewCity() = default;
 
 } // namespace c6::spy_operations
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dbaa30
-void SpyCounterspy::Destruct() {
-    /* XP2 assembly
-    0x2dbaa30: push   rbx
-    0x2dbaa31: mov    rbx,rdi
-    0x2dbaa34: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbaa39: mov    rdi,rbx
-    0x2dbaa3c: pop    rbx
-    0x2dbaa3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbaa30);
-}
+// Linux XP2 RVA 0x2dbaa30
+SpyCounterspy::~SpyCounterspy() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dbae50
-void SpyDisruptRocketry::Destruct() {
-    /* XP2 assembly
-    0x2dbae50: push   rbx
-    0x2dbae51: mov    rbx,rdi
-    0x2dbae54: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbae59: mov    rdi,rbx
-    0x2dbae5c: pop    rbx
-    0x2dbae5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbae50);
-}
+// Linux XP2 RVA 0x2dbae50
+SpyDisruptRocketry::~SpyDisruptRocketry() = default;
 
 } // namespace c6::spy_operations::xp1
 
@@ -5048,18 +4928,8 @@ namespace c6::spy_operations::xp1 {
     ::xp2::unimplemented(0x2dbb3a0);
 }
 
-// XP2 pending 0x2dbce40
-void SpyFabricateScandal::Destruct() {
-    /* XP2 assembly
-    0x2dbce40: push   rbx
-    0x2dbce41: mov    rbx,rdi
-    0x2dbce44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbce49: mov    rdi,rbx
-    0x2dbce4c: pop    rbx
-    0x2dbce4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbce40);
-}
+// Linux XP2 RVA 0x2dbce40
+SpyFabricateScandal::~SpyFabricateScandal() = default;
 
 } // namespace c6::spy_operations::xp1
 
@@ -5169,69 +5039,29 @@ namespace c6::spy_operations::xp1 {
     ::xp2::unimplemented(0x2dbd380);
 }
 
-// XP2 pending 0x2dbde70
-void SpyFomentUnrest::Destruct() {
-    /* XP2 assembly
-    0x2dbde70: push   rbx
-    0x2dbde71: mov    rbx,rdi
-    0x2dbde74: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbde79: mov    rdi,rbx
-    0x2dbde7c: pop    rbx
-    0x2dbde7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbde70);
-}
+// Linux XP2 RVA 0x2dbde70
+SpyFomentUnrest::~SpyFomentUnrest() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dbe170
-void SpyGainSources::Destruct() {
-    /* XP2 assembly
-    0x2dbe170: push   rbx
-    0x2dbe171: mov    rbx,rdi
-    0x2dbe174: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbe179: mov    rdi,rbx
-    0x2dbe17c: pop    rbx
-    0x2dbe17d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbe170);
-}
+// Linux XP2 RVA 0x2dbe170
+SpyGainSources::~SpyGainSources() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dbe5e0
-void SpyGreatWorkHeist::Destruct() {
-    /* XP2 assembly
-    0x2dbe5e0: push   rbx
-    0x2dbe5e1: mov    rbx,rdi
-    0x2dbe5e4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbe5e9: mov    rdi,rbx
-    0x2dbe5ec: pop    rbx
-    0x2dbe5ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbe5e0);
-}
+// Linux XP2 RVA 0x2dbe5e0
+SpyGreatWorkHeist::~SpyGreatWorkHeist() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dbe8b0
-void SpyListeningPost::Destruct() {
-    /* XP2 assembly
-    0x2dbe8b0: push   rbx
-    0x2dbe8b1: mov    rbx,rdi
-    0x2dbe8b4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbe8b9: mov    rdi,rbx
-    0x2dbe8bc: pop    rbx
-    0x2dbe8bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbe8b0);
-}
+// Linux XP2 RVA 0x2dbe8b0
+SpyListeningPost::~SpyListeningPost() = default;
 
 } // namespace c6::spy_operations::xp1
 
@@ -5322,103 +5152,43 @@ namespace c6::spy_operations::xp1 {
     ::xp2::unimplemented(0x2dbee40);
 }
 
-// XP2 pending 0x2dbf9c0
-void SpyNeutralizeGovernor::Destruct() {
-    /* XP2 assembly
-    0x2dbf9c0: push   rbx
-    0x2dbf9c1: mov    rbx,rdi
-    0x2dbf9c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dbf9c9: mov    rdi,rbx
-    0x2dbf9cc: pop    rbx
-    0x2dbf9cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dbf9c0);
-}
+// Linux XP2 RVA 0x2dbf9c0
+SpyNeutralizeGovernor::~SpyNeutralizeGovernor() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dc08b0
-void SpyRecruitPartisans::Destruct() {
-    /* XP2 assembly
-    0x2dc08b0: push   rbx
-    0x2dc08b1: mov    rbx,rdi
-    0x2dc08b4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc08b9: mov    rdi,rbx
-    0x2dc08bc: pop    rbx
-    0x2dc08bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc08b0);
-}
+// Linux XP2 RVA 0x2dc08b0
+SpyRecruitPartisans::~SpyRecruitPartisans() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dc0cc0
-void SpySabotageProduction::Destruct() {
-    /* XP2 assembly
-    0x2dc0cc0: push   rbx
-    0x2dc0cc1: mov    rbx,rdi
-    0x2dc0cc4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc0cc9: mov    rdi,rbx
-    0x2dc0ccc: pop    rbx
-    0x2dc0ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc0cc0);
-}
+// Linux XP2 RVA 0x2dc0cc0
+SpySabotageProduction::~SpySabotageProduction() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dc10d0
-void SpySiphonFunds::Destruct() {
-    /* XP2 assembly
-    0x2dc10d0: push   rbx
-    0x2dc10d1: mov    rbx,rdi
-    0x2dc10d4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc10d9: mov    rdi,rbx
-    0x2dc10dc: pop    rbx
-    0x2dc10dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc10d0);
-}
+// Linux XP2 RVA 0x2dc10d0
+SpySiphonFunds::~SpySiphonFunds() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dc15c0
-void SpyStealTechBoost::Destruct() {
-    /* XP2 assembly
-    0x2dc15c0: push   rbx
-    0x2dc15c1: mov    rbx,rdi
-    0x2dc15c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc15c9: mov    rdi,rbx
-    0x2dc15cc: pop    rbx
-    0x2dc15cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc15c0);
-}
+// Linux XP2 RVA 0x2dc15c0
+SpyStealTechBoost::~SpyStealTechBoost() = default;
 
 } // namespace c6::spy_operations::xp1
 
 namespace c6::spy_operations::xp1 {
 
-// XP2 pending 0x2dc1bf0
-void SpyTravelNewCity::Destruct() {
-    /* XP2 assembly
-    0x2dc1bf0: push   rbx
-    0x2dc1bf1: mov    rbx,rdi
-    0x2dc1bf4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc1bf9: mov    rdi,rbx
-    0x2dc1bfc: pop    rbx
-    0x2dc1bfd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc1bf0);
-}
+// Linux XP2 RVA 0x2dc1bf0
+SpyTravelNewCity::~SpyTravelNewCity() = default;
 
 } // namespace c6::spy_operations::xp1
 
@@ -5491,18 +5261,8 @@ namespace c6::spy_operations::xp2 {
     ::xp2::unimplemented(0x2dc9350);
 }
 
-// XP2 pending 0x2dc9ef0
-void SpyBreachDam::Destruct() {
-    /* XP2 assembly
-    0x2dc9ef0: push   rbx
-    0x2dc9ef1: mov    rbx,rdi
-    0x2dc9ef4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc9ef9: mov    rdi,rbx
-    0x2dc9efc: pop    rbx
-    0x2dc9efd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc9ef0);
-}
+// Linux XP2 RVA 0x2dc9ef0
+SpyBreachDam::~SpyBreachDam() = default;
 
 } // namespace c6::spy_operations::xp2
 

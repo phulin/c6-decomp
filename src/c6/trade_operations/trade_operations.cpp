@@ -442,52 +442,22 @@ void XP2PlunderTradeRoute::Start(Actor& actor, const Command& cmd) {
 
 namespace c6::trade_operations {
 
-// XP2 pending 0x2d8e9f0
-void PlunderTradeRoute::Destruct() {
-    /* XP2 assembly
-    0x2d8e9f0: push   rbx
-    0x2d8e9f1: mov    rbx,rdi
-    0x2d8e9f4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d8e9f9: mov    rdi,rbx
-    0x2d8e9fc: pop    rbx
-    0x2d8e9fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d8e9f0);
-}
+// Linux XP2 RVA 0x2d8e9f0
+PlunderTradeRoute::~PlunderTradeRoute() = default;
 
 } // namespace c6::trade_operations
 
 namespace c6::trade_operations {
 
-// XP2 pending 0x2d94100
-void XP2PlunderTradeRoute::Destruct() {
-    /* XP2 assembly
-    0x2d94100: push   rbx
-    0x2d94101: mov    rbx,rdi
-    0x2d94104: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d94109: mov    rdi,rbx
-    0x2d9410c: pop    rbx
-    0x2d9410d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d94100);
-}
+// Linux XP2 RVA 0x2d94100
+XP2PlunderTradeRoute::~XP2PlunderTradeRoute() = default;
 
 } // namespace c6::trade_operations
 
 namespace c6::trade_operations {
 
-// XP2 pending 0x2da11a0
-void MakeTradeRoute::Destruct() {
-    /* XP2 assembly
-    0x2da11a0: push   rbx
-    0x2da11a1: mov    rbx,rdi
-    0x2da11a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da11a9: mov    rdi,rbx
-    0x2da11ac: pop    rbx
-    0x2da11ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da11a0);
-}
+// Linux XP2 RVA 0x2da11a0
+MakeTradeRoute::~MakeTradeRoute() = default;
 
 // XP2 pending 0x2da05f0
 std::string MakeTradeRoute::ClassParameters::toString() const {
@@ -551,17 +521,7 @@ void MakeTradeRoute::ClassParameters::Destruct() {
 
 namespace c6::trade_operations {
 
-// XP2 pending 0x2dc6cb0
-void XP2MakeTradeRoute::Destruct() {
-    /* XP2 assembly
-    0x2dc6cb0: push   rbx
-    0x2dc6cb1: mov    rbx,rdi
-    0x2dc6cb4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc6cb9: mov    rdi,rbx
-    0x2dc6cbc: pop    rbx
-    0x2dc6cbd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc6cb0);
-}
+// Linux XP2 RVA 0x2dc6cb0
+XP2MakeTradeRoute::~XP2MakeTradeRoute() = default;
 
 } // namespace c6::trade_operations

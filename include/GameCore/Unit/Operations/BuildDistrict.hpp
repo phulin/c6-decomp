@@ -29,8 +29,7 @@ public:
     virtual std::shared_ptr<c6::skip_turn::Parameters> MakeParameters() const;
     // XP2 declaration 0x2d96f80
     static GameCore::Unit::Operations::Types::TypeHash GetOperationHash();
-    // XP2 declaration 0x2d97040
-    virtual ~BuildDistrict();
+    ~BuildDistrict() override;
     // XP2 declaration 0x2d97060
     // DWARF: virtual GameCore::Unit::Operations::BuildDistrict::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
     virtual xp2::Type<"GameCore::Unit::Operations::BuildDistrict::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;

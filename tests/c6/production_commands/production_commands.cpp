@@ -441,14 +441,3 @@ int main() {
 }
 
 // XP2 test 0x2d7ea10 BuildingProduction::GetCommandType
-// XP2 test 0x2d7ef50 BuildingProduction::~BuildingProduction
-
-// XP2 test 0x2d805f0 DistrictProduction::~DistrictProduction
-
-// XP2 test 0x2d83920 HarvestWonder::~HarvestWonder
-
-// XP2 test 0x2d8f8f0 ProjectProduction::~ProjectProduction
-
-// XP2 test 0x2d92750 WonderProduction::~WonderProduction
-
-// XP2 test 0x2d93750 DistrictProduction::~DistrictProduction

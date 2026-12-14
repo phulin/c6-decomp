@@ -343,18 +343,8 @@ void BuildRoute::Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::
     xp2::unimplemented(0x2d98fc0);
 }
 
-// XP2 pending 0x2d99380
-BuildRoute::~BuildRoute() {
-    /* XP2 assembly
-    0x2d99380: push   rbx
-    0x2d99381: mov    rbx,rdi
-    0x2d99384: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d99389: mov    rdi,rbx
-    0x2d9938c: pop    rbx
-    0x2d9938d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d99380);
-}
+// Linux XP2 RVA 0x2d99380
+BuildRoute::~BuildRoute() = default;
 
 // XP2 pending 0x2d98de0
 std::string BuildRoute::ClassParameters::toString() const {

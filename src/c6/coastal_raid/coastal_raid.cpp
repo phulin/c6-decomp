@@ -1148,18 +1148,8 @@ bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit, const GameCo
     ::xp2::unimplemented(0x2d9a7c0);
 }
 
-// XP2 pending 0x2d9b040
-void CoastalRaid::Destruct() {
-    /* XP2 assembly
-    0x2d9b040: push   rbx
-    0x2d9b041: mov    rbx,rdi
-    0x2d9b044: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d9b049: mov    rdi,rbx
-    0x2d9b04c: pop    rbx
-    0x2d9b04d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d9b040);
-}
+// Linux XP2 RVA 0x2d9b040
+CoastalRaid::~CoastalRaid() = default;
 
 } // namespace c6::coastal_raid
 
@@ -1187,18 +1177,8 @@ GameCore::UnitOperationTypes CoastalRaid::GetOperationType() {
     ::xp2::unimplemented(0x2dc5e60);
 }
 
-// XP2 pending 0x2dc68e0
-void CoastalRaid::Destruct() {
-    /* XP2 assembly
-    0x2dc68e0: push   rbx
-    0x2dc68e1: mov    rbx,rdi
-    0x2dc68e4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc68e9: mov    rdi,rbx
-    0x2dc68ec: pop    rbx
-    0x2dc68ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc68e0);
-}
+// Linux XP2 RVA 0x2dc68e0
+CoastalRaid::~CoastalRaid() = default;
 
 } // namespace c6::coastal_raid::xp2
 

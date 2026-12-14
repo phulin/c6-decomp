@@ -539,18 +539,8 @@ GameCore::Unit::Commands::Request ActivateGreatPerson::MakeRequest() {
     ::xp2::unimplemented(0x2d7d070);
 }
 
-// XP2 pending 0x2d7d1d0
-void ActivateGreatPerson::Destruct() {
-    /* XP2 assembly
-    0x2d7d1d0: push   rbx
-    0x2d7d1d1: mov    rbx,rdi
-    0x2d7d1d4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d7d1d9: mov    rdi,rbx
-    0x2d7d1dc: pop    rbx
-    0x2d7d1dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d7d1d0);
-}
+// Linux XP2 RVA 0x2d7d1d0
+ActivateGreatPerson::~ActivateGreatPerson() = default;
 
 } // namespace c6::great_people
 

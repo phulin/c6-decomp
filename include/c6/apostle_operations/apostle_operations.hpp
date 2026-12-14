@@ -85,8 +85,7 @@ private:
     Rules& rules;
 
 public:
-    // XP2 declaration 0x2d9d0a0
-    void Destruct();
+    ~EvangelizeBelief() override;
 };
 
 struct LaunchInquisition final : ops::BaseHandler {
@@ -102,8 +101,7 @@ private:
     Rules& rules;
 
 public:
-    // XP2 declaration 0x2da0400
-    void Destruct();
+    ~LaunchInquisition() override;
 };
 
 struct ConvertBarbarians final : ops::BaseHandler {
@@ -119,8 +117,7 @@ private:
     Rules& rules;
 
 public:
-    // XP2 declaration 0x2d9b910
-    void Destruct();
+    ~ConvertBarbarians() override;
 };
 
 } // namespace c6::apostle_operations

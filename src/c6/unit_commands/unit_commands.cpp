@@ -2725,17 +2725,9 @@ void BaseHandler::Construct() {
     ::xp2::unimplemented(0x2d7d0c0);
 }
 
-// XP2 pending 0x2d7d1c0
-// XP2 pending 0x2d7e940
-void BaseHandler::Destruct() {
-    /* XP2 assembly
-    0x2d7d1c0: ret
-    */
-    /* XP2 assembly
-    0x2d7e940: ud2
-    */
-    ::xp2::unimplemented(0x2d7d1c0);
-}
+// Linux XP2 RVA 0x2d7d1c0
+// Linux XP2 RVA 0x2d7e940
+BaseHandler::~BaseHandler() = default;
 
 // XP2 pending 0x2d7e880
 ::xp2::Type<"Localization::String"> BaseHandler::GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const {
@@ -2848,18 +2840,8 @@ GameCore::Unit::Commands::Cancel * Cancel::Create() {
     ::xp2::unimplemented(0x2d7eff0);
 }
 
-// XP2 pending 0x2d7f110
-void Cancel::Destruct() {
-    /* XP2 assembly
-    0x2d7f110: push   rbx
-    0x2d7f111: mov    rbx,rdi
-    0x2d7f114: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d7f119: mov    rdi,rbx
-    0x2d7f11c: pop    rbx
-    0x2d7f11d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d7f110);
-}
+// Linux XP2 RVA 0x2d7f110
+Cancel::~Cancel() = default;
 
 } // namespace c6::unit_commands
 
@@ -2941,35 +2923,15 @@ namespace c6::unit_commands {
     ::xp2::unimplemented(0x2d80040);
 }
 
-// XP2 pending 0x2d80110
-void DisperseClan::Destruct() {
-    /* XP2 assembly
-    0x2d80110: push   rbx
-    0x2d80111: mov    rbx,rdi
-    0x2d80114: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d80119: mov    rdi,rbx
-    0x2d8011c: pop    rbx
-    0x2d8011d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d80110);
-}
+// Linux XP2 RVA 0x2d80110
+DisperseClan::~DisperseClan() = default;
 
 } // namespace c6::unit_commands
 
 namespace c6::unit_commands {
 
-// XP2 pending 0x2d8f3e0
-void PriorityTarget::Destruct() {
-    /* XP2 assembly
-    0x2d8f3e0: push   rbx
-    0x2d8f3e1: mov    rbx,rdi
-    0x2d8f3e4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d8f3e9: mov    rdi,rbx
-    0x2d8f3ec: pop    rbx
-    0x2d8f3ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d8f3e0);
-}
+// Linux XP2 RVA 0x2d8f3e0
+PriorityTarget::~PriorityTarget() = default;
 
 } // namespace c6::unit_commands
 
@@ -3036,18 +2998,8 @@ GameCore::Unit::Commands::Promote * Promote::Create() {
     ::xp2::unimplemented(0x2d8f990);
 }
 
-// XP2 pending 0x2d90230
-void Promote::Destruct() {
-    /* XP2 assembly
-    0x2d90230: push   rbx
-    0x2d90231: mov    rbx,rdi
-    0x2d90234: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d90239: mov    rdi,rbx
-    0x2d9023c: pop    rbx
-    0x2d9023d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d90230);
-}
+// Linux XP2 RVA 0x2d90230
+Promote::~Promote() = default;
 
 // XP2 pending 0x2d90210
 void Promote::ClassParameters::Destruct() {
@@ -3165,18 +3117,8 @@ namespace c6::unit_commands {
     ::xp2::unimplemented(0x2d90b00);
 }
 
-// XP2 pending 0x2d90c90
-void RaidClan::Destruct() {
-    /* XP2 assembly
-    0x2d90c90: push   rbx
-    0x2d90c91: mov    rbx,rdi
-    0x2d90c94: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d90c99: mov    rdi,rbx
-    0x2d90c9c: pop    rbx
-    0x2d90c9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d90c90);
-}
+// Linux XP2 RVA 0x2d90c90
+RaidClan::~RaidClan() = default;
 
 } // namespace c6::unit_commands
 
@@ -3224,18 +3166,8 @@ void Request::Construct(const GameCore::Unit::Commands::Request &) {
 
 namespace c6::unit_commands {
 
-// XP2 pending 0x2d92040
-void Upgrade::Destruct() {
-    /* XP2 assembly
-    0x2d92040: push   rbx
-    0x2d92041: mov    rbx,rdi
-    0x2d92044: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d92049: mov    rdi,rbx
-    0x2d9204c: pop    rbx
-    0x2d9204d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d92040);
-}
+// Linux XP2 RVA 0x2d92040
+Upgrade::~Upgrade() = default;
 
 } // namespace c6::unit_commands
 
@@ -3302,35 +3234,15 @@ GameCore::Unit::Commands::Wake * Wake::Create() {
     ::xp2::unimplemented(0x2d920e0);
 }
 
-// XP2 pending 0x2d921f0
-void Wake::Destruct() {
-    /* XP2 assembly
-    0x2d921f0: push   rbx
-    0x2d921f1: mov    rbx,rdi
-    0x2d921f4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d921f9: mov    rdi,rbx
-    0x2d921fc: pop    rbx
-    0x2d921fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d921f0);
-}
+// Linux XP2 RVA 0x2d921f0
+Wake::~Wake() = default;
 
 } // namespace c6::unit_commands
 
 namespace c6::unit_commands {
 
-// XP2 pending 0x2d94a70
-void XP2Upgrade::Destruct() {
-    /* XP2 assembly
-    0x2d94a70: push   rbx
-    0x2d94a71: mov    rbx,rdi
-    0x2d94a74: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d94a79: mov    rdi,rbx
-    0x2d94a7c: pop    rbx
-    0x2d94a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d94a70);
-}
+// Linux XP2 RVA 0x2d94a70
+XP2Upgrade::~XP2Upgrade() = default;
 
 } // namespace c6::unit_commands
 

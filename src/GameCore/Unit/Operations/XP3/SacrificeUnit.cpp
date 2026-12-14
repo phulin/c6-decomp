@@ -718,18 +718,8 @@ GameCore::Unit::Operations::Types::TypeHash SacrificeUnit::GetOperationHash() {
     xp2::unimplemented(0x2dac1d0);
 }
 
-// XP2 pending 0x2dac380
-SacrificeUnit::~SacrificeUnit() {
-    /* XP2 assembly
-    0x2dac380: push   rbx
-    0x2dac381: mov    rbx,rdi
-    0x2dac384: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dac389: mov    rdi,rbx
-    0x2dac38c: pop    rbx
-    0x2dac38d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2dac380);
-}
+// Linux XP2 RVA 0x2dac380
+SacrificeUnit::~SacrificeUnit() = default;
 
 // XP2 pending 0x2dac3a0
 xp2::Type<"GameCore::Unit::Operations::XP3::SacrificeUnit::ClassParameters"> * SacrificeUnit::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {

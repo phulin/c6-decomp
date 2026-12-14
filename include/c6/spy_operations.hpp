@@ -576,8 +576,7 @@ public:
     // XP2 declaration 0x2dafc50
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db00a0
-    void Destruct();
+    ~SpyGainSources() override;
 };
 
 struct SpyListeningPost : SpyBaseHandler {
@@ -603,8 +602,7 @@ public:
     // XP2 declaration 0x2db1af0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db1c20
-    void Destruct();
+    ~SpyListeningPost() override;
 };
 
 struct SpySabotageProduction : SpyBaseHandler {
@@ -632,8 +630,7 @@ public:
     // XP2 declaration 0x2db2b80
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db35a0
-    void Destruct();
+    ~SpySabotageProduction() override;
 };
 
 struct SpyDisruptRocketry : SpyBaseHandler {
@@ -659,8 +656,7 @@ public:
     // XP2 declaration 0x2daecd0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2daf6f0
-    void Destruct();
+    ~SpyDisruptRocketry() override;
 };
 
 struct SpyGreatWorkHeist : SpyBaseHandler {
@@ -688,8 +684,7 @@ public:
     // XP2 declaration 0x2db07f0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db1360
-    void Destruct();
+    ~SpyGreatWorkHeist() override;
 };
 
 struct SpyRecruitPartisans : SpyBaseHandler {
@@ -717,8 +712,7 @@ public:
     // XP2 declaration 0x2db22d0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db2490
-    void Destruct();
+    ~SpyRecruitPartisans() override;
 };
 
 struct SpySiphonFunds : SpyBaseHandler {
@@ -744,8 +738,7 @@ public:
     // XP2 declaration 0x2db3d40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db4590
-    void Destruct();
+    ~SpySiphonFunds() override;
 };
 
 struct SpyStealTechBoost : SpyBaseHandler {
@@ -774,8 +767,7 @@ public:
     // XP2 declaration 0x2db4d40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2db58d0
-    void Destruct();
+    ~SpyStealTechBoost() override;
 };
 
 struct SpyTravelNewCity : SpyBaseHandler {
@@ -800,8 +792,7 @@ protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&) const;
 
 public:
-    // XP2 declaration 0x2db6370
-    void Destruct();
+    ~SpyTravelNewCity() override;
 };
 
 struct SpyCounterspy : SpyBaseHandler {
@@ -828,8 +819,7 @@ protected:
     bool CheckTargets(const ops::Manager&, const ops::Operation&, PlotCoord origin, bool expansion) const;
 
 public:
-    // XP2 declaration 0x2dae5a0
-    void Destruct();
+    ~SpyCounterspy() override;
 };
 
 namespace xp1 {
@@ -865,8 +855,7 @@ public:
     // XP2 declaration 0x2dbb3a0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2dbce40
-    void Destruct();
+    ~SpyFabricateScandal() override;
 };
 
 struct SpyFomentUnrest final : SpyBaseHandler {
@@ -894,8 +883,7 @@ public:
     // XP2 declaration 0x2dbd380
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2dbde70
-    void Destruct();
+    ~SpyFomentUnrest() override;
 };
 
 struct SpyNeutralizeGovernor final : SpyBaseHandler {
@@ -925,8 +913,7 @@ public:
     // XP2 declaration 0x2dbee40
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2dbf9c0
-    void Destruct();
+    ~SpyNeutralizeGovernor() override;
 };
 
 struct SpyGainSources final : spy_operations::SpyGainSources {
@@ -939,8 +926,7 @@ struct SpyGainSources final : spy_operations::SpyGainSources {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dbe170
-    void Destruct();
+    ~SpyGainSources() override;
 };
 
 struct SpyListeningPost final : spy_operations::SpyListeningPost {
@@ -953,8 +939,7 @@ struct SpyListeningPost final : spy_operations::SpyListeningPost {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dbe8b0
-    void Destruct();
+    ~SpyListeningPost() override;
 };
 struct SpySabotageProduction final : spy_operations::SpySabotageProduction {
     explicit SpySabotageProduction(World&);
@@ -966,8 +951,7 @@ struct SpySabotageProduction final : spy_operations::SpySabotageProduction {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dc0cc0
-    void Destruct();
+    ~SpySabotageProduction() override;
 };
 
 struct SpyDisruptRocketry final : spy_operations::SpyDisruptRocketry {
@@ -980,8 +964,7 @@ struct SpyDisruptRocketry final : spy_operations::SpyDisruptRocketry {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dbae50
-    void Destruct();
+    ~SpyDisruptRocketry() override;
 };
 
 struct SpyGreatWorkHeist final : spy_operations::SpyGreatWorkHeist {
@@ -994,8 +977,7 @@ struct SpyGreatWorkHeist final : spy_operations::SpyGreatWorkHeist {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dbe5e0
-    void Destruct();
+    ~SpyGreatWorkHeist() override;
 };
 
 struct SpyRecruitPartisans final : spy_operations::SpyRecruitPartisans {
@@ -1010,8 +992,7 @@ struct SpyRecruitPartisans final : spy_operations::SpyRecruitPartisans {
     void PillageAllBuildingsInTile(ops::Manager&) const override;
 
 public:
-    // XP2 declaration 0x2dc08b0
-    void Destruct();
+    ~SpyRecruitPartisans() override;
 };
 
 struct SpySiphonFunds final : spy_operations::SpySiphonFunds {
@@ -1024,8 +1005,7 @@ struct SpySiphonFunds final : spy_operations::SpySiphonFunds {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dc10d0
-    void Destruct();
+    ~SpySiphonFunds() override;
 };
 
 struct SpyStealTechBoost final : spy_operations::SpyStealTechBoost {
@@ -1039,8 +1019,7 @@ struct SpyStealTechBoost final : spy_operations::SpyStealTechBoost {
     Id BestBoostToSteal(Id owner, Id target) const override;
 
 public:
-    // XP2 declaration 0x2dc15c0
-    void Destruct();
+    ~SpyStealTechBoost() override;
 };
 
 struct SpyTravelNewCity final : spy_operations::SpyTravelNewCity {
@@ -1054,8 +1033,7 @@ struct SpyTravelNewCity final : spy_operations::SpyTravelNewCity {
     bool IsValidTeleportDestination(const ops::Manager*, PlotCoord) const override;
 
 public:
-    // XP2 declaration 0x2dc1bf0
-    void Destruct();
+    ~SpyTravelNewCity() override;
 };
 
 struct SpyCounterspy final : spy_operations::SpyCounterspy {
@@ -1068,8 +1046,7 @@ struct SpyCounterspy final : spy_operations::SpyCounterspy {
     bool CanStart(const ops::Manager&, const ops::Operation&, std::optional<PlotCoord>, bool) const override;
 
 public:
-    // XP2 declaration 0x2dbaa30
-    void Destruct();
+    ~SpyCounterspy() override;
 };
 
 } // namespace xp1
@@ -1101,8 +1078,7 @@ public:
     // XP2 declaration 0x2dc9350
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     ::xp2::Type<"Localization::String"> GetOperationDetailText(GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2dc9ef0
-    void Destruct();
+    ~SpyBreachDam() override;
 };
 
 } // namespace xp2

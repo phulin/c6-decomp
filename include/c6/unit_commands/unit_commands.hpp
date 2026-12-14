@@ -145,7 +145,7 @@ struct Actor {
 
 struct BaseHandler {
     explicit BaseHandler(Hash type) : hash(type) {}
-    virtual ~BaseHandler() = default;
+    virtual ~BaseHandler();
     const Hash hash;
     Int runtime_id = -1;
     Hash GetHash() const;
@@ -159,9 +159,6 @@ struct BaseHandler {
 public:
     // XP2 declaration 0x2d7d0c0
     static void Construct();
-    // XP2 declaration 0x2d7d1c0
-    // XP2 declaration 0x2d7e940
-    void Destruct();
     // XP2 declaration 0x2d7e880
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
@@ -249,8 +246,7 @@ struct Upgrade : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d92040
-    void Destruct();
+    ~Upgrade() override;
 };
 
 struct PriorityTarget final : BaseHandler {
@@ -273,8 +269,7 @@ struct PriorityTarget final : BaseHandler {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d8f3e0
-    void Destruct();
+    ~PriorityTarget() override;
 };
 
 struct XP2Upgrade final : Upgrade {
@@ -283,8 +278,7 @@ struct XP2Upgrade final : Upgrade {
     void Start(Actor&, const Command&) override;
 
 public:
-    // XP2 declaration 0x2d94a70
-    void Destruct();
+    ~XP2Upgrade() override;
 };
 
 struct RaidClan final : BaseHandler {
@@ -299,8 +293,7 @@ public:
     // XP2 declaration 0x2d90b00
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
-    // XP2 declaration 0x2d90c90
-    void Destruct();
+    ~RaidClan() override;
 };
 
 struct DisperseClan final : BaseHandler {
@@ -315,8 +308,7 @@ public:
     // XP2 declaration 0x2d80040
     // DWARF: virtual Localization::String GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
     ::xp2::Type<"Localization::String"> GetCommandHelpText(GameCore::PlayerTypes ePlayer, const GameCore::Unit::Instance * pkUnit) const;
-    // XP2 declaration 0x2d80110
-    void Destruct();
+    ~DisperseClan() override;
 };
 
 struct Wake final : BaseHandler {
@@ -329,8 +321,7 @@ public:
     static void Register();
     // XP2 declaration 0x2d920e0
     static GameCore::Unit::Commands::Wake * Create();
-    // XP2 declaration 0x2d921f0
-    void Destruct();
+    ~Wake() override;
 };
 
 struct Cancel final : BaseHandler {
@@ -345,8 +336,7 @@ public:
     static void Register();
     // XP2 declaration 0x2d7eff0
     static GameCore::Unit::Commands::Cancel * Create();
-    // XP2 declaration 0x2d7f110
-    void Destruct();
+    ~Cancel() override;
 };
 
 struct Promote final : BaseHandler {
@@ -378,8 +368,7 @@ public:
     static void Register();
     // XP2 declaration 0x2d8f990
     static GameCore::Unit::Commands::Promote * Create();
-    // XP2 declaration 0x2d90230
-    void Destruct();
+    ~Promote() override;
 };
 
 struct Cache;

@@ -594,11 +594,8 @@ int main() {
     }
 }
 
-// XP2 test 0x2da9ce0 RemoveHeresy::~RemoveHeresy
 
-// XP2 test 0x2dadae0 SpreadReligion::~SpreadReligion
 
-// XP2 test 0x2dc8cd0 SpreadReligion::~SpreadReligion
 
 // XP2 test 0x2c43e30 Religion::Religion
 // XP2 test 0x2c43e60 Religion::~Religion

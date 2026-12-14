@@ -9,8 +9,7 @@ class Repair : public GameCore::Unit::Operations::Repair {
 public:
     // XP2 declaration 0x2dc7c00
     static GameCore::UnitOperationTypes GetOperationType();
-    // XP2 declaration 0x2dc7ee0
-    virtual ~Repair();
+    ~Repair() override;
 };
 
 } // namespace GameCore::Unit::Operations::XP2

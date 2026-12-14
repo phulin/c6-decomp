@@ -15,8 +15,7 @@ public:
     static void Construct();
     // XP2 declaration 0x2da9df0
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
-    // XP2 declaration 0x2daa0a0
-    virtual ~RemoveImprovement();
+    ~RemoveImprovement() override;
 };
 
 } // namespace GameCore::Unit::Operations

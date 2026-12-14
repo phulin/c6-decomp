@@ -477,18 +477,8 @@ GameCore::Unit::Operations::Types::TypeHash BuildDistrict::GetOperationHash() {
     xp2::unimplemented(0x2d96f80);
 }
 
-// XP2 pending 0x2d97040
-BuildDistrict::~BuildDistrict() {
-    /* XP2 assembly
-    0x2d97040: push   rbx
-    0x2d97041: mov    rbx,rdi
-    0x2d97044: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d97049: mov    rdi,rbx
-    0x2d9704c: pop    rbx
-    0x2d9704d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d97040);
-}
+// Linux XP2 RVA 0x2d97040
+BuildDistrict::~BuildDistrict() = default;
 
 // XP2 pending 0x2d97060
 xp2::Type<"GameCore::Unit::Operations::BuildDistrict::ClassParameters"> * BuildDistrict::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {

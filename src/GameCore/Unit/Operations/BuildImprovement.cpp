@@ -1504,18 +1504,8 @@ GameCore::Unit::Operations::Types::TypeHash BuildImprovement::GetOperationHash()
     xp2::unimplemented(0x2d98720);
 }
 
-// XP2 pending 0x2d98920
-BuildImprovement::~BuildImprovement() {
-    /* XP2 assembly
-    0x2d98920: push   rbx
-    0x2d98921: mov    rbx,rdi
-    0x2d98924: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2d98929: mov    rdi,rbx
-    0x2d9892c: pop    rbx
-    0x2d9892d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d98920);
-}
+// Linux XP2 RVA 0x2d98920
+BuildImprovement::~BuildImprovement() = default;
 
 // XP2 pending 0x2d98940
 xp2::Type<"GameCore::Unit::Operations::BuildImprovement::ClassParameters"> * BuildImprovement::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {

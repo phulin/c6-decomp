@@ -21,8 +21,7 @@ public:
     virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Operation & kRequest, const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const;
     // XP2 declaration 0x2d98fc0
     virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Operations::Node & kNode, GameCore::Unit::Operations::StartData & kCallerData);
-    // XP2 declaration 0x2d99380
-    virtual ~BuildRoute();
+    ~BuildRoute() override;
 };
 
 class BuildRoute::ClassParameters : public GameCore::SharedParameters::Instance {

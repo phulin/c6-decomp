@@ -60,8 +60,7 @@ struct TeleportTo final : ops::BaseHandler {
     void Start(ops::Manager&, const ops::Node&, ops::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2db85f0
-    void Destruct();
+    ~TeleportTo() override;
 };
 
 struct TeleportToCity : unit_operations::PreviewHandler {
@@ -85,8 +84,7 @@ protected:
                       unit_operations::Results*) const;
 
 public:
-    // XP2 declaration 0x2db8d70
-    void Destruct();
+    ~TeleportToCity() override;
 };
 
 namespace xp1 {
@@ -101,8 +99,7 @@ struct TeleportToCity final : teleport_operations::TeleportToCity {
                   unit_operations::Results* = nullptr) const override;
 
 public:
-    // XP2 declaration 0x2dc2000
-    void Destruct();
+    ~TeleportToCity() override;
 };
 } // namespace xp1
 
@@ -126,8 +123,7 @@ struct ReBase final : unit_operations::PreviewHandler {
     }
 
 public:
-    // XP2 declaration 0x2da8260
-    void Destruct();
+    ~ReBase() override;
 };
 
 } // namespace c6::teleport_operations

@@ -380,35 +380,15 @@ void State::DoTurn(influence::PlayerInfluence& points, const influence::Context&
 
 namespace c6::dismissal_commands {
 
-// XP2 pending 0x2d7fc80
-void Delete::Destruct() {
-    /* XP2 assembly
-    0x2d7fc80: push   rbx
-    0x2d7fc81: mov    rbx,rdi
-    0x2d7fc84: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d7fc89: mov    rdi,rbx
-    0x2d7fc8c: pop    rbx
-    0x2d7fc8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d7fc80);
-}
+// Linux XP2 RVA 0x2d7fc80
+Delete::~Delete() = default;
 
 } // namespace c6::dismissal_commands
 
 namespace c6::dismissal_commands {
 
-// XP2 pending 0x2d91790
-void Unlevy::Destruct() {
-    /* XP2 assembly
-    0x2d91790: push   rbx
-    0x2d91791: mov    rbx,rdi
-    0x2d91794: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
-    0x2d91799: mov    rdi,rbx
-    0x2d9179c: pop    rbx
-    0x2d9179d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d91790);
-}
+// Linux XP2 RVA 0x2d91790
+Unlevy::~Unlevy() = default;
 
 } // namespace c6::dismissal_commands
 

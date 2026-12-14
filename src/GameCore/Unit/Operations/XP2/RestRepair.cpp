@@ -478,17 +478,7 @@ GameCore::Unit::Operations::Types::TypeHash RestRepair::GetOperationHash() {
     xp2::unimplemented(0x2dc8520);
 }
 
-// XP2 pending 0x2dc8530
-RestRepair::~RestRepair() {
-    /* XP2 assembly
-    0x2dc8530: push   rbx
-    0x2dc8531: mov    rbx,rdi
-    0x2dc8534: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc8539: mov    rdi,rbx
-    0x2dc853c: pop    rbx
-    0x2dc853d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2dc8530);
-}
+// Linux XP2 RVA 0x2dc8530
+RestRepair::~RestRepair() = default;
 
 } // namespace GameCore::Unit::Operations::XP2

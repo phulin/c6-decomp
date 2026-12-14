@@ -435,52 +435,22 @@ const skip_turn::Parameters* religious_units::SpreadReligion::GetParameters(cons
 
 namespace c6::religious_units {
 
-// XP2 pending 0x2da9ce0
-void RemoveHeresy::Destruct() {
-    /* XP2 assembly
-    0x2da9ce0: push   rbx
-    0x2da9ce1: mov    rbx,rdi
-    0x2da9ce4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2da9ce9: mov    rdi,rbx
-    0x2da9cec: pop    rbx
-    0x2da9ced: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2da9ce0);
-}
+// Linux XP2 RVA 0x2da9ce0
+RemoveHeresy::~RemoveHeresy() = default;
 
 } // namespace c6::religious_units
 
 namespace c6::religious_units {
 
-// XP2 pending 0x2dadae0
-void SpreadReligion::Destruct() {
-    /* XP2 assembly
-    0x2dadae0: push   rbx
-    0x2dadae1: mov    rbx,rdi
-    0x2dadae4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dadae9: mov    rdi,rbx
-    0x2dadaec: pop    rbx
-    0x2dadaed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dadae0);
-}
+// Linux XP2 RVA 0x2dadae0
+SpreadReligion::~SpreadReligion() = default;
 
 } // namespace c6::religious_units
 
 namespace c6::religious_units::xp2 {
 
-// XP2 pending 0x2dc8cd0
-void SpreadReligion::Destruct() {
-    /* XP2 assembly
-    0x2dc8cd0: push   rbx
-    0x2dc8cd1: mov    rbx,rdi
-    0x2dc8cd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
-    0x2dc8cd9: mov    rdi,rbx
-    0x2dc8cdc: pop    rbx
-    0x2dc8cdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dc8cd0);
-}
+// Linux XP2 RVA 0x2dc8cd0
+SpreadReligion::~SpreadReligion() = default;
 
 } // namespace c6::religious_units::xp2
 
