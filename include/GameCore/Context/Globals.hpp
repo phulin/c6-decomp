@@ -30,7 +30,6 @@ public:
     static GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b970
     static bool IsPlayerHuman(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x290b9b0
     static const GameCore::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b9d0
     static const GameCore::Map::Player::Visibility::Manager & GetPlayerVisibility();

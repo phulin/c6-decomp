@@ -6,6 +6,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -2498,6 +2499,7 @@ void Targets::CollectTargets() {
     */
     m_syncArchive.variables.at(4).dirty = true;
     m_targets.clear();
+    Simulation::Regions::KnownRegions knownRegions;
     if (!m_player || !sites_) return;
     auto& builder = sites_->terrain.builder;
     auto& grants = builder.game.grants;
@@ -2569,6 +2571,7 @@ void Targets::CollectTargets() {
                 if (visible) ++counts.CellsVisible;
                 // 0x21a97bd indexes the area table with the region ID in fog.
                 else ++m_mapAreaVisibility.try_emplace(region->GetID(), 0u).first->second.CellsRevealed;
+                knownRegions.insert(region->GetID());
             }
             if (visible) {
                 if (const auto* area = live.GetArea()) {
@@ -2705,6 +2708,9 @@ void Targets::CollectTargets() {
         }
         if (enemyImprovement() && desired(improvement)) stationary(improvement, true);
     }
+
+    if (m_player->grand_strategic_ai)
+        m_player->GetGrandStrategicAI().CreateTertiaryRegions(knownRegions);
 
     CivKnowledge::ArmyInfo unseen;
     for (int other : game.lists.alive) {
@@ -3828,90 +3834,18 @@ GameCore::AI::CivKnowledge & Targets::EditKnowledgeBase() {
     return m_knowledgeBase;
 }
 
-// XP2 pending 0x21ab700
-float Targets::GetRegionPercentRevealed(GameCore::IDType regionId) const {
-    /* XP2 assembly
-    0x21ab700: push   rbx
-    0x21ab701: sub    rsp,0x20
-    0x21ab705: mov    rbx,rdi
-    0x21ab708: mov    DWORD PTR [rsp+0xc],esi
-    0x21ab70c: add    rbx,0x1e0
-    0x21ab713: lea    rsi,[rsp+0xc]
-    0x21ab718: mov    rdi,rbx
-    0x21ab71b: call   1e6bb10 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::find(unsigned int const&) const@plt>
-    0x21ab720: mov    QWORD PTR [rsp+0x10],rax
-    0x21ab725: mov    rdi,rbx
-    0x21ab728: call   1eceda0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::end() const@plt>
-    0x21ab72d: mov    QWORD PTR [rsp+0x18],rax
-    0x21ab732: lea    rdi,[rsp+0x10]
-    0x21ab737: lea    rsi,[rsp+0x18]
-    0x21ab73c: call   1f30810 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&> const&)@plt>
-    0x21ab741: xorps  xmm0,xmm0
-    0x21ab744: test   al,al
-    0x21ab746: je     21ab786
-    0x21ab748: lea    rbx,[rsp+0x10]
-    0x21ab74d: mov    rdi,rbx
-    0x21ab750: call   1fb7800 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>::operator->() const@plt>
-    0x21ab755: mov    eax,DWORD PTR [rax+0x8]
-    0x21ab758: xorps  xmm0,xmm0
-    0x21ab75b: cvtsi2ss xmm0,rax
-    0x21ab760: movss  DWORD PTR [rsp+0x8],xmm0
-    0x21ab766: mov    rdi,rbx
-    0x21ab769: call   1fb7800 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>::operator->() const@plt>
-    0x21ab76e: mov    eax,DWORD PTR [rax+0x4]
-    0x21ab771: xorps  xmm0,xmm0
-    0x21ab774: cvtsi2ss xmm0,rax
-    0x21ab779: movss  xmm1,DWORD PTR [rsp+0x8]
-    0x21ab77f: divss  xmm1,xmm0
-    0x21ab783: movaps xmm0,xmm1
-    0x21ab786: add    rsp,0x20
-    0x21ab78a: pop    rbx
-    0x21ab78b: ret
-    */
-    xp2::unimplemented(0x21ab700);
+// Linux XP2 RVA 0x21ab700
+float Targets::GetRegionPercentRevealed(unsigned int regionId) const {
+    const auto it = m_mapVisibility.find(regionId);
+    if (it == m_mapVisibility.end()) return 0.0f;
+    return static_cast<float>(it->second.CellsRevealed) / static_cast<float>(it->second.NumCells);
 }
 
-// XP2 pending 0x21ab790
-float Targets::GetAreaPercentRevealed(GameCore::IDType areaId) const {
-    /* XP2 assembly
-    0x21ab790: push   rbx
-    0x21ab791: sub    rsp,0x20
-    0x21ab795: mov    rbx,rdi
-    0x21ab798: mov    DWORD PTR [rsp+0xc],esi
-    0x21ab79c: add    rbx,0x210
-    0x21ab7a3: lea    rsi,[rsp+0xc]
-    0x21ab7a8: mov    rdi,rbx
-    0x21ab7ab: call   1e6bb10 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::find(unsigned int const&) const@plt>
-    0x21ab7b0: mov    QWORD PTR [rsp+0x10],rax
-    0x21ab7b5: mov    rdi,rbx
-    0x21ab7b8: call   1eceda0 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> >, true, true>::end() const@plt>
-    0x21ab7bd: mov    QWORD PTR [rsp+0x18],rax
-    0x21ab7c2: lea    rdi,[rsp+0x10]
-    0x21ab7c7: lea    rsi,[rsp+0x18]
-    0x21ab7cc: call   1f30810 <bool eastl::operator!=<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>(eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&> const&, eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&> const&)@plt>
-    0x21ab7d1: xorps  xmm0,xmm0
-    0x21ab7d4: test   al,al
-    0x21ab7d6: je     21ab816
-    0x21ab7d8: lea    rbx,[rsp+0x10]
-    0x21ab7dd: mov    rdi,rbx
-    0x21ab7e0: call   1fb7800 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>::operator->() const@plt>
-    0x21ab7e5: mov    eax,DWORD PTR [rax+0x8]
-    0x21ab7e8: xorps  xmm0,xmm0
-    0x21ab7eb: cvtsi2ss xmm0,rax
-    0x21ab7f0: movss  DWORD PTR [rsp+0x8],xmm0
-    0x21ab7f6: mov    rdi,rbx
-    0x21ab7f9: call   1fb7800 <eastl::rbtree_iterator<eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo>, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const*, eastl::pair<unsigned int const, GameCore::AI::ExplorationInfo> const&>::operator->() const@plt>
-    0x21ab7fe: mov    eax,DWORD PTR [rax+0x4]
-    0x21ab801: xorps  xmm0,xmm0
-    0x21ab804: cvtsi2ss xmm0,rax
-    0x21ab809: movss  xmm1,DWORD PTR [rsp+0x8]
-    0x21ab80f: divss  xmm1,xmm0
-    0x21ab813: movaps xmm0,xmm1
-    0x21ab816: add    rsp,0x20
-    0x21ab81a: pop    rbx
-    0x21ab81b: ret
-    */
-    xp2::unimplemented(0x21ab790);
+// Linux XP2 RVA 0x21ab790
+float Targets::GetAreaPercentRevealed(unsigned int areaId) const {
+    const auto it = m_mapAreaVisibility.find(areaId);
+    if (it == m_mapAreaVisibility.end()) return 0.0f;
+    return static_cast<float>(it->second.CellsRevealed) / static_cast<float>(it->second.NumCells);
 }
 
 // Linux XP2 RVA 0x21ab820

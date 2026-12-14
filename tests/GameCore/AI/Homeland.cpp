@@ -26,5 +26,4 @@
 // XP2 test 0x213b490 Homeland::IsValidExplorerEndTurnPlot
 // XP2 test 0x213b6e0 Homeland::ExpectedNumRevealedTiles
 // XP2 test 0x213b8a0 Homeland::ExpectedNumUnseenTiles
-// XP2 test 0x213b9f0 Homeland::GetClosestUnrevealedPlotInRegions
 // XP2 test 0x213bc10 Homeland::GetClosestUnrevealedPlotInArea

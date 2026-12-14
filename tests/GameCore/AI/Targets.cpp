@@ -15,5 +15,3 @@
 // XP2 test 0x21ab5a0 Targets::WarStarted
 // XP2 test 0x21ab630 Targets::RevealedPlot
 // XP2 test 0x21ab6b0 Targets::PlayerIntroduced
-// XP2 test 0x21ab700 Targets::GetRegionPercentRevealed
-// XP2 test 0x21ab790 Targets::GetAreaPercentRevealed

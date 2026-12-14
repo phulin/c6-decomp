@@ -285,6 +285,12 @@ Instance::~Instance() {
     terrain.build_continents = {};
 }
 
+const Plot::Instance* Instance::BorrowPlot(Simulation::Map::Id index) const {
+    const auto* plot = grid.GetPlot(index);
+    if (!plot) return nullptr;
+    return &borrowedPlots.try_emplace(index, terrain, *plot, regions.owners).first->second;
+}
+
 GameCore::Map::Plot::Instance Instance::View(Simulation::Map::Id index) const {
     return {terrain, *grid.GetPlotUnchecked(index), regions.owners};
 }
@@ -355,6 +361,7 @@ Simulation::VariantKeys& Instance::GetPropertyValueManager() const {
 // Linux XP2 RVA 0x2a47a70
 void Instance::Uninitialize() {
     UninitializeComponents();
+    borrowedPlots.clear();
     if (!grid.plots_.empty()) {
         GetCityPlots().Uninitialize();
         EditFeaturePlots().Uninitialize();
@@ -411,6 +418,7 @@ void Instance::UninitializeComponents() {
 void Instance::Reset(const Simulation::Initialization::MapParameters& params) {
     if (params.width <= 0 || params.height <= 0 || params.width > 32768 || params.height > 32768)
         throw std::invalid_argument("map dimensions must fit pathfinder nodes");
+    borrowedPlots.clear();
     if (!grid.plots_.empty()) {
         GetCityPlots().Uninitialize();
         EditFeaturePlots().Uninitialize();
@@ -450,6 +458,7 @@ void Instance::Reset(const Simulation::Initialization::MapParameters& params) {
 
 // Linux XP2 RVA 0x2a47f40
 void Instance::InitPlots() {
+    borrowedPlots.clear();
     const auto count = grid.GetPlotCount();
     const bool allocate = grid.plots_.empty() && count;
     grid.plots_.resize(count);

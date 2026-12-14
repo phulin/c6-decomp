@@ -41,10 +41,8 @@ struct Instance {
     [[nodiscard]] Simulation::Regions::Id GetLink(Simulation::Regions::Id index) const;
 
 public:
-    // XP2 declaration 0x2127e90
     // DWARF: GameCore::Map::Region::Instance::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x2127ea0
     // DWARF: GameCore::Map::Region::Instance::const_iterator end() const;
     const_iterator end() const;
     void Reset();

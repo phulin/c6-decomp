@@ -360,6 +360,7 @@ Simulation::Map::Hash Instance::StoredPlotCount() const {
 void Instance::ResizePlotStorage(Simulation::Map::Hash count) {
     if (count > INT32_MAX) throw std::length_error("plot index exceeds signed range");
     const Simulation::Map::Hash old = StoredPlotCount();
+    if (old != count) borrowedPlots.clear();
     grid.plots_.resize(count);
     build.tiles.resize(count);
     build.yields.plots.resize(count);

@@ -24,15 +24,10 @@
 // XP2 test 0x2123270 GrandStrategic::OnPopulationChanged
 // XP2 test 0x21232e0 GrandStrategic::DesiredYieldBonus
 // XP2 test 0x21232f0 GrandStrategic::OnFoundCity
-// XP2 test 0x2123400 GrandStrategic::AddPrimaryRegion
 // XP2 test 0x21235f0 GrandStrategic::IsDoneOffTurn
 // XP2 test 0x2123670 GrandStrategic::GetBestSettleLocationInArea
 // XP2 test 0x2123770 GrandStrategic::GetSettleScoreFor
-// XP2 test 0x2123b20 GrandStrategic::CreateTertiaryRegions
 // XP2 test 0x2123ba0 GrandStrategic::GetBestSettleLocations
-// XP2 test 0x213cd50 GrandStrategic::GetPrimaryRegions
-// XP2 test 0x213cd60 GrandStrategic::GetSecondaryRegions
-// XP2 test 0x213cd70 GrandStrategic::GetTertiaryRegions
 // XP2 test 0x21d65f0 GrandStrategic::GetCityPlanner
 // XP2 test 0x21de290 GrandStrategic::IsOnIsland
 // XP2 test 0x2702e50 GrandStrategic::GetScriptedUnitCommands

@@ -13,10 +13,29 @@
 #include "GameCore/DefinitionIndexLists.hpp"
 #include "GameCore/YieldIndexList.hpp"
 #include "FixedPointT.hpp"
-#include <unordered_set>
+#include <list>
 #include <string>
 #include <utility>
 #include <vector>
+
+namespace Simulation::Regions {
+
+// XP2 enumerates a single list, with contiguous runs for occupied hash buckets.
+class KnownRegions {
+public:
+    KnownRegions() = default;
+    KnownRegions(const KnownRegions&) = delete;
+    KnownRegions& operator=(const KnownRegions&) = delete;
+    void insert(unsigned int id);
+    auto begin() const { return ids.begin(); }
+    auto end() const { return ids.end(); }
+
+private:
+    std::list<unsigned int> ids;
+    std::vector<decltype(ids)::iterator> heads{8, ids.end()};
+};
+
+} // namespace Simulation::Regions
 
 namespace GameCore::AI {
 
@@ -99,8 +118,8 @@ public:
     // XP2 declaration 0x21232f0
     void OnFoundCity(const GameCore::City::Instance * city);
 private:
-    // XP2 declaration 0x2123400
-    bool AddPrimaryRegion(GameCore::IDType regionId);
+    friend struct GrandStrategicTest;
+    bool AddPrimaryRegion(unsigned int regionId);
 public:
     // XP2 declaration 0x21235f0
     bool IsDoneOffTurn() const;
@@ -111,17 +130,13 @@ public:
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield, const GameCore::Player::Instance& player) const;
     FixedPointT<8> YieldBonus(GameCore::YieldTypes yield) const;
     FixedPointT<8> GetPlayerDiscount() const;
-    // XP2 declaration 0x2123b20
     // DWARF: void CreateTertiaryRegions(const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> > & knownRegions);
-    void CreateTertiaryRegions(const std::unordered_set<unsigned int> & knownRegions);
+    void CreateTertiaryRegions(const Simulation::Regions::KnownRegions& knownRegions);
     // XP2 declaration 0x2123ba0
     // DWARF: void GetBestSettleLocations(uint numSpots, GameCore::FixedPoint minScore, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & locations, Types::Vector<GameCore::AI::SettleScoreInformation, Types::LinearAlloc::Default<1, 0> > & scores) const;
     void GetBestSettleLocations(unsigned int numSpots, GameCore::FixedPoint minScore, std::vector<int> & locations, std::vector<GameCore::AI::SettleScoreInformation> & scores) const;
-    // XP2 declaration 0x213cd50
     const GameCore::IdList & GetPrimaryRegions() const;
-    // XP2 declaration 0x213cd60
     const GameCore::IdList & GetSecondaryRegions() const;
-    // XP2 declaration 0x213cd70
     const GameCore::IdList & GetTertiaryRegions() const;
     // XP2 declaration 0x21d65f0
     const GameCore::AI::CityPlanner & GetCityPlanner() const;
@@ -143,9 +158,9 @@ private:
     FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
     FAutoVariable<CityPlanner, GrandStrategic> m_cityPlanner;  // 0x110
     UnitProduction m_unitProduction;  // 0x190
-    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_primaryRegions;  // 0x1c0
-    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_expansionRegions;  // 0x1e8
-    FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_tertiaryRegions;  // 0x210
+    FAutoVariable<GameCore::IdList, GameCore::AI::GrandStrategic> m_primaryRegions;  // 0x1c0
+    FAutoVariable<GameCore::IdList, GameCore::AI::GrandStrategic> m_expansionRegions;  // 0x1e8
+    FAutoVariable<GameCore::IdList, GameCore::AI::GrandStrategic> m_tertiaryRegions;  // 0x210
     ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_doneIslandCheck;  // 0x238
     ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_isOnIsland;  // 0x250
     ::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_commemorateEra;  // 0x268

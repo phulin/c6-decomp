@@ -398,7 +398,9 @@ bool Builder::JoinRegion(GameCore::Pathfinder::WorkingNode& node, Simulation::Re
 
 // Linux XP2 RVA 0x2d04d20
 void Builder::Recalculate() {
-    owners.assign(map.GetPlotCount(), nullptr);
+    // Existing plot views borrow this array across same-size recalculations.
+    owners.resize(map.GetPlotCount());
+    std::fill(owners.begin(), owners.end(), nullptr);
     container.Clear();
     current = nullptr;
     Calculate();
@@ -897,22 +899,14 @@ void Container::Destruct() {
     ::xp2::unimplemented(0x2d09920);
 }
 
-// XP2 pending 0x2127e90
+// Linux XP2 RVA 0x2127e90
 Instance::const_iterator Instance::begin() const {
-    /* XP2 assembly
-    0x2127e90: add    rdi,0x10
-    0x2127e94: jmp    1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    ::xp2::unimplemented(0x2127e90);
+    return links.data();
 }
 
-// XP2 pending 0x2127ea0
+// Linux XP2 RVA 0x2127ea0
 Instance::const_iterator Instance::end() const {
-    /* XP2 assembly
-    0x2127ea0: add    rdi,0x10
-    0x2127ea4: jmp    1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    ::xp2::unimplemented(0x2127ea0);
+    return links.data() + links.size();
 }
 
 // Linux XP2 RVA 0x2d02890

@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
 #include "Serialization/GameStream.hpp"
@@ -142,19 +143,9 @@ bool Globals::IsPlayerHuman(GameCore::PlayerTypes ePlayer) {
     xp2::unimplemented(0x290b970);
 }
 
-// XP2 pending 0x290b9b0
+// Linux XP2 RVA 0x290b9b0
 const GameCore::Map::Player::Visibility::Instance & Globals::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x290b9b0: push   rbx
-    0x290b9b1: mov    ebx,edi
-    0x290b9b3: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x290b9b8: mov    rdi,rax
-    0x290b9bb: mov    esi,ebx
-    0x290b9bd: call   1ef20f0 <GameCore::Map::Instance::GetPlayerVisibility(GameCore::PlayerTypes) const@plt>
-    0x290b9c2: pop    rbx
-    0x290b9c3: ret
-    */
-    xp2::unimplemented(0x290b9b0);
+    return GetMap()->GetPlayerVisibility(static_cast<int>(ePlayer));
 }
 
 // XP2 pending 0x290b9d0

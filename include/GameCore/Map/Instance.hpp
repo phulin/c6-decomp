@@ -7,6 +7,7 @@
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "Data/VariantKeys.hpp"
+#include <unordered_map>
 
 namespace GameCore::Game::Fallout { struct Manager; }
 namespace GameCore::Game { struct NationalParks; }
@@ -439,6 +440,8 @@ struct Instance : InstanceValues {
     void ChangeOwnedPlots(Simulation::Map::Id);
     void ChangeNaturalWonderCount(Simulation::Map::Id);
     [[nodiscard]] GameCore::Map::Plot::Instance View(Simulation::Map::Id) const;
+    // A borrowed view survives other queries until plot storage is reset or resized.
+    [[nodiscard]] const Plot::Instance* BorrowPlot(Simulation::Map::Id index) const;
     [[nodiscard]] bool FindWater(const IInstance::Plot*, Simulation::Map::Id range, bool fresh) const;
     [[nodiscard]] bool FindSecondContinent(const IInstance::Plot*, Simulation::Map::Id range) const;
     [[nodiscard]] bool IsNearContinent(const IInstance::Plot*, Simulation::Map::Id continent, Simulation::Map::Id range) const;
@@ -461,6 +464,9 @@ public:
     bool IsKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2a496e0
     bool IsFinalKindOf(unsigned int uiType) const;
+
+private:
+    mutable std::unordered_map<Simulation::Map::Id, Plot::Instance> borrowedPlots;
 };
 
 } // namespace GameCore::Map

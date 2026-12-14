@@ -9,6 +9,40 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include <algorithm>
+
+namespace Simulation::Regions {
+
+void KnownRegions::insert(unsigned int id) {
+    // _Hashval (0x21b2c20) hashes the four bytes of the ID via 0x20ea2e0.
+    const auto bucket = [&](unsigned int key) {
+        return Simulation::Modifiers::HashSequence({reinterpret_cast<const char*>(&key), sizeof key}) &
+               (heads.size() - 1);
+    };
+    const auto index = bucket(id);
+    auto& head = heads[index];
+    for (auto it = head; it != ids.end() && bucket(*it) == index; ++it)
+        if (*it == id) return;
+
+    // _Insert (0x21b2ad0) appends new buckets and prepends collisions.
+    head = ids.insert(head, id);
+    if (ids.size() <= heads.size()) return;
+
+    // _Check_size and _Reinsert (0x21b2e10, 0x21b2ff0) replay the current list.
+    heads.assign(heads.size() * (heads.size() < 512 ? 8 : 2), ids.end());
+    std::list<unsigned int> previous;
+    previous.splice(previous.end(), ids);
+    while (!previous.empty()) {
+        auto it = previous.begin();
+        auto& position = heads[bucket(*it)];
+        ids.splice(position, previous, it);
+        position = it;
+    }
+}
+
+} // namespace Simulation::Regions
 
 namespace GameCore::AI {
 
@@ -3691,143 +3725,25 @@ void GrandStrategic::OnFoundCity(const GameCore::City::Instance * city) {
     xp2::unimplemented(0x21232f0);
 }
 
-// XP2 pending 0x2123400
-bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
-    /* XP2 assembly
-    0x2123400: push   rbp
-    0x2123401: push   r15
-    0x2123403: push   r14
-    0x2123405: push   r13
-    0x2123407: push   r12
-    0x2123409: push   rbx
-    0x212340a: push   rax
-    0x212340b: mov    r12,rdi
-    0x212340e: mov    DWORD PTR [rsp],esi
-    0x2123411: lea    rbx,[r12+0x1d0]
-    0x2123419: mov    rdi,rbx
-    0x212341c: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2123421: mov    rbp,rax
-    0x2123424: mov    rdi,rbx
-    0x2123427: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x212342c: cmp    rbp,rax
-    0x212342f: je     212344e
-    0x2123431: mov    ecx,DWORD PTR [rsp]
-    0x2123434: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2123440: cmp    DWORD PTR [rbp+0x0],ecx
-    0x2123443: je     212344e
-    0x2123445: add    rbp,0x4
-    0x2123449: cmp    rax,rbp
-    0x212344c: jne    2123440
-    0x212344e: mov    rdi,rbx
-    0x2123451: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2123456: cmp    rbp,rax
-    0x2123459: je     212346c
-    0x212345b: mov    al,0x1
-    0x212345d: add    rsp,0x8
-    0x2123461: pop    rbx
-    0x2123462: pop    r12
-    0x2123464: pop    r13
-    0x2123466: pop    r14
-    0x2123468: pop    r15
-    0x212346a: pop    rbp
-    0x212346b: ret
-    0x212346c: lea    rdi,[r12+0x1c0]
-    0x2123474: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x2123479: mov    r15,rsp
-    0x212347c: mov    rdi,rax
-    0x212347f: mov    rsi,r15
-    0x2123482: call   1edbc90 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int const&)@plt>
-    0x2123487: lea    r14,[r12+0x1e8]
-    0x212348f: mov    rdi,r14
-    0x2123492: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x2123497: mov    rbx,rax
-    0x212349a: mov    rdi,r14
-    0x212349d: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x21234a2: mov    rdi,rax
-    0x21234a5: call   1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x21234aa: mov    rbp,rax
-    0x21234ad: mov    rdi,r14
-    0x21234b0: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x21234b5: mov    rdi,rax
-    0x21234b8: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21234bd: mov    rdi,rbp
-    0x21234c0: mov    rsi,rax
-    0x21234c3: mov    rdx,r15
-    0x21234c6: call   1fa6f40 <unsigned int* std::__1::remove<unsigned int*, unsigned int>(unsigned int*, unsigned int*, unsigned int const&)@plt>
-    0x21234cb: mov    rbp,rax
-    0x21234ce: mov    rdi,r14
-    0x21234d1: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x21234d6: mov    rdi,rax
-    0x21234d9: call   1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x21234de: mov    rdi,rbx
-    0x21234e1: mov    rsi,rbp
-    0x21234e4: mov    rdx,rax
-    0x21234e7: call   1e08e60 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::erase(unsigned int*, unsigned int*)@plt>
-    0x21234ec: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x21234f1: mov    rcx,QWORD PTR [rax]
-    0x21234f4: mov    rdi,rax
-    0x21234f7: call   QWORD PTR [rcx+0x110]
-    0x21234fd: mov    r15,rax
-    0x2123500: mov    esi,DWORD PTR [rsp]
-    0x2123503: mov    rdi,r15
-    0x2123506: call   1f8a410 <GameCore::Map::Region::Container::Get(int) const@plt>
-    0x212350b: mov    rbp,rax
-    0x212350e: test   rbp,rbp
-    0x2123511: je     212345b
-    0x2123517: mov    rdi,rbp
-    0x212351a: call   1f67030 <GameCore::Map::Region::Instance::begin() const@plt>
-    0x212351f: mov    rbx,rax
-    0x2123522: mov    rdi,rbp
-    0x2123525: call   1fa2af0 <GameCore::Map::Region::Instance::end() const@plt>
-    0x212352a: mov    r13,rax
-    0x212352d: cmp    rbx,r13
-    0x2123530: je     212345b
-    0x2123536: add    r12,0x1f8
-    0x212353d: nop    DWORD PTR [rax]
-    0x2123540: mov    esi,DWORD PTR [rbx]
-    0x2123542: mov    rdi,r15
-    0x2123545: call   1e556d0 <GameCore::Map::Region::Container::GetChokepoint(int) const@plt>
-    0x212354a: mov    rbp,rax
-    0x212354d: mov    rdi,rbp
-    0x2123550: call   1f9f5f0 <GameCore::Map::Region::Chokepoint::GetFront() const@plt>
-    0x2123555: cmp    eax,DWORD PTR [rsp]
-    0x2123558: jne    2123570
-    0x212355a: mov    rdi,rbp
-    0x212355d: call   1fb19b0 <GameCore::Map::Region::Chokepoint::GetBack() const@plt>
-    0x2123562: jmp    2123578
-    0x2123564: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2123570: mov    rdi,rbp
-    0x2123573: call   1f9f5f0 <GameCore::Map::Region::Chokepoint::GetFront() const@plt>
-    0x2123578: mov    DWORD PTR [rsp+0x4],eax
-    0x212357c: mov    rdi,r12
-    0x212357f: call   1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x2123584: mov    rbp,rax
-    0x2123587: mov    rdi,r12
-    0x212358a: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x212358f: cmp    rbp,rax
-    0x2123592: je     21235ae
-    0x2123594: mov    ecx,DWORD PTR [rsp+0x4]
-    0x2123598: nop    DWORD PTR [rax+rax*1+0x0]
-    0x21235a0: cmp    DWORD PTR [rbp+0x0],ecx
-    0x21235a3: je     21235ae
-    0x21235a5: add    rbp,0x4
-    0x21235a9: cmp    rax,rbp
-    0x21235ac: jne    21235a0
-    0x21235ae: mov    rdi,r12
-    0x21235b1: call   1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21235b6: cmp    rbp,rax
-    0x21235b9: jne    21235d0
-    0x21235bb: mov    rdi,r14
-    0x21235be: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x21235c3: mov    rdi,rax
-    0x21235c6: lea    rsi,[rsp+0x4]
-    0x21235cb: call   1edbc90 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int const&)@plt>
-    0x21235d0: add    rbx,0x4
-    0x21235d4: cmp    rbx,r13
-    0x21235d7: jne    2123540
-    0x21235dd: jmp    212345b
-    */
-    xp2::unimplemented(0x2123400);
+// Linux XP2 RVA 0x2123400
+bool GrandStrategic::AddPrimaryRegion(unsigned int regionId) {
+    auto& primary = m_primaryRegions.m_value;
+    if (std::find(primary.begin(), primary.end(), regionId) != primary.end()) return true;
+    primary.push_back(regionId);
+    auto& secondary = m_expansionRegions.m_value;
+    std::erase(secondary, regionId);
+
+    const auto& regions = Context::Globals::GetMap()->GetRegions();
+    if (const auto* region = regions.Get(regionId)) {
+        for (auto link : *region) {
+            const auto* edge = regions.GetChokepoint(link);
+            const auto neighbor = edge->GetFront() == regionId ? edge->GetBack() : edge->GetFront();
+            // XP2 checks only the secondary list here, even for a primary neighbor.
+            if (std::find(secondary.begin(), secondary.end(), neighbor) == secondary.end())
+                secondary.push_back(neighbor);
+        }
+    }
+    return true;
 }
 
 // XP2 pending 0x21235f0
@@ -4179,49 +4095,11 @@ FixedPointT<8> GrandStrategic::GetPlayerDiscount() const {
     return Context::Globals::GetGame()->GetGlobalAi().GetDefaultAiDiscount();
 }
 
-// XP2 pending 0x2123b20
-void GrandStrategic::CreateTertiaryRegions(const std::unordered_set<unsigned int> & knownRegions) {
-    /* XP2 assembly
-    0x2123b20: push   r15
-    0x2123b22: push   r14
-    0x2123b24: push   r12
-    0x2123b26: push   rbx
-    0x2123b27: push   rax
-    0x2123b28: mov    rbx,rsi
-    0x2123b2b: mov    r14,rdi
-    0x2123b2e: add    r14,0x210
-    0x2123b35: mov    rdi,r14
-    0x2123b38: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x2123b3d: mov    rdi,rax
-    0x2123b40: call   1f19490 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2123b45: mov    rdi,rbx
-    0x2123b48: call   1ef8620 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Uset_traits<unsigned int, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<unsigned int>, false> >::begin() const@plt>
-    0x2123b4d: mov    r12,rax
-    0x2123b50: mov    rdi,rbx
-    0x2123b53: call   1effcb0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Uset_traits<unsigned int, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<unsigned int>, false> >::end() const@plt>
-    0x2123b58: mov    r15,rax
-    0x2123b5b: cmp    r15,r12
-    0x2123b5e: je     2123b94
-    0x2123b60: mov    rbx,r12
-    0x2123b63: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2123b70: add    rbx,0x10
-    0x2123b74: mov    rdi,r14
-    0x2123b77: call   1f4f6d0 <FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x2123b7c: mov    rdi,rax
-    0x2123b7f: mov    rsi,rbx
-    0x2123b82: call   1edbc90 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::push_back(unsigned int const&)@plt>
-    0x2123b87: mov    r12,QWORD PTR [r12+0x8]
-    0x2123b8c: mov    rbx,r12
-    0x2123b8f: cmp    r15,r12
-    0x2123b92: jne    2123b70
-    0x2123b94: add    rsp,0x8
-    0x2123b98: pop    rbx
-    0x2123b99: pop    r12
-    0x2123b9b: pop    r14
-    0x2123b9d: pop    r15
-    0x2123b9f: ret
-    */
-    xp2::unimplemented(0x2123b20);
+// Linux XP2 RVA 0x2123b20
+void GrandStrategic::CreateTertiaryRegions(const Simulation::Regions::KnownRegions& knownRegions) {
+    auto& regions = m_tertiaryRegions.m_value;
+    regions.clear();
+    for (auto id : knownRegions) regions.push_back(id);
 }
 
 // XP2 pending 0x2123ba0
@@ -4544,31 +4422,19 @@ void GrandStrategic::GetBestSettleLocations(unsigned int numSpots, GameCore::Fix
     xp2::unimplemented(0x2123ba0);
 }
 
-// XP2 pending 0x213cd50
+// Linux XP2 RVA 0x213cd50
 const GameCore::IdList & GrandStrategic::GetPrimaryRegions() const {
-    /* XP2 assembly
-    0x213cd50: lea    rax,[rdi+0x1d0]
-    0x213cd57: ret
-    */
-    xp2::unimplemented(0x213cd50);
+    return m_primaryRegions.m_value;
 }
 
-// XP2 pending 0x213cd60
+// Linux XP2 RVA 0x213cd60
 const GameCore::IdList & GrandStrategic::GetSecondaryRegions() const {
-    /* XP2 assembly
-    0x213cd60: lea    rax,[rdi+0x1f8]
-    0x213cd67: ret
-    */
-    xp2::unimplemented(0x213cd60);
+    return m_expansionRegions.m_value;
 }
 
-// XP2 pending 0x213cd70
+// Linux XP2 RVA 0x213cd70
 const GameCore::IdList & GrandStrategic::GetTertiaryRegions() const {
-    /* XP2 assembly
-    0x213cd70: lea    rax,[rdi+0x220]
-    0x213cd77: ret
-    */
-    xp2::unimplemented(0x213cd70);
+    return m_tertiaryRegions.m_value;
 }
 
 // XP2 pending 0x21d65f0

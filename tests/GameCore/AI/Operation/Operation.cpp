@@ -31,6 +31,8 @@
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
@@ -46,6 +48,16 @@
 #include <source_location>
 
 namespace GameCore::AI {
+struct GrandStrategicTest {
+    static bool Promote(GrandStrategic& strategy, unsigned id) { return strategy.AddPrimaryRegion(id); }
+};
+
+struct HomelandRegionTest {
+    static const Map::Plot::Instance* Closest(const Unit::Instance& unit, const IdList& regions) {
+        return Homeland::GetClosestUnrevealedPlotInRegions(unit.GetLocation(), regions, &unit);
+    }
+};
+
 struct TargetsTest {
     static void Escorts(Targets& targets) { targets.PrioritizeCivilianEscorts(); }
     static void Camps(Targets& targets) { targets.PrioritizeUnitsNearCamps(); }
@@ -564,7 +576,50 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         types.push_back(std::move(row));
     }
     targets.targetTypes = &types;
-    map.areas.Add()->plots = 5;
+    auto* area = map.areas.Add();
+    area->plots = 5;
+    world.builder.tiles.at(visible).area = area->GetID();
+    world.builder.areas.try_emplace(area->GetID());
+    auto& regions = map.EditRegions();
+    auto* home = regions.Add();
+    auto* frontier = regions.Add();
+    auto* unknown = regions.Add();
+    home->ChangePlotCount(2);
+    frontier->ChangePlotCount(2);
+    unknown->ChangePlotCount(1);
+    const auto eastIndex = world.map.GetPlotIndex(1, 4);
+    const auto wrapIndex = world.map.GetPlotIndex(15, 4);
+    map.regions.owners[visible] = map.regions.owners[eastIndex] = home;
+    map.regions.owners[revealed] = map.regions.owners[wrapIndex] = frontier;
+    map.regions.owners[world.map.GetPlotIndex(far)] = unknown;
+    const unsigned a = home->GetID(), b = frontier->GetID();
+    GameCore::AI::GrandStrategic strategy;
+    strategy.bind(player);
+    using IDs = GameCore::IdList;
+    const auto& tertiary = strategy.GetTertiaryRegions();
+    Simulation::Regions::KnownRegions known;
+    for (unsigned id : {0u, 8u, 0u, 64u}) known.insert(id);
+    strategy.CreateTertiaryRegions(known);
+    check(tertiary == IDs{64, 8, 0});
+    for (unsigned id = 1; id <= 6; ++id) known.insert(id);
+    strategy.CreateTertiaryRegions(known);
+    check(tertiary == IDs{0, 64, 8, 1, 2, 3, 4, 5, 6});
+    strategy.CreateTertiaryRegions({});
+    check(tertiary.empty());
+
+    // Two links to the same neighbor, with opposite endpoint order.
+    for (bool reverse : {false, true}) {
+        auto* link = regions.AddChokepoint();
+        check(link->JoinRegion(reverse ? b : a) && link->JoinRegion(reverse ? a : b));
+        home->JoinTo(link->GetID());
+        frontier->JoinTo(link->GetID());
+    }
+    check(home->end() - home->begin() == 2 && *home->begin() == home->GetLink(0));
+    using Strategy = GameCore::AI::GrandStrategicTest;
+    check(Strategy::Promote(strategy, a) && Strategy::Promote(strategy, a));
+    check(strategy.GetPrimaryRegions() == IDs{a} && strategy.GetSecondaryRegions() == IDs{b});
+    check(Strategy::Promote(strategy, b) && Strategy::Promote(strategy, UINT32_MAX));
+    check(strategy.GetPrimaryRegions() == IDs{a, b, UINT32_MAX} && strategy.GetSecondaryRegions() == IDs{a});
     seen.military_formation = 2;
     auto& hidden = add(0x10009, 1, 8, 0);
     hidden.operations.location = target;
@@ -576,8 +631,12 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     using Priority = GameCore::AI::Control::ControlPriority;
     targets.DoTurnActivate(Priority{4}, false, player, sites, strength);
     targets.DoTurnActivate(Priority{3}, true, player, sites, strength);
-    check(army.m_armySize[0][0].TurnsSinceObservation == 21 && camps.size() == 1);
+    check(army.m_armySize[0][0].TurnsSinceObservation == 21 && camps.size() == 1 && tertiary.empty());
     targets.DoTurnActivate(Priority{4}, true, player, sites, strength);
+    check(tertiary == IDs{a, b} && targets.GetRegionPercentRevealed(a) == 0.5f &&
+          targets.GetRegionPercentRevealed(b) == 0.5f && !targets.GetRegionPercentRevealed(unknown->GetID()) &&
+          !targets.GetRegionPercentRevealed(UINT32_MAX) && targets.GetAreaPercentRevealed(area->GetID()) == 0.2f &&
+          !targets.GetAreaPercentRevealed(UINT32_MAX));
     // The age-21 sighting expired before totals were computed, then the scan added it again.
     check(!knowledge.GetTotalHostileArmiesOfType(Type{0}) && army[0] == 1 && army[1] == 1);
     const auto& fresh = army.m_armySize[0][0];
@@ -611,6 +670,19 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
           !collected.begin()[1].RefreshPriority && !collected.begin()[1].IsCurrentlyVisible);
     check(targets.NumNotVisibleTiles() == 4 && targets.NumUnrevealedTiles() == 3);
 
+    // Revealed fog still supplies a region. Once both cells disappear, the next
+    // scan clears the entire borrowed list and zeros the previous counters.
+    view.SetGroupRevealed(Simulation::Visibility::combined, revealed, false);
+    targets.CollectTargets();
+    check(tertiary == IDs{a} && !targets.GetRegionPercentRevealed(b));
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 0);
+    targets.CollectTargets();
+    check(tertiary.empty() && !targets.GetRegionPercentRevealed(a) &&
+          !targets.GetAreaPercentRevealed(area->GetID()));
+    view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 1);
+    view.SetGroupRevealed(Simulation::Visibility::combined, revealed, true);
+    targets.CollectTargets();
+    check(tertiary == IDs{a, b} && collected.size() == 2);
     // A noncombat stack member promotes the selected defender even without a camp.
     auto& moving = grants.State(1).movement.units.at(seen.GetID());
     collected.begin()[0].TargetType = Target{0};
@@ -678,7 +750,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     owner = 1;
     world.processor.turn = 0;
     targets.CollectTargets();
-    check(collected.size() == 1 && collected.begin()->Location == west);
+    check(collected.size() == 1 && collected.begin()->Location == west && tertiary == IDs{a, b});
     world.processor.turn = 1;
     targets.CollectTargets();
     check(collected.size() == 2 && collected.begin()->Location == target);
@@ -711,12 +783,47 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     cityPlot.district = 0;
     cityPlot.SetDistrict(district.id);
     moving.base_moves = 4;
+    strategy.CreateTertiaryRegions({});
     minor.CollectTargets();
     check(minor.GetReleaseTurn() == 0 && minor.GetTargetList().size() == 3 &&
           minor.begin()[0].TargetType == Target{2} && minor.begin()[2].TargetType == Target{4} &&
           minor.begin()[2].Location == world.city.GetLocation() && minor.begin()[2].TargetId == cityPlot.GetDistrict() &&
           minor.begin()[2].TargetPriority == -27 && !minor.begin()[2].RefreshLocation &&
           minor.begin()[2].RefreshPriority && !minor.begin()[2].IsCurrentlyVisible);
+    check(tertiary == IDs{a, b});
+    check(&Globals::GetPlayerVisibility(Enemy{0}) == &view);
+    auto& scout = grants.State(0).units.try_emplace(0x10015, 0, 0, 0x10015).first->second;
+    grants.State(0).movement.units[scout.GetID()].domain = 2;
+    scout.operations.location = target;
+    view.SetGroupRevealed(Simulation::Visibility::combined, visible, true);
+    grants.plot = [&](const Unit&, const GameCore::Map::IInstance::Plot& plot) {
+        const auto& tile = world.yields.plots.at(plot.index);
+        return Simulation::Initialization::PlacementPlot{
+            .terrain = tile.GetTerrainType(), .owner = tile.GetOwner(),
+            .impassable = tile.impassable, .revealed = view.IsRevealed(plot.index)};
+    };
+    using Explorer = GameCore::AI::HomelandRegionTest;
+    check(!Explorer::Closest(scout, {}));
+    // Equidistant wrapped cells use map order even with a reversed region list.
+    const auto* east = Explorer::Closest(scout, IDs{b, a});
+    check(east && east->plot.index == eastIndex && east->GetRegion() == home);
+    grants.layer_zero_counts[eastIndex] = 1;
+    const auto* wrapped = Explorer::Closest(scout, tertiary);
+    check(wrapped && wrapped->plot.index == wrapIndex && east->plot.index == eastIndex);
+    world.yields.plots.at(wrapIndex).impassable = true;
+    check(!Explorer::Closest(scout, tertiary));
+    grants.layer_zero_counts.erase(eastIndex);
+    check(Explorer::Closest(scout, tertiary) == east);
+    map.regions.owners[eastIndex] = nullptr;
+    scout.operations.location = east->plot.GetLocation();
+    check(!east->GetRegion() && Explorer::Closest(scout, IDs{UINT32_MAX}) == east);
+    map.regions.owners[eastIndex] = home;
+    world.yields.plots.at(wrapIndex).impassable = false;
+    grants.plot = {};
+    grants.State(0).movement.units.erase(scout.GetID());
+    grants.State(0).units.erase(0x10015);
+    view.SetGroupRevealed(Simulation::Visibility::combined, visible, false);
+    player.grand_strategic_ai = nullptr;
     cityPlot = savedPlot;
     sites.players.erase(0);
     view.SetGroupVisibilityCount(Simulation::Visibility::combined, center, 0);
