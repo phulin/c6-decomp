@@ -2,20 +2,10 @@
 
 namespace GameEffects::LexicalConversion {
 
-// XP2 pending 0x233d410
-bool Convert(const std::string & from, int & to) {
-    /* XP2 assembly
-    0x233d410: push   rbx
-    0x233d411: mov    rbx,rsi
-    0x233d414: xor    esi,esi
-    0x233d416: mov    edx,0xa
-    0x233d41b: call   1e899a0 <std::__1::stoi(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, unsigned long*, int)@plt>
-    0x233d420: mov    DWORD PTR [rbx],eax
-    0x233d422: mov    al,0x1
-    0x233d424: pop    rbx
-    0x233d425: ret
-    */
-    xp2::unimplemented(0x233d410);
+// Linux XP2 RVA 0x233d410
+bool Convert(const std::string& from, int& to) {
+    to = std::stoi(from, nullptr, 10);
+    return true;
 }
 
 // XP2 pending 0x233d430

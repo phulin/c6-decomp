@@ -11,17 +11,13 @@ class AssignPlayerProperty : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x235db90
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x235dda0
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x235de80
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2433a50
-    // XP2 declaration 0x2433a80
-    virtual ~AssignPlayerProperty();
-    // XP2 declaration 0x24d01d0
-    static void Construct();
+    explicit AssignPlayerProperty(c6::modifiers::WorldBindings&);
+    ~AssignPlayerProperty() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player&) override;
+    bool Remove(const Player&) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

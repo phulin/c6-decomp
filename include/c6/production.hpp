@@ -1,6 +1,7 @@
 #pragma once
 
 #include "c6/auto_variable_string.hpp"
+#include "Data/typed_variant.hpp"
 #include "xp2/types.hpp"
 #include "c6/attribute.hpp"
 #include "c6/requirements/requirement_results.hpp"
@@ -1097,6 +1098,10 @@ struct DistrictWork {
     std::int32_t person_multiplier = 0, person_adjuster = 0;
     std::int32_t air_slots_modifier = 0, espionage_defense = 0;
     std::uint64_t archive_id = UINT64_MAX;
+
+    ::Data::TypedVariantMap properties{};
+    [[nodiscard]] const ::Data::TypedVariantMap& GetDynamicProperties() const;
+    [[nodiscard]] ::Data::TypedVariantMap& EditDynamicProperties();
 
     void Initialize(std::size_t yield_count, std::size_t person_classes);
     void SetLocation(const Map&, std::int32_t x, std::int32_t y);

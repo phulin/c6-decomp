@@ -1,4 +1,6 @@
 #include "c6/modifiers/world_effects.hpp"
+#include "GameEffects/Effects/AssignPlayerProperty.hpp"
+#include "GameEffects/Effects/AssignGameProperty.hpp"
 #include "GameEffects/type_info.hpp"
 
 #include "c6/components/archaeology.hpp"
@@ -35,6 +37,10 @@ const Map::Plot* PlotFromObject(const Object& object) {
 } // namespace
 
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
+    if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignPlayerProperty>(*this); });
+    if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignGameProperty>(*this); });
     if (name == TriggerGameMechanic::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<TriggerGameMechanic>(*this); });
     if (name == AdjustPlayerUnitDistrictPercent::GetTypeName())

@@ -13,9 +13,6 @@ namespace GameCore::District {
 
 class Instance {
 public:
-    // XP2 declaration 0x2420e20
-    // DWARF: Data::TypedVariantMap & EditDynamicProperties();
-    ::Data::TypedVariantMap & EditDynamicProperties();
     // XP2 declaration 0x28bcfc0
     // DWARF: FAutoArchive & GetAutoArchive();
     ::c6::FAutoArchive & GetAutoArchive();
@@ -38,9 +35,6 @@ public:
     bool RestoreVisibility();
     // XP2 declaration 0x2920a90
     const char * GetName() const;
-    // XP2 declaration 0x2cac010
-    // DWARF: const Data::TypedVariantMap & GetDynamicProperties() const;
-    const ::Data::TypedVariantMap & GetDynamicProperties() const;
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::District::Instance> m_syncArchive{*this, "District::Instance"};  // 0x0
     ::c6::FAutoVariable<unsigned int, GameCore::District::Instance> m_id;  // 0x98

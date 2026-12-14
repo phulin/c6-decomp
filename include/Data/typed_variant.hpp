@@ -78,6 +78,7 @@ struct TypedVariant {
 
     [[nodiscard]] Index AsInt() const;
     [[nodiscard]] Hash AsUnsigned() const;
+    explicit operator const TypedVariantKeyedContainer*() const;
     [[nodiscard]] const TypedVariantMap* AsMap() const;
     void Set(Index value);
     void Clear();
@@ -91,7 +92,7 @@ struct TypedVariant {
     [[nodiscard]] TypedVariantMap* AsMap();
 };
 
-// Only the scalar mutation and lookup surface used by simulation is recovered.
+// Only the scalar, string and lookup surface used by simulation is recovered.
 // The host supplies change handlers. A container with none has no side effects.
 class VariantContainer {
 public:
@@ -110,6 +111,10 @@ public:
     virtual TypedVariant* SetVariant(VariantKey, std::int32_t);
     virtual TypedVariant* SetVariant(VariantKey, std::uint32_t);
     virtual TypedVariant* SetVariant(VariantKey, float);
+    virtual TypedVariant* SetVariant(VariantKey, const char*);
+    virtual bool RemoveVariant(VariantKey) = 0;
+    TypedVariant* SetOwnedBuffer(VariantKey, VariantValueType, const void*,
+                                 std::uint32_t width, std::uint32_t count);
 
 private:
     virtual TypedVariant& insert(VariantKey) = 0;
@@ -128,6 +133,7 @@ public:
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;
     TypedVariant* FindVariant(VariantKey) override;
+    bool RemoveVariant(VariantKey) override;
     Tree::const_iterator Begin() const;
     Tree::const_iterator End() const;
     Tree::const_iterator begin() const;
@@ -162,12 +168,11 @@ class TypedVariantVectorMap : public TypedVariantKeyedContainer {
     }
 
 public:
-    using TypedVariantKeyedContainer::SetVariant;
-    TypedVariant* SetVariant(VariantKey, const char*);
     std::uint32_t GetType() const override { return 3; }
     std::uint32_t GetSize() const override;
     const TypedVariant* FindVariant(VariantKey) const override;
     TypedVariant* FindVariant(VariantKey) override;
+    bool RemoveVariant(VariantKey) override;
     auto begin() const { return entries.begin(); }
     auto end() const { return entries.end(); }
 };

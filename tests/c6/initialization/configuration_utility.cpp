@@ -100,6 +100,22 @@ void containers() {
           sorted.Begin()->first == 0 && (--sorted.End())->first == UINT32_MAX, "unsigned tree order");
     check(vector.GetType() == 3 && vector.begin()->m_key == UINT32_MAX &&
           std::next(vector.begin())->m_key == 0, "vector insertion order");
+    ObservedMap signals;
+    auto* slot = signals.SetVariant(22, "long");
+    check(slot->bytes == std::string("long", 5) && slot->flags == 0x21000005, "owned string");
+    signals.SetVariant(22, "long");
+    signals.SetVariant(22, "X");
+    check(slot->bytes == std::string("X\0ng", 5), "shorter string preserves unused bytes");
+    signals.SetVariant(22, "");
+    check(slot->bytes.empty() && slot->flags == 0x20000000 && slot->element_size == 0,
+          "empty replacement clears storage");
+    check(signals.RemoveVariant(22) && !signals.RemoveVariant(22) &&
+          signals.changed == std::vector<VariantKey>{22, 22, 22, 22, 22},
+          "every array write and only successful removals signal");
+    check(vector.RemoveVariant(UINT32_MAX) && !vector.RemoveVariant(UINT32_MAX) &&
+          vector.begin()->m_key == 0 && vector.GetSize() == 1, "vector removal");
+    auto* empty = vector.SetVariant(3, "");
+    check(empty->element_size == 1 && empty->flags == 0x20000000, "empty first assignment");
     check(!GameCore::SharedParameters::Instance{}.Write(tree) && !c6::BuildParameters{}.Write(tree) &&
           tree.GetSize() == 2 && tree.at(0).AsInt() == -3, "unsupported parameter writers retain map");
 }

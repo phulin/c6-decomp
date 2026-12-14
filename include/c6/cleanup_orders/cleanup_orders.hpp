@@ -23,11 +23,17 @@ struct World {
     world::Fallout& fallout;
     const visibility::Instance& local_visibility;
     ::Data::TypedVariantMap defaults{};
-    std::map<Id, ::Data::TypedVariantMap> properties{};
     std::function<void(StartingUnit&, const Map::Plot&, Id)> cleared{};
 
     [[nodiscard]] const Property* FindDefaultProperty(Hash) const;
     [[nodiscard]] const Property* FindProperty(Id player, Hash) const;
+    [[nodiscard]] const Property* FindDefaultProperty(Hash section, Hash key) const;
+    [[nodiscard]] const Property* FindProperty(Id player, Hash section, Hash key) const;
+    [[nodiscard]] const Property& GetDefaultProperty(Hash key) const;
+    [[nodiscard]] const Property& GetDefaultProperty(Hash section, Hash key) const;
+    [[nodiscard]] const Property& GetProperty(Id player, Hash key) const;
+    [[nodiscard]] const Property& GetProperty(Id player, Hash section, Hash key) const;
+    [[nodiscard]] ::Data::TypedVariantKeyedContainer& EditDefaultProperties();
     [[nodiscard]] bool IsAllowedToWorkFallout(Id player, Id index) const;
     [[nodiscard]] bool ObserverCanSeePlayer(Id player) const;
 

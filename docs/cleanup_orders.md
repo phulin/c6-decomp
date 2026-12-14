@@ -11,8 +11,8 @@ visibility layers and map data. No original engine run was made.
 Supply a `cleanup_orders::World` with the live builder, [fallout](fallout.md)
 manager and local visibility instance. Call `BindBuilder()` when connecting
 that world to builder actions. Keep it alive while the builder uses the rules.
-Supply the valid player slots in the plot yield manager and the relevant
-dynamic property values, including type, payload bits and array flags.
+Supply valid player slots in the plot yield manager and initializer. The
+[dynamic properties](property_effects.md) come from the live player.
 
 At `0x2d99c90` both preview and execution check positive build charges,
 Great Person status, movement, fallout at the queried plot and the unit

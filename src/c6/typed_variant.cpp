@@ -320,18 +320,57 @@ TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, float value
     return set_scalar(key, value, VariantValueType::dvt_Float);
 }
 
-// Civ6 0x3965950. The string slot dispatches an array write with a terminator.
-TypedVariant* TypedVariantVectorMap::SetVariant(VariantKey key, const char* value) {
+// Civ6 0x39673c0. Nested keyed values use the simulator's ordered map storage.
+TypedVariant::operator const TypedVariantKeyedContainer*() const {
+    return type == 10 || type == 22 ? entries.get() : nullptr;
+}
+
+// Civ6 0x39606b0 and 0x3965a70, owned arrays only. If the old buffer
+// already fits, the host copies the prefix without changing its dimensions.
+TypedVariant* TypedVariantKeyedContainer::SetOwnedBuffer(VariantKey key, VariantValueType type,
+                                                         const void* data, Hash width, Hash count) {
     auto* slot = FindVariant(key);
-    if (!slot) slot = &insert(key);
-    const auto count = value && *value ? std::strlen(value) + 1 : 0;
-    std::string bytes(value ? value : "", count);
-    const bool changed = slot->GetType() != VariantValueType::dvt_char8 || slot->bytes != bytes;
-    slot->type = 5;
+    const bool fresh = !slot;
+    const auto size = std::size_t(width) * count;
+    if (count > 0xffffff || (size && !data)) throw std::invalid_argument("invalid property buffer");
+    if (fresh) slot = &insert(key);
+    slot->type = static_cast<std::uint16_t>(type);
     slot->modifiers = 0;
-    slot->SetValue(1, Hash(count), std::move(bytes), 0x01000000);
-    if (changed) SignalKeyValueChanged(key, slot);
+    if (!size) slot->SetValue(fresh ? width : 0, 0, {}, 0);
+    else if (slot->HasFlag(0x01000000) && slot->bytes.size() >= size)
+        std::memcpy(slot->bytes.data(), data, size);
+    else slot->SetValue(width, count, std::string(static_cast<const char*>(data), size), 0x01000000);
+    SignalKeyValueChanged(key, slot);
     return slot;
+}
+
+// Civ6 0x3960590 and 0x3965950
+TypedVariant* TypedVariantKeyedContainer::SetVariant(VariantKey key, const char* value) {
+    const auto count = value && *value ? std::strlen(value) + 1 : 0;
+    if (count > 0xffffff) throw std::invalid_argument("property string too long");
+    return SetOwnedBuffer(key, VariantValueType::dvt_char8, value, 1, Hash(count));
+}
+
+// Civ6 0x3960cc0
+bool TypedVariantMap::RemoveVariant(VariantKey key) {
+    const auto it = values.find(key);
+    if (it == values.end()) return false;
+    it->second.Clear();
+    values.erase(it);
+    SignalKeyValueChanged(key, nullptr);
+    return true;
+}
+
+// Civ6 0x3965e70
+bool TypedVariantVectorMap::RemoveVariant(VariantKey key) {
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (it->m_key != key) continue;
+        it->m_kVariant.Clear();
+        entries.erase(it);
+        SignalKeyValueChanged(key, nullptr);
+        return true;
+    }
+    return false;
 }
 
 } // namespace Data

@@ -1,4 +1,7 @@
 #include "c6/modifiers/attachment_effects.hpp"
+#include "GameEffects/Effects/AssignUnitProperty.hpp"
+#include "GameEffects/Effects/AssignCityProperty.hpp"
+#include "GameEffects/Effects/AssignDistrictProperty.hpp"
 #include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -125,6 +128,12 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<RestoreUnitMovement>(*this); };
     else if (name == AdjustUnitIgnoreResourceMaintenance::GetTypeName())
         make = [this] { return std::make_shared<AdjustUnitIgnoreResourceMaintenance>(*this); };
+    else if (name == GameEffects::Effects::AssignUnitProperty::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AssignUnitProperty>(*this); };
+    else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())
+        make = [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); };
+    else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())
+        make = [] { return std::make_shared<GameEffects::Effects::AssignDistrictProperty>(); };
     else return {};
     return MakeEffectFactory(type, std::move(make));
 }

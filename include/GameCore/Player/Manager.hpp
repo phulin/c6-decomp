@@ -19,21 +19,6 @@ public:
     void InitializeLocalObserver(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2b52e00
     const char * GetCivilizationName(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x2b52ec0
-    const GameCore::Player::PropertyValue * FindProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52f20
-    const GameCore::Player::PropertyValue * FindDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52f60
-    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52f80
-    const GameCore::Player::PropertyValue & GetProperty(GameCore::PlayerTypes ePlayer, GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fa0
-    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fc0
-    const GameCore::Player::PropertyValue & GetDefaultProperty(GameCore::Player::PropertyKey kSection, GameCore::Player::PropertyKey kKey) const;
-    // XP2 declaration 0x2b52fe0
-    // DWARF: GameCore::Player::Manager::PropertyMap & EditDefaultProperties();
-    ::Data::TypedVariantKeyedContainer & EditDefaultProperties();
 private:
     bool m_Initialized;  // 0x0
     unsigned int m_uiPlayerCount;  // 0x4

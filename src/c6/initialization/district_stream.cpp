@@ -107,7 +107,7 @@ Out& DistrictStream::WriteInstance(Out& out, const district_placement::Placed& s
     Write(out, site.defenses.attacks_remaining);
     Write(out, d.cost);
     Write(out, d.IsComplete());
-    message_stream::WriteProperties(out, site.properties, message_stream::PropertyKeys::empty_names);
+    message_stream::WriteProperties(out, d.GetDynamicProperties(), message_stream::PropertyKeys::empty_names);
     write_array(out, yields, site.yields.changes.values);
     write_array(out, yields, site.yields.base_changes.values);
     write_array(out, yields, site.yields.adjacency_percent.values);
@@ -179,7 +179,7 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     Read(in, site.defenses.attacks_remaining);
     Read(in, d.cost);
     Read(in, d.state.complete);
-    message_stream::ReadProperties(in, site.properties);
+    message_stream::ReadProperties(in, d.EditDynamicProperties());
     read_array(in, yields, site.yields.changes.values);
     if (version >= 9) read_array(in, yields, site.yields.base_changes.values);
     read_array(in, yields, site.yields.adjacency_percent.values);

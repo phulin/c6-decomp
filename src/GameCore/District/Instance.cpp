@@ -2,15 +2,6 @@
 
 namespace GameCore::District {
 
-// XP2 pending 0x2420e20
-::Data::TypedVariantMap & Instance::EditDynamicProperties() {
-    /* XP2 assembly
-    0x2420e20: add    rdi,0x370
-    0x2420e27: jmp    1ee0200 <FAutoVariable<Data::TypedVariantMap, GameCore::District::Instance>::edit()@plt>
-    */
-    xp2::unimplemented(0x2420e20);
-}
-
 // XP2 pending 0x28bcfc0
 ::c6::FAutoArchive & Instance::GetAutoArchive() {
     /* XP2 assembly
@@ -524,15 +515,6 @@ const char * Instance::GetName() const {
     0x2920aac: ret
     */
     xp2::unimplemented(0x2920a90);
-}
-
-// XP2 pending 0x2cac010
-const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
-    /* XP2 assembly
-    0x2cac010: lea    rax,[rdi+0x380]
-    0x2cac017: ret
-    */
-    xp2::unimplemented(0x2cac010);
 }
 
 } // namespace GameCore::District

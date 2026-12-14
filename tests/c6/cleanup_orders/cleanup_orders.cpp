@@ -101,9 +101,33 @@ void properties() {
     check(rules.FindDefaultProperty(permission) == &rules.defaults.at(permission) &&
           rules.FindProperty(-1, permission) == rules.FindDefaultProperty(permission) &&
           !rules.FindProperty(0, permission), "only invalid players use defaults");
-    rules.properties[0][permission] = {2, 1};
-    check(rules.FindProperty(0, permission) == &rules.properties.at(0).at(permission) &&
+    f.game.players[0].EditDynamicProperties()[permission] = {2, 1};
+    check(rules.FindProperty(0, permission) == &f.game.players[0].GetDynamicProperties().at(permission) &&
           !rules.FindProperty(0, 123), "player map");
+    constexpr Hash section = 44, missing = 124;
+    auto& defaults = rules.EditDefaultProperties();
+    auto* base = defaults.SetVariant(section, 0);
+    check(!rules.FindDefaultProperty(section, permission), "scalar cannot be a section");
+    *base = {.type = 10, .entries = std::make_shared<Data::TypedVariantMap>()};
+    auto* fallback = base->entries->SetVariant(permission, 42);
+    check(rules.FindDefaultProperty(section, permission) == fallback &&
+          &rules.GetDefaultProperty(section, permission) == fallback &&
+          &rules.GetDefaultProperty(permission) == &rules.defaults.at(permission) &&
+          &rules.GetProperty(0, permission) == rules.FindProperty(0, permission) &&
+          rules.FindProperty(-1, section, permission) == fallback &&
+          rules.FindProperty(0, section, permission) == fallback, "invalid player or absent section");
+    auto& local = f.game.players[0].EditDynamicProperties()[section];
+    local.Set(0);
+    check(rules.FindProperty(0, section, permission) == fallback, "non-container uses default section");
+    local = {.type = 22, .entries = std::make_shared<Data::TypedVariantMap>()};
+    const auto& empty = rules.GetDefaultProperty(missing);
+    check(!rules.FindProperty(0, section, permission) &&
+          &rules.GetProperty(0, section, permission) == &empty &&
+          &rules.GetProperty(0, missing) == &empty &&
+          &rules.GetDefaultProperty(missing, permission) == &empty && !empty.type,
+          "valid section shadows defaults even for absent key, all misses share empty value");
+    auto* active = local.entries->SetVariant(permission, 9);
+    check(&rules.GetProperty(0, section, permission) == active, "live keyed section");
     check(rules.ObserverCanSeePlayer(0) && !rules.ObserverCanSeePlayer(1), "local observer");
     f.game.local_observer = 1000;
     check(rules.ObserverCanSeePlayer(1), "all-player observer");
@@ -120,9 +144,9 @@ void eligibility() {
     check(clear.CanStart(m, request, other, true) && !m.CanStart(request) && m.CanStart(request, other),
           "supplied plot and work prevention independent of unit location");
     f.fallout.AddFallout(f.index, 3);
-    f.cleanup.properties[0][permission] = {1, 0};
+    f.game.players[0].EditDynamicProperties()[permission] = {1, 0};
     check(!clear.CanStart(m, request, center, true) && !m.CanStart(request), "owner veto even in preview");
-    f.cleanup.properties[0][permission] = {3, 256};
+    f.game.players[0].EditDynamicProperties()[permission] = {3, 256};
     check(m.CanStart(request), "owner permission");
     f.unit.great_person_class = f.unit.great_person_individual = 0;
     check(!clear.CanStart(m, request, other, false), "great person");
@@ -214,12 +238,12 @@ void work() {
     f.fallout.AddFallout(f.index, 1);
     check(!rules.IsAllowedToWorkFallout(-1, f.index) && rules.IsAllowedToWorkFallout(0, f.index),
           "work requires a valid player on a blocking tile");
-    rules.properties[0][0xb88c66f5] = {1, 1};
+    f.game.players[0].EditDynamicProperties()[0xb88c66f5] = {1, 1};
     check(rules.IsAllowedToWorkFallout(0, f.index), "missing improvement leaves result true");
     f.defs.improvements.resize(1);
     tile.improvement = 0;
     check(rules.IsAllowedToWorkFallout(0, f.index), "improved plot leaves result true");
-    rules.properties[0][0x231d1d4e] = {1, 1};
+    f.game.players[0].EditDynamicProperties()[0x231d1d4e] = {1, 1};
     check(rules.IsAllowedToWorkFallout(0, f.index), "first property bypass");
     f.fallout.SetFalloutPreventsWork(f.index, false);
     check(rules.IsAllowedToWorkFallout(-1, f.index), "nonblocking fallout bypasses player validity");

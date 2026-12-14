@@ -11,17 +11,13 @@ class AssignDistrictProperty : public GameEffects::Effects::DistrictEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x235d3b0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x235d5c0
-    virtual bool Apply(GameEffects::DistrictReference object);
-    // XP2 declaration 0x235d690
-    virtual bool Remove(GameEffects::DistrictReference object);
-    // XP2 declaration 0x24339b0
-    // XP2 declaration 0x24339e0
-    virtual ~AssignDistrictProperty();
-    // XP2 declaration 0x24cf6d0
     AssignDistrictProperty();
+    ~AssignDistrictProperty() override;
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(c6::DistrictWork&) override;
+    bool Remove(c6::DistrictWork&) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

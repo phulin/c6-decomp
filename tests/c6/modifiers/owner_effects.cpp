@@ -3,9 +3,110 @@
 #include "c6/modifiers/events/objects/trade_route.hpp"
 #include "c6/governors/governor_effects.hpp"
 #include "effect_owner_fixture.hpp"
+#include "GameEffects/Effects/AssignCityProperty.hpp"
+#include "GameEffects/Effects/AssignDistrictProperty.hpp"
+#include "GameEffects/Effects/AssignGameProperty.hpp"
+#include "GameEffects/Effects/AssignPlayerProperty.hpp"
+#include "GameEffects/Effects/AssignUnitProperty.hpp"
+#include "GameEffects/LexicalConversion/functions.hpp"
+#include "c6/modifiers/events/external_types.hpp"
+
+#include <cstring>
 
 namespace {
 using namespace c6::modifiers;
+
+modifiers::Definition arguments(ModifierArguments values) {
+    auto def = std::make_shared<SimpleModifierDefinition>();
+    def->arguments = std::move(values);
+    return def;
+}
+
+template<class T>
+T number(const Data::TypedVariant& value) {
+    T out{};
+    check(value.flags == 0x21000001 && value.element_size == 4 && value.bytes.size() == 4,
+          "player numeric owned array");
+    std::memcpy(&out, value.bytes.data(), sizeof(out));
+    return out;
+}
+
+template<class Effect, class Target, class Bindings>
+void properties(Effect& effect, Target& target, Bindings& bindings, const modifiers::Object& subject) {
+    const auto key = init::MakeHash("example");
+    const auto& map = target.GetDynamicProperties();
+    check(&target.EditDynamicProperties() == &map, "live map identity");
+    check(effect.Initialize(arguments({})) && !effect.Apply(target) && effect.Remove(target) && map.empty(),
+          "absent arguments and missing removal key");
+    check(effect.Initialize(arguments({{"Value", "word"}})) && effect.Apply(target) &&
+          map.contains(init::MakeHash("")) && effect.Remove(target), "missing key hashes empty string");
+    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", "-12"}, {"RemoveValue", "9.8"}})) &&
+          effect.Apply(target) && map.at(key).type == 2, "integer apply");
+    const auto integer = [&] {
+        if constexpr (std::is_same_v<Target, init::Player>) return number<int>(map.at(key));
+        else return map.at(key).AsInt();
+    };
+    check(integer() == -12 && effect.Remove(target) && integer() == 9, "stoi replacement truncates suffix");
+    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", ".25"}, {"RemoveValue", "-7"}})) &&
+          effect.Apply(target) && map.at(key).type == 4, "float apply");
+    const auto decimal = [&] {
+        if constexpr (std::is_same_v<Target, init::Player>) return number<float>(map.at(key));
+        else return float(map.at(key));
+    };
+    check(decimal() == .25f && effect.Remove(target) && decimal() == -7.f, "float remove keeps original type");
+    const std::string text(36, 't');
+    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", text}, {"RemoveValue", "123"}})) &&
+          effect.Apply(target) && map.at(key).AsString() == text && effect.Remove(target) &&
+          std::string_view(map.at(key).AsString()) == "123" && map.at(key).GetElementCount() == 37,
+          "string replacement copies terminator and keeps the allocated length");
+    check(effect.Initialize(arguments({{"Key", "example"}, {"Value", "nUlLify"}, {"RemoveValue", "2"}})) &&
+          !effect.Apply(target) && !effect.Remove(target) &&
+          std::string_view(map.at(key).AsString()) == "123", "null prefix leaves the value alone");
+    auto factory = bindings.Factory(3, effect.GetTypeName());
+    auto def = arguments({{"Key", "example"}, {"Value", "first"}, {"Value", "second"}});
+    check(factory && factory->validate(def) == 0, "factory validation");
+    auto bound = factory->create(def, subject);
+    check(bound && !bound->apply({}, 0) && !bound->remove({}, 0) &&
+          bound->apply(subject, 0) && std::string_view(map.at(key).AsString()) == "first" &&
+          bound->remove(subject, 0) && !map.contains(key) && bound->remove(subject, 0),
+          "factory dispatch, first matching argument, erase and absent erase");
+}
+
+void property_effects() {
+    OwnerFixture f;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    init::MinorCivBonuses bonuses;
+    AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    ResourceClimate fuel;
+    climate::Manager climate{fuel, &f.yields};
+    WorldBindings world{f.b, climate};
+    auto& player = f.game.players[0];
+    std::set<const py::PropertyMap*> dirty;
+    player.dirty_properties = &dirty;
+    GameEffects::Effects::AssignCityProperty city;
+    GameEffects::Effects::AssignDistrictProperty district;
+    GameEffects::Effects::AssignUnitProperty unit(bindings);
+    GameEffects::Effects::AssignPlayerProperty owner(world);
+    GameEffects::Effects::AssignGameProperty game(world);
+    check(city.Initialize(arguments({})) && !city.Apply(f.city) &&
+          std::ranges::any_of(f.city.archive.variables, [&](const auto& variable) {
+              return variable.value == &f.city.GetDynamicProperties() && variable.dirty;
+          }), "city edited before null check");
+    check(owner.Initialize(arguments({})) && !owner.Apply(player) &&
+          dirty.contains(&player.GetDynamicProperties()), "player edited before null check");
+    properties(city, f.city, bindings, f.objects.MakeObject(&f.city));
+    properties(district, f.district, bindings, f.objects.MakeObject(&f.district));
+    properties(unit, f.unit, bindings, f.objects.MakeObject(&f.unit));
+    properties(owner, player, world, f.objects.MakeObject(&player));
+    properties(game, f.game, world, ev::MakeGameObject(f.objects, 0, 0));
+    player.dirty_properties = nullptr;
+    int out = 5;
+    check(GameEffects::LexicalConversion::Convert(" -021.5", out) && out == -21, "decimal stoi");
+    bool invalid = false;
+    try { GameEffects::LexicalConversion::Convert("-", out); }
+    catch (const std::invalid_argument&) { invalid = true; }
+    check(invalid && out == -21, "invalid integer propagates before assignment");
+}
 
 struct Belief final : BeliefEffect {
     bool Apply(Reference value) override { return value == Reference{2, {0, 3}}; }
@@ -48,6 +149,7 @@ void missing(BaseEffect& effect, const modifiers::Object& owner) {
 }
 
 int main() {
+    property_effects();
     OwnerFixture f;
     Belief belief;
     dispatch(belief, f.objects.MakeObject(2, 0, 3), false);

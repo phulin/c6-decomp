@@ -11,17 +11,13 @@ class AssignUnitProperty : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x235dfa0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x235e1b0
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x235e280
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2433aa0
-    // XP2 declaration 0x2433ad0
-    virtual ~AssignUnitProperty();
-    // XP2 declaration 0x24d0750
-    static void Construct();
+    explicit AssignUnitProperty(c6::modifiers::AttachmentBindings&);
+    ~AssignUnitProperty() override;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit&) override;
+    bool Remove(const Unit&) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

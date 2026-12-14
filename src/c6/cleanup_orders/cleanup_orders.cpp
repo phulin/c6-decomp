@@ -14,6 +14,18 @@ StartingUnit& actor(World& world, const ops::Manager& manager) {
         throw std::invalid_argument("Clear Contamination requires the live unit and queue");
     return unit;
 }
+
+const Property empty_property{};
+
+const Property* section_value(const Property* section, Hash key) {
+    const auto* container = section ? static_cast<const Data::TypedVariantKeyedContainer*>(*section) : nullptr;
+    return container ? container->FindVariant(key) : nullptr;
+}
+
+const initialization::Player* valid_player(const World& world, Id id) {
+    if (!world.build.yields.players.GetValidPlayer(id)) return nullptr;
+    return world.build.game.grants.game.GetPlayer(id);
+}
 } // namespace
 
 // Linux XP2 RVA 0x2b52eb0
@@ -23,18 +35,61 @@ const Property* World::FindDefaultProperty(Hash key) const {
 
 // Linux XP2 RVA 0x2b52e70
 const Property* World::FindProperty(Id player, Hash key) const {
-    if (!build.yields.players.GetValidPlayer(player)) return FindDefaultProperty(key);
-    const auto it = properties.find(player);
-    return it != properties.end() ? it->second.FindVariant(key) : nullptr;
+    const auto* owner = valid_player(*this, player);
+    return owner ? owner->GetDynamicProperties().FindVariant(key) : FindDefaultProperty(key);
 }
+
+// Linux XP2 RVA 0x2b52ec0
+const Property* World::FindProperty(Id player, Hash section, Hash key) const {
+    if (const auto* owner = valid_player(*this, player)) {
+        const auto* value = owner->GetDynamicProperties().FindVariant(section);
+        if (value) {
+            const auto* map = static_cast<const Data::TypedVariantKeyedContainer*>(*value);
+            if (map) return map->FindVariant(key);
+        }
+    }
+    return FindDefaultProperty(section, key);
+}
+
+// Linux XP2 RVA 0x2b52f20
+const Property* World::FindDefaultProperty(Hash section, Hash key) const {
+    return section_value(defaults.FindVariant(section), key);
+}
+
+// Linux XP2 RVA 0x2b52f60
+const Property& World::GetProperty(Id player, Hash key) const {
+    const auto* value = FindProperty(player, key);
+    return value ? *value : empty_property;
+}
+
+// Linux XP2 RVA 0x2b52f80
+const Property& World::GetProperty(Id player, Hash section, Hash key) const {
+    const auto* value = FindProperty(player, section, key);
+    return value ? *value : empty_property;
+}
+
+// Linux XP2 RVA 0x2b52fa0
+const Property& World::GetDefaultProperty(Hash key) const {
+    const auto* value = FindDefaultProperty(key);
+    return value ? *value : empty_property;
+}
+
+// Linux XP2 RVA 0x2b52fc0
+const Property& World::GetDefaultProperty(Hash section, Hash key) const {
+    const auto* value = FindDefaultProperty(section, key);
+    return value ? *value : empty_property;
+}
+
+// Linux XP2 RVA 0x2b52fe0
+Data::TypedVariantKeyedContainer& World::EditDefaultProperties() { return defaults; }
 
 // Linux XP2 RVA 0x2bf19d0
 bool World::IsAllowedToWorkFallout(Id player, Id index) const {
     if (!fallout.GetFalloutPreventsWork(index)) return true;
-    if (!build.yields.players.GetValidPlayer(player)) return false;
+    const auto* owner = valid_player(*this, player);
+    if (!owner) return false;
     const auto enabled = [&](Hash key) {
-        const auto it = properties.find(player);
-        const auto* value = it != properties.end() ? it->second.FindVariant(key) : nullptr;
+        const auto* value = owner->GetDynamicProperties().FindVariant(key);
         return value && bool(*value);
     };
     // XP2 keeps the true result even on the path that reads the improvement.

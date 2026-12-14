@@ -93,7 +93,7 @@ struct Fixture : test::ConstructionFixture {
         d->air_slots_modifier = 2;
         d->espionage_defense = 3;
         d->marked_for_delete = true;
-        sites.placed.at(p->index).properties[505].Set(-17);
+        sites.placed.at(p->index).work.EditDynamicProperties()[505].Set(-17);
         auto* center = build.Create(city.GetLocation(), 0, false, false);
         check(center && center->id == 0x20001, "city center");
         center->state.complete = true;
@@ -169,7 +169,7 @@ void instance() {
           work.entertainment == 9 && work.person_points_q8 == Ids{257, -1} && work.person_multiplier == 11 &&
           work.person_adjuster == -4 && work.air_slots_modifier == 2 && work.espionage_defense == 3,
           "yield, person and district modifiers");
-    check(loaded.at(work.plot).properties.at(505).AsInt() == -17 && !work.marked_for_delete &&
+    check(work.GetDynamicProperties().at(505).AsInt() == -17 && !work.marked_for_delete &&
           work.yields->appeal.empty(), "property map and omitted transient fields");
     std::ostringstream saved;
     f.stream.WriteInstance(saved, loaded.at(work.plot));

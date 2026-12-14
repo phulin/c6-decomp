@@ -6,7 +6,6 @@
 
 namespace GameEffects::LexicalConversion {
 
-// XP2 declaration 0x233d410
 bool Convert(const std::string & from, int & to);
 // XP2 declaration 0x233d430
 bool Convert(int from, std::string & to);
