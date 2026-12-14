@@ -729,9 +729,15 @@ void explorerMoves(Test::DefinitionContext& definitions) {
           unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x40 &&
           unit.operations.queue.front().parameters->target == destination && !f.gameplay.calls,
           "release turn submits one owned order and leaves the explorer available");
-    Explorer::explore(homeland, false);
-    check(unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x42 &&
-          !unit.HasProcessedTurn() && !f.gameplay.calls, "unreleased order avoids enemy territory");
+    // Replacing a queued order deactivates it and resets the busy timer.
+    a.operations.Clear();
+    check(unit.operations.queue.empty() && !unit.operations.timer, "clearing the explorer order resets its timer");
+    unit.operations.timer = 1;
+    f.processor.turn = targets.GetReleaseTurn() - 1;
+    check(run() && !unit.HasProcessedTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
+          unit.operations.queue.size() == 1 && unit.operations.queue.front().flags == 0x42 &&
+          unit.operations.queue.front().parameters->target == destination && !f.gameplay.calls,
+          "unreleased order avoids enemy territory");
     unit.SetAiPlanner(nullptr);
     f.grants.unit_sight = nullptr;
     definitions.game.map_instance = previousMap;
