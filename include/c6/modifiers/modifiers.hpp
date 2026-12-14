@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/requirements/requirements.hpp"
@@ -290,7 +292,7 @@ public:
     bool GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & fieldName, GameEffects::ModifierObjectReference subject, ::xp2::Type<"std::__1::string"> & value) const;
     // XP2 declaration 0x241bd40
     // DWARF: virtual FAutoArchive & GetAutoArchive();
-    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
 };
 
 using Modifier = std::shared_ptr<DynamicModifier>;
@@ -416,13 +418,13 @@ public:
     void Destruct();
     // XP2 declaration 0x232ffd0
     // DWARF: static FAutoArchive * CreateDynamicModifier(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::xp2::Type<"FAutoArchive"> * CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x23306a0
     // DWARF: static bool DestroyDynamicModifier(FAutoArchiveHeader & destroyArchive);
     static bool DestroyDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
     // XP2 declaration 0x23307d0
     // DWARF: static void DynamicModifierDesynced(FAutoVariableBase * desyncedVariable);
-    static void DynamicModifierDesynced(::xp2::Type<"FAutoVariableBase"> * desyncedVariable);
+    static void DynamicModifierDesynced(::c6::FAutoVariableBase * desyncedVariable);
 };
 
 } // namespace c6::modifiers

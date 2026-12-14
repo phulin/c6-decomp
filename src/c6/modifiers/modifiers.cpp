@@ -834,7 +834,7 @@ void ModifierSystem::Destruct() {
 }
 
 // XP2 pending 0x232ffd0
-::xp2::Type<"FAutoArchive"> * ModifierSystem::CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * ModifierSystem::CreateDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x232ffd0: push   rbp
     0x232ffd1: push   r15
@@ -1149,7 +1149,7 @@ bool ModifierSystem::DestroyDynamicModifier(::xp2::Type<"FAutoArchiveHeader"> & 
 }
 
 // XP2 pending 0x23307d0
-void ModifierSystem::DynamicModifierDesynced(::xp2::Type<"FAutoVariableBase"> * desyncedVariable) {
+void ModifierSystem::DynamicModifierDesynced(::c6::FAutoVariableBase * desyncedVariable) {
     /* XP2 assembly
     0x23307d0: push   rbp
     0x23307d1: push   r15
@@ -2301,7 +2301,7 @@ bool DynamicModifier::GetMetaDataValue(const ::xp2::Type<"std::__1::string"> & f
 }
 
 // XP2 pending 0x241bd40
-::xp2::Type<"FAutoArchive"> & DynamicModifier::GetAutoArchive() {
+::c6::FAutoArchive & DynamicModifier::GetAutoArchive() {
     /* XP2 assembly
     0x241bd40: lea    rax,[rdi+0x48]
     0x241bd44: ret

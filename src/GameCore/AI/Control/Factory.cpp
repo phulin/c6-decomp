@@ -213,7 +213,7 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
 }
 
 // XP2 pending 0x201cc00
-xp2::Type<"FAutoArchive"> * Factory::CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Factory::CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x201cc00: push   r15
     0x201cc02: push   r14

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -35,7 +36,7 @@ public:
     void OnPlayerIntroduced(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x20b9be0
     // DWARF: static FAutoArchive * CreateMajorCivEspionage(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static xp2::Type<"FAutoArchive"> * CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x20b9c70
     // DWARF: static bool DestroyMajorCivEspionage(FAutoArchiveHeader & destroyArchive);
     static bool DestroyMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);

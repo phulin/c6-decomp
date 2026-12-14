@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -127,7 +128,7 @@ public:
 private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::GrandStrategic>"> m_syncArchive;  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic>"> m_priority;  // 0xa0
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic> m_priority;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xb8
     xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xc8
     xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0xd8
@@ -137,9 +138,9 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::GrandStrategic>"> m_primaryRegions;  // 0x1c0
     xp2::Type<"FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::GrandStrategic>"> m_expansionRegions;  // 0x1e8
     xp2::Type<"FAutoVariable<Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::GrandStrategic>"> m_tertiaryRegions;  // 0x210
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::GrandStrategic>"> m_doneIslandCheck;  // 0x238
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::GrandStrategic>"> m_isOnIsland;  // 0x250
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::GrandStrategic>"> m_commemorateEra;  // 0x268
+    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_doneIslandCheck;  // 0x238
+    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_isOnIsland;  // 0x250
+    ::c6::FAutoVariable<bool, GameCore::AI::GrandStrategic> m_commemorateEra;  // 0x268
     xp2::Type<"FAutoVariable<GameCore::AI::VictoryStrategy, GameCore::AI::GrandStrategic>"> m_victoryManager;  // 0x280
     xp2::Type<"FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, GameCore::AI::GrandStrategic>"> m_yieldSensitivityBoost;  // 0x388
     xp2::Type<"Types::Vector<int, Types::LinearAlloc::Default<1, 0> >"> m_favoredAgendas;  // 0x3b8

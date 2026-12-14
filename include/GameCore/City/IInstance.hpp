@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
 
@@ -15,10 +16,10 @@ protected:
     virtual void InitializePostLoad();
 private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::City::IInstance>"> m_syncArchive;  // 0x8
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::City::IInstance>"> m_id;  // 0xa0
+    ::c6::FAutoVariable<unsigned int, GameCore::City::IInstance> m_id;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::City::IInstance>"> m_kLocation;  // 0xb8
-    xp2::Type<"FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance>"> m_eOwner;  // 0xd0
-    xp2::Type<"FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance>"> m_eOriginalOwner;  // 0xe8
+    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOwner;  // 0xd0
+    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOriginalOwner;  // 0xe8
     xp2::Type<"FAutoVariable<Data::VariantMap, GameCore::City::IInstance>"> m_kAttributes;  // 0x100
     xp2::Type<"FAutoVariable<Data::TypedVariantMap, GameCore::City::IInstance>"> m_kProperties;  // 0x198
 };

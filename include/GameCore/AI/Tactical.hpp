@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -144,9 +145,9 @@ private:
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>"> m_prioritizedMoves;  // 0xa8
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Tactical>"> m_controlId;  // 0xe8
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
     xp2::Type<"GameCore::AI::TacticalAiControlCallbacks"> m_callbacks;  // 0x100
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical>"> m_controlPriority;  // 0x110
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
     xp2::Type<"GameCore::Message::Handle"> m_turnActivateSignal;  // 0x128
     xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0x138
     xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0x148

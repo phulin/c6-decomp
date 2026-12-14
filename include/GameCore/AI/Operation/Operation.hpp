@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Operation {
@@ -38,7 +40,7 @@ public:
     void ForceReadiness();
     // XP2 declaration 0x214f610
     // DWARF: FAutoArchive & GetAutoArchive();
-    xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
 private:
     // XP2 declaration 0x215c8c0
     void InitArchive();
@@ -63,7 +65,7 @@ public:
 private:
     // XP2 declaration 0x215de60
     // DWARF: static void SyncTeamDefs(FAutoVariableBase * teams);
-    static void SyncTeamDefs(xp2::Type<"FAutoVariableBase"> * teams);
+    static void SyncTeamDefs(::c6::FAutoVariableBase * teams);
 public:
     // XP2 declaration 0x215dec0
     void InitializeTeamDefs();
@@ -133,23 +135,23 @@ private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Operation::Operation>"> m_syncArchive;  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationDef, GameCore::AI::Operation::Operation>"> m_opDefinition;  // 0xa0
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Operation::Operation>"> m_controlId;  // 0x130
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Operation::Operation> m_controlId;  // 0x130
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::Operation>"> m_teams;  // 0x148
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>"> m_target;  // 0x170
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Operation::Operation>"> m_rallyPoint;  // 0x1a0
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Operation::Operation>"> m_blockedTurns;  // 0x1b8
+    ::c6::FAutoVariable<int, GameCore::AI::Operation::Operation> m_blockedTurns;  // 0x1b8
     xp2::Type<"FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>"> m_backupTarget;  // 0x1d0
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Operation::Operation>"> m_forceTargetSwitch;  // 0x200
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Operation::Operation>"> m_opStrength;  // 0x218
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Operation::Operation>"> m_targetStrength;  // 0x230
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Operation::Operation>"> m_currentCombatStrength;  // 0x248
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Operation::Operation>"> m_forceReady;  // 0x260
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Operation::Operation>"> m_warReady;  // 0x278
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Operation::Operation>"> m_isEmergency;  // 0x290
+    ::c6::FAutoVariable<bool, GameCore::AI::Operation::Operation> m_forceTargetSwitch;  // 0x200
+    ::c6::FAutoVariable<int, GameCore::AI::Operation::Operation> m_opStrength;  // 0x218
+    ::c6::FAutoVariable<int, GameCore::AI::Operation::Operation> m_targetStrength;  // 0x230
+    ::c6::FAutoVariable<int, GameCore::AI::Operation::Operation> m_currentCombatStrength;  // 0x248
+    ::c6::FAutoVariable<bool, GameCore::AI::Operation::Operation> m_forceReady;  // 0x260
+    ::c6::FAutoVariable<bool, GameCore::AI::Operation::Operation> m_warReady;  // 0x278
+    ::c6::FAutoVariable<bool, GameCore::AI::Operation::Operation> m_isEmergency;  // 0x290
     xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> m_knownEnemies;  // 0x2a8
     xp2::Type<"GameCore::AI::CivKnowledge::CityKnowledgeList"> m_knownEnemyDistricts;  // 0x2c0
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Operation::Operation>"> m_treeControlId;  // 0x2d8
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Operation::Operation>"> m_treeManagerId;  // 0x2f0
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Operation::Operation> m_treeControlId;  // 0x2d8
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Operation::Operation> m_treeManagerId;  // 0x2f0
 };
 
 } // namespace GameCore::AI::Operation

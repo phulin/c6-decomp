@@ -612,7 +612,7 @@ void EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x20b9be0
-xp2::Type<"FAutoArchive"> * EspionageManager::CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * EspionageManager::CreateMajorCivEspionage(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x20b9be0: push   r15
     0x20b9be2: push   r14

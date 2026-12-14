@@ -3298,7 +3298,7 @@ void Graph::Destruct() {
 }
 
 // XP2 pending 0x2bfbc80
-::xp2::Type<"FAutoArchive"> * Graph::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Graph::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2bfbc80: push   r15
     0x2bfbc82: push   r14
@@ -3409,7 +3409,7 @@ bool Graph::DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
 }
 
 // XP2 pending 0x2bfbec0
-void Graph::EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase) {
+void Graph::EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase) {
     /* XP2 assembly
     0x2bfbec0: push   rbp
     0x2bfbec1: push   r15
@@ -3745,7 +3745,7 @@ void Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Pla
 }
 
 // XP2 pending 0x2c0bf20
-::xp2::Type<"FAutoArchive"> * Manager::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2c0bf20: push   r14
     0x2c0bf22: push   rbx
@@ -3781,7 +3781,7 @@ bool Manager::DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive) {
 }
 
 // XP2 pending 0x2c0bf70
-void Manager::EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase) {
+void Manager::EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase) {
     /* XP2 assembly
     0x2c0bf70: push   rbx
     0x2c0bf71: mov    rbx,rdi

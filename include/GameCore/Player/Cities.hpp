@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -34,12 +35,12 @@ private:
     bool m_bCitiesFreshWaterHousingBonus;  // 0xf0
     int m_iCityUrbanDefenses;  // 0xf4
     xp2::Type<"GameCore::Message::Handle"> m_kOnGameStateLocked;  // 0xf8
-    xp2::Type<"FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities>"> m_eHomeContinent;  // 0x108
+    ::c6::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::ContinentTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_aeSettledContinents;  // 0x120
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_buildingBuildMap;  // 0x148
     xp2::Type<"FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>, eastl::allocator>, GameCore::Player::Cities>"> m_buildingBuildOverrides;  // 0x170
-    xp2::Type<"FAutoVariable<int, GameCore::Player::Cities>"> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
-    xp2::Type<"FAutoVariable<int, GameCore::Player::Cities>"> m_iPopulationAfterConquest;  // 0x1b8
+    ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
+    ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iPopulationAfterConquest;  // 0x1b8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedBuildings;  // 0x1d0
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedDistricts;  // 0x1f8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::DistrictTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedDistrictBuildings;  // 0x220

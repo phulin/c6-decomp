@@ -1,5 +1,8 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -41,7 +44,7 @@ private:
     static void InitializeUpdateFunctions();
     // XP2 declaration 0x26b5c20
     // DWARF: static void SynchronizeDefinitions(FAutoVariableBase * nodeDefs);
-    static void SynchronizeDefinitions(xp2::Type<"FAutoVariableBase"> * nodeDefs);
+    static void SynchronizeDefinitions(::c6::FAutoVariableBase * nodeDefs);
 public:
     // XP2 declaration 0x26b5c90
     ~BehaviorTree();
@@ -131,32 +134,32 @@ public:
     void MakeTemporary();
     // XP2 declaration 0x26e5c20
     // DWARF: FAutoArchive & GetAutoArchive();
-    xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
 private:
     xp2::Type<"const unsigned int"> NUM_CHILD_TREES;
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::BehaviorTree>"> m_syncArchive;  // 0x0
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>"> m_numNodes;  // 0x98
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> m_numNodes;  // 0x98
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_definitions;  // 0xb0
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_decisionStates;  // 0xd8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_actionStates;  // 0x100
     GameCore::AI::BehaviorTree::BehaviorTree * m_parent;  // 0x128
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>"> m_isActive;  // 0x130
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>"> m_isTemporary;  // 0x148
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>"> m_markForDestroy;  // 0x160
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>"> m_allowRecruiting;  // 0x178
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>"> m_actionsTaken;  // 0x190
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>"> m_controlId;  // 0x1a8
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>"> m_treeId;  // 0x1c0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>"> m_requestPriority;  // 0x1d8
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>"> m_recruitPriority;  // 0x1f0
-    xp2::Type<"FAutoVariable<FixedPointT<8>, GameCore::AI::BehaviorTree::BehaviorTree>"> m_presentValue;  // 0x208
+    ::c6::FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> m_isActive;  // 0x130
+    ::c6::FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> m_isTemporary;  // 0x148
+    ::c6::FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> m_markForDestroy;  // 0x160
+    ::c6::FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> m_allowRecruiting;  // 0x178
+    ::c6::FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> m_actionsTaken;  // 0x190
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> m_controlId;  // 0x1a8
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> m_treeId;  // 0x1c0
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> m_requestPriority;  // 0x1d8
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> m_recruitPriority;  // 0x1f0
+    ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::AI::BehaviorTree::BehaviorTree> m_presentValue;  // 0x208
     xp2::Type<"GameCore::AI::BehaviorTree::BehaviorTreeControlCallbacks"> m_callbacks;  // 0x220
     GameCore::AI::BehaviorTree::Manager * m_treeManager;  // 0x230
     xp2::Type<"GameCore::Message::Handle"> m_onRequestUnitHandle;  // 0x238
     xp2::Type<"FAutoVariable<String::BasicT<String::BasicStringAlloc, ASCII>, GameCore::AI::BehaviorTree::BehaviorTree>"> m_ownerName;  // 0x248
     xp2::Type<"FAutoVariable<String::BasicT<String::BasicStringAlloc, ASCII>, GameCore::AI::BehaviorTree::BehaviorTree>"> m_name;  // 0x260
     xp2::Type<"FAutoVariable<GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>"> m_trigger;  // 0x278
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>"> m_operationId;  // 0x368
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> m_operationId;  // 0x368
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_managedContracts;  // 0x380
     bool s_UpdateFunctionsInitialized;
     xp2::Type<"GameCore::BehaviorTreeNodeTypeIndexList<GameCore::AI::BehaviorTree::BehaviorTree::UpdateSelectorNodeFcn>"> s_SelectorUpdateFunctions;

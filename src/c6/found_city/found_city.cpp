@@ -2503,13 +2503,9 @@ void Record::PostAutoArchiveCreate() {
     ::xp2::unimplemented(0x2898780);
 }
 
-// XP2 pending 0x28bcfb0
-::xp2::Type<"FAutoArchive"> & Record::GetAutoArchive() {
-    /* XP2 assembly
-    0x28bcfb0: lea    rax,[rdi+0x8]
-    0x28bcfb4: ret
-    */
-    ::xp2::unimplemented(0x28bcfb0);
+// Linux XP2 RVA 0x28bcfb0
+FAutoArchive& Record::GetAutoArchive() {
+    return archive;
 }
 
 // XP2 pending 0x2718770

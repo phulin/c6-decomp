@@ -827,7 +827,7 @@ bool EconomicAI::TryPurchaseUnit(CityManager& manager, const Record* limit, Int 
 namespace c6::ai_cities {
 
 // XP2 pending 0x1fd1090
-::xp2::Type<"FAutoArchive"> & CityBuild::GetAutoArchive() {
+::c6::FAutoArchive & CityBuild::GetAutoArchive() {
     /* XP2 assembly
     0x1fd1090: mov    rax,rdi
     0x1fd1093: ret
@@ -9048,7 +9048,7 @@ void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
 }
 
 // XP2 pending 0x1fd0030
-::xp2::Type<"FAutoArchive"> * CityManager::CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * CityManager::CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x1fd0030: push   r15
     0x1fd0032: push   r14
@@ -10151,7 +10151,7 @@ void Contract::Claim(GameCore::IDType owner) {
 }
 
 // XP2 pending 0x201cd30
-::xp2::Type<"FAutoArchive"> & Contract::GetAutoArchive() {
+::c6::FAutoArchive & Contract::GetAutoArchive() {
     /* XP2 assembly
     0x201cd30: lea    rax,[rdi+0x8]
     0x201cd34: ret

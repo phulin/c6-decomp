@@ -598,7 +598,7 @@ void ReligiousManager::RemoveReligiousAi(GameCore::PlayerTypes player) {
 }
 
 // XP2 pending 0x2183190
-xp2::Type<"FAutoArchive"> * ReligiousManager::CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * ReligiousManager::CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x2183190: push   r15
     0x2183192: push   r14

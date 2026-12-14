@@ -1,5 +1,8 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
+#include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -117,7 +120,7 @@ public:
     void ScriptForceUpdateTargets();
     // XP2 declaration 0x214d170
     // DWARF: static FAutoArchive * CreateOperation(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static xp2::Type<"FAutoArchive"> * CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x214d200
     // DWARF: static bool DestroyOperation(FAutoArchiveHeader & destroyArchive);
     static bool DestroyOperation(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
@@ -139,7 +142,7 @@ private:
     xp2::Type<"const int"> OBSOLETE_ALLOWED_NUM_OPERATIONS;
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Military>"> m_syncArchive;  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Military>"> m_priority;  // 0xa0
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Military> m_priority;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivateSignal;  // 0xb8
     xp2::Type<"GameCore::Message::Handle"> m_startNewTurnSignal;  // 0xc8
     xp2::Type<"GameCore::Message::Handle"> m_offturnProcessingSignal;  // 0xd8
@@ -154,28 +157,28 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_currentOperationTypes;  // 0x198
     xp2::Type<"GameCore::AI::Military::OperationContainer"> m_activeOperations;  // 0x1c0
     xp2::Type<"GameCore::AI::Military::OpEvalList"> m_opEvaluators;  // 0x208
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_regionalCombatStrength;  // 0x220
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_regionalEnemyStrength;  // 0x238
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_regionalOtherStrength;  // 0x250
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Military>"> m_onWarFooting;  // 0x268
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalCombatStrength;  // 0x220
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalEnemyStrength;  // 0x238
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_regionalOtherStrength;  // 0x250
+    ::c6::FAutoVariable<bool, GameCore::AI::Military> m_onWarFooting;  // 0x268
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_turnsCitiesTaken;  // 0x280
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64, 1, 0> >, GameCore::AI::Military>"> m_regionalMilitaryStrength;  // 0x2a8
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_defaultUnitPreferences;  // 0x3e0
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_modifiedUnitPreferences;  // 0x408
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_pseudoYieldPreferences;  // 0x430
     xp2::Type<"FAutoVariable<GameCore::IndexList<FixedPointT<8>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>, GameCore::AI::Military>"> m_scoutUsePreferences;  // 0x458
-    xp2::Type<"FAutoVariable<FixedPointT<8>, GameCore::AI::Military>"> m_genericUnitPreference;  // 0x488
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_desiredNumExplorers;  // 0x4a0
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_desiredNumNavalExplorers;  // 0x4b8
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_currentExplorers;  // 0x4d0
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Military>"> m_currentNavalExplorers;  // 0x4e8
+    ::c6::FAutoVariable<::c6::FixedPointT<8>, GameCore::AI::Military> m_genericUnitPreference;  // 0x488
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_desiredNumExplorers;  // 0x4a0
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_desiredNumNavalExplorers;  // 0x4b8
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_currentExplorers;  // 0x4d0
+    ::c6::FAutoVariable<int, GameCore::AI::Military> m_currentNavalExplorers;  // 0x4e8
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_levyMilitaryCost;  // 0x500
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Military>"> m_levyMilitaryValue;  // 0x528
     xp2::Type<"Types::Vector<GameCore::AI::MilitaryDefense, Types::LinearAlloc::Default<1, 0> >"> m_civDefense;  // 0x550
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Military>"> m_allowUnitConstruction;  // 0x568
+    ::c6::FAutoVariable<bool, GameCore::AI::Military> m_allowUnitConstruction;  // 0x568
     xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64, 1, 0> >, GameCore::AI::Military>"> m_prepareForWarWith;  // 0x580
     xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64, 1, 0> >, GameCore::AI::Military>"> m_playerRivals;  // 0x5f8
-    xp2::Type<"FAutoVariable<GameCore::TechTypes, GameCore::AI::Military>"> m_mostDesiredTech;  // 0x670
+    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Military> m_mostDesiredTech;  // 0x670
 };
 
 } // namespace GameCore::AI

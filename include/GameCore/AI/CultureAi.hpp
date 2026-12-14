@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -122,8 +123,8 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_worldCongressChooseOption;  // 0x120
     xp2::Type<"GameCore::Message::Handle"> m_emergencyStarted;  // 0x130
     xp2::Type<"GameCore::Message::Handle"> m_emergencyEnded;  // 0x140
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::CultureAi>"> m_doneOffTurn;  // 0x150
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi>"> m_priority;  // 0x168
+    ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_doneOffTurn;  // 0x150
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::CultureAi> m_priority;  // 0x168
     xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredCivics;  // 0x180
     xp2::Type<"FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredPolicies;  // 0x1a8
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_favoredResolutions;  // 0x1d0
@@ -134,8 +135,8 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_pseudoYieldPreferences;  // 0x2c0
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_bestSlotPolicyValues;  // 0x2e8
     xp2::Type<"FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>"> m_nationalParkSpots;  // 0x310
-    xp2::Type<"FAutoVariable<int, GameCore::AI::CultureAi>"> m_numNaturalists;  // 0x340
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::CultureAi>"> m_mustChangePolicies;  // 0x358
+    ::c6::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
+    ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_mustChangePolicies;  // 0x358
     xp2::Type<"FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>"> m_greatWorkManager;  // 0x370
     xp2::Type<"GameCore::AI::CivicAnalyzer"> m_threadedCivicAnalyzer;  // 0x400
     xp2::Type<"GameCore::AI::PolicyAnalyzer"> m_threadedPolicyAnalyzer;  // 0x438

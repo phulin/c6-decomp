@@ -17,7 +17,7 @@ void CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::Player::Cit
 }
 
 // XP2 pending 0x2df22f0
-CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, xp2::Type<"FAutoArchive"> & kParentArchive) {
+CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, ::c6::FAutoArchive & kParentArchive) {
     /* XP2 assembly
     0x2df22f0: jmp    1fa6e30 <GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(GameCore::Map::IInstance*, FAutoArchive&)@plt>
     */

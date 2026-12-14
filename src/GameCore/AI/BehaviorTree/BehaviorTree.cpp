@@ -2111,7 +2111,7 @@ void BehaviorTree::InitializeUpdateFunctions() {
 }
 
 // XP2 pending 0x26b5c20
-void BehaviorTree::SynchronizeDefinitions(xp2::Type<"FAutoVariableBase"> * nodeDefs) {
+void BehaviorTree::SynchronizeDefinitions(::c6::FAutoVariableBase * nodeDefs) {
     /* XP2 assembly
     0x26b5c20: push   rbp
     0x26b5c21: push   rbx
@@ -4089,7 +4089,7 @@ void BehaviorTree::MakeTemporary() {
 }
 
 // XP2 pending 0x26e5c20
-xp2::Type<"FAutoArchive"> & BehaviorTree::GetAutoArchive() {
+::c6::FAutoArchive & BehaviorTree::GetAutoArchive() {
     /* XP2 assembly
     0x26e5c20: mov    rax,rdi
     0x26e5c23: ret

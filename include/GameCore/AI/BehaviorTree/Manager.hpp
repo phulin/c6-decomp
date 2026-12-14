@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -52,7 +53,7 @@ public:
     const GameCore::AI::BehaviorTree::BehaviorTree * FindById(GameCore::IDType id) const;
     // XP2 declaration 0x26e4cf0
     // DWARF: static FAutoArchive * CreateBehaviorTree(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static xp2::Type<"FAutoArchive"> * CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x26e4d90
     // DWARF: static bool DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive);
     static bool DestroyBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);

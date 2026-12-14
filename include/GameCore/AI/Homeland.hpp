@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -96,10 +97,10 @@ private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Homeland>"> m_syncArchive;  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Homeland>"> m_controlId;  // 0xa8
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Homeland> m_controlId;  // 0xa8
     xp2::Type<"GameCore::AI::HomelandAiControlCallbacks"> m_callbacks;  // 0xc0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland>"> m_priority;  // 0xd0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland>"> m_additionalPriority;  // 0xe8
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_priority;  // 0xd0
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_additionalPriority;  // 0xe8
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x100
     xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0x110
     xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0x120

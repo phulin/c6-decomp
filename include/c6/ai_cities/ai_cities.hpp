@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -204,7 +205,7 @@ public:
     void Claim(GameCore::IDType owner);
     // XP2 declaration 0x201cd30
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x2021200
     void SubmitContract();
     // XP2 declaration 0x2021310
@@ -337,7 +338,7 @@ struct CityBuild {
 public:
     // XP2 declaration 0x1fd1090
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x1fd2fb0
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x1fd3360
@@ -589,7 +590,7 @@ public:
     void Destroy(GameCore::AI::CityBuild * ai);
     // XP2 declaration 0x1fd0030
     // DWARF: static FAutoArchive * CreateCityBuildAi(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::xp2::Type<"FAutoArchive"> * CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x1fd00c0
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     static bool DestroyCityBuildAi(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);

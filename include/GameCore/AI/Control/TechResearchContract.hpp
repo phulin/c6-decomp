@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 
@@ -31,9 +32,9 @@ public:
     // XP2 declaration 0x26d1680
     GameCore::TechTypes GetTech() const;
 private:
-    xp2::Type<"FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>"> m_goalTech;  // 0x170
-    xp2::Type<"FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>"> m_nextTech;  // 0x188
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract>"> m_bestController;  // 0x1a0
+    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_goalTech;  // 0x170
+    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract> m_nextTech;  // 0x188
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract> m_bestController;  // 0x1a0
 };
 
 } // namespace GameCore::AI::Control

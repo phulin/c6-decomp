@@ -915,7 +915,7 @@ const GameCore::AI::BehaviorTree::BehaviorTree * Manager::FindById(GameCore::IDT
 }
 
 // XP2 pending 0x26e4cf0
-xp2::Type<"FAutoArchive"> * Manager::CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Manager::CreateBehaviorTree(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x26e4cf0: push   r15
     0x26e4cf2: push   r14

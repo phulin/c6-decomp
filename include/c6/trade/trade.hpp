@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
@@ -228,13 +230,13 @@ public:
     void Destruct();
     // XP2 declaration 0x2bfbc80
     // DWARF: FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    ::xp2::Type<"FAutoArchive"> * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    ::c6::FAutoArchive * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2bfbdc0
     // DWARF: bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
     bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
     // XP2 declaration 0x2bfbec0
     // DWARF: void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
-    void EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase);
+    void EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase);
 };
 
 struct DistrictRow {
@@ -717,13 +719,13 @@ public:
     void LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
     // XP2 declaration 0x2c0bf20
     // DWARF: static FAutoArchive * CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static ::xp2::Type<"FAutoArchive"> * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateEdge(::xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2c0bf50
     // DWARF: static bool DestroyEdge(FAutoArchiveHeader & destroyArchive);
     static bool DestroyEdge(::xp2::Type<"FAutoArchiveHeader"> & destroyArchive);
     // XP2 declaration 0x2c0bf70
     // DWARF: static void EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase);
-    static void EdgeVertexesChanged(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase);
+    static void EdgeVertexesChanged(::c6::FAutoVariableBase * desyncedVariableBase);
     // XP2 declaration 0x2c0bf90
     void LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const;
     // XP2 declaration 0x2c0c740

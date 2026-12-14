@@ -7,6 +7,8 @@
 namespace c6 {
 
 struct ArchiveSync;
+struct AutoArchive;
+using FAutoArchive = AutoArchive;
 
 // Logical archive binding. The host can track registrations without owning the
 // simulation fields. Names are literals and the bound fields must outlive release.

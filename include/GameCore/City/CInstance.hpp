@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/City/IInstance.hpp"
 
@@ -11,7 +12,7 @@ public:
     // XP2 declaration 0x286d170
     virtual ~CInstance();
 private:
-    xp2::Type<"FAutoVariable<bool, GameCore::City::CInstance>"> m_bDelayedDeath;  // 0x200
+    ::c6::FAutoVariable<bool, GameCore::City::CInstance> m_bDelayedDeath;  // 0x200
 };
 
 } // namespace GameCore::City

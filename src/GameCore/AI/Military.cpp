@@ -7360,7 +7360,7 @@ void Military::ScriptForceUpdateTargets() {
 }
 
 // XP2 pending 0x214d170
-xp2::Type<"FAutoArchive"> * Military::CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
+::c6::FAutoArchive * Military::CreateOperation(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x214d170: push   r15
     0x214d172: push   r14

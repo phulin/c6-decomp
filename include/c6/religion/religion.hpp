@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/components/game_components.hpp"
@@ -270,7 +271,7 @@ public:
     void PostAutoArchiveCreate(GameCore::Player::Instance * owner);
     // XP2 declaration 0x2183460
     // DWARF: FAutoArchive & GetAutoArchive();
-    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
     // XP2 declaration 0x21d6410
     bool IsReligionComplete() const;
     // XP2 declaration 0x2ca03e0

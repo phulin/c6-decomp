@@ -144,7 +144,7 @@ void Operation::ForceReadiness() {
 }
 
 // XP2 pending 0x214f610
-xp2::Type<"FAutoArchive"> & Operation::GetAutoArchive() {
+::c6::FAutoArchive & Operation::GetAutoArchive() {
     /* XP2 assembly
     0x214f610: mov    rax,rdi
     0x214f613: ret
@@ -907,7 +907,7 @@ bool Operation::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & 
 }
 
 // XP2 pending 0x215de60
-void Operation::SyncTeamDefs(xp2::Type<"FAutoVariableBase"> * teams) {
+void Operation::SyncTeamDefs(::c6::FAutoVariableBase * teams) {
     /* XP2 assembly
     0x215de60: push   rbp
     0x215de61: push   rbx

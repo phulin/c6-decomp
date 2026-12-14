@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/blocking.hpp"
@@ -160,7 +161,7 @@ public:
     ::xp2::Type<"AutoVariableString"> toString() const;
     // XP2 declaration 0x2bbb120
     // DWARF: void OnLayerDesync(FAutoVariableBase * desyncedVariableBase);
-    void OnLayerDesync(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase);
+    void OnLayerDesync(::c6::FAutoVariableBase * desyncedVariableBase);
     // XP2 declaration 0x2bbb130
     void Destruct();
     // XP2 declaration 0x2bbb6d0

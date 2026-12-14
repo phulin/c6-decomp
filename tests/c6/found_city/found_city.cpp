@@ -330,6 +330,7 @@ void test_city_archive() {
     const CityConstruction context{.world = &f.w};
     {
         Record city{{0, first}, faith, context};
+        check(&city.GetAutoArchive() == &city.archive, "city returns its own archive");
         const auto& fields = city.archive.variables;
         check(sync.attached == 2 && !sync.detached && sync.registered.size() == 87 &&
               fields.size() == 73 && sync.registered[72] == "m_xLoyalty" &&
@@ -2243,7 +2244,6 @@ int main() {
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
 // XP2 test 0x2898780 Instance::PostAutoArchiveCreate
-// XP2 test 0x28bcfb0 Instance::GetAutoArchive
 // XP2 test 0x2718770 BuildingYields::~BuildingYields
 // XP2 test 0x271bc90 BuildingYields::operator=
 // XP2 test 0x271bcb0 BuildingYields::BuildingYields

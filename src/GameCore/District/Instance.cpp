@@ -12,7 +12,7 @@ xp2::Type<"Data::TypedVariantMap"> & Instance::EditDynamicProperties() {
 }
 
 // XP2 pending 0x28bcfc0
-xp2::Type<"FAutoArchive"> & Instance::GetAutoArchive() {
+::c6::FAutoArchive & Instance::GetAutoArchive() {
     /* XP2 assembly
     0x28bcfc0: mov    rax,rdi
     0x28bcfc3: ret

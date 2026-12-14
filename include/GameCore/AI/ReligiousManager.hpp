@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -35,7 +36,7 @@ private:
 public:
     // XP2 declaration 0x2183190
     // DWARF: static FAutoArchive * CreateMajorCivReligious(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static xp2::Type<"FAutoArchive"> * CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x2183220
     // DWARF: static bool DestroyMajorCivReligious(FAutoArchiveHeader & destroyArchive);
     static bool DestroyMajorCivReligious(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/AI/PlayerComponent.hpp"
 
@@ -59,7 +60,7 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0xb8
     xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xc8
     xp2::Type<"GameCore::AI::GovernorAnalyzer"> m_governorAnalyzer;  // 0xd8
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Governors>"> m_doneOffTurn;  // 0x118
+    ::c6::FAutoVariable<bool, GameCore::AI::Governors> m_doneOffTurn;  // 0x118
     xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>"> m_governorAnalyzers;  // 0x130
     xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>"> m_governorPromotionAnalyzers;  // 0x198
 };

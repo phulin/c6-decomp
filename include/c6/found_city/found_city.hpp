@@ -431,9 +431,7 @@ public:
     bool RestoreVisibility();
     // XP2 declaration 0x2898780
     void PostAutoArchiveCreate();
-    // XP2 declaration 0x28bcfb0
-    // DWARF: FAutoArchive & GetAutoArchive();
-    ::xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    FAutoArchive& GetAutoArchive();
 };
 
 struct CityHexspace {

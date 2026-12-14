@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::Player {
@@ -37,7 +38,7 @@ private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::Player::WMDs>"> m_syncArchive;  // 0x0
     GameCore::Player::Instance * m_pkParent;  // 0x98
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::WMDs>"> m_aiWMDs;  // 0xa0
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::Player::WMDs>"> m_uiWMDArraySize;  // 0xc8
+    ::c6::FAutoVariable<unsigned int, GameCore::Player::WMDs> m_uiWMDArraySize;  // 0xc8
 };
 
 } // namespace GameCore::Player

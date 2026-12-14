@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 
@@ -27,8 +28,8 @@ public:
     // XP2 declaration 0x200e850
     virtual ~DiplomaticActionContract();
 private:
-    xp2::Type<"FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>"> m_enemy;  // 0x170
-    xp2::Type<"FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>"> m_action;  // 0x188
+    ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract> m_enemy;  // 0x170
+    ::c6::FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract> m_action;  // 0x188
 };
 
 } // namespace GameCore::AI::Control

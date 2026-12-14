@@ -125,3 +125,4 @@ rva	implementation	test	status	limits
 0x2d9e2b0	c6::found_city::FoundCity::Start	tests/c6/found_city/found_city.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
 0x2d9e790	c6::found_city::FoundCity::GetOperationHash	tests/c6/found_city/found_city.cpp test_preview	implemented	-
 0x2d9e7a0	c6::initialization::GrantPlayer::IsSettlingDisabled	tests/c6/found_city/found_city.cpp test_preview	implemented	-
+0x28bcfb0	c6::found_city::Record::GetAutoArchive	tests/c6/found_city/found_city.cpp test_city_archive	implemented	Simulator stores the city archive on Record.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 
@@ -29,8 +30,8 @@ public:
     // XP2 declaration 0x26d16a0
     GameCore::CivicTypes GetCivic() const;
 private:
-    xp2::Type<"FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>"> m_goalCivic;  // 0x170
-    xp2::Type<"FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract>"> m_nextCivic;  // 0x188
+    ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_goalCivic;  // 0x170
+    ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::AI::Control::CivicResearchContract> m_nextCivic;  // 0x188
 };
 
 } // namespace GameCore::AI::Control

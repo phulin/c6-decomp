@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "c6/ai_cities/ai_cities.hpp"
 
@@ -62,12 +63,12 @@ protected:
     // XP2 declaration 0x200c260
     virtual void Write(Serialization::OStream & stream) const;
 private:
-    xp2::Type<"FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>"> m_desiredUnit;  // 0x170
-    xp2::Type<"FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>"> m_desiredBuilding;  // 0x188
-    xp2::Type<"FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>"> m_desiredDistrict;  // 0x1a0
+    ::c6::FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract> m_desiredUnit;  // 0x170
+    ::c6::FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract> m_desiredBuilding;  // 0x188
+    ::c6::FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract> m_desiredDistrict;  // 0x1a0
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>"> m_desiredLocation;  // 0x1b8
-    xp2::Type<"FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>"> m_requiredCity;  // 0x1d0
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract>"> m_keepControl;  // 0x1e8
+    ::c6::FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> m_requiredCity;  // 0x1d0
+    ::c6::FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> m_keepControl;  // 0x1e8
     xp2::Type<"GameCore::Message::Handle"> m_unitCreatedHandle;  // 0x200
     xp2::Type<"GameCore::Message::Handle"> m_buildingCreatedHandle;  // 0x210
     xp2::Type<"GameCore::Message::Handle"> m_districtCreatedHandle;  // 0x220

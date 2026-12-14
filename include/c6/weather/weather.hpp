@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 #include "c6/random_events/random_events.hpp"
@@ -273,7 +274,7 @@ struct Manager {
 public:
     // XP2 declaration 0x2967d70
     // DWARF: ClimateData(FAutoArchive & kParentArchive);
-    static void Construct(::xp2::Type<"FAutoArchive"> & kParentArchive);
+    static void Construct(::c6::FAutoArchive & kParentArchive);
     // XP2 declaration 0x2968d10
     GameCore::FixedPoint GetCurrentAverageTemperature() const;
     // XP2 declaration 0x2969be0

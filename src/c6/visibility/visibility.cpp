@@ -918,7 +918,7 @@ GameCore::Map::Player::Visibility::Manager & Instance::GetParent() const {
 }
 
 // XP2 pending 0x2bbb120
-void Instance::OnLayerDesync(::xp2::Type<"FAutoVariableBase"> * desyncedVariableBase) {
+void Instance::OnLayerDesync(::c6::FAutoVariableBase * desyncedVariableBase) {
     /* XP2 assembly
     0x2bbb120: jmp    1ea2b80 <GameCore::Map::Player::Visibility::Instance::InitializeVisibilityLayer()@plt>
     */

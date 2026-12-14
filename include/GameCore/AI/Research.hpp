@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -97,7 +98,7 @@ private:
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Research>"> m_syncArchive;  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Research>"> m_priority;  // 0xa8
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Research> m_priority;  // 0xa8
     xp2::Type<"GameCore::Message::Handle"> m_techAddedSignal;  // 0xc0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xd0
     xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0xe0
@@ -105,15 +106,15 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_offTurnProcessingSignal;  // 0x100
     xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0x110
     xp2::Type<"GameCore::Message::Handle"> m_getEfficiencySignal;  // 0x120
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Research>"> m_doneOffTurn;  // 0x130
+    ::c6::FAutoVariable<bool, GameCore::AI::Research> m_doneOffTurn;  // 0x130
     xp2::Type<"GameCore::AI::TechAnalyzer"> m_treeAnalyzer;  // 0x148
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_managedContracts;  // 0x180
     xp2::Type<"FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::Research>"> m_boostManager;  // 0x1a8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_treeAnalysis;  // 0x1f8
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Research>"> m_turnsToResearchUnit;  // 0x220
-    xp2::Type<"FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>"> m_researchTarget;  // 0x248
+    ::c6::FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> m_researchTarget;  // 0x248
     xp2::Type<"FAutoVariable<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>, GameCore::AI::Research>"> m_favoredTechs;  // 0x260
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Research>"> m_turnsRemainingOnCurrentResearch;  // 0x290
+    ::c6::FAutoVariable<int, GameCore::AI::Research> m_turnsRemainingOnCurrentResearch;  // 0x290
     xp2::Type<"Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> >"> m_techModifiers;  // 0x2a8
 };
 

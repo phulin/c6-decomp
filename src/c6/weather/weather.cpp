@@ -1086,7 +1086,7 @@ bool DroughtModel::IsDroughtRelatedImprovement(Int type, Int improvement,
 namespace c6::weather {
 
 // XP2 pending 0x2967d70
-void Manager::Construct(::xp2::Type<"FAutoArchive"> & kParentArchive) {
+void Manager::Construct(::c6::FAutoArchive & kParentArchive) {
     /* XP2 assembly
     0x2967d70: push   rbp
     0x2967d71: push   r15

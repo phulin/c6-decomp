@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -90,9 +91,9 @@ private:
     GameCore::Player::Instance * m_player;  // 0xa0
     xp2::Type<"GameCore::AI::Targets::PrioritizeUnitsFcn"> m_prioritizeUnits;  // 0xa8
     xp2::Type<"GameCore::TargetTypeIndexList<bool>"> m_desiredTargets;  // 0xb8
-    xp2::Type<"FAutoVariable<int, GameCore::AI::Targets>"> m_releaseTurn;  // 0xd8
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Targets>"> m_newWarStarted;  // 0xf0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets>"> m_priority;  // 0x108
+    ::c6::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
+    ::c6::FAutoVariable<bool, GameCore::AI::Targets> m_newWarStarted;  // 0xf0
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets> m_priority;  // 0x108
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x120
     xp2::Type<"GameCore::Message::Handle"> m_turnDeactivatedSignal;  // 0x130
     xp2::Type<"GameCore::Message::Handle"> m_plotVisibilitySignal;  // 0x140

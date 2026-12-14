@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::Control {
@@ -21,7 +22,7 @@ private:
 public:
     // XP2 declaration 0x201cc00
     // DWARF: static FAutoArchive * CreateContract(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    static xp2::Type<"FAutoArchive"> * CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
+    static ::c6::FAutoArchive * CreateContract(xp2::Type<"FAutoArchiveHeader"> & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x201ccb0
     // DWARF: static bool DestroyContract(FAutoArchiveHeader & destroyArchive);
     static bool DestroyContract(xp2::Type<"FAutoArchiveHeader"> & destroyArchive);

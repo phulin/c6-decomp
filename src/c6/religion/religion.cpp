@@ -5268,7 +5268,7 @@ void ReligiousAI::PostAutoArchiveCreate(GameCore::Player::Instance * owner) {
 }
 
 // XP2 pending 0x2183460
-::xp2::Type<"FAutoArchive"> & ReligiousAI::GetAutoArchive() {
+::c6::FAutoArchive & ReligiousAI::GetAutoArchive() {
     /* XP2 assembly
     0x2183460: lea    rax,[rdi+0x8]
     0x2183464: ret

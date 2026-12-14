@@ -1,5 +1,7 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
+#include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -40,13 +42,13 @@ private:
 public:
     // XP2 declaration 0x20b9ef0
     // DWARF: FAutoArchive & GetAutoArchive();
-    xp2::Type<"FAutoArchive"> & GetAutoArchive();
+    ::c6::FAutoArchive & GetAutoArchive();
 private:
     xp2::Type<"const uint"> AI_ESPIONAGE_LOGGING;
     xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Espionage>"> m_syncArchive;  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
-    xp2::Type<"FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage>"> m_priority;  // 0xa8
+    ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_analyses;  // 0xc0
     xp2::Type<"GameCore::AI::EspionageAnalyzer"> m_analyzer;  // 0xe8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Espionage>"> m_citySpyMemoryCityId;  // 0x120
@@ -66,7 +68,7 @@ private:
     xp2::Type<"GameCore::Message::Handle"> m_onSpyFomentUnrest;  // 0x260
     xp2::Type<"GameCore::Message::Handle"> m_onSpyNeutralizeGovernor;  // 0x270
     xp2::Type<"GameCore::Message::Handle"> m_onSpyBreachDam;  // 0x280
-    xp2::Type<"FAutoVariable<bool, GameCore::AI::Espionage>"> m_doneOffTurn;  // 0x290
+    ::c6::FAutoVariable<bool, GameCore::AI::Espionage> m_doneOffTurn;  // 0x290
 };
 
 } // namespace GameCore::AI
