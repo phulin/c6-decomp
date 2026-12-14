@@ -566,12 +566,9 @@ void decodeUnits() {
           "newly controlled singleton visible to subsequent decisions");
 }
 
-void explorerMoves() {
+void explorerMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using Explorer = AI::HomelandExplorerTest;
-    using Globals = GameCore::Context::Globals;
-    auto* previous = Globals::ms_pkCurrentContext;
-    auto context = std::make_unique<Test::DefinitionContext>();
     Fixture f;
     f.game.grants = &f.grants;
     f.game.commands = &f.commands;
@@ -618,7 +615,8 @@ void explorerMoves() {
     Harvest::World harvest{f.builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     GameCore::Map::Instance map{f.map, terrain};
-    context->game.map_instance = f.game.map_instance = &map;
+    auto* previousMap = definitions.game.map_instance;
+    definitions.game.map_instance = f.game.map_instance = &map;
     GameCore::Game::Climate::Manager atmosphere{f.climate, &f.yields};
     RandomEvents::Manager events{atmosphere};
     GameCore::Game::Climate::ClimateData weather{events};
@@ -736,8 +734,8 @@ void explorerMoves() {
           !unit.HasProcessedTurn() && !f.gameplay.calls, "unreleased order avoids enemy territory");
     unit.SetAiPlanner(nullptr);
     f.grants.unit_sight = nullptr;
-    context->game.map_instance = nullptr;
-    Globals::ms_pkCurrentContext = previous;
+    definitions.game.map_instance = previousMap;
+    f.game.map_instance = nullptr;
 }
 
 void homelandMoves() {
@@ -1360,7 +1358,9 @@ int main() {
     protectUnitNode();
     decodeUnits();
     homelandMoves();
-    explorerMoves();
+    explorerMoves(definitions);
+    check(!definitions.game.map_instance && GameCore::Context::Globals::GetContext() == &definitions.context,
+          "exploration releases the borrowed map without replacing the definitions context");
     formationNode();
     factories();
     requests();

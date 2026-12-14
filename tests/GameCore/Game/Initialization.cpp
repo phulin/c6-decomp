@@ -1,3 +1,5 @@
+#include "GameCore/AI/Targets.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -21,9 +23,6 @@
 #include <stdexcept>
 #include <sstream>
 #include <tuple>
-
-// Only pointer identity is part of the player accessor.
-namespace GameCore::AI { class Targets {}; }
 
 namespace {
 
@@ -347,9 +346,16 @@ void benchmark_configuration(const char* filename) {
 }
 
 void test_target_binding() {
+    using Globals = GameCore::Context::Globals;
+    struct RestoreContext {
+        decltype(Globals::ms_pkCurrentContext) previous = Globals::ms_pkCurrentContext;
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::AI::Targets supplied;
     GameCore::Player::Instance player;
     expect(!player.EditTargets(), "unbound target manager");
-    GameCore::AI::Targets supplied;
     player.external_targets = &supplied;
     expect(player.EditTargets() == &supplied, "borrow external target manager");
 }
