@@ -114,8 +114,7 @@ struct Signals {
     GameCore::Message::Signal<bool(GameCore::AI::Control::Handle&), Any> received_new_contract;
     Signal<Index, Int> behavior_tree_notification;
     Signal<Int, Int, Int> changed_diplomatic_state;
-    struct ModifierAnalysis;
-    Signal<Int, ModifierAnalysis*> unit_event;
+    Signal<GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*> unit_event;
 
     ~Signals();
 };

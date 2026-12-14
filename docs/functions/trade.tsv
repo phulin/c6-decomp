@@ -43,7 +43,7 @@ rva	implementation	test	status	limits
 0x2c065d0	GameCore::Trade::Manager::UpdateCitiesAlongPath	tests/GameCore/Player/Trade.cpp expiration	implemented	-
 0x2c06870	GameCore::Trade::Manager::ExpireRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	Post and cleanup subscribers supplied.
 0x2c06c10	GameCore::Trade::Manager::HasOutgoingRoute(CityID, CityID)	tests/GameCore/Player/Trade.cpp eligibility, preview	implemented	-
-0x2c06c60	GameCore::Trade::Manager::CleanupRemovedRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Signal and road connectivity callbacks. Excludes logging and presentation.
+0x2c06c60	GameCore::Trade::Manager::CleanupRemovedRoute	tests/GameCore/Player/Trade.cpp expiration	implemented	Emit both city IDs and reason == 0 after relocation and before road connectivity. Excludes logging and presentation.
 0x2c070d0	GameCore::Trade::Manager::CancelRoute	tests/GameCore/Player/Trade.cpp expiration, city_yields	implemented	-
 0x2c07800	GameCore::Trade::Manager::RelocateTrader	tests/GameCore/Player/Trade.cpp movement	implemented	Single unit placement, operations reset subscriber and resolved movement flag.
 0x2c07d30	GameCore::Trade::Manager::UpdatePathsForIdleTrader	tests/GameCore/Player/Trade.cpp activation	implemented	Resolved unit flags and live game.

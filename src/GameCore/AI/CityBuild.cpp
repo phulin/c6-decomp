@@ -115,11 +115,23 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     InitializeArchive();
     if (restoring && m_eventTrees.m_value.empty()) eventTrees().assign(6, Simulation::AICities::none);
     yields = record.yields ? &*record.yields : nullptr;
-    auto& owner = manager().roster.player.world.cities.grants.game.players.at(record.GetOwner());
+    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& owner = game.players.at(record.GetOwner());
     if (owner.grand_strategic_ai) m_cityPlanner = &owner.GetGrandStrategicAI().GetCityPlanner();
     if (owner.player_signals)
         m_receivedContractSignal = owner.GetSignals().received_new_contract.Subscribe(
             [this](Simulation::AICities::Handle& contract) { return ReceiveContract(contract); });
+    auto& signals = game.GetSignals();
+    // Callback thunks 0x1fe1040 and 0x1fe1190 edit the archive before checking the city.
+    m_tradeRouteStartedCallback = signals.route_started.SubscribeHandle(
+        [this](Simulation::WorkerCityID from, Simulation::WorkerCityID to) {
+            m_cityTrade.edit().StartTradeRouteFrom({PlayerTypes{from.owner}, from.id}, {PlayerTypes{to.owner}, to.id});
+        });
+    m_tradeRouteEndedCallback = signals.route_ended.SubscribeHandle(
+        [this, &game](Simulation::WorkerCityID from, Simulation::WorkerCityID to, bool) {
+            m_cityTrade.edit().EndTradeRouteFrom(game.GetPlayer(from.owner), game.GetPlayer(to.owner),
+                                                 {PlayerTypes{from.owner}, from.id});
+        });
 }
 
 CityBuild& CityManager::allocateBuild() {
@@ -9334,6 +9346,7 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
         DestroyUnitsForMaintenance(needed);
         turns = 0;
     }
+    m_tradeManager.edit().ManageTradeRoutes(this);
 }
 
 // XP2 pending 0x20a6470

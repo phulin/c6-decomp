@@ -3887,6 +3887,7 @@ void Diplomatic::Initialize(GameCore::Player::Instance * pPlayer) {
     */
     if (m_pPlayer) Uninitialize();
     m_pPlayer = pPlayer;
+    m_bestPotentialFriend.m_value = PlayerTypes{-1};
     auto& states = m_diplomaticStates.m_value;
     states.Initialize(64);
     const auto* context = Context::Globals::GetContext();
@@ -14860,14 +14861,9 @@ int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::
     ::xp2::unimplemented(0x206f9a0);
 }
 
-// XP2 pending 0x206f9d0
+// Linux XP2 RVA 0x206f9d0
 bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
-    /* XP2 assembly
-    0x206f9d0: cmp    DWORD PTR [rdi+0x6198],esi
-    0x206f9d6: sete   al
-    0x206f9d9: ret
-    */
-    ::xp2::unimplemented(0x206f9d0);
+    return m_bestPotentialFriend.m_value == player;
 }
 
 // XP2 pending 0x206f9e0

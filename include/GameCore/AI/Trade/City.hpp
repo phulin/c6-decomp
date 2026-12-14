@@ -16,15 +16,14 @@ class City {
 public:
     // XP2 declaration 0x1ff1df0
     GameCore::AI::Trade::City & operator=(const GameCore::AI::Trade::City &);
-    // XP2 declaration 0x20f3740
     // DWARF: GameCore::AI::Trade::City::const_iterator begin() const;
     const_iterator begin() const;
-    // XP2 declaration 0x20f3750
     // DWARF: GameCore::AI::Trade::City::const_iterator end() const;
     const_iterator end() const;
     // XP2 declaration 0x21b48e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
+    int currentRoutes() const { return m_curTradeRoutes; }
     City();
     ~City();
     void Initialize(GameCore::City::Instance * city);
@@ -32,9 +31,7 @@ public:
     // XP2 declaration 0x21b4f30
     bool HasAvailableTradeRoute() const;
     bool HasTradePathTo(const GameCore::Player::CityID & city) const;
-    // XP2 declaration 0x21b5020
     void StartTradeRouteFrom(const GameCore::Player::CityID & origin, const GameCore::Player::CityID & destination);
-    // XP2 declaration 0x21b5060
     void EndTradeRouteFrom(const GameCore::Player::Instance * fromPlyr, const GameCore::Player::Instance * toPlyr, GameCore::Player::CityID cityID);
 private:
     static const int PATH_CHECKS_PER_TURN = 2;

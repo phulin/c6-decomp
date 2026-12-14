@@ -17,6 +17,7 @@ public:
     GameCore::AI::Trade::CityTradeConnection & operator=(GameCore::AI::Trade::CityTradeConnection &&);
 private:
     friend class City;
+    friend class Player;
     GameCore::Player::CityID TradeCity;  // 0x0
     bool RailConnection;  // 0x8
     FixedPointT<8> RailValue;  // 0xc

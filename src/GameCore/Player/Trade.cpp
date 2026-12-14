@@ -98,7 +98,8 @@ void place(GameCore::Trade::Manager& game, GameCore::Unit::Trade& unit, Int plot
 }
 void offer_post(GameCore::Trade::Manager& game, GameCore::City::Trade& target, Int owner) {
     if (target.HasActiveTradingPost(owner, game) || target.HasInactiveTradingPost(owner, game)) return;
-    if (game.game_signals) game.game_signals->trade_post_creating.Emit(&target, owner);
+    if (game.game_signals && !game.game_signals->trade_post_creating.Empty())
+        game.game_signals->trade_post_creating.Emit(&target, owner);
     else game.players.at(owner).OnTradePostToBeCreated(game, &target, owner);
     if (game.effects.creating_post) game.effects.creating_post(target.key, owner);
     target.SetHasConstructedTradingPost(owner, true, &game);
@@ -2369,7 +2370,7 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo& info, bool relocate, Simu
         const auto* origin = Simulation::Trade::city(*this, from);
         RelocateTrader(trader, origin && !origin->delayed_death ? origin->plot : -1);
     }
-    if (game_signals) game_signals->route_ended.Emit(from.owner, to.owner);
+    if (game_signals) game_signals->route_ended.Emit(from, to, reason == 0);
     if (effects.ended) effects.ended(route, reason == 0);
     if (path && effects.connectivity) {
         for (auto index : *path) {

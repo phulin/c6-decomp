@@ -4,15 +4,18 @@
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
 #include <vector>
 
+namespace Simulation::Initialization { struct StartingGrants; }
+namespace GameCore::Trade { struct Manager; }
+
 namespace GameCore::AI::Trade {
 
 class TradeAiRecruiter : public GameCore::AI::Control::UnitEvaluator {
 public:
-    // XP2 declaration 0x21b6ed0
     TradeAiRecruiter();
-    // XP2 declaration 0x21b6ff0
+    const Simulation::Initialization::StartingGrants* grants{};
+    const GameCore::Trade::Manager* routes{};
     // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
-    virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
+    bool ChooseUnitsFrom(std::vector<Unit::Instance*>& availableUnits) override;
 };
 
 } // namespace GameCore::AI::Trade

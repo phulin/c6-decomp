@@ -20,7 +20,7 @@ public:
     void UnlockNewRoute(GameCore::RouteTypes route);
     GameCore::RouteTypes bestRoad() const { return m_bestTechDrivenRoad; }
 private:
-    // XP2 declaration 0x21b51b0
+    friend GameCore::AI::Economic;
     void ManageTradeRoutes(GameCore::AI::Economic * econ);
     bool m_Initialized;  // 0x0
     GameCore::Player::Instance * m_player;  // 0x8

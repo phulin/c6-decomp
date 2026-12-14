@@ -5,6 +5,16 @@
 
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Trade/TradeAiRecruiter.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -62,6 +72,182 @@ void CheckTradeKnowledge(GameCore::Definition::Repository& repo, const Initializ
     CheckCityTradeInfo(GameCore::AI::TradeKnowledgeTest::BestCity(trade), repo);
     GameCore::AI::TradeKnowledgeTest::CheckTurn(trade, game);
 }
+
+namespace {
+void CheckTradeOrders(ConstructionFixture& world, GameCore::Trade::Manager& routes, GameCore::AI::CityManager& builds) {
+    using GameCore::Unit::Operations::MakeTradeRoute;
+    using Unit = GameCore::Unit::Instance;
+    auto& owner = world.game.players[0];
+    auto& roster = *owner.roster;
+    auto& control = owner.GetAiControlManager();
+    auto& config = world.config.slots[0];
+    const auto level = std::exchange(config.level, Religion::minor_level);
+    const auto status = std::exchange(config.status, 1);
+    auto& source = routes.players.at(0);
+    source.major = false;
+    source.city_state = true;
+    source.roster = &roster.grants;
+    source.capacity = 1;
+    source.met.insert(1);
+    source.ChangeYieldPerPathTile(2, -999);
+    constexpr unsigned id = 0x10017;
+    auto& types = world.grants.types;
+    const int trader = int(types.size());
+    types.emplace_back().trader = true;
+    auto& unit = roster.grants.units.try_emplace(id, 0, trader, id).first->second;
+    unit.operations.location = world.city.GetLocation();
+    unit.operations.timer = 1; // Inspect the request after insertion, before activation.
+    auto& mover = roster.grants.movement.units[id];
+    mover.formation.reset();
+    NpcUnit view{.record = &unit};
+    auto savedUnits = std::exchange(control.units, {&view});
+
+    struct Events final : SkipTurn::Effects {
+        std::vector<int> order;
+        std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+        void Send(int, unsigned, SkipTurn::Event event) override {
+            if (event.type == SkipTurn::EventType::inserted) order.push_back(2);
+            if (event.type == SkipTurn::EventType::started) order.push_back(5);
+        }
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(int) override {}
+    } events;
+    auto processed = std::exchange(roster.processed, [&](unsigned key) {
+        if (key != id) throw std::runtime_error("processed another unit");
+        events.order.push_back(3);
+    });
+    auto offered = owner.GetSignals().request_units.Subscribe([&](auto priority, int value, bool overrideLocks, unsigned controller) {
+        if (int(priority) != 1 || value || overrideLocks || controller || unit.GetAiController() != 0)
+            throw std::runtime_error("economic recruitment priority or handoff");
+        events.order.push_back(1);
+        return GameCore::IdList{};
+    });
+    GameCore::Congress::Manager congress;
+    TradeOperations::World state{routes, world.cities, congress, world.defs};
+    UnitOperations::Definitions operations{{{SkipTurn::skip_hash}, {TradeOperations::make_route, true}}};
+    UnitOperations::Registry registry{operations};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    registry.Initialize();
+    commands.Initialize();
+    if (!state.Register(registry, commands)) throw std::runtime_error("missing trade handler");
+    SkipTurn::Context context{0, id, -1, -1, 1, -1, -1, true, true, false, false, false, true, false, 1, 1};
+    context.map = &world.map;
+    context.makes_trade_routes = true;
+    registry.Bind(context);
+    GameCore::Unit::Operations::Manager actor{mover, unit.operations, nullptr, context, events};
+    GameCore::Unit::Manager lifetime{world.cities};
+    FormationCommands::State formations{lifetime, {}, [&](Unit& selected) -> auto& {
+        if (&selected != &unit) throw std::runtime_error("trade actor");
+        return actor;
+    }, {}};
+    auto* saved = std::exchange(world.grants.formations, &formations);
+    auto& economy = builds.economy;
+    GameCore::Game::GreatPeople people;
+    economy.bindSavings({1, 1, 1, 1}, GameCore::YieldTypes{2}, people);
+    if (!economy.Initialize(&owner)) throw std::runtime_error("trade economic activation");
+    const auto activate = [&] { owner.GetSignals().turn_activate.Emit(3, true); };
+    const auto& city = world.city.GetCityBuildAI().GetTrade();
+    const auto from = world.city.key;
+    const auto local = routes.cities[1].key;
+    const auto foreign = routes.cities[2].key;
+    const auto* handler = dynamic_cast<const MakeTradeRoute*>(registry.GetHandler(1));
+    const auto requested = [&] {
+        const auto* node = unit.operations.GetAt(0);
+        const auto* parameters = node && handler ? handler->GetParameters(node->parameters.get()) : nullptr;
+        if (!parameters || parameters->GetResource() != -1 || parameters->AsLocation1() != unit.GetLocation())
+            throw std::runtime_error("missing trade request or invalid origin");
+        return parameters->AsLocation0();
+    };
+    auto ai = std::make_unique<GameCore::AI::GlobalAi>();
+    GameCore::Game::Instance active;
+    active.global_ai = ai.get();
+    using Globals = GameCore::Context::Globals;
+    auto* prior = std::exchange(Globals::ms_pkCurrentGame, &active);
+    ai->indices.ROUTE_RAILROAD = GameCore::RouteTypes{4};
+    ai->indices.AI_EVENT_NEEDS_RAILROAD = GameCore::AI::AiEvent{7};
+    economy.UnlockNewTradeRoute(GameCore::RouteTypes{4});
+    int railRequests = 0;
+    auto rail = owner.GetSignals().unit_event.SubscribeHandle([&](auto event, const auto* analysis) {
+        if (event != ai->indices.AI_EVENT_NEEDS_RAILROAD || analysis->City != &world.city ||
+            analysis->CityId.GetID() != local.id || analysis->Count != 900 || !unit.HasProcessedTurn())
+            throw std::runtime_error("railroad request payload or ordering");
+        ++railRequests;
+    });
+    // Unconnected domestic yields score 4 * 3. A new foreign post scores 8 * 2.
+    activate();
+    if (railRequests != 1 || events.order != std::vector{1, 2, 3} || requested() != PlotCoord{5, 7} || city.currentRoutes() ||
+        !unit.HasProcessedTurn() || view.controller || owner.GetDiplomaticAI().WantsToBefriend(GameCore::PlayerTypes{1}))
+        throw std::runtime_error("ranked trade order");
+    routes.effects.started = [&](const auto&) {
+        if (city.currentRoutes() != 1) throw std::runtime_error("trade start callback order");
+        events.order.push_back(4);
+    };
+    SkipTurn::StartData data;
+    handler->Start(actor, unit.operations.queue.front(), data);
+    if (!data.action || events.order != std::vector{1, 2, 3, 4, 5} || !routes.HasOutgoingRoute(from, foreign, unit.trade.key))
+        throw std::runtime_error("trade route activation");
+    unit.operations.queue.clear();
+    roster.manager.SetProcessedTurn(id, false);
+    events.order.clear();
+    activate();
+    if (events.order != std::vector{1} || unit.HasProcessedTurn()) throw std::runtime_error("active trader reused");
+
+    GameCore::AI::Trade::TradeAiRecruiter recruit;
+    recruit.grants = &world.grants;
+    recruit.routes = &routes;
+    Unit ordinary{0, 0, 19}, idle{0, trader, 20}, another{0, trader, 21};
+    idle.trade.SetActiveRoute(from, foreign, {}); // Stale endpoints belong to a different trader.
+    std::vector<Unit*> pool{&ordinary, &idle, &unit, &another};
+    if (!recruit.ChooseUnitsFrom(pool) || pool != std::vector<Unit*>{&idle, &another})
+        throw std::runtime_error("trade recruiter stable filter");
+    pool = {&ordinary, &unit};
+    if (recruit.ChooseUnitsFrom(pool) || !pool.empty()) throw std::runtime_error("empty trade offer");
+    routes.effects.ended = [&](const auto&, bool completed) {
+        if (city.currentRoutes() || !completed) throw std::runtime_error("trade expiry callback order");
+    };
+    routes.ExpireRoute(from, foreign);
+    if (city.currentRoutes() || !routes.cities[2].posts[0]) throw std::runtime_error("trade expiry");
+
+    // A post removes the new-partner bonus. Reject the higher domestic score on the next pass.
+    events.order.clear();
+    activate();
+    if (requested() != PlotCoord{6, 6}) throw std::runtime_error("domestic route priority");
+    unit.operations.queue.clear();
+    roster.manager.SetProcessedTurn(id, false);
+    source.domestic_disabled = 1;
+    activate();
+    if (requested() != PlotCoord{5, 7}) throw std::runtime_error("fallback to lower legal destination");
+    source.domestic_disabled = 0;
+    unit.operations.queue.clear();
+    roster.manager.SetProcessedTurn(id, false);
+    source.capacity = 0;
+    events.order.clear();
+    activate();
+    if (!unit.HasProcessedTurn() || events.order != std::vector{1, 3} || !unit.operations.queue.empty())
+        throw std::runtime_error("trade capacity rejection still processes trader");
+    source.capacity = 1;
+    routes.effects.started = {};
+    routes.effects.ended = {};
+    if (!routes.StartRoute(idle.trade, local, foreign, -1) || city.currentRoutes())
+        throw std::runtime_error("another origin must not increment the city");
+    routes.CancelRoute(local, foreign);
+    if (city.currentRoutes() || !routes.StartRoute(unit.trade, from, local, -1) || city.currentRoutes() != 1)
+        throw std::runtime_error("domestic route start");
+    routes.CancelRoute(from, local);
+    if (city.currentRoutes() || railRequests != 1 || world.gameplay.GetCallCount()) throw std::runtime_error("trade cancellation or RNG");
+
+    Globals::ms_pkCurrentGame = prior;
+    economy.Uninitialize();
+    world.grants.formations = saved;
+    roster.processed = std::move(processed);
+    control.units = std::move(savedUnits);
+    roster.grants.movement.units.erase(id);
+    roster.grants.units.erase(id);
+    types.pop_back();
+    config.status = status;
+    config.level = level;
+}
+} // namespace
 
 void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, DistrictConstruction::World& sites,
                     const CityRangeAttack::DistrictStrength& strength) {
@@ -154,6 +340,9 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     if (ValueManager::GetBestTradeRouteValue(&player).raw)
         throw std::runtime_error("barbarian route valuation after reset");
     CheckClearedTradeValue(trade.GetBestTradeCity());
+    knowledge.m_knownCities[0].m_population = 9;
+    refresh();
+    CheckTradeOrders(world, rules, builds);
     knowledge.relations = war;
     trade.IncrementTurn(game);
     TradeKnowledgeTest::Summary(trade, {384, 384, 0}, {0, 0, 256}, 1, 2);

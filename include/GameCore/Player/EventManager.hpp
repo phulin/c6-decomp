@@ -267,7 +267,7 @@ struct Signals {
     Signal<GameCore::Player::Instance*, Simulation::Initialization::Id> technology_boost_triggered;
     Signal<Simulation::Initialization::Id, Simulation::WorkerCityID, Simulation::WorkerCityID> resource_traded;
     Signal<Simulation::WorkerCityID, Simulation::WorkerCityID> route_started;
-    Signal<Simulation::Initialization::Id, Simulation::Initialization::Id> route_ended;
+    Signal<Simulation::WorkerCityID, Simulation::WorkerCityID, bool> route_ended;
     Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*, Simulation::PlotCoord> trade_route_plundered;
     Signal<Simulation::WorkerCityID, Simulation::WorkerCityID> potential_trade_route_started;
     Signal<GameCore::Player::Instance*, GameCore::Player::Instance*, Simulation::WorkerCityID, Simulation::WorkerCityID> potential_trade_route_ended;

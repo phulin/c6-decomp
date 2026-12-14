@@ -155,6 +155,7 @@ bool plunder(World& world, Actor& actor, bool xp2) {
 } // namespace
 
 bool World::Register(Registry& registry, GameCore::XP2::Unit::Commands::Manager& commands) {
+    if (!trade.game_signals) trade.game_signals = &units.grants.game.GetSignals();
     if (!trade.effects.placement) {
         trade.effects.placement = [this](GameCore::Unit::Trade& trader, Int destination, Int) {
             auto& grants = units.grants;

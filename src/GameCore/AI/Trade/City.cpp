@@ -33,23 +33,11 @@ GameCore::AI::Trade::City & City::operator=(const GameCore::AI::Trade::City &) {
     xp2::unimplemented(0x1ff1df0);
 }
 
-// XP2 pending 0x20f3740
-GameCore::AI::Trade::City::const_iterator City::begin() const {
-    /* XP2 assembly
-    0x20f3740: add    rdi,0x10
-    0x20f3744: jmp    1ef9620 <Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    xp2::unimplemented(0x20f3740);
-}
+// Linux XP2 RVA 0x20f3740
+City::const_iterator City::begin() const { return m_tradeConnectedCities.begin(); }
 
-// XP2 pending 0x20f3750
-GameCore::AI::Trade::City::const_iterator City::end() const {
-    /* XP2 assembly
-    0x20f3750: add    rdi,0x10
-    0x20f3754: jmp    1eab510 <Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    xp2::unimplemented(0x20f3750);
-}
+// Linux XP2 RVA 0x20f3750
+City::const_iterator City::end() const { return m_tradeConnectedCities.end(); }
 
 // XP2 pending 0x21b48e0
 AutoVariableString City::toString() const {
@@ -191,62 +179,15 @@ bool City::HasTradePathTo(const GameCore::Player::CityID & city) const {
     return false;
 }
 
-// XP2 pending 0x21b5020
-void City::StartTradeRouteFrom(const GameCore::Player::CityID & origin, const GameCore::Player::CityID & destination) {
-    /* XP2 assembly
-    0x21b5020: push   r15
-    0x21b5022: push   r14
-    0x21b5024: push   rbx
-    0x21b5025: sub    rsp,0x10
-    0x21b5029: mov    r14,rsi
-    0x21b502c: mov    rbx,rdi
-    0x21b502f: mov    rsi,QWORD PTR [rbx]
-    0x21b5032: lea    r15,[rsp+0x8]
-    0x21b5037: mov    rdi,r15
-    0x21b503a: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x21b503f: mov    rdi,r14
-    0x21b5042: mov    rsi,r15
-    0x21b5045: call   1f814a0 <GameCore::Player::ComponentID::operator==(GameCore::Player::ComponentID const&) const@plt>
-    0x21b504a: test   al,al
-    0x21b504c: je     21b5052
-    0x21b504e: add    DWORD PTR [rbx+0x8],0x1
-    0x21b5052: add    rsp,0x10
-    0x21b5056: pop    rbx
-    0x21b5057: pop    r14
-    0x21b5059: pop    r15
-    0x21b505b: ret
-    */
-    xp2::unimplemented(0x21b5020);
+// Linux XP2 RVA 0x21b5020
+void City::StartTradeRouteFrom(const GameCore::Player::CityID& origin, const GameCore::Player::CityID&) {
+    if (origin == m_city->GetComponentID()) m_curTradeRoutes = int(unsigned(m_curTradeRoutes) + 1);
 }
 
-// XP2 pending 0x21b5060
-void City::EndTradeRouteFrom(const GameCore::Player::Instance * fromPlyr, const GameCore::Player::Instance * toPlyr, GameCore::Player::CityID cityID) {
-    /* XP2 assembly
-    0x21b5060: push   r15
-    0x21b5062: push   r14
-    0x21b5064: push   rbx
-    0x21b5065: sub    rsp,0x10
-    0x21b5069: mov    r14,rcx
-    0x21b506c: mov    rbx,rdi
-    0x21b506f: mov    rsi,QWORD PTR [rbx]
-    0x21b5072: test   rsi,rsi
-    0x21b5075: je     21b5097
-    0x21b5077: lea    r15,[rsp+0x8]
-    0x21b507c: mov    rdi,r15
-    0x21b507f: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x21b5084: mov    rdi,r15
-    0x21b5087: mov    rsi,r14
-    0x21b508a: call   1f814a0 <GameCore::Player::ComponentID::operator==(GameCore::Player::ComponentID const&) const@plt>
-    0x21b508f: test   al,al
-    0x21b5091: je     21b5097
-    0x21b5093: add    DWORD PTR [rbx+0x8],0xffffffff
-    0x21b5097: add    rsp,0x10
-    0x21b509b: pop    rbx
-    0x21b509c: pop    r14
-    0x21b509e: pop    r15
-    0x21b50a0: ret
-    */
-    xp2::unimplemented(0x21b5060);
+// Linux XP2 RVA 0x21b5060
+void City::EndTradeRouteFrom(const GameCore::Player::Instance*, const GameCore::Player::Instance*,
+                             GameCore::Player::CityID cityID) {
+    if (m_city && m_city->GetComponentID() == cityID) m_curTradeRoutes = int(unsigned(m_curTradeRoutes) - 1);
 }
 
 } // namespace GameCore::AI::Trade

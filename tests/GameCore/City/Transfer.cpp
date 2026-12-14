@@ -3158,7 +3158,6 @@ int main() {
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
 // XP2 test 0x206f370 Diplomatic::IsMajorThreat
 // XP2 test 0x206f9a0 Diplomatic::GetKnownDiplomaticScore
-// XP2 test 0x206f9d0 Diplomatic::WantsToBefriend
 // XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch
 // XP2 test 0x206fa00 Diplomatic::GetMinimalForceStrengthToWorry
 // XP2 test 0x206fa20 Diplomatic::GetDiplomaticScore

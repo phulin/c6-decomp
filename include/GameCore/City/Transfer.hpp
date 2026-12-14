@@ -126,6 +126,11 @@ private:
     GameCore::Message::Handle m_denouncementHandle; // 0x160
     GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
     FAutoVariable<StateVector, Diplomatic> m_diplomaticStates; // 0x2d28
+    FAutoVariable<PlayerTypes, Diplomatic> m_bestPotentialFriend = [] {
+        FAutoVariable<PlayerTypes, Diplomatic> value;
+        value.m_value = PlayerTypes{-1};
+        return value;
+    }(); // 0x6188
 public:
     const GameCore::Player::Diplomacy* relations = nullptr;
     std::array<bool, 64> permanent{}, occupying{};
@@ -300,7 +305,6 @@ public:
     bool IsMajorThreat(GameCore::PlayerTypes opponent) const;
     // XP2 declaration 0x206f9a0
     int GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const;
-    // XP2 declaration 0x206f9d0
     bool WantsToBefriend(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x206f9e0
     GameCore::FixedPoint GetMinimalForceStrengthToWatch() const;

@@ -428,7 +428,9 @@ void Diplomacy::Initialize(Simulation::Diplomacy::Int owner, Simulation::Diploma
         listen(s.players_met, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) { OnPlayersMet(a, b, state->contacts); });
         listen(s.player_destroyed, [this](Simulation::Diplomacy::Int a) { OnPlayerDestroyed(a); });
         listen(s.route_started, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b) { StartTradeRouteFrom(a, b, state->contacts); });
-        listen(s.route_ended, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) { EndTradeRouteFrom(a, b, state->contacts); });
+        listen(s.route_ended, [this](Simulation::WorkerCityID a, Simulation::WorkerCityID b, bool) {
+            EndTradeRouteFrom(a.owner, b.owner, state->contacts);
+        });
         listen(s.tech_researched, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int tech) { TechResearched(a, tech); });
         listen(s.civic_culturevated, [this](Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int civic) { CivicCulturevated(a, civic); });
         listen(s.player_turn_start, [this](Simulation::Diplomacy::Int a) { OnPlayerTurnStart(a, current_turn(), state->proposals.world); });
