@@ -484,424 +484,71 @@ std::optional<CollectionFactory> DiplomaticRoster::Factory(std::uint32_t type, s
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x2399200
-// XP2 pending 0x2399270
-void AllianceCities::Destruct() {
-    /* XP2 assembly
-    0x2399200: push   r15
-    0x2399202: push   r14
-    0x2399204: push   rbx
-    0x2399205: mov    r15,rdi
-    0x2399208: mov    rax,QWORD PTR [rip+0x1775759]        # 3b0e968 <vtable for GameEffects::Collections::AllianceCities+0xde1e8>
-    0x239920f: add    rax,0x10
-    0x2399213: mov    QWORD PTR [r15],rax
-    0x2399216: lea    r14,[r15+0x58]
-    0x239921a: mov    rdi,r14
-    0x239921d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2399222: lea    rbx,[r15+0x68]
-    0x2399226: mov    rdi,rbx
-    0x2399229: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239922e: mov    rdi,rbx
-    0x2399231: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399236: mov    rdi,r14
-    0x2399239: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239923e: mov    rdi,r15
-    0x2399241: pop    rbx
-    0x2399242: pop    r14
-    0x2399244: pop    r15
-    0x2399246: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239924b: mov    rbx,rax
-    0x239924e: lea    rdi,[r15+0x68]
-    0x2399252: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399257: mov    rdi,r14
-    0x239925a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239925f: mov    rdi,r15
-    0x2399262: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2399267: mov    rdi,rbx
-    0x239926a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2399270: push   rbx
-    0x2399271: mov    rbx,rdi
-    0x2399274: call   1eb0c50 <GameEffects::Collections::AllianceCities::~AllianceCities()@plt>
-    0x2399279: mov    rdi,rbx
-    0x239927c: pop    rbx
-    0x239927d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2399200);
-}
+// Linux XP2 RVA 0x2561dc0
+AllianceCities::AllianceCities(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+
+// Linux XP2 RVA 0x2399200
+// Linux XP2 RVA 0x2399270
+AllianceCities::~AllianceCities() = default;
 
 // Linux XP2 RVA 0x23992a0
 void AllianceCities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2561dc0
-void AllianceCities::Construct() {
-    /* XP2 assembly
-    0x2561dc0: push   r15
-    0x2561dc2: push   r14
-    0x2561dc4: push   rbx
-    0x2561dc5: mov    rbx,rdi
-    0x2561dc8: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x2561dcd: mov    rax,QWORD PTR [rip+0x15acb94]        # 3b0e968 <vtable for GameEffects::Collections::AllianceCities+0xde1e8>
-    0x2561dd4: add    rax,0x10
-    0x2561dd8: mov    QWORD PTR [rbx],rax
-    0x2561ddb: lea    r14,[rbx+0x58]
-    0x2561ddf: mov    rdi,r14
-    0x2561de2: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2561de7: lea    rdi,[rbx+0x68]
-    0x2561deb: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2561df0: pop    rbx
-    0x2561df1: pop    r14
-    0x2561df3: pop    r15
-    0x2561df5: ret
-    0x2561df6: mov    r15,rax
-    0x2561df9: mov    rdi,r14
-    0x2561dfc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2561e01: jmp    2561e06
-    0x2561e03: mov    r15,rax
-    0x2561e06: mov    rdi,rbx
-    0x2561e09: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2561e0e: mov    rdi,r15
-    0x2561e11: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2561dc0);
-}
-
 } // namespace c6::modifiers::collections
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x2399a20
-// XP2 pending 0x2399a90
-void AllianceDistricts::Destruct() {
-    /* XP2 assembly
-    0x2399a20: push   r15
-    0x2399a22: push   r14
-    0x2399a24: push   rbx
-    0x2399a25: mov    r15,rdi
-    0x2399a28: mov    rax,QWORD PTR [rip+0x177d349]        # 3b16d78 <vtable for GameEffects::Collections::AllianceDistricts+0xe64d8>
-    0x2399a2f: add    rax,0x10
-    0x2399a33: mov    QWORD PTR [r15],rax
-    0x2399a36: lea    r14,[r15+0x58]
-    0x2399a3a: mov    rdi,r14
-    0x2399a3d: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2399a42: lea    rbx,[r15+0x68]
-    0x2399a46: mov    rdi,rbx
-    0x2399a49: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2399a4e: mov    rdi,rbx
-    0x2399a51: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399a56: mov    rdi,r14
-    0x2399a59: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399a5e: mov    rdi,r15
-    0x2399a61: pop    rbx
-    0x2399a62: pop    r14
-    0x2399a64: pop    r15
-    0x2399a66: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2399a6b: mov    rbx,rax
-    0x2399a6e: lea    rdi,[r15+0x68]
-    0x2399a72: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399a77: mov    rdi,r14
-    0x2399a7a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399a7f: mov    rdi,r15
-    0x2399a82: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2399a87: mov    rdi,rbx
-    0x2399a8a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2399a90: push   rbx
-    0x2399a91: mov    rbx,rdi
-    0x2399a94: call   1f9da90 <GameEffects::Collections::AllianceDistricts::~AllianceDistricts()@plt>
-    0x2399a99: mov    rdi,rbx
-    0x2399a9c: pop    rbx
-    0x2399a9d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2399a20);
-}
+// Linux XP2 RVA 0x2563120
+AllianceDistricts::AllianceDistricts(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+
+// Linux XP2 RVA 0x2399a20
+// Linux XP2 RVA 0x2399a90
+AllianceDistricts::~AllianceDistricts() = default;
 
 // Linux XP2 RVA 0x2399ac0
 void AllianceDistricts::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2563120
-void AllianceDistricts::Construct() {
-    /* XP2 assembly
-    0x2563120: push   r15
-    0x2563122: push   r14
-    0x2563124: push   rbx
-    0x2563125: mov    rbx,rdi
-    0x2563128: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x256312d: mov    rax,QWORD PTR [rip+0x15b3c44]        # 3b16d78 <vtable for GameEffects::Collections::AllianceDistricts+0xe64d8>
-    0x2563134: add    rax,0x10
-    0x2563138: mov    QWORD PTR [rbx],rax
-    0x256313b: lea    r14,[rbx+0x58]
-    0x256313f: mov    rdi,r14
-    0x2563142: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2563147: lea    rdi,[rbx+0x68]
-    0x256314b: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2563150: pop    rbx
-    0x2563151: pop    r14
-    0x2563153: pop    r15
-    0x2563155: ret
-    0x2563156: mov    r15,rax
-    0x2563159: mov    rdi,r14
-    0x256315c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2563161: jmp    2563166
-    0x2563163: mov    r15,rax
-    0x2563166: mov    rdi,rbx
-    0x2563169: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x256316e: mov    rdi,r15
-    0x2563171: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2563120);
-}
-
 } // namespace c6::modifiers::collections
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x2399eb0
-// XP2 pending 0x2399f20
-void AlliancePlayers::Destruct() {
-    /* XP2 assembly
-    0x2399eb0: push   r15
-    0x2399eb2: push   r14
-    0x2399eb4: push   rbx
-    0x2399eb5: mov    r15,rdi
-    0x2399eb8: mov    rax,QWORD PTR [rip+0x177e9c9]        # 3b18888 <vtable for GameEffects::Collections::AlliancePlayers+0xe7f58>
-    0x2399ebf: add    rax,0x10
-    0x2399ec3: mov    QWORD PTR [r15],rax
-    0x2399ec6: lea    r14,[r15+0x68]
-    0x2399eca: mov    rdi,r14
-    0x2399ecd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2399ed2: lea    rbx,[r15+0x58]
-    0x2399ed6: mov    rdi,rbx
-    0x2399ed9: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2399ede: mov    rdi,r14
-    0x2399ee1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399ee6: mov    rdi,rbx
-    0x2399ee9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399eee: mov    rdi,r15
-    0x2399ef1: pop    rbx
-    0x2399ef2: pop    r14
-    0x2399ef4: pop    r15
-    0x2399ef6: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2399efb: mov    rbx,rax
-    0x2399efe: mov    rdi,r14
-    0x2399f01: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399f06: lea    rdi,[r15+0x58]
-    0x2399f0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2399f0f: mov    rdi,r15
-    0x2399f12: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2399f17: mov    rdi,rbx
-    0x2399f1a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2399f20: push   rbx
-    0x2399f21: mov    rbx,rdi
-    0x2399f24: call   1f5fe80 <GameEffects::Collections::AlliancePlayers::~AlliancePlayers()@plt>
-    0x2399f29: mov    rdi,rbx
-    0x2399f2c: pop    rbx
-    0x2399f2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2399eb0);
-}
+// Linux XP2 RVA 0x25639f0
+AlliancePlayers::AlliancePlayers(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+
+// Linux XP2 RVA 0x2399eb0
+// Linux XP2 RVA 0x2399f20
+AlliancePlayers::~AlliancePlayers() = default;
 
 // Linux XP2 RVA 0x2399f50
 void AlliancePlayers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25639f0
-void AlliancePlayers::Construct() {
-    /* XP2 assembly
-    0x25639f0: push   r15
-    0x25639f2: push   r14
-    0x25639f4: push   rbx
-    0x25639f5: mov    rbx,rdi
-    0x25639f8: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x25639fd: mov    rax,QWORD PTR [rip+0x15b4e84]        # 3b18888 <vtable for GameEffects::Collections::AlliancePlayers+0xe7f58>
-    0x2563a04: add    rax,0x10
-    0x2563a08: mov    QWORD PTR [rbx],rax
-    0x2563a0b: lea    r14,[rbx+0x58]
-    0x2563a0f: mov    rdi,r14
-    0x2563a12: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2563a17: lea    rdi,[rbx+0x68]
-    0x2563a1b: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2563a20: pop    rbx
-    0x2563a21: pop    r14
-    0x2563a23: pop    r15
-    0x2563a25: ret
-    0x2563a26: mov    r15,rax
-    0x2563a29: mov    rdi,r14
-    0x2563a2c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2563a31: jmp    2563a36
-    0x2563a33: mov    r15,rax
-    0x2563a36: mov    rdi,rbx
-    0x2563a39: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2563a3e: mov    rdi,r15
-    0x2563a41: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25639f0);
-}
-
 } // namespace c6::modifiers::collections
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x239abd0
-// XP2 pending 0x239ac30
-void AllianceTrainedUnits::Destruct() {
-    /* XP2 assembly
-    0x239abd0: push   r15
-    0x239abd2: push   r14
-    0x239abd4: push   rbx
-    0x239abd5: mov    rbx,rdi
-    0x239abd8: mov    rax,QWORD PTR [rip+0x177ce79]        # 3b17a58 <vtable for GameEffects::Collections::AllianceTrainedUnits+0xe7008>
-    0x239abdf: add    rax,0x10
-    0x239abe3: mov    QWORD PTR [rbx],rax
-    0x239abe6: lea    r14,[rbx+0x68]
-    0x239abea: mov    rdi,r14
-    0x239abed: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239abf2: mov    rdi,r14
-    0x239abf5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239abfa: mov    rdi,rbx
-    0x239abfd: pop    rbx
-    0x239abfe: pop    r14
-    0x239ac00: pop    r15
-    0x239ac02: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239ac07: mov    r15,rax
-    0x239ac0a: mov    rdi,r14
-    0x239ac0d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239ac12: mov    rdi,rbx
-    0x239ac15: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239ac1a: mov    rdi,r15
-    0x239ac1d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239ac30: push   rbx
-    0x239ac31: mov    rbx,rdi
-    0x239ac34: call   1e8e250 <GameEffects::Collections::AllianceTrainedUnits::~AllianceTrainedUnits()@plt>
-    0x239ac39: mov    rdi,rbx
-    0x239ac3c: pop    rbx
-    0x239ac3d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239abd0);
-}
+// Linux XP2 RVA 0x2564e20
+AllianceTrainedUnits::AllianceTrainedUnits(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+
+// Linux XP2 RVA 0x239abd0
+// Linux XP2 RVA 0x239ac30
+AllianceTrainedUnits::~AllianceTrainedUnits() = default;
 
 // Linux XP2 RVA 0x239ac60
 void AllianceTrainedUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2564e20
-void AllianceTrainedUnits::Construct() {
-    /* XP2 assembly
-    0x2564e20: push   r14
-    0x2564e22: push   rbx
-    0x2564e23: push   rax
-    0x2564e24: mov    rbx,rdi
-    0x2564e27: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x2564e2c: mov    rax,QWORD PTR [rip+0x15b2c25]        # 3b17a58 <vtable for GameEffects::Collections::AllianceTrainedUnits+0xe7008>
-    0x2564e33: add    rax,0x10
-    0x2564e37: mov    QWORD PTR [rbx],rax
-    0x2564e3a: mov    QWORD PTR [rbx+0x58],0x0
-    0x2564e42: mov    DWORD PTR [rbx+0x60],0x0
-    0x2564e49: lea    rdi,[rbx+0x68]
-    0x2564e4d: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2564e52: add    rsp,0x8
-    0x2564e56: pop    rbx
-    0x2564e57: pop    r14
-    0x2564e59: ret
-    0x2564e5a: mov    r14,rax
-    0x2564e5d: mov    rdi,rbx
-    0x2564e60: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x2564e65: mov    rdi,r14
-    0x2564e68: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2564e20);
-}
-
 } // namespace c6::modifiers::collections
 
 namespace c6::modifiers::collections {
 
-// XP2 pending 0x239ade0
-// XP2 pending 0x239ae50
-void AllianceUnits::Destruct() {
-    /* XP2 assembly
-    0x239ade0: push   r15
-    0x239ade2: push   r14
-    0x239ade4: push   rbx
-    0x239ade5: mov    r15,rdi
-    0x239ade8: mov    rax,QWORD PTR [rip+0x176c791]        # 3b07580 <vtable for GameEffects::Collections::AllianceUnits+0xd6aa0>
-    0x239adef: add    rax,0x10
-    0x239adf3: mov    QWORD PTR [r15],rax
-    0x239adf6: lea    r14,[r15+0x58]
-    0x239adfa: mov    rdi,r14
-    0x239adfd: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239ae02: lea    rbx,[r15+0x68]
-    0x239ae06: mov    rdi,rbx
-    0x239ae09: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x239ae0e: mov    rdi,rbx
-    0x239ae11: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239ae16: mov    rdi,r14
-    0x239ae19: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239ae1e: mov    rdi,r15
-    0x239ae21: pop    rbx
-    0x239ae22: pop    r14
-    0x239ae24: pop    r15
-    0x239ae26: jmp    1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239ae2b: mov    rbx,rax
-    0x239ae2e: lea    rdi,[r15+0x68]
-    0x239ae32: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239ae37: mov    rdi,r14
-    0x239ae3a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x239ae3f: mov    rdi,r15
-    0x239ae42: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x239ae47: mov    rdi,rbx
-    0x239ae4a: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x239ae50: push   rbx
-    0x239ae51: mov    rbx,rdi
-    0x239ae54: call   1ea6f60 <GameEffects::Collections::AllianceUnits::~AllianceUnits()@plt>
-    0x239ae59: mov    rdi,rbx
-    0x239ae5c: pop    rbx
-    0x239ae5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x239ade0);
-}
+// Linux XP2 RVA 0x25657c0
+AllianceUnits::AllianceUnits(DiplomaticRoster& roster) : DiplomaticCollection(roster) {}
+
+// Linux XP2 RVA 0x239ade0
+// Linux XP2 RVA 0x239ae50
+AllianceUnits::~AllianceUnits() = default;
 
 // Linux XP2 RVA 0x239ae80
 void AllianceUnits::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25657c0
-void AllianceUnits::Construct() {
-    /* XP2 assembly
-    0x25657c0: push   r15
-    0x25657c2: push   r14
-    0x25657c4: push   rbx
-    0x25657c5: mov    rbx,rdi
-    0x25657c8: call   1ecd0e0 <GameEffects::Collections::SimpleCollection::SimpleCollection()@plt>
-    0x25657cd: mov    rax,QWORD PTR [rip+0x15a1dac]        # 3b07580 <vtable for GameEffects::Collections::AllianceUnits+0xd6aa0>
-    0x25657d4: add    rax,0x10
-    0x25657d8: mov    QWORD PTR [rbx],rax
-    0x25657db: lea    r14,[rbx+0x58]
-    0x25657df: mov    rdi,r14
-    0x25657e2: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x25657e7: lea    rdi,[rbx+0x68]
-    0x25657eb: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x25657f0: pop    rbx
-    0x25657f1: pop    r14
-    0x25657f3: pop    r15
-    0x25657f5: ret
-    0x25657f6: mov    r15,rax
-    0x25657f9: mov    rdi,r14
-    0x25657fc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2565801: jmp    2565806
-    0x2565803: mov    r15,rax
-    0x2565806: mov    rdi,rbx
-    0x2565809: call   1f5f680 <GameEffects::Collections::SimpleCollection::~SimpleCollection()@plt>
-    0x256580e: mov    rdi,r15
-    0x2565811: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25657c0);
-}
 
 } // namespace c6::modifiers::collections
 

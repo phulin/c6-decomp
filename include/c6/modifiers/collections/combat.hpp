@@ -60,22 +60,20 @@ public:
 };
 
 struct AllianceCombats final : CombatCollection {
-    using CombatCollection::CombatCollection;
+    explicit AllianceCombats(CombatRoster&);
+    AllianceCombats(const AllianceCombats&) = delete;
+    AllianceCombats& operator=(const AllianceCombats&) = delete;
+    ~AllianceCombats() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects&) override;
     bool ObjectRelevant(const Object&) const;
     bool OnInitialize() override;
     void OnCombatProposed(const Object&);
 private:
-    AllianceReference pair_{};
+    Id m_PlayerA = 0, m_PlayerB = 0;
 
 public:
-    // XP2 declaration 0x2399710
-    // XP2 declaration 0x2399780
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25626c0
-    static void Construct();
 };
 
 struct EmergencyCombats final : CombatCollection {

@@ -158,6 +158,29 @@ void dispatch() {
           p.GetCombatInfo(6), "new proposal survives reentrant destruction");
 }
 
+void lifetimes() {
+    Fixture f;
+    auto& proposed = f.proposals.GetCombatProposedEvent();
+    auto factory = f.roster.Factory(1, col::AllianceCombats::GetTypeName());
+    check(factory && !factory->create(f.emergency), "rejected alliance owner");
+    auto collection = std::make_unique<col::AllianceCombats>(f.roster);
+    f.a.owner = 0;
+    auto proposal = std::make_shared<ProposalObject>(StrengthProposal{f.a, nullptr});
+    check(collection->ObjectRelevant(proposal), "initial player IDs are zero");
+    bool release = false;
+    proposed.Subscribe([&](const Object&) { if (release) collection.reset(); });
+    check(collection->Initialize(f.alliance) && !collection->ObjectRelevant(proposal),
+          "alliance replaces the initial IDs");
+    int additions = 0, observed = 0;
+    collection->GetOnItemsAddedOrRemoved().Subscribe([&](const Object&, bool) { ++additions; });
+    proposed.Subscribe([&](const Object&) { ++observed; });
+    proposed.Emit(std::make_shared<ProposalObject>(StrengthProposal{f.b, nullptr}));
+    check(additions == 1 && observed == 1, "alliance receives one proposal");
+    release = true;
+    proposed.Emit(std::make_shared<ProposalObject>(StrengthProposal{f.b, nullptr}));
+    check(!collection && additions == 1 && observed == 2, "release during signal dispatch");
+}
+
 void collections_test() {
     Fixture f;
     col::PlayerCombat p{f.roster};
@@ -254,16 +277,13 @@ int main() try {
     participants();
     objects();
     dispatch();
+    lifetimes();
     collections_test();
     modifier_lifetime();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2399710 AllianceCombats::~AllianceCombats
-// XP2 test 0x2399780 AllianceCombats::~AllianceCombats
-// XP2 test 0x25626c0 AllianceCombats::AllianceCombats
 
 // XP2 test 0x239c240 EmergencyCombats::~EmergencyCombats
 // XP2 test 0x239c2b0 EmergencyCombats::~EmergencyCombats

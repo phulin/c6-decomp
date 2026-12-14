@@ -81,33 +81,29 @@ protected:
 };
 
 struct AllPlayers final : RosterCollection {
-    using RosterCollection::RosterCollection;
+    explicit AllPlayers(Roster&);
+    AllPlayers(const AllPlayers&) = delete;
+    AllPlayers& operator=(const AllPlayers&) = delete;
+    ~AllPlayers() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
 public:
-    // XP2 declaration 0x233e730
-    // XP2 declaration 0x233e7d0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2459290
-    static void Construct();
 };
 
 struct AllUnits final : RosterCollection {
-    using RosterCollection::RosterCollection;
+    explicit AllUnits(Roster&);
+    AllUnits(const AllUnits&) = delete;
+    AllUnits& operator=(const AllUnits&) = delete;
+    ~AllUnits() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
 public:
-    // XP2 declaration 0x233f340
-    // XP2 declaration 0x233f3b0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x245b970
-    static void Construct();
 };
 
 struct MajorPlayers final : RosterCollection {
@@ -224,33 +220,29 @@ public:
 };
 
 struct AllCities final : RosterCollection {
-    using RosterCollection::RosterCollection;
+    explicit AllCities(Roster&);
+    AllCities(const AllCities&) = delete;
+    AllCities& operator=(const AllCities&) = delete;
+    ~AllCities() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
 public:
-    // XP2 declaration 0x2398b60
-    // XP2 declaration 0x2398bd0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2560a10
-    static void Construct();
 };
 
 struct AllDistricts final : RosterCollection {
-    using RosterCollection::RosterCollection;
+    explicit AllDistricts(Roster&);
+    AllDistricts(const AllDistricts&) = delete;
+    AllDistricts& operator=(const AllDistricts&) = delete;
+    ~AllDistricts() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
 
 public:
-    // XP2 declaration 0x2398ea0
-    // XP2 declaration 0x2398f10
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25612e0
-    static void Construct();
 };
 
 struct CityDistricts final : RosterCollection {

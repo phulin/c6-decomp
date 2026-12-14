@@ -22,7 +22,10 @@ struct TradeRoster {
 };
 
 struct AllianceTradeRoutes final : DiplomaticCollection {
-    explicit AllianceTradeRoutes(TradeRoster& roster) : DiplomaticCollection(roster.groups), routes_(roster) {}
+    explicit AllianceTradeRoutes(TradeRoster&);
+    AllianceTradeRoutes(const AllianceTradeRoutes&) = delete;
+    AllianceTradeRoutes& operator=(const AllianceTradeRoutes&) = delete;
+    ~AllianceTradeRoutes() override;
     static std::string_view GetTypeName();
     bool OnInitialize() override;
     bool GetItems(Objects&) override;
@@ -34,12 +37,7 @@ private:
     TradeRoster& routes_;
 
 public:
-    // XP2 declaration 0x239a210
-    // XP2 declaration 0x239a300
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25642e0
-    static void Construct();
 };
 
 struct EmergencyTradeRoutes final : DiplomaticCollection {

@@ -99,6 +99,36 @@ void items(SimpleCollection& c, const Objects& expected) {
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
 
+void lifetimes() {
+    Fixture f;
+    auto& r = f.data;
+    {
+        col::AllianceCities cities{f.groups};
+        col::AllianceDistricts districts{f.groups};
+        col::AlliancePlayers players{f.groups};
+        col::AllianceUnits units{f.groups};
+        check(cities.Initialize(f.pair) && districts.Initialize(f.pair) &&
+              players.Initialize(f.pair) && units.Initialize(f.pair), "bind alliance");
+        check(!r.built.Empty() && !r.city_destroyed.Empty() && !r.constructed.Empty() &&
+              !r.district_destroyed.Empty() && !r.player_destroyed.Empty() &&
+              !r.player_initialized.Empty() && r.revived.Empty() && !r.unit_created.Empty() &&
+              !r.unit_destroyed.Empty(), "alliance event sources");
+    }
+    check(r.built.Empty() && r.city_destroyed.Empty() && r.constructed.Empty() &&
+          r.district_destroyed.Empty() && r.player_destroyed.Empty() &&
+          r.player_initialized.Empty() && r.unit_created.Empty() && r.unit_destroyed.Empty(),
+          "alliance subscriptions released");
+
+    auto trained = f.groups.Factory(1, col::AllianceTrainedUnits::GetTypeName())->create({});
+    check(trained && !r.unit_created.Empty(), "training subscribes without an alliance interface");
+    Events events(*trained);
+    r.unit_created.Emit({object(22), -1}, nullptr);
+    r.unit_created.Emit({object(23), 0}, nullptr);
+    check(events.ids == std::vector<Id>{23}, "training starts with zeroed player IDs");
+    trained.reset();
+    check(r.unit_created.Empty(), "release training subscription");
+}
+
 void factories() {
     Fixture f;
     f.factory<col::AllianceCities>("COLLECTION_ALLIANCE_CITIES", f.pair);
@@ -279,6 +309,7 @@ void player_alliances() {
 } // namespace
 
 int main() try {
+    lifetimes();
     factories();
     alliances();
     emergencies();
@@ -287,26 +318,6 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2399200 AllianceCities::~AllianceCities
-// XP2 test 0x2399270 AllianceCities::~AllianceCities
-// XP2 test 0x2561dc0 AllianceCities::AllianceCities
-
-// XP2 test 0x2399a20 AllianceDistricts::~AllianceDistricts
-// XP2 test 0x2399a90 AllianceDistricts::~AllianceDistricts
-// XP2 test 0x2563120 AllianceDistricts::AllianceDistricts
-
-// XP2 test 0x2399eb0 AlliancePlayers::~AlliancePlayers
-// XP2 test 0x2399f20 AlliancePlayers::~AlliancePlayers
-// XP2 test 0x25639f0 AlliancePlayers::AlliancePlayers
-
-// XP2 test 0x239abd0 AllianceTrainedUnits::~AllianceTrainedUnits
-// XP2 test 0x239ac30 AllianceTrainedUnits::~AllianceTrainedUnits
-// XP2 test 0x2564e20 AllianceTrainedUnits::AllianceTrainedUnits
-
-// XP2 test 0x239ade0 AllianceUnits::~AllianceUnits
-// XP2 test 0x239ae50 AllianceUnits::~AllianceUnits
-// XP2 test 0x25657c0 AllianceUnits::AllianceUnits
 
 // XP2 test 0x239b890 EmergencyCapitalCities::~EmergencyCapitalCities
 // XP2 test 0x239b900 EmergencyCapitalCities::~EmergencyCapitalCities

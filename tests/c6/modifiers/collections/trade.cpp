@@ -145,6 +145,21 @@ struct Events {
     }
 };
 
+void lifetimes() {
+    Fixture f;
+    col::TradeRoster routes{f.groups, f.game};
+    {
+        col::AllianceTradeRoutes collection{routes};
+        check(routes.started.Empty() && routes.preview.Empty() && routes.ended.Empty() &&
+              routes.finalized.Empty() && routes.cleared.Empty(), "no subscriptions before initialize");
+        check(collection.Initialize(f.alliance) && !routes.started.Empty() && !routes.preview.Empty() &&
+              !routes.ended.Empty() && !routes.finalized.Empty() && !routes.cleared.Empty(),
+              "bind all five trade signals");
+    }
+    check(routes.started.Empty() && routes.preview.Empty() && routes.ended.Empty() &&
+          routes.finalized.Empty() && routes.cleared.Empty(), "release all five trade signals");
+}
+
 void route_events() {
     Fixture f;
     Events a(f.allies), e(f.members);
@@ -176,15 +191,12 @@ void route_events() {
 int main() try {
     queries();
     snapshots();
+    lifetimes();
     route_events();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x239a210 AllianceTradeRoutes::~AllianceTradeRoutes
-// XP2 test 0x239a300 AllianceTradeRoutes::~AllianceTradeRoutes
-// XP2 test 0x25642e0 AllianceTradeRoutes::AllianceTradeRoutes
 
 // XP2 test 0x239cf90 EmergencyTradeRoutes::~EmergencyTradeRoutes
 // XP2 test 0x239d080 EmergencyTradeRoutes::~EmergencyTradeRoutes

@@ -90,6 +90,36 @@ void items(SimpleCollection& c, const Objects& expected) {
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
 
+void lifetimes() {
+    Fixture f;
+    auto& r = f.data;
+    {
+        col::AllCities cities{r};
+        col::AllDistricts districts{r};
+        col::AllPlayers players{r};
+        col::AllUnits units{r};
+        check(!cities.GetOwner() && !districts.GetOwner() && !players.GetOwner() && !units.GetOwner() &&
+              r.built.Empty() && r.constructed.Empty() && r.unit_created.Empty() &&
+              r.player_initialized.Empty(), "construction does not subscribe");
+        check(cities.Initialize(f.p.object) && districts.Initialize(f.p.object) &&
+              players.Initialize(f.p.object) && units.Initialize(f.p.object), "bind roster");
+        check(!r.built.Empty() && !r.city_destroyed.Empty() && !r.constructed.Empty() &&
+              !r.district_destroyed.Empty() && !r.player_destroyed.Empty() &&
+              !r.player_initialized.Empty() && !r.revived.Empty() && !r.unit_created.Empty() &&
+              !r.unit_destroyed.Empty(), "all roster connections live");
+        Events events(cities);
+        std::unique_ptr<SimpleCollection> other = std::make_unique<col::AllCities>(r);
+        check(other->Initialize(f.p.object), "second city observer");
+        other.reset();
+        r.built.Emit(f.a, false);
+        check(events.ids == std::vector<Id>{9}, "independent subscriptions survive virtual deletion");
+    }
+    check(r.built.Empty() && r.city_destroyed.Empty() && r.constructed.Empty() &&
+          r.district_destroyed.Empty() && r.player_destroyed.Empty() &&
+          r.player_initialized.Empty() && r.revived.Empty() && r.unit_created.Empty() &&
+          r.unit_destroyed.Empty(), "roster destruction detaches all subscriptions");
+}
+
 void factories() {
     Fixture f;
     const auto& p = f.p.object;
@@ -261,6 +291,7 @@ void streams() {
 
 int main() {
     try {
+        lifetimes();
         factories();
         players();
         cities();
@@ -272,22 +303,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2398b60 AllCities::~AllCities
-// XP2 test 0x2398bd0 AllCities::~AllCities
-// XP2 test 0x2560a10 AllCities::AllCities
-
-// XP2 test 0x2398ea0 AllDistricts::~AllDistricts
-// XP2 test 0x2398f10 AllDistricts::~AllDistricts
-// XP2 test 0x25612e0 AllDistricts::AllDistricts
-
-// XP2 test 0x233e730 AllPlayers::~AllPlayers
-// XP2 test 0x233e7d0 AllPlayers::~AllPlayers
-// XP2 test 0x2459290 AllPlayers::AllPlayers
-
-// XP2 test 0x233f340 AllUnits::~AllUnits
-// XP2 test 0x233f3b0 AllUnits::~AllUnits
-// XP2 test 0x245b970 AllUnits::AllUnits
 
 // XP2 test 0x239b280 CityDistricts::~CityDistricts
 // XP2 test 0x239b2f0 CityDistricts::~CityDistricts

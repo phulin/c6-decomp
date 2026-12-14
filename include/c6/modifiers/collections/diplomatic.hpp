@@ -42,86 +42,76 @@ protected:
 };
 
 struct AllianceCities final : DiplomaticCollection {
-    using DiplomaticCollection::DiplomaticCollection;
+    explicit AllianceCities(DiplomaticRoster&);
+    AllianceCities(const AllianceCities&) = delete;
+    AllianceCities& operator=(const AllianceCities&) = delete;
+    ~AllianceCities() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnCityBuildOrDestroyed(const City& city);
 
 public:
-    // XP2 declaration 0x2399200
-    // XP2 declaration 0x2399270
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2561dc0
-    static void Construct();
 };
 
 struct AllianceDistricts final : DiplomaticCollection {
-    using DiplomaticCollection::DiplomaticCollection;
+    explicit AllianceDistricts(DiplomaticRoster&);
+    AllianceDistricts(const AllianceDistricts&) = delete;
+    AllianceDistricts& operator=(const AllianceDistricts&) = delete;
+    ~AllianceDistricts() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnDistrictBuiltOrDestroyed(const District& d);
 
 public:
-    // XP2 declaration 0x2399a20
-    // XP2 declaration 0x2399a90
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2563120
-    static void Construct();
 };
 
 struct AlliancePlayers final : DiplomaticCollection {
-    using DiplomaticCollection::DiplomaticCollection;
+    explicit AlliancePlayers(DiplomaticRoster&);
+    AlliancePlayers(const AlliancePlayers&) = delete;
+    AlliancePlayers& operator=(const AlliancePlayers&) = delete;
+    ~AlliancePlayers() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame(const Player& player);
 
 public:
-    // XP2 declaration 0x2399eb0
-    // XP2 declaration 0x2399f20
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25639f0
-    static void Construct();
 };
 
 struct AllianceTrainedUnits final : DiplomaticCollection {
-    using DiplomaticCollection::DiplomaticCollection;
+    explicit AllianceTrainedUnits(DiplomaticRoster&);
+    AllianceTrainedUnits(const AllianceTrainedUnits&) = delete;
+    AllianceTrainedUnits& operator=(const AllianceTrainedUnits&) = delete;
+    ~AllianceTrainedUnits() override;
     static std::string_view GetTypeName();
     bool IsStreamingCollection() const override;
     bool OnInitialize() override;
     void OnUnitCreated(const Unit& unit);
     bool GetItems(Objects&) override;
 private:
-    AllianceReference pair_{};
+    AllianceReference pair_{0, 0, 0};
 
 public:
-    // XP2 declaration 0x239abd0
-    // XP2 declaration 0x239ac30
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2564e20
-    static void Construct();
 };
 
 struct AllianceUnits final : DiplomaticCollection {
-    using DiplomaticCollection::DiplomaticCollection;
+    explicit AllianceUnits(DiplomaticRoster&);
+    AllianceUnits(const AllianceUnits&) = delete;
+    AllianceUnits& operator=(const AllianceUnits&) = delete;
+    ~AllianceUnits() override;
     static std::string_view GetTypeName();
     bool GetItems(Objects& out) override;
     bool OnInitialize() override;
     void OnUnitCreatedOrDestroyed();
 
 public:
-    // XP2 declaration 0x239ade0
-    // XP2 declaration 0x239ae50
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25657c0
-    static void Construct();
 };
 
 struct EmergencyCapitalCities final : DiplomaticCollection {
