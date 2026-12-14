@@ -9,11 +9,12 @@ inline bool AttachLayer(const AttachmentBindings& data, GameEffects::ModifierSys
                         Id layer, const std::string& modifier, const ModifierArguments& arguments) {
     const auto& occupants = data.grants.occupants;
     bool attached = false;
-    // Reacquire the span after each synchronous attachment. A modifier may change the layer.
+    // Reacquire the list after each synchronous attachment. A modifier may change the layer.
     for (std::size_t index = 0;; ++index) {
-        const auto units = occupants.GetUnitsByIndex(location, layer);
+        const auto& units = occupants.GetUnitsByIndex(location, layer);
         if (index >= units.size()) break;
-        const auto [owner, id] = units[index];
+        const auto owner = units[index].GetOwner();
+        const auto id = units[index].GetID();
         if (owner == -1 || id == UINT32_MAX) continue;
         const auto player = data.grants.players.find(owner);
         if (player == data.grants.players.end()) continue;
