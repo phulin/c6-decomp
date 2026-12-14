@@ -43,36 +43,18 @@ void Resources::Update(const GameCore::Player::Resources * pkResources, bool bUp
     xp2::unimplemented(0x27e7c10);
 }
 
-// XP2 pending 0x27e7c40
+// Linux XP2 RVA 0x27e7c40
 void Resources::Uninitialize() {
-    /* XP2 assembly
-    0x27e7c40: push   rbx
-    0x27e7c41: mov    rbx,rdi
-    0x27e7c44: lea    rdi,[rbx+0x8]
-    0x27e7c48: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c4d: lea    rdi,[rbx+0x20]
-    0x27e7c51: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c56: lea    rdi,[rbx+0x38]
-    0x27e7c5a: call   1e09de0 <Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c5f: lea    rdi,[rbx+0x50]
-    0x27e7c63: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c68: lea    rdi,[rbx+0x68]
-    0x27e7c6c: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c71: mov    rdi,rbx
-    0x27e7c74: sub    rdi,0xffffffffffffff80
-    0x27e7c78: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c7d: lea    rdi,[rbx+0x98]
-    0x27e7c84: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c89: lea    rdi,[rbx+0xb0]
-    0x27e7c90: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7c95: lea    rdi,[rbx+0xc8]
-    0x27e7c9c: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x27e7ca1: add    rbx,0xe0
-    0x27e7ca8: mov    rdi,rbx
-    0x27e7cab: pop    rbx
-    0x27e7cac: jmp    1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x27e7c40);
+    m_kValues.m_aiResources.clear();
+    m_kValues.m_aiExportedResources.clear();
+    m_kValues.m_aCityResourceAllocation.clear();
+    m_kValues.m_aiReservedResources.clear();
+    m_kValues.m_aAccumulatedResourcePerTurn.clear();
+    m_kValues.m_aImportedResourcePerTurn.clear();
+    m_kValues.m_aBonusResourcePerTurn.clear();
+    m_kValues.m_aUnitResourceDemandPerTurn.clear();
+    m_kValues.m_aPowerResourceDemandPerTurn.clear();
+    m_kValues.m_aiResourceStockpileCap.clear();
 }
 
 // XP2 pending 0x27e7cc0

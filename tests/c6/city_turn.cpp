@@ -797,7 +797,7 @@ void test_granary() {
     CityOperationManager operations{game.turns, 0};
     city_operations::Codec codec{operations, map, {hashes}};
     city_operations::Cache cache{operations, map, queue};
-    cache.player.active = game.turns.players[0].IsTurnActive();
+    cache.player.SetTurnActive(game.turns.players[0].IsTurnActive());
     cache.find = [&](auto id) { return id == owner.id ? &queue : nullptr; };
     cache.broadcast = [&](const auto& packet) { game.context.BroadcastMessage(packet, codec); };
     int refreshes = 0;

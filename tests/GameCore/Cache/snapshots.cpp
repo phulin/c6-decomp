@@ -1,3 +1,8 @@
+#include "GameCore/Cache/Player/EventStream/PlayerEntry.hpp"
+#include "GameCore/Cache/Player/InstanceValues.hpp"
+#include "GameCore/Cache/PlayerResources/EventStream/Entry.hpp"
+#include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
+#include "c6/city_operation_requests.hpp"
 #include "GameCore/Cache/AiGrandStrategic/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerDiplomacy/EventStream/Entry.hpp"
 #include "GameCore/Cache/PlayerGovernors/EventStream/Entry.hpp"
@@ -161,9 +166,153 @@ void strategy() {
     cache.Update(moved, false);
     check(scores.size() == 0 && !cache.GetRecommendedCivics().size(), "replace recommendation arrays");
 }
+
+void player_snapshot() {
+    Player::Instance cache(PlayerTypes{5});
+    Player::Instance invalid(PlayerTypes{-2});
+    check(cache.IsInitialized() && !invalid.IsInitialized() && cache.GetID() == PlayerTypes{5}
+          && !cache.WasEverAlive() && !cache.IsAlive() && !cache.IsAI() && !cache.IsHuman()
+          && cache.GetTeam() == GameCore::TeamTypes{-1}
+          && cache.GetCivilization() == GameCore::CivilizationTypes{-1}, "player constants and defaults");
+    const auto id = cache.GetComponentID();
+    check(id.owner == 5 && id.id == 0 && id.type == 18, "player component");
+    check(cache.GetProperties().empty() && !cache.GetAgendas().size()
+          && !cache.GetAgendaVisibilities().size(), "empty parent collections");
+    check(&cache.GetCities() == &cache.EditCities()
+          && &cache.GetDistricts() == &cache.EditDistricts()
+          && &cache.GetTechs() == &cache.EditTechs()
+          && &cache.GetUnits() == &cache.EditUnits()
+          && &cache.GetCulture() == &cache.EditCulture()
+          && &cache.GetDiplomacy() == &cache.EditDiplomacy()
+          && &cache.GetReligion() == &cache.EditReligion()
+          && &cache.GetResources() == &cache.EditResources()
+          && &cache.GetTrade() == &cache.EditTrade()
+          && &cache.GetTreasury() == &cache.EditTreasury()
+          && &cache.GetWMDs() == &cache.EditWMDs()
+          && &cache.GetImprovements() == &cache.EditImprovements()
+          && &cache.GetStats() == &cache.EditStats()
+          && &cache.GetGreatPeoplePoints() == &cache.EditGreatPeoplePoints()
+          && &cache.GetInfluence() == &cache.EditInfluence()
+          && &cache.GetDiplomaticAI() == &cache.EditDiplomaticAI()
+          && &cache.GetGrandStrategicAI() == &cache.EditGrandStrategicAI()
+          && &cache.GetInfluenceMap() == &cache.EditInfluenceMap()
+          && &cache.GetGovernors() == &cache.EditGovernors()
+          && &cache.GetCities() != &invalid.GetCities(), "owned player child references");
+
+    Player::EventStream::PlayerEntry event;
+    event.m_kVariants = {};
+    event.m_ePlayer = PlayerTypes{9};
+    auto& fields = event.m_kVariants;
+    fields.m_iScore = -73;
+    fields.m_eEra = GameCore::EraTypes{3};
+    fields.m_bIsAlive = fields.m_bIsMajor = fields.m_bIsHuman = true;
+    fields.m_bIsTurnActive = fields.m_bNeedsTurnActiveUpdate = true;
+    fields.m_bIsSimultaneousTurns = true;
+    fields.m_aeAgendas.push_back(GameCore::AgendaTypes{6});
+    fields.m_aeAgendaVisibilities.push_back(GameCore::DiplomaticVisibilityTypes{2});
+    const std::string name(150, 'a');
+    event.m_kProperties[2].Set(name.c_str());
+    event.m_kProperties[5].Set(std::int64_t{-5000000000});
+    auto& nested = event.m_kProperties[7];
+    nested.type = 10;
+    nested.flags = 0x04000000;
+    nested.entries = std::make_shared<Data::TypedVariantMap>();
+    (*nested.entries)[11].Set(17);
+    {
+        auto copy = event;
+        auto moved = std::move(copy);
+        check(moved.m_ePlayer == PlayerTypes{9} && moved.m_kVariants.m_aeAgendas.size() == 1,
+              "move populated player event");
+        cache.Update(moved, false);
+        moved.m_kVariants.m_aeAgendas.clear();
+        moved.m_kProperties.clear();
+    }
+    nested.entries->clear();
+    check(cache.GetID() == PlayerTypes{5} && !cache.WasEverAlive() && cache.IsAlive()
+          && cache.IsMajor() && !cache.IsMinor() && cache.IsHuman() && !cache.IsAI() && !cache.IsFreeCities()
+          && cache.IsTurnActive() && cache.NeedsTurnActiveUpdate() && cache.IsSimultaneousTurns()
+          && cache.GetScore() == -73 && cache.GetEra() == GameCore::EraTypes{3}, "event variant fields");
+    check(cache.GetAgendas().size() == 1 && cache.GetAgendas()[0] == GameCore::AgendaTypes{6}
+          && cache.GetAgendaVisibilities().size() == 1
+          && cache.GetAgendaVisibilities()[0] == GameCore::DiplomaticVisibilityTypes{2}
+          && cache.GetProperties().at(2).AsString() == name
+          && std::int64_t(cache.GetProperties().at(5)) == -5000000000
+          && cache.GetProperties().at(7).AsMap()->at(11).AsInt() == 17, "owned event data");
+
+    PlayerTechs::EventStream::Entry research;
+    research.m_ePlayer = PlayerTypes{5};
+    auto& tech = research.m_kValues;
+    tech.m_kResearchQueue.push_back(GameCore::TechTypes{8});
+    tech.m_kVariants.m_eCurrentResearch = GameCore::TechTypes{8};
+    tech.m_kVariants.m_iTurnsLeft = 12;
+    tech.m_abHasTech.push_back(true);
+    tech.m_abTechRevealed.push_back(false);
+    tech.m_abBoostTriggered.push_back(true);
+    tech.m_abCanTriggerBoost.push_back(false);
+    tech.m_axResearchProgress.push_back({255});
+    tech.m_ScienceYield = ::GameAttribute(true, {777}, {0});
+    research.m_TurnsLeftForTech.push_back(14);
+    cache.EditTechs().Update(research, true);
+    tech.m_kResearchQueue.clear();
+    research.m_TurnsLeftForTech.clear();
+    const auto& snapshot = cache.GetTechs();
+    const GameCore::TechTypes first{0};
+    check(snapshot.HasTech(first) && !snapshot.IsTechRevealed(first)
+          && snapshot.HasBoostBeenTriggered(first) && !snapshot.CanTriggerBoost(first)
+          && snapshot.GetScienceYield().raw == 777 && snapshot.GetResearchProgress(first).raw == 255
+          && snapshot.GetTurnsLeft(first) == 14, "research snapshot");
+    for (const GameCore::TechTypes missing : {GameCore::TechTypes{-1}, GameCore::TechTypes{1}}) {
+        check(!snapshot.HasTech(missing) && !snapshot.IsTechRevealed(missing)
+              && !snapshot.HasBoostBeenTriggered(missing) && !snapshot.CanTriggerBoost(missing)
+              && snapshot.GetResearchProgress(missing).raw == -256 && snapshot.GetTurnsLeft(missing) == -1,
+              "research snapshot bounds");
+    }
+
+    PlayerResources::EventStream::Entry resources;
+    const GameCore::ResourceTypes iron{2};
+    resources.m_kValues.m_aCityResourceAllocation.push_back({7, iron});
+    resources.m_kValues.m_aiResources.push_back(3);
+    cache.EditResources().Update(resources, false);
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> cities;
+    cache.GetResources().GetResourceAllocationCities(iron, cities);
+    PlayerGovernors::EventStream::Entry governors{};
+    governors.m_kValues.m_iGovernorPoints = 5;
+    cache.EditGovernors().Update(governors);
+    PlayerDiplomacy::EventStream::Entry diplomacy{};
+    diplomacy.m_kValues.m_sAlliancePointTooltips[63] = name;
+    diplomacy.m_kValues.m_iSpyCapacity = 8;
+    cache.EditDiplomacy().Update(diplomacy, true);
+
+    event.m_kVariants = {};
+    fields.m_bIsMinor = fields.m_bIsFreeCities = true;
+    event.m_kProperties.clear();
+    event.m_kProperties[42].Set(8);
+    cache.Update(event, true);
+    check(cache.IsMinor() && cache.IsFreeCities() && !cache.IsMajor() && !cache.IsTurnActive()
+          && !cache.GetAgendas().size() && !cache.GetAgendaVisibilities().size()
+          && cache.GetProperties().size() == 1 && cache.GetProperties().at(42).AsInt() == 8,
+          "replace event data");
+    check(cities.size() == 1 && cities[0] == 7 && cache.GetGovernors().GetGovernorPoints() == 5
+          && cache.GetTechs().GetResearchQueue().size() == 1
+          && cache.GetTechs().GetResearchQueue()[0] == GameCore::TechTypes{8}, "independent child events");
+    const auto* treasury = &cache.GetTreasury();
+    cache.Uninitialize();
+    cache.Uninitialize();
+    cache.GetResources().GetResourceAllocationCities(iron, cities);
+    check(cache.IsInitialized() && cache.IsMinor() && cache.GetProperties().size() == 1
+          && &cache.GetTreasury() == treasury && cities.size() == 0
+          && !cache.GetTechs().GetResearchQueue().size() && cache.GetTechs().GetTurnsLeft() == 12
+          && cache.GetTechs().GetResearchingTech() == GameCore::TechTypes{8}
+          && cache.GetGovernors().GetGovernorPoints() == 0 && cache.GetDiplomacy().GetSpyCapacity() == 8,
+          "selective child reset preserves parent and passive values");
+    cache.EditResources().Update(resources, true);
+    cache.GetResources().GetResourceAllocationCities(iron, cities);
+    check(cities.size() == 1 && cities[0] == 7, "reuse children before destruction");
+}
 } // namespace
 
 int main() {
+    player_snapshot();
     diplomacy();
     governors();
     strategy();

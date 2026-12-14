@@ -2,7 +2,6 @@
 
 // XP2 test 0x27ea490 Stats::Initialize
 // XP2 test 0x27ea4a0 Stats::Update
-// XP2 test 0x27ea510 Stats::Uninitialize
 // XP2 test 0x27ea520 Stats::Fill
 // XP2 test 0x27ea670 Stats::GetHasRevivedPlayer
 // XP2 test 0x27ea700 Stats::GetTourismToolTip

@@ -25,7 +25,6 @@ public:
     void Initialize(const GameCore::Player::Improvements * pkPlayerImprovements);
     // XP2 declaration 0x27dca00
     void Update(const GameCore::Player::Improvements * pkPlayerImprovements, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27dca10
     void Uninitialize();
     // XP2 declaration 0x27dca20
     // DWARF: static void Fill(const GameCore::Player::Improvements * pkPlayerImprovements, GameCore::Cache::Player::Improvements::Values & kValues);

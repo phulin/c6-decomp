@@ -62,13 +62,8 @@ void Trade::Update(const GameCore::Player::Trade * pkTrade, bool bUpdateChildObj
     xp2::unimplemented(0x27eedd0);
 }
 
-// XP2 pending 0x27eee50
-void Trade::Uninitialize() {
-    /* XP2 assembly
-    0x27eee50: ret
-    */
-    xp2::unimplemented(0x27eee50);
-}
+// Linux XP2 RVA 0x27eee50
+void Trade::Uninitialize() {}
 
 // XP2 pending 0x27eee60
 void Trade::Fill(const GameCore::Player::Trade * pkTrade, GameCore::PlayerTrade::Reflection::Variants1 * pkBuffer) {

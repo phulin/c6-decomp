@@ -2,7 +2,6 @@
 
 // XP2 test 0x27e7c00 Resources::Initialize
 // XP2 test 0x27e7c10 Resources::Update
-// XP2 test 0x27e7c40 Resources::Uninitialize
 // XP2 test 0x27e7cc0 Resources::Check
 // XP2 test 0x27e7d20 Resources::Fill
 // XP2 test 0x27e7ec0 Resources::GetResourceAmount

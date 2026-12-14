@@ -33,18 +33,12 @@ public:
 
     const ResearchQueue & GetResearchQueue() const;
     int GetTurnsLeft() const;
-    // XP2 declaration 0x27a8b40
     bool HasTech(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27a8be0
-    GameCore::FixedPoint GetScienceYield() const;
+    c6::FixedPointT<8> GetScienceYield() const;
     GameCore::TechTypes GetResearchingTech() const;
-    // XP2 declaration 0x27a8e50
-    GameCore::FixedPoint GetResearchProgress(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27a8ea0
+    c6::FixedPointT<8> GetResearchProgress(GameCore::TechTypes eTech) const;
     bool HasBoostBeenTriggered(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27a8ee0
     bool CanTriggerBoost(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27a8f20
     bool IsTechRevealed(GameCore::TechTypes eTech) const;
     Techs(GameCore::Cache::Player::Instance * pkPlayer);
     ~Techs();
@@ -52,7 +46,6 @@ public:
     void Initialize(const GameCore::Player::Techs * pkTechs, bool bInitailizeChildObjects);
     // XP2 declaration 0x27ec630
     void Update(const GameCore::Player::Techs * pkTechs, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27ec6a0
     void Uninitialize();
     // XP2 declaration 0x27ec6b0
     // DWARF: static void Check(const GameCore::Player::Techs * pkTechs, const GameCore::Cache::Player::Techs::Values & kValues);
@@ -63,7 +56,6 @@ public:
     // XP2 declaration 0x27ec950
     // DWARF: static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::__1::vector<int, std::__1::allocator<int> > & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
     static void GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::vector<int> & rTurnsLeftForTech, GameCore::FixedPoint xScienceYield);
-    // XP2 declaration 0x27ec9d0
     void Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27eca90
     // DWARF: std::__1::string GetScienceYieldToolTip() const;
@@ -74,7 +66,6 @@ public:
     bool IsResearchingTech(GameCore::TechTypes eTech) const;
     // XP2 declaration 0x27ecb10
     int GetResearchCost(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27ecb40
     int GetTurnsLeft(GameCore::TechTypes eTech) const;
     // XP2 declaration 0x27ecb70
     bool CanResearch(GameCore::TechTypes eTech) const;

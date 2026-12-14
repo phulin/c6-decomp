@@ -15,7 +15,6 @@ public:
     void Initialize(const GameCore::Player::Stats * pkStats, bool bInitializeChildObjects);
     // XP2 declaration 0x27ea4a0
     void Update(const GameCore::Player::Stats * pkStats, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27ea510
     void Uninitialize();
     // XP2 declaration 0x27ea520
     static void Fill(const GameCore::Player::Stats * pkStats, GameCore::PlayerStats::Reflection::Variants1 * pkBuffer);

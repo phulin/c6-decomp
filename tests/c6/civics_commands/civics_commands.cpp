@@ -152,7 +152,7 @@ struct Fixture {
 
 void eligibility() {
     Fixture f;
-    f.cache.turn.active = false;
+    f.cache.turn.SetTurnActive(false);
     f.definitions.obsolete = {{0, 1}};
     check(!f.cache.IsPolicyObsolete(0) && !f.cache.IsPolicyObsolete(discipline) &&
           !f.cache.IsPolicyObsolete(8) && !f.cache.IsPolicyObsolete(0xffffffff), "unknown or current policy");
@@ -211,10 +211,10 @@ void archived() {
 void requests() {
     Fixture f;
     auto& cache = f.cache;
-    cache.turn.active = false;
+    cache.turn.SetTurnActive(false);
     check(!cache.RequestEnactPolicy(0, 0) && !cache.RequestClearSlot(0) && !cache.RequestPolicyChanges({}, {})
           && !cache.RequestChangeGovernment(1) && !f.queue.HasPendingMessages(), "cached inactive");
-    cache.turn.active = true;
+    cache.turn.SetTurnActive(true);
     check(!cache.RequestEnactPolicy(autocracy, 0) && !cache.RequestChangeGovernment(urban)
           && !f.queue.HasPendingMessages(), "unknown definitions");
     check(cache.RequestEnactPolicy(discipline, 0), "known locked policy broadcast");

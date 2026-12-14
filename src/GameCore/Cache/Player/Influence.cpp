@@ -50,13 +50,8 @@ void Influence::Update(const GameCore::Player::Influence * pkInfluence, bool bUp
     xp2::unimplemented(0x27de5e0);
 }
 
-// XP2 pending 0x27de630
-void Influence::Uninitialize() {
-    /* XP2 assembly
-    0x27de630: ret
-    */
-    xp2::unimplemented(0x27de630);
-}
+// Linux XP2 RVA 0x27de630
+void Influence::Uninitialize() {}
 
 // XP2 pending 0x27de640
 void Influence::Fill(const GameCore::Player::Influence * pkInfluence, GameCore::PlayerInfluence::Reflection::Variants1 * pkBuffer) {

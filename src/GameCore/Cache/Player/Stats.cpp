@@ -57,13 +57,8 @@ void Stats::Update(const GameCore::Player::Stats * pkStats, bool bUpdateChildObj
     xp2::unimplemented(0x27ea4a0);
 }
 
-// XP2 pending 0x27ea510
-void Stats::Uninitialize() {
-    /* XP2 assembly
-    0x27ea510: ret
-    */
-    xp2::unimplemented(0x27ea510);
-}
+// Linux XP2 RVA 0x27ea510
+void Stats::Uninitialize() {}
 
 // XP2 pending 0x27ea520
 void Stats::Fill(const GameCore::Player::Stats * pkStats, GameCore::PlayerStats::Reflection::Variants1 * pkBuffer) {

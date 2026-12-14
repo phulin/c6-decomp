@@ -33,7 +33,6 @@ public:
     void Initialize(const GameCore::Player::Resources * pkResources, bool bInitailizeChildObjects);
     // XP2 declaration 0x27e7c10
     void Update(const GameCore::Player::Resources * pkResources, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27e7c40
     void Uninitialize();
     // XP2 declaration 0x27e7cc0
     // DWARF: static void Check(const GameCore::Player::Resources * pkResources, const GameCore::Cache::Player::Resources::Values & kValues);

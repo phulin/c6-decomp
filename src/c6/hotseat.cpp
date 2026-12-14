@@ -778,7 +778,7 @@ void GameSession::Hotseat::inspect_policies(Id id, std::ostream& out) {
 void GameSession::Hotseat::build(Id id, Hash city, Hash building) {
     require(context.PlayerDecisionReady(id));
     auto& cache = capitals.at(id).cache;
-    cache.player.active = turns.players[id].IsTurnActive();
+    cache.player.SetTurnActive(turns.players[id].IsTurnActive());
     const BuildFields fields{{0xb5361112, building}};
     const auto type = CityBuildOperation::hash;
     // The preview tests missing research. Execution alone can discard an

@@ -15,7 +15,6 @@ public:
     void Initialize(const GameCore::AI::InfluenceMap * pkMap);
     // XP2 declaration 0x2708720
     void Update(const GameCore::AI::InfluenceMap * pkInfluenceMap, bool bSyncCheck);
-    // XP2 declaration 0x2708810
     void Uninitialize();
     // DWARF: void Update(const GameCore::Cache::AI::InfluenceMap::ShortArray & kArray);
     void Update(const ShortArray & kArray);

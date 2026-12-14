@@ -131,13 +131,8 @@ void Treasury::Update(const GameCore::Player::Treasury * pkTreasury, bool bUpdat
     xp2::unimplemented(0x27f0c20);
 }
 
-// XP2 pending 0x27f0e00
-void Treasury::Uninitialize() {
-    /* XP2 assembly
-    0x27f0e00: ret
-    */
-    xp2::unimplemented(0x27f0e00);
-}
+// Linux XP2 RVA 0x27f0e00
+void Treasury::Uninitialize() {}
 
 // XP2 pending 0x27f0e10
 void Treasury::Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer) {

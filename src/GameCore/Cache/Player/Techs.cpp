@@ -1,5 +1,7 @@
 #include "GameCore/Cache/Player/Techs.hpp"
 
+#include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
+
 namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27a8b00
@@ -12,46 +14,15 @@ int Techs::GetTurnsLeft() const {
     return m_kValues.m_kVariants.m_iTurnsLeft;
 }
 
-// XP2 pending 0x27a8b40
+// Linux XP2 RVA 0x27a8b40
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27a8b40: push   rbp
-    0x27a8b41: push   rbx
-    0x27a8b42: push   rax
-    0x27a8b43: mov    ebp,esi
-    0x27a8b45: mov    rbx,rdi
-    0x27a8b48: add    rbx,0x8
-    0x27a8b4c: mov    rdi,rbx
-    0x27a8b4f: call   1e6e4b0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27a8b54: cmp    eax,ebp
-    0x27a8b56: jbe    27a8b6b
-    0x27a8b58: movsxd rsi,ebp
-    0x27a8b5b: mov    rdi,rbx
-    0x27a8b5e: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27a8b63: cmp    BYTE PTR [rax],0x0
-    0x27a8b66: setne  al
-    0x27a8b69: jmp    27a8b6d
-    0x27a8b6b: xor    eax,eax
-    0x27a8b6d: add    rsp,0x8
-    0x27a8b71: pop    rbx
-    0x27a8b72: pop    rbp
-    0x27a8b73: ret
-    */
-    xp2::unimplemented(0x27a8b40);
+    const auto index = static_cast<unsigned>(eTech);
+    return index < m_kValues.m_abHasTech.size() && m_kValues.m_abHasTech[index];
 }
 
-// XP2 pending 0x27a8be0
-GameCore::FixedPoint Techs::GetScienceYield() const {
-    /* XP2 assembly
-    0x27a8be0: push   rbx
-    0x27a8be1: mov    rbx,rdi
-    0x27a8be4: add    rsi,0x98
-    0x27a8beb: call   1f54110 <GameAttribute::Value() const@plt>
-    0x27a8bf0: mov    rax,rbx
-    0x27a8bf3: pop    rbx
-    0x27a8bf4: ret
-    */
-    xp2::unimplemented(0x27a8be0);
+// Linux XP2 RVA 0x27a8be0
+c6::FixedPointT<8> Techs::GetScienceYield() const {
+    return m_kValues.m_ScienceYield.Value();
 }
 
 // Linux XP2 RVA 0x27a8d50
@@ -59,121 +30,29 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
     return m_kValues.m_kVariants.m_eCurrentResearch;
 }
 
-// XP2 pending 0x27a8e50
-GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27a8e50: push   rbp
-    0x27a8e51: push   r14
-    0x27a8e53: push   rbx
-    0x27a8e54: mov    ebp,edx
-    0x27a8e56: mov    rbx,rsi
-    0x27a8e59: mov    r14,rdi
-    0x27a8e5c: add    rbx,0x68
-    0x27a8e60: mov    rdi,rbx
-    0x27a8e63: call   1f57860 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27a8e68: cmp    eax,ebp
-    0x27a8e6a: jbe    27a8e84
-    0x27a8e6c: movsxd rsi,ebp
-    0x27a8e6f: mov    rdi,rbx
-    0x27a8e72: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27a8e77: mov    rdi,r14
-    0x27a8e7a: mov    rsi,rax
-    0x27a8e7d: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27a8e82: jmp    27a8e91
-    0x27a8e84: mov    esi,0xffffffff
-    0x27a8e89: mov    rdi,r14
-    0x27a8e8c: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27a8e91: mov    rax,r14
-    0x27a8e94: pop    rbx
-    0x27a8e95: pop    r14
-    0x27a8e97: pop    rbp
-    0x27a8e98: ret
-    */
-    xp2::unimplemented(0x27a8e50);
+// Linux XP2 RVA 0x27a8e50
+c6::FixedPointT<8> Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
+    const auto index = static_cast<unsigned>(eTech);
+    if (index >= m_kValues.m_axResearchProgress.size()) return {-256};
+    return m_kValues.m_axResearchProgress[index];
 }
 
-// XP2 pending 0x27a8ea0
+// Linux XP2 RVA 0x27a8ea0
 bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27a8ea0: push   rbp
-    0x27a8ea1: push   rbx
-    0x27a8ea2: push   rax
-    0x27a8ea3: mov    ebp,esi
-    0x27a8ea5: mov    rbx,rdi
-    0x27a8ea8: add    rbx,0x38
-    0x27a8eac: mov    rdi,rbx
-    0x27a8eaf: call   1e6e4b0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27a8eb4: cmp    eax,ebp
-    0x27a8eb6: jbe    27a8ecb
-    0x27a8eb8: movsxd rsi,ebp
-    0x27a8ebb: mov    rdi,rbx
-    0x27a8ebe: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27a8ec3: cmp    BYTE PTR [rax],0x0
-    0x27a8ec6: setne  al
-    0x27a8ec9: jmp    27a8ecd
-    0x27a8ecb: xor    eax,eax
-    0x27a8ecd: add    rsp,0x8
-    0x27a8ed1: pop    rbx
-    0x27a8ed2: pop    rbp
-    0x27a8ed3: ret
-    */
-    xp2::unimplemented(0x27a8ea0);
+    const auto index = static_cast<unsigned>(eTech);
+    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abBoostTriggered[index];
 }
 
-// XP2 pending 0x27a8ee0
+// Linux XP2 RVA 0x27a8ee0
 bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27a8ee0: push   rbp
-    0x27a8ee1: push   rbx
-    0x27a8ee2: push   rax
-    0x27a8ee3: mov    ebp,esi
-    0x27a8ee5: mov    rbx,rdi
-    0x27a8ee8: lea    rdi,[rbx+0x38]
-    0x27a8eec: call   1e6e4b0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27a8ef1: cmp    eax,ebp
-    0x27a8ef3: jbe    27a8f0c
-    0x27a8ef5: add    rbx,0x50
-    0x27a8ef9: movsxd rsi,ebp
-    0x27a8efc: mov    rdi,rbx
-    0x27a8eff: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27a8f04: cmp    BYTE PTR [rax],0x0
-    0x27a8f07: setne  al
-    0x27a8f0a: jmp    27a8f0e
-    0x27a8f0c: xor    eax,eax
-    0x27a8f0e: add    rsp,0x8
-    0x27a8f12: pop    rbx
-    0x27a8f13: pop    rbp
-    0x27a8f14: ret
-    */
-    xp2::unimplemented(0x27a8ee0);
+    const auto index = static_cast<unsigned>(eTech);
+    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abCanTriggerBoost[index];
 }
 
-// XP2 pending 0x27a8f20
+// Linux XP2 RVA 0x27a8f20
 bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27a8f20: push   rbp
-    0x27a8f21: push   rbx
-    0x27a8f22: push   rax
-    0x27a8f23: mov    ebp,esi
-    0x27a8f25: mov    rbx,rdi
-    0x27a8f28: add    rbx,0x20
-    0x27a8f2c: mov    rdi,rbx
-    0x27a8f2f: call   1e6e4b0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x27a8f34: cmp    eax,ebp
-    0x27a8f36: jbe    27a8f4b
-    0x27a8f38: movsxd rsi,ebp
-    0x27a8f3b: mov    rdi,rbx
-    0x27a8f3e: call   1e68000 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x27a8f43: cmp    BYTE PTR [rax],0x0
-    0x27a8f46: setne  al
-    0x27a8f49: jmp    27a8f4d
-    0x27a8f4b: xor    eax,eax
-    0x27a8f4d: add    rsp,0x8
-    0x27a8f51: pop    rbx
-    0x27a8f52: pop    rbp
-    0x27a8f53: ret
-    */
-    xp2::unimplemented(0x27a8f20);
+    const auto index = static_cast<unsigned>(eTech);
+    return index < m_kValues.m_abTechRevealed.size() && m_kValues.m_abTechRevealed[index];
 }
 
 // Linux XP2 RVA 0x27ec5d0
@@ -230,13 +109,9 @@ void Techs::Update(const GameCore::Player::Techs * pkTechs, bool bUpdateChildObj
     xp2::unimplemented(0x27ec630);
 }
 
-// XP2 pending 0x27ec6a0
+// Linux XP2 RVA 0x27ec6a0
 void Techs::Uninitialize() {
-    /* XP2 assembly
-    0x27ec6a0: sub    rdi,0xffffffffffffff80
-    0x27ec6a4: jmp    1e463a0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x27ec6a0);
+    m_kValues.m_kResearchQueue.clear();
 }
 
 // XP2 pending 0x27ec6b0
@@ -482,61 +357,18 @@ void Techs::GetTurnsLeftForTechs(const GameCore::Player::Techs * pkTechs, std::v
     xp2::unimplemented(0x27ec950);
 }
 
-// XP2 pending 0x27ec9d0
-void Techs::Update(const GameCore::Cache::PlayerTechs::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x27ec9d0: push   r15
-    0x27ec9d2: push   r14
-    0x27ec9d4: push   r12
-    0x27ec9d6: push   rbx
-    0x27ec9d7: push   rax
-    0x27ec9d8: mov    r14,rsi
-    0x27ec9db: mov    rbx,rdi
-    0x27ec9de: lea    r15,[r14+0x8]
-    0x27ec9e2: sub    rsi,0xffffffffffffff80
-    0x27ec9e6: lea    r12,[rbx+0x8]
-    0x27ec9ea: sub    rdi,0xffffffffffffff80
-    0x27ec9ee: call   1e8ce00 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27ec9f3: mov    rax,QWORD PTR [r14+0xf8]
-    0x27ec9fa: mov    QWORD PTR [rbx+0xf8],rax
-    0x27eca01: lea    rsi,[r14+0x38]
-    0x27eca05: lea    rdi,[rbx+0x38]
-    0x27eca09: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27eca0e: lea    rsi,[r14+0x50]
-    0x27eca12: lea    rdi,[rbx+0x50]
-    0x27eca16: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27eca1b: mov    rdi,r12
-    0x27eca1e: mov    rsi,r15
-    0x27eca21: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27eca26: lea    rsi,[r14+0x20]
-    0x27eca2a: lea    rdi,[rbx+0x20]
-    0x27eca2e: call   1ef5aa0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27eca33: lea    rsi,[r14+0x68]
-    0x27eca37: lea    rdi,[rbx+0x68]
-    0x27eca3b: call   1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x27eca40: lea    rsi,[r14+0x98]
-    0x27eca47: lea    rdi,[rbx+0x98]
-    0x27eca4e: call   1edb2b0 <GameAttribute::operator=(GameAttribute const&)@plt>
-    0x27eca53: cmp    rbx,r14
-    0x27eca56: je     27eca80
-    0x27eca58: add    rbx,0x100
-    0x27eca5f: mov    rsi,QWORD PTR [r14+0x100]
-    0x27eca66: mov    rdx,QWORD PTR [r14+0x108]
-    0x27eca6d: mov    rdi,rbx
-    0x27eca70: add    rsp,0x8
-    0x27eca74: pop    rbx
-    0x27eca75: pop    r12
-    0x27eca77: pop    r14
-    0x27eca79: pop    r15
-    0x27eca7b: jmp    1edaed0 <std::__1::enable_if<__is_forward_iterator<int*>::value&&is_constructible<int, std::__1::iterator_traits<int*>::reference>::value, void>::type std::__1::vector<int, std::__1::allocator<int> >::assign<int*>(int*, int*)@plt>
-    0x27eca80: add    rsp,0x8
-    0x27eca84: pop    rbx
-    0x27eca85: pop    r12
-    0x27eca87: pop    r14
-    0x27eca89: pop    r15
-    0x27eca8b: ret
-    */
-    xp2::unimplemented(0x27ec9d0);
+// Linux XP2 RVA 0x27ec9d0
+void Techs::Update(const PlayerTechs::EventStream::Entry& event, bool) {
+    const auto& values = event.m_kValues;
+    m_kValues.m_kResearchQueue = values.m_kResearchQueue;
+    m_kValues.m_kVariants = values.m_kVariants;
+    m_kValues.m_abBoostTriggered = values.m_abBoostTriggered;
+    m_kValues.m_abCanTriggerBoost = values.m_abCanTriggerBoost;
+    m_kValues.m_abHasTech = values.m_abHasTech;
+    m_kValues.m_abTechRevealed = values.m_abTechRevealed;
+    m_kValues.m_axResearchProgress = values.m_axResearchProgress;
+    m_kValues.m_ScienceYield = values.m_ScienceYield;
+    m_TurnsLeftForTech = event.m_TurnsLeftForTech;
 }
 
 // XP2 pending 0x27eca90
@@ -625,23 +457,11 @@ int Techs::GetResearchCost(GameCore::TechTypes eTech) const {
     xp2::unimplemented(0x27ecb10);
 }
 
-// XP2 pending 0x27ecb40
+// Linux XP2 RVA 0x27ecb40
 int Techs::GetTurnsLeft(GameCore::TechTypes eTech) const {
-    /* XP2 assembly
-    0x27ecb40: mov    eax,0xffffffff
-    0x27ecb45: test   esi,esi
-    0x27ecb47: js     27ecb6c
-    0x27ecb49: mov    rcx,QWORD PTR [rdi+0x108]
-    0x27ecb50: sub    rcx,QWORD PTR [rdi+0x100]
-    0x27ecb57: shr    rcx,0x2
-    0x27ecb5b: cmp    ecx,esi
-    0x27ecb5d: jle    27ecb6c
-    0x27ecb5f: movsxd rax,esi
-    0x27ecb62: mov    rcx,QWORD PTR [rdi+0x100]
-    0x27ecb69: mov    eax,DWORD PTR [rcx+rax*4]
-    0x27ecb6c: ret
-    */
-    xp2::unimplemented(0x27ecb40);
+    const auto index = static_cast<int>(eTech);
+    if (index < 0 || index >= static_cast<int>(m_TurnsLeftForTech.size())) return -1;
+    return m_TurnsLeftForTech[index];
 }
 
 // XP2 pending 0x27ecb70

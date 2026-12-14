@@ -31,13 +31,8 @@ void Improvements::Update(const GameCore::Player::Improvements * pkPlayerImprove
     xp2::unimplemented(0x27dca00);
 }
 
-// XP2 pending 0x27dca10
-void Improvements::Uninitialize() {
-    /* XP2 assembly
-    0x27dca10: ret
-    */
-    xp2::unimplemented(0x27dca10);
-}
+// Linux XP2 RVA 0x27dca10
+void Improvements::Uninitialize() {}
 
 // XP2 pending 0x27dca20
 void Improvements::Fill(const GameCore::Player::Improvements * pkPlayerImprovements, Improvements::Values & kValues) {

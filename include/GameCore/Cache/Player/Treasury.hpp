@@ -16,7 +16,6 @@ public:
     void Initialize(const GameCore::Player::Treasury * pkTreasury, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f0c20
     void Update(const GameCore::Player::Treasury * pkTreasury, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27f0e00
     void Uninitialize();
     // XP2 declaration 0x27f0e10
     static void Fill(const GameCore::Player::Treasury * pkTreasury, GameCore::PlayerTreasury::Reflection::Variants1 * pkBuffer);

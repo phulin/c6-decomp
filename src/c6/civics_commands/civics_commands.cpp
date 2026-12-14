@@ -127,110 +127,110 @@ void Message::Execute(const World& world) const {
 
 // Linux XP2 RVA 0x27ca960
 bool Cache::RequestEnactPolicy(Hash value, Id slot) const {
-    const auto& rules = world.Get(turn.owner).context.rules;
+    const auto& rules = world.Get(turn.Owner()).context.rules;
     const auto policy = rules.GetPolicyIndex(value);
     if (policy == -1 || !turn.IsTurnActive()) return false;
-    broadcast(Message{turn.owner, Command::enact_policy, policy, slot});
+    broadcast(Message{turn.Owner(), Command::enact_policy, policy, slot});
     return true;
 }
 
 // Linux XP2 RVA 0x27ca9f0
 bool Cache::RequestPolicyChanges(const std::vector<Id>& clear, const std::vector<SlotValuePair>& assign) const {
     if (!turn.IsTurnActive()) return false;
-    broadcast(Message{turn.owner, Command::multi_policy_change, clear, assign});
+    broadcast(Message{turn.Owner(), Command::multi_policy_change, clear, assign});
     return true;
 }
 
 // Linux XP2 RVA 0x27caa70
 bool Cache::RequestClearSlot(Id slot) const {
     if (!turn.IsTurnActive()) return false;
-    broadcast(Message{turn.owner, Command::clear_policy_slot, slot, -1});
+    broadcast(Message{turn.Owner(), Command::clear_policy_slot, slot, -1});
     return true;
 }
 
 // Linux XP2 RVA 0x27cad00
 bool Cache::RequestChangeGovernment(Hash value) const {
-    const auto& rules = world.Get(turn.owner).context.rules;
+    const auto& rules = world.Get(turn.Owner()).context.rules;
     const auto government = rules.GetGovernmentIndex(value);
     if (government == -1 || !turn.IsTurnActive()) return false;
-    broadcast(Message{turn.owner, Command::change_government, government, -1});
+    broadcast(Message{turn.Owner(), Command::change_government, government, -1});
     return true;
 }
 
 // Linux XP2 RVA 0x27ca7f0
 bool Cache::IsPolicyObsolete(Hash value) const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     const auto id = target.context.rules.GetPolicyIndex(value);
     return id != -1 && target.state.IsPolicyObsolete(target.context, id);
 }
 
 // Linux XP2 RVA 0x27cab40
 bool Cache::CanSlotPolicy(Hash value, Id slot) const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     const auto id = target.context.rules.GetPolicyIndex(value);
     return id != -1 && target.state.CanSlotPolicy(target.context, id, slot);
 }
 
 // Linux XP2 RVA 0x27cabf0
 Id Cache::GetAnarchyTurns(Id government) const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     return target.state.GetAnarchyTurns(target.context.rules, government);
 }
 
 // Linux XP2 RVA 0x27cac20
 Id Cache::GetAnarchyEndTurn() const {
-    return world.Get(turn.owner).state.GetAnarchyEndTurn();
+    return world.Get(turn.Owner()).state.GetAnarchyEndTurn();
 }
 
 // Linux XP2 RVA 0x27cac80
 bool Cache::CanChangeGovernment(Hash value) const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     const auto id = target.context.rules.GetGovernmentIndex(value);
     return id != -1 && target.state.CanChangeGovernment(target.context, id);
 }
 
 // Linux XP2 RVA 0x27cacd0
 bool Cache::CanChangeGovernmentAtAll() const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     return target.state.CanChangeGovernmentAtAll(target.context);
 }
 
 // Linux XP2 RVA 0x27cae20
 bool Cache::CanProgress(Id civic) const {
     if (civic == -1) return false;
-    const auto& c = world.Get(turn.owner).context;
+    const auto& c = world.Get(turn.Owner()).context;
     return c.player.CanProgress(c.culture, civic);
 }
 
 // Linux XP2 RVA 0x27cae50
 bool Cache::CivicCompletedThisTurn() const {
-    return world.Get(turn.owner).context.player.CivicCompletedThisTurn();
+    return world.Get(turn.Owner()).context.player.CivicCompletedThisTurn();
 }
 
 // Linux XP2 RVA 0x27cae80
 Id Cache::GetCivicCompletedThisTurn() const {
-    return world.Get(turn.owner).context.player.GetCivicCompletedThisTurn();
+    return world.Get(turn.Owner()).context.player.GetCivicCompletedThisTurn();
 }
 
 // Linux XP2 RVA 0x27caeb0
 bool Cache::CivicUnlocksGovernment(Id civic) const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     return target.state.CivicUnlocksGovernment(target.context.rules, civic);
 }
 
 // Linux XP2 RVA 0x27caee0
 bool Cache::PolicyChangeMade() const {
-    return world.Get(turn.owner).state.PolicyChangeMade(world.turns.turn);
+    return world.Get(turn.Owner()).state.PolicyChangeMade(world.turns.turn);
 }
 
 // Linux XP2 RVA 0x27caf10
 bool Cache::GovernmentChangeMade() const {
-    return world.Get(turn.owner).state.GovernmentChangeMade(world.turns.turn);
+    return world.Get(turn.Owner()).state.GovernmentChangeMade(world.turns.turn);
 }
 
 // Linux XP2 RVA 0x27caf40
 Id Cache::GetCostToUnlockPolicies() const {
-    const auto& target = world.Get(turn.owner);
+    const auto& target = world.Get(turn.Owner());
     auto context = target.context;
     context.turn = world.turns.turn;
     return target.state.GetCostToUnlockPolicies(context);
@@ -238,12 +238,12 @@ Id Cache::GetCostToUnlockPolicies() const {
 
 // Linux XP2 RVA 0x27caf70
 bool Cache::GovernmentChangeConsidered() const {
-    return world.Get(turn.owner).context.player.GovernmentChangeConsidered();
+    return world.Get(turn.Owner()).context.player.GovernmentChangeConsidered();
 }
 
 // Linux XP2 RVA 0x27cafa0
 void Cache::SetGovernmentChangeConsidered(bool value) {
-    const auto id = turn.owner;
+    const auto id = turn.Owner();
     auto& turns = world.turns;
     world.Get(id).context.player.SetGovernmentChangeConsidered(value, [&] {
         turns.UpdateEndTurnBlockingState(id, world.effects);

@@ -182,7 +182,7 @@ void dispatch() {
     check(reports.events == std::vector<Hash>{1234, Hash(start_observer_mode), 0},
           "handler, report and blocking despite inactive owner");
 
-    player.active = true;
+    player.SetTurnActive(true);
     reports.events.clear();
     sent.clear();
     c6::research::GameTechs techs;

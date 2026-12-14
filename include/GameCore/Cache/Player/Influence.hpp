@@ -13,7 +13,6 @@ public:
     void Initialize(const GameCore::Player::Influence * pkInfluence, bool bInitializeChildObjects);
     // XP2 declaration 0x27de5e0
     void Update(const GameCore::Player::Influence * pkInfluence, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27de630
     void Uninitialize();
     // XP2 declaration 0x27de640
     static void Fill(const GameCore::Player::Influence * pkInfluence, GameCore::PlayerInfluence::Reflection::Variants1 * pkBuffer);

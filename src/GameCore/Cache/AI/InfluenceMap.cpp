@@ -96,13 +96,8 @@ void InfluenceMap::Update(const GameCore::AI::InfluenceMap * pkInfluenceMap, boo
     xp2::unimplemented(0x2708720);
 }
 
-// XP2 pending 0x2708810
-void InfluenceMap::Uninitialize() {
-    /* XP2 assembly
-    0x2708810: ret
-    */
-    xp2::unimplemented(0x2708810);
-}
+// Linux XP2 RVA 0x2708810
+void InfluenceMap::Uninitialize() {}
 
 // Linux XP2 RVA 0x2708820
 void InfluenceMap::Update(const InfluenceMap::ShortArray& kArray) {

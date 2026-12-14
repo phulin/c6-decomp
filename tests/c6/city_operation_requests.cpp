@@ -193,7 +193,7 @@ void dispatch() {
     RequestCityOperation(cache, 0, city, build, edit);
     check(calls == "s" && messages.front().request.mode == BuildInsertMode::remove_front,
           "context accepts build for player who can unready");
-    cache.player.active = true;
+    cache.player.SetTurnActive(true);
     api.Request(0, city + 1, build, edit);
     api.Request(0, city, build, {});
     api.Request(0, city, build, edit);
@@ -238,47 +238,10 @@ int main() {
     }
 }
 
-// XP2 test 0x2706370 Instance::WasEverAlive
-// XP2 test 0x27063a0 Instance::GetID
-// XP2 test 0x27796d0 Instance::IsAlive
-// XP2 test 0x278a400 Instance::IsMajor
-// XP2 test 0x278a410 Instance::IsHuman
-// XP2 test 0x279b5a0 Instance::GetTeam
-// XP2 test 0x279b930 Instance::GetComponentID
-// XP2 test 0x279b950 Instance::GetScore
-// XP2 test 0x279b960 Instance::GetEra
-// XP2 test 0x279b970 Instance::IsMinor
-// XP2 test 0x279b980 Instance::IsAI
-// XP2 test 0x279e580 Instance::GetAgendas
-// XP2 test 0x279e630 Instance::GetProperties
-// XP2 test 0x27e2300 Instance::Instance
-// XP2 test 0x27e23f0 Instance::~Instance
 // XP2 test 0x27e2430 Instance::Initialize
 // XP2 test 0x27e2750 Instance::Fill
 // XP2 test 0x27e2790 Instance::Fill
-// XP2 test 0x27e28d0 Instance::EditCities
-// XP2 test 0x27e28e0 Instance::EditDistricts
-// XP2 test 0x27e28f0 Instance::EditUnits
-// XP2 test 0x27e2900 Instance::EditTechs
-// XP2 test 0x27e2910 Instance::EditCulture
-// XP2 test 0x27e2920 Instance::EditDiplomacy
-// XP2 test 0x27e2930 Instance::EditDiplomaticAI
-// XP2 test 0x27e2940 Instance::EditGrandStrategicAI
-// XP2 test 0x27e2950 Instance::EditReligion
-// XP2 test 0x27e2960 Instance::EditResources
-// XP2 test 0x27e2970 Instance::EditTrade
-// XP2 test 0x27e2980 Instance::EditTreasury
-// XP2 test 0x27e2990 Instance::EditWMDs
-// XP2 test 0x27e29a0 Instance::EditImprovements
-// XP2 test 0x27e29b0 Instance::EditStats
-// XP2 test 0x27e29c0 Instance::EditGreatPeoplePoints
-// XP2 test 0x27e29d0 Instance::EditInfluence
-// XP2 test 0x27e29e0 Instance::EditInfluenceMap
-// XP2 test 0x27e29f0 Instance::EditGovernors
-// XP2 test 0x27e2a00 Instance::Uninitialize
-// XP2 test 0x27e2b40 Instance::IsInitialized
 // XP2 test 0x27e2b50 Instance::Update
-// XP2 test 0x27e2f00 Instance::Update
 // XP2 test 0x27e2f40 Instance::IsBarbarian
 // XP2 test 0x27e2f80 Instance::GetYieldRate
 // XP2 test 0x27e2fe0 Instance::GetCategoryScore
@@ -288,30 +251,6 @@ int main() {
 // XP2 test 0x27e3150 Instance::GetFavorPerTurnToolTip
 // XP2 test 0x27e31f0 Instance::GetFavorEnteringCongress
 // XP2 test 0x27e3220 Instance::IsTurnActiveComplete
-// XP2 test 0x27e32a0 Instance::GetCities
-// XP2 test 0x27e32b0 Instance::GetDistricts
-// XP2 test 0x27e32c0 Instance::GetTechs
-// XP2 test 0x27e32d0 Instance::GetResources
-// XP2 test 0x27e32e0 Instance::GetCulture
-// XP2 test 0x27e32f0 Instance::GetDiplomacy
-// XP2 test 0x27e3300 Instance::GetDiplomaticAI
-// XP2 test 0x27e3310 Instance::GetGrandStrategicAI
-// XP2 test 0x27e3320 Instance::GetReligion
-// XP2 test 0x27e3330 Instance::GetTrade
-// XP2 test 0x27e3340 Instance::GetTreasury
-// XP2 test 0x27e3350 Instance::GetUnits
-// XP2 test 0x27e3360 Instance::GetWMDs
-// XP2 test 0x27e3370 Instance::GetImprovements
-// XP2 test 0x27e3380 Instance::GetStats
-// XP2 test 0x27e3390 Instance::GetGreatPeoplePoints
-// XP2 test 0x27e33a0 Instance::GetInfluence
-// XP2 test 0x27e33b0 Instance::GetInfluenceMap
-// XP2 test 0x27e33c0 Instance::GetGovernors
-// XP2 test 0x280edf0 Instance::IsFreeCities
-// XP2 test 0x28134a0 Instance::GetAgendaVisibilities
-// XP2 test 0x2c8d230 Instance::GetCivilization
-// XP2 test 0x2c8d240 Instance::IsSimultaneousTurns
-// XP2 test 0x2c8d250 Instance::NeedsTurnActiveUpdate
 
 // XP2 test 0x2c7be60 CityOperations::operator delete
 // XP2 test 0x2c7be70 CityOperations::operator new

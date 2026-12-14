@@ -25,11 +25,10 @@ namespace GameCore::Cache::Player {
 
 class InstanceValues {
 public:
-    // XP2 declaration 0x27e2060
-    InstanceValues(GameCore::Cache::Player::Instance * pkParent);
-    // XP2 declaration 0x27e33e0
+    InstanceValues(Instance* parent);
     ~InstanceValues();
 private:
+    friend Instance;
     GameCore::Cache::Player::Cities m_kCities;  // 0x0
     GameCore::Cache::Player::Districts m_kDistricts;  // 0x40
     GameCore::Cache::Player::Techs m_kTechs;  // 0x80

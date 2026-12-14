@@ -2,6 +2,9 @@
 
 #include "xp2/types.hpp"
 #include "c6/production.hpp"
+#include "Data/typed_variant.hpp"
+#include "GameCore/Player/Reflection/Constants1.hpp"
+#include "GameCore/Player/Reflection/Variants1.hpp"
 
 #include <functional>
 #include <iosfwd>
@@ -12,96 +15,62 @@
 namespace c6 {
 
 struct CachedTurn {
-    const Processor& turns;
-    std::int32_t owner;
-    bool active = false;
+    explicit CachedTurn(GameCore::PlayerTypes id);
+    ~CachedTurn();
+    CachedTurn(const CachedTurn&) = delete;
+    CachedTurn& operator=(const CachedTurn&) = delete;
+
+    CachedTurn(const Processor& processor, std::int32_t owner, bool active = false);
+    void SetTurnActive(bool active) { m_kVariant.m_bIsTurnActive = active; }
+    std::int32_t Owner() const { return static_cast<std::int32_t>(GetID()); }
     [[nodiscard]] bool IsTurnActive() const;
     [[nodiscard]] bool CanUnreadyTurn() const;
 
 public:
-    // XP2 declaration 0x2706370
     bool WasEverAlive() const;
-    // XP2 declaration 0x27063a0
     GameCore::PlayerTypes GetID() const;
-    // XP2 declaration 0x27796d0
     bool IsAlive() const;
-    // XP2 declaration 0x278a400
     bool IsMajor() const;
-    // XP2 declaration 0x278a410
     bool IsHuman() const;
-    // XP2 declaration 0x279b5a0
     GameCore::TeamTypes GetTeam() const;
-    // XP2 declaration 0x279b930
     GameCore::Cache::Player::PlayerID GetComponentID() const;
-    // XP2 declaration 0x279b950
     int GetScore() const;
-    // XP2 declaration 0x279b960
     GameCore::EraTypes GetEra() const;
-    // XP2 declaration 0x279b970
     bool IsMinor() const;
-    // XP2 declaration 0x279b980
     bool IsAI() const;
-    // XP2 declaration 0x279e580
     // DWARF: const Types::Vector<GameCore::AgendaTypes, Types::LinearAlloc::Default<1, 0> > & GetAgendas() const;
-    const std::vector<GameCore::AgendaTypes> & GetAgendas() const;
-    // XP2 declaration 0x279e630
+    const ::Types::Vector<GameCore::AgendaTypes, ::Types::LinearAlloc::Default<1, 0>>& GetAgendas() const;
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
     const ::Data::TypedVariantMap & GetProperties() const;
-    // XP2 declaration 0x27e2300
-    static void Construct(GameCore::PlayerTypes eID);
-    // XP2 declaration 0x27e23f0
-    void Destruct();
     // XP2 declaration 0x27e2430
     void Initialize(const GameCore::Player::Instance * pkPlayer, bool bInitializeChildObjects);
     // XP2 declaration 0x27e2750
     static void Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Constants1 * pkData);
     // XP2 declaration 0x27e2790
     static void Fill(const GameCore::Player::Instance * pkPlayer, GameCore::Player::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    // XP2 declaration 0x27e28d0
     GameCore::Cache::Player::Cities & EditCities();
-    // XP2 declaration 0x27e28e0
     GameCore::Cache::Player::Districts & EditDistricts();
-    // XP2 declaration 0x27e28f0
     GameCore::Cache::Player::Units & EditUnits();
-    // XP2 declaration 0x27e2900
     GameCore::Cache::Player::Techs & EditTechs();
-    // XP2 declaration 0x27e2910
     GameCore::Cache::Player::Culture & EditCulture();
-    // XP2 declaration 0x27e2920
     GameCore::Cache::Player::Diplomacy & EditDiplomacy();
-    // XP2 declaration 0x27e2930
     GameCore::Cache::AI::Diplomatic & EditDiplomaticAI();
-    // XP2 declaration 0x27e2940
     GameCore::Cache::AI::GrandStrategic & EditGrandStrategicAI();
-    // XP2 declaration 0x27e2950
     GameCore::Cache::Player::Religion & EditReligion();
-    // XP2 declaration 0x27e2960
     GameCore::Cache::Player::Resources & EditResources();
-    // XP2 declaration 0x27e2970
     GameCore::Cache::Player::Trade & EditTrade();
-    // XP2 declaration 0x27e2980
     GameCore::Cache::Player::Treasury & EditTreasury();
-    // XP2 declaration 0x27e2990
     GameCore::Cache::Player::WMDs & EditWMDs();
-    // XP2 declaration 0x27e29a0
     GameCore::Cache::Player::Improvements & EditImprovements();
-    // XP2 declaration 0x27e29b0
     GameCore::Cache::Player::Stats & EditStats();
-    // XP2 declaration 0x27e29c0
     GameCore::Cache::Player::GreatPeoplePoints & EditGreatPeoplePoints();
-    // XP2 declaration 0x27e29d0
     GameCore::Cache::Player::Influence & EditInfluence();
-    // XP2 declaration 0x27e29e0
     GameCore::Cache::AI::InfluenceMap & EditInfluenceMap();
-    // XP2 declaration 0x27e29f0
     GameCore::Cache::Player::Governors & EditGovernors();
-    // XP2 declaration 0x27e2a00
     void Uninitialize();
-    // XP2 declaration 0x27e2b40
     bool IsInitialized() const;
     // XP2 declaration 0x27e2b50
     void Update(const GameCore::Player::Instance * pkPlayer, bool bUpdateChildObjects, bool bSyncCheck);
-    // XP2 declaration 0x27e2f00
     void Update(const GameCore::Cache::Player::EventStream::PlayerEntry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27e2f40
     bool IsBarbarian() const;
@@ -122,55 +91,38 @@ public:
     int GetFavorEnteringCongress() const;
     // XP2 declaration 0x27e3220
     bool IsTurnActiveComplete() const;
-    // XP2 declaration 0x27e32a0
     const GameCore::Cache::Player::Cities & GetCities() const;
-    // XP2 declaration 0x27e32b0
     const GameCore::Cache::Player::Districts & GetDistricts() const;
-    // XP2 declaration 0x27e32c0
     const GameCore::Cache::Player::Techs & GetTechs() const;
-    // XP2 declaration 0x27e32d0
     const GameCore::Cache::Player::Resources & GetResources() const;
-    // XP2 declaration 0x27e32e0
     const GameCore::Cache::Player::Culture & GetCulture() const;
-    // XP2 declaration 0x27e32f0
     const GameCore::Cache::Player::Diplomacy & GetDiplomacy() const;
-    // XP2 declaration 0x27e3300
     const GameCore::Cache::AI::Diplomatic & GetDiplomaticAI() const;
-    // XP2 declaration 0x27e3310
     const GameCore::Cache::AI::GrandStrategic & GetGrandStrategicAI() const;
-    // XP2 declaration 0x27e3320
     const GameCore::Cache::Player::Religion & GetReligion() const;
-    // XP2 declaration 0x27e3330
     const GameCore::Cache::Player::Trade & GetTrade() const;
-    // XP2 declaration 0x27e3340
     const GameCore::Cache::Player::Treasury & GetTreasury() const;
-    // XP2 declaration 0x27e3350
     const GameCore::Cache::Player::Units & GetUnits() const;
-    // XP2 declaration 0x27e3360
     const GameCore::Cache::Player::WMDs & GetWMDs() const;
-    // XP2 declaration 0x27e3370
     const GameCore::Cache::Player::Improvements & GetImprovements() const;
-    // XP2 declaration 0x27e3380
     const GameCore::Cache::Player::Stats & GetStats() const;
-    // XP2 declaration 0x27e3390
     const GameCore::Cache::Player::GreatPeoplePoints & GetGreatPeoplePoints() const;
-    // XP2 declaration 0x27e33a0
     const GameCore::Cache::Player::Influence & GetInfluence() const;
-    // XP2 declaration 0x27e33b0
     const GameCore::Cache::AI::InfluenceMap & GetInfluenceMap() const;
-    // XP2 declaration 0x27e33c0
     const GameCore::Cache::Player::Governors & GetGovernors() const;
-    // XP2 declaration 0x280edf0
     bool IsFreeCities() const;
-    // XP2 declaration 0x28134a0
     // DWARF: const Types::Vector<GameCore::DiplomaticVisibilityTypes, Types::LinearAlloc::Default<1, 0> > & GetAgendaVisibilities() const;
-    const std::vector<GameCore::DiplomaticVisibilityTypes> & GetAgendaVisibilities() const;
-    // XP2 declaration 0x2c8d230
+    const ::Types::Vector<GameCore::DiplomaticVisibilityTypes, ::Types::LinearAlloc::Default<1, 0>>& GetAgendaVisibilities() const;
     GameCore::CivilizationTypes GetCivilization() const;
-    // XP2 declaration 0x2c8d240
     bool IsSimultaneousTurns() const;
-    // XP2 declaration 0x2c8d250
     bool NeedsTurnActiveUpdate() const;
+
+private:
+    GameCore::Player::Reflection::Constants1 m_kConstant;
+    GameCore::Player::Reflection::Variants1 m_kVariant;
+    ::Data::TypedVariantMap m_kProperties;
+    GameCore::Cache::Player::InstanceValues* m_pkValues;
+    const Processor* turns = nullptr;
 };
 
 namespace city_operations {

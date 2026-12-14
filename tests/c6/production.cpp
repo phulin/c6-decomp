@@ -1174,7 +1174,7 @@ void CheckRecordedGranary() {
     pottery = true;
     c6::Map map{44, 26, true, false};
     c6::city_operations::Cache cache{manager, map, queue};
-    cache.player.active = true;
+    cache.player.SetTurnActive(true);
     cache.find = [&](auto id) { return id == city.key.id ? &queue : nullptr; };
     int updates = 0;
     cache.update_blocking = [&](int owner) { Check(owner == 0, "Granary owner"); ++updates; };
