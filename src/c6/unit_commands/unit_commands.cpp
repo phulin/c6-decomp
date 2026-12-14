@@ -124,7 +124,10 @@ struct Unbound final : BaseHandler {
 };
 }
 
+bool RegisterHeroCommand(Manager&, HeroCommands&, Hash);
+
 bool Manager::RegisterBound(Hash hash, bool expansion) {
+    if (worlds.heroes && RegisterHeroCommand(*this, *worlds.heroes, hash)) return true;
     if (auto* state = worlds.dismissal) {
         switch (hash) {
         case dismissal_commands::delete_unit: dismissal_commands::Delete::Register(*this, *state); return true;

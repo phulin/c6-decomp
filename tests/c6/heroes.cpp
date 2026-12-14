@@ -750,7 +750,6 @@ int main() {
 // XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
 // XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
 // XP2 test 0x2658c00 HeroesManager::IsHeroUnitSpawnAtHolySite
-// XP2 test 0x2659c60 HeroesManager::CanStartCommand
 // XP2 test 0x265a680 HeroTrackingData::HeroTrackingData
 // XP2 test 0x265a700 HeroTrackingData::~HeroTrackingData
 // XP2 test 0x265a630 PlayerHeroesTrackingData::PlayerHeroesTrackingData

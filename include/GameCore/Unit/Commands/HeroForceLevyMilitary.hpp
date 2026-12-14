@@ -7,24 +7,18 @@ namespace GameCore::Unit::Commands {
 
 class HeroForceLevyMilitary : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    // XP2 declaration 0x2d85e90
-    static void Register();
-    // XP2 declaration 0x2d85f10
-    static GameCore::Unit::Commands::HeroForceLevyMilitary * Create();
-    // XP2 declaration 0x2d85f80
-    static void Construct();
-    // XP2 declaration 0x2d85fd0
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
+    static void Register(c6::unit_commands::Manager& registry, HeroCommands& state);
+    static std::unique_ptr<HeroForceLevyMilitary> Create(HeroCommands& state);
+    explicit HeroForceLevyMilitary(HeroCommands& state);
+    bool CanStart(const Actor& actor, const Command& command, bool preview, Values* results) override;
 protected:
-    // XP2 declaration 0x2d861b0
-    bool CanLevyPlayerMilitary(GameCore::PlayerTypes eMyPlayer, GameCore::PlayerTypes eSubjectPlayer, GameCore::Unit::Commands::ResultsType * pkResults) const;
+    bool CanLevyPlayerMilitary(int owner, int minor, Values* results) const;
 public:
-    // XP2 declaration 0x2d86390
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    void Start(Actor& actor, const Command& command) override;
     // XP2 declaration 0x2d864f0
+    using HeroBaseHandler::MakeRequest;
     static GameCore::Unit::Commands::Request MakeRequest();
-    // XP2 declaration 0x2d86540
-    virtual ~HeroForceLevyMilitary();
+    ~HeroForceLevyMilitary() override;
 };
 
 } // namespace GameCore::Unit::Commands

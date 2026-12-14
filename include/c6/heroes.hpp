@@ -260,8 +260,13 @@ public:
     // XP2 declaration 0x2658c00
     bool IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const;
     bool TryAddHeroArtifactToBuilding(const Unit* unit);
-    // XP2 declaration 0x2659c60
-    static bool CanStartCommand(const uint32_t uiCommandHash, const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
+    struct ClassCommand {
+        Int hero;
+        std::uint32_t hash;
+        std::optional<bool> passive{};
+    };
+    std::vector<ClassCommand> commands{};
+    [[nodiscard]] bool CanStartCommand(std::uint32_t hash, const Unit*, std::uint32_t activity) const;
 };
 
 // The creation and destruction signals use the persistent roster component.

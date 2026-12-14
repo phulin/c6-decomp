@@ -2602,93 +2602,14 @@ bool Manager::IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes eUnitType) const {
     ::xp2::unimplemented(0x2658c00);
 }
 
-// XP2 pending 0x2659c60
-bool Manager::CanStartCommand(const uint32_t uiCommandHash, const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults) {
-    /* XP2 assembly
-    0x2659c60: push   rbp
-    0x2659c61: push   r15
-    0x2659c63: push   r14
-    0x2659c65: push   r12
-    0x2659c67: push   rbx
-    0x2659c68: sub    rsp,0x10
-    0x2659c6c: mov    rbx,rsi
-    0x2659c6f: mov    r15d,edi
-    0x2659c72: test   rbx,rbx
-    0x2659c75: je     2659d17
-    0x2659c7b: mov    rdi,rbx
-    0x2659c7e: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x2659c83: test   al,al
-    0x2659c85: jne    2659d17
-    0x2659c8b: mov    rdi,rbx
-    0x2659c8e: call   1fa4020 <GameCore::Unit::IInstance::IsHuman() const@plt>
-    0x2659c93: test   al,al
-    0x2659c95: je     2659ca6
-    0x2659c97: mov    rdi,rbx
-    0x2659c9a: call   1ea3730 <GameCore::Unit::CInstance::GetActivityType() const@plt>
-    0x2659c9f: cmp    eax,0x6b25012e
-    0x2659ca4: jne    2659d17
-    0x2659ca6: mov    rdi,rbx
-    0x2659ca9: call   1f09dc0 <GameCore::Unit::Instance::GetHero() const@plt>
-    0x2659cae: mov    rbx,rax
-    0x2659cb1: mov    rdi,rbx
-    0x2659cb4: call   1e947c0 <GameCore::Unit::Hero::IsHero() const@plt>
-    0x2659cb9: test   al,al
-    0x2659cbb: je     2659d17
-    0x2659cbd: mov    rdi,rbx
-    0x2659cc0: call   1e361b0 <GameCore::Unit::Hero::GetClassDefinition() const@plt>
-    0x2659cc5: mov    r14,rax
-    0x2659cc8: call   1ebc670 <GameCore::Definitions::GetHeroClassUnitCommandDefinitions()@plt>
-    0x2659ccd: mov    rbx,rax
-    0x2659cd0: mov    rdi,rbx
-    0x2659cd3: call   1e48470 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassUnitCommand>::begin() const@plt>
-    0x2659cd8: mov    rbp,rax
-    0x2659cdb: mov    rdi,rbx
-    0x2659cde: call   1f63970 <GameCore::Definition::DefinitionCollection<GameCore::Definition::HeroClassUnitCommand>::end() const@plt>
-    0x2659ce3: mov    r12,rax
-    0x2659ce6: cmp    rbp,r12
-    0x2659ce9: je     2659d17
-    0x2659ceb: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2659cf0: mov    rbx,QWORD PTR [rbp+0x0]
-    0x2659cf4: mov    rdi,rbx
-    0x2659cf7: call   1f1c790 <GameCore::Definition::HeroClassUnitCommand::GetUnitCommandTypeHash() const@plt>
-    0x2659cfc: cmp    eax,r15d
-    0x2659cff: jne    2659d0e
-    0x2659d01: mov    rdi,rbx
-    0x2659d04: call   1f65f30 <GameCore::Definition::HeroClassUnitCommand::GetHeroClassReference() const@plt>
-    0x2659d09: cmp    rax,r14
-    0x2659d0c: je     2659d26
-    0x2659d0e: add    rbp,0x8
-    0x2659d12: cmp    r12,rbp
-    0x2659d15: jne    2659cf0
-    0x2659d17: xor    eax,eax
-    0x2659d19: add    rsp,0x10
-    0x2659d1d: pop    rbx
-    0x2659d1e: pop    r12
-    0x2659d20: pop    r14
-    0x2659d22: pop    r15
-    0x2659d24: pop    rbp
-    0x2659d25: ret
-    0x2659d26: lea    rbp,[rsp+0x8]
-    0x2659d2b: mov    rdi,rbp
-    0x2659d2e: mov    rsi,rbx
-    0x2659d31: call   1ed8cb0 <GameCore::Definition::HeroClassUnitCommand::IsPassive() const@plt>
-    0x2659d36: mov    rdi,rbp
-    0x2659d39: call   1e6fe30 <GameCore::Optional<bool>::IsValid() const@plt>
-    0x2659d3e: mov    ecx,eax
-    0x2659d40: mov    al,0x1
-    0x2659d42: test   cl,cl
-    0x2659d44: je     2659d19
-    0x2659d46: mov    rbp,rsp
-    0x2659d49: mov    rdi,rbp
-    0x2659d4c: mov    rsi,rbx
-    0x2659d4f: call   1ed8cb0 <GameCore::Definition::HeroClassUnitCommand::IsPassive() const@plt>
-    0x2659d54: mov    rdi,rbp
-    0x2659d57: call   1e752d0 <GameCore::Optional<bool>::Get()@plt>
-    0x2659d5c: cmp    BYTE PTR [rax],0x0
-    0x2659d5f: sete   al
-    0x2659d62: jmp    2659d19
-    */
-    ::xp2::unimplemented(0x2659c60);
+// Linux XP2 RVA 0x2659c60
+bool Manager::CanStartCommand(std::uint32_t hash, const Unit* unit, std::uint32_t activity) const {
+    if (!unit || unit->operations.IsDelayedDeath() ||
+        (human.contains(unit->owner) && activity != skip_turn::awake) ||
+        unit->hero_class == -1 || !classes.contains(unit->hero_class)) return false;
+    for (const auto& row : commands)
+        if (row.hash == hash && row.hero == unit->hero_class) return !row.passive.value_or(false);
+    return false;
 }
 
 // XP2 pending 0x265a680

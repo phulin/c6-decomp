@@ -7,20 +7,15 @@ namespace GameCore::Unit::Commands {
 
 class HeroDestroyDevelopment : public GameCore::Unit::Commands::HeroBaseHandler {
 public:
-    // XP2 declaration 0x2d85800
-    static void Register();
-    // XP2 declaration 0x2d85880
-    static GameCore::Unit::Commands::HeroDestroyDevelopment * Create();
-    // XP2 declaration 0x2d858f0
-    static void Construct();
-    // XP2 declaration 0x2d85940
-    virtual bool CanStart(const GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kRequest, bool bIsExclusionTest, GameCore::Unit::Commands::ResultsType * pkResults);
-    // XP2 declaration 0x2d85c00
-    virtual void Start(GameCore::Unit::Instance * pkUnit, const GameCore::Unit::Commands::Command & kCommand);
+    static void Register(c6::unit_commands::Manager& registry, HeroCommands& state);
+    static std::unique_ptr<HeroDestroyDevelopment> Create(HeroCommands& state);
+    explicit HeroDestroyDevelopment(HeroCommands& state);
+    bool CanStart(const Actor& actor, const Command& command, bool preview, Values* results) override;
+    void Start(Actor& actor, const Command& command) override;
     // XP2 declaration 0x2d85e20
+    using HeroBaseHandler::MakeRequest;
     static GameCore::Unit::Commands::Request MakeRequest();
-    // XP2 declaration 0x2d85e70
-    virtual ~HeroDestroyDevelopment();
+    ~HeroDestroyDevelopment() override;
 };
 
 } // namespace GameCore::Unit::Commands

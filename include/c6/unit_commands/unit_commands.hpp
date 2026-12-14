@@ -189,6 +189,7 @@ struct Manager : public components::Component {
         religious_actions::Rules* religious = nullptr;
         trade_operations::World* trade = nullptr;
         ranged_operations::World* ranged = nullptr;
+        struct HeroCommands* heroes = nullptr;
     } worlds;
 
     void Initialize() override;
