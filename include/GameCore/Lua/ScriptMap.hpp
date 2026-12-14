@@ -7,6 +7,7 @@
 
 #include <array>
 #include <map>
+#include <span>
 
 namespace c6::climate { struct Manager; }
 namespace c6::map_turn { struct FloodSettings; }
@@ -15,6 +16,7 @@ namespace c6::district_placement { struct World; }
 namespace c6::modifiers::events { struct Objects; }
 
 namespace c6 { struct Rebase; }
+namespace c6::ranged_operations { struct Actor; }
 namespace c6::unit_lifetime { struct Manager; }
 namespace c6::unit_upgrade { struct Manager; }
 
@@ -43,6 +45,9 @@ struct ScriptMapBindings {
 
     // Shared, read-only snapshot for non-gameplay Lua states.
     const c6::climate::Manager* cachedClimate = nullptr;
+
+    // Anti-air modifiers live on the active ranged actors.
+    std::span<c6::ranged_operations::Actor* const> rangedActors{};
 
     c6::plot_views::Instance* PlotView(const c6::Map::Plot* plot) {
         if (!plot) return nullptr;

@@ -11,13 +11,9 @@ public:
     // Linux XP2 RVA 0x2ce6660
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
 protected:
-    // XP2 declaration 0x2ce6670
     static int32_t lGetLevel(lua_State * L);
-    // XP2 declaration 0x2ce6680
     static int32_t lGetAlbumSales(lua_State * L);
-    // XP2 declaration 0x2ce6690
     static int32_t lIsMaxLevel(lua_State * L);
-    // XP2 declaration 0x2ce66a0
     static int32_t lIsMaxPromotions(lua_State * L);
 public:
     // Linux XP2 RVA 0x2ce67f0

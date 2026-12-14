@@ -1,13 +1,58 @@
-#include "GameCore/Reporting/Event/functions.hpp"
-#include "c6/unit_lifetime/unit_lifetime.hpp"
-#include "GameCore/Lua/Utility/functions.hpp"
-#include "c6/initialization/starting_grants.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/IUnit.hpp"
-#include "GameCore/Lua/IUnitExperience.hpp"
 #include "GameCore/Lua/IUnitAbility.hpp"
+#include "GameCore/Lua/IUnitExperience.hpp"
+#include "GameCore/Lua/IUnitGreatPerson.hpp"
+#include "GameCore/Lua/IUnitReligion.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
+#include "GameCore/Lua/Utility/functions.hpp"
+#include "GameCore/Reporting/Event/functions.hpp"
+#include "GameCore/Types/functions.hpp"
+#include "c6/builder/builder.hpp"
+#include "c6/formation_commands/formation_commands.hpp"
+#include "c6/fortify/fortify.hpp"
+#include "c6/harvest/harvest.hpp"
+#include "c6/heroes.hpp"
+#include "c6/initialization/starting_grants.hpp"
+#include "c6/ranged_operations/ranged_operations.hpp"
+#include "c6/rebase.hpp"
+#include "c6/religious_actions/religious_actions.hpp"
+#include "c6/unit_lifetime/unit_lifetime.hpp"
+#include "c6/unit_state/unit_state.hpp"
 
 namespace GameCore::Lua {
+
+namespace {
+int operationHash(lua_State* L, int index) {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Unit operation definitions are unavailable.");
+    return int(Types::GetHash(UnitOperationTypes(index)));
+}
+
+auto& movement(lua_State* L, const Unit::Instance& unit) {
+    return unitGrants(L).players.at(unit.owner).movement;
+}
+
+const auto* formation(lua_State* L, const Unit::Instance& unit) {
+    return movement(L, unit).GetFormation(unit.id);
+}
+
+c6::stats::Unit combatView(lua_State* L, const Unit::Instance& unit) {
+    const auto& moving = movement(L, unit).units.at(unit.id);
+    return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
+            unit.hero_ranged_modifier, 0, unit.levied, unit.military_formation == -1};
+}
+
+const c6::skip_turn::Manager& orders(lua_State* L, const Unit::Instance& unit) {
+    auto& services = ScriptMapBindings::Get(L).rebases;
+    const auto it = services.find(unit.owner);
+    auto* member = it != services.end() && it->second
+        ? it->second->Find(c6::unit_lifetime::GetComponentID(unit)) : nullptr;
+    if (!member || !member->manager || &member->manager->operations != &unit.operations)
+        luaL_error(L, "Unit operations are not bound to this unit.");
+    return *member->manager;
+}
+} // namespace
 
 // Linux XP2 RVA 0x2ce1050
 void IUnit::PushMethods(lua_State* L, int t) {
@@ -131,24 +176,11 @@ int32_t IUnit::lGetOwner(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce1df0
-int32_t IUnit::lGetOriginalOwner(lua_State * L) {
-    /* XP2 assembly
-    0x2ce1df0: push   rbx
-    0x2ce1df1: mov    rbx,rdi
-    0x2ce1df4: mov    esi,0x1
-    0x2ce1df9: mov    edx,0x1
-    0x2ce1dfe: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce1e03: mov    rdi,rax
-    0x2ce1e06: call   1f7e020 <GameCore::Unit::IInstance::GetOriginalOwner() const@plt>
-    0x2ce1e0b: mov    rdi,rbx
-    0x2ce1e0e: mov    esi,eax
-    0x2ce1e10: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce1e15: mov    eax,0x1
-    0x2ce1e1a: pop    rbx
-    0x2ce1e1b: ret
-    */
-    xp2::unimplemented(0x2ce1df0);
+// Linux XP2 RVA 0x2ce1df0
+int32_t IUnit::lGetOriginalOwner(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, movement(L, *unit).units.at(unit->id).GetOriginalOwner());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce1e20
@@ -219,45 +251,20 @@ int32_t IUnit::lGetMovesRemaining(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce2050
-int32_t IUnit::lGetName(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2050: push   rbx
-    0x2ce2051: mov    rbx,rdi
-    0x2ce2054: mov    esi,0x1
-    0x2ce2059: mov    edx,0x1
-    0x2ce205e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2063: mov    rcx,QWORD PTR [rax]
-    0x2ce2066: mov    rdi,rax
-    0x2ce2069: call   QWORD PTR [rcx+0x30]
-    0x2ce206c: mov    rdi,rbx
-    0x2ce206f: mov    rsi,rax
-    0x2ce2072: call   1f91d40 <lua_pushstring(lua_State*, char const*)@plt>
-    0x2ce2077: mov    eax,0x1
-    0x2ce207c: pop    rbx
-    0x2ce207d: ret
-    */
-    xp2::unimplemented(0x2ce2050);
+// Linux XP2 RVA 0x2ce2050
+int32_t IUnit::lGetName(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return luaL_error(L, "Unit definitions are unavailable.");
+    lua_pushstring(L, unit->GetName());
+    return 1;
 }
 
-// XP2 pending 0x2ce2080
-int32_t IUnit::lGetDomain(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2080: push   rbx
-    0x2ce2081: mov    rbx,rdi
-    0x2ce2084: mov    esi,0x1
-    0x2ce2089: mov    edx,0x1
-    0x2ce208e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2093: mov    rdi,rax
-    0x2ce2096: call   1f59500 <GameCore::Unit::CInstance::GetDomain() const@plt>
-    0x2ce209b: mov    rdi,rbx
-    0x2ce209e: mov    esi,eax
-    0x2ce20a0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce20a5: mov    eax,0x1
-    0x2ce20aa: pop    rbx
-    0x2ce20ab: ret
-    */
-    xp2::unimplemented(0x2ce2080);
+// Linux XP2 RVA 0x2ce2080
+int32_t IUnit::lGetDomain(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, movement(L, *unit).units.at(unit->id).GetDomain());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce20b0
@@ -269,97 +276,32 @@ int32_t IUnit::lGetExperience(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce20e0
-int32_t IUnit::lSetFortifyTurns(lua_State * L) {
-    /* XP2 assembly
-    0x2ce20e0: push   r14
-    0x2ce20e2: push   rbx
-    0x2ce20e3: push   rax
-    0x2ce20e4: mov    rbx,rdi
-    0x2ce20e7: mov    esi,0x1
-    0x2ce20ec: mov    edx,0x1
-    0x2ce20f1: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce20f6: mov    r14,rax
-    0x2ce20f9: mov    esi,0x2
-    0x2ce20fe: mov    rdi,rbx
-    0x2ce2101: call   1edda40 <lua_tointeger(lua_State*, int)@plt>
-    0x2ce2106: mov    rdi,r14
-    0x2ce2109: mov    esi,eax
-    0x2ce210b: call   1e93610 <GameCore::Unit::Instance::SetFortifyTurns(int)@plt>
-    0x2ce2110: xor    eax,eax
-    0x2ce2112: add    rsp,0x8
-    0x2ce2116: pop    rbx
-    0x2ce2117: pop    r14
-    0x2ce2119: ret
-    */
-    xp2::unimplemented(0x2ce20e0);
+// Linux XP2 RVA 0x2ce20e0
+int32_t IUnit::lSetFortifyTurns(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    c6::fortify::SetFortifyTurns(unit->operations, int(lua_tointeger(L, 2)));
+    return 0;
 }
 
-// XP2 pending 0x2ce2120
-int32_t IUnit::lGetFortifyTurns(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2120: push   rbx
-    0x2ce2121: mov    rbx,rdi
-    0x2ce2124: mov    esi,0x1
-    0x2ce2129: mov    edx,0x1
-    0x2ce212e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2133: mov    rdi,rax
-    0x2ce2136: call   1f58db0 <GameCore::Unit::Instance::GetFortifyTurns() const@plt>
-    0x2ce213b: mov    rdi,rbx
-    0x2ce213e: mov    esi,eax
-    0x2ce2140: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2145: mov    eax,0x1
-    0x2ce214a: pop    rbx
-    0x2ce214b: ret
-    */
-    xp2::unimplemented(0x2ce2120);
+// Linux XP2 RVA 0x2ce2120
+int32_t IUnit::lGetFortifyTurns(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, c6::fortify::GetFortifyTurns(unit->operations));
+    return 1;
 }
 
-// XP2 pending 0x2ce2150
-int32_t IUnit::lGetUpgradeCost(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2150: push   r14
-    0x2ce2152: push   rbx
-    0x2ce2153: push   rax
-    0x2ce2154: mov    rbx,rdi
-    0x2ce2157: mov    esi,0x1
-    0x2ce215c: mov    edx,0x1
-    0x2ce2161: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2166: mov    r14,rax
-    0x2ce2169: call   1fb2320 <GameCore::Unit::Upgrade::Manager::Get()@plt>
-    0x2ce216e: mov    rdi,rax
-    0x2ce2171: mov    rsi,r14
-    0x2ce2174: call   1ea9580 <GameCore::Unit::Upgrade::Manager::GetUpgradeCost(GameCore::Unit::Instance const*) const@plt>
-    0x2ce2179: mov    rdi,rbx
-    0x2ce217c: mov    esi,eax
-    0x2ce217e: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2183: mov    eax,0x1
-    0x2ce2188: add    rsp,0x8
-    0x2ce218c: pop    rbx
-    0x2ce218d: pop    r14
-    0x2ce218f: ret
-    */
-    xp2::unimplemented(0x2ce2150);
+// Linux XP2 RVA 0x2ce2150
+int32_t IUnit::lGetUpgradeCost(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, unitServices(L, *unit).GetUpgradeCost(unit));
+    return 1;
 }
 
-// XP2 pending 0x2ce2190
-int32_t IUnit::lIsGreatPerson(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2190: push   rbx
-    0x2ce2191: mov    rbx,rdi
-    0x2ce2194: mov    esi,0x1
-    0x2ce2199: mov    edx,0x1
-    0x2ce219e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce21a3: mov    rdi,rax
-    0x2ce21a6: call   1f06700 <GameCore::Unit::Instance::IsGreatPerson() const@plt>
-    0x2ce21ab: movzx  esi,al
-    0x2ce21ae: mov    rdi,rbx
-    0x2ce21b1: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce21b6: mov    eax,0x1
-    0x2ce21bb: pop    rbx
-    0x2ce21bc: ret
-    */
-    xp2::unimplemented(0x2ce2190);
+// Linux XP2 RVA 0x2ce2190
+int32_t IUnit::lIsGreatPerson(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, unit->IsGreatPerson());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce21c0
@@ -374,299 +316,110 @@ int32_t IUnit::lIsDead(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce2220
-int32_t IUnit::lIsReadyToAutomate(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2220: push   rbx
-    0x2ce2221: mov    rbx,rdi
-    0x2ce2224: mov    esi,0x1
-    0x2ce2229: mov    edx,0x1
-    0x2ce222e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2233: mov    rdi,rax
-    0x2ce2236: call   1f98dd0 <GameCore::Unit::Instance::IsReadyToAutomate() const@plt>
-    0x2ce223b: movzx  esi,al
-    0x2ce223e: mov    rdi,rbx
-    0x2ce2241: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2246: mov    eax,0x1
-    0x2ce224b: pop    rbx
-    0x2ce224c: ret
-    */
-    xp2::unimplemented(0x2ce2220);
+// Linux XP2 RVA 0x2ce2220
+int32_t IUnit::lIsReadyToAutomate(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, c6::unit_state::IsReadyToAutomate(orders(L, *unit)));
+    return 1;
 }
 
-// XP2 pending 0x2ce2250
-int32_t IUnit::lIsReadyToSelect(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2250: push   rbx
-    0x2ce2251: mov    rbx,rdi
-    0x2ce2254: mov    esi,0x1
-    0x2ce2259: mov    edx,0x1
-    0x2ce225e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2263: mov    rdi,rax
-    0x2ce2266: call   1f6aeb0 <GameCore::Unit::Instance::IsReadyToSelect() const@plt>
-    0x2ce226b: movzx  esi,al
-    0x2ce226e: mov    rdi,rbx
-    0x2ce2271: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2276: mov    eax,0x1
-    0x2ce227b: pop    rbx
-    0x2ce227c: ret
-    */
-    xp2::unimplemented(0x2ce2250);
+// Linux XP2 RVA 0x2ce2250
+int32_t IUnit::lIsReadyToSelect(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, c6::unit_state::IsReadyToSelect(orders(L, *unit)));
+    return 1;
 }
 
-// XP2 pending 0x2ce2280
-int32_t IUnit::lIsReadyToMove(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2280: push   rbx
-    0x2ce2281: mov    rbx,rdi
-    0x2ce2284: mov    esi,0x1
-    0x2ce2289: mov    edx,0x1
-    0x2ce228e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2293: mov    rdi,rax
-    0x2ce2296: call   1e356f0 <GameCore::Unit::Instance::IsReadyToMove() const@plt>
-    0x2ce229b: movzx  esi,al
-    0x2ce229e: mov    rdi,rbx
-    0x2ce22a1: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce22a6: mov    eax,0x1
-    0x2ce22ab: pop    rbx
-    0x2ce22ac: ret
-    */
-    xp2::unimplemented(0x2ce2280);
+// Linux XP2 RVA 0x2ce2280
+int32_t IUnit::lIsReadyToMove(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, orders(L, *unit).IsReadyToMove());
+    return 1;
 }
 
-// XP2 pending 0x2ce22b0
-int32_t IUnit::lIsEmbarked(lua_State * L) {
-    /* XP2 assembly
-    0x2ce22b0: push   rbx
-    0x2ce22b1: mov    rbx,rdi
-    0x2ce22b4: mov    esi,0x1
-    0x2ce22b9: mov    edx,0x1
-    0x2ce22be: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce22c3: mov    rdi,rax
-    0x2ce22c6: call   1e0c1a0 <GameCore::Unit::CInstance::IsEmbarked() const@plt>
-    0x2ce22cb: movzx  esi,al
-    0x2ce22ce: mov    rdi,rbx
-    0x2ce22d1: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce22d6: mov    eax,0x1
-    0x2ce22db: pop    rbx
-    0x2ce22dc: ret
-    */
-    xp2::unimplemented(0x2ce22b0);
+// Linux XP2 RVA 0x2ce22b0
+int32_t IUnit::lIsEmbarked(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, movement(L, *unit).units.at(unit->id).IsEmbarked());
+    return 1;
 }
 
-// XP2 pending 0x2ce22e0
-int32_t IUnit::lIsHuman(lua_State * L) {
-    /* XP2 assembly
-    0x2ce22e0: push   rbx
-    0x2ce22e1: mov    rbx,rdi
-    0x2ce22e4: mov    esi,0x1
-    0x2ce22e9: mov    edx,0x1
-    0x2ce22ee: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce22f3: mov    rdi,rax
-    0x2ce22f6: call   1fa4020 <GameCore::Unit::IInstance::IsHuman() const@plt>
-    0x2ce22fb: movzx  esi,al
-    0x2ce22fe: mov    rdi,rbx
-    0x2ce2301: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2306: mov    eax,0x1
-    0x2ce230b: pop    rbx
-    0x2ce230c: ret
-    */
-    xp2::unimplemented(0x2ce22e0);
+// Linux XP2 RVA 0x2ce22e0
+int32_t IUnit::lIsHuman(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, unit->IsHuman(unitGrants(L).game));
+    return 1;
 }
 
-// XP2 pending 0x2ce2310
-int32_t IUnit::lHasPendingOperations(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2310: push   rbx
-    0x2ce2311: mov    rbx,rdi
-    0x2ce2314: mov    esi,0x1
-    0x2ce2319: mov    edx,0x1
-    0x2ce231e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2323: mov    rdi,rax
-    0x2ce2326: call   1f66b90 <GameCore::Unit::Instance::HasPendingOperations() const@plt>
-    0x2ce232b: movzx  esi,al
-    0x2ce232e: mov    rdi,rbx
-    0x2ce2331: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2336: mov    eax,0x1
-    0x2ce233b: pop    rbx
-    0x2ce233c: ret
-    */
-    xp2::unimplemented(0x2ce2310);
+// Linux XP2 RVA 0x2ce2310
+int32_t IUnit::lHasPendingOperations(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, unit->operations.HasPendingOperations());
+    return 1;
 }
 
-// XP2 pending 0x2ce2340
-int32_t IUnit::lHasMovedIntoZOC(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2340: push   rbx
-    0x2ce2341: mov    rbx,rdi
-    0x2ce2344: mov    esi,0x1
-    0x2ce2349: mov    edx,0x1
-    0x2ce234e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2353: mov    rdi,rax
-    0x2ce2356: call   1f4d760 <GameCore::Unit::Instance::HasMovedIntoZOC() const@plt>
-    0x2ce235b: movzx  esi,al
-    0x2ce235e: mov    rdi,rbx
-    0x2ce2361: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2366: mov    eax,0x1
-    0x2ce236b: pop    rbx
-    0x2ce236c: ret
-    */
-    xp2::unimplemented(0x2ce2340);
+// Linux XP2 RVA 0x2ce2340
+int32_t IUnit::lHasMovedIntoZOC(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto* group = formation(L, *unit);
+    lua_pushboolean(L, group && group->HasMovedIntoZOC());
+    return 1;
 }
 
-// XP2 pending 0x2ce2370
-int32_t IUnit::lHasHiddenVisibility(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2370: push   rbx
-    0x2ce2371: mov    rbx,rdi
-    0x2ce2374: mov    esi,0x1
-    0x2ce2379: mov    edx,0x1
-    0x2ce237e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2383: mov    rdi,rax
-    0x2ce2386: call   1e764f0 <GameCore::Unit::Instance::HasHiddenVisibility() const@plt>
-    0x2ce238b: movzx  esi,al
-    0x2ce238e: mov    rdi,rbx
-    0x2ce2391: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce2396: mov    eax,0x1
-    0x2ce239b: pop    rbx
-    0x2ce239c: ret
-    */
-    xp2::unimplemented(0x2ce2370);
+// Linux XP2 RVA 0x2ce2370
+int32_t IUnit::lHasHiddenVisibility(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto& moving = movement(L, *unit).units.at(unit->id);
+    lua_pushboolean(L, moving.hidden_visibility && !unit->hidden_visibility_forfeited);
+    return 1;
 }
 
-// XP2 pending 0x2ce23a0
-int32_t IUnit::lIgnoresZOC(lua_State * L) {
-    /* XP2 assembly
-    0x2ce23a0: push   rbx
-    0x2ce23a1: mov    rbx,rdi
-    0x2ce23a4: mov    esi,0x1
-    0x2ce23a9: mov    edx,0x1
-    0x2ce23ae: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce23b3: mov    rdi,rax
-    0x2ce23b6: call   1eeee90 <GameCore::Unit::Instance::IgnoresZOC() const@plt>
-    0x2ce23bb: movzx  esi,al
-    0x2ce23be: mov    rdi,rbx
-    0x2ce23c1: call   1f79bd0 <lua_pushboolean(lua_State*, int)@plt>
-    0x2ce23c6: mov    eax,0x1
-    0x2ce23cb: pop    rbx
-    0x2ce23cc: ret
-    */
-    xp2::unimplemented(0x2ce23a0);
+// Linux XP2 RVA 0x2ce23a0
+int32_t IUnit::lIgnoresZOC(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushboolean(L, movement(L, *unit).units.at(unit->id).IgnoresZOC());
+    return 1;
 }
 
-// XP2 pending 0x2ce23d0
-int32_t IUnit::lGetCombat(lua_State * L) {
-    /* XP2 assembly
-    0x2ce23d0: push   r14
-    0x2ce23d2: push   rbx
-    0x2ce23d3: push   rax
-    0x2ce23d4: mov    rbx,rdi
-    0x2ce23d7: mov    esi,0x1
-    0x2ce23dc: mov    edx,0x1
-    0x2ce23e1: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce23e6: mov    r14,rax
-    0x2ce23e9: mov    rdi,rbx
-    0x2ce23ec: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ce23f1: cmp    eax,0x2
-    0x2ce23f4: jl     2ce2408
-    0x2ce23f6: mov    esi,0x2
-    0x2ce23fb: mov    rdi,rbx
-    0x2ce23fe: call   1e16f30 <lua_toboolean(lua_State*, int)@plt>
-    0x2ce2403: movzx  esi,al
-    0x2ce2406: jmp    2ce240a
-    0x2ce2408: xor    esi,esi
-    0x2ce240a: mov    rdi,r14
-    0x2ce240d: call   1f0cb90 <GameCore::Unit::Instance::GetCombat(bool) const@plt>
-    0x2ce2412: mov    rdi,rbx
-    0x2ce2415: mov    esi,eax
-    0x2ce2417: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce241c: mov    eax,0x1
-    0x2ce2421: add    rsp,0x8
-    0x2ce2425: pop    rbx
-    0x2ce2426: pop    r14
-    0x2ce2428: ret
-    */
-    xp2::unimplemented(0x2ce23d0);
+// Linux XP2 RVA 0x2ce23d0
+int32_t IUnit::lGetCombat(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const bool ignoreEmbarkation = lua_gettop(L) >= 2 && lua_toboolean(L, 2);
+    lua_pushinteger(L, unit->health.GetCombat(ignoreEmbarkation));
+    return 1;
 }
 
-// XP2 pending 0x2ce2430
-int32_t IUnit::lGetRangedCombat(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2430: push   rbx
-    0x2ce2431: mov    rbx,rdi
-    0x2ce2434: mov    esi,0x1
-    0x2ce2439: mov    edx,0x1
-    0x2ce243e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2443: mov    rdi,rax
-    0x2ce2446: call   1e0bfc0 <GameCore::Unit::Instance::GetRangedCombat() const@plt>
-    0x2ce244b: mov    rdi,rbx
-    0x2ce244e: mov    esi,eax
-    0x2ce2450: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2455: mov    eax,0x1
-    0x2ce245a: pop    rbx
-    0x2ce245b: ret
-    */
-    xp2::unimplemented(0x2ce2430);
+// Linux XP2 RVA 0x2ce2430
+int32_t IUnit::lGetRangedCombat(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, combatView(L, *unit).GetRangedCombat());
+    return 1;
 }
 
-// XP2 pending 0x2ce2460
-int32_t IUnit::lGetBombardCombat(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2460: push   rbx
-    0x2ce2461: mov    rbx,rdi
-    0x2ce2464: mov    esi,0x1
-    0x2ce2469: mov    edx,0x1
-    0x2ce246e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2473: mov    rdi,rax
-    0x2ce2476: call   1e93350 <GameCore::Unit::Instance::GetBombardCombat() const@plt>
-    0x2ce247b: mov    rdi,rbx
-    0x2ce247e: mov    esi,eax
-    0x2ce2480: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2485: mov    eax,0x1
-    0x2ce248a: pop    rbx
-    0x2ce248b: ret
-    */
-    xp2::unimplemented(0x2ce2460);
+// Linux XP2 RVA 0x2ce2460
+int32_t IUnit::lGetBombardCombat(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, combatView(L, *unit).GetBombardCombat());
+    return 1;
 }
 
-// XP2 pending 0x2ce2490
-int32_t IUnit::lGetAntiAirCombat(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2490: push   rbx
-    0x2ce2491: mov    rbx,rdi
-    0x2ce2494: mov    esi,0x1
-    0x2ce2499: mov    edx,0x1
-    0x2ce249e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce24a3: mov    rdi,rax
-    0x2ce24a6: call   1e16070 <GameCore::Unit::Instance::GetAntiAirCombat() const@plt>
-    0x2ce24ab: mov    rdi,rbx
-    0x2ce24ae: mov    esi,eax
-    0x2ce24b0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce24b5: mov    eax,0x1
-    0x2ce24ba: pop    rbx
-    0x2ce24bb: ret
-    */
-    xp2::unimplemented(0x2ce2490);
+// Linux XP2 RVA 0x2ce2490
+int32_t IUnit::lGetAntiAirCombat(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    for (const auto* actor : ScriptMapBindings::Get(L).rangedActors) {
+        if (actor && &actor->maintenance.unit.health == &unit->health) {
+            lua_pushinteger(L, actor->GetAntiAirCombat());
+            return 1;
+        }
+    }
+    return luaL_error(L, "Ranged combat is not bound to this unit.");
 }
 
-// XP2 pending 0x2ce24c0
-int32_t IUnit::lGetRange(lua_State * L) {
-    /* XP2 assembly
-    0x2ce24c0: push   rbx
-    0x2ce24c1: mov    rbx,rdi
-    0x2ce24c4: mov    esi,0x1
-    0x2ce24c9: mov    edx,0x1
-    0x2ce24ce: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce24d3: mov    rdi,rax
-    0x2ce24d6: call   1ec2d60 <GameCore::Unit::Instance::GetRange() const@plt>
-    0x2ce24db: mov    rdi,rbx
-    0x2ce24de: mov    esi,eax
-    0x2ce24e0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce24e5: mov    eax,0x1
-    0x2ce24ea: pop    rbx
-    0x2ce24eb: ret
-    */
-    xp2::unimplemented(0x2ce24c0);
+// Linux XP2 RVA 0x2ce24c0
+int32_t IUnit::lGetRange(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, unit->range);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce24f0
@@ -701,64 +454,25 @@ int32_t IUnit::lGetFormationMaxMoves(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce25f0
-int32_t IUnit::lGetBuildCharges(lua_State * L) {
-    /* XP2 assembly
-    0x2ce25f0: push   rbx
-    0x2ce25f1: mov    rbx,rdi
-    0x2ce25f4: mov    esi,0x1
-    0x2ce25f9: mov    edx,0x1
-    0x2ce25fe: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2603: mov    rdi,rax
-    0x2ce2606: call   1f52500 <GameCore::Unit::Instance::GetBuildCharges() const@plt>
-    0x2ce260b: mov    rdi,rbx
-    0x2ce260e: mov    esi,eax
-    0x2ce2610: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2615: mov    eax,0x1
-    0x2ce261a: pop    rbx
-    0x2ce261b: ret
-    */
-    xp2::unimplemented(0x2ce25f0);
+// Linux XP2 RVA 0x2ce25f0
+int32_t IUnit::lGetBuildCharges(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, c6::builder::GetBuildCharges(*unit));
+    return 1;
 }
 
-// XP2 pending 0x2ce2620
-int32_t IUnit::lGetDisasterCharges(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2620: push   rbx
-    0x2ce2621: mov    rbx,rdi
-    0x2ce2624: mov    esi,0x1
-    0x2ce2629: mov    edx,0x1
-    0x2ce262e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2633: mov    rdi,rax
-    0x2ce2636: call   1e391b0 <GameCore::Unit::Instance::GetDisasterCharges() const@plt>
-    0x2ce263b: mov    rdi,rbx
-    0x2ce263e: mov    esi,eax
-    0x2ce2640: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2645: mov    eax,0x1
-    0x2ce264a: pop    rbx
-    0x2ce264b: ret
-    */
-    xp2::unimplemented(0x2ce2620);
+// Linux XP2 RVA 0x2ce2620
+int32_t IUnit::lGetDisasterCharges(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, unit->GetDisasterCharges());
+    return 1;
 }
 
-// XP2 pending 0x2ce2650
-int32_t IUnit::lGetParkCharges(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2650: push   rbx
-    0x2ce2651: mov    rbx,rdi
-    0x2ce2654: mov    esi,0x1
-    0x2ce2659: mov    edx,0x1
-    0x2ce265e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2663: mov    rdi,rax
-    0x2ce2666: call   1fb4090 <GameCore::Unit::Instance::GetParkCharges() const@plt>
-    0x2ce266b: mov    rdi,rbx
-    0x2ce266e: mov    esi,eax
-    0x2ce2670: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2675: mov    eax,0x1
-    0x2ce267a: pop    rbx
-    0x2ce267b: ret
-    */
-    xp2::unimplemented(0x2ce2650);
+// Linux XP2 RVA 0x2ce2650
+int32_t IUnit::lGetParkCharges(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, c6::formation_commands::GetParkCharges(*unit));
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce2680
@@ -768,26 +482,11 @@ int32_t IUnit::lGetActionCharges(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce26b0
-int32_t IUnit::lGetHeroClassType(lua_State * L) {
-    /* XP2 assembly
-    0x2ce26b0: push   rbx
-    0x2ce26b1: mov    rbx,rdi
-    0x2ce26b4: mov    esi,0x1
-    0x2ce26b9: mov    edx,0x1
-    0x2ce26be: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce26c3: mov    rdi,rax
-    0x2ce26c6: call   1f09dc0 <GameCore::Unit::Instance::GetHero() const@plt>
-    0x2ce26cb: mov    rdi,rax
-    0x2ce26ce: call   1ec0f50 <GameCore::Unit::Hero::GetClass() const@plt>
-    0x2ce26d3: mov    rdi,rbx
-    0x2ce26d6: mov    esi,eax
-    0x2ce26d8: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce26dd: mov    eax,0x1
-    0x2ce26e2: pop    rbx
-    0x2ce26e3: ret
-    */
-    xp2::unimplemented(0x2ce26b0);
+// Linux XP2 RVA 0x2ce26b0
+int32_t IUnit::lGetHeroClassType(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, c6::heroes::RosterHero(unit).GetClass());
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce26f0
@@ -805,248 +504,65 @@ int32_t IUnit::lSetMilitaryFormation(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2ce2760
-int32_t IUnit::lGetFormationClass(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2760: push   rbx
-    0x2ce2761: mov    rbx,rdi
-    0x2ce2764: mov    esi,0x1
-    0x2ce2769: mov    edx,0x1
-    0x2ce276e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2773: mov    rdi,rax
-    0x2ce2776: call   1faa410 <GameCore::Unit::CInstance::GetFormationClass() const@plt>
-    0x2ce277b: mov    rdi,rbx
-    0x2ce277e: mov    esi,eax
-    0x2ce2780: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2785: mov    eax,0x1
-    0x2ce278a: pop    rbx
-    0x2ce278b: ret
-    */
-    xp2::unimplemented(0x2ce2760);
+// Linux XP2 RVA 0x2ce2760
+int32_t IUnit::lGetFormationClass(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, c6::harvest::GetFormationClass(unitGrants(L), *unit));
+    return 1;
 }
 
-// XP2 pending 0x2ce2790
-int32_t IUnit::lGetFormationUnitCount(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2790: push   rbx
-    0x2ce2791: mov    rbx,rdi
-    0x2ce2794: mov    esi,0x1
-    0x2ce2799: mov    edx,0x1
-    0x2ce279e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce27a3: mov    rdi,rax
-    0x2ce27a6: call   1e0af60 <GameCore::Unit::Instance::GetFormationUnitCount() const@plt>
-    0x2ce27ab: mov    rdi,rbx
-    0x2ce27ae: mov    esi,eax
-    0x2ce27b0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce27b5: mov    eax,0x1
-    0x2ce27ba: pop    rbx
-    0x2ce27bb: ret
-    */
-    xp2::unimplemented(0x2ce2790);
+// Linux XP2 RVA 0x2ce2790
+int32_t IUnit::lGetFormationUnitCount(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto* group = formation(L, *unit);
+    lua_pushinteger(L, group ? int(c6::formation_commands::GetUnitCount(*group)) : -1);
+    return 1;
 }
 
-// XP2 pending 0x2ce27c0
-int32_t IUnit::lGetFormationID(lua_State * L) {
-    /* XP2 assembly
-    0x2ce27c0: push   rbx
-    0x2ce27c1: mov    rbx,rdi
-    0x2ce27c4: mov    esi,0x1
-    0x2ce27c9: mov    edx,0x1
-    0x2ce27ce: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce27d3: mov    rdi,rax
-    0x2ce27d6: call   1e077e0 <GameCore::Unit::Instance::GetFormationID() const@plt>
-    0x2ce27db: mov    rdi,rbx
-    0x2ce27de: mov    esi,eax
-    0x2ce27e0: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce27e5: mov    eax,0x1
-    0x2ce27ea: pop    rbx
-    0x2ce27eb: ret
-    */
-    xp2::unimplemented(0x2ce27c0);
+// Linux XP2 RVA 0x2ce27c0
+int32_t IUnit::lGetFormationID(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    lua_pushinteger(L, unit->GetFormationID(unitGrants(L)));
+    return 1;
 }
 
-// XP2 pending 0x2ce27f0
-int32_t IUnit::lGetFormationUnits(lua_State * L) {
-    /* XP2 assembly
-    0x2ce27f0: push   rbp
-    0x2ce27f1: push   r15
-    0x2ce27f3: push   r14
-    0x2ce27f5: push   r13
-    0x2ce27f7: push   r12
-    0x2ce27f9: push   rbx
-    0x2ce27fa: sub    rsp,0x18
-    0x2ce27fe: mov    r14,rdi
-    0x2ce2801: mov    r13d,0x1
-    0x2ce2807: mov    esi,0x1
-    0x2ce280c: mov    edx,0x1
-    0x2ce2811: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2816: mov    rdi,rax
-    0x2ce2819: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x2ce281e: mov    rbx,rax
-    0x2ce2821: test   rbx,rbx
-    0x2ce2824: je     2ce28f1
-    0x2ce282a: mov    rdi,rbx
-    0x2ce282d: call   1f1a390 <GameCore::Formation::Instance::GetUnits() const@plt>
-    0x2ce2832: mov    rdi,rax
-    0x2ce2835: call   1e5bb90 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::size() const@plt>
-    0x2ce283a: xor    edx,edx
-    0x2ce283c: mov    rdi,r14
-    0x2ce283f: mov    esi,eax
-    0x2ce2841: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2ce2846: mov    QWORD PTR [rsp],rbx
-    0x2ce284a: mov    rdi,rbx
-    0x2ce284d: call   1f1a390 <GameCore::Formation::Instance::GetUnits() const@plt>
-    0x2ce2852: mov    rbp,rax
-    0x2ce2855: mov    rdi,rbp
-    0x2ce2858: call   1fb20f0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::begin() const@plt>
-    0x2ce285d: mov    rbx,rax
-    0x2ce2860: mov    rdi,rbp
-    0x2ce2863: call   1e4bad0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::end() const@plt>
-    0x2ce2868: mov    r12,rax
-    0x2ce286b: cmp    rbx,r12
-    0x2ce286e: je     2ce28f4
-    0x2ce2874: mov    QWORD PTR [rsp+0x8],r14
-    0x2ce2879: mov    r15d,0x1
-    0x2ce287f: lea    r13,[rsp+0x10]
-    0x2ce2884: mov    rbp,QWORD PTR [rsp]
-    0x2ce2888: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2ce2890: mov    r14d,DWORD PTR [rbx]
-    0x2ce2893: mov    rdi,rbp
-    0x2ce2896: call   1f9d130 <GameCore::Formation::Instance::GetOwner() const@plt>
-    0x2ce289b: mov    rdi,r13
-    0x2ce289e: mov    esi,eax
-    0x2ce28a0: mov    edx,r14d
-    0x2ce28a3: call   1fb3c20 <GameCore::Player::UnitID::UnitID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2ce28a8: mov    rdi,r13
-    0x2ce28ab: call   1ee48d0 <GameCore::Unit::CManager::EditUnit(GameCore::Player::ComponentID const&)@plt>
-    0x2ce28b0: test   rax,rax
-    0x2ce28b3: je     2ce28e0
-    0x2ce28b5: mov    rbp,QWORD PTR [rsp+0x8]
-    0x2ce28ba: mov    rdi,rbp
-    0x2ce28bd: mov    rsi,rax
-    0x2ce28c0: call   1f911e0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::Push(lua_State*, GameCore::Unit::Instance*)@plt>
-    0x2ce28c5: lea    r14d,[r15+0x1]
-    0x2ce28c9: mov    esi,0xfffffffe
-    0x2ce28ce: mov    rdi,rbp
-    0x2ce28d1: mov    rbp,QWORD PTR [rsp]
-    0x2ce28d5: mov    edx,r15d
-    0x2ce28d8: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2ce28dd: mov    r15d,r14d
-    0x2ce28e0: add    rbx,0x4
-    0x2ce28e4: cmp    r12,rbx
-    0x2ce28e7: jne    2ce2890
-    0x2ce28e9: mov    r13d,0x1
-    0x2ce28ef: jmp    2ce28f4
-    0x2ce28f1: xor    r13d,r13d
-    0x2ce28f4: mov    eax,r13d
-    0x2ce28f7: add    rsp,0x18
-    0x2ce28fb: pop    rbx
-    0x2ce28fc: pop    r12
-    0x2ce28fe: pop    r13
-    0x2ce2900: pop    r14
-    0x2ce2902: pop    r15
-    0x2ce2904: pop    rbp
-    0x2ce2905: ret
-    */
-    xp2::unimplemented(0x2ce27f0);
+// Linux XP2 RVA 0x2ce27f0
+int32_t IUnit::lGetFormationUnits(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto* group = formation(L, *unit);
+    if (!group) return 0;
+    const auto& members = group->GetUnits();
+    lua_createtable(L, int(members.size()), 0);
+    int index = 1;
+    for (const auto id : members) {
+        auto* member = unitManager(L).EditUnit({group->GetOwner(), id});
+        if (!member) continue;
+        Push(L, member);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
 }
 
-// XP2 pending 0x2ce2910
-int32_t IUnit::lGetFormationUnitIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2910: push   rbp
-    0x2ce2911: push   r15
-    0x2ce2913: push   r14
-    0x2ce2915: push   r13
-    0x2ce2917: push   r12
-    0x2ce2919: push   rbx
-    0x2ce291a: sub    rsp,0x18
-    0x2ce291e: mov    r12,rdi
-    0x2ce2921: mov    r15d,0x1
-    0x2ce2927: mov    esi,0x1
-    0x2ce292c: mov    edx,0x1
-    0x2ce2931: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2936: mov    rdi,rax
-    0x2ce2939: call   1e58530 <GameCore::Unit::Instance::GetFormation() const@plt>
-    0x2ce293e: mov    rbx,rax
-    0x2ce2941: test   rbx,rbx
-    0x2ce2944: je     2ce29f3
-    0x2ce294a: mov    rdi,rbx
-    0x2ce294d: call   1f1a390 <GameCore::Formation::Instance::GetUnits() const@plt>
-    0x2ce2952: mov    rdi,rax
-    0x2ce2955: call   1e5bb90 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::size() const@plt>
-    0x2ce295a: xor    edx,edx
-    0x2ce295c: mov    rdi,r12
-    0x2ce295f: mov    esi,eax
-    0x2ce2961: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2ce2966: mov    rdi,rbx
-    0x2ce2969: call   1f1a390 <GameCore::Formation::Instance::GetUnits() const@plt>
-    0x2ce296e: mov    r14,rax
-    0x2ce2971: mov    rdi,r14
-    0x2ce2974: call   1fb20f0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::begin() const@plt>
-    0x2ce2979: mov    rbp,rax
-    0x2ce297c: mov    rdi,r14
-    0x2ce297f: call   1e4bad0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 4u, 1u, 51u> >::end() const@plt>
-    0x2ce2984: mov    r13,rax
-    0x2ce2987: cmp    rbp,r13
-    0x2ce298a: je     2ce29f6
-    0x2ce298c: mov    r14d,0x1
-    0x2ce2992: mov    QWORD PTR [rsp+0x8],rbx
-    0x2ce2997: nop    WORD PTR [rax+rax*1+0x0]
-    0x2ce29a0: mov    r15d,DWORD PTR [rbp+0x0]
-    0x2ce29a4: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2ce29a9: call   1f9d130 <GameCore::Formation::Instance::GetOwner() const@plt>
-    0x2ce29ae: lea    rbx,[rsp+0x10]
-    0x2ce29b3: mov    rdi,rbx
-    0x2ce29b6: mov    esi,eax
-    0x2ce29b8: mov    edx,r15d
-    0x2ce29bb: call   1fb3c20 <GameCore::Player::UnitID::UnitID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x2ce29c0: mov    rdi,r12
-    0x2ce29c3: mov    rsi,rbx
-    0x2ce29c6: call   1e220b0 <Lua::Details::Push(lua_State*, GameCore::Player::ComponentID const&)@plt>
-    0x2ce29cb: lea    ebx,[r14+0x1]
-    0x2ce29cf: mov    esi,0xfffffffe
-    0x2ce29d4: mov    rdi,r12
-    0x2ce29d7: mov    edx,r14d
-    0x2ce29da: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2ce29df: add    rbp,0x4
-    0x2ce29e3: mov    r14d,ebx
-    0x2ce29e6: cmp    r13,rbp
-    0x2ce29e9: jne    2ce29a0
-    0x2ce29eb: mov    r15d,0x1
-    0x2ce29f1: jmp    2ce29f6
-    0x2ce29f3: xor    r15d,r15d
-    0x2ce29f6: mov    eax,r15d
-    0x2ce29f9: add    rsp,0x18
-    0x2ce29fd: pop    rbx
-    0x2ce29fe: pop    r12
-    0x2ce2a00: pop    r13
-    0x2ce2a02: pop    r14
-    0x2ce2a04: pop    r15
-    0x2ce2a06: pop    rbp
-    0x2ce2a07: ret
-    */
-    xp2::unimplemented(0x2ce2910);
+// Linux XP2 RVA 0x2ce2910
+int32_t IUnit::lGetFormationUnitIDs(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto* group = formation(L, *unit);
+    if (!group) return 0;
+    const auto& members = group->GetUnits();
+    lua_createtable(L, int(members.size()), 0);
+    int index = 1;
+    for (const auto id : members) {
+        ::Lua::Details::Push(L, c6::NotificationTarget{std::int16_t(group->GetOwner()), 1, id});
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
 }
 
-// XP2 pending 0x2ce2a10
-int32_t IUnit::lGetReligion(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2a10: push   rbx
-    0x2ce2a11: mov    rbx,rdi
-    0x2ce2a14: mov    esi,0x1
-    0x2ce2a19: mov    edx,0x1
-    0x2ce2a1e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2a23: mov    rdi,rax
-    0x2ce2a26: call   1fa0230 <GameCore::Unit::Instance::EditReligion()@plt>
-    0x2ce2a2b: mov    rdi,rbx
-    0x2ce2a2e: mov    rsi,rax
-    0x2ce2a31: call   1f35a70 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitReligion, GameCore::Unit::Religion>::Push(lua_State*, GameCore::Unit::Religion*)@plt>
-    0x2ce2a36: mov    eax,0x1
-    0x2ce2a3b: pop    rbx
-    0x2ce2a3c: ret
-    */
-    xp2::unimplemented(0x2ce2a10);
+// Linux XP2 RVA 0x2ce2a10
+int32_t IUnit::lGetReligion(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    IUnitReligion::Push(L, &unit->religion);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce2a40
@@ -1055,24 +571,11 @@ int32_t IUnit::lGetAbility(lua_State* L) {
     return 1;
 }
 
-// XP2 pending 0x2ce2a70
-int32_t IUnit::lGetGreatPerson(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2a70: push   rbx
-    0x2ce2a71: mov    rbx,rdi
-    0x2ce2a74: mov    esi,0x1
-    0x2ce2a79: mov    edx,0x1
-    0x2ce2a7e: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2a83: mov    rdi,rax
-    0x2ce2a86: call   1ec10d0 <GameCore::Unit::Instance::EditGreatPerson()@plt>
-    0x2ce2a8b: mov    rdi,rbx
-    0x2ce2a8e: mov    rsi,rax
-    0x2ce2a91: call   1e8f810 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitGreatPerson, GameCore::Unit::GreatPerson>::Push(lua_State*, GameCore::Unit::GreatPerson*)@plt>
-    0x2ce2a96: mov    eax,0x1
-    0x2ce2a9b: pop    rbx
-    0x2ce2a9c: ret
-    */
-    xp2::unimplemented(0x2ce2a70);
+// Linux XP2 RVA 0x2ce2a70
+int32_t IUnit::lGetGreatPerson(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    IUnitGreatPerson::Push(L, unit);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce2aa0
@@ -1098,269 +601,70 @@ int32_t IUnit::lSetProperty(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2ce2ba0
-int32_t IUnit::lGetOperationType(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2ba0: push   r14
-    0x2ce2ba2: push   rbx
-    0x2ce2ba3: push   rax
-    0x2ce2ba4: mov    r14,rdi
-    0x2ce2ba7: mov    esi,0x1
-    0x2ce2bac: mov    edx,0x1
-    0x2ce2bb1: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2bb6: mov    rdi,rax
-    0x2ce2bb9: call   1e43a20 <GameCore::Unit::Instance::GetOperationQueue() const@plt>
-    0x2ce2bbe: mov    rbx,rax
-    0x2ce2bc1: mov    rdi,rbx
-    0x2ce2bc4: call   1f22ec0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::GetSize() const@plt>
-    0x2ce2bc9: test   eax,eax
-    0x2ce2bcb: je     2ce2be3
-    0x2ce2bcd: mov    rdi,rbx
-    0x2ce2bd0: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2bd5: mov    edi,DWORD PTR [rax]
-    0x2ce2bd7: call   1e30480 <GameCore::Types::GetHash(GameCore::UnitOperationTypes)@plt>
-    0x2ce2bdc: mov    rdi,r14
-    0x2ce2bdf: mov    esi,eax
-    0x2ce2be1: jmp    2ce2beb
-    0x2ce2be3: mov    esi,0xffffffff
-    0x2ce2be8: mov    rdi,r14
-    0x2ce2beb: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2bf0: mov    eax,0x1
-    0x2ce2bf5: add    rsp,0x8
-    0x2ce2bf9: pop    rbx
-    0x2ce2bfa: pop    r14
-    0x2ce2bfc: ret
-    */
-    xp2::unimplemented(0x2ce2ba0);
+// Linux XP2 RVA 0x2ce2ba0
+int32_t IUnit::lGetOperationType(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto& queue = unit->GetOperationQueue();
+    lua_pushinteger(L, queue.empty() ? -1 : operationHash(L, queue.front().runtime_id));
+    return 1;
 }
 
-// XP2 pending 0x2ce2c00
-int32_t IUnit::lGetOperationParameter(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2c00: push   rbp
-    0x2ce2c01: push   r15
-    0x2ce2c03: push   r14
-    0x2ce2c05: push   r13
-    0x2ce2c07: push   r12
-    0x2ce2c09: push   rbx
-    0x2ce2c0a: push   rax
-    0x2ce2c0b: mov    rbx,rdi
-    0x2ce2c0e: mov    esi,0x1
-    0x2ce2c13: mov    edx,0x1
-    0x2ce2c18: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2c1d: mov    r14,rax
-    0x2ce2c20: mov    rdi,rbx
-    0x2ce2c23: call   1f12de0 <lua_gettop(lua_State*)@plt>
-    0x2ce2c28: xor    r15d,r15d
-    0x2ce2c2b: cmp    eax,0x2
-    0x2ce2c2e: jl     2ce2d53
-    0x2ce2c34: mov    esi,0x2
-    0x2ce2c39: mov    rdi,rbx
-    0x2ce2c3c: call   1e8d970 <GameCore::Lua::Utility::GetNumberOrHash(lua_State*, int)@plt>
-    0x2ce2c41: mov    ebp,eax
-    0x2ce2c43: mov    rdi,r14
-    0x2ce2c46: call   1e43a20 <GameCore::Unit::Instance::GetOperationQueue() const@plt>
-    0x2ce2c4b: mov    r13,rax
-    0x2ce2c4e: mov    rdi,r13
-    0x2ce2c51: call   1f22ec0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::GetSize() const@plt>
-    0x2ce2c56: test   eax,eax
-    0x2ce2c58: je     2ce2d53
-    0x2ce2c5e: mov    DWORD PTR [rsp+0x4],ebp
-    0x2ce2c62: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
-    0x2ce2c67: mov    rbp,rax
-    0x2ce2c6a: mov    rax,QWORD PTR [rbp+0x0]
-    0x2ce2c6e: mov    r12,QWORD PTR [rax+0x88]
-    0x2ce2c75: mov    rdi,r13
-    0x2ce2c78: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2c7d: mov    esi,DWORD PTR [rax]
-    0x2ce2c7f: mov    rdi,rbp
-    0x2ce2c82: call   r12
-    0x2ce2c85: mov    rbp,rax
-    0x2ce2c88: test   rbp,rbp
-    0x2ce2c8b: je     2ce2d53
-    0x2ce2c91: mov    eax,DWORD PTR [rsp+0x4]
-    0x2ce2c95: cmp    eax,0x2e3e9c6b
-    0x2ce2c9a: jle    2ce2d09
-    0x2ce2c9c: cmp    eax,0x7d835547
-    0x2ce2ca1: je     2ce2d2d
-    0x2ce2ca7: cmp    eax,0x513d5f37
-    0x2ce2cac: je     2ce2d17
-    0x2ce2cae: cmp    eax,0x2e3e9c6c
-    0x2ce2cb3: jne    2ce2d53
-    0x2ce2cb9: mov    rax,QWORD PTR [rbp+0x0]
-    0x2ce2cbd: mov    r12,QWORD PTR [rax+0x70]
-    0x2ce2cc1: mov    rdi,r13
-    0x2ce2cc4: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2cc9: mov    rdi,rbp
-    0x2ce2ccc: mov    rsi,r14
-    0x2ce2ccf: mov    rdx,rax
-    0x2ce2cd2: call   r12
-    0x2ce2cd5: mov    rbp,rax
-    0x2ce2cd8: test   rbp,rbp
-    0x2ce2cdb: je     2ce2d53
-    0x2ce2cdd: mov    rdi,rbp
-    0x2ce2ce0: call   1fb8a58 <GameCore::Map::Plot::Instance::GetX() const@plt>
-    0x2ce2ce5: mov    rdi,rbx
-    0x2ce2ce8: mov    esi,eax
-    0x2ce2cea: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2cef: mov    rdi,rbp
-    0x2ce2cf2: call   1fb8910 <GameCore::Map::Plot::Instance::GetY() const@plt>
-    0x2ce2cf7: mov    rdi,rbx
-    0x2ce2cfa: mov    esi,eax
-    0x2ce2cfc: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2d01: mov    r15d,0x2
-    0x2ce2d07: jmp    2ce2d53
-    0x2ce2d09: cmp    eax,0xa783eab4
-    0x2ce2d0e: je     2ce2d3a
-    0x2ce2d10: cmp    eax,0xb7da8da
-    0x2ce2d15: jne    2ce2d53
-    0x2ce2d17: mov    rdi,r13
-    0x2ce2d1a: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2d1f: mov    edi,DWORD PTR [rax]
-    0x2ce2d21: call   1e30480 <GameCore::Types::GetHash(GameCore::UnitOperationTypes)@plt>
-    0x2ce2d26: mov    rdi,rbx
-    0x2ce2d29: mov    esi,eax
-    0x2ce2d2b: jmp    2ce2d48
-    0x2ce2d2d: mov    rdi,r13
-    0x2ce2d30: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2d35: mov    esi,DWORD PTR [rax+0x4]
-    0x2ce2d38: jmp    2ce2d45
-    0x2ce2d3a: mov    rdi,r13
-    0x2ce2d3d: call   1f2bfa0 <GameCore::Utilities::Queue<GameCore::Unit::Operations::Node, 4>::Front() const@plt>
-    0x2ce2d42: mov    esi,DWORD PTR [rax+0x1c]
-    0x2ce2d45: mov    rdi,rbx
-    0x2ce2d48: call   1f7e260 <lua_pushinteger(lua_State*, int)@plt>
-    0x2ce2d4d: mov    r15d,0x1
-    0x2ce2d53: mov    eax,r15d
-    0x2ce2d56: add    rsp,0x8
-    0x2ce2d5a: pop    rbx
-    0x2ce2d5b: pop    r12
-    0x2ce2d5d: pop    r13
-    0x2ce2d5f: pop    r14
-    0x2ce2d61: pop    r15
-    0x2ce2d63: pop    rbp
-    0x2ce2d64: ret
-    */
-    xp2::unimplemented(0x2ce2c00);
+// Linux XP2 RVA 0x2ce2c00
+int32_t IUnit::lGetOperationParameter(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    if (lua_gettop(L) < 2) return 0;
+    const auto key = std::uint32_t(Utility::GetNumberOrHash(L, 2));
+    const auto& queue = unit->GetOperationQueue();
+    if (queue.empty()) return 0;
+    const auto& node = queue.front();
+    const auto& actor = orders(L, *unit);
+    const auto* handler = actor.FindHandler(node.runtime_id);
+    if (!handler) return 0;
+    switch (key) {
+    case 0x2e3e9c6c: {
+        const auto* plot = handler->GetTargetPlot(actor, node);
+        if (!plot) return 0;
+        lua_pushinteger(L, plot->GetX());
+        lua_pushinteger(L, plot->GetY());
+        return 2;
+    }
+    case 0x513d5f37:
+    case 0x0b7da8da:
+        lua_pushinteger(L, operationHash(L, node.runtime_id));
+        break;
+    case 0x7d835547:
+        lua_pushinteger(L, node.directive);
+        break;
+    case 0xa783eab4:
+        lua_pushinteger(L, node.push_turn);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
 }
 
-// XP2 pending 0x2ce2d70
-int32_t IUnit::lGetParentID(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2d70: push   r15
-    0x2ce2d72: push   r14
-    0x2ce2d74: push   r12
-    0x2ce2d76: push   rbx
-    0x2ce2d77: sub    rsp,0x18
-    0x2ce2d7b: mov    r14,rdi
-    0x2ce2d7e: mov    esi,0x1
-    0x2ce2d83: mov    edx,0x1
-    0x2ce2d88: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2d8d: mov    rbx,rax
-    0x2ce2d90: call   1f1d1a0 <GameCore::ObjectPairing::Manager::GetInstance()@plt>
-    0x2ce2d95: mov    r15,rax
-    0x2ce2d98: lea    r12,[rsp+0x10]
-    0x2ce2d9d: mov    rdi,r12
-    0x2ce2da0: mov    rsi,rbx
-    0x2ce2da3: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2ce2da8: mov    rdi,r15
-    0x2ce2dab: mov    rsi,r12
-    0x2ce2dae: call   1e96e10 <GameCore::ObjectPairing::Manager::GetParent(GameCore::Player::ComponentID const&) const@plt>
-    0x2ce2db3: lea    rbx,[rsp+0x8]
-    0x2ce2db8: mov    rdi,rbx
-    0x2ce2dbb: mov    rsi,rax
-    0x2ce2dbe: call   1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    0x2ce2dc3: mov    rdi,rbx
-    0x2ce2dc6: call   1ec25c0 <GameCore::Player::ComponentID::IsValid() const@plt>
-    0x2ce2dcb: mov    ecx,eax
-    0x2ce2dcd: xor    eax,eax
-    0x2ce2dcf: test   cl,cl
-    0x2ce2dd1: je     2ce2de5
-    0x2ce2dd3: lea    rsi,[rsp+0x8]
-    0x2ce2dd8: mov    rdi,r14
-    0x2ce2ddb: call   1e220b0 <Lua::Details::Push(lua_State*, GameCore::Player::ComponentID const&)@plt>
-    0x2ce2de0: mov    eax,0x1
-    0x2ce2de5: add    rsp,0x18
-    0x2ce2de9: pop    rbx
-    0x2ce2dea: pop    r12
-    0x2ce2dec: pop    r14
-    0x2ce2dee: pop    r15
-    0x2ce2df0: ret
-    */
-    xp2::unimplemented(0x2ce2d70);
+// Linux XP2 RVA 0x2ce2d70
+int32_t IUnit::lGetParentID(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto parent = unitManager(L).pairings.GetParent(c6::unit_lifetime::GetComponentID(*unit));
+    if (!parent.IsValid()) return 0;
+    ::Lua::Details::Push(L, parent);
+    return 1;
 }
 
-// XP2 pending 0x2ce2e00
-int32_t IUnit::lGetChildIDs(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2e00: push   rbp
-    0x2ce2e01: push   r15
-    0x2ce2e03: push   r14
-    0x2ce2e05: push   r13
-    0x2ce2e07: push   r12
-    0x2ce2e09: push   rbx
-    0x2ce2e0a: push   rax
-    0x2ce2e0b: mov    r15,rdi
-    0x2ce2e0e: mov    esi,0x1
-    0x2ce2e13: mov    edx,0x1
-    0x2ce2e18: call   1f981b0 <GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCore::Unit::Instance>::GetInstance(lua_State*, int, bool)@plt>
-    0x2ce2e1d: mov    rbx,rax
-    0x2ce2e20: call   1f1d1a0 <GameCore::ObjectPairing::Manager::GetInstance()@plt>
-    0x2ce2e25: mov    rbp,rax
-    0x2ce2e28: mov    r14,rsp
-    0x2ce2e2b: mov    rdi,r14
-    0x2ce2e2e: mov    rsi,rbx
-    0x2ce2e31: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2ce2e36: mov    rdi,rbp
-    0x2ce2e39: mov    rsi,r14
-    0x2ce2e3c: call   1ef8d50 <GameCore::ObjectPairing::Manager::GetChildren(GameCore::Player::ComponentID const&) const@plt>
-    0x2ce2e41: mov    r14,rax
-    0x2ce2e44: mov    rdi,r14
-    0x2ce2e47: call   1e73360 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::empty() const@plt>
-    0x2ce2e4c: xor    r12d,r12d
-    0x2ce2e4f: test   al,al
-    0x2ce2e51: jne    2ce2ec2
-    0x2ce2e53: mov    rdi,r14
-    0x2ce2e56: call   1f2cbd0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::size() const@plt>
-    0x2ce2e5b: xor    edx,edx
-    0x2ce2e5d: mov    rdi,r15
-    0x2ce2e60: mov    esi,eax
-    0x2ce2e62: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2ce2e67: mov    rdi,r14
-    0x2ce2e6a: call   1e28ea0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::begin() const@plt>
-    0x2ce2e6f: mov    rbx,rax
-    0x2ce2e72: mov    rdi,r14
-    0x2ce2e75: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x2ce2e7a: mov    r12d,0x1
-    0x2ce2e80: cmp    rbx,rax
-    0x2ce2e83: je     2ce2ec2
-    0x2ce2e85: mov    r12d,0x1
-    0x2ce2e8b: mov    ebp,0x1
-    0x2ce2e90: mov    rdi,r15
-    0x2ce2e93: mov    rsi,rbx
-    0x2ce2e96: call   1e220b0 <Lua::Details::Push(lua_State*, GameCore::Player::ComponentID const&)@plt>
-    0x2ce2e9b: lea    r13d,[rbp+0x1]
-    0x2ce2e9f: mov    esi,0xfffffffe
-    0x2ce2ea4: mov    rdi,r15
-    0x2ce2ea7: mov    edx,ebp
-    0x2ce2ea9: call   1e68e70 <lua_rawseti(lua_State*, int, int)@plt>
-    0x2ce2eae: add    rbx,0x8
-    0x2ce2eb2: mov    rdi,r14
-    0x2ce2eb5: call   1fa32c0 <eastl::vector<GameCore::Player::ComponentID, eastl::allocator>::end() const@plt>
-    0x2ce2eba: mov    ebp,r13d
-    0x2ce2ebd: cmp    rbx,rax
-    0x2ce2ec0: jne    2ce2e90
-    0x2ce2ec2: mov    eax,r12d
-    0x2ce2ec5: add    rsp,0x8
-    0x2ce2ec9: pop    rbx
-    0x2ce2eca: pop    r12
-    0x2ce2ecc: pop    r13
-    0x2ce2ece: pop    r14
-    0x2ce2ed0: pop    r15
-    0x2ce2ed2: pop    rbp
-    0x2ce2ed3: ret
-    */
-    xp2::unimplemented(0x2ce2e00);
+// Linux XP2 RVA 0x2ce2e00
+int32_t IUnit::lGetChildIDs(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const auto& children = unitManager(L).pairings.GetChildren(c6::unit_lifetime::GetComponentID(*unit));
+    if (children.empty()) return 0;
+    lua_createtable(L, int(children.size()), 0);
+    int index = 1;
+    for (const auto& child : children) {
+        ::Lua::Details::Push(L, child);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
 }
 
 // Linux XP2 RVA 0x2ce2ef0
@@ -1378,24 +682,17 @@ int32_t IUnit::lSetActionCharges(lua_State* L) {
     return BasicLuaMethod(L, &Unit::Instance::SetActionCharges);
 }
 
-// XP2 pending 0x2ce2f10
-int32_t IUnit::lChangeActionCharges(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2f10: mov    rsi,QWORD PTR [rip+0xe2dec1]        # 3b10dd8 <GameCore::Unit::Instance::ChangeActionCharges(int)+0xee81d8>
-    0x2ce2f17: xor    edx,edx
-    0x2ce2f19: jmp    1f36c30 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnit, GameCore::Unit::Instance>::BasicLuaMethod<int>(lua_State*, void (GameCore::Unit::Instance::*)(int))@plt>
-    */
-    xp2::unimplemented(0x2ce2f10);
+// Linux XP2 RVA 0x2ce2f10
+int32_t IUnit::lChangeActionCharges(lua_State* L) {
+    auto* unit = GetInstance(L, 1);
+    const int delta = Args::toValue<int>(L, GetStartingArgIndex());
+    c6::religious_actions::ChangeActionCharges(*unit, delta, unitServices(L, *unit).effects);
+    return 0;
 }
 
-// XP2 pending 0x2ce2f20
-int32_t IUnit::lIsHero(lua_State * L) {
-    /* XP2 assembly
-    0x2ce2f20: mov    rsi,QWORD PTR [rip+0xe31149]        # 3b14070 <GameCore::Unit::Instance::IsHero() const+0x14b9140>
-    0x2ce2f27: xor    edx,edx
-    0x2ce2f29: jmp    1f1ecf0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IUnit, GameCore::Unit::Instance>::BasicLuaMethod<bool>(lua_State*, bool (GameCore::Unit::Instance::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2ce2f20);
+// Linux XP2 RVA 0x2ce2f20
+int32_t IUnit::lIsHero(lua_State* L) {
+    return BasicLuaMethod(L, &Unit::Instance::IsHero);
 }
 
 } // namespace GameCore::Lua

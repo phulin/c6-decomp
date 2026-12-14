@@ -36,6 +36,9 @@ struct InitiationYieldPopulation {
 // Strength and religion type live on the same movement unit used by placement.
 // The remaining component state belongs to its corresponding roster entry.
 struct UnitReligion {
+    struct Parent { Id owner; movement::Id unit; };
+    [[nodiscard]] const std::optional<Parent>& ParentUnit() const { return parent; }
+
     void Initialize(const initialization::StartingUnit&, movement::Unit&, const initialization::UnitType&);
     void Reset(movement::Unit&, const initialization::UnitType&);
     static void SetReligionType(movement::Unit&, Hash index_or_hash, std::span<const Hash> hashes);
@@ -79,7 +82,6 @@ private:
     friend struct initialization::UnitStream;
     // These historical flags still have their own slots in the current record.
     bool relic_flag = false, land_victory_flag = false;
-    struct Parent { Id owner; movement::Id unit; };
     std::optional<Parent> parent{};
     Id spread = 0, heal = 0, deferred = 0, initiation_yield = -1, initiation_amount = 0;
     Id evict_percent = 0, foreign_modifier = 0;

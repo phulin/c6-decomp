@@ -409,8 +409,9 @@ struct Manager {
     void SetTimer(std::int32_t timer);
     void Send(Event event);
 
-private:
     [[nodiscard]] const BaseHandler* FindHandler(std::int32_t id) const;
+
+private:
     [[nodiscard]] const BaseHandler& FrontHandler() const;
     [[nodiscard]] std::optional<PlotCoord> CurrentPlot() const;
     void CheckQueue() const;

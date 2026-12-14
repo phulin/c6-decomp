@@ -263,7 +263,6 @@ public:
     const GameCore::Unit::Hero & GetHero() const;
     // XP2 declaration 0x265ae50
     GameCore::Unit::Hero & EditHero();
-    // XP2 declaration 0x265af30
     bool IsHero() const;
     // XP2 declaration 0x26d74f0
     void SetAiGoal(const GameCore::PlotCoord & goal);
@@ -280,7 +279,6 @@ public:
     // XP2 declaration 0x2c27370
     void SetImmobile(bool bValue);
     void ChangeDisasterCharges(int change, skip_turn::Effects* reports = nullptr);
-    // XP2 declaration 0x2c28d20
     const char * GetName() const;
     // XP2 declaration 0x2c28e00
     int GetNoDefensiveBonusCount() const;

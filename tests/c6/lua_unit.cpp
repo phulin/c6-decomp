@@ -1,3 +1,8 @@
+#include "definition_context.hpp"
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Lua/IUnitRockBand.hpp"
+#include "c6/ranged_operations/ranged_operations.hpp"
 #include "GameCore/Lua/IUnitManager.hpp"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Lua/ScriptUnits.hpp"
@@ -22,7 +27,7 @@ void check(bool ok, const char* message) {
 
 void run(lua_State* L, const char* source) {
     if (luaL_loadstring(L, source) || lua_pcall(L, 0, 0, 0))
-        throw std::runtime_error(lua_tolstring(L, -1, nullptr));
+        throw std::runtime_error(std::string(lua_tolstring(L, -1, nullptr)) + "\n" + source);
     check(lua_gettop(L) == 0, "stack balance");
 }
 
@@ -35,7 +40,10 @@ struct UnitWorld : Fixture, skip_turn::Effects {
         damage.push_back(current);
     }
     std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
-    void Send(int, unsigned, skip_turn::Event) override {}
+    std::vector<std::pair<int, int>> charges;
+    void Send(int, unsigned, skip_turn::Event event) override {
+        if (unsigned(event.type) == 0xb2176dc4) charges.emplace_back(event.first.value(), event.second.value());
+    }
     void ProcessPending() override {}
     void UpdateEndTurnBlockingState(int) override {}
 };
@@ -137,6 +145,191 @@ void exercise() {
     ImprovementCapture capture{0, true, f.map, manager.pairings};
     Rebase movement{capture, f.grants.occupants, f.grants.layer_zero_counts, {{turn, actor}}};
     host.rebases[0] = &movement;
+    const auto initialDraws = f.gameplay.calls;
+    run(L, "assert(not pcall(u.GetName, u))");
+    test::DefinitionContext definitionsContext;
+    namespace def = GameCore::Definition;
+    auto& repo = *(definitionsContext.context.m_pkDefinitions = std::make_unique<def::Repository>());
+    check(std::string_view(unit.GetName()) == "Unknown Unit", "missing unit definition");
+    auto row = std::make_unique<def::Unit>();
+    row->m_Name = "LOC_UNIT_TEST";
+    row->m_UnitTypeHash = f.grants.types.front().hash;
+    const_cast<def::UnitCollection&>(repo.GetUnitDefinitions()).push_back(std::move(row));
+    auto individual = std::make_unique<def::GreatPersonIndividual>();
+    individual->m_Name = "LOC_PERSON";
+    individual->m_GreatPersonIndividualTypeHash = 0xffff1234;
+    const_cast<def::GreatPersonIndividualCollection&>(repo.GetGreatPersonIndividualDefinitions())
+        .push_back(std::move(individual));
+    auto operation = std::make_unique<def::UnitOperation>();
+    operation->hash = skip_turn::move_to_hash;
+    const_cast<def::UnitOperationCollection&>(repo.GetUnitOperationDefinitions()).push_back(std::move(operation));
+
+    moving.original_owner = 4;
+    moving.ignores_zoc = true;
+    moving.hidden_visibility = true;
+    formation.moved_into_zoc = true;
+    unit.build_charges = 2;
+    unit.park_charges = 3;
+    unit.disaster_charges = 4;
+    unit.range = 5;
+    unit.health.era = combat::Era{0, 23};
+    unit.health.embarked = true;
+    moving.ranged_combat = 12;
+    moving.bombard_combat = 14;
+    unit.hero_ranged_modifier = 1;
+    f.grants.types.front().formation_class = 0xc2510aa7;
+    run(L, R"(
+        assert(u:GetOriginalOwner() == 4 and u:GetDomain() == 2)
+        assert(u:GetName() == 'LOC_UNIT_TEST' and not u:IsHuman())
+        assert(u:IgnoresZOC() and u:HasHiddenVisibility() and u:HasMovedIntoZOC())
+        assert(not u:IsEmbarked() and u:GetUpgradeCost() == 0)
+        assert(u:GetBuildCharges() == 2 and u:GetParkCharges() == 3 and u:GetDisasterCharges() == 4)
+        assert(u:GetRange() == 5 and u:GetCombat() == 23 and u:GetCombat(false) == 23)
+        assert(u:GetCombat(0) == 10 and u:GetRangedCombat() == 13 and u:GetBombardCombat() == 14)
+        assert(not pcall(u.GetAntiAirCombat, u))
+        assert(select('#', u:SetFortifyTurns('6')) == 0 and u:GetFortifyTurns() == 6)
+        u:SetFortifyTurns(-1)
+        assert(u:GetFortifyTurns() == 0 and u:GetFormationClass() == 2)
+        assert(u:GetFormationID() >= 0 and u:GetFormationUnitCount() == 1)
+        assert(u:GetFormationUnits()[1] == u and u:GetFormationUnitIDs()[1].id == u:GetID())
+        assert(select('#', u:GetParentID()) == 0 and select('#', u:GetChildIDs()) == 0)
+        assert(not u:HasPendingOperations() and u:GetOperationType() == -1)
+        assert(select('#', u:GetOperationParameter(0x513d5f37)) == 0)
+        assert(not u:IsHero() and u:GetHeroClassType() == -1 and not u:IsGreatPerson())
+        gp = u:GetGreatPerson()
+        assert(gp == u:GetGreatPerson() and gp:GetIndividualHash() == -1)
+        assert(gp:GetIndividual() == -1 and gp:GetClass() == -1)
+        assert(select('#', u:ChangeActionCharges('-8')) == 0 and u:GetActionCharges() == 0)
+        u:ChangeActionCharges(0)
+    )");
+    unit.health.embarked = false;
+    unit.health.era.reset();
+    unit.veteran_name = "Veteran";
+    unit.hero_class = 9;
+    moving.embarked = true;
+    unit.hidden_visibility_forfeited = true;
+    const auto groupID = moving.formation;
+    moving.formation.reset();
+    run(L, R"(
+        assert(u:GetName() == 'Veteran' and u:IsHero() and u:GetHeroClassType() == 9)
+        assert(u:IsEmbarked() and not u:HasHiddenVisibility() and not u:HasMovedIntoZOC())
+        assert(u:GetFormationID() == -1 and u:GetFormationUnitCount() == -1)
+        assert(select('#', u:GetFormationUnits()) == 0 and select('#', u:GetFormationUnitIDs()) == 0)
+    )");
+    moving.formation = groupID;
+    moving.embarked = false;
+    formation.members.insert(formation.members.begin(), 31337);
+    unit.great_person_individual = 0;
+    unit.great_person_class = 3;
+    unit.great_person_charges = 11;
+    const auto key = unit_lifetime::GetComponentID(unit);
+    NotificationTarget parent{0, 2, 12}, child{0, 1, 14};
+    check(manager.pairings.AddChild(parent, key) && manager.pairings.AddChild(key, child), "pairing");
+    run(L, R"(
+        assert(u:IsGreatPerson() and u:GetName() == 'LOC_PERSON')
+        assert(gp:GetIndividualHash() == -60876 and gp:GetIndividual() == 0)
+        assert(gp:GetClass() == 3 and gp:GetActionCharges() == 11)
+        local ids = u:GetFormationUnitIDs()
+        assert(#ids == 2 and ids[1].id == 31337 and ids[2].player == 0 and ids[2].type == 1)
+        assert(#u:GetFormationUnits() == 1 and u:GetFormationUnits()[1] == u)
+        assert(u:GetParentID().id == 12 and u:GetChildIDs()[1].id == 14)
+    )");
+    manager.pairings.RemoveChild(key, child);
+    manager.pairings.RemoveChild(parent, key);
+    unit.great_person_individual = 99;
+    run(L, "assert(not pcall(gp.GetIndividualHash, gp) and u:GetName() == 'Veteran')");
+    unit.ResetGreatPerson();
+    unit.hero_class = -1;
+    unit.veteran_name.clear();
+    formation.members.erase(formation.members.begin());
+    formation.moved_into_zoc = false;
+    moving.activity = skip_turn::awake;
+    context.skip_id = 1;
+    context.move_to_id = 0;
+    moving.SetNeedsAttention(true);
+    UnitMaintenance maintenance{turn};
+    ranged_operations::Actor ranged{operations, maintenance, {f.grants.GetExperience(unit)}};
+    ranged_operations::Actor* actors[]{&ranged};
+    host.rangedActors = actors;
+    ranged.anti_air_modifier = 5;
+    unit.health.anti_air_combat = 19;
+    run(L, R"(
+        assert(u:GetAntiAirCombat() == 24)
+        assert(u:IsReadyToMove() and u:IsReadyToAutomate() and u:IsReadyToSelect())
+        assert(select('#', u:GetOperationParameter()) == 0)
+    )");
+    auto params = std::make_shared<unit_operations::SingleLocation>();
+    params->target = {2, 1};
+    unit.operations.queue.emplace_back(skip_turn::Operation{0, 45, params}, 17);
+    run(L, R"(
+        assert(u:HasPendingOperations() and not u:IsReadyToMove())
+        assert(not u:IsReadyToAutomate() and not u:IsReadyToSelect())
+        assert(u:GetOperationType() == 0x580f2f68)
+        assert(u:GetOperationParameter(0x513d5f37) == u:GetOperationType())
+        assert(u:GetOperationParameter(0xb7da8da) == u:GetOperationType())
+        assert(u:GetOperationParameter(0x7d835547) == 45 and u:GetOperationParameter(-1484526924) == 17)
+        local x,y = u:GetOperationParameter(0x2e3e9c6c)
+        assert(x == 2 and y == 1 and select('#', u:GetOperationParameter('BAD')) == 0)
+    )");
+    unit.operations.queue.front().runtime_id = 88;
+    run(L, "assert(select('#', u:GetOperationParameter(0x7d835547)) == 0)");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+    run(L, "assert(not pcall(u.GetOperationType, u))");
+    unit.operations.queue.clear();
+    moving.SetNeedsAttention(false);
+
+    const Hash religions[]{init::MakeHash("FAITH_A"), init::MakeHash("FAITH_B")};
+    f.religions.religion_hashes = religions;
+    run(L, R"(
+        local r = u:GetReligion()
+        assert(r == u:GetReligion() and not pcall(r.GetReligionType, u))
+        assert(select('#', r:SetReligionType('FAITH_B')) == 0 and r:GetReligionType() == 1)
+        r:SetReligionType()
+        assert(r:GetReligionType() == 1)
+        r:SetReligionType('BAD')
+        assert(r:GetReligionType() == -1)
+        r:SetReligionType(0)
+        assert(r:GetReligionType() == 0)
+        r:ChangeReligiousStrength('14')
+        r:ChangeSpreadCharges(3)
+        r:ChangeReligiousHealCharges(-2)
+        r:ChangeNWDeferredCharges(7)
+        assert(r:GetReligiousStrength() == 14 and r:GetSpreadCharges() == 3)
+        assert(r:GetReligiousHealCharges() == -2 and r:GetNWDeferredCharges() == 7)
+        assert(select('#', r:SetInitiationYield(4)) == 0)
+        r:SetInitiationAmount('8')
+        assert(r:GetInitiationYield() == 4 and r:GetInitiationAmount() == 8)
+        r:SetEvictPercent(56)
+        r:ChangeEvictPercent(-1)
+        r:SetForeignSpreadModifier(-7)
+        r:ChangeForeignSpreadModifier(3)
+        assert(r:GetEvictPercent() == 55 and r:GetForeignSpreadModifier() == -4)
+        r:SetConvertsBarbarians(0)
+        r:SetNoForeignSpread(true)
+        r:SetRelicUponDeath(6)
+        assert(r:IsConvertsBarbarians() and r:IsNoForeignSpread() and r:IsRelicUponDeath() == 6)
+        r:SetNoForeignSpread(nil)
+        assert(not r:IsNoForeignSpread())
+    )");
+    check(moving.religion == 0 && moving.religious_strength == 14 && unit.religion.GetSpreadCharges() == 3,
+          "live religion state");
+    check(f.charges == std::vector<std::pair<int, int>>{{0, 7}, {3, 0}, {-2, 0}}, "charge reports");
+    culture_operations::RockBand band;
+    band.Initialize(f.grants.GetExperience(unit));
+    band.ChangeAlbumSales(12);
+    player.ChangeRockBandAlbumSalesModifier(3);
+    band.ChangeLevel(2);
+    band.ChangeMaxLevel(true);
+    lua::IUnitRockBand::Push(L, &band);
+    lua_setfield(L, lua::detail::globals, "band");
+    run(L, R"(
+        assert(band:GetLevel() == 3 and band:GetAlbumSales() == 15)
+        assert(band:IsMaxLevel() and not band:IsMaxPromotions())
+    )");
+    band.experience = nullptr;
+    run(L, "assert(band:GetAlbumSales() == 12)");
+    check(initialDraws == f.gameplay.calls, "unit Lua methods changed gameplay RNG");
+
     run(L, R"(
         assert(select('#', UnitManager.PlaceUnit(u, 2, 1)) == 0)
         assert(u:GetX() == 2 and u:GetY() == 1 and u:GetMovesRemaining() == 0)

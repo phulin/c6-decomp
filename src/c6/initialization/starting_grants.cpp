@@ -1,3 +1,7 @@
+#include "GameCore/Definition/great_person_individual.hpp"
+#include "GameCore/Definition/unit.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "GameCore/Definitions/functions.hpp"
 #include "c6/initialization/starting_grants.hpp"
 #include "c6/pillage.hpp"
 #include "c6/weighted/utilities_weighted_vector.hpp"
@@ -2180,13 +2184,9 @@ GameCore::Unit::Hero & StartingUnit::EditHero() {
     ::xp2::unimplemented(0x265ae50);
 }
 
-// XP2 pending 0x265af30
+// Linux XP2 RVA 0x265af30
 bool StartingUnit::IsHero() const {
-    /* XP2 assembly
-    0x265af30: add    rdi,0xce8
-    0x265af37: jmp    1e947c0 <GameCore::Unit::Hero::IsHero() const@plt>
-    */
-    ::xp2::unimplemented(0x265af30);
+    return c6::heroes::RosterHero(const_cast<StartingUnit*>(this)).IsHero();
 }
 
 // XP2 pending 0x26d74f0
@@ -2276,52 +2276,15 @@ void StartingUnit::ChangeDisasterCharges(int change, skip_turn::Effects* reports
         reports->Send(owner, id, {skip_turn::EventType(0xb2176dc4), 0, disaster_charges, previous});
 }
 
-// XP2 pending 0x2c28d20
+// Linux XP2 RVA 0x2c28d20
 const char * StartingUnit::GetName() const {
-    /* XP2 assembly
-    0x2c28d20: push   r14
-    0x2c28d22: push   rbx
-    0x2c28d23: push   rax
-    0x2c28d24: mov    rbx,rdi
-    0x2c28d27: call   1f29750 <GameCore::Unit::IInstance::GetDefinition() const@plt>
-    0x2c28d2c: mov    r14,rax
-    0x2c28d2f: test   r14,r14
-    0x2c28d32: je     2c28d90
-    0x2c28d34: mov    rdi,rbx
-    0x2c28d37: call   1f06700 <GameCore::Unit::Instance::IsGreatPerson() const@plt>
-    0x2c28d3c: test   al,al
-    0x2c28d3e: je     2c28d64
-    0x2c28d40: mov    rdi,rbx
-    0x2c28d43: call   1ef9b20 <GameCore::Unit::Instance::GetGreatPerson() const@plt>
-    0x2c28d48: mov    rdi,rax
-    0x2c28d4b: call   1f03bd0 <GameCore::Unit::GreatPerson::GetIndividualDefinition() const@plt>
-    0x2c28d50: test   rax,rax
-    0x2c28d53: je     2c28d64
-    0x2c28d55: mov    rdi,rax
-    0x2c28d58: add    rsp,0x8
-    0x2c28d5c: pop    rbx
-    0x2c28d5d: pop    r14
-    0x2c28d5f: jmp    1f0fdc0 <GameCore::Definition::GreatPersonIndividual::GetName() const@plt>
-    0x2c28d64: mov    rdi,rbx
-    0x2c28d67: call   1f52b00 <GameCore::Unit::Instance::GetExperience() const@plt>
-    0x2c28d6c: mov    rdi,rax
-    0x2c28d6f: call   1f24320 <GameCore::Unit::Experience::GetVeteranName() const@plt>
-    0x2c28d74: mov    rdi,rax
-    0x2c28d77: call   1f3d700 <String::Base<(String::Encoding)1>::c_str() const@plt>
-    0x2c28d7c: cmp    BYTE PTR [rax],0x0
-    0x2c28d7f: jne    2c28d97
-    0x2c28d81: mov    rdi,r14
-    0x2c28d84: add    rsp,0x8
-    0x2c28d88: pop    rbx
-    0x2c28d89: pop    r14
-    0x2c28d8b: jmp    1ea4a90 <GameCore::Definition::Unit::GetName() const@plt>
-    0x2c28d90: lea    rax,[rip+0x27c558]        # 2ea52ef <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xfbbf>
-    0x2c28d97: add    rsp,0x8
-    0x2c28d9b: pop    rbx
-    0x2c28d9c: pop    r14
-    0x2c28d9e: ret
-    */
-    ::xp2::unimplemented(0x2c28d20);
+    const auto* definition = GameCore::Definitions::GetUnitDefinitions().Find(type);
+    if (!definition) return "Unknown Unit";
+    if (IsGreatPerson()) {
+        const auto& people = GameCore::Definitions::GetGreatPersonIndividualDefinitions();
+        if (const auto* person = people.Find(GetGreatPerson().individual)) return person->GetName();
+    }
+    return veteran_name.empty() ? definition->GetName() : veteran_name.c_str();
 }
 
 // XP2 pending 0x2c28e00
