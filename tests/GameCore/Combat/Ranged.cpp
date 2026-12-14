@@ -853,7 +853,8 @@ void operation_district() {
     auto& assault = military.install(0x10003, owner);
     tree.AssignOperation(&assault);
     auto& members = assault.m_teams.emplace_back().m_teamMembers;
-    members = {UINT32_MAX, archer};
+    // A saved team can refer to an earlier generation of the same roster slot.
+    members = {UINT32_MAX, archer ^ 0x10000u};
     assault.m_target = op.m_target;
     assault.m_target.Location = location;
     auto& config = f.config.slots[0];

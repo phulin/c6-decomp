@@ -419,7 +419,7 @@ void OperationAttackCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & dat
         for (auto id : team) {
             const auto* roster = player.GetUnits();
             const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
-            if (unit && !unit->operations.IsDelayedDeath() && roster->movement.units.at(id).CanMove())
+            if (unit && !unit->operations.IsDelayedDeath() && roster->movement.units.at(unit->GetID()).CanMove())
                 units.push_back(unit);
         }
         const auto center = operation->GetTargetPoint();
