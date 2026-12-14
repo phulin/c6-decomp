@@ -77,7 +77,7 @@ rva	implementation	test	status	limits
 0x2898760	GameCore::City::Placement::HasDistrict	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
 0x28bcf00	GameCore::City::Placement::Parameters::Parameters(const PlotCoord&)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy both coordinates.
 0x28bcfb0	GameCore::City::Instance::GetAutoArchive	tests/GameCore/City/Founding.cpp test_city_archive	implemented	Simulator stores the city archive on Record.
-0x28bd1c0	GameCore::City::Placement::Set(Record&, Id, Id, bool)	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Active placement calls the partial NPC CityBuild::DoFoundCity for live city AI. Expulsion and reports supplied.
+0x28bd1c0	GameCore::City::Placement::Set(Record&, Id, Id, bool)	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Active placement calls NPC CityBuild::DoFoundCity for live city AI. Expulsion and reports supplied.
 0x28bd7a0	GameCore::City::Placement::IsValidLocation	tests/GameCore/City/Founding.cpp test_location	implemented	-
 0x28bda20	GameCore::City::Placement::IsValidFoundLocation(Id, Id, Id)	tests/GameCore/City/Founding.cpp test_location	implemented	-
 0x28bde20	GameCore::City::Placement::ReportMinimumDistance	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Report delivery supplied.

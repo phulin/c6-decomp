@@ -33,7 +33,6 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
 #include "GameCore/AI/Planning/UnitPlanningJob.hpp"
@@ -5062,6 +5061,33 @@ void cityStateOpening(int monumentCulture) {
     control.DoTurnDeactivate(true);
     check(!unit.GetAiPlanner() && f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed && !f.map_rng.calls && !f.map_rng.seed,
           "deactivation releases the planner without a gameplay or map draw");
+    // Dispatch the next off-turn in stages. The city is visited before the
+    // player subscribers and may submit only after the last dependency joins.
+    control.BeginTurn();
+    auto& build = cities.begin()->second.EditCityBuildAI();
+    const auto blocked = [&] {
+        return build.DoOffTurn([] { return OffTurnStatus::stop; }) == OffTurnStatus::more &&
+               !build.doneOffTurn() && !build.evaluation.IsUpdated() && !definitions.global_ai.AreJobsRunning();
+    };
+    const auto pass = [&] {
+        const bool more = control.DispatchOffTurn(true);
+        definitions.global_ai.WaitForJobs();
+        return more;
+    };
+    check(!research.HasAnalyzedTechTree() && !culture.HasAnalyzedPolicyTree() &&
+          !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && blocked(),
+          "a new turn cannot reuse the founding analysis");
+    check(pass() && research.HasAnalyzedTechTree() && !culture.HasAnalyzedPolicyTree() && blocked(),
+          "technology alone does not unlock city evaluation");
+    check(pass() && culture.HasAnalyzedPolicyTree() &&
+          !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && blocked(),
+          "city evaluation still waits for diplomacy after policy analysis");
+    for (int i = 0; i < 4 && !cityManager.IsDoneOffTurn(); ++i) pass();
+    check(player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations() && cityManager.IsDoneOffTurn() &&
+          city.queue.entries.size() == 1 && city.queue.Front()->item == expected &&
+          f.gameplay.calls == beforeTurn.calls && f.gameplay.seed == beforeTurn.seed,
+          "the joined city job leaves the existing order and gameplay RNG alone");
+    player.GetDiplomaticAI().Uninitialize();
     military.Uninitialize();
     culture.Uninitialize();
     research.Uninitialize();

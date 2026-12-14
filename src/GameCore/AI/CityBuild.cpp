@@ -409,11 +409,13 @@ Simulation::AICities::Status CityBuild::DoOffTurn(Simulation::AICities::CheckTim
     if (doneOffTurn()) return Simulation::AICities::Status::idle;
     auto& game = manager().roster.player.world.cities.grants.game;
     const auto& player = game.players.at(city().GetOwner());
-    const bool live = player.research_ai && player.culture_ai && player.m_pkDiplomaticAi;
+    // A roster always owns diplomacy, including in isolated city checks.
+    // Once the player has either tree, require all three live dependencies.
+    const bool live = player.research_ai || player.culture_ai;
     if (live) {
-        if (!player.GetResearchAI().HasAnalyzedTechTree() ||
-            !player.GetCultureAI().HasAnalyzedPolicyTree() ||
-            !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations())
+        if (!player.research_ai || !player.GetResearchAI().HasAnalyzedTechTree() ||
+            !player.culture_ai || !player.GetCultureAI().HasAnalyzedPolicyTree() ||
+            !player.m_pkDiplomaticAi || !player.GetDiplomaticAI().HasAnalyzedDiplomaticRelations())
             return Simulation::AICities::Status::more;
     } else if (!manager().tech_ready || !manager().policy_ready || !manager().diplomacy_ready) {
         return Simulation::AICities::Status::more;
