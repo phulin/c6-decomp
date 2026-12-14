@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class VotingBlocker : public GameCore::Definition::IProperties {
@@ -34,12 +36,14 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231f3b0
     const char * GetTypeName() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_VotingBlockerTypeHash;  // 0x18
-    String::Basic m_Description;  // 0x20
-    String::Basic m_VotingBlockerType;  // 0x28
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_VotingBlockerTypeHash;  // 0x18
+    std::string m_Description;  // 0x20
+    std::string m_VotingBlockerType;  // 0x28
     bool m_NoDownvote;  // 0x30
     bool m_NoUpvote;  // 0x30
 };

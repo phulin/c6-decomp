@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class SettlementPreference : public GameCore::Definition::IProperties {
@@ -28,11 +31,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231e400
     const char * GetTypeName() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_PreferenceTypeHash;  // 0x18
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_PreferenceType;  // 0x20
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_PreferenceTypeHash;  // 0x18
+    std::optional<std::string> m_PreferenceType;  // 0x20
 };
 
 } // namespace GameCore::Definition

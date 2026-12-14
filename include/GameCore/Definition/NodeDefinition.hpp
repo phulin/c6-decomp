@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class NodeDefinition : public GameCore::Definition::IProperties {
@@ -34,14 +36,16 @@ public:
     const char * GetNodeType() const;
     // XP2 declaration 0x26ef090
     uint32_t GetCollectionIndex() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_NodeTypeHash;  // 0x18
-    int32_t m_NodeId;  // 0x1c
-    int32_t m_ShapeId;  // 0x20
-    String::Basic m_Description;  // 0x28
-    String::Basic m_NodeType;  // 0x30
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_NodeTypeHash;  // 0x18
+    std::int32_t m_NodeId;  // 0x1c
+    std::int32_t m_ShapeId;  // 0x20
+    std::string m_Description;  // 0x28
+    std::string m_NodeType;  // 0x30
 };
 
 } // namespace GameCore::Definition

@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class BarbarianTribe_MapCondition : public GameCore::Definition::IProperties {
@@ -52,20 +55,22 @@ public:
     const char * GetResourceType() const;
     // XP2 declaration 0x263d100
     uint32_t GetResourceTypeHash() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_MapConditionSetTypeHash;  // 0x18
-    uint32_t m_FeatureTypeHash;  // 0x1c
-    uint32_t m_ResourceTypeHash;  // 0x20
-    uint32_t m_TerrainTypeHash;  // 0x24
-    int32_t m_Range;  // 0x28
-    String::Basic m_MapConditionSetType;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_FeatureType;  // 0x38
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ResourceType;  // 0x48
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_TerrainType;  // 0x58
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_MapConditionSetTypeHash;  // 0x18
+    std::uint32_t m_FeatureTypeHash;  // 0x1c
+    std::uint32_t m_ResourceTypeHash;  // 0x20
+    std::uint32_t m_TerrainTypeHash;  // 0x24
+    std::int32_t m_Range;  // 0x28
+    std::string m_MapConditionSetType;  // 0x30
+    std::optional<std::string> m_FeatureType;  // 0x38
+    std::optional<std::string> m_ResourceType;  // 0x48
+    std::optional<std::string> m_TerrainType;  // 0x58
     bool m_Invert;  // 0x68
-    const GameCore::Definition::BarbarianTribe_MapConditionSet * m_MapConditionSetTypeReference;  // 0x70
+    const BarbarianTribe_MapConditionSet* m_MapConditionSetTypeReference;  // 0x70
 };
 
 } // namespace GameCore::Definition

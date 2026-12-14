@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class AiBuildSpecialization : public GameCore::Definition::IProperties {
@@ -42,19 +45,21 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231aa50
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    int32_t m_PriorityOffset;  // 0x18
-    String::Basic m_PrioritizationYield;  // 0x20
-    String::Basic m_SpecializationType;  // 0x28
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_BuildingYield;  // 0x30
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::int32_t m_PriorityOffset;  // 0x18
+    std::string m_PrioritizationYield;  // 0x20
+    std::string m_SpecializationType;  // 0x28
+    std::optional<std::string> m_BuildingYield;  // 0x30
     bool m_IncludeDefense;  // 0x40
     bool m_IncludeMilitaryUnits;  // 0x40
     bool m_IncludePopulation;  // 0x40
     bool m_IncludeTradeUnits;  // 0x40
-    const GameCore::Definition::Yield * m_PriorityReference;  // 0x48
-    const GameCore::Definition::Yield * m_YieldReference;  // 0x50
+    const Yield* m_PriorityReference;  // 0x48
+    const Yield* m_YieldReference;  // 0x50
 };
 
 } // namespace GameCore::Definition

@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class BarbarianAttackForce : public GameCore::Definition::IProperties {
@@ -78,25 +81,27 @@ public:
     const GameCore::Definition::Difficulty * GetMinDifficultyReference() const;
     // XP2 declaration 0x28299a0
     const GameCore::Definition::Difficulty * GetMaxDifficultyReference() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_AttackForceTypeHash;  // 0x18
-    int32_t m_NumMeleeUnits;  // 0x1c
-    int32_t m_NumRangeUnits;  // 0x20
-    int32_t m_NumSiegeUnits;  // 0x24
-    int32_t m_NumSupportUnits;  // 0x28
-    int32_t m_SpawnRate;  // 0x2c
-    String::Basic m_AttackForceType;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_MaxTargetDifficulty;  // 0x38
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_MeleeTag;  // 0x48
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_MinTargetDifficulty;  // 0x58
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_RangeTag;  // 0x68
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_SiegeTag;  // 0x78
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_SupportTag;  // 0x88
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_AttackForceTypeHash;  // 0x18
+    std::int32_t m_NumMeleeUnits;  // 0x1c
+    std::int32_t m_NumRangeUnits;  // 0x20
+    std::int32_t m_NumSiegeUnits;  // 0x24
+    std::int32_t m_NumSupportUnits;  // 0x28
+    std::int32_t m_SpawnRate;  // 0x2c
+    std::string m_AttackForceType;  // 0x30
+    std::optional<std::string> m_MaxTargetDifficulty;  // 0x38
+    std::optional<std::string> m_MeleeTag;  // 0x48
+    std::optional<std::string> m_MinTargetDifficulty;  // 0x58
+    std::optional<std::string> m_RangeTag;  // 0x68
+    std::optional<std::string> m_SiegeTag;  // 0x78
+    std::optional<std::string> m_SupportTag;  // 0x88
     bool m_RaidingForce;  // 0x98
-    const GameCore::Definition::Difficulty * m_MaxDifficultyReference;  // 0xa0
-    const GameCore::Definition::Difficulty * m_MinDifficultyReference;  // 0xa8
+    const Difficulty* m_MaxDifficultyReference;  // 0xa0
+    const Difficulty* m_MinDifficultyReference;  // 0xa8
 };
 
 } // namespace GameCore::Definition

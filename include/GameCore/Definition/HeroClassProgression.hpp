@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class HeroClassProgression : public GameCore::Definition::IProperties {
@@ -48,17 +51,19 @@ public:
     // XP2 declaration 0x265b1a0
     // DWARF: GameCore::Optional<int> GetAbilityCharges() const;
     xp2::Type<"GameCore::Optional<int>"> GetAbilityCharges() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_EraTypeHash;  // 0x18
-    uint32_t m_HeroClassTypeHash;  // 0x1c
-    xp2::Type<"GameCore::Optional<int>"> m_AbilityCharges;  // 0x20
-    xp2::Type<"GameCore::Optional<int>"> m_CombatStrength;  // 0x28
-    xp2::Type<"GameCore::Optional<int>"> m_RangedCombatStrength;  // 0x30
-    String::Basic m_EraType;  // 0x38
-    String::Basic m_HeroClassType;  // 0x40
-    const GameCore::Definition::HeroClass * m_HeroClassReference;  // 0x48
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_EraTypeHash;  // 0x18
+    std::uint32_t m_HeroClassTypeHash;  // 0x1c
+    std::optional<std::int32_t> m_AbilityCharges;  // 0x20
+    std::optional<std::int32_t> m_CombatStrength;  // 0x28
+    std::optional<std::int32_t> m_RangedCombatStrength;  // 0x30
+    std::string m_EraType;  // 0x38
+    std::string m_HeroClassType;  // 0x40
+    const HeroClass* m_HeroClassReference;  // 0x48
 };
 
 } // namespace GameCore::Definition

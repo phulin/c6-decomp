@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+
 namespace GameCore::Definition {
 
 class Resource_SeaLuxury : public GameCore::Definition::IProperties {
@@ -36,16 +38,18 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231def0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    int32_t m_Duel;  // 0x18
-    int32_t m_MapArgument;  // 0x1c
-    xp2::Type<"GameCore::Optional<int>"> m_Huge;  // 0x20
-    xp2::Type<"GameCore::Optional<int>"> m_Large;  // 0x28
-    xp2::Type<"GameCore::Optional<int>"> m_Small;  // 0x30
-    xp2::Type<"GameCore::Optional<int>"> m_Standard;  // 0x38
-    xp2::Type<"GameCore::Optional<int>"> m_Tiny;  // 0x40
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::int32_t m_Duel;  // 0x18
+    std::int32_t m_MapArgument;  // 0x1c
+    std::optional<std::int32_t> m_Huge;  // 0x20
+    std::optional<std::int32_t> m_Large;  // 0x28
+    std::optional<std::int32_t> m_Small;  // 0x30
+    std::optional<std::int32_t> m_Standard;  // 0x38
+    std::optional<std::int32_t> m_Tiny;  // 0x40
 };
 
 } // namespace GameCore::Definition

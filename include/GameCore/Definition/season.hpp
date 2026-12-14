@@ -4,11 +4,10 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
-// GameCore::Definition::Season
+#include <string>
+
 namespace GameCore::Definition {
 class Season : public GameCore::Definition::IProperties {
-public:
-
 public:
     // XP2 declaration 0x2217630
     void SetDescription(const char * description);
@@ -31,5 +30,13 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x29651f0
     const char * GetDescription() const;
+
+private:
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_SeasonTypeHash;  // 0x18
+    std::string m_Description;  // 0x20
+    std::string m_SeasonType;  // 0x28
 };
 }

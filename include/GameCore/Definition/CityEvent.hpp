@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class CityEvent : public GameCore::Definition::IProperties {
@@ -28,11 +30,13 @@ public:
     void ResolveProperties(Database::IDatabaseQuery1 * pQuery);
     // XP2 declaration 0x231b230
     const char * GetTypeName() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_EventTypeHash;  // 0x18
-    String::Basic m_EventType;  // 0x20
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_EventTypeHash;  // 0x18
+    std::string m_EventType;  // 0x20
 };
 
 } // namespace GameCore::Definition

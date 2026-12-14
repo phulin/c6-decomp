@@ -4,11 +4,11 @@
 
 #include "GameCore/Definition/i_properties.hpp"
 
-// GameCore::Definition::DiplomaticStateTransition
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 class DiplomaticStateTransition : public GameCore::Definition::IProperties {
-public:
-
 public:
     // XP2 declaration 0x2096a90
     const char * GetTransitionState() const;
@@ -77,5 +77,23 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b900
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
+private:
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_AllowTransitionCheckHash;  // 0x18
+    std::uint32_t m_OnTransitionActionHash;  // 0x1c
+    std::int32_t m_ThrottleTurns;  // 0x20
+    std::optional<std::int32_t> m_AllowTransitionMax;  // 0x24
+    std::optional<std::int32_t> m_AllowTransitionMin;  // 0x2c
+    std::optional<std::int32_t> m_RequireTransitionMax;  // 0x34
+    std::optional<std::int32_t> m_RequireTransitionMin;  // 0x3c
+    std::string m_BaseState;  // 0x48
+    std::string m_TransitionState;  // 0x50
+    std::optional<std::string> m_AllowTransitionCheck;  // 0x58
+    std::optional<std::string> m_OnTransitionAction;  // 0x68
+    const DiplomaticState* m_BaseStateReference;  // 0x78
+    const DiplomaticState* m_TransitionStateReference;  // 0x80
 };
 }

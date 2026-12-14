@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class StartBiasRiver : public GameCore::Definition::IProperties {
@@ -30,13 +32,15 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x2321050
     void SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_CivilizationTypeHash;  // 0x18
-    int32_t m_Tier;  // 0x1c
-    String::Basic m_CivilizationType;  // 0x20
-    const GameCore::Definition::Civilization * m_CivilizationReference;  // 0x28
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_CivilizationTypeHash;  // 0x18
+    std::int32_t m_Tier;  // 0x1c
+    std::string m_CivilizationType;  // 0x20
+    const Civilization* m_CivilizationReference;  // 0x28
 };
 
 } // namespace GameCore::Definition

@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class SecretSociety : public GameCore::Definition::IProperties {
@@ -64,23 +67,25 @@ public:
     int32_t GetDiscoverAtCityStateBaseChance() const;
     // XP2 declaration 0x2dcec60
     int32_t GetDiscoverAtGoodyHutBaseChance() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_SecretSocietyTypeHash;  // 0x18
-    int32_t m_DiscoverAtBarbarianCampBaseChance;  // 0x1c
-    int32_t m_DiscoverAtCityStateBaseChance;  // 0x20
-    int32_t m_DiscoverAtGoodyHutBaseChance;  // 0x24
-    int32_t m_DiscoverAtNaturalWonderBaseChance;  // 0x28
-    String::Basic m_IconString;  // 0x30
-    String::Basic m_SecretSocietyType;  // 0x38
-    String::Basic m_SmallIcon;  // 0x40
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_GovernorType;  // 0x48
-    String::Basic m_Description;  // 0x58
-    String::Basic m_DiscoveryText;  // 0x60
-    String::Basic m_MembershipText;  // 0x68
-    String::Basic m_Name;  // 0x70
-    const GameCore::Definition::Governor * m_GovernorReference;  // 0x78
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_SecretSocietyTypeHash;  // 0x18
+    std::int32_t m_DiscoverAtBarbarianCampBaseChance;  // 0x1c
+    std::int32_t m_DiscoverAtCityStateBaseChance;  // 0x20
+    std::int32_t m_DiscoverAtGoodyHutBaseChance;  // 0x24
+    std::int32_t m_DiscoverAtNaturalWonderBaseChance;  // 0x28
+    std::string m_IconString;  // 0x30
+    std::string m_SecretSocietyType;  // 0x38
+    std::string m_SmallIcon;  // 0x40
+    std::optional<std::string> m_GovernorType;  // 0x48
+    std::string m_Description;  // 0x58
+    std::string m_DiscoveryText;  // 0x60
+    std::string m_MembershipText;  // 0x68
+    std::string m_Name;  // 0x70
+    const Governor* m_GovernorReference;  // 0x78
 };
 
 } // namespace GameCore::Definition

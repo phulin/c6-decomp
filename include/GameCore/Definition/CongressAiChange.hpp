@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class CongressAiChange : public GameCore::Definition::IProperties {
@@ -42,18 +45,20 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b540
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    int32_t m_Value;  // 0x18
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_DiscussionType;  // 0x20
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_PseudoYieldType;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ResolutionType;  // 0x40
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_YieldType;  // 0x50
-    const GameCore::Definition::Discussion * m_DiscussionReference;  // 0x60
-    const GameCore::Definition::PseudoYield * m_PseudoYieldReference;  // 0x68
-    const GameCore::Definition::Resolution * m_ResolutionReference;  // 0x70
-    const GameCore::Definition::Yield * m_YieldReference;  // 0x78
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::int32_t m_Value;  // 0x18
+    std::optional<std::string> m_DiscussionType;  // 0x20
+    std::optional<std::string> m_PseudoYieldType;  // 0x30
+    std::optional<std::string> m_ResolutionType;  // 0x40
+    std::optional<std::string> m_YieldType;  // 0x50
+    const Discussion* m_DiscussionReference;  // 0x60
+    const PseudoYield* m_PseudoYieldReference;  // 0x68
+    const Resolution* m_ResolutionReference;  // 0x70
+    const Yield* m_YieldReference;  // 0x78
 };
 
 } // namespace GameCore::Definition

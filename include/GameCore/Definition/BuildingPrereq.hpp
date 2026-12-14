@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class BuildingPrereq : public GameCore::Definition::IProperties {
@@ -28,13 +30,15 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b160
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    String::Basic m_Building;  // 0x18
-    String::Basic m_PrereqBuilding;  // 0x20
-    const GameCore::Definition::Building * m_BuildingReference;  // 0x28
-    const GameCore::Definition::Building * m_PrereqBuildingReference;  // 0x30
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::string m_Building;  // 0x18
+    std::string m_PrereqBuilding;  // 0x20
+    const Building* m_BuildingReference;  // 0x28
+    const Building* m_PrereqBuildingReference;  // 0x30
 };
 
 } // namespace GameCore::Definition

@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class DiplomaticTriggeredTransition : public GameCore::Definition::IProperties {
@@ -46,17 +48,19 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231b950
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    String::Basic m_CivilizationLevel;  // 0x18
-    String::Basic m_OpponentCivilizationLevel;  // 0x20
-    String::Basic m_TransitionState;  // 0x28
-    String::Basic m_TriggerType;  // 0x30
-    const GameCore::Definition::CivilizationLevel * m_CivLevelReference;  // 0x38
-    const GameCore::Definition::CivilizationLevel * m_OpponentCivLevelReference;  // 0x40
-    const GameCore::Definition::DiplomaticState * m_TransitionStateReference;  // 0x48
-    const GameCore::Definition::DiplomaticTrigger * m_TriggerReference;  // 0x50
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::string m_CivilizationLevel;  // 0x18
+    std::string m_OpponentCivilizationLevel;  // 0x20
+    std::string m_TransitionState;  // 0x28
+    std::string m_TriggerType;  // 0x30
+    const CivilizationLevel* m_CivLevelReference;  // 0x38
+    const CivilizationLevel* m_OpponentCivLevelReference;  // 0x40
+    const DiplomaticState* m_TransitionStateReference;  // 0x48
+    const DiplomaticTrigger* m_TriggerReference;  // 0x50
 };
 
 } // namespace GameCore::Definition

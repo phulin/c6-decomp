@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class EmergencyGoalText : public GameCore::Definition::IProperties {
@@ -50,17 +53,19 @@ public:
     const char * GetListGoal() const;
     // XP2 declaration 0x272ecb0
     const char * GetTargetListGoal() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_GoalTypeHash;  // 0x18
-    String::Basic m_GoalType;  // 0x20
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_GoalDescription;  // 0x28
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ListGoal;  // 0x38
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ShortGoalDescription;  // 0x48
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ShortTargetGoalDescription;  // 0x58
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_TargetListGoal;  // 0x68
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_TentativeGoalDescription;  // 0x78
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_GoalTypeHash;  // 0x18
+    std::string m_GoalType;  // 0x20
+    std::optional<std::string> m_GoalDescription;  // 0x28
+    std::optional<std::string> m_ListGoal;  // 0x38
+    std::optional<std::string> m_ShortGoalDescription;  // 0x48
+    std::optional<std::string> m_ShortTargetGoalDescription;  // 0x58
+    std::optional<std::string> m_TargetListGoal;  // 0x68
+    std::optional<std::string> m_TentativeGoalDescription;  // 0x78
 };
 
 } // namespace GameCore::Definition

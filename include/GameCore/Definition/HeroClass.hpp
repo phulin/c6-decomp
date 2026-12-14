@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class HeroClass : public GameCore::Definition::IProperties {
@@ -64,25 +67,27 @@ public:
     const GameCore::Definition::Era * GetDiscoveryMinEraReference() const;
     // XP2 declaration 0x2c2c140
     uint32_t GetUnitTypeHash() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_CreationProjectTypeHash;  // 0x18
-    uint32_t m_HeroClassTypeHash;  // 0x1c
-    uint32_t m_UnitTypeHash;  // 0x20
-    uint32_t m_ArtifactGreatWorkTypeHash;  // 0x24
-    uint32_t m_DiscoveryMinEraTypeHash;  // 0x28
-    uint32_t m_EpicGreatWorkTypeHash;  // 0x2c
-    String::Basic m_CreationProjectType;  // 0x30
-    String::Basic m_HeroClassType;  // 0x38
-    String::Basic m_UnitType;  // 0x40
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ArtifactGreatWorkType;  // 0x48
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_DiscoveryMinEraType;  // 0x58
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_EpicGreatWorkType;  // 0x68
-    String::Basic m_Description;  // 0x78
-    String::Basic m_Name;  // 0x80
-    const GameCore::Definition::Era * m_DiscoveryMinEraReference;  // 0x88
-    const GameCore::Definition::Unit * m_UnitReference;  // 0x90
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_CreationProjectTypeHash;  // 0x18
+    std::uint32_t m_HeroClassTypeHash;  // 0x1c
+    std::uint32_t m_UnitTypeHash;  // 0x20
+    std::uint32_t m_ArtifactGreatWorkTypeHash;  // 0x24
+    std::uint32_t m_DiscoveryMinEraTypeHash;  // 0x28
+    std::uint32_t m_EpicGreatWorkTypeHash;  // 0x2c
+    std::string m_CreationProjectType;  // 0x30
+    std::string m_HeroClassType;  // 0x38
+    std::string m_UnitType;  // 0x40
+    std::optional<std::string> m_ArtifactGreatWorkType;  // 0x48
+    std::optional<std::string> m_DiscoveryMinEraType;  // 0x58
+    std::optional<std::string> m_EpicGreatWorkType;  // 0x68
+    std::string m_Description;  // 0x78
+    std::string m_Name;  // 0x80
+    const Era* m_DiscoveryMinEraReference;  // 0x88
+    const Unit* m_UnitReference;  // 0x90
 };
 
 } // namespace GameCore::Definition

@@ -4,6 +4,9 @@
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/references.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class Strategy : public GameCore::Definition::IProperties {
@@ -53,17 +56,19 @@ public:
     void SetVictoryReference(const GameCore::Definition::Victory * victoryReference);
     // XP2 declaration 0x2321da0
     void SetYieldCollection(GameCore::Definition::Strategy_YieldPriorityReferenceCollection && yieldCollection);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_StrategyTypeHash;  // 0x18
-    int32_t m_NumConditionsNeeded;  // 0x1c
-    String::Basic m_StrategyType;  // 0x20
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_VictoryType;  // 0x28
-    GameCore::Definition::StrategyConditionReferenceCollection m_ConditionCollection;  // 0x38
-    GameCore::Definition::Strategy_PriorityReferenceCollection m_PriorityCollection;  // 0x50
-    const GameCore::Definition::Victory * m_VictoryReference;  // 0x68
-    GameCore::Definition::Strategy_YieldPriorityReferenceCollection m_YieldCollection;  // 0x70
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_StrategyTypeHash;  // 0x18
+    std::int32_t m_NumConditionsNeeded;  // 0x1c
+    std::string m_StrategyType;  // 0x20
+    std::optional<std::string> m_VictoryType;  // 0x28
+    StrategyConditionReferenceCollection m_ConditionCollection;  // 0x38
+    Strategy_PriorityReferenceCollection m_PriorityCollection;  // 0x50
+    const Victory* m_VictoryReference;  // 0x68
+    Strategy_YieldPriorityReferenceCollection m_YieldCollection;  // 0x70
 };
 
 } // namespace GameCore::Definition

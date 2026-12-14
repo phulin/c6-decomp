@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class UnitAiInfo : public GameCore::Definition::IProperties {
@@ -32,13 +34,15 @@ public:
     void SetUnitAiTypeReference(const GameCore::Definition::UnitAiType * unitAiTypeReference);
     // XP2 declaration 0x2702be0
     const char * GetUnitType() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_AiTypeHash;  // 0x18
-    String::Basic m_AiType;  // 0x20
-    String::Basic m_UnitType;  // 0x28
-    const GameCore::Definition::UnitAiType * m_UnitAiTypeReference;  // 0x30
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_AiTypeHash;  // 0x18
+    std::string m_AiType;  // 0x20
+    std::string m_UnitType;  // 0x28
+    const UnitAiType* m_UnitAiTypeReference;  // 0x30
 };
 
 } // namespace GameCore::Definition

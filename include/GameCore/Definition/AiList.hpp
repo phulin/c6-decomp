@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class AiList : public GameCore::Definition::IProperties {
@@ -40,17 +43,19 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231aac0
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    String::Basic m_ListType;  // 0x18
-    String::Basic m_System;  // 0x20
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_AgendaType;  // 0x28
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_LeaderType;  // 0x38
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_MaxDifficulty;  // 0x48
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_MinDifficulty;  // 0x58
-    const GameCore::Definition::Difficulty * m_MaxDifficultyReference;  // 0x68
-    const GameCore::Definition::Difficulty * m_MinDifficultyReference;  // 0x70
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::string m_ListType;  // 0x18
+    std::string m_System;  // 0x20
+    std::optional<std::string> m_AgendaType;  // 0x28
+    std::optional<std::string> m_LeaderType;  // 0x38
+    std::optional<std::string> m_MaxDifficulty;  // 0x48
+    std::optional<std::string> m_MinDifficulty;  // 0x58
+    const Difficulty* m_MaxDifficultyReference;  // 0x68
+    const Difficulty* m_MinDifficultyReference;  // 0x70
 };
 
 } // namespace GameCore::Definition

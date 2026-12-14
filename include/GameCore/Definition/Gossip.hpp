@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class Gossip : public GameCore::Definition::IProperties {
@@ -52,18 +55,20 @@ public:
     int32_t GetErasUntilObsolete() const;
     // XP2 declaration 0x29c5610
     int32_t GetLevelRequired() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_GossipTypeHash;  // 0x18
-    uint32_t m_GroupTypeHash;  // 0x1c
-    int32_t m_ErasUntilObsolete;  // 0x20
-    int32_t m_LevelRequired;  // 0x24
-    int32_t m_VisibilityLevel;  // 0x28
-    String::Basic m_GossipType;  // 0x30
-    String::Basic m_Message;  // 0x38
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_Description;  // 0x40
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_GroupType;  // 0x50
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_GossipTypeHash;  // 0x18
+    std::uint32_t m_GroupTypeHash;  // 0x1c
+    std::int32_t m_ErasUntilObsolete;  // 0x20
+    std::int32_t m_LevelRequired;  // 0x24
+    std::int32_t m_VisibilityLevel;  // 0x28
+    std::string m_GossipType;  // 0x30
+    std::string m_Message;  // 0x38
+    std::optional<std::string> m_Description;  // 0x40
+    std::optional<std::string> m_GroupType;  // 0x50
     bool m_Filter;  // 0x60
 };
 

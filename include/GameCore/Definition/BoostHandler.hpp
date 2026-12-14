@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class BoostHandler : public GameCore::Definition::IProperties {
@@ -46,20 +49,22 @@ public:
     void SetCollectionIndex(uint32_t index);
     // XP2 declaration 0x231af30
     void ResolveProperties(Database::IDatabaseQuery1 * db);
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_OperationNameHash;  // 0x18
-    uint32_t m_UniquenessTagHash;  // 0x1c
-    uint32_t m_WinnowFunctionHash;  // 0x20
-    String::Basic m_TechBoostType;  // 0x28
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_BehaviorTree;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_HandlerId;  // 0x40
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_LuaScript;  // 0x50
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_OperationName;  // 0x60
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_UniquenessTag;  // 0x70
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_WinnowFunction;  // 0x80
-    const GameCore::Definition::BoostName * m_BoostTypeReference;  // 0x90
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_OperationNameHash;  // 0x18
+    std::uint32_t m_UniquenessTagHash;  // 0x1c
+    std::uint32_t m_WinnowFunctionHash;  // 0x20
+    std::string m_TechBoostType;  // 0x28
+    std::optional<std::string> m_BehaviorTree;  // 0x30
+    std::optional<std::string> m_HandlerId;  // 0x40
+    std::optional<std::string> m_LuaScript;  // 0x50
+    std::optional<std::string> m_OperationName;  // 0x60
+    std::optional<std::string> m_UniquenessTag;  // 0x70
+    std::optional<std::string> m_WinnowFunction;  // 0x80
+    const BoostName* m_BoostTypeReference;  // 0x90
 };
 
 } // namespace GameCore::Definition

@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class ProposalType : public GameCore::Definition::IProperties {
@@ -37,15 +40,17 @@ public:
     const char * GetTypeName() const;
     // XP2 declaration 0x27ba8a0
     uint32_t GetProposalTypeHash() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_ProposalTypeHash;  // 0x18
-    int32_t m_Sort;  // 0x1c
-    xp2::Type<"GameCore::Optional<int>"> m_Icon;  // 0x20
-    String::Basic m_Description;  // 0x28
-    String::Basic m_Name;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ProposalType;  // 0x38
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_ProposalTypeHash;  // 0x18
+    std::int32_t m_Sort;  // 0x1c
+    std::optional<std::int32_t> m_Icon;  // 0x20
+    std::string m_Description;  // 0x28
+    std::string m_Name;  // 0x30
+    std::optional<std::string> m_ProposalType;  // 0x38
     bool m_BigVersion;  // 0x48
 };
 

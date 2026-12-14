@@ -3,6 +3,9 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <optional>
+#include <string>
+
 namespace GameCore::Definition {
 
 class BarbarianTribe_UnitCondition : public GameCore::Definition::IProperties {
@@ -36,16 +39,18 @@ public:
     uint32_t GetReplacesUnitTypeHash() const;
     // XP2 declaration 0x263d610
     int32_t GetMaxPerTribe() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_TribeTypeHash;  // 0x18
-    uint32_t m_UnitTypeHash;  // 0x1c
-    uint32_t m_ReplacesUnitTypeHash;  // 0x20
-    int32_t m_MaxPerTribe;  // 0x24
-    String::Basic m_TribeType;  // 0x28
-    String::Basic m_UnitType;  // 0x30
-    xp2::Type<"GameCore::Optional<String::BasicT<String::BasicStringAlloc, ASCII> >"> m_ReplacesUnitType;  // 0x38
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_TribeTypeHash;  // 0x18
+    std::uint32_t m_UnitTypeHash;  // 0x1c
+    std::uint32_t m_ReplacesUnitTypeHash;  // 0x20
+    std::int32_t m_MaxPerTribe;  // 0x24
+    std::string m_TribeType;  // 0x28
+    std::string m_UnitType;  // 0x30
+    std::optional<std::string> m_ReplacesUnitType;  // 0x38
 };
 
 } // namespace GameCore::Definition

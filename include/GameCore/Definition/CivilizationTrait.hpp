@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 
+#include <string>
+
 namespace GameCore::Definition {
 
 class CivilizationTrait : public GameCore::Definition::IProperties {
@@ -30,13 +32,15 @@ public:
     uint32_t GetTraitTypeHash() const;
     // XP2 declaration 0x263d6a0
     uint32_t GetCivilizationTypeHash() const;
+
 private:
-    int32_t m_DatabaseRowId;  // 0x10
-    uint32_t m_CollectionIndex;  // 0x14
-    uint32_t m_CivilizationTypeHash;  // 0x18
-    uint32_t m_TraitTypeHash;  // 0x1c
-    String::Basic m_CivilizationType;  // 0x20
-    String::Basic m_TraitType;  // 0x28
+    // Offsets refer to Linux XP2. The simulator uses standard library value types.
+    std::int32_t m_DatabaseRowId;  // 0x10
+    std::uint32_t m_CollectionIndex;  // 0x14
+    std::uint32_t m_CivilizationTypeHash;  // 0x18
+    std::uint32_t m_TraitTypeHash;  // 0x1c
+    std::string m_CivilizationType;  // 0x20
+    std::string m_TraitType;  // 0x28
 };
 
 } // namespace GameCore::Definition
