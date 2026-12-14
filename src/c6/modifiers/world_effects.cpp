@@ -2,6 +2,10 @@
 #include "c6/modifiers/world_effects.hpp"
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
 #include "GameEffects/Effects/AssignGameProperty.hpp"
+#include "GameEffects/Effects/AdjustCityProperty.hpp"
+#include "GameEffects/Effects/AdjustPlayerProperty.hpp"
+#include "GameEffects/Effects/CityGrantHero.hpp"
+#include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/type_info.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 #include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
@@ -82,6 +86,14 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustCultureBombConvertsCity>(*this); });
     if (name == GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::GetTypeName())
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder>(); });
+    if (name == GameEffects::Effects::AdjustCityProperty::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustCityProperty>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerProperty::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerProperty>(*this); });
+    if (name == GameEffects::Effects::CityGrantHero::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::CityGrantHero>(*this); });
+    if (name == GameEffects::Effects::PlayerDiscoverHero::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerDiscoverHero>(*this); });
     if (name == MapRemoveCliffsInDirection::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<MapRemoveCliffsInDirection>(*this); });
     return {};

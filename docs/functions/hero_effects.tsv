@@ -1,0 +1,32 @@
+rva	implementation	test	status	limits
+0x23476d0	GameEffects::Effects::AdjustCityProperty::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Signed Q8 Amount then Key hash, defaults zero and empty string.
+0x23477c0	GameEffects::Effects::AdjustCityProperty::Apply	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Write before shared signed delta signal.
+0x2347830	GameEffects::Effects::AdjustCityProperty::Remove	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Write before shared signed delta signal.
+0x234faa0	GameEffects::Effects::AdjustPlayerProperty::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Signed Q8 Amount then Key hash, defaults zero and empty string.
+0x234fb90	GameEffects::Effects::AdjustPlayerProperty::Apply	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Write before shared signed delta signal.
+0x234fc00	GameEffects::Effects::AdjustPlayerProperty::Remove	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Write before shared signed delta signal.
+0x23561c0	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Nine signed amounts, unknown Type defaults melee.
+0x2356690	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Apply	tests/c6/modifiers/world_effects.cpp hero_effects, tests/c6/ranged_operations/ranged_operations.cpp era_anti_air	implemented	Recompute current amount. Anti-air requires live combat world.
+0x2356720	GameEffects::Effects::AdjustUnitCombatStrengthForEra::GetEraAmount	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Game era, first chronological for -1 or 0. Unknown hash contributes zero.
+0x2356810	GameEffects::Effects::AdjustUnitCombatStrengthForEra::Remove	tests/c6/modifiers/world_effects.cpp hero_effects, tests/c6/ranged_operations/ranged_operations.cpp era_anti_air	implemented	Recompute current amount. Anti-air requires live combat world.
+0x235a950	GameEffects::Effects::AdjustUnitProperty::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Signed Q8 Amount then Key hash, defaults zero and empty string.
+0x235aa40	GameEffects::Effects::AdjustUnitProperty::Apply	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Live additive property, no signal.
+0x235aa90	GameEffects::Effects::AdjustUnitProperty::Remove	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Live additive property, no signal.
+0x235ec80	GameEffects::Effects::CityGrantHero::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Borrowed definition rows, exact type match with -1 fallback.
+0x235ed30	GameEffects::Effects::CityGrantHero::Apply	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Calls CreateHero and returns false regardless of result.
+0x235ed80	GameEffects::Effects::CityGrantHero::Remove	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	No change.
+0x23705e0	GameEffects::Effects::PlayerDiscoverHero::Initialize	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Borrowed definition rows, exact type match with -1 fallback.
+0x2370680	GameEffects::Effects::PlayerDiscoverHero::Apply	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Project source, uses discovery order without a draw. Logging omitted.
+0x23707d0	GameEffects::Effects::PlayerDiscoverHero::Remove	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	No change.
+0x2431420	GameEffects::Effects::AdjustCityProperty::~AdjustCityProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x24322d0	GameEffects::Effects::AdjustPlayerProperty::~AdjustPlayerProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x2432d20	GameEffects::Effects::AdjustUnitCombatStrengthForEra::~AdjustUnitCombatStrengthForEra	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x2433590	GameEffects::Effects::AdjustUnitProperty::~AdjustUnitProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x2433ba0	GameEffects::Effects::CityGrantHero::~CityGrantHero	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x2434c80	GameEffects::Effects::PlayerDiscoverHero::~PlayerDiscoverHero	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Deleting slot 0x60, base destructor 0x2431c70 then delete. No ABI claim.
+0x2477300	GameEffects::Effects::AdjustCityProperty::AdjustCityProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x2477174.
+0x249ade0	GameEffects::Effects::AdjustPlayerProperty::AdjustPlayerProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x249ac44.
+0x24b41a0	GameEffects::Effects::AdjustUnitCombatStrengthForEra::AdjustUnitCombatStrengthForEra	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24b400e.
+0x24c64b0	GameEffects::Effects::AdjustUnitProperty::AdjustUnitProperty	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24c6324.
+0x24d1fb0	GameEffects::Effects::CityGrantHero::CityGrantHero	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24d1e14.
+0x24f8150	GameEffects::Effects::PlayerDiscoverHero::PlayerDiscoverHero	tests/c6/modifiers/world_effects.cpp hero_effects	implemented	Base + vptr only. Simulator borrows bindings. Factory caller 0x24f7fc4.

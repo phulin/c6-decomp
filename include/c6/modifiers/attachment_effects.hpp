@@ -7,6 +7,7 @@
 
 namespace c6 { struct DistrictWork; }
 namespace c6::plot_yield { struct Definitions; }
+namespace c6::ranged_operations { struct World; }
 namespace c6::combat { class HealthEffects; }
 namespace c6::governors { struct Instance; }
 namespace c6::trade { struct Route; }
@@ -81,6 +82,8 @@ struct AttachmentBindings {
     combat::HealthEffects* health = nullptr;
     const plot_yield::Definitions* yields = nullptr;
 
+    ranged_operations::World* combat_world = nullptr;
+    initialization::StartingUnit* EditSubject(const initialization::StartingUnit&) const;
     [[nodiscard]] std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
 

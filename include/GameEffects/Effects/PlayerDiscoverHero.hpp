@@ -9,17 +9,14 @@ class PlayerDiscoverHero : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23705e0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x2370680
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23707d0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    virtual bool SupportsRemove() const;
-    // XP2 declaration 0x2434c80
-    virtual ~PlayerDiscoverHero();
-    // XP2 declaration 0x24f8150
-    static void Construct();
+    explicit PlayerDiscoverHero(c6::modifiers::WorldBindings& bindings);
+    ~PlayerDiscoverHero() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player& object) override;
+    bool Remove(const Player& object) override;
+    bool SupportsRemove() const override;
 private:
     GameCore::HeroClassTypes m_eHeroClassType;  // 0x8
     bool m_bRandomHero;  // 0xc

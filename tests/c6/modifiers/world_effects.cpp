@@ -1,3 +1,9 @@
+#include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/heroes.hpp"
+#include "c6/player_effects/player_grants.hpp"
+#include "c6/initialization/player_events.hpp"
 #include "GameEffects/Collections/AllPlotYields.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
@@ -60,6 +66,116 @@ struct WorldFixture : Fixture {
         origin = ev::MakeObject(objects, reference);
     }
 };
+
+void hero_effects() {
+    WorldFixture f;
+    city_transfer::World transfer{f.cities};
+    heroes::Manager manager{transfer.pressure};
+    manager.enabled = true;
+    manager.classes[0] = {.unit=0, .project=0};
+    manager.classes[1] = {.unit=1, .project=1};
+    auto& owner = f.game.players[0];
+    owner.allowed_projects.resize(2);
+    player_effects::Grants projects{owner};
+    congress::Player congress{};
+    std::array<stats::UnitDefinition, 2> definitions{};
+    auto& roster = f.grants.State(0);
+    stats::Stats stats{roster.treasury, congress, {}, {}, definitions};
+    auto& heroes = manager.players.try_emplace(0, manager, 0, projects, stats).first->second;
+    f.game.grants = &f.grants;
+    f.grants.types.resize(2);
+    f.grants.types[0].base_lifespan = 10;
+    manager.Initialize(transfer);
+    heroes.Initialize(owner);
+    heroes.order = {{1, 50}, {0, 40}};
+    GameCore::Definition::HeroClass anansi;
+    anansi.SetHeroClassType("HEROCLASS_ANANSI");
+    anansi.SetCollectionIndex(0);
+    const GameCore::Definition::HeroClass* classes[]{&anansi};
+    f.bindings.hero_classes = classes;
+    GrowthBuilding monument;
+    monument.SetBuildingType("BUILDING_MONUMENT");
+    monument.SetCollectionIndex(1);
+    f.bindings.buildings = {&monument, 1};
+    auto discover = f.bindings.Factory(100, "EFFECT_PLAYER_DISCOVER_HERO");
+    check(discover.has_value(), "hero discovery factory");
+    auto tales = discover->create(definition({{"HeroClassType", "HEROCLASS_ANANSI"}}), f.world);
+    auto exact = discover->create(definition({{"HeroClassType", "HEROCLASS_ANANSI"}, {"RandomHero", "false"}}), f.world);
+    std::vector<int> learned;
+    manager.discovered_report = [&](int, int hero, auto source) {
+        check(source.type == 1, "project discovery source");
+        learned.push_back(hero);
+    };
+    check(tales && exact && tales->apply(f.player, 1) && heroes.IsHeroDiscovered(1) &&
+          !heroes.IsHeroDiscovered(0) && exact->apply(f.player, 1) && heroes.IsHeroDiscovered(0) &&
+          tales->apply(f.player, 1) && !tales->remove(f.player, 1) &&
+          learned == std::vector<int>{1, 0} && !f.gameplay.calls, "project consumes existing order without RNG");
+
+    const WorkerCityID key{0, 42};
+    auto& city = f.cities.players[0].cities.try_emplace(key.id, key, roster.religion).first->second;
+    city.identity.location = f.p.location;
+    f.cities.plots[f.p.index].purchased = key;
+    auto subject = f.objects.MakeObject(&city);
+    auto grant = f.bindings.Factory(101, "EFFECT_CITY_GRANT_HERO");
+    check(grant.has_value(), "hero grant factory");
+    auto create = grant->create(definition({{"HeroClassType", "HEROCLASS_ANANSI"},
+                                            {"LocationBuildingType", "BUILDING_MONUMENT"}}), f.world);
+    check(create && !create->apply(subject, 1) && !create->remove(subject, 1) &&
+          manager.GetHeroClaimPlayer(0) == 0 && manager.GetHeroOriginCityID(0) == city.GetComponentID(),
+          "failed training leaves a claim despite false modifier return");
+
+    auto& unit = *roster.CreateAt(2);
+    unit.type = unit.hero_class = 0;
+    unit.properties[0xb16c65f9].Set(10);
+    auto shrine = f.bindings.Factory(102, "EFFECT_ADJUST_CITY_PROPERTY");
+    auto gardens = f.bindings.Factory(103, "EFFECT_ADJUST_PLAYER_PROPERTY");
+    check(shrine && gardens, "property factories");
+    auto local = shrine->create(definition({{"Key", "CityHeroExtraLifespan"}, {"Amount", "10"}}), f.world);
+    auto all = gardens->create(definition({{"Key", "PlayerHeroesExtraLifespan"}, {"Amount", "10.75"}}), f.world);
+    int signals = 0;
+    f.game.GetSignals().unit_property_changed.Subscribe([&](auto* changed, auto hash) {
+        check(changed == &unit && hash == 0xb16c65f9, "lifespan signal");
+        ++signals;
+    });
+    check(local && all && local->apply(subject, 1) && unit.lifespan == 11 && all->apply(f.player, 2) &&
+          unit.lifespan == 12 && heroes.GetHeroTotalLifespanMod(0) == 20 &&
+          local->remove(subject, 1) && unit.lifespan == 11 && all->remove(f.player, 2) &&
+          unit.lifespan == 10 && heroes.GetHeroTotalLifespanMod(0) == 0 && signals == 4,
+          "city and player deltas reach the live hero and unwind");
+
+    init::MinorCivBonuses bonuses;
+    AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    auto property = bindings.Factory(104, "EFFECT_ADJUST_UNIT_PROPERTY");
+    auto strength = bindings.Factory(105, "EFFECT_ADJUST_UNIT_COMBAT_STRENGTH_FOR_ERA");
+    check(property && strength, "hero unit factories");
+    auto ability = property->create(definition({{"Key", "HeroResurrectKill"}, {"Amount", "1"}}), f.world);
+    auto target = f.objects.MakeObject(&unit);
+    check(ability && ability->apply(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 1 &&
+          ability->remove(target, 1) && unit.properties.at(0xf989c41b).AsInt() == 0 && signals == 4,
+          "unit adjustment skips the player and city dispatch");
+
+    great_people::GreatPeople people;
+    score::Eras scores;
+    people.eras = {{1, 0}, {0, 0}, {2, 0}};
+    people.current_era = 0;
+    f.config.eras = {{0, 1}, {init::MakeHash("ERA_CLASSICAL"), 0}, {init::MakeHash("ERA_MEDIEVAL"), 2}};
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    f.component_registry.AddComponent(std::make_unique<comp::ErasComponent>(eras), "GameEras");
+    f.component_registry.eras_index = 1;
+    auto knight = strength->create(definition({{"ClassicalEraAmount", "12"}, {"MedievalEraAmount", "24"}}), f.world);
+    check(knight && knight->apply(target, 1) && unit.health.combat_modifier == 12, "zero era uses first");
+    people.current_era = 2;
+    check(knight->remove(target, 1) && unit.health.combat_modifier == -12, "remove recomputes era");
+    GameEffects::Effects::AdjustUnitCombatStrengthForEra typed(bindings);
+    check(typed.Initialize(definition({{"MedievalEraAmount", "-1.25"}, {"Type", "RANGED"}})) &&
+          typed.GetEraAmount(unit) == -2 && typed.Apply(unit) && unit.hero_ranged_modifier == -2 &&
+          typed.Remove(unit) && !unit.hero_ranged_modifier, "signed ranged amount");
+    check(typed.Initialize(definition({{"MedievalEraAmount", "9"}, {"Type", "BOMBARD"}})) &&
+          typed.Apply(unit) && unit.health.bombard_modifier == 9 &&
+          typed.Remove(unit) && !unit.health.bombard_modifier, "bombard amount");
+    people.current_era = 3;
+    check(!typed.GetEraAmount(unit) && typed.Apply(unit), "missing era contributes nothing");
+}
 
 void mechanics() {
     WorldFixture f;
@@ -387,6 +503,7 @@ void cliffs() {
 } // namespace
 
 int main() {
+    hero_effects();
     mechanics();
     players();
     free_passes();

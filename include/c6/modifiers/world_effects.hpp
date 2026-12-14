@@ -5,6 +5,7 @@
 #include "c6/modifiers/attachment_effects.hpp"
 #include "c6/geometry.hpp"
 
+namespace c6 { struct GrowthBuilding; }
 namespace c6::archaeology { struct World; }
 namespace c6::climate { struct Manager; }
 namespace c6::production_commands { struct World; }
@@ -20,6 +21,9 @@ struct WorldBindings {
     production_commands::World* production = nullptr;
     std::span<const std::string> yield_types{};
     melee_operations::Conquest* conquest = nullptr;
+
+    std::span<const GameCore::Definition::HeroClass* const> hero_classes{};
+    std::span<const GrowthBuilding> buildings{};
 
     initialization::Player* EditSubject(const initialization::Player&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);

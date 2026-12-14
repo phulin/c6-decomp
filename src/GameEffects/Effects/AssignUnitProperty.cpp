@@ -27,20 +27,9 @@ bool AssignUnitProperty::Initialize(const c6::modifiers::Definition& definition)
     return true;
 }
 
-// The simulator's typed UnitEffect receives a const view. Resolve the live
-// mutable slot through the grant player that owns this unit.
-static c6::initialization::StartingUnit* edit_unit(
-        const c6::initialization::StartingGrants& grants, const c6::initialization::StartingUnit& object) {
-    const auto owner = grants.players.find(object.GetOwner());
-    if (owner == grants.players.end() || owner->second.grants != &grants) return nullptr;
-    auto& player = owner->second.grants->players.at(object.GetOwner());
-    auto* unit = player.FindByID(object.GetID());
-    return unit == &object ? unit : nullptr;
-}
-
 // Linux XP2 RVA 0x235e1b0
 bool AssignUnitProperty::Apply(const Unit& object) {
-    auto* unit = edit_unit(data_.grants, object);
+    auto* unit = data_.EditSubject(object);
     if (!unit) return false;
     auto& properties = unit->EditDynamicProperties();
     return c6::modifiers::property::write(properties, m_Key, m_Value, m_Value);
@@ -48,7 +37,7 @@ bool AssignUnitProperty::Apply(const Unit& object) {
 
 // Linux XP2 RVA 0x235e280
 bool AssignUnitProperty::Remove(const Unit& object) {
-    auto* unit = edit_unit(data_.grants, object);
+    auto* unit = data_.EditSubject(object);
     if (!unit) return false;
     auto& properties = unit->EditDynamicProperties();
     if (m_RemoveValue.empty()) {

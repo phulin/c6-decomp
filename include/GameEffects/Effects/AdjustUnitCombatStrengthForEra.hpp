@@ -9,21 +9,16 @@ class AdjustUnitCombatStrengthForEra : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23561c0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x2356690
-    virtual bool Apply(GameEffects::UnitReference object);
+    explicit AdjustUnitCombatStrengthForEra(c6::modifiers::AttachmentBindings& bindings);
+    ~AdjustUnitCombatStrengthForEra() override;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit& object) override;
+    bool Remove(const Unit& object) override;
+    [[nodiscard]] int GetEraAmount(const Unit& object) const;
 private:
-    // XP2 declaration 0x2356720
-    int GetEraAmount(GameEffects::UnitReference object) const;
-public:
-    // XP2 declaration 0x2356810
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2432d20
-    virtual ~AdjustUnitCombatStrengthForEra();
-    // XP2 declaration 0x24b41a0
-    static void Construct();
-private:
+    bool Change(const Unit& object, int delta);
     GameEffects::Effects::StrengthTypes m_eType;  // 0x8
     int m_iAncientEraAmount;  // 0xc
     int m_iMedievalEraAmount;  // 0x10

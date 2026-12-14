@@ -9,16 +9,13 @@ class AdjustUnitProperty : public GameEffects::Effects::UnitEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x235a950
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x235aa40
-    virtual bool Apply(GameEffects::UnitReference object);
-    // XP2 declaration 0x235aa90
-    virtual bool Remove(GameEffects::UnitReference object);
-    // XP2 declaration 0x2433590
-    virtual ~AdjustUnitProperty();
-    // XP2 declaration 0x24c64b0
-    static void Construct();
+    explicit AdjustUnitProperty(c6::modifiers::AttachmentBindings& bindings);
+    ~AdjustUnitProperty() override;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Unit& object) override;
+    bool Remove(const Unit& object) override;
 private:
     uint32_t m_Key;  // 0x8
     int32_t m_Amount;  // 0xc

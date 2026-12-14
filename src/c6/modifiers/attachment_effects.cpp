@@ -6,6 +6,8 @@
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
+#include "GameEffects/Effects/AdjustUnitProperty.hpp"
+#include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameEffects/type_info.hpp"
 
 #include "c6/city_transfer/city_transfer.hpp"
@@ -115,6 +117,14 @@ Effect BindEffect(const std::shared_ptr<BaseEffect>& effect) {
     };
 }
 
+initialization::StartingUnit* AttachmentBindings::EditSubject(const initialization::StartingUnit& object) const {
+    const auto owner = grants.players.find(object.GetOwner());
+    if (owner == grants.players.end() || owner->second.grants != &grants) return nullptr;
+    auto& player = owner->second.grants->players.at(object.GetOwner());
+    auto* unit = player.FindByID(object.GetID());
+    return unit == &object ? unit : nullptr;
+}
+
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
     std::function<std::shared_ptr<BaseEffect>()> make;
     if (name == DoNothing::GetTypeName()) make = [] { return std::make_shared<DoNothing>(); };
@@ -146,6 +156,10 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); };
     else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())
         make = [] { return std::make_shared<GameEffects::Effects::AssignDistrictProperty>(); };
+    else if (name == GameEffects::Effects::AdjustUnitProperty::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitProperty>(*this); };
+    else if (name == GameEffects::Effects::AdjustUnitCombatStrengthForEra::GetTypeName())
+        make = [this] { return std::make_shared<GameEffects::Effects::AdjustUnitCombatStrengthForEra>(*this); };
     else return {};
     return MakeEffectFactory(type, std::move(make));
 }

@@ -1,3 +1,7 @@
+#include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
+#include "c6/components/world_turn.hpp"
+#include "c6/eras/eras.hpp"
+#include "c6/initialization/promotions.hpp"
 #include "c6/religion/combat_strength.hpp"
 #include "c6/stats/game_stats.hpp"
 #include "c6/ranged_operations/ranged_operations.hpp"
@@ -1321,6 +1325,28 @@ void war_targets() {
           f.stages.back() == Stage::game_signal, "bombard resolution uses district diplomacy");
 }
 
+void era_anti_air() {
+    Fixture f;
+    components::Context context;
+    components::Game registry{context, {}};
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras eras{f.game, people, f.techs, f.culture, scores};
+    people.current_era = 1;
+    f.config.eras = {{0, 0}, {initialization::MakeHash("ERA_ATOMIC"), 1}};
+    registry.AddComponent(std::make_unique<components::ErasComponent>(eras), "GameEras");
+    registry.eras_index = 0;
+    f.game.components = &registry;
+    initialization::MinorCivBonuses bonuses;
+    modifiers::AttachmentBindings bindings{nullptr, f.grants, bonuses, {}, {}};
+    bindings.combat_world = &f.combat_world;
+    auto definition = std::make_shared<modifiers::SimpleModifierDefinition>();
+    definition->arguments = {{"Type", "ANTIAIR"}, {"AtomicEraAmount", "64"}};
+    GameEffects::Effects::AdjustUnitCombatStrengthForEra effect(bindings);
+    check(effect.Initialize(definition) && effect.Apply(f.a.unit) && f.a.actor.anti_air_modifier == 64 &&
+          effect.Remove(f.a.unit) && !f.a.actor.anti_air_modifier, "era modifier uses live anti-air actor");
+}
+
 void air_orders() {
     AirFixture f;
     auto& a = f.a;
@@ -2012,6 +2038,7 @@ int main() {
         all_members();
         district_strike();
         war_targets();
+        era_anti_air();
         air_orders();
         air_targets();
         air_support();
