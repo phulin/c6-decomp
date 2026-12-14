@@ -13,12 +13,10 @@ public:
     void SetTarget(const GameCore::Map::Plot::Instance * pPlot);
     GameCore::UnitTypes GetUnitType() const;
     int GetID() const;
-    // XP2 declaration 0x21a36d0
     void SetIntermediateLocation(const GameCore::PlotCoord & loc);
     int GetExpectedSelfDamage() const;
     int GetExpectedTargetDamage() const;
     TacticalUnit(const GameCore::AI::TacticalUnit &);
-    // XP2 declaration 0x21a3a10
     const GameCore::PlotCoord & GetIntermediateLocation() const;
     const GameCore::Map::Plot::Instance * GetTarget() const;
     int GetAuxIntData() const;

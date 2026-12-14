@@ -4,7 +4,6 @@
 // XP2 test 0x2195510 Tactical::Read
 // XP2 test 0x2196310 Tactical::AddPlayerAgenda
 // XP2 test 0x2196920 Tactical::PlotBarbarianCampMoves
-// XP2 test 0x2197290 Tactical::PlotCoastalRaids
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
 // XP2 test 0x21987b0 Tactical::PlotWanderMoves
 // XP2 test 0x21998f0 Tactical::PlotAttackDistrictMoves
@@ -14,7 +13,6 @@
 // XP2 test 0x219aba0 Tactical::PlotLeaderFormationMoves
 // XP2 test 0x219bdc0 Tactical::PlotZombieHordeMoves
 // XP2 test 0x219c9d0 Tactical::ExecuteMoveToPlot
-// XP2 test 0x219f5d0 Tactical::ExecuteCoastalRaids
 // XP2 test 0x21a1020 Tactical::EstimateDamageToTarget
 
 #include "ConstructionFixture.hpp"

@@ -59,7 +59,6 @@ private:
     void PlotCivilianAttackMoves();
     void PlotAttackUnitMoves(GameCore::AI::AiTargetType targetType, bool allowPoorOdds);
     void PlotChaseTargetMoves();
-    // XP2 declaration 0x2197290
     void PlotCoastalRaids();
     void PlotCampDefenseMoves();
     // XP2 declaration 0x21977f0
@@ -103,7 +102,6 @@ public:
 private:
     void ExecuteChaseTargetMoves();
     void ExecuteCivilianAttack(const GameCore::AI::AiTarget & target);
-    // XP2 declaration 0x219f5d0
     void ExecuteCoastalRaids();
     void ExecuteHealMoves();
     void ExecuteLeaderFormationMoves();

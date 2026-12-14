@@ -25,14 +25,9 @@ GameCore::UnitTypes TacticalUnit::GetUnitType() const { return m_unitType; }
 // Linux XP2 RVA 0x21a36a0
 int TacticalUnit::GetID() const { return m_iID; }
 
-// XP2 pending 0x21a36d0
+// Linux XP2 RVA 0x21a36d0
 void TacticalUnit::SetIntermediateLocation(const GameCore::PlotCoord & loc) {
-    /* XP2 assembly
-    0x21a36d0: mov    rax,QWORD PTR [rsi]
-    0x21a36d3: mov    QWORD PTR [rdi+0xc],rax
-    0x21a36d7: ret
-    */
-    xp2::unimplemented(0x21a36d0);
+    m_intermediateLocation = loc;
 }
 
 // Linux XP2 RVA 0x21a3930
@@ -44,13 +39,9 @@ int TacticalUnit::GetExpectedTargetDamage() const { return m_expectedTargetDamag
 // Linux XP2 RVA 0x21a3990
 TacticalUnit::TacticalUnit(const TacticalUnit&) = default;
 
-// XP2 pending 0x21a3a10
+// Linux XP2 RVA 0x21a3a10
 const GameCore::PlotCoord & TacticalUnit::GetIntermediateLocation() const {
-    /* XP2 assembly
-    0x21a3a10: lea    rax,[rdi+0xc]
-    0x21a3a14: ret
-    */
-    xp2::unimplemented(0x21a3a10);
+    return m_intermediateLocation;
 }
 
 // Linux XP2 RVA 0x21a3a20

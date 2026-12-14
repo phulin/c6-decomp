@@ -58,6 +58,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 
 #include "Database/Sqlite.hpp"
@@ -210,12 +211,13 @@ struct MovementOrders {
     RestRepair::Rules rest{start, {}};
     UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}, {ops::skip_hash},
                                       {GameCore::Unit::Operations::Pillage::GetOperationHash()},
-                                      {TradeOperations::make_route, true}}};
+                                      {TradeOperations::make_route, true},
+                                      {GameCore::Unit::Operations::CoastalRaid::GetOperationHash()}}};
     UnitOperations::Registry registry{rows};
 
     MovementOrders(Fixture& f, Actor& a, GameCore::Rules::Players::Shared::Instance& rules,
                    const GameCore::AI::InfluenceMap& influence, UnitPillage::World* pillage = nullptr,
-                   TradeOperations::World* trade = nullptr)
+                   TradeOperations::World* trade = nullptr, CoastalRaid::World* raid = nullptr)
         : movement{f.roster, f},
           world{[&a](Int owner, Hash id) { return owner == 0 && id == a.unit.GetID() ? &a.operations : nullptr; },
                 [&rules](const auto&) -> const auto& { return rules; },
@@ -248,7 +250,7 @@ struct MovementOrders {
         a.operations.moves = &movement;
         start.actors.emplace(a.unit.GetID(), UnitStartActor{turn, a.operations});
         registry.Initialize();
-        registry.RegisterAvailable({.rest = &rest, .pillage = pillage, .movement = &world});
+        registry.RegisterAvailable({.rest = &rest, .pillage = pillage, .movement = &world, .coastal_raid = raid});
         if (trade) check(trade->Register(registry, f.commands), "registered tactical plunder command");
         registry.Bind(context);
     }
@@ -2252,7 +2254,7 @@ struct TacticalScenario {
     std::vector<Movement::Plot> plots;
     GameCore::AI::Planning::Instance planner;
 
-    Actor addUnit(int type) {
+    Actor addUnit(int type, bool naval) {
         f.game.grants = &f.grants;
         f.game.commands = &f.commands;
         f.game.allocation = {0};
@@ -2271,11 +2273,23 @@ struct TacticalScenario {
         player.influence_map = &influence;
         influence.bindMap(f.map).resize(f.map.GetPlotCount());
         f.grants.experience = f.military.experience;
+        if (naval) {
+            f.grants.types[0].domain = 0;
+            for (const auto* water : {f.p, f.neighbor(0)}) {
+                auto& tile = f.cities.plots.at(water->index);
+                tile.water = true;
+                tile.landmass = 7;
+                f.yields.plots.at(water->index).terrain = 1;
+            }
+            f.grants.plot = [this](const auto&, const auto& plot) {
+                return Initialization::PlacementPlot{.revealed = true, .water = f.cities.plots.at(plot.index).water};
+            };
+        }
         return f.add(type);
     }
 
-    explicit TacticalScenario(int turns, int type = 0)
-        : a(addUnit(type)), unit(a.unit), origin(unit.GetLocation()), group(a.operations.formation->formation),
+    explicit TacticalScenario(int turns, int type = 0, bool naval = false)
+        : a(addUnit(type, naval)), unit(a.unit), origin(unit.GetLocation()), group(a.operations.formation->formation),
           rules{f.map, group, f.roster.units, 0, 0}, plots(f.map.GetPlotCount()) {
         control.trackUpgrade(unit);
         f.game.map_instance = &map;
@@ -2285,6 +2299,7 @@ struct TacticalScenario {
         for (unsigned i = 0; i < plots.size(); ++i) {
             plots[i].location = f.map.GetPlotXY(i);
             plots[i].terrain_cost = 1;
+            plots[i].water = f.cities.plots[i].water;
         }
         planner.bindPlacement(unit, f.grants, rules, plots);
         planner.Initialize(&unit, targets, turns);
@@ -2296,6 +2311,7 @@ struct TacticalScenario {
     void supportFormations();
     void settlerFormation();
     void tacticalRaids();
+    void tacticalCoastalRaids();
     void tacticalWander();
 };
 
@@ -2480,9 +2496,7 @@ void TacticalScenario::settlerFormation() {
     yields.clear();
 }
 
-void TacticalScenario::tacticalRaids() {
-    namespace AI = GameCore::AI;
-    GameCore::Definition::TargetTypeCollection types;
+void raidTargetTypes(GameCore::Definition::TargetTypeCollection& types) {
     for (auto name : {"TARGET_ENEMY_PASSIVE_DISTRICT", "TARGET_TRADER", "TARGET_ENEMY_IMPROVEMENT",
                       "TARGET_BARBARIAN_CAMP", "TARGET_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT",
                       "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT"}) {
@@ -2491,6 +2505,106 @@ void TacticalScenario::tacticalRaids() {
         row->SetCollectionIndex(types.GetCount());
         types.push_back(std::move(row));
     }
+}
+
+void TacticalScenario::tacticalCoastalRaids() {
+    namespace AI = GameCore::AI;
+    GameCore::Definition::TargetTypeCollection types;
+    raidTargetTypes(types);
+    targets.targetTypes = &types;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    const auto approach = f.neighbor(0)->location;
+    const auto* site = f.map.GetAdjacentPlot(approach, 0);
+    const auto target = [&](const char* type) {
+        AI::AiTarget entry;
+        entry.TargetType = AI::AiTargetType(types.FindIndex(type));
+        entry.Location = site->location;
+        list.push_back(entry);
+    };
+    target("TARGET_ENEMY_IMPROVEMENT");
+    rules.visible = [](auto, auto) { return true; };
+    planner.AddReachablePosition(approach, origin, 2, Q8{}, false);
+    auto& moving = a.operations.unit;
+    check(moving.GetDomain() == 0 && planner.CanReach(site->location, 2, false, 1, nullptr) &&
+          !planner.CanReach(site->location, 1, false, 1, nullptr), "ship has a two-turn approach");
+
+    Score::Player score;
+    f.stats.score = &score;
+    UnitPillage::World pillage{f.builder, f};
+    pillage.players[0].stats = &f.stats;
+    pillage.movement_cost = 1;
+    f.defs.improvements = {{101}};
+    f.builder.definitions.resize(1);
+    auto& tile = f.yields.plots.at(site->index);
+    tile.improvement = f.cities.plots.at(site->index).improvement = 0;
+    Movement::Relations relations;
+    ImprovementEntry::Rules entry{f.builder, relations, f};
+    CoastalRaid::Capture capture{f.lifetime, f, f};
+    CoastalRaid::World raid{pillage, entry, capture};
+    MovementOrders orders{f, a, rules, influence, &pillage, nullptr, &raid};
+    auto& modifiers = capture.modifiers[{unit.GetOwner(), unit.GetID()}];
+    auto* view = control.findUnit(unit.GetID());
+    view->SetAIType(3);
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player), "barbarian coastal raid controller");
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    const auto run = [&] {
+        a.operations.Clear();
+        moving.activity = ops::awake;
+        f.events.clear();
+        control.DoTurnActivate(true, f.gameplay);
+        control.DoTurn(true, f.gameplay);
+        check(control.IsDoneTurn() && unit.GetAiController() == UINT32_MAX && view->controller == UINT32_MAX &&
+              !unit.HasProcessedTurn() && tactical.remainingUnits() == GameCore::IdList{unit.GetID()} &&
+              f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+              "coastal raids release control without processing, removing or drawing RNG");
+        std::vector<Hash> inserted;
+        for (const auto& [id, event] : f.events)
+            if (id == unit.GetID() && event.type == ops::EventType::inserted)
+                inserted.push_back(orders.registry.GetHandlerHash(*event.first));
+        return inserted;
+    };
+    f.cities.landmass_sizes[7] = 10;
+    check(run().empty(), "ordinary naval unit lacks the raid ability");
+    modifiers.SetConductRaid(true);
+    f.cities.landmass_sizes[7] = 9;
+    check(run().empty(), "small lake is excluded");
+    f.cities.landmass_sizes[7] = 10;
+    unit.SetAiPlanner(nullptr);
+    check(run().empty(), "coastal raid needs a planner");
+    unit.SetAiPlanner(&planner);
+    auto& context = f.contexts.at(unit.GetID());
+    const std::vector<Hash> pair{ops::move_to_hash, GameCore::Unit::Operations::CoastalRaid::GetOperationHash()};
+    context.tactical_commands = false;
+    check(run() == pair && unit.GetLocation() == origin && !tile.pillaged && moving.remaining_q8 == 512,
+          "raid plot check follows rejected movement and both operations enforce permissions");
+    context.tactical_commands = true;
+    list.clear();
+    target("TARGET_ENEMY_PASSIVE_DISTRICT");
+    tile.impassable = true;
+    unit.operations.timer = 1;
+    check(run() == std::vector<Hash>{ops::move_to_hash} && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters->modifiers == 0x10 &&
+          unit.operations.queue.front().parameters->target == approach,
+          "passive district issues modified approach before the live plot veto");
+    unit.operations.timer = 0;
+    tile.impassable = false;
+    list.clear();
+    target("TARGET_ENEMY_IMPROVEMENT");
+    target("TARGET_ENEMY_PASSIVE_DISTRICT");
+    check(run() == pair && unit.GetLocation() == approach && tile.pillaged && score.tiles_pillaged == 1 &&
+          !moving.CanMove() && unit.operations.queue.empty(),
+          "first raid moves and pillages, exhaustion skips the second candidate");
+    tactical.Uninitialize();
+    unit.SetAiPlanner(nullptr);
+    f.commands.Uninitialize();
+}
+
+void TacticalScenario::tacticalRaids() {
+    namespace AI = GameCore::AI;
+    GameCore::Definition::TargetTypeCollection types;
+    raidTargetTypes(types);
     targets.targetTypes = &types;
     auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
     auto& moving = a.operations.unit;
@@ -2843,6 +2957,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     std::make_unique<TacticalScenario>(2)->militaryFormations();
     std::make_unique<TacticalScenario>(2, 1)->supportFormations();
     std::make_unique<TacticalScenario>(2)->settlerFormation();
+    std::make_unique<TacticalScenario>(2, 0, true)->tacticalCoastalRaids();
     auto& player = f.game.players[0];
     auto& control = player.GetAiControlManager();
     control.owner = &player;
