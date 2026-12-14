@@ -4923,7 +4923,22 @@ bool CityBuildQueue::CheckIfUnitFinished(const ProductionRules& rules, BuildProg
             if (definition.formation_class && *definition.formation_class != 2) {
                 GrantCompletionYields(definition.cost, *training);
             }
-            const auto id = training->CreateAtCity(index, formation, effects.districts);
+            const auto* live = training->creation;
+            std::optional<std::uint32_t> id;
+            if (live) {
+                auto* unit = live->CreateUnit(training, effects.districts, index, live->center, formation, false);
+                if (!unit) continue;
+                id = unit->GetID();
+                if (parent) {
+                    auto& game = live->grants.game;
+                    auto& owner = game.players.at(GetCity().GetOwner());
+                    game.GetSignals().unit_created_in_city.Emit(unit, parent);
+                    if (owner.player_signals)
+                        owner.GetSignals().unit_created_in_city.Emit(unit, GetCity().GetID());
+                }
+            } else {
+                id = training->CreateAtCity(index, formation, effects.districts);
+            }
             if (id && training->city) {
                 if (training->game_signal) training->game_signal(*id);
                 if (training->player_signal) training->player_signal(*id);

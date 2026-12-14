@@ -6,6 +6,8 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "c6/player_signals.hpp"
+#include "c6/terrain/terrain.hpp"
+#include "c6/training.hpp"
 
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -411,7 +413,7 @@ void contracts() {
     check(!a.working && q.Front()->item == building, "failed contract execution resumes default selection");
 }
 
-void buildRequests() {
+void buildRequests(bool naval) {
     namespace bt = GameCore::AI::BehaviorTree;
     namespace control = GameCore::AI::Control;
     using enum bt::DataTypes;
@@ -432,7 +434,36 @@ void buildRequests() {
     player.military_ai = &military;
     player.grand_strategic_ai = &strategic;
     strategic.unitPriorityBoosts() = {4, -3};
-    f.roster.grants.build_units = {1};
+    builder::World build{f.cities, f.rules};
+    wonders::World land{build};
+    visibility::Manager sight{f.game};
+    harvest::World harvest{build, sight};
+    terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    congress::Player congress;
+    stats::UnitDefinition definitions[5]{};
+    stats::Stats stats{f.roster.grants.treasury, congress, {}, {}, definitions};
+    stats.player = &f.roster.grants;
+    CityTraining live{f.grants, stats, 0, first, center, &f.cities};
+    f.training.creation = &live;
+    f.training.create_unit = {};
+    f.training.major = false;
+    f.queue.parent = &f.record;
+    f.game.grants = &f.grants;
+    f.grants.types.resize(5);
+    auto& type = f.grants.types[1];
+    type.hash = 0x10001;
+    type.domain = f.unit_defs[1].domain = naval ? 0 : 2;
+    type.combat = f.unit_defs[1].combat;
+    type.formation_class = 2;
+    f.unit_defs[1].cost = 30;
+    f.grants.plot = [&](const init::StartingUnit&, const Map::Plot& plot) {
+        return init::PlacementPlot{.water = f.rules.plots.at(plot.index).IsWater(f.defs)};
+    };
+    constexpr PlotCoord port{14, 8};
+    py::DistrictState state{0, true};
+    DistrictWork harbor{state, f.map.GetPlotIndex(port)};
+    f.roster.grants.build_units = {1, 1};
     f.techs.unit_techs.resize(1);
     f.culture.unit_civics.resize(1);
     control::Factory factory;
@@ -460,7 +491,7 @@ void buildRequests() {
     bind(d.RequiredCity, INT_DATA, first);
     bind(d.PresentValue, INT_DATA, 9);
     bind(d.ContractPriority, INT_DATA, 5);
-    bind(d.ReleaseUnitWhenBuilt, BOOL_DATA, false);
+    bind(d.ReleaseUnitWhenBuilt, BOOL_DATA, !naval);
     auto execute = [&] { bt::BuildFromCityNode::Execute(def.Data, tree, manager, player); };
     execute();
     f.control.human = true;
@@ -480,16 +511,46 @@ void buildRequests() {
     check(bt::BuildFromCityNode::Update(def.Data, player, tree) == BT_FAILURE, "failed shared request");
     d.UnitContract = 0;
     military.AllowUnitConstruction(true);
+    if (naval) {
+        auto raw = factory.CreateContract(control::ContractType{0});
+        auto probe = raw.As(asUnit)->Initialize(GameCore::UnitTypes{1}, player, tree.GetControlId(),
+                                                 normal, 9, first, false);
+        auto& tile = f.cities.plots.at(f.map.GetPlotIndex(center));
+        tile.city = true;
+        tile.valid_domains = 1;
+        check(f.queue.CanTrain(1, 0, false) && !probe->Validate(city), "inland despite valid domain");
+        const int coast = f.map.GetPlotIndex({13, 8});
+        f.rules.plots[coast].terrain = 15;
+        f.cities.plots[coast].landmass = 4;
+        f.cities.landmass_sizes[4] = land.lake_max_size;
+        check(!probe->Validate(city), "adjacent lake");
+        ++f.cities.landmass_sizes[4];
+        check(probe->Validate(city), "adjacent sea");
+        f.rules.plots[coast].terrain = 0;
+        tile.valid_domains = 0;
+        f.zoning.districts = {nullptr, &harbor};
+        f.zones[0].military_domain = "DOMAIN_SEA";
+        check(!probe->Validate(city), "dry harbor");
+        f.rules.plots[harbor.plot].terrain = 15;
+        f.cities.plots[harbor.plot].landmass = 4;
+        --f.cities.landmass_sizes[4];
+        check(!probe->Validate(city), "harbor on lake");
+        ++f.cities.landmass_sizes[4];
+        state.complete = false;
+        check(!probe->Validate(city), "incomplete harbor");
+        state.complete = true;
+        check(probe->Validate(city), "completed ocean harbor");
+    }
     city.units_q8 = {10, 2400, 0, 0, 0};
     check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "leaf schedules real order");
     const auto id = d.UnitContract;
     auto handle = tree.GetContract(id);
     const auto* request = std::as_const(handle).As(asUnit);
-    check(id == 3 && request && request->GetId() == id && request->GetUnit() == GameCore::UnitTypes{1} &&
+    check(id == (naval ? 4u : 3u) && request && request->GetId() == id && request->GetUnit() == GameCore::UnitTypes{1} &&
           request->GetOwner() == tree.GetControlId() && request->GetPlayer() == GameCore::PlayerTypes{0} &&
           d.ContractOwner == request->GetPlayer() && request->GetPriority() == 2 &&
           request->GetPresentValue().raw == 2304 && request->GetProgress() == Progress::accepted &&
-          *d.ContractId.Get() == 3 && request->GetTimeLimit() == -1 &&
+          *d.ContractId.Get() == static_cast<int>(id) && request->GetTimeLimit() == -1 &&
           f.control.FindContract(id) == request && std::as_const(tree).GetContract(id) == request &&
           handle->GetAutoArchive().GetID() == GameCore::Player::ComponentID{0, 0x42, id}.GetBits(),
           "replacement, signed priority boost, Q8 and shared ID");
@@ -506,18 +567,36 @@ void buildRequests() {
     check(city.working == request && f.queue.Front() && f.queue.Front()->item == ProductionItem{Kind::unit, 1} &&
           city.default_value_q8 == 2400 && request->TimeEstimate() >= 0 &&
           request->GetProgress() == Progress::active, "contract selects and queues replacement unit");
-    init::StartingUnit produced{0, 0, 91};
-    signals.unit_created_in_city.Emit(&produced, first);
-    produced.type = 1;
-    signals.unit_created_in_city.Emit(&produced, first + 1);
-    check(request->GetProgress() == Progress::active && produced.controller == none, "wrong unit or city");
-    signals.unit_created_in_city.Emit(&produced, first);
-    check(request->GetProgress() == Progress::completed && produced.controller == tree.GetControlId(),
-          "completion retains requested control");
+    NpcUnit view;
+    std::string trace;
+    auto gameStop = f.game.GetSignals().unit_created_in_city.Subscribe(
+        [&](init::StartingUnit* produced, const Record* origin) {
+            check(origin == &f.record && f.queue.Front() && stats.GetNumUnitsConstructed(1) == 1 &&
+                  request->GetProgress() == Progress::active && produced->controller == none &&
+                  produced == f.roster.grants.FindByID(produced->GetID()), "game signal after live creation");
+            view.record = produced;
+            f.control.units.push_back(&view);
+            trace += 'G';
+        });
+    auto playerStop = signals.unit_created_in_city.Subscribe([&](init::StartingUnit* produced, Id source) {
+        check(source == first && produced == view.record && request->GetProgress() == Progress::completed,
+              "player signal completes request before queue removal");
+        trace += 'P';
+    });
+    check(!f.queue.AddProgress({30, type.hash}, 29 * 256, 29 * 256, true) && trace.empty() &&
+          f.roster.grants.units.empty(), "unfinished order");
+    check(f.queue.AddProgress({30, type.hash}, 256, 256, true) && trace == "GP" && !f.queue.Front() &&
+          f.queue.units_q8[1] == 0 && view.record->operations.location == (naval ? port : center) &&
+          view.record->controller == (naval ? tree.GetControlId() : none) &&
+          view.controller == view.record->controller, "placement and optional controller transfer");
+    gameStop();
+    playerStop();
     tree.RemoveContract(id);
     check(!tree.GetContract(id) && f.control.CheckContract(id), "city and caller still hold request");
-    city.working.Release();
-    city.contracts.clear();
+    city.UpdateWorkingContract();
+    check(!city.working && request->GetProgress() == Progress::completed, "working handle retired");
+    city.QueueNextBuild();
+    check(city.contracts.empty() && handle->handles == 1, "queue drops completed request");
     handle.Release();
     check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
     auto raw = factory.CreateContract(control::ContractType{0});
@@ -1035,7 +1114,8 @@ int main() {
     scoring();
     orders();
     contracts();
-    buildRequests();
+    buildRequests(false);
+    buildRequests(true);
     requestPrototype();
     decisions();
     trees();

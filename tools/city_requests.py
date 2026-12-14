@@ -44,12 +44,16 @@ def verify_native(native):
         "0x200a1af": "0x200dc10", "0x200a1c7": "0x1fe2650", "0x200a1f5": "0x2018ae0",
         "0x201f07d": "0x2021200", "0x201f0b9": "0x2021270", "0x201f0cd": "0x2021310",
         "0x200a429": "0x1fda530", "0x200a5cd": "0x200da80",
+        "0x2858c75": "0x28b9740", "0x28b9f00": "0x2423d80",
+        "0x2858cb6": "0x2423d80", "0x2858ce4": "0x269f080",
         "0x2009cf4": "0x2009b70", "0x2009cfd": "_ZdlPv", "0x2009c68": "0x2018960",
         "0x20189cd": "0x201f100", "0x2018ac4": "0x2018960", "0x2018acd": "_ZdlPv",
     }
     actual = {r["site"]: r["target"] or r["external"] for r in read_tsv(graph / "direct.tsv")
               if r["site"] in sites}
     require(actual == sites, "XP2 request caller graph")
+    ordered(native.body("0x2858a00"), "Manager::CreateUnit", "+0x1458]", "::Dispatch(",
+            "+0xc0]", "GetID()", "::Dispatch(", "JustPopFront")
     ordered(native.body("0x2018310"), "RemoveHandle", "call QWORD PTR [rax+0x8]")
     ordered(native.body("0x2009b70"), "Unsubscribe", "Unsubscribe", "Unsubscribe",
             "Handle::~Handle", "Handle::~Handle", "Handle::~Handle", "Contract::~Contract")

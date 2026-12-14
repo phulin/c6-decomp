@@ -204,11 +204,16 @@ The [city request path](functions/city_requests.tsv) follows the recorded return
 the tree managers, the player's military and priority components, and
 player signals before creating city AI receivers. The
 [city check](../tests/c6/ai_cities/ai_cities.cpp) uses a configured minor
-tree and real queue admission. It emits the player completion signal
-directly. Delivery from training, naval checks, district and building
-requests, and post-load handle lookup remain open. Run
-`python3 -B tools/city_requests.py` to verify the native transfers,
-deleting slots and emitted cleanup calls.
+tree and real queue admission. Bind the queue parent and live city
+training. At `0x2858c75` the queue calls city creation, which sends
+`unit_initialized` before updating stats and cost. For each successful
+creation the queue then sends the game and player completion signals
+at `0x2858cb6` and `0x2858ce4`, before removing the order. The check
+covers released land units, retained naval units and cleanup on the
+next build selection. Naval validation needs the terrain builder for
+water and lake queries. An adjacent sea or a completed naval district
+on non-lake water permits the normal queue checks. District and building
+requests and post-load handle lookup remain open.
 
 Run `python3 -B tools/city_requests.py` to check XP2 callers, virtual slots
 and emitted cleanup. Partial entries retain verified inline assembly. The local registry

@@ -1,3 +1,4 @@
+#include "c6/terrain/terrain.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "c6/player_signals.hpp"
@@ -1763,7 +1764,28 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
         queue.GetCurrentProduction(c6::ProductionKind::unit) == unit) return false;
     if (controller.DefensiveBuildsOnly() && (!definition.combat || extra.bombard > 0 || extra.recon))
         return false;
-    if (definition.domain == 0) xp2::unimplemented(0x200ad20);
+    if (definition.domain == 0) {
+        const auto* terrain = controller.manager.roster.player.world.cities.terrain_builder;
+        if (!terrain) return false;
+        const auto& land = terrain->land;
+        const auto& rules = land.builder.yields;
+        bool access = false;
+        // Linux XP2 RVA 0x200d460
+        auto checkWater = [&](const c6::Map::Plot* plot) {
+            if (rules.plots.at(plot->index).IsWater(rules.defs) && !land.IsLake(*plot)) access = true;
+        };
+        rules.map.IterateNeighbors(controller.city().GetLocation(), 1, checkWater);
+        const auto* districts = queue.effects.districts;
+        if (!access && districts) {
+            for (const auto* district : districts->districts) {
+                if (!district || !district->IsComplete()) continue;
+                const auto& zone = districts->player.definitions[district->GetType()];
+                if (district->GetMilitaryDomain(&zone) == 0)
+                    checkWater(rules.map.GetPlot(district->GetLocation(rules.map)));
+            }
+        }
+        if (!access) return false;
+    }
     if (GetProgress() == Progress::active &&
         queue.GetCurrentProduction(c6::ProductionKind::unit) != unit) return false;
     if (GetTimeLimit() > 0 && unitTurns(controller, unit) > GetTimeLimit()) return false;
