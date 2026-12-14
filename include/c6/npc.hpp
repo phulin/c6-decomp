@@ -66,13 +66,14 @@ struct NpcUnit {
 struct AIController {
     std::uint32_t id;
     bool has_callbacks = true, destroy = false;
+    GameCore::AI::Control::Callbacks* callbacks = nullptr;
+    GameCore::AI::Control::ControlPriority run_priority{1}, recruit_priority{1};
     [[nodiscard]] std::uint32_t GetID() const noexcept;
     [[nodiscard]] bool IsValid() const noexcept;
     [[nodiscard]] bool ShouldDestroy() const noexcept;
     void MarkForDestroy() noexcept;
 
 public:
-    // XP2 declaration 0x200dc90
     GameCore::AI::Control::Callbacks & GetCallbacks() const;
     // XP2 declaration 0x201ce00
     void Write(Serialization::OStream & stream) const;
@@ -82,11 +83,8 @@ public:
     static void Construct();
     // XP2 declaration 0x201cf10
     void Destruct();
-    // XP2 declaration 0x201cf20
-    bool Initialize(GameCore::IDType id, GameCore::AI::Control::Callbacks * functionoid);
-    // XP2 declaration 0x2021440
+    bool Initialize(unsigned id, GameCore::AI::Control::Callbacks * functionoid);
     GameCore::AI::Control::ControlPriority GetRecruitPriority() const;
-    // XP2 declaration 0x213c870
     void SetRunPriority(GameCore::AI::Control::ControlPriority priority);
 };
 
@@ -105,6 +103,8 @@ struct AIControl {
     std::vector<AIController> controllers{};
     std::uint32_t removing = 0xffffffff;
     bool suppress_off_turn = false;
+    bool initialized = false;
+    std::uint32_t next_controller_id = 0;
     std::function<bool(std::int32_t)> begin_signal{};
     std::vector<std::function<bool(std::int32_t)>> update{};
     std::vector<std::function<void(std::int32_t)>> finish{};
@@ -134,7 +134,6 @@ struct AIControl {
     void DoTurnActivate(bool first, Random& gameplay);
 
 public:
-    // XP2 declaration 0x2018e10
     bool IsInitialized() const;
     // XP2 declaration 0x201cf80
     void Write(Serialization::OStream & stream) const;
@@ -156,7 +155,6 @@ public:
     void OnPlayerConnectionChange(GameCore::PlayerTypes player);
     // XP2 declaration 0x201dde0
     void InitializePostLoad();
-    // XP2 declaration 0x201e410
     GameCore::AI::Control::Instance * CreateController(GameCore::AI::Control::Callbacks * functionoid);
     // XP2 declaration 0x201f040
     void SubmitContract(GameCore::AI::Control::Handle & contract);

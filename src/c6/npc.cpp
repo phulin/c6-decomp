@@ -1633,13 +1633,9 @@ void BarbarianManager::CreateCamps(Random& gameplay) {
 
 namespace c6 {
 
-// XP2 pending 0x200dc90
+// Linux XP2 RVA 0x200dc90
 GameCore::AI::Control::Callbacks & AIController::GetCallbacks() const {
-    /* XP2 assembly
-    0x200dc90: mov    rax,QWORD PTR [rdi+0x10]
-    0x200dc94: ret
-    */
-    ::xp2::unimplemented(0x200dc90);
+    return *callbacks;
 }
 
 // XP2 pending 0x201ce00
@@ -1727,52 +1723,32 @@ void AIController::Destruct() {
     ::xp2::unimplemented(0x201cf10);
 }
 
-// XP2 pending 0x201cf20
-bool AIController::Initialize(GameCore::IDType id, GameCore::AI::Control::Callbacks * functionoid) {
-    /* XP2 assembly
-    0x201cf20: xor    eax,eax
-    0x201cf22: cmp    esi,0xffffffff
-    0x201cf25: je     201cf34
-    0x201cf27: test   rdx,rdx
-    0x201cf2a: je     201cf34
-    0x201cf2c: mov    DWORD PTR [rdi],esi
-    0x201cf2e: mov    QWORD PTR [rdi+0x10],rdx
-    0x201cf32: mov    al,0x1
-    0x201cf34: ret
-    */
-    ::xp2::unimplemented(0x201cf20);
+// Linux XP2 RVA 0x201cf20
+bool AIController::Initialize(unsigned id, GameCore::AI::Control::Callbacks * functionoid) {
+    if (id == UINT32_MAX || !functionoid) return false;
+    this->id = id;
+    callbacks = functionoid;
+    has_callbacks = true;
+    return true;
 }
 
-// XP2 pending 0x2021440
+// Linux XP2 RVA 0x2021440
 GameCore::AI::Control::ControlPriority AIController::GetRecruitPriority() const {
-    /* XP2 assembly
-    0x2021440: mov    eax,DWORD PTR [rdi+0x8]
-    0x2021443: ret
-    */
-    ::xp2::unimplemented(0x2021440);
+    return recruit_priority;
 }
 
-// XP2 pending 0x213c870
+// Linux XP2 RVA 0x213c870
 void AIController::SetRunPriority(GameCore::AI::Control::ControlPriority priority) {
-    /* XP2 assembly
-    0x213c870: mov    DWORD PTR [rdi+0x4],esi
-    0x213c873: mov    DWORD PTR [rdi+0x8],esi
-    0x213c876: ret
-    */
-    ::xp2::unimplemented(0x213c870);
+    run_priority = recruit_priority = priority;
 }
 
 } // namespace c6
 
 namespace c6 {
 
-// XP2 pending 0x2018e10
+// Linux XP2 RVA 0x2018e10
 bool AIControl::IsInitialized() const {
-    /* XP2 assembly
-    0x2018e10: mov    al,BYTE PTR [rdi+0xc8]
-    0x2018e16: ret
-    */
-    ::xp2::unimplemented(0x2018e10);
+    return initialized;
 }
 
 // XP2 pending 0x201cf80
@@ -3087,42 +3063,15 @@ void AIControl::InitializePostLoad() {
     ::xp2::unimplemented(0x201dde0);
 }
 
-// XP2 pending 0x201e410
+// Linux XP2 RVA 0x201e410
 GameCore::AI::Control::Instance * AIControl::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
-    /* XP2 assembly
-    0x201e410: push   rbp
-    0x201e411: push   r14
-    0x201e413: push   rbx
-    0x201e414: sub    rsp,0x10
-    0x201e418: mov    r14,rsi
-    0x201e41b: mov    rbx,rdi
-    0x201e41e: cmp    BYTE PTR [rbx+0xc8],0x0
-    0x201e425: je     201e46a
-    0x201e427: add    rbx,0x118
-    0x201e42e: lea    rsi,[rsp+0x8]
-    0x201e433: mov    rdi,rbx
-    0x201e436: call   1f4c130 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Add(GameCore::AI::Control::Instance**)@plt>
-    0x201e43b: mov    ebp,eax
-    0x201e43d: mov    rdi,QWORD PTR [rsp+0x8]
-    0x201e442: mov    esi,ebp
-    0x201e444: mov    rdx,r14
-    0x201e447: call   1e8be50 <GameCore::AI::Control::Instance::Initialize(unsigned int, GameCore::AI::Control::Callbacks*)@plt>
-    0x201e44c: test   al,al
-    0x201e44e: jne    201e463
-    0x201e450: mov    rdi,rbx
-    0x201e453: mov    esi,ebp
-    0x201e455: call   1f835b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Remove(unsigned int)@plt>
-    0x201e45a: mov    QWORD PTR [rsp+0x8],0x0
-    0x201e463: mov    rax,QWORD PTR [rsp+0x8]
-    0x201e468: jmp    201e46c
-    0x201e46a: xor    eax,eax
-    0x201e46c: add    rsp,0x10
-    0x201e470: pop    rbx
-    0x201e471: pop    r14
-    0x201e473: pop    rbp
-    0x201e474: ret
-    */
-    ::xp2::unimplemented(0x201e410);
+    if (!IsInitialized()) return nullptr;
+    while (next_controller_id == UINT32_MAX || Find(next_controller_id)) ++next_controller_id;
+    const auto id = next_controller_id++;
+    auto& controller = controllers.emplace_back();
+    if (controller.Initialize(id, functionoid)) return &controller;
+    controllers.pop_back();
+    return nullptr;
 }
 
 // XP2 pending 0x201f040

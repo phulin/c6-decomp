@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/AI/BehaviorTree/SharedData.hpp"
+#include "GameCore/AI/BehaviorTree/NodeData.hpp"
+
 #include "xp2/types.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -43,11 +45,11 @@ public:
     // XP2 declaration 0x26e2d20
     // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
     SharedData<PriorityList<GameCore::CivicTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >">);
-private:
-    GameCore::AI::BehaviorTree::NODE_SHAPE NodeShape;  // 0x0
-    GameCore::AI::BehaviorTree::NODE_TYPE NodeType;  // 0x4
-    xp2::Type<"GameCore::AI::BehaviorTree::NodeData"> Data;  // 0x8
-    unsigned int NumSharedData;  // 0xb0
+
+    NODE_SHAPE NodeShape{};
+    NODE_TYPE NodeType{NODE_TYPE::NT_INVALID_NODE};
+    NodeData Data;
+    unsigned NumSharedData{};
 };
 
 } // namespace GameCore::AI::BehaviorTree

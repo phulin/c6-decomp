@@ -1,5 +1,11 @@
 #pragma once
 
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "c6/growth.hpp"
+#include <map>
+
+namespace c6::initialization { struct StartingGrants; }
+
 #include "c6/auto_archive.hpp"
 #include "Database/interfaces.hpp"
 #include "GameCore/Message/Handle.hpp"
@@ -13,11 +19,8 @@ class Manager {
 public:
     // XP2 declaration 0x2112710
     GameCore::AI::TriggeredTreeVector & EditTriggeredTrees();
-    // XP2 declaration 0x26b8170
     GameCore::Player::Instance * GetOwner();
-    // XP2 declaration 0x26b82a0
     GameCore::AI::BehaviorTree::Blackboard & EditBlackboard();
-    // XP2 declaration 0x26b8430
     const GameCore::AI::BehaviorTree::Blackboard & GetBlackboard() const;
 private:
     // XP2 declaration 0x26e4060
@@ -25,45 +28,32 @@ private:
     // XP2 declaration 0x26e40e0
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x26e4150
     Manager();
-    // XP2 declaration 0x26e4390
     ~Manager();
-    // XP2 declaration 0x26e4460
     void Initialize(GameCore::Player::Instance * player);
 private:
-    // XP2 declaration 0x26e4490
     void InitializeLists();
-    // XP2 declaration 0x26e4860
     void InitializeArchive();
 public:
     // XP2 declaration 0x26e4910
     void InitializePostLoad();
-    // XP2 declaration 0x26e4990
     void Uninitialize();
-    // XP2 declaration 0x26e49b0
     void Reset();
     // XP2 declaration 0x26e4ae0
     GameCore::AI::BehaviorTree::BehaviorTree * CreateBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName, GameCore::AI::BehaviorTree::BehaviorTree * parentTree, const char * parentTag);
     // XP2 declaration 0x26e4bf0
     GameCore::AI::BehaviorTree::BehaviorTree * CreateOneUseBehaviorTree(const String::Basic & treeName, const String::Basic & ownerName);
-    // XP2 declaration 0x26e4c10
-    void DestroyTree(GameCore::IDType id, GameCore::IDType operationId);
-    // XP2 declaration 0x26e4c50
-    void RemoveTree(GameCore::IDType id);
-    // XP2 declaration 0x26e4c70
-    GameCore::AI::BehaviorTree::BehaviorTree * FindById(GameCore::IDType id);
-    // XP2 declaration 0x26e4cb0
-    const GameCore::AI::BehaviorTree::BehaviorTree * FindById(GameCore::IDType id) const;
+    void DestroyTree(unsigned id, unsigned operationId);
+    void RemoveTree(unsigned id);
+    GameCore::AI::BehaviorTree::BehaviorTree * FindById(unsigned id);
+    const GameCore::AI::BehaviorTree::BehaviorTree * FindById(unsigned id) const;
     // XP2 declaration 0x26e4cf0
     // DWARF: static FAutoArchive * CreateBehaviorTree(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static ::c6::FAutoArchive * CreateBehaviorTree(::c6::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     // XP2 declaration 0x26e4d90
     // DWARF: static bool DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive);
     static bool DestroyBehaviorTree(::c6::FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x26e4e00
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x26e4ea0
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
     // XP2 declaration 0x26e4fc0
@@ -73,7 +63,6 @@ private:
 public:
     // XP2 declaration 0x26e5350
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x26e53a0
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
@@ -86,10 +75,20 @@ private:
     std::unique_ptr<Database::IDatabaseQuery1> m_treeCountQuery;  // 0xf8
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodesQuery;  // 0x100
     std::unique_ptr<Database::IDatabaseQuery1> m_treeNodeDataQuery;  // 0x108
-    xp2::Type<"FAutoVariable<GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>"> m_blackboard;  // 0x110
-    GameCore::Player::Instance * m_player;  // 0x338
+    Blackboard m_blackboard;  // 0x110
+    GameCore::Player::Instance* m_player{};  // 0x338
     GameCore::AI::TriggeredTreeVector m_triggeredTrees;  // 0x340
-    xp2::Type<"RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8, 16>"> m_behaviorTrees;  // 0x358
+    std::map<unsigned, BehaviorTree> m_behaviorTrees;
+    std::shared_ptr<int> connection;
+    void sweep(Control::ControlPriority);
+public:
+    // Borrowed game data for the configured paths. Owners outlive this manager.
+    c6::initialization::StartingGrants* grants{};
+    c6::BarbarianManager* barbarians{};
+    std::span<const Definition::Difficulty> difficulties;
+    int currentTurn() const;
+    int adjustTurns(int turns) const;
+    BehaviorTree& install(unsigned id, std::string name, unsigned count, Control::ControlPriority priority);
 };
 
 } // namespace GameCore::AI::BehaviorTree

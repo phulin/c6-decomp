@@ -598,6 +598,8 @@ struct Player : StartingValues {
     // When no activation roster exists yet, the host may attach upkeep directly.
     PlayerUpkeep* upkeep = nullptr;
     std::unique_ptr<GameCore::Player::Signals> player_signals{};
+    GameCore::AI::Control::Manager* ai_control = nullptr;
+    GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     [[nodiscard]] PlayerUpkeep* active_upkeep() const;
     Initializer* game = nullptr;
     std::shared_ptr<EventManager> events{};
@@ -713,9 +715,7 @@ struct Player : StartingValues {
 public:
     // XP2 declaration 0x1fcc8d0
     GameCore::AI::GrandStrategic & GetGrandStrategicAI();
-    // XP2 declaration 0x1fcca90
     GameCore::AI::Control::Manager & GetAiControlManager();
-    // XP2 declaration 0x1fccde0
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();
     // XP2 declaration 0x1fcce80
     GameCore::AI::Military & GetMilitaryAI();
@@ -725,7 +725,6 @@ public:
     GameCore::AI::CultureAi & GetCultureAI();
     // XP2 declaration 0x1fcebf0
     GameCore::AI::Research & GetResearchAI();
-    // XP2 declaration 0x1fd02a0
     GameCore::Player::Signals & GetSignals();
     // XP2 declaration 0x1fe23c0
     const GameCore::AI::GrandStrategic & GetGrandStrategicAI() const;
@@ -739,7 +738,6 @@ public:
     GameCore::AI::Economic & GetEconomicAI();
     // XP2 declaration 0x1fe5110
     const GameCore::AI::Diplomatic & GetDiplomaticAI() const;
-    // XP2 declaration 0x1fe58f0
     const GameCore::AI::Control::Manager & GetAiControlManager() const;
     // XP2 declaration 0x2020230
     GameCore::AI::Planning::Manager & EditUnitPlanning();
@@ -753,7 +751,6 @@ public:
     const GameCore::Player::WMDs & GetWMDs() const;
     // XP2 declaration 0x208ea90
     const GameCore::AI::Economic & GetEconomicAI() const;
-    // XP2 declaration 0x20f31f0
     const GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager() const;
     // XP2 declaration 0x21269d0
     const GameCore::AI::InfluenceMap & GetInfluenceMap() const;

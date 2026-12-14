@@ -3323,22 +3323,14 @@ GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() {
     ::xp2::unimplemented(0x1fcc8d0);
 }
 
-// XP2 pending 0x1fcca90
+// Linux XP2 RVA 0x1fcca90
 GameCore::AI::Control::Manager & Player::GetAiControlManager() {
-    /* XP2 assembly
-    0x1fcca90: mov    rax,QWORD PTR [rdi+0x6b8]
-    0x1fcca97: ret
-    */
-    ::xp2::unimplemented(0x1fcca90);
+    return *ai_control;
 }
 
-// XP2 pending 0x1fccde0
+// Linux XP2 RVA 0x1fccde0
 GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() {
-    /* XP2 assembly
-    0x1fccde0: mov    rax,QWORD PTR [rdi+0x6b0]
-    0x1fccde7: ret
-    */
-    ::xp2::unimplemented(0x1fccde0);
+    return *behavior_trees;
 }
 
 // XP2 pending 0x1fcce80
@@ -3377,13 +3369,9 @@ GameCore::AI::Research & Player::GetResearchAI() {
     ::xp2::unimplemented(0x1fcebf0);
 }
 
-// XP2 pending 0x1fd02a0
+// Linux XP2 RVA 0x1fd02a0
 GameCore::Player::Signals & Player::GetSignals() {
-    /* XP2 assembly
-    0x1fd02a0: mov    rax,QWORD PTR [rdi+0x7a0]
-    0x1fd02a7: ret
-    */
-    ::xp2::unimplemented(0x1fd02a0);
+    return *player_signals;
 }
 
 // XP2 pending 0x1fe23c0
@@ -3440,13 +3428,9 @@ const GameCore::AI::Diplomatic & Player::GetDiplomaticAI() const {
     ::xp2::unimplemented(0x1fe5110);
 }
 
-// XP2 pending 0x1fe58f0
+// Linux XP2 RVA 0x1fe58f0
 const GameCore::AI::Control::Manager & Player::GetAiControlManager() const {
-    /* XP2 assembly
-    0x1fe58f0: mov    rax,QWORD PTR [rdi+0x6b8]
-    0x1fe58f7: ret
-    */
-    ::xp2::unimplemented(0x1fe58f0);
+    return *ai_control;
 }
 
 // XP2 pending 0x2020230
@@ -3503,13 +3487,9 @@ const GameCore::AI::Economic & Player::GetEconomicAI() const {
     ::xp2::unimplemented(0x208ea90);
 }
 
-// XP2 pending 0x20f31f0
+// Linux XP2 RVA 0x20f31f0
 const GameCore::AI::BehaviorTree::Manager & Player::GetBehaviorTreeManager() const {
-    /* XP2 assembly
-    0x20f31f0: mov    rax,QWORD PTR [rdi+0x6b0]
-    0x20f31f7: ret
-    */
-    ::xp2::unimplemented(0x20f31f0);
+    return *behavior_trees;
 }
 
 // XP2 pending 0x21269d0

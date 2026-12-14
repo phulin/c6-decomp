@@ -1,58 +1,357 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 
-// XP2 test 0x1fcce50 BehaviorTree::AssignTrigger
-// XP2 test 0x1fcce60 BehaviorTree::GetControlId
-// XP2 test 0x1fe4830 BehaviorTree::GetTreeId
-// XP2 test 0x1fe4d20 BehaviorTree::ChangeOwnerName
-// XP2 test 0x1fe4d30 BehaviorTree::SetPresentValue
-// XP2 test 0x1fe4d40 BehaviorTree::SetRecruitPriority
-// XP2 test 0x1fe5970 BehaviorTree::GetTrigger
-// XP2 test 0x1fe5980 BehaviorTree::MarkForDestroy
-// XP2 test 0x214eeb0 BehaviorTree::GetRecruitPriority
-// XP2 test 0x214f930 BehaviorTree::GetRequestPriority
-// XP2 test 0x2167520 BehaviorTree::CanRecruit
 // XP2 test 0x26b38d0 BehaviorTree::Write
 // XP2 test 0x26b3a60 BehaviorTree::Read
-// XP2 test 0x26b3d60 BehaviorTree::BehaviorTree
-// XP2 test 0x26b4600 BehaviorTree::InitializeUpdateFunctions
 // XP2 test 0x26b5c20 BehaviorTree::SynchronizeDefinitions
-// XP2 test 0x26b5c90 BehaviorTree::~BehaviorTree
-// XP2 test 0x26b5ea0 BehaviorTree::Uninitialize
-// XP2 test 0x26b61d0 BehaviorTree::Initialize
-// XP2 test 0x26b6300 BehaviorTree::InitializeSignals
 // XP2 test 0x26b63a0 BehaviorTree::InitializePostLoad
-// XP2 test 0x26b63f0 BehaviorTree::InitializeTreeId
 // XP2 test 0x26b6480 BehaviorTree::EditOperation
-// XP2 test 0x26b64b0 BehaviorTree::AddToAiControl
-// XP2 test 0x26b6520 BehaviorTree::Reset
-// XP2 test 0x26b66b0 BehaviorTree::Update
-// XP2 test 0x26b6890 BehaviorTree::UpdateNode
-// XP2 test 0x26b6a20 BehaviorTree::Next
-// XP2 test 0x26b6a90 BehaviorTree::DoGameCoreActions
-// XP2 test 0x26b6c40 BehaviorTree::ReleaseUnusedUnits
-// XP2 test 0x26b6d70 BehaviorTree::ReleaseUnits
-// XP2 test 0x26b6f50 BehaviorTree::CheckForDestroy
 // XP2 test 0x26b6fb0 BehaviorTree::CreateChildTree
 // XP2 test 0x26b6fc0 BehaviorTree::GetChildTree
 // XP2 test 0x26b6fd0 BehaviorTree::GetNextChild
-// XP2 test 0x26b6fe0 BehaviorTree::GetBlackboard
-// XP2 test 0x26b6ff0 BehaviorTree::EditBlackboard
 // XP2 test 0x26b7000 BehaviorTree::AssignOperation
 // XP2 test 0x26b7030 BehaviorTree::GetOperation
 // XP2 test 0x26b7060 BehaviorTree::ManageContract
 // XP2 test 0x26b7080 BehaviorTree::GetContract
 // XP2 test 0x26b7110 BehaviorTree::GetContract
 // XP2 test 0x26b71a0 BehaviorTree::RemoveContract
-// XP2 test 0x26b72b0 BehaviorTree::ParentUpdate
 // XP2 test 0x26b7460 BehaviorTree::SyncDefsToBlackboard
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
-// XP2 test 0x26b7760 BehaviorTree::GetTreeName
-// XP2 test 0x26b8400 BehaviorTree::GetActionState
-// XP2 test 0x26b8ba0 BehaviorTree::DefaultNextIndexFunction
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
-// XP2 test 0x26d72c0 BehaviorTree::GetPresentValue
-// XP2 test 0x26dc9a0 BehaviorTree::Activate
-// XP2 test 0x26ddac0 BehaviorTree::SetAllowRecruiting
-// XP2 test 0x26e5860 BehaviorTree::IsInitialized
-// XP2 test 0x26e5970 BehaviorTree::MakeTemporary
-// XP2 test 0x26e5c20 BehaviorTree::GetAutoArchive
+
+#include "GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.hpp"
+#include "GameCore/AI/BehaviorTree/ConcurrentNode.hpp"
+#include "GameCore/AI/BehaviorTree/DifficultyDecorator.hpp"
+#include "GameCore/AI/BehaviorTree/IntervalDecorator.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/NotNode.hpp"
+#include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
+#include "GameCore/AI/BehaviorTree/PriorityNode.hpp"
+#include "GameCore/AI/BehaviorTree/SequenceNode.hpp"
+#include "GameCore/AI/BehaviorTree/TurnLimitDecorator.hpp"
+#include "GameCore/Definition/difficulty.hpp"
+#include "c6/initialization/player_events.hpp"
+#include "c6/npc.hpp"
+#include "construction_fixture.hpp"
+
+#include <source_location>
+
+namespace {
+using namespace GameCore::AI::BehaviorTree;
+using enum ACTION_STATE;
+using enum NODE_TYPE;
+using enum NODE_SHAPE;
+using enum DataTypes;
+using Priority = GameCore::AI::Control::ControlPriority;
+constexpr Priority normal{2}, high{3};
+
+void check(bool ok, std::source_location location = std::source_location::current()) {
+    if (!ok) throw std::runtime_error("tree check failed at line " + std::to_string(location.line()));
+}
+
+struct World : c6::test::ConstructionFixture {
+    c6::AIControl control;
+    std::shared_ptr<c6::initialization::PlayerSignals> owned = std::make_shared<c6::initialization::PlayerSignals>();
+    c6::initialization::PlayerSignals& signals = *owned;
+    c6::BarbarianManager barbarians;
+    c6::initialization::Player& player = game.players[0];
+    Manager trees;
+    World() {
+        control.initialized = true;
+        player.ai_control = &control;
+        player.player_signals = owned;
+        player.behavior_trees = &trees;
+        player.id = 0;
+        player.game = &game;
+        trees.grants = &grants;
+        trees.barbarians = &barbarians;
+        trees.Initialize(&player);
+        barbarians.tribes.emplace_back();
+        gameplay.Initialize(321);
+    }
+
+    template<class T>
+    void bind(SharedData<T>& handle, DataTypes type, StoredValue<T> value) {
+        auto* list = trees.EditBlackboard().GetList<T>(type);
+        handle.Initialize(list, static_cast<int>(type), list->emplace(value));
+    }
+};
+
+static_assert(sizeof(DecisionState) == 20);
+static_assert(sizeof(ConcurrentNodeData) == 40);
+static_assert(sizeof(InDifficultyData) == 72);
+static_assert(sizeof(GameCore::AI::GameModifierAnalysis) == 224);
+
+void Trigger() {
+    GameCore::AI::CollectionIndexData cursor;
+    check(!cursor.FoundItem && !cursor.IteratorIndex && !cursor.IteratorIndex2 && !cursor.IteratorIndex3);
+    GameCore::AI::GameModifierAnalysis trigger;
+    check(trigger.Handicap == GameCore::HandicapTypes{-1} && !trigger.City && !trigger.StartTurn &&
+          trigger.TimeHorizon == 1 && !trigger.AnalysisDepth && trigger.UnitList.empty());
+    trigger.UnitList = {7, 9};
+    trigger.CollectionIndex.IteratorIndex3 = 11;
+    auto copy = trigger;
+    GameCore::AI::GameModifierAnalysis assigned;
+    assigned = copy;
+    copy.UnitList.clear();
+    check(assigned.UnitList == trigger.UnitList);
+    copy = std::move(assigned);
+    check(copy.UnitList == trigger.UnitList && copy.CollectionIndex.IteratorIndex3 == 11);
+}
+
+void Control(World& w) {
+    auto& p = w.player;
+    check(&p.GetAiControlManager() == &w.control && &std::as_const(p).GetAiControlManager() == &w.control);
+    check(&p.GetBehaviorTreeManager() == &w.trees && &std::as_const(p).GetBehaviorTreeManager() == &w.trees);
+    check(&p.GetSignals() == &w.signals && w.control.IsInitialized());
+    GameCore::AI::Control::Callbacks base;
+    check(base.GetName().empty());
+    c6::AIController item{11};
+    check(!item.Initialize(UINT32_MAX, &base) && !item.Initialize(3, nullptr) && item.id == 11);
+    check(item.Initialize(9, &base) && &item.GetCallbacks() == &base);
+    item.SetRunPriority(high);
+    check(item.GetRecruitPriority() == high && item.run_priority == high);
+    check(!w.control.CreateController(nullptr) && w.control.controllers.empty());
+    BehaviorTree t;
+    check(!t.IsInitialized() && t.GetActionState() == BT_ERROR && t.Update(normal));
+    t.Initialize(2, w.trees, true);
+    check(t.IsInitialized() && !w.signals.request_units.count);
+    t.InitializeSignals();
+    t.InitializeTreeId(0x10005);
+    check(t.GetTreeId() == 0x10005 && t.GetAutoArchive().variables.size() == 19);
+    check(&t.GetBlackboard() == &w.trees.GetBlackboard() && &t.EditBlackboard() == &w.trees.EditBlackboard());
+    t.m_name = "Raid";
+    t.ChangeOwnerName("Camp");
+    t.AddToAiControl(p, normal);
+    check(t.m_ownerName == "Camp" && t.GetRequestPriority() == normal && t.GetRecruitPriority() == normal);
+    check(w.control.controllers.front().GetCallbacks().GetName() == t.GetTreeName());
+    BehaviorTreeControlCallbacks callback(&t);
+    check(callback.GetName() == "Raid");
+    t.SetRecruitPriority(high);
+    check(t.GetRecruitPriority() == high);
+    t.SetPresentValue({511});
+    check(t.GetPresentValue().raw == 511 && t.CanRecruit());
+    t.Activate();
+    check(t.m_isActive && BehaviorTree::DefaultNextIndexFunction(7, {}) == 8);
+    BehaviorTree child;
+    child.m_parent = &t;
+    check(child.GetTreeId() == t.GetTreeId() && child.GetControlId() == t.GetControlId() &&
+          child.GetRequestPriority() == normal);
+    GameCore::AI::GameModifierAnalysis trigger;
+    trigger.UnitList = {1, 2};
+    t.AssignTrigger(trigger);
+    trigger.UnitList.clear();
+    check(t.GetTrigger().UnitList.size() == 2);
+    c6::initialization::StartingUnit a{0, 1, 8}, b{0, 1, 9};
+    auto& roster = w.grants.State(0).movement;
+    roster.units[8].formation = 7;
+    roster.units[9].formation = 6;
+    roster.formations[7].members = {8};
+    roster.formations[6].members = {9, 10};
+    c6::NpcUnit first{t.GetControlId()}, second{t.GetControlId()};
+    first.record = &a;
+    second.record = &b;
+    w.control.units = {&first, &second};
+    check(t.ReleaseUnits(normal, 1, false, 55).empty());
+    check(t.ReleaseUnits(high, 2, false, t.GetControlId()).empty());
+    check(w.signals.request_units.Dispatch(normal, 2, false, 55) == std::vector<unsigned>{8});
+    t.SetAllowRecruiting(false);
+    check(t.ReleaseUnits(high, 2, false, 55).empty() && t.ReleaseUnits(high, 2, true, 55).size() == 1);
+    t.ReleaseUnusedUnits();
+    check(a.processed_turn && b.processed_turn);
+    t.SetAllowRecruiting(true);
+    a.processed_turn = false;
+    t.m_operationId = 55;
+    a.controller = t.GetControlId();
+    t.ReleaseUnusedUnits();
+    check(first.controller == UINT32_MAX && a.controller == UINT32_MAX && second.controller == t.GetControlId());
+    t.Uninitialize();
+    check(!t.IsInitialized() && !w.signals.request_units.count && w.control.controllers.empty());
+    w.control.units.clear();
+}
+
+void Nodes(World& w) {
+    auto& m = w.trees;
+    auto& p = w.player;
+    BehaviorTree t;
+    t.Initialize(1, m, true);
+    DecisionState d{0, 9, 2, 8, 0};
+    NodeData data;
+    auto& c = data.value.emplace<ConcurrentNodeData>();
+    c.CurrentFailures = 10;
+    check(ConcurrentNode::Update(d, data) == BT_READY && !c.CurrentFailures);
+    auto state = BT_READY;
+    auto concurrent = [&](ACTION_STATE s, unsigned i) {
+        return ConcurrentNode::ParentUpdate(state, s, i, data, d, m);
+    };
+    check(concurrent(BT_FAILURE, 2) == 9 && state == BT_FAILURE);
+    w.bind(c.MaxFailures, INT_DATA, 2);
+    state = BT_READY;
+    check(!concurrent(BT_FAILURE, 2) && c.CurrentFailures == 1 && state == BT_SUCCESS);
+    check(!concurrent(BT_RUNNING, 3) && !concurrent(BT_FAILURE, 3) && state == BT_RUNNING);
+    check(concurrent(BT_FAILURE, 4) == 9 && c.CurrentFailures == 2);
+    w.bind(c.ExitOnSuccess, BOOL_DATA, true);
+    check(concurrent(BT_SUCCESS, 5) == 9 && state == BT_SUCCESS);
+    data.UninitializeData(NT_CONCURRENT);
+    state = PriorityNode::Update(d, data);
+    check(!PriorityNode::ParentUpdate(state, BT_FAILURE, 2, data, d, m) && state == BT_FAILURE);
+    check(PriorityNode::ParentUpdate(state, BT_RUNNING, 3, data, d, m) == 9 && state == BT_RUNNING);
+    check(!PriorityNode::ParentUpdate(state, BT_DEFERRED, 8, data, d, m) && state == BT_DEFERRED);
+    state = SequenceNode::Update(d, data);
+    check(SequenceNode::ParentUpdate(state, BT_RUNNING, 6, data, d, m) == 9 && SequenceNode::Next(1, d) == 6);
+    check(SequenceNode::ParentUpdate(state, BT_ERROR, 7, data, d, m) == 9 && d.StartAt == 2);
+    check(NotNode::Update(d, data, p, t) == BT_READY);
+    check(NotNode::ParentUpdate(state, BT_RUNNING, 2, data, d, m) == 9 && state == BT_FAILURE);
+    check(NotNode::ParentUpdate(state, BT_FAILURE, 2, data, d, m) == 9 && state == BT_SUCCESS);
+    auto& range = data.value.emplace<InDifficultyData>();
+    GameCore::Definition::Difficulty difficulty;
+    difficulty.m_DifficultyTypeHash = c6::initialization::MakeHash("DIFFICULTY_KING");
+    difficulty.SetCollectionIndex(4);
+    m.difficulties = {&difficulty, 1};
+    w.bind(range.LowEndDifficulty, STRING_DATA, "DIFFICULTY_KING");
+    p.difficulty = 3;
+    check(DifficultyDecorator::Update(d, data, p, t) == BT_SUCCESS && DifficultyDecorator::Next(1, d) == 9);
+    w.bind(range.FailIfOutside, BOOL_DATA, true);
+    check(DifficultyDecorator::Update(d, data, p, t) == BT_FAILURE);
+    w.bind(range.ApplyToOpponent, BOOL_DATA, true);
+    check(DifficultyDecorator::Update(d, data, p, t) == BT_READY && d.StartAt == 2);
+    t.m_trigger.Handicap = GameCore::HandicapTypes{4};
+    check(DifficultyDecorator::Update(d, data, p, t) == BT_READY);
+    check(!DifficultyDecorator::ParentUpdate(state, BT_READY, 2, data, d, m));
+    check(DifficultyDecorator::ParentUpdate(state, BT_ERROR, 2, data, d, m) == 9 && state == BT_ERROR);
+    data.UninitializeData(NT_DIFFICULTY_DECORATOR);
+    m.difficulties = {};
+    auto& timer = data.value.emplace<TurnLimitData>();
+    check(TurnLimitDecorator::Update(d, data, p, t) == BT_ERROR);
+    w.processor.turn = 4;
+    w.bind(timer.TurnLimit, INT_DATA, 2);
+    check(TurnLimitDecorator::Update(d, data, p, t) == BT_READY && timer.NumTurns == 4);
+    w.grants.economic = c6::Economic{150};
+    auto limit = [&](ACTION_STATE s) { return TurnLimitDecorator::ParentUpdate(state, s, 2, data, d, m); };
+    w.processor.turn = 6;
+    check(limit(BT_RUNNING) == 9 && state == BT_RUNNING);
+    w.bind(timer.TurnLimitIsMinimum, BOOL_DATA, true);
+    check(!limit(BT_READY) && state == BT_RUNNING);
+    check(limit(BT_FAILURE) && state == BT_FAILURE);
+    w.processor.turn = 7;
+    check(limit(BT_RUNNING) && state == BT_FAILURE);
+    w.bind(timer.FailAtLimit, BOOL_DATA, false);
+    check(limit(BT_RUNNING) && state == BT_SUCCESS);
+    data.UninitializeData(NT_TURNLIMIT_DECORATOR);
+    auto& interval = data.value.emplace<IntervalData>();
+    w.bind(interval.IntervalDuration, INT_DATA, 3);
+    check(IntervalDecorator::ParentUpdate(state, BT_RUNNING, 2, data, d, m) == 9);
+    w.processor.turn = 9;
+    check(IntervalDecorator::Update(d, data, p, t) == BT_SUCCESS && IntervalDecorator::Next(0, d) == 9);
+    w.processor.turn = 10;
+    check(IntervalDecorator::Update(d, data, p, t) == BT_READY && d.StartAt == 2);
+    data.UninitializeData(NT_INTERVAL_DECORATOR);
+    auto& raid = data.value.emplace<BarbarianRaidingScoreData>();
+    check(BarbarianRaidingScoreNode::Update(data, state, false, p, t) == BT_ERROR);
+    w.bind(raid.TribeNumber, INT_DATA, 0);
+    w.bind(raid.NeededScore, INT_DATA, 5);
+    w.bind(raid.SignalAtStart, BOOL_DATA, true);
+    check(BarbarianRaidingScoreNode::Update(data, state, false, p, t) == BT_FAILURE);
+    t.m_trigger.City = &w.city;
+    auto disconnect = w.game.GetSignals().barbarian_attack_at_city.Subscribe([&](int tribe, auto* city) {
+        check(tribe == 0 && city == &w.city);
+        w.barbarians.tribes[0].raid_score += 5;
+    });
+    check(BarbarianRaidingScoreNode::Update(data, state, false, p, t) == BT_SUCCESS && !raid.HasSignaled);
+    disconnect();
+    data.UninitializeData(NT_BARBARIAN_RAID);
+    data.value.emplace<NotifyOwnerData>();
+    int result = -1;
+    auto unsubscribe = w.signals.behavior_tree_notification.Subscribe([&](unsigned, int extra) { result = extra; });
+    check(NotifyOwnerNode::Update(data, p, t) == BT_SUCCESS);
+    NotifyOwnerNode::Execute(data, t, m, p);
+    check(result == 0);
+    unsubscribe();
+}
+
+void Execution(World& w) {
+    BehaviorTree::InitializeUpdateFunctions();
+    BehaviorTree t;
+    t.Initialize(4, w.trees, true);
+    t.m_requestPriority = normal;
+    auto& defs = t.m_definitions;
+    defs[0] = {NS_PARENT, NT_SEQUENCE, {SequenceNodeData{}}};
+    defs[1] = {NS_PARENT, NT_PRIORITY, {}};
+    defs[2] = {NS_DECISION, NT_BARBARIAN_RAID, {BarbarianRaidingScoreData{}}};
+    defs[3] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    auto& raid = defs[2].Data.get<BarbarianRaidingScoreData>();
+    w.bind(raid.TribeNumber, INT_DATA, 0);
+    w.bind(raid.NeededScore, INT_DATA, 10);
+    t.m_decisionStates = {{0, 4, 1, 1}, {0, 4, 2, 3}, {1}, {1}};
+    t.m_actionStates[1] = BT_DEFERRED;
+    check(t.UpdateNode(2, w.player, defs[2], t.m_decisionStates[2]) == BT_DEFERRED);
+    check(t.UpdateNode(3, w.player, defs[3], t.m_decisionStates[3]) == BT_DEFERRED);
+    t.Reset(normal, true);
+    check(t.Update(high) && !t.m_actionsTaken);
+    check(t.Update(normal) && t.GetActionState() == BT_SUCCESS && t.m_actionsTaken);
+    check(t.m_actionStates == std::vector{BT_SUCCESS, BT_SUCCESS, BT_FAILURE, BT_SUCCESS});
+    check(t.ParentUpdate(3) == 4 && t.Next(3) == 4);
+    t.Reset(high, true);
+    check(t.m_actionsTaken);
+    t.Reset(normal, false);
+    defs[2].NodeShape = NS_SUBTREE;
+    w.barbarians.tribes[0].raid_score = 10;
+    check(t.Update(normal) && t.m_actionStates[3] == BT_READY);
+    t.Reset(normal, true);
+    defs[2].NodeShape = NS_LEAF;
+    check(t.Update(normal) && t.GetActionState() == BT_ERROR && !t.m_actionsTaken);
+    t.DoGameCoreActions(normal);
+    check(t.m_actionsTaken);
+    t.MarkForDestroy();
+    check(!t.CheckForDestroy(high));
+}
+
+void Turns(World& w) {
+    auto& m = w.trees;
+    check(m.GetOwner() == &w.player && &m.GetBlackboard() == &m.EditBlackboard());
+    auto& last = m.install(7, "Notify", 1, normal);
+    auto& first = m.install(65538, "Timed", 2, normal);
+    first.m_definitions[0] = {NS_DECORATOR, NT_TURNLIMIT_DECORATOR, {TurnLimitData{}}};
+    first.m_decisionStates[0] = {0, 2, 1, 1};
+    auto& timer = first.m_definitions[0].Data.get<TurnLimitData>();
+    w.bind(timer.TurnLimit, INT_DATA, 1);
+    w.bind(timer.TurnLimitIsMinimum, BOOL_DATA, true);
+    first.m_definitions[1] = last.m_definitions[0] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}};
+    w.bind(first.m_definitions[1].Data.get<NotifyOwnerData>().ExtraData, INT_DATA, 9);
+    first.MakeTemporary();
+    check(!m.FindById(2) && std::as_const(m).FindById(65538) == &first);
+    std::vector<std::pair<unsigned, int>> notices;
+    auto disconnect = w.signals.behavior_tree_notification.Subscribe([&](unsigned id, int extra) {
+        notices.emplace_back(id, extra);
+    });
+    w.control.DoTurnActivate(true, w.gameplay);
+    w.control.DoTurn(true, w.gameplay);
+    check(notices == decltype(notices){{65538, 9}, {7, 0}} && first.GetActionState() == BT_RUNNING);
+    m.DoTurnActivate(normal, false);
+    check(m.DoTurn(normal) && notices.size() == 2);
+    m.DoTurnEnd(normal);
+    check(notices.size() == 2 && m.FindById(65538) == &first);
+    w.processor.turn += 2;
+    m.DoTurnActivate(normal, true);
+    check(m.DoTurn(normal) && notices.size() == 4 && !m.FindById(65538));
+    check(w.signals.request_units.count == 1);
+    m.RemoveTree(7);
+    check(m.DoTurn(high) && m.FindById(7));
+    check(m.DoTurn(normal) && !m.FindById(7) && w.control.controllers.empty());
+    m.install(65543, "Reused", 0, normal);
+    check(!m.FindById(7));
+    m.DestroyTree(65543, UINT32_MAX);
+    m.Uninitialize();
+    check(w.control.update.front()(2) && !w.signals.request_units.count);
+    disconnect();
+    check(w.gameplay.GetCallCount() == 0 && w.gameplay.GetSeed() == 321);
+}
+} // namespace
+
+int main() {
+    auto world = std::make_unique<World>();
+    Trigger();
+    Control(*world);
+    Nodes(*world);
+    Execution(*world);
+    Turns(*world);
+}

@@ -1,30 +1,13 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 
 // XP2 test 0x2112710 Manager::EditTriggeredTrees
-// XP2 test 0x26b8170 Manager::GetOwner
-// XP2 test 0x26b82a0 Manager::EditBlackboard
-// XP2 test 0x26b8430 Manager::GetBlackboard
 // XP2 test 0x26e4060 Manager::Write
 // XP2 test 0x26e40e0 Manager::Read
-// XP2 test 0x26e4150 Manager::Manager
-// XP2 test 0x26e4390 Manager::~Manager
-// XP2 test 0x26e4460 Manager::Initialize
-// XP2 test 0x26e4490 Manager::InitializeLists
-// XP2 test 0x26e4860 Manager::InitializeArchive
 // XP2 test 0x26e4910 Manager::InitializePostLoad
-// XP2 test 0x26e4990 Manager::Uninitialize
-// XP2 test 0x26e49b0 Manager::Reset
 // XP2 test 0x26e4ae0 Manager::CreateBehaviorTree
 // XP2 test 0x26e4bf0 Manager::CreateOneUseBehaviorTree
-// XP2 test 0x26e4c10 Manager::DestroyTree
-// XP2 test 0x26e4c50 Manager::RemoveTree
-// XP2 test 0x26e4c70 Manager::FindById
-// XP2 test 0x26e4cb0 Manager::FindById
 // XP2 test 0x26e4cf0 Manager::CreateBehaviorTree
 // XP2 test 0x26e4d90 Manager::DestroyBehaviorTree
-// XP2 test 0x26e4e00 Manager::DoTurnActivate
-// XP2 test 0x26e4ea0 Manager::DoTurn
 // XP2 test 0x26e4fc0 Manager::OnAiEvent
 // XP2 test 0x26e5300 Manager::OnPlayerConnectionChange
 // XP2 test 0x26e5350 Manager::AddPlayerAgenda
-// XP2 test 0x26e53a0 Manager::DoTurnEnd

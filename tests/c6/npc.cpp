@@ -1565,16 +1565,11 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x200dc90 Instance::GetCallbacks
 // XP2 test 0x201ce00 Instance::Write
 // XP2 test 0x201ce70 Instance::Read
 // XP2 test 0x201cee0 Instance::Instance
 // XP2 test 0x201cf10 Instance::~Instance
-// XP2 test 0x201cf20 Instance::Initialize
-// XP2 test 0x2021440 Instance::GetRecruitPriority
-// XP2 test 0x213c870 Instance::SetRunPriority
 
-// XP2 test 0x2018e10 Manager::IsInitialized
 // XP2 test 0x201cf80 Manager::Write
 // XP2 test 0x201d0c0 Manager::Read
 // XP2 test 0x201d2b0 Manager::Manager
@@ -1585,7 +1580,6 @@ int main() try {
 // XP2 test 0x201dc60 Manager::OnUnitCreated
 // XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
 // XP2 test 0x201dde0 Manager::InitializePostLoad
-// XP2 test 0x201e410 Manager::CreateController
 // XP2 test 0x201f040 Manager::SubmitContract
 // XP2 test 0x201f0e0 Manager::DirectlyAddContract
 // XP2 test 0x201f100 Manager::RemoveContract
