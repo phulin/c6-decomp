@@ -2865,11 +2865,16 @@ void CityBuild::DoFoundCity() {
         throw std::logic_error("NPC city founding requires its live map");
     InitializePlotAnalyzers();
     if (yields) CalculateYields();
-    // YieldAdvantage, specialization and the off-turn job pass remain pending.
+    Values advantages;
+    advantages.assign(Definitions::GetYieldDefinitions().GetCount(), FixedPoint{});
+    for (unsigned i = 0; i < advantages.size(); ++i)
+        advantages[i] = YieldAdvantage(YieldTypes{int(i)}, true);
     auto& strategy = owner.GetGrandStrategicAI();
     strategy.OnFoundCity(&city());
     strategy.GetUnitProduction().CalculateBestUnitsInCity(&city(), m_cityUnitEfficiencies);
+    m_cityPlanner->InitializeCityPriorities(advantages, m_yieldPreferences.edit());
 
+    // Off-turn evaluation and the job wait remain pending.
     if (!eventHandles().size() || eventHandles()[0].IsEmpty() || !owner.behavior_trees) return;
     auto& treesManager = owner.GetBehaviorTreeManager();
     if (auto* tree = treesManager.CreateBehaviorTree(eventHandles()[0].c_str(), "City " + city().name, nullptr, nullptr)) {
@@ -2879,161 +2884,30 @@ void CityBuild::DoFoundCity() {
     }
 }
 
-// XP2 pending 0x1fd8a70
+// Linux XP2 RVA 0x1fd8a70
 GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield, bool fullPotential) const {
-    /* XP2 assembly
-    0x1fd8a70: push   rbp
-    0x1fd8a71: push   r15
-    0x1fd8a73: push   r14
-    0x1fd8a75: push   r13
-    0x1fd8a77: push   r12
-    0x1fd8a79: push   rbx
-    0x1fd8a7a: sub    rsp,0x58
-    0x1fd8a7e: mov    ebx,ecx
-    0x1fd8a80: mov    r13d,edx
-    0x1fd8a83: mov    r15,rsi
-    0x1fd8a86: mov    QWORD PTR [rsp+0x30],rdi
-    0x1fd8a8b: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x1fd8a90: mov    rdi,rax
-    0x1fd8a93: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x1fd8a98: mov    r14,rax
-    0x1fd8a9b: mov    ebp,0x6
-    0x1fd8aa0: test   ebx,ebx
-    0x1fd8aa2: je     1fd8aab
-    0x1fd8aa4: call   1f67cc0 <GameCore::City::CityHexspace::GetNumPlots()@plt>
-    0x1fd8aa9: mov    ebp,eax
-    0x1fd8aab: test   bl,bl
-    0x1fd8aad: mov    DWORD PTR [rsp+0x2c],ebx
-    0x1fd8ab1: mov    rbx,r15
-    0x1fd8ab4: jne    1fd8ac0
-    0x1fd8ab6: movss  xmm0,DWORD PTR [rip+0xe23892]        # 2dfc350 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa0>
-    0x1fd8abe: jmp    1fd8ac8
-    0x1fd8ac0: movss  xmm0,DWORD PTR [rip+0xe23884]        # 2dfc34c <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x9c>
-    0x1fd8ac8: lea    rdi,[rsp+0x28]
-    0x1fd8acd: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fd8ad2: lea    r15,[rsp+0x50]
-    0x1fd8ad7: mov    rdi,r15
-    0x1fd8ada: mov    rsi,r14
-    0x1fd8add: mov    edx,r13d
-    0x1fd8ae0: call   1f78370 <GameCore::AI::GlobalAi::GetAverageYield(GameCore::YieldTypes) const@plt>
-    0x1fd8ae5: lea    r12,[rsp+0x10]
-    0x1fd8aea: mov    rdi,r12
-    0x1fd8aed: mov    esi,ebp
-    0x1fd8aef: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd8af4: lea    rdi,[rsp+0x18]
-    0x1fd8af9: mov    rsi,r15
-    0x1fd8afc: mov    rdx,r12
-    0x1fd8aff: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fd8b04: lea    rbp,[rsp+0x48]
-    0x1fd8b09: mov    rdi,rbp
-    0x1fd8b0c: mov    rsi,r14
-    0x1fd8b0f: mov    edx,r13d
-    0x1fd8b12: call   1f68c90 <GameCore::AI::GlobalAi::GetAverageYieldError(GameCore::YieldTypes) const@plt>
-    0x1fd8b17: lea    rdi,[rsp+0x10]
-    0x1fd8b1c: mov    rsi,rbp
-    0x1fd8b1f: lea    rdx,[rsp+0x28]
-    0x1fd8b24: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x1fd8b29: mov    r12,rbx
-    0x1fd8b2c: mov    rdi,QWORD PTR [r12+0x98]
-    0x1fd8b34: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fd8b39: mov    edi,eax
-    0x1fd8b3b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fd8b40: mov    rdi,rax
-    0x1fd8b43: call   1e1c4f0 <GameCore::Player::Instance::GetTargets() const@plt>
-    0x1fd8b48: mov    rdi,rax
-    0x1fd8b4b: call   1ef03a0 <GameCore::AI::Targets::GetKnowledgeBase() const@plt>
-    0x1fd8b50: mov    rbp,rax
-    0x1fd8b53: mov    rdi,rbp
-    0x1fd8b56: call   1f6f210 <GameCore::AI::CivKnowledge::NumKnownCities() const@plt>
-    0x1fd8b5b: mov    ebx,eax
-    0x1fd8b5d: mov    rdi,r14
-    0x1fd8b60: call   1f23370 <GameCore::AI::GlobalAi::GetNumStartingCities() const@plt>
-    0x1fd8b65: cmp    ebx,eax
-    0x1fd8b67: jb     1fd8ba9
-    0x1fd8b69: lea    rbx,[rsp+0x8]
-    0x1fd8b6e: mov    rdi,rbx
-    0x1fd8b71: mov    rsi,rbp
-    0x1fd8b74: mov    edx,r13d
-    0x1fd8b77: call   1ea2db0 <GameCore::AI::CivKnowledge::GetAverageYield(GameCore::YieldTypes) const@plt>
-    0x1fd8b7c: lea    rdi,[rsp+0x18]
-    0x1fd8b81: mov    rsi,rbx
-    0x1fd8b84: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fd8b89: lea    rbx,[rsp+0x8]
-    0x1fd8b8e: mov    rdi,rbx
-    0x1fd8b91: mov    rsi,rbp
-    0x1fd8b94: mov    edx,r13d
-    0x1fd8b97: call   1e76b60 <GameCore::AI::CivKnowledge::GetYieldError(GameCore::YieldTypes) const@plt>
-    0x1fd8b9c: lea    rdi,[rsp+0x10]
-    0x1fd8ba1: mov    rsi,rbx
-    0x1fd8ba4: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x1fd8ba9: mov    rsi,QWORD PTR [r12+0x98]
-    0x1fd8bb1: lea    r14,[rsp+0x40]
-    0x1fd8bb6: mov    rdi,r14
-    0x1fd8bb9: mov    edx,r13d
-    0x1fd8bbc: call   1f88e80 <GameCore::City::Instance::GetYield(GameCore::YieldTypes) const@plt>
-    0x1fd8bc1: movzx  eax,BYTE PTR [rsp+0x2c]
-    0x1fd8bc6: lea    rax,[rax+rax*2]
-    0x1fd8bca: lea    rbx,[r12+rax*8]
-    0x1fd8bce: add    rbx,0x668
-    0x1fd8bd5: movsxd rbp,r13d
-    0x1fd8bd8: mov    rdi,rbx
-    0x1fd8bdb: mov    rsi,rbp
-    0x1fd8bde: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fd8be3: mov    esi,DWORD PTR [rax]
-    0x1fd8be5: lea    r15,[rsp+0x20]
-    0x1fd8bea: mov    rdi,r15
-    0x1fd8bed: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd8bf2: mov    rdi,r14
-    0x1fd8bf5: mov    rsi,r15
-    0x1fd8bf8: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fd8bfd: test   al,al
-    0x1fd8bff: je     1fd8c18
-    0x1fd8c01: mov    rsi,QWORD PTR [r12+0x98]
-    0x1fd8c09: lea    rdi,[rsp+0x8]
-    0x1fd8c0e: mov    edx,r13d
-    0x1fd8c11: call   1f88e80 <GameCore::City::Instance::GetYield(GameCore::YieldTypes) const@plt>
-    0x1fd8c16: jmp    1fd8c2f
-    0x1fd8c18: mov    rdi,rbx
-    0x1fd8c1b: mov    rsi,rbp
-    0x1fd8c1e: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x1fd8c23: mov    esi,DWORD PTR [rax]
-    0x1fd8c25: lea    rdi,[rsp+0x8]
-    0x1fd8c2a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fd8c2f: mov    rbp,QWORD PTR [rsp+0x30]
-    0x1fd8c34: lea    rbx,[rsp+0x20]
-    0x1fd8c39: xorps  xmm0,xmm0
-    0x1fd8c3c: mov    rdi,rbx
-    0x1fd8c3f: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fd8c44: lea    rdi,[rsp+0x10]
-    0x1fd8c49: mov    rsi,rbx
-    0x1fd8c4c: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x1fd8c51: test   al,al
-    0x1fd8c53: je     1fd8c7e
-    0x1fd8c55: lea    rbx,[rsp+0x38]
-    0x1fd8c5a: lea    rsi,[rsp+0x8]
-    0x1fd8c5f: lea    rdx,[rsp+0x18]
-    0x1fd8c64: mov    rdi,rbx
-    0x1fd8c67: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fd8c6c: lea    rdx,[rsp+0x10]
-    0x1fd8c71: mov    rdi,rbp
-    0x1fd8c74: mov    rsi,rbx
-    0x1fd8c77: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
-    0x1fd8c7c: jmp    1fd8c90
-    0x1fd8c7e: lea    rsi,[rsp+0x8]
-    0x1fd8c83: lea    rdx,[rsp+0x18]
-    0x1fd8c88: mov    rdi,rbp
-    0x1fd8c8b: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x1fd8c90: mov    rax,rbp
-    0x1fd8c93: add    rsp,0x58
-    0x1fd8c97: pop    rbx
-    0x1fd8c98: pop    r12
-    0x1fd8c9a: pop    r13
-    0x1fd8c9c: pop    r14
-    0x1fd8c9e: pop    r15
-    0x1fd8ca0: pop    rbp
-    0x1fd8ca1: ret
-    */
-    ::xp2::unimplemented(0x1fd8a70);
+    if (!GlobalAi::IsInstanced() || !yields || unsigned(yield) >= m_yields[fullPotential].size())
+        throw std::logic_error("city yield advantage requires global AI and calculated yields");
+    const auto& global = GlobalAi::Get();
+    const int plots = fullPotential ? int(Simulation::FoundCity::CityHexspace::GetNumPlots()) : 6;
+    const FixedPoint scale{fullPotential ? 6.083f : 2.449f};
+    auto mean = global.GetAverageYield(yield);
+    mean *= FixedPoint{plots};
+    auto error = global.GetAverageYieldError(yield);
+    error *= scale;
+
+    const auto& owner = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    if (!owner.external_targets) throw std::logic_error("city yield advantage requires owner targets");
+    const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
+    if (knowledge.NumKnownCities() >= global.GetNumStartingCities()) {
+        mean = knowledge.GetAverageYield(yield);
+        error = knowledge.GetYieldError(yield);
+    }
+    const auto current = FixedPoint::FromRaw(yields->GetYield(int(yield)));
+    const FixedPoint potential{m_yields[fullPotential][unsigned(yield)]};
+    const auto best = potential < current ? FixedPoint::FromRaw(yields->GetYield(int(yield))) : potential;
+    const int delta = int(unsigned(best.raw) - mean.raw);
+    return FixedPoint::FromRaw(error.raw > 0 ? int(std::int64_t(delta) * 256 / error.raw) : delta);
 }
 
 // Linux XP2 RVA 0x1fd8e00

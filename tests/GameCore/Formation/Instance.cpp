@@ -6,6 +6,7 @@
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/UnitAiInfo.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
@@ -443,6 +444,23 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     GameCore::Map::Instance map{f.map, terrain};
     auto* previousMap = std::exchange(definitions.game.map_instance, &map);
     f.game.map_instance = &map;
+    auto& yieldRows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    for (const char* name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
+        auto yield = std::make_unique<GameCore::Definition::Yield>();
+        yield->SetYieldType(name);
+        yield->SetCollectionIndex(yieldRows.GetCount());
+        yieldRows.push_back(std::move(yield));
+    }
+    f.cities.BindPlotYields(f.yields);
+    f.defs.terrain_changes = {{101, {PlotYield::faith, 4}}};
+    const auto* outer = f.map.GetPlotFromDelta(destination, 0, -3);
+    f.yields.plots.at(outer->index).terrain = 1;
+    player.location = origin;
+    f.game.lists.alive = {0};
+    f.processor.players[0].alive = true;
+    definitions.global_ai.Initialize();
+    definitions.global_ai.InitializeFromStartPositions();
+    targets.EditKnowledgeBase().Initialize(&player);
     auto* region = map.EditRegions().Add();
     map.regions.owners.at(f.map.GetPlotIndex(destination)) = region;
     region->ChangePlotCount(1);
@@ -466,6 +484,12 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
           city.GetCityBuildAI().priority() == 2 && city.queue.IsEmpty() &&
           strategy.GetPrimaryRegions() == GameCore::IdList{region->GetID()},
           "active placement attaches the city AI and promotes the capital region before production");
+    const auto& build = city.GetCityBuildAI();
+    const auto& priorities = build.yieldPreferences();
+    check(city.yields && build.yields == &*city.yields && priorities.size() == 6 &&
+          build.YieldAdvantage(GameCore::YieldTypes{5}, true).raw == 4 * 256 && priorities[5].raw == 25 &&
+          priorities[3].raw == 0 && f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
+          "new capital ranks the outer faith tile above population science without consuming RNG");
     homeland.DoTurnEnd(Priority{3});
     check(unit.GetAiController() == 27 && control.findUnit(id)->controller == 27,
           "delayed death excludes the consumed founder from normal live release");
@@ -476,6 +500,8 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     check(control.IsDoneTurn() && city.queue.IsEmpty() && cityManager.builds.size() == 1 &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
           "priority two reuses the new city AI without a fallback order or a gameplay draw");
+    definitions.global_ai.Uninitialize();
+    yieldRows.clear();
     definitions.game.map_instance = previousMap;
     preferences.clear();
     unit.SetAiPlanner(nullptr);

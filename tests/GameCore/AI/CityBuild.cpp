@@ -6401,8 +6401,57 @@ struct StrategicLifetimeTest {
         trees.grants = &f.grants;
         trees.Initialize(&player);
 
+        auto& global = defs.catalog.global_ai;
+        constexpr YieldTypes food{0}, production{1}, gold{2};
+        global.InitializeFromStartPositions();
+        check(!global.GetNumStartingCities() && !global.GetAverageYield(food).raw &&
+              !global.GetAverageYieldError(food).raw, "empty roster leaves initialized yield arrays at zero");
+        // The first pass includes the food tile at (21,8). The second uses
+        // the axial center (20,8), which maps to (24,8) in plot coordinates.
+        player.location = {20, 8};
+        f.rules.plots.at(f.map.GetPlotIndex({21, 8})).terrain = 1;
+        f.game.lists.alive = {1, 0};
+        f.config.slots[1].level = init::barbarian;
+        f.turns.players[1].valid = f.turns.players[1].alive = true;
+        f.turns.players[0].alive = true;
+        f.game.players[1].id = 1;
+        f.game.players[1].location = {10, 6};
+        player.era = -1;
+        check(f.game.InitializePlayersFromStartPositions(false) && global.GetNumStartingCities() == 1 &&
+              global.GetAverageYield(food).raw == 73 && global.GetAverageYieldError(food).raw == 77 &&
+              global.GetAverageYield(production).raw == 438 && global.GetAverageYieldError(production).raw == 79 &&
+              !global.GetAverageYield(gold).raw && !global.GetAverageYieldError(gold).raw,
+              "live starts exclude barbarians, divide the Q8 sum once and square truncated deviations");
+        player.era = 0;
+        Targets targets;
+        player.external_targets = &targets;
+        auto& knowledge = targets.EditKnowledgeBase();
+        knowledge.Initialize(&player);
+        f.rates.effects[0].extra_per_population_q8 = 1;
         f.record.name = "Geneva";
         build.DoFoundCity();
+        const auto& prefs = build.yieldPreferences();
+        check(build.GetCityYield(food).raw == 1025 && build.m_yields[1][1] == 74 &&
+              build.YieldAdvantage(food, true).raw == -916 && build.YieldAdvantage(food, false).raw == 799 &&
+              build.YieldAdvantage(production, true).raw == 1460 &&
+              build.YieldAdvantage(production, false).raw == -1788 &&
+              prefs.size() == 3 && prefs[0].raw == -26 && prefs[1].raw == 25 && !prefs[2].raw,
+              "founding ranks full potential, retaining the higher fractional live rate and signed Q8 ratios");
+        auto observe = [&](int amount) {
+            auto& known = knowledge.m_knownCities.emplace_back();
+            known.m_location = {amount, 2};
+            known.m_expectedYield = {amount, 6, 0};
+            knowledge.IncrementTurn();
+        };
+        observe(5);
+        check(knowledge.NumKnownCities() == global.GetNumStartingCities() &&
+              build.YieldAdvantage(food, true).raw == 1025 && build.YieldAdvantage(production, false).raw == 1280,
+              "equality switches to the owner's statistics and zero error returns the unscaled difference");
+        observe(7);
+        check(knowledge.GetAverageYield(food).raw == 1536 && knowledge.GetYieldError(food).raw == 362 &&
+              build.YieldAdvantage(food, false).raw == -361 && build.YieldAdvantage(production, true).raw == 68 * 256,
+              "known city sample deviation replaces the scaled plot error and a constant yield skips division");
+        player.external_targets = nullptr;
         const auto id = build.eventTrees()[0];
         auto* tree = trees.FindById(id);
         check(tree && !tree->m_isTemporary && tree->GetTreeName() == "base" && tree->m_ownerName == "City Geneva" &&
@@ -7000,7 +7049,6 @@ int main() {
 // XP2 test 0x1fd7ec0 CityBuild::ReconsiderDistrictConstruction
 // XP2 test 0x1fd7f60 CityBuild::ReconsiderWonderConstruction
 // XP2 test 0x1fd8240 CityBuild::InitializePostLoad
-// XP2 test 0x1fd8a70 CityBuild::YieldAdvantage
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding

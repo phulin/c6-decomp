@@ -10,6 +10,8 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/District/Pillage.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PropertyStream.hpp"
@@ -1865,7 +1867,12 @@ bool Initializer::InitializePlayersFromStartPositions(bool allow_assignment) {
             }
         }
     }
-    effects.Run(Step::ai_start_positions);
+    auto* active = GameCore::Context::Globals::GetGame();
+    if (map_instance && GameCore::Context::Globals::GetMap() == map_instance &&
+        active && active->HasGlobalAi() && active->GetGlobalAi().IsInitialized())
+        active->GetGlobalAi().InitializeFromStartPositions();
+    else
+        effects.Run(Step::ai_start_positions);
     InitializeTeams();
     return true;
 }

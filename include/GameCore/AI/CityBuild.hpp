@@ -324,6 +324,7 @@ public:
     auto& unitValues() { return m_unitEvaluations.edit(); }
     auto& buildingValues() { return m_buildingEvaluations.edit(); }
     auto& projectValues() { return m_projectEvaluations.edit(); }
+    const auto& yieldPreferences() const { return m_yieldPreferences.m_value; }
     const auto& cachedUnits() const { return m_cachedUnitEvaluations.m_value; }
     const auto& districtValues() const { return m_districtEvaluations.m_value; }
     const auto& reservations() const { return m_reservations.m_value; }
@@ -387,7 +388,6 @@ public:
     void InitializePostLoad();
     GameCore::Player::ComponentID GetComponentID() const;
     void DoFoundCity();
-    // XP2 declaration 0x1fd8a70
     GameCore::FixedPoint YieldAdvantage(GameCore::YieldTypes yield, bool fullPotential) const;
     void AnalyzeTerrain();
     // XP2 declaration 0x1fd9060

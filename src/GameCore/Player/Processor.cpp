@@ -31,6 +31,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -64,6 +65,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <iterator>
 #include <stdexcept>
 #include <vector>
@@ -2788,13 +2790,9 @@ Lists::Handler<String::Basic>& GlobalAi::GetCityEventHandler() {
     return m_cityTriggersQuery;
 }
 
-// XP2 pending 0x1fe5720
+// Linux XP2 RVA 0x1fe5720
 unsigned int GlobalAi::GetNumStartingCities() const {
-    /* XP2 assembly
-    0x1fe5720: mov    eax,DWORD PTR [rdi+0xf8]
-    0x1fe5726: ret
-    */
-    ::xp2::unimplemented(0x1fe5720);
+    return m_numStartingCities.m_value;
 }
 
 // Linux XP2 RVA 0x201cd20
@@ -5015,6 +5013,9 @@ void GlobalAi::Initialize() {
         m_boostSupport.Initialize();
         m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
+        const auto yields = Definitions::GetYieldDefinitions().GetCount();
+        m_yieldAdvantage.edit().assign(yields, FixedPoint{});
+        m_yieldError.edit().assign(yields, FixedPoint{});
         if (Context::Globals::GetGameplayDatabase()) {
             m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
                 Definitions::GetAiBuildSpecializationDefinitions(), {});
@@ -6281,335 +6282,62 @@ void GlobalAi::WaitForJobs() {
     if (failure) std::rethrow_exception(failure);
 }
 
-// XP2 pending 0x20faa70
+// Linux XP2 RVA 0x20faa70
 void GlobalAi::InitializeFromStartPositions() {
-    /* XP2 assembly
-    0x20faa70: push   rbp
-    0x20faa71: push   r15
-    0x20faa73: push   r14
-    0x20faa75: push   r13
-    0x20faa77: push   r12
-    0x20faa79: push   rbx
-    0x20faa7a: sub    rsp,0x98
-    0x20faa81: mov    r15,rdi
-    0x20faa84: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20faa89: mov    rdi,rax
-    0x20faa8c: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x20faa91: mov    r13d,eax
-    0x20faa94: mov    DWORD PTR [rsp+0x18],0x0
-    0x20faa9c: lea    rdi,[r15+0xe8]
-    0x20faaa3: lea    rsi,[rsp+0x18]
-    0x20faaa8: mov    QWORD PTR [rsp+0x20],rdi
-    0x20faaad: call   1e25910 <FAutoVariable<unsigned int, GameCore::AI::GlobalAi>::operator=(unsigned int&&)@plt>
-    0x20faab2: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x20faab7: mov    rdi,rax
-    0x20faaba: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x20faabf: mov    rbp,rax
-    0x20faac2: mov    rdi,rbp
-    0x20faac5: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x20faaca: mov    rbx,rax
-    0x20faacd: mov    rdi,rbp
-    0x20faad0: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x20faad5: mov    r14,rax
-    0x20faad8: cmp    rbx,r14
-    0x20faadb: mov    QWORD PTR [rsp+0x58],r15
-    0x20faae0: mov    DWORD PTR [rsp+0x8],r13d
-    0x20faae5: je     20facf4
-    0x20faaeb: lea    rax,[r15+0x98]
-    0x20faaf2: mov    QWORD PTR [rsp+0x38],rax
-    0x20faaf7: mov    eax,r13d
-    0x20faafa: mov    QWORD PTR [rsp+0x40],rax
-    0x20faaff: xor    eax,eax
-    0x20fab01: mov    QWORD PTR [rsp+0x30],rax
-    0x20fab06: lea    r12,[rsp+0x18]
-    0x20fab0b: mov    QWORD PTR [rsp+0x28],r14
-    0x20fab10: mov    rbp,QWORD PTR [rbx]
-    0x20fab13: mov    rdi,rbp
-    0x20fab16: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20fab1b: test   al,al
-    0x20fab1d: jne    20fac88
-    0x20fab23: mov    QWORD PTR [rsp+0x48],rbx
-    0x20fab28: mov    rdi,QWORD PTR [r15+0xf0]
-    0x20fab2f: test   rdi,rdi
-    0x20fab32: je     20fab4d
-    0x20fab34: mov    rax,QWORD PTR [rsp+0x20]
-    0x20fab39: mov    QWORD PTR [rsp+0x18],rax
-    0x20fab3e: add    rdi,0x38
-    0x20fab42: mov    rsi,r12
-    0x20fab45: mov    rdx,r12
-    0x20fab48: call   1eb3dc0 <std::__1::pair<std::__1::__tree_iterator<FAutoVariableBase*, std::__1::__tree_node<FAutoVariableBase*, void*>*, long>, bool> std::__1::__tree<FAutoVariableBase*, std::__1::less<FAutoVariableBase*>, std::__1::allocator<FAutoVariableBase*> >::__emplace_unique_key_args<FAutoVariableBase*, FAutoVariableBase*>(FAutoVariableBase* const&, FAutoVariableBase*&&)@plt>
-    0x20fab4d: add    DWORD PTR [r15+0xf8],0x1
-    0x20fab55: mov    rdi,rbp
-    0x20fab58: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20fab5d: mov    r14d,eax
-    0x20fab60: mov    rdi,rbp
-    0x20fab63: call   1f4eb90 <GameCore::Player::Instance::GetStartingValues()@plt>
-    0x20fab68: mov    rdi,rax
-    0x20fab6b: call   1ebe6b0 <GameCore::Player::StartingValues::GetLocation() const@plt>
-    0x20fab70: mov    rdi,r12
-    0x20fab73: mov    rsi,rax
-    0x20fab76: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20fab7b: mov    r15d,0xffffffff
-    0x20fab81: lea    rbp,[rsp+0x90]
-    0x20fab89: nop    DWORD PTR [rax+0x0]
-    0x20fab90: mov    r13d,0xffffffff
-    0x20fab96: mov    DWORD PTR [rsp+0xc],r15d
-    0x20fab9b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20faba0: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x20faba5: mov    rbx,rax
-    0x20faba8: mov    rdi,rbp
-    0x20fabab: mov    rsi,r12
-    0x20fabae: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20fabb3: mov    r8d,0x1
-    0x20fabb9: mov    rdi,rbx
-    0x20fabbc: mov    rsi,rbp
-    0x20fabbf: mov    edx,r15d
-    0x20fabc2: mov    DWORD PTR [rsp+0x10],r13d
-    0x20fabc7: mov    ecx,r13d
-    0x20fabca: call   1f786b0 <GameCore::Map::IInstance::GetPlotFromDeltaWithRangeCheck(GameCore::PlotCoord, int, int, int) const@plt>
-    0x20fabcf: mov    rbx,rax
-    0x20fabd2: test   rbx,rbx
-    0x20fabd5: je     20fac53
-    0x20fabd7: mov    rax,QWORD PTR [rsp+0x30]
-    0x20fabdc: add    eax,0x1
-    0x20fabdf: mov    QWORD PTR [rsp+0x30],rax
-    0x20fabe4: cmp    DWORD PTR [rsp+0x8],0x0
-    0x20fabe9: je     20fac53
-    0x20fabeb: xor    r13d,r13d
-    0x20fabee: mov    rbp,QWORD PTR [rsp+0x40]
-    0x20fabf3: mov    r12,QWORD PTR [rsp+0x38]
-    0x20fabf8: lea    r15,[rsp+0x50]
-    0x20fabfd: nop    DWORD PTR [rax]
-    0x20fac00: xor    ecx,ecx
-    0x20fac02: mov    rdi,rbx
-    0x20fac05: mov    esi,r13d
-    0x20fac08: mov    edx,r14d
-    0x20fac0b: call   1e71110 <GameCore::Map::Plot::Instance::GetYield(GameCore::YieldTypes, GameCore::PlayerTypes, bool) const@plt>
-    0x20fac10: mov    rdi,r15
-    0x20fac13: mov    esi,eax
-    0x20fac15: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20fac1a: mov    rdi,r12
-    0x20fac1d: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20fac22: mov    rdi,rax
-    0x20fac25: mov    rsi,r13
-    0x20fac28: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20fac2d: mov    rdi,rax
-    0x20fac30: mov    rsi,r15
-    0x20fac33: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x20fac38: add    r13,0x1
-    0x20fac3c: cmp    rbp,r13
-    0x20fac3f: jne    20fac00
-    0x20fac41: lea    r12,[rsp+0x18]
-    0x20fac46: lea    rbp,[rsp+0x90]
-    0x20fac4e: mov    r15d,DWORD PTR [rsp+0xc]
-    0x20fac53: mov    r13d,DWORD PTR [rsp+0x10]
-    0x20fac58: add    r13d,0x1
-    0x20fac5c: cmp    r13d,0x2
-    0x20fac60: jne    20faba0
-    0x20fac66: add    r15d,0x1
-    0x20fac6a: cmp    r15d,0x2
-    0x20fac6e: jne    20fab90
-    0x20fac74: mov    r15,QWORD PTR [rsp+0x58]
-    0x20fac79: mov    rbx,QWORD PTR [rsp+0x48]
-    0x20fac7e: mov    r14,QWORD PTR [rsp+0x28]
-    0x20fac83: mov    r13d,DWORD PTR [rsp+0x8]
-    0x20fac88: add    rbx,0x8
-    0x20fac8c: cmp    rbx,r14
-    0x20fac8f: jne    20fab10
-    0x20fac95: mov    r12,QWORD PTR [rsp+0x30]
-    0x20fac9a: test   r12d,r12d
-    0x20fac9d: jle    20facfb
-    0x20fac9f: test   r13d,r13d
-    0x20faca2: je     20facfb
-    0x20faca4: xor    ebx,ebx
-    0x20faca6: lea    r14,[rsp+0x18]
-    0x20facab: mov    rbp,QWORD PTR [rsp+0x40]
-    0x20facb0: mov    r13,rbp
-    0x20facb3: mov    rbp,QWORD PTR [rsp+0x38]
-    0x20facb8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20facc0: mov    rdi,r14
-    0x20facc3: mov    esi,r12d
-    0x20facc6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20faccb: mov    rdi,rbp
-    0x20facce: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20facd3: mov    rdi,rax
-    0x20facd6: mov    rsi,rbx
-    0x20facd9: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20facde: mov    rdi,rax
-    0x20face1: mov    rsi,r14
-    0x20face4: call   1eeff40 <FixedPointT<8u>::operator/=(FixedPointT<8u> const&)@plt>
-    0x20face9: add    rbx,0x1
-    0x20faced: cmp    r13,rbx
-    0x20facf0: jne    20facc0
-    0x20facf2: jmp    20facfb
-    0x20facf4: xor    eax,eax
-    0x20facf6: mov    QWORD PTR [rsp+0x30],rax
-    0x20facfb: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x20fad00: mov    rdi,rax
-    0x20fad03: call   1f51520 <GameCore::Player::Manager::GetAlive() const@plt>
-    0x20fad08: mov    rbx,rax
-    0x20fad0b: mov    rdi,rbx
-    0x20fad0e: call   1e21510 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::begin() const@plt>
-    0x20fad13: mov    rbp,rax
-    0x20fad16: mov    rdi,rbx
-    0x20fad19: call   1e08e80 <eastl::vector<GameCore::Player::Instance*, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::end() const@plt>
-    0x20fad1e: mov    r14,rax
-    0x20fad21: cmp    rbp,r14
-    0x20fad24: je     20faef9
-    0x20fad2a: lea    rax,[r15+0x98]
-    0x20fad31: mov    QWORD PTR [rsp+0x40],rax
-    0x20fad36: lea    rax,[r15+0xc0]
-    0x20fad3d: mov    QWORD PTR [rsp+0x38],rax
-    0x20fad42: mov    eax,DWORD PTR [rsp+0x8]
-    0x20fad46: mov    QWORD PTR [rsp+0x48],rax
-    0x20fad4b: mov    QWORD PTR [rsp+0x60],r14
-    0x20fad50: mov    rbx,QWORD PTR [rbp+0x0]
-    0x20fad54: mov    rdi,rbx
-    0x20fad57: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20fad5c: test   al,al
-    0x20fad5e: jne    20faeec
-    0x20fad64: mov    QWORD PTR [rsp+0x68],rbp
-    0x20fad69: mov    rdi,rbx
-    0x20fad6c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20fad71: mov    DWORD PTR [rsp+0xc],eax
-    0x20fad75: mov    rdi,rbx
-    0x20fad78: call   1f4eb90 <GameCore::Player::Instance::GetStartingValues()@plt>
-    0x20fad7d: mov    rdi,rax
-    0x20fad80: call   1ebe6b0 <GameCore::Player::StartingValues::GetLocation() const@plt>
-    0x20fad85: lea    rdi,[rsp+0x18]
-    0x20fad8a: mov    rsi,rax
-    0x20fad8d: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x20fad92: mov    DWORD PTR [rsp+0x20],0xffffffff
-    0x20fad9a: nop    WORD PTR [rax+rax*1+0x0]
-    0x20fada0: mov    DWORD PTR [rsp+0x28],0xffffffff
-    0x20fada8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20fadb0: cmp    DWORD PTR [rsp+0x20],0x0
-    0x20fadb5: lea    r13,[rsp+0x50]
-    0x20fadba: lea    r14,[rsp+0x88]
-    0x20fadc2: lea    rbp,[rsp+0x78]
-    0x20fadc7: lea    r12,[rsp+0x70]
-    0x20fadcc: lea    r15,[rsp+0x80]
-    0x20fadd4: je     20fade4
-    0x20fadd6: mov    eax,DWORD PTR [rsp+0x28]
-    0x20fadda: cmp    DWORD PTR [rsp+0x20],eax
-    0x20fadde: je     20faeb5
-    0x20fade4: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x20fade9: mov    esi,DWORD PTR [rsp+0x18]
-    0x20faded: add    esi,DWORD PTR [rsp+0x20]
-    0x20fadf1: mov    edx,DWORD PTR [rsp+0x1c]
-    0x20fadf5: add    edx,DWORD PTR [rsp+0x28]
-    0x20fadf9: mov    rdi,rax
-    0x20fadfc: call   1f22130 <GameCore::Map::IInstance::GetPlotAtHex(int, int) const@plt>
-    0x20fae01: mov    QWORD PTR [rsp+0x10],rax
-    0x20fae06: test   rax,rax
-    0x20fae09: je     20faeb5
-    0x20fae0f: cmp    DWORD PTR [rsp+0x8],0x0
-    0x20fae14: je     20faeb5
-    0x20fae1a: xor    ebx,ebx
-    0x20fae1c: nop    DWORD PTR [rax+0x0]
-    0x20fae20: mov    rdi,QWORD PTR [rsp+0x40]
-    0x20fae25: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20fae2a: mov    rdi,rax
-    0x20fae2d: mov    rsi,rbx
-    0x20fae30: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20fae35: mov    rdi,r13
-    0x20fae38: mov    rsi,rax
-    0x20fae3b: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20fae40: xor    ecx,ecx
-    0x20fae42: mov    rdi,QWORD PTR [rsp+0x10]
-    0x20fae47: mov    esi,ebx
-    0x20fae49: mov    edx,DWORD PTR [rsp+0xc]
-    0x20fae4d: call   1e71110 <GameCore::Map::Plot::Instance::GetYield(GameCore::YieldTypes, GameCore::PlayerTypes, bool) const@plt>
-    0x20fae52: mov    rdi,r14
-    0x20fae55: mov    esi,eax
-    0x20fae57: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20fae5c: mov    rdi,rbp
-    0x20fae5f: mov    rsi,r14
-    0x20fae62: mov    rdx,r13
-    0x20fae65: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20fae6a: mov    rdi,r12
-    0x20fae6d: mov    rsi,r14
-    0x20fae70: mov    rdx,r13
-    0x20fae73: call   1f0ac40 <FixedPointT<8u>::operator-(FixedPointT<8u> const&) const@plt>
-    0x20fae78: mov    rdi,r15
-    0x20fae7b: mov    rsi,rbp
-    0x20fae7e: mov    rdx,r12
-    0x20fae81: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x20fae86: mov    rdi,QWORD PTR [rsp+0x38]
-    0x20fae8b: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20fae90: mov    rdi,rax
-    0x20fae93: mov    rsi,rbx
-    0x20fae96: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20fae9b: mov    rdi,rax
-    0x20fae9e: mov    rsi,r15
-    0x20faea1: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
-    0x20faea6: add    rbx,0x1
-    0x20faeaa: cmp    QWORD PTR [rsp+0x48],rbx
-    0x20faeaf: jne    20fae20
-    0x20faeb5: mov    eax,DWORD PTR [rsp+0x28]
-    0x20faeb9: add    eax,0x1
-    0x20faebc: mov    DWORD PTR [rsp+0x28],eax
-    0x20faec0: cmp    eax,0x2
-    0x20faec3: jne    20fadb0
-    0x20faec9: mov    eax,DWORD PTR [rsp+0x20]
-    0x20faecd: add    eax,0x1
-    0x20faed0: mov    DWORD PTR [rsp+0x20],eax
-    0x20faed4: cmp    eax,0x2
-    0x20faed7: jne    20fada0
-    0x20faedd: mov    r15,QWORD PTR [rsp+0x58]
-    0x20faee2: mov    rbp,QWORD PTR [rsp+0x68]
-    0x20faee7: mov    r14,QWORD PTR [rsp+0x60]
-    0x20faeec: add    rbp,0x8
-    0x20faef0: cmp    rbp,r14
-    0x20faef3: jne    20fad50
-    0x20faef9: mov    rcx,QWORD PTR [rsp+0x30]
-    0x20faefe: cmp    ecx,0x2
-    0x20faf01: mov    eax,DWORD PTR [rsp+0x8]
-    0x20faf05: jl     20faf95
-    0x20faf0b: test   eax,eax
-    0x20faf0d: je     20faf95
-    0x20faf13: add    ecx,0xffffffff
-    0x20faf16: cvtsi2ss xmm0,ecx
-    0x20faf1a: movss  DWORD PTR [rsp+0xc],xmm0
-    0x20faf20: add    r15,0xc0
-    0x20faf27: mov    ebp,eax
-    0x20faf29: xor    ebx,ebx
-    0x20faf2b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x20faf30: mov    rdi,r15
-    0x20faf33: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20faf38: mov    rdi,rax
-    0x20faf3b: mov    rsi,rbx
-    0x20faf3e: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20faf43: mov    rdi,rax
-    0x20faf46: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
-    0x20faf4b: divss  xmm0,DWORD PTR [rsp+0xc]
-    0x20faf51: ucomiss xmm0,DWORD PTR [rip+0xd02c28]        # 2dfdb80 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x50>
-    0x20faf58: jb     20faf60
-    0x20faf5a: sqrtss xmm0,xmm0
-    0x20faf5e: jmp    20faf65
-    0x20faf60: call   1e66db0 <sqrtf@plt>
-    0x20faf65: movss  DWORD PTR [rsp+0x10],xmm0
-    0x20faf6b: mov    rdi,r15
-    0x20faf6e: call   1f60ad0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::GlobalAi>::edit()@plt>
-    0x20faf73: mov    rdi,rax
-    0x20faf76: mov    rsi,rbx
-    0x20faf79: call   1e591e0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20faf7e: mov    rdi,rax
-    0x20faf81: movss  xmm0,DWORD PTR [rsp+0x10]
-    0x20faf87: call   1f49130 <FixedPointT<8u>::operator=(float)@plt>
-    0x20faf8c: add    rbx,0x1
-    0x20faf90: cmp    rbp,rbx
-    0x20faf93: jne    20faf30
-    0x20faf95: add    rsp,0x98
-    0x20faf9c: pop    rbx
-    0x20faf9d: pop    r12
-    0x20faf9f: pop    r13
-    0x20fafa1: pop    r14
-    0x20fafa3: pop    r15
-    0x20fafa5: pop    rbp
-    0x20fafa6: ret
-    */
-    ::xp2::unimplemented(0x20faa70);
+    const unsigned count = Definitions::GetYieldDefinitions().GetCount();
+    const auto* map = Context::Globals::GetMap();
+    if (!map || m_yieldAdvantage.m_value.size() != count || m_yieldError.m_value.size() != count)
+        throw std::logic_error("starting yields require the live map and initialized yield lists");
+    const auto& game = map->game;
+    const auto& rules = map->GetImprovementYields();
+    m_numStartingCities.edit() = 0;
+    int samples = 0;
+    for (int id : game.GetAlive()) {
+        if (game.IsBarbarian(id)) continue;
+        ++m_numStartingCities.edit();
+        const auto& player = game.players.at(id);
+        const auto owner = player.GetID();
+        const auto start = player.GetStartingValues().GetLocation();
+        for (int dx = -1; dx <= 1; ++dx) {
+            for (int dy = -1; dy <= 1; ++dy) {
+                const auto* plot = map->grid.GetPlotFromDeltaWithRangeCheck(start, dx, dy, 1);
+                if (!plot) continue;
+                ++samples;
+                for (unsigned i = 0; i < count; ++i) {
+                    const FixedPoint amount{rules.GetYield(*plot, i, owner, false)};
+                    m_yieldAdvantage.edit()[i] += amount;
+                }
+            }
+        }
+    }
+    if (samples > 0)
+        for (auto& mean : m_yieldAdvantage.edit()) mean.raw /= samples;
+
+    // XP2 changes coordinate systems here. The second pass adds the offsets
+    // directly to the starting coordinates and calls GetPlotAtHex (0x20fadfc).
+    for (int id : game.GetAlive()) {
+        if (game.IsBarbarian(id)) continue;
+        const auto& player = game.players.at(id);
+        const auto owner = player.GetID();
+        const auto start = player.GetStartingValues().GetLocation();
+        for (int dx = -1; dx <= 1; ++dx) {
+            for (int dy = -1; dy <= 1; ++dy) {
+                if (dx && dx == dy) continue;
+                const auto* plot = map->grid.GetPlotAtHex(int(unsigned(start.x) + dx), int(unsigned(start.y) + dy));
+                if (!plot) continue;
+                for (unsigned i = 0; i < count; ++i) {
+                    const auto mean = m_yieldAdvantage.edit()[i];
+                    const FixedPoint amount{rules.GetYield(*plot, i, owner, false)};
+                    auto delta = FixedPoint::FromRaw(int(unsigned(amount.raw) - mean.raw));
+                    delta *= delta;
+                    m_yieldError.edit()[i] += delta;
+                }
+            }
+        }
+    }
+    if (samples > 1)
+        for (auto& error : m_yieldError.edit())
+            error = std::sqrt((float(error.raw) / 256.0f) / float(samples - 1));
 }
 
 // XP2 pending 0x20fafb0
@@ -6620,40 +6348,16 @@ void GlobalAi::InitializePostLoad() {
     ::xp2::unimplemented(0x20fafb0);
 }
 
-// XP2 pending 0x20fafc0
+// Linux XP2 RVA 0x20fafc0
 GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x20fafc0: push   rbx
-    0x20fafc1: mov    rbx,rdi
-    0x20fafc4: lea    rdi,[rsi+0xa8]
-    0x20fafcb: movsxd rsi,edx
-    0x20fafce: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20fafd3: mov    rdi,rbx
-    0x20fafd6: mov    rsi,rax
-    0x20fafd9: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20fafde: mov    rax,rbx
-    0x20fafe1: pop    rbx
-    0x20fafe2: ret
-    */
-    ::xp2::unimplemented(0x20fafc0);
+    if (unsigned(yield) >= m_yieldAdvantage.m_value.size()) throw std::out_of_range("global yield index");
+    return m_yieldAdvantage.m_value[unsigned(yield)];
 }
 
-// XP2 pending 0x20faff0
+// Linux XP2 RVA 0x20faff0
 GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
-    /* XP2 assembly
-    0x20faff0: push   rbx
-    0x20faff1: mov    rbx,rdi
-    0x20faff4: lea    rdi,[rsi+0xd0]
-    0x20faffb: movsxd rsi,edx
-    0x20faffe: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x20fb003: mov    rdi,rbx
-    0x20fb006: mov    rsi,rax
-    0x20fb009: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20fb00e: mov    rax,rbx
-    0x20fb011: pop    rbx
-    0x20fb012: ret
-    */
-    ::xp2::unimplemented(0x20faff0);
+    if (unsigned(yield) >= m_yieldError.m_value.size()) throw std::out_of_range("global yield error index");
+    return m_yieldError.m_value[unsigned(yield)];
 }
 
 // Linux XP2 RVA 0x20fb020

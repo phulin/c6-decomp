@@ -4936,7 +4936,6 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x1fe5720 GlobalAi::GetNumStartingCities
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
 // XP2 test 0x208e540 GlobalAi::GetDiplomaticActionEvaluators
 // XP2 test 0x208ebb0 GlobalAi::GetAllianceModifierAnalyzers
@@ -4950,10 +4949,7 @@ int main(int argc, char** argv) {
 // XP2 test 0x20f9a10 GlobalAi::InitializeAiSystems
 // XP2 test 0x20f9a30 GlobalAi::InitializeAnalyzers
 // XP2 test 0x20f9a40 GlobalAi::InitializeModifierAnalyzers
-// XP2 test 0x20faa70 GlobalAi::InitializeFromStartPositions
 // XP2 test 0x20fafb0 GlobalAi::InitializePostLoad
-// XP2 test 0x20fafc0 GlobalAi::GetAverageYield
-// XP2 test 0x20faff0 GlobalAi::GetAverageYieldError
 // XP2 test 0x20fb190 GlobalAi::GetHistoricalAgenda
 // XP2 test 0x20fb210 GlobalAi::Get
 // XP2 test 0x20fb220 GlobalAi::Edit

@@ -610,6 +610,10 @@ enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED,
 struct GlobalAi {
     FAutoArchiveClassContainer<GlobalAi> m_syncArchive{*this, "GlobalAI"};
 private:
+    using YieldValues = ::Types::Vector<FixedPoint, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<YieldValues, GlobalAi> m_yieldAdvantage{"m_yieldAdvantage", m_syncArchive};
+    FAutoVariable<YieldValues, GlobalAi> m_yieldError{"m_yieldError", m_syncArchive};
+    FAutoVariable<unsigned int, GlobalAi> m_numStartingCities{"m_numStartingCities", m_syncArchive};
     FAutoVariable<Control::Factory, GlobalAi> m_controlFactory{"m_controlFactory", m_syncArchive};
 public:
     UnitEfficiencyManager m_unitEfficiencies;
@@ -686,7 +690,6 @@ public:
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetProjectModifierAnalyzers() const;
     const ProjectModifiers& GetProjectModifierAnalyzers() const;
     Lists::Handler<String::Basic>& GetCityEventHandler();
-    // XP2 declaration 0x1fe5720
     unsigned int GetNumStartingCities() const;
     GameCore::AI::Control::Factory & GetControlFactory();
     void ProcessAi();
@@ -730,13 +733,10 @@ public:
     void InitializeModifierAnalyzers();
     void Uninitialize();
     void WaitForJobs();
-    // XP2 declaration 0x20faa70
     void InitializeFromStartPositions();
     // XP2 declaration 0x20fafb0
     void InitializePostLoad();
-    // XP2 declaration 0x20fafc0
     GameCore::FixedPoint GetAverageYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x20faff0
     GameCore::FixedPoint GetAverageYieldError(GameCore::YieldTypes yield) const;
     void SubmitJob(Platform::Job & job, const char * jobName);
     void RunJobs();
