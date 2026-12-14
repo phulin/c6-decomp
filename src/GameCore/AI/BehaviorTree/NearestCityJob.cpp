@@ -485,7 +485,10 @@ void NearestCityJob::Execute(const uint32_t nThreadID) {
     */
     auto& grants = *context->grants;
     const auto& map = *grants.game.map;
-    const auto* unit = grants.State(int(m_ownerId)).FindByID(m_unitId);
+    // State() would insert a missing roster from a worker.
+    const auto roster = grants.players.find(int(m_ownerId));
+    if (roster == grants.players.end()) return;
+    const auto* unit = roster->second.FindByID(m_unitId);
     if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid()) return;
     if (unit->GetGreatPerson().person_class != -1) {
         // Manage Great Person needs activation plots, influence and CanActivate.

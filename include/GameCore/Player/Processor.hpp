@@ -596,7 +596,6 @@ enum class ValueHorizon : int { SHORT, STANDARD, LONG, UNITS, NUM_HORIZONS };
 
 struct GlobalAi {
     Simulation::AiJobList job_list;
-    Platform::JobSet m_aiJobs;
     Platform::JobListHandle m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};
     bool m_bJobsReleasedGameCoreLock{};
@@ -614,6 +613,8 @@ struct GlobalAi {
     const DistrictModifiers* m_districtModifiers{};
     const ImprovementModifiers* m_improvementModifiers{};
     const ProjectModifiers* m_projectModifiers{}; // Borrowed from the analyzer owner.
+    // Join outstanding workers before tearing down their shared AI state.
+    Platform::JobSet m_aiJobs;
     [[nodiscard]] bool IsProcessingAi() const noexcept;
 
 public:

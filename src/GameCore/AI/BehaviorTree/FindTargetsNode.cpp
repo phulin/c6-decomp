@@ -382,8 +382,10 @@ GameCore::AI::BehaviorTree::ACTION_STATE FindTargetsNode::Update(GameCore::AI::B
     ai.WaitForJobs();
 
     bool found = false;
+    const auto roster = manager.grants->players.find(owner.GetID());
+    if (roster == manager.grants->players.end()) return BT_FAILURE;
     for (auto job : jobs) {
-        auto* unit = manager.grants->State(owner.GetID()).FindByID(job.GetUnit());
+        auto* unit = roster->second.FindByID(job.GetUnit());
         if (!unit) continue;
         if (job.GetPlot().IsValid()) {
             unit->SetAiGoal(job.GetPlot());

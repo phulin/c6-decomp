@@ -778,6 +778,9 @@ void FindTargets(World& w, BehaviorTree& tree, GameCore::Unit::Instance& near,
     auto heldUnits = std::exchange(w.control.units, {});
     check(update() == BT_FAILURE && !ai.AreJobsRunning());
     w.control.units = std::move(heldUnits);
+    auto missing = w.grants.players.extract(0);
+    check(update() == BT_FAILURE && !ai.AreJobsRunning() && !w.grants.players.contains(0));
+    w.grants.players.insert(std::move(missing));
     auto& roster = w.grants.State(0);
     auto& cities = w.cities.players.at(0).cities;
     auto& second = cities.try_emplace(43, Simulation::WorkerCityID{0, 43}, roster.religion).first->second;
