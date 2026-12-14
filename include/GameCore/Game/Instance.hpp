@@ -62,7 +62,6 @@ public:
     class ComponentEntry;
     GameCore::AI::GlobalAi & GetGlobalAi();
     const GameCore::AI::GlobalAi & GetGlobalAi() const;
-    // XP2 declaration 0x21043e0
     GameCore::AI::GlobalAi & EditGlobalAi();
     bool HasGlobalAi() const;
     // XP2 declaration 0x2660bf0

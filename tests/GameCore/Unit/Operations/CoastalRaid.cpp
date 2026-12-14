@@ -2,10 +2,16 @@
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "UnitOwnerFixture.hpp"
 
 #include <iostream>
+#include <iterator>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace Simulation;
@@ -461,7 +467,7 @@ void civilian_capture() {
     g.unchanged_rng();
 }
 
-void capture_branches() {
+void capture_branches(const GameCore::AI::MayhemTracker& tracker) {
     Fixture f;
     auto& victim = f.add();
     const auto at = f.site.location;
@@ -512,16 +518,18 @@ void capture_branches() {
           !rejected.tile.pillaged && rejected.score.tiles_pillaged == 0, "failed civilian killed");
     rejected.unchanged_rng();
 
+    check(tracker.GetMayhem() == 0.0f, "retreat and failed conversions do not count as captures");
     Fixture invalid;
     auto& lost = invalid.add();
     invalid.capture.become[civilian] = ship;
     check(invalid.capture.TryCaptureUnit(&lost, invalid.actor, at) == 1 &&
           lost.operations.IsDelayedDeath() && invalid.grants.State(0).units.rbegin()->second.operations.IsDelayedDeath(),
           "invalid placement kills new unit but returns success");
+    check(tracker.GetMayhem() == 1.0f, "placement failure cannot roll back the capture");
     invalid.unchanged_rng();
 }
 
-void combat_capture() {
+void combat_capture(const GameCore::AI::MayhemTracker& tracker) {
     Fixture f;
     f.grants.types[ship].domain = 2;
     f.moving(*f.actor).domain = 2;
@@ -545,6 +553,7 @@ void combat_capture() {
     f.modifiers().capture_combat = true;
     check(!rules.TryCaptureUnit(&enemy, f.actor, f.site.location) && !enemy.operations.IsDelayedDeath() &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u && !enemy.health.damage, "roll rejects");
+    check(tracker.GetMayhem() == 0.0f, "combat refusal and failed roll leave mayhem untouched");
     f.gameplay.Initialize(0);
     f.modifiers().capture_combat = false;
     check(rules.TryCaptureUnit(&enemy, f.actor, f.site.location, -1, true) == 1 &&
@@ -555,6 +564,7 @@ void combat_capture() {
     g.grants.types[ship].domain = g.moving(*g.actor).domain = 2;
     auto& barbarian = *g.grants.InitUnit(2, ship, g.site.location);
     check(!g.capture.TryCaptureUnit(&barbarian, g.actor, g.site.location, -1, true), "barbarian immune");
+    check(tracker.GetMayhem() == 1.0f, "eligible combat conversion counts once and immunity adds nothing");
     g.unchanged_rng();
     auto& rival = *g.grants.InitUnit(1, ship, g.site.location);
     g.moving(*g.actor).ranged_combat = 40;
@@ -562,6 +572,58 @@ void combat_capture() {
     check(g.capture.TryCaptureUnit(&rival, g.actor, g.site.location, civilian, true) == 1 &&
           g.grants.State(0).units.rbegin()->second.type == civilian && !rival.health.damage &&
           g.gameplay.calls == 1, "noncombat override clears damage");
+}
+
+void capture_mayhem() {
+    using GameCore::Context::Globals;
+    GameCore::AI::GlobalAi ai;
+    GameCore::Game::Instance game;
+    game.global_ai = &ai;
+    struct Restore {
+        GameCore::Game::Instance* game;
+        const GameCore::Game::GlobalParameters* parameters;
+        ~Restore() {
+            Globals::ms_pkParameters = parameters;
+            Globals::ms_pkCurrentGame = game;
+        }
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &game),
+              std::exchange(Globals::ms_pkParameters, &game.parameters)};
+
+    auto& fields = ai.m_syncArchive.variables;
+    check(fields.size() >= 2 && fields.back().name == "m_controlFactory", "global archive fields");
+    auto& field = *std::prev(fields.end(), 2);
+    check(&game.EditGlobalAi() == &ai && field.name == "m_mayhemTracker" && !field.dirty,
+          "tracker registered immediately before the control factory");
+    auto& tracker = game.EditGlobalAi().GetMayhemTracker();
+    check(field.dirty && field.value == &tracker && !fields.back().dirty && tracker.GetMayhem() == 0.0f,
+          "edit dirties the game's own zero-initialized tracker");
+    {
+        Fixture f;
+        auto& victim = f.add();
+        auto& raider = *f.grants.InitUnit(owner_tests::barbarians, ship, center);
+        raider.barbarian_tribe = 5;
+        field.dirty = false;
+        bool observed = false;
+        f.game.GetSignals().unit_destroyed.Subscribe([&](const Unit* dead) {
+            check(dead == &victim && field.dirty && tracker.GetMayhem() == 1.0f,
+                  "barbarian capture updates mayhem before delayed death");
+            observed = true;
+        });
+        check(f.capture.TryCaptureUnit(&victim, &raider, f.site.location) == 1 && observed &&
+              f.grants.State(raider.owner).units.rbegin()->second.GetBarbarianTribeIndex() == 5,
+              "the replacement belongs to the capturing tribe");
+        tracker.LogCapture(&raider, &victim);
+        check(tracker.GetMayhem() == 2.0f, "capture increments accumulate");
+        f.unchanged_rng();
+    }
+    tracker.Reset(ai);
+    capture_branches(tracker);
+    tracker.Reset(ai);
+    combat_capture(tracker);
+    check(tracker.GetMayhem() == 2.0f, "both combat conversion types use the civilian parameter");
+    tracker.Reset(ai);
+    civilian_capture();
+    check(tracker.GetMayhem() == 2.0f, "each coastal raid records one capture");
 }
 
 // Selected roster fields and RNG from linux-civilian-capture, phases 1 and 4.
@@ -617,9 +679,7 @@ int main() {
         rewards();
         activation();
         structures();
-        civilian_capture();
-        capture_branches();
-        combat_capture();
+        capture_mayhem();
         archived_capture();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';

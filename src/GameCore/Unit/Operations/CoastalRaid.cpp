@@ -4,6 +4,9 @@
 
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -177,6 +180,9 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     const Id charges = Builder::GetBuildCharges(*victim);
     const Id damage = victim->health.damage;
     const bool embarked = source.embarked;
+    // Standalone unit worlds can run without an active game's AI.
+    if (auto* game = GameCore::Context::Globals::GetGame(); game && game->HasGlobalAi())
+        game->EditGlobalAi().GetMayhemTracker().LogCapture(attacker, victim);
     lifetime.Kill(victim, true, -1);
     auto* next = grants.InitUnit(attacker->owner, type, Initialization::invalid);
     // Once the victim is removed even allocation or placement failure returns 1.

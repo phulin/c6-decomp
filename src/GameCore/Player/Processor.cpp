@@ -5010,6 +5010,7 @@ void GlobalAi::Initialize() {
         m_diplomaticSupport.Initialize();
         m_operationsSupport.Initialize();
         m_victorySupport.Initialize();
+        m_mayhemTracker.edit().Reset(*this);
         m_diplomaticActionEvaluators = std::make_unique<DiplomaticActionEvaluators>();
         m_diplomaticActionEvaluators->Initialize();
         const auto yields = Definitions::GetYieldDefinitions().GetCount();
@@ -6790,13 +6791,9 @@ Lists::Handler<TriggeredTreeInfo>& GlobalAi::GetTriggeredTreesHandler() {
     return m_triggeredBehaviorTreesQuery;
 }
 
-// XP2 pending 0x28e1440
+// Linux XP2 RVA 0x28e1440
 GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
-    /* XP2 assembly
-    0x28e1440: add    rdi,0x158
-    0x28e1447: jmp    1e81460 <FAutoVariable<GameCore::AI::MayhemTracker, GameCore::AI::GlobalAi>::edit()@plt>
-    */
-    ::xp2::unimplemented(0x28e1440);
+    return m_mayhemTracker.edit();
 }
 
 } // namespace GameCore::AI

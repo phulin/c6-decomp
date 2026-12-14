@@ -1,4 +1,6 @@
 #include "GameCore/AI/MayhemTracker.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 
 namespace GameCore::AI {
 
@@ -34,57 +36,15 @@ AutoVariableString MayhemTracker::toString() const {
     xp2::unimplemented(0x20f4660);
 }
 
-// XP2 pending 0x20f46c0
-MayhemTracker::MayhemTracker() {
-    /* XP2 assembly
-    0x20f46c0: mov    DWORD PTR [rdi],0x0
-    0x20f46c6: ret
-    */
-    xp2::unimplemented(0x20f46c0);
-}
+// Linux XP2 RVA 0x20f46c0
+MayhemTracker::MayhemTracker() : m_currentMayhem(0.0f) {}
 
-// XP2 pending 0x20f46d0
-MayhemTracker::~MayhemTracker() {
-    /* XP2 assembly
-    0x20f46d0: ret
-    */
-    xp2::unimplemented(0x20f46d0);
-}
+// Linux XP2 RVA 0x20f46d0
+MayhemTracker::~MayhemTracker() = default;
 
-// XP2 pending 0x20f46e0
-void MayhemTracker::Reset(GameCore::AI::GlobalAi & globalAi) {
-    /* XP2 assembly
-    0x20f46e0: push   r14
-    0x20f46e2: push   rbx
-    0x20f46e3: push   rax
-    0x20f46e4: mov    DWORD PTR [rdi],0x0
-    0x20f46ea: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20f46ef: mov    rbx,QWORD PTR [rax]
-    0x20f46f2: lea    rdx,[rip+0xd223ab]        # 2e16aa4 <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0x34>
-    0x20f46f9: lea    r8,[rip+0xd223f8]        # 2e16af8 <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0x88>
-    0x20f4700: mov    esi,0x4be7ead8
-    0x20f4705: xor    ecx,ecx
-    0x20f4707: mov    rdi,rax
-    0x20f470a: call   QWORD PTR [rbx+0x40]
-    0x20f470d: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20f4712: mov    rbx,rax
-    0x20f4715: mov    rax,QWORD PTR [rbx]
-    0x20f4718: mov    r14,QWORD PTR [rax+0x28]
-    0x20f471c: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20f4721: mov    rcx,QWORD PTR [rax]
-    0x20f4724: mov    esi,0x10b39140
-    0x20f4729: mov    rdi,rax
-    0x20f472c: call   QWORD PTR [rcx+0x20]
-    0x20f472f: movzx  edx,al
-    0x20f4732: mov    esi,0x4be7ead8
-    0x20f4737: mov    rdi,rbx
-    0x20f473a: mov    rax,r14
-    0x20f473d: add    rsp,0x8
-    0x20f4741: pop    rbx
-    0x20f4742: pop    r14
-    0x20f4744: jmp    rax
-    */
-    xp2::unimplemented(0x20f46e0);
+// Linux XP2 RVA 0x20f46e0
+void MayhemTracker::Reset(GlobalAi&) {
+    m_currentMayhem = 0.0f;
 }
 
 // XP2 pending 0x20f4750
@@ -1389,103 +1349,14 @@ void MayhemTracker::LogDenouncement(const GameCore::Player::Instance * team1, co
     xp2::unimplemented(0x20f5790);
 }
 
-// XP2 pending 0x20f5870
-void MayhemTracker::LogCapture(const GameCore::Unit::Instance * attacker, const GameCore::Unit::Instance * defender) {
-    /* XP2 assembly
-    0x20f5870: push   rbp
-    0x20f5871: push   r15
-    0x20f5873: push   r14
-    0x20f5875: push   r13
-    0x20f5877: push   r12
-    0x20f5879: push   rbx
-    0x20f587a: sub    rsp,0x28
-    0x20f587e: mov    r15,rdx
-    0x20f5881: mov    r12,rsi
-    0x20f5884: mov    rbx,rdi
-    0x20f5887: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
-    0x20f588c: mov    rdi,rax
-    0x20f588f: call   1e7aa90 <GameCore::Game::GlobalParameters::MAYHEM_CAPTURE_CIVILIAN() const@plt>
-    0x20f5894: cvtsi2ss xmm1,eax
-    0x20f5898: movss  xmm0,DWORD PTR [rbx]
-    0x20f589c: movss  DWORD PTR [rsp+0x14],xmm1
-    0x20f58a2: addss  xmm0,xmm1
-    0x20f58a6: movss  DWORD PTR [rbx],xmm0
-    0x20f58aa: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
-    0x20f58af: mov    rcx,QWORD PTR [rax]
-    0x20f58b2: mov    esi,0x4be7ead8
-    0x20f58b7: mov    rdi,rax
-    0x20f58ba: call   QWORD PTR [rcx+0x48]
-    0x20f58bd: mov    r14,rax
-    0x20f58c0: test   r14,r14
-    0x20f58c3: je     20f5989
-    0x20f58c9: mov    rax,QWORD PTR [r14]
-    0x20f58cc: mov    rax,QWORD PTR [rax+0x10]
-    0x20f58d0: mov    QWORD PTR [rsp+0x20],rax
-    0x20f58d5: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x20f58da: mov    rdi,rax
-    0x20f58dd: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
-    0x20f58e2: mov    DWORD PTR [rsp+0x10],eax
-    0x20f58e6: mov    rdi,r12
-    0x20f58e9: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x20f58ee: mov    DWORD PTR [rsp+0xc],eax
-    0x20f58f2: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x20f58f7: mov    rbp,rax
-    0x20f58fa: mov    rdi,r12
-    0x20f58fd: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x20f5902: mov    rdi,rbp
-    0x20f5905: mov    esi,eax
-    0x20f5907: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x20f590c: mov    rdi,rax
-    0x20f590f: call   1fb4f50 <GameCore::Definition::Unit::GetUnitType() const@plt>
-    0x20f5914: mov    QWORD PTR [rsp+0x18],rax
-    0x20f5919: mov    rdi,r15
-    0x20f591c: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x20f5921: mov    r12d,eax
-    0x20f5924: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x20f5929: mov    r13,rax
-    0x20f592c: mov    rdi,r15
-    0x20f592f: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x20f5934: mov    rdi,r13
-    0x20f5937: mov    esi,eax
-    0x20f5939: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x20f593e: mov    rdi,rax
-    0x20f5941: call   1fb4f50 <GameCore::Definition::Unit::GetUnitType() const@plt>
-    0x20f5946: mov    rbp,rax
-    0x20f5949: movss  xmm0,DWORD PTR [rsp+0x14]
-    0x20f594f: cvtss2sd xmm0,xmm0
-    0x20f5953: movss  xmm1,DWORD PTR [rbx]
-    0x20f5957: cvtss2sd xmm1,xmm1
-    0x20f595b: lea    rsi,[rip+0xd211de]        # 2e16b40 <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0xd0>
-    0x20f5962: lea    rcx,[rip+0xd21318]        # 2e16c81 <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0x211>
-    0x20f5969: mov    al,0x2
-    0x20f596b: mov    rdi,r14
-    0x20f596e: mov    edx,DWORD PTR [rsp+0x10]
-    0x20f5972: mov    r8d,DWORD PTR [rsp+0xc]
-    0x20f5977: mov    r9,QWORD PTR [rsp+0x18]
-    0x20f597c: push   rbp
-    0x20f597d: push   r12
-    0x20f597f: call   QWORD PTR [rsp+0x30]
-    0x20f5983: add    rsp,0x38
-    0x20f5987: jmp    20f598d
-    0x20f5989: add    rsp,0x28
-    0x20f598d: pop    rbx
-    0x20f598e: pop    r12
-    0x20f5990: pop    r13
-    0x20f5992: pop    r14
-    0x20f5994: pop    r15
-    0x20f5996: pop    rbp
-    0x20f5997: ret
-    */
-    xp2::unimplemented(0x20f5870);
+// Linux XP2 RVA 0x20f5870
+void MayhemTracker::LogCapture(const Unit::Instance*, const Unit::Instance*) {
+    m_currentMayhem += static_cast<float>(Context::Globals::GetParameters()->MAYHEM_CAPTURE_CIVILIAN());
 }
 
-// XP2 pending 0x2988a20
+// Linux XP2 RVA 0x2988a20
 float MayhemTracker::GetMayhem() const {
-    /* XP2 assembly
-    0x2988a20: movss  xmm0,DWORD PTR [rdi]
-    0x2988a24: ret
-    */
-    xp2::unimplemented(0x2988a20);
+    return m_currentMayhem;
 }
 
 } // namespace GameCore::AI

@@ -6,6 +6,7 @@
 #include "Platform/JobSet.hpp"
 #include "Simulation/AiIndices.hpp"
 #include "GameCore/AI/BoostSupportFunctions.hpp"
+#include "GameCore/AI/MayhemTracker.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
@@ -618,6 +619,7 @@ private:
     FAutoVariable<YieldValues, GlobalAi> m_yieldAdvantage{"m_yieldAdvantage", m_syncArchive};
     FAutoVariable<YieldValues, GlobalAi> m_yieldError{"m_yieldError", m_syncArchive};
     FAutoVariable<unsigned int, GlobalAi> m_numStartingCities{"m_numStartingCities", m_syncArchive};
+    FAutoVariable<MayhemTracker, GlobalAi> m_mayhemTracker{"m_mayhemTracker", m_syncArchive}; // 0x158
     FAutoVariable<Control::Factory, GlobalAi> m_controlFactory{"m_controlFactory", m_syncArchive};
 public:
     UnitEfficiencyManager m_unitEfficiencies;
@@ -815,7 +817,6 @@ public:
     GameCore::AI::VictorySupportFunctions & GetVictorySupport();
     Lists::Handler<int>& GetVictoryStrategyHandler();
     Lists::Handler<TriggeredTreeInfo>& GetTriggeredTreesHandler();
-    // XP2 declaration 0x28e1440
     GameCore::AI::MayhemTracker & GetMayhemTracker();
 };
 

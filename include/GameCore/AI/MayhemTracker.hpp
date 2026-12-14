@@ -10,11 +10,8 @@ public:
     // XP2 declaration 0x20f4660
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x20f46c0
     MayhemTracker();
-    // XP2 declaration 0x20f46d0
     ~MayhemTracker();
-    // XP2 declaration 0x20f46e0
     void Reset(GameCore::AI::GlobalAi & globalAi);
     // XP2 declaration 0x20f4750
     void LogCombatEvent(const GameCore::Combat::Results & results);
@@ -42,9 +39,7 @@ public:
     void LogPillageEvent(GameCore::Map::Plot::Instance * plot, GameCore::ImprovementTypes improvement);
     // XP2 declaration 0x20f5790
     void LogDenouncement(const GameCore::Player::Instance * team1, const GameCore::Player::Instance * team2);
-    // XP2 declaration 0x20f5870
     void LogCapture(const GameCore::Unit::Instance * attacker, const GameCore::Unit::Instance * defender);
-    // XP2 declaration 0x2988a20
     float GetMayhem() const;
 private:
     static const unsigned int AI_MAYHEM_TRACKER = 1273490136U;

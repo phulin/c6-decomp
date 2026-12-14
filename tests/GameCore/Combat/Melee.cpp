@@ -894,7 +894,13 @@ void conquest_decisions() {
                   "live conquest signal precedes disposition");
             ++announced;
         });
-        if (kind == 0) f.processor.players[0].major = false;
+        if (kind == 0) {
+            f.processor.players[0].major = false;
+            f.processor.players[0].human = false;
+            c.disposition = [](auto&) -> Id {
+                throw std::runtime_error("nonmajor captors bypass disposition");
+            };
+        }
         if (kind == 1) {
             f.transfers.SetOccupied(city, true);
             city.identity.original_owner = 0;

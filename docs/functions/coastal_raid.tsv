@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2423050	Simulation::CoastalRaid::Modifiers::SetConductRaid	tests/GameCore/Unit/Operations/CoastalRaid.cpp effects	implemented	-
 0x2423060	Simulation::CoastalRaid::Modifiers::ChangeRaidBonus	tests/GameCore/Unit/Operations/CoastalRaid.cpp effects	implemented	-
 0x242cdd0	Simulation::CoastalRaid::Modifiers::ChangeAdvancedCoastalRaid	tests/GameCore/Unit/Operations/CoastalRaid.cpp effects	implemented	-
-0x28ca1d0	Simulation::CoastalRaid::Capture::TryCaptureUnit	tests/GameCore/Unit/Operations/CoastalRaid.cpp capture_branches, combat_capture, archived_capture	implemented	Resolved conversion and retreat rules, partial placement, supplied subscribers. Excludes AI and presentation.
+0x28ca1d0	Simulation::CoastalRaid::Capture::TryCaptureUnit	tests/GameCore/Unit/Operations/CoastalRaid.cpp capture_mayhem, capture_branches, combat_capture, archived_capture	implemented	After saving embarkation, 0x28ca4c7..0x28ca4e5 adds mayhem before victim death at 0x28ca50d, including combat conversions and failed replacement placement. Inline GetGame forwarding at 0x2660630. Standalone worlds without active global AI skip the update. Placement is partial, subscribers supplied, presentation excluded. See capture_mayhem.tsv.
 0x28e1430	Simulation::CoastalRaid::Modifiers::CanCaptureCombatUnits	tests/GameCore/Unit/Operations/CoastalRaid.cpp effects	implemented	-
 0x28e1450	Simulation::CoastalRaid::Capture::AssignReligion	tests/GameCore/Unit/Operations/CoastalRaid.cpp capture_branches	implemented	Copies the parent identifier and the strength and type on the movement unit.
 0x2be10c0	Simulation::CoastalRaid::Capture::GetCaptureChance	tests/GameCore/Unit/Operations/CoastalRaid.cpp combat_capture	implemented	Resolved ranged and bombard strengths.

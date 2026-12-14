@@ -4955,7 +4955,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x21d6210 GlobalAi::GetCongressResolutionOptionOneModifierAnalyzers
 // XP2 test 0x21d6220 GlobalAi::GetCongressResolutionOptionTwoModifierAnalyzers
 // XP2 test 0x21d6310 GlobalAi::GetPolicyModifierAnalyzers
-// XP2 test 0x28e1440 GlobalAi::GetMayhemTracker
 
 // XP2 test 0x2272e60 TurnPhase::TurnPhase
 // XP2 test 0x2281020 TurnPhase::~TurnPhase

@@ -295,13 +295,9 @@ const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
     return *global_ai;
 }
 
-// XP2 pending 0x21043e0
+// Linux XP2 RVA 0x21043e0
 GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
-    /* XP2 assembly
-    0x21043e0: mov    rax,QWORD PTR [rdi+0x258]
-    0x21043e7: ret
-    */
-    ::xp2::unimplemented(0x21043e0);
+    return *global_ai;
 }
 
 // Linux XP2 RVA 0x21043f0
