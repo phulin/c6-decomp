@@ -687,7 +687,6 @@ struct Player : StartingValues {
     void SetHasCircumnavigatedWorld(bool value);
 
 public:
-    // XP2 declaration 0x1fcc8d0
     GameCore::AI::GrandStrategic & GetGrandStrategicAI();
     GameCore::AI::Control::Manager & GetAiControlManager();
     GameCore::AI::BehaviorTree::Manager & GetBehaviorTreeManager();

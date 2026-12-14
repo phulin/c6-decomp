@@ -2,7 +2,6 @@
 
 // XP2 test 0x1fe2950 GrandStrategic::IsProjectFavored
 // XP2 test 0x1fe3fc0 GrandStrategic::GetCityPlanner
-// XP2 test 0x1fe4760 GrandStrategic::GetUnitProduction
 // XP2 test 0x20def80 GrandStrategic::GetUnitProduction
 // XP2 test 0x210a6c0 GrandStrategic::EditSettlementValues
 // XP2 test 0x210b410 GrandStrategic::EditFavoredAgendas

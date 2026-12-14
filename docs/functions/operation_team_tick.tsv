@@ -1,0 +1,30 @@
+rva	implementation	test	status	limits	assembly
+0x1ff8680	GameCore::AI::UnitEfficiencyInfo::~UnitEfficiencyInfo	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
+0x1ffb0c0	GameCore::AI::UnitEfficiencyInfo::UnitEfficiencyInfo	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
+0x2134660	GameCore::AI::UnitEfficiencyInfo::UnitEfficiencyInfo	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
+0x21c2090	GameCore::AI::UnitEfficiencyInfo::operator=	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
+0x21c2b10	GameCore::AI::UnitEfficiencyInfo::operator=	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Memberwise lifetime of scalar scores and owned per-player vector. Host vector omits inline capacity.	-
+0x1ffb550	GameCore::AI::UnitEfficiencyInfo::UnitEfficiencyInfo	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Empty per-player vector. Other combat fields require producer initialization.	-
+0x1fe4760	GameCore::AI::GrandStrategic::GetUnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the embedded unit production manager.	-
+0x1fcc8d0	c6::initialization::Player::GetGrandStrategicAI	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the player manager.	-
+0x21bde90	GameCore::AI::UnitProduction::UnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Owned empty offense vector and no player binding.	-
+0x21bdec0	GameCore::AI::UnitProduction::~UnitProduction	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Release offense vector with its per-player efficiencies.	-
+0x21bdee0	GameCore::AI::UnitProduction::Initialize	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Borrow the player for resource checks.	-
+0x21bdef0	GameCore::AI::UnitProduction::Uninitialize	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Release player binding only.	-
+0x21bf4a0	GameCore::AI::UnitProduction::HasUnitAiType	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	partial	Read the resolved references used to populate the bitfield at 0x21bd1cf. GlobalAi initialization guard and cache lifetime pending.	inline
+0x21c0040	GameCore::AI::UnitProduction::OffenseSortAgainst	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Buildability, specific enemy, all enemies, everyone, then combat strength.	-
+0x21bfd00	GameCore::AI::UnitProduction::HasUnitTagHashes	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	implemented	Check the live offense list for a buildable non-obsolete match. HasUnitAiType cache boundary recorded separately.	-
+0x21beea0	GameCore::AI::UnitProduction::GetBestUnitWith	tests/GameCore/AI/Operation/OperationTeam.cpp Selection	partial	Sort an owned copy, preserve priority, supply and both strict score comparisons. Host stable sort for exact ties. CalculateBestUnits and global cache pending.	inline
+0x2148770	GameCore::AI::Military::GetOperationAdvantage	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Q8 product with the lower integral trained melee maximum. Multipliers at or below -5 cancel enemy strength.	-
+0x215d610	GameCore::AI::Operation::OperationTeam::GetNeededUnit	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Selected type, including invalid sentinel.	-
+0x215e410	GameCore::AI::Operation::OperationTeam::IsFullStrengfth	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Emergency and player arguments are unused.	-
+0x26f4ab0	GameCore::AI::Operation::OperationTeam::GetStrengthAdvantage	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Local team strength minus local enemy strength.	-
+0x215e420	GameCore::AI::Operation::OperationTeam::UpdateUnits	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Live roster, combat, definition tags, formation release, Q8 thresholds and production choice. Requires bound player managers. Selection cache and sorting limits tracked separately.	-
+0x2161420	GameCore::AI::Operation::OperationTeam::UpdateMovePoints	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Wrapped axial projection, truncation and ownership checks. First water neighbor of target in radius three for naval teams. Reads live yield map.	-
+0x21a8c80	GameCore::AI::TargetList::TargetList	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Owned empty vector.	-
+0x21a8ca0	GameCore::AI::TargetList::~TargetList	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Release owned targets.	-
+0x21a8cc0	GameCore::AI::TargetList::~TargetList	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Compiler deleting destructor via virtual destruction.	-
+0x20def50	GameCore::AI::TargetList::size	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Return native unsigned count.	-
+0x21ac990	GameCore::AI::TargetList::push_back	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Append a copy of the observed target.	-
+0x20def40	GameCore::AI::Targets::GetTargetList	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	implemented	Borrow the live list held at native offset 0x250.	-
+0x21604b0	GameCore::AI::Operation::OperationTeam::FindBattleLinesAgainst	tests/GameCore/AI/Operation/OperationTeam.cpp Tick	partial	Reset and skip missing or delayed members. Average live positions in axial coordinates with an empty target list. Explicit boundary for populated target scan and peacetime border projection.	inline

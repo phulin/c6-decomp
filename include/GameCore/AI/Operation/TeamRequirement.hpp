@@ -7,7 +7,6 @@ namespace GameCore::AI::Operation {
 class TeamRequirement {
 public:
     TeamRequirement();
-private:
     int UnitTagHash;  // 0x0
     int UnitRequirementHash;  // 0x4
     int MinUnits;  // 0x8

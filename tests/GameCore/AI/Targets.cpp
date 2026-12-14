@@ -1,6 +1,5 @@
 #include "GameCore/AI/Targets.hpp"
 
-// XP2 test 0x20def40 Targets::GetTargetList
 // XP2 test 0x213c9c0 Targets::GetReleaseTurn
 // XP2 test 0x213cc70 Targets::begin
 // XP2 test 0x213cc80 Targets::end

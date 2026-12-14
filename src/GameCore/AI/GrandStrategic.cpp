@@ -26,13 +26,9 @@ GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
     xp2::unimplemented(0x1fe3fc0);
 }
 
-// XP2 pending 0x1fe4760
+// Linux XP2 RVA 0x1fe4760
 GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
-    /* XP2 assembly
-    0x1fe4760: lea    rax,[rdi+0x190]
-    0x1fe4767: ret
-    */
-    xp2::unimplemented(0x1fe4760);
+    return m_unitProduction;
 }
 
 // Linux XP2 RVA 0x200dc10
@@ -894,6 +890,7 @@ GrandStrategic::~GrandStrategic() {
     0x2120733: pop    rbx
     0x2120734: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
     */
+    // Member destruction releases the production list before the archive.
 }
 
 // XP2 pending 0x2120740

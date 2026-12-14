@@ -27,7 +27,6 @@ public:
     // XP2 declaration 0x215cd50
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x215d610
     GameCore::UnitTypes GetNeededUnit() const;
     // XP2 declaration 0x215d910
     bool MatchUnitsForFormation(GameCore::UnitAITypes combatTag, GameCore::UnitAITypes civilianTag, GameCore::UnitAITypes supportTag, GameCore::UnitAITypes navalTag);
@@ -36,9 +35,7 @@ public:
     OperationTeam();
     ~OperationTeam();
     bool IsReady(const GameCore::Player::Instance * player, bool isEmergency) const;
-    // XP2 declaration 0x215e410
     bool IsFullStrengfth(const GameCore::Player::Instance * player, bool isEmergency) const;
-    // XP2 declaration 0x215e420
     int UpdateUnits(unsigned controllingTree, c6::FixedPointT<8> enemyStrength, const GameCore::Player::Instance * enemy, bool lockTeams, bool clearNewUnits);
     // XP2 declaration 0x215ef50
     // DWARF: bool ChooseForRecruiting(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & possibleUnits, GameCore::FixedPoint enemyStrength, const GameCore::Player::Instance * enemy, bool ongoingRecruitment, int range, const String::Basic & opName);
@@ -57,7 +54,6 @@ public:
     void RemoveUnit(GameCore::IDType unitId);
     // XP2 declaration 0x2160330
     void LogStatus(int gameTurn, GameCore::PlayerTypes playerId, const char * opName, unsigned int teamNumber) const;
-    // XP2 declaration 0x21604b0
     int FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, const char * operationName);
     // XP2 declaration 0x2161310
     int AddUnitList();
@@ -69,7 +65,6 @@ public:
     GameCore::PlotCoord & GetUnitListLocation(unsigned int list);
     // XP2 declaration 0x21613f0
     const GameCore::PlotCoord & GetUnitListLocation(unsigned int list) const;
-    // XP2 declaration 0x2161420
     void UpdateMovePoints();
     void SetRallyPoint(const c6::PlotCoord & rally);
     void SetTargetPoint(const c6::PlotCoord& target);
@@ -87,7 +82,6 @@ public:
     unsigned int size() const;
     // XP2 declaration 0x26f4aa0
     const GameCore::IdList & GetEndangeredMembers() const;
-    // XP2 declaration 0x26f4ab0
     int GetStrengthAdvantage() const;
     // XP2 declaration 0x2702c40
     bool HasUnitList(unsigned int list) const;

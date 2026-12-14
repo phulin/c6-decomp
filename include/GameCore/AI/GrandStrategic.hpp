@@ -4,6 +4,7 @@
 #include "c6/auto_variable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/PlotEvaluation.hpp"
 #include "GameCore/AI/region_evaluator.hpp"
 #include "xp2/types.hpp"
@@ -20,7 +21,6 @@ public:
     bool IsProjectFavored(GameCore::ProjectTypes project) const;
     // XP2 declaration 0x1fe3fc0
     GameCore::AI::CityPlanner & GetCityPlanner();
-    // XP2 declaration 0x1fe4760
     GameCore::AI::UnitProduction & GetUnitProduction();
     int GetUnitPriorityBoost(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x20def80
@@ -142,7 +142,7 @@ private:
     using SettleEvaluator = RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation, GameCore::Map::Plot::Instance>;
     c6::FAutoVariable<std::vector<SettleEvaluator>, GrandStrategic> m_settleCities;  // 0xe8
     xp2::Type<"FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>"> m_cityPlanner;  // 0x110
-    xp2::Type<"GameCore::AI::UnitProduction"> m_unitProduction;  // 0x190
+    UnitProduction m_unitProduction;  // 0x190
     c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_primaryRegions;  // 0x1c0
     c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_expansionRegions;  // 0x1e8
     c6::FAutoVariable<std::vector<unsigned int>, GameCore::AI::GrandStrategic> m_tertiaryRegions;  // 0x210

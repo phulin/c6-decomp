@@ -3028,13 +3028,9 @@ void StartEra::SetEraReference(const GameCore::Definition::Era * eraReference) {
 
 namespace c6::initialization {
 
-// XP2 pending 0x1fcc8d0
+// Linux XP2 RVA 0x1fcc8d0
 GameCore::AI::GrandStrategic & Player::GetGrandStrategicAI() {
-    /* XP2 assembly
-    0x1fcc8d0: mov    rax,QWORD PTR [rdi+0x678]
-    0x1fcc8d7: ret
-    */
-    ::xp2::unimplemented(0x1fcc8d0);
+    return *grand_strategic_ai;
 }
 
 // Linux XP2 RVA 0x1fcca90

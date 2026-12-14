@@ -2,13 +2,9 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20def40
+// Linux XP2 RVA 0x20def40
 const GameCore::AI::TargetList & Targets::GetTargetList() const {
-    /* XP2 assembly
-    0x20def40: lea    rax,[rdi+0x250]
-    0x20def47: ret
-    */
-    xp2::unimplemented(0x20def40);
+    return m_targets;
 }
 
 // XP2 pending 0x213c9c0

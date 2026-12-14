@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/TargetList.hpp"
 
 namespace c6::movement { struct Relations; }
 
@@ -20,7 +21,6 @@ class Targets {
 public:
     const Definition::TargetTypeCollection* targetTypes{};
     const c6::movement::Relations* relations{};
-    // XP2 declaration 0x20def40
     const GameCore::AI::TargetList & GetTargetList() const;
     // XP2 declaration 0x213c9c0
     int GetReleaseTurn() const;
@@ -117,7 +117,7 @@ private:
     GameCore::Message::Handle m_playerIntroducedSignal;  // 0x1d0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapVisibility;  // 0x1e0
     eastl::map<unsigned int, GameCore::AI::ExplorationInfo> m_mapAreaVisibility;  // 0x210
-    xp2::Type<"FAutoVariable<GameCore::AI::TargetList, GameCore::AI::Targets>"> m_targets;  // 0x240
+    TargetList m_targets;  // 0x240
     CivKnowledge m_knowledgeBase;  // 0x270
     c6::FAutoVariable<std::vector<c6::PlotCoord>, GameCore::AI::Targets> m_operationStartPoints;  // 0x9a0
 };

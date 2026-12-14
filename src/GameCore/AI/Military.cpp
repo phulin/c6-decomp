@@ -1,4 +1,5 @@
 #include "GameCore/AI/Military.hpp"
+#include "c6/stats/stats.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "c6/initialization/initialization.hpp"
@@ -1575,87 +1576,12 @@ void Military::EndOperation(unsigned id) {
     m_activeOperations.Remove(id);
 }
 
-// XP2 pending 0x2148770
-GameCore::FixedPoint Military::GetOperationAdvantage(GameCore::FixedPoint multiplier, const GameCore::Player::Instance * enemy, GameCore::FixedPoint enemyStrength) const {
-    /* XP2 assembly
-    0x2148770: push   rbp
-    0x2148771: push   r15
-    0x2148773: push   r14
-    0x2148775: push   r13
-    0x2148777: push   r12
-    0x2148779: push   rbx
-    0x214877a: sub    rsp,0x28
-    0x214877e: mov    r13,r8
-    0x2148781: mov    r12,rcx
-    0x2148784: mov    r15,rdx
-    0x2148787: mov    rbx,rsi
-    0x214878a: mov    r14,rdi
-    0x214878d: lea    rbp,[rsp+0x10]
-    0x2148792: mov    esi,0xfffffffb
-    0x2148797: mov    rdi,rbp
-    0x214879a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x214879f: mov    rdi,r15
-    0x21487a2: mov    rsi,rbp
-    0x21487a5: call   1f09140 <FixedPointT<8u>::operator<=(FixedPointT<8u> const&) const@plt>
-    0x21487aa: test   al,al
-    0x21487ac: je     21487be
-    0x21487ae: mov    rdi,r14
-    0x21487b1: mov    rsi,r13
-    0x21487b4: call   1e27920 <FixedPointT<8u>::operator-() const@plt>
-    0x21487b9: jmp    2148861
-    0x21487be: mov    rdi,QWORD PTR [rbx+0x98]
-    0x21487c5: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21487ca: mov    rdi,rax
-    0x21487cd: call   1e57970 <GameCore::Player::Stats::GetMaxMeleeStrengthTrained() const@plt>
-    0x21487d2: lea    rbx,[rsp+0x10]
-    0x21487d7: mov    rdi,rbx
-    0x21487da: mov    esi,eax
-    0x21487dc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21487e1: test   r12,r12
-    0x21487e4: je     2148804
-    0x21487e6: mov    rdi,r12
-    0x21487e9: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x21487ee: mov    rdi,rax
-    0x21487f1: call   1e57970 <GameCore::Player::Stats::GetMaxMeleeStrengthTrained() const@plt>
-    0x21487f6: lea    rdi,[rsp+0x8]
-    0x21487fb: mov    esi,eax
-    0x21487fd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2148802: jmp    2148813
-    0x2148804: lea    rdi,[rsp+0x8]
-    0x2148809: lea    rsi,[rsp+0x10]
-    0x214880e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2148813: lea    rbp,[rsp+0x8]
-    0x2148818: mov    rdi,rbp
-    0x214881b: mov    rsi,rbx
-    0x214881e: call   1e83b40 <FixedPointT<8u>::operator<(FixedPointT<8u> const&) const@plt>
-    0x2148823: test   al,al
-    0x2148825: cmovne rbx,rbp
-    0x2148829: lea    rbp,[rsp+0x20]
-    0x214882e: mov    rdi,rbp
-    0x2148831: mov    rsi,rbx
-    0x2148834: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2148839: lea    rbx,[rsp+0x18]
-    0x214883e: xor    esi,esi
-    0x2148840: mov    rdi,rbx
-    0x2148843: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2148848: mov    rdi,r15
-    0x214884b: mov    rsi,rbx
-    0x214884e: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
-    0x2148853: mov    rdi,r14
-    0x2148856: mov    rsi,r15
-    0x2148859: mov    rdx,rbp
-    0x214885c: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
-    0x2148861: mov    rax,r14
-    0x2148864: add    rsp,0x28
-    0x2148868: pop    rbx
-    0x2148869: pop    r12
-    0x214886b: pop    r13
-    0x214886d: pop    r14
-    0x214886f: pop    r15
-    0x2148871: pop    rbp
-    0x2148872: ret
-    */
-    xp2::unimplemented(0x2148770);
+// Linux XP2 RVA 0x2148770
+c6::FixedPointT<8> Military::GetOperationAdvantage(c6::FixedPointT<8> multiplier, const Player::Instance* enemy, c6::FixedPointT<8> enemyStrength) const {
+    if (multiplier.raw <= -5 * 256) return {int(0u - unsigned(enemyStrength.raw))};
+    const int own = m_player->GetStats()->GetMaxMeleeStrengthTrained();
+    const int other = enemy ? enemy->GetStats()->GetMaxMeleeStrengthTrained() : own;
+    return {int(unsigned(multiplier.raw) * unsigned(std::min(own, other)))};
 }
 
 // XP2 pending 0x2148880

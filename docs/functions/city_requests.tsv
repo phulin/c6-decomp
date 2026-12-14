@@ -46,8 +46,8 @@ rva	implementation	test	status	limits	assembly
 0x201f3a0	c6::AIControl::GetMyCities	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Live cities in recycled slot order.	-
 0x1fe23c0	c6::initialization::Player::GetGrandStrategicAI	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x200dc10	GameCore::AI::GrandStrategic::GetUnitPriorityBoost	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
-0x211fe30	GameCore::AI::GrandStrategic::GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Construct borrowed priority vector owner. Planner, victory and strategy state initialization pending.	inline
-0x21205d0	GameCore::AI::GrandStrategic::~GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Member cleanup for the priority vector owner only. Unrepresented strategic subsystems pending.	inline
+0x211fe30	GameCore::AI::GrandStrategic::GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Construct priority vector owner and embedded UnitProduction. Planner, victory and strategy state initialization pending.	inline
+0x21205d0	GameCore::AI::GrandStrategic::~GrandStrategic	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	partial	Member cleanup includes the priority vectors and UnitProduction. Unrepresented strategic subsystems pending.	inline
 0x201c9a0	GameCore::AI::Control::Factory::Factory	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x201c9b0	GameCore::AI::Control::Factory::Initialize	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x201c9c0	GameCore::AI::Control::Factory::CreateContract	tests/c6/ai_cities/ai_cities.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-

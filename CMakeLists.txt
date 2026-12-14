@@ -254,6 +254,7 @@ if(C6_CHECKS)
     c6_check(movement_operations c6/movement_operations/movement_operations)
     c6_check(npc c6/npc)
     c6_check(operation_teams GameCore/AI/Operation/Operation)
+    c6_check(operation_team_tick GameCore/AI/Operation/OperationTeam)
     c6_check(owner_effects c6/modifiers/owner_effects)
     target_sources(check_owner_effects PRIVATE
         tests/GameEffects/Effects/AdjustAccumulatingBonus.cpp

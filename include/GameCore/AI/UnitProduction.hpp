@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include <vector>
 
 namespace GameCore::AI {
@@ -15,13 +16,9 @@ public:
     xp2::Type<"GameCore::AI::UnitProduction::const_iterator"> end() const;
     // XP2 declaration 0x2134550
     GameCore::AI::UnitProduction & operator=(const GameCore::AI::UnitProduction &);
-    // XP2 declaration 0x21bde90
     UnitProduction();
-    // XP2 declaration 0x21bdec0
     ~UnitProduction();
-    // XP2 declaration 0x21bdee0
     void Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x21bdef0
     void Uninitialize();
     // XP2 declaration 0x21bdf00
     void CalculateBestUnits();
@@ -33,10 +30,8 @@ public:
     void Reset();
     // XP2 declaration 0x21bee80
     bool IsReady() const;
-    // XP2 declaration 0x21beea0
     // DWARF: GameCore::UnitTypes GetBestUnitWith(Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
     GameCore::UnitTypes GetBestUnitWith(std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash, GameCore::PlayerTypes enemy) const;
-    // XP2 declaration 0x21bf4a0
     static bool HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType);
     // XP2 declaration 0x21bf500
     GameCore::UnitTypes GetBestUnitWith(unsigned int unitTagHash) const;
@@ -56,19 +51,19 @@ public:
     GameCore::UnitTypes GetBestUnitWith(GameCore::UnitAITypes unitType1, GameCore::UnitAITypes unitType2) const;
     // XP2 declaration 0x21bfc80
     static GameCore::UnitAITypes DefaultUnitAi(GameCore::UnitTypes unit);
-    // XP2 declaration 0x21bfd00
     // DWARF: bool HasUnitTagHashes(GameCore::UnitTypes unit, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash);
     bool HasUnitTagHashes(GameCore::UnitTypes unit, std::vector<unsigned int> desiredUnitTagHash, std::vector<unsigned int> forbiddenUnitTagHash);
 protected:
     // XP2 declaration 0x21c0030
     virtual void Init(int numFlavors);
 private:
-    // XP2 declaration 0x21c0040
     static bool OffenseSortAgainst(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b, GameCore::PlayerTypes enemy);
     // XP2 declaration 0x21c0120
     static bool DefenseSort(const GameCore::AI::UnitEfficiencyInfo & a, const GameCore::AI::UnitEfficiencyInfo & b);
     GameCore::Player::Instance * m_player;  // 0x8
-    GameCore::AI::EfficiencyInfoList m_offenseUnits;  // 0x10
+public:
+    std::vector<UnitEfficiencyInfo> m_offenseUnits;  // 0x10
+private:
     bool m_hasTargets;  // 0x28
 };
 

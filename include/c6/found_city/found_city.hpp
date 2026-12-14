@@ -609,6 +609,7 @@ struct World {
     void ClearCityAttributes(const Map::Plot&);
     void SetOwner(const Map::Plot&, Id player, Hash city);
     void BindPlotYields(plot_yield::Rules&);
+    plot_yield::Rules* YieldRules() const;
     [[nodiscard]] std::vector<Id> BuyablePlots(const Record&);
     [[nodiscard]] const plot_yield::PlotYieldData* GetPlotYields(Hash id) const;
     void ReplacePlotYields(const Map::Plot&, const Record&);
@@ -662,7 +663,6 @@ private:
     void Signal(Step, Record*, StartingUnit* = nullptr, Id plot = -1);
     Hash AddPlotYields(const Map::Plot&, WorkerCityID, Id improvement);
     friend struct PlotYieldBindings;
-    plot_yield::Rules* YieldRules() const;
     void ClearFeature(const Map::Plot&, Record*, StartingUnit*);
     void PublishYield(const PlotYieldEffect&);
 };

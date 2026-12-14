@@ -2,13 +2,9 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20def50
+// Linux XP2 RVA 0x20def50
 unsigned int TargetList::size() const {
-    /* XP2 assembly
-    0x20def50: add    rdi,0x8
-    0x20def54: jmp    1e74d70 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x20def50);
+    return unsigned(m_targets.size());
 }
 
 // XP2 pending 0x20e2eb0
@@ -67,38 +63,12 @@ AutoVariableString TargetList::toString() const {
     xp2::unimplemented(0x21a8680);
 }
 
-// XP2 pending 0x21a8c80
-TargetList::TargetList() {
-    /* XP2 assembly
-    0x21a8c80: mov    rax,QWORD PTR [rip+0x1971b19]        # 3b1a7a0 <vtable for GameCore::AI::TargetList+0xf9510>
-    0x21a8c87: add    rax,0x10
-    0x21a8c8b: mov    QWORD PTR [rdi],rax
-    0x21a8c8e: add    rdi,0x8
-    0x21a8c92: jmp    1edc4f0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x21a8c80);
-}
+// Linux XP2 RVA 0x21a8c80
+TargetList::TargetList() = default;
 
-// XP2 pending 0x21a8ca0
-// XP2 pending 0x21a8cc0
-TargetList::~TargetList() {
-    /* XP2 assembly
-    0x21a8ca0: mov    rax,QWORD PTR [rip+0x1971af9]        # 3b1a7a0 <vtable for GameCore::AI::TargetList+0xf9510>
-    0x21a8ca7: add    rax,0x10
-    0x21a8cab: mov    QWORD PTR [rdi],rax
-    0x21a8cae: add    rdi,0x8
-    0x21a8cb2: jmp    1ec7130 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    /* XP2 assembly
-    0x21a8cc0: push   rbx
-    0x21a8cc1: mov    rbx,rdi
-    0x21a8cc4: call   1f5eaa0 <GameCore::AI::TargetList::~TargetList()@plt>
-    0x21a8cc9: mov    rdi,rbx
-    0x21a8ccc: pop    rbx
-    0x21a8ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x21a8ca0);
-}
+// Linux XP2 RVA 0x21a8cc0 (deleting destructor)
+// Linux XP2 RVA 0x21a8ca0
+TargetList::~TargetList() = default;
 
 // XP2 pending 0x21a8ce0
 TargetList::TargetList(GameCore::AI::TargetList && rhs) {
@@ -164,13 +134,9 @@ void TargetList::clear() {
     xp2::unimplemented(0x21ac690);
 }
 
-// XP2 pending 0x21ac990
+// Linux XP2 RVA 0x21ac990
 void TargetList::push_back(GameCore::AI::AiTarget & target) {
-    /* XP2 assembly
-    0x21ac990: add    rdi,0x8
-    0x21ac994: jmp    1fb1ab0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::AiTarget const&)@plt>
-    */
-    xp2::unimplemented(0x21ac990);
+    m_targets.push_back(target);
 }
 
 // XP2 pending 0x21acb30

@@ -85,8 +85,7 @@ public:
     // XP2 declaration 0x2148600
     void EndNonwarOperations();
     void EndOperation(unsigned id);
-    // XP2 declaration 0x2148770
-    GameCore::FixedPoint GetOperationAdvantage(GameCore::FixedPoint multiplier, const GameCore::Player::Instance * enemy, GameCore::FixedPoint enemyStrength) const;
+    c6::FixedPointT<8> GetOperationAdvantage(c6::FixedPointT<8> multiplier, const GameCore::Player::Instance * enemy, c6::FixedPointT<8> enemyStrength) const;
     // XP2 declaration 0x2148880
     GameCore::FixedPoint GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const;
     // XP2 declaration 0x2148990
