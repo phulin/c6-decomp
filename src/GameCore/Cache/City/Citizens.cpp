@@ -2,15 +2,8 @@
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x2710380
-Citizens::Citizens(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2710380: mov    QWORD PTR [rdi],rsi
-    0x2710383: add    rdi,0x8
-    0x2710387: jmp    1f9fe10 <GameCore::Cache::City::Citizens::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x2710380);
-}
+// Linux XP2 RVA 0x2710380
+Citizens::Citizens(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2710390
 void Citizens::Initialize(const GameCore::City::Citizens * pkCityCitizens, bool bInitailizeChildObjects) {
@@ -331,74 +324,6 @@ bool Citizens::IsDisfavoredYield(GameCore::YieldTypes yield) const {
     0x27106c3: ret
     */
     xp2::unimplemented(0x2710690);
-}
-
-// XP2 pending 0x271b270
-Citizens::~Citizens() {
-    /* XP2 assembly
-    0x271b270: add    rdi,0x8
-    0x271b274: jmp    1ea05a0 <GameCore::Cache::City::Citizens::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x271b270);
-}
-
-// XP2 pending 0x27106d0
-Citizens::Values::Values() {
-    /* XP2 assembly
-    0x27106d0: push   r15
-    0x27106d2: push   r14
-    0x27106d4: push   r12
-    0x27106d6: push   rbx
-    0x27106d7: push   rax
-    0x27106d8: mov    rbx,rdi
-    0x27106db: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27106e0: lea    r14,[rbx+0x18]
-    0x27106e4: mov    rdi,r14
-    0x27106e7: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27106ec: lea    r12,[rbx+0x30]
-    0x27106f0: mov    rdi,r12
-    0x27106f3: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27106f8: lea    rdi,[rbx+0x48]
-    0x27106fc: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2710701: add    rsp,0x8
-    0x2710705: pop    rbx
-    0x2710706: pop    r12
-    0x2710708: pop    r14
-    0x271070a: pop    r15
-    0x271070c: ret
-    0x271070d: mov    r15,rax
-    0x2710710: mov    rdi,r12
-    0x2710713: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2710718: jmp    271071d
-    0x271071a: mov    r15,rax
-    0x271071d: mov    rdi,r14
-    0x2710720: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2710725: jmp    271072a
-    0x2710727: mov    r15,rax
-    0x271072a: mov    rdi,rbx
-    0x271072d: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2710732: mov    rdi,r15
-    0x2710735: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27106d0);
-}
-
-// XP2 pending 0x2710740
-Citizens::Values::~Values() {
-    /* XP2 assembly
-    0x2710740: push   rbx
-    0x2710741: mov    rbx,rdi
-    0x2710744: lea    rdi,[rbx+0x48]
-    0x2710748: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x271074d: lea    rdi,[rbx+0x30]
-    0x2710751: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2710756: lea    rdi,[rbx+0x18]
-    0x271075a: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x271075f: mov    rdi,rbx
-    0x2710762: pop    rbx
-    0x2710763: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2710740);
 }
 
 } // namespace GameCore::Cache::City

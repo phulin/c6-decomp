@@ -5,33 +5,4 @@ namespace GameCore::CityCulture::Reflection {
 // Linux XP2 RVA 0x27155c0
 Variants1::Variants1() = default;
 
-// XP2 pending 0x27155e0
-GameCore::CityCulture::Reflection::Variants1 & Variants1::operator=(const GameCore::CityCulture::Reflection::Variants1 &) {
-    /* XP2 assembly
-    0x27155e0: push   r14
-    0x27155e2: push   rbx
-    0x27155e3: push   rax
-    0x27155e4: mov    r14,rsi
-    0x27155e7: mov    rbx,rdi
-    0x27155ea: mov    eax,DWORD PTR [r14+0x8]
-    0x27155ee: mov    DWORD PTR [rbx+0x8],eax
-    0x27155f1: mov    rax,QWORD PTR [r14]
-    0x27155f4: mov    QWORD PTR [rbx],rax
-    0x27155f7: lea    rdi,[rbx+0xc]
-    0x27155fb: lea    rsi,[r14+0xc]
-    0x27155ff: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2715604: lea    rdi,[rbx+0x10]
-    0x2715608: lea    rsi,[r14+0x10]
-    0x271560c: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2715611: mov    eax,DWORD PTR [r14+0x14]
-    0x2715615: mov    DWORD PTR [rbx+0x14],eax
-    0x2715618: mov    rax,rbx
-    0x271561b: add    rsp,0x8
-    0x271561f: pop    rbx
-    0x2715620: pop    r14
-    0x2715622: ret
-    */
-    xp2::unimplemented(0x27155e0);
-}
-
 } // namespace GameCore::CityCulture::Reflection

@@ -1,21 +1,12 @@
 #include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x270bb30
+// Linux XP2 RVA 0x270bb30
 GameCore::Player::CityID Instance::GetComponentID() const {
-    /* XP2 assembly
-    0x270bb30: push   rbx
-    0x270bb31: mov    rbx,rdi
-    0x270bb34: mov    edx,DWORD PTR [rsi]
-    0x270bb36: mov    esi,DWORD PTR [rsi+0x18]
-    0x270bb39: call   1e09430 <GameCore::Player::CityID::CityID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x270bb3e: mov    rax,rbx
-    0x270bb41: pop    rbx
-    0x270bb42: ret
-    */
-    xp2::unimplemented(0x270bb30);
+    return {m_kValues.m_kVariants.m_eOwner, m_kValues.m_kConstants.m_id};
 }
 
 // Linux XP2 RVA 0x270e560
@@ -23,121 +14,8 @@ GameCore::PlayerTypes Instance::GetOwner() const {
     return m_kValues.m_kVariants.m_eOwner;
 }
 
-// XP2 pending 0x271a440
-Instance::Instance() {
-    /* XP2 assembly
-    0x271a440: push   rbp
-    0x271a441: push   r15
-    0x271a443: push   r14
-    0x271a445: push   r13
-    0x271a447: push   r12
-    0x271a449: push   rbx
-    0x271a44a: sub    rsp,0x28
-    0x271a44e: mov    rbx,rdi
-    0x271a451: call   1e7d090 <GameCore::Cache::City::Instance::Values::Values()@plt>
-    0x271a456: lea    r14,[rbx+0x98]
-    0x271a45d: mov    rdi,r14
-    0x271a460: mov    rsi,rbx
-    0x271a463: call   1f9c080 <GameCore::Cache::City::Buildings::Buildings(GameCore::Cache::City::Instance*)@plt>
-    0x271a468: lea    rbp,[rbx+0xd8]
-    0x271a46f: mov    rdi,rbp
-    0x271a472: mov    rsi,rbx
-    0x271a475: mov    QWORD PTR [rsp+0x20],r14
-    0x271a47a: call   1ef26a0 <GameCore::Cache::City::BuildQueue::BuildQueue(GameCore::Cache::City::Instance*)@plt>
-    0x271a47f: lea    r15,[rbx+0x448]
-    0x271a486: mov    rdi,r15
-    0x271a489: mov    rsi,rbx
-    0x271a48c: mov    QWORD PTR [rsp+0x18],rbp
-    0x271a491: call   1fa20a0 <GameCore::Cache::City::Citizens::Citizens(GameCore::Cache::City::Instance*)@plt>
-    0x271a496: lea    r12,[rbx+0x4b0]
-    0x271a49d: mov    rdi,r12
-    0x271a4a0: mov    rsi,rbx
-    0x271a4a3: mov    QWORD PTR [rsp+0x10],r15
-    0x271a4a8: call   1e6af20 <GameCore::Cache::City::Districts::Districts(GameCore::Cache::City::Instance*)@plt>
-    0x271a4ad: lea    rdi,[rbx+0x4d8]
-    0x271a4b4: mov    rsi,rbx
-    0x271a4b7: mov    QWORD PTR [rsp+0x8],r12
-    0x271a4bc: call   1ee4aa0 <GameCore::Cache::City::Growth::Growth(GameCore::Cache::City::Instance*)@plt>
-    0x271a4c1: lea    rdi,[rbx+0x580]
-    0x271a4c8: mov    rsi,rbx
-    0x271a4cb: call   1ec9c10 <GameCore::Cache::City::Culture::Culture(GameCore::Cache::City::Instance*)@plt>
-    0x271a4d0: lea    rdi,[rbx+0x5a0]
-    0x271a4d7: mov    rsi,rbx
-    0x271a4da: call   1f57b30 <GameCore::Cache::City::Gold::Gold(GameCore::Cache::City::Instance*)@plt>
-    0x271a4df: lea    rbp,[rbx+0x5b0]
-    0x271a4e6: mov    rdi,rbp
-    0x271a4e9: mov    rsi,rbx
-    0x271a4ec: call   1ececa0 <GameCore::Cache::City::Religion::Religion(GameCore::Cache::City::Instance*)@plt>
-    0x271a4f1: lea    r14,[rbx+0x610]
-    0x271a4f8: mov    rdi,r14
-    0x271a4fb: mov    rsi,rbx
-    0x271a4fe: call   1ea0fc0 <GameCore::Cache::City::Trade::Trade(GameCore::Cache::City::Instance*)@plt>
-    0x271a503: lea    r15,[rbx+0x6d8]
-    0x271a50a: mov    rdi,r15
-    0x271a50d: mov    rsi,rbx
-    0x271a510: call   1e99e20 <GameCore::Cache::City::CulturalIdentity::CulturalIdentity(GameCore::Cache::City::Instance*)@plt>
-    0x271a515: lea    r12,[rbx+0x7c0]
-    0x271a51c: mov    rdi,r12
-    0x271a51f: mov    rsi,rbx
-    0x271a522: call   1ee8590 <GameCore::Cache::City::Power::Power(GameCore::Cache::City::Instance*)@plt>
-    0x271a527: lea    r13,[rbx+0x858]
-    0x271a52e: mov    rdi,r13
-    0x271a531: mov    rsi,rbx
-    0x271a534: call   1efa380 <GameCore::Cache::AI::CityBuild::CityBuild(GameCore::Cache::City::Instance*)@plt>
-    0x271a539: lea    rdi,[rbx+0x910]
-    0x271a540: call   1f9be20 <Data::TypedVariantMap::TypedVariantMap()@plt>
-    0x271a545: add    rsp,0x28
-    0x271a549: pop    rbx
-    0x271a54a: pop    r12
-    0x271a54c: pop    r13
-    0x271a54e: pop    r14
-    0x271a550: pop    r15
-    0x271a552: pop    rbp
-    0x271a553: ret
-    0x271a554: mov    QWORD PTR [rsp],rax
-    0x271a558: mov    rdi,r13
-    0x271a55b: call   1e97300 <GameCore::Cache::AI::CityBuild::~CityBuild()@plt>
-    0x271a560: jmp    271a566
-    0x271a562: mov    QWORD PTR [rsp],rax
-    0x271a566: mov    rdi,r12
-    0x271a569: call   1e9bce0 <GameCore::Cache::City::Power::~Power()@plt>
-    0x271a56e: jmp    271a574
-    0x271a570: mov    QWORD PTR [rsp],rax
-    0x271a574: mov    rdi,r15
-    0x271a577: call   1f95df0 <GameCore::Cache::City::CulturalIdentity::~CulturalIdentity()@plt>
-    0x271a57c: jmp    271a582
-    0x271a57e: mov    QWORD PTR [rsp],rax
-    0x271a582: mov    rdi,r14
-    0x271a585: call   1f376f0 <GameCore::Cache::City::Trade::~Trade()@plt>
-    0x271a58a: jmp    271a590
-    0x271a58c: mov    QWORD PTR [rsp],rax
-    0x271a590: mov    rdi,rbp
-    0x271a593: call   1e9fa70 <GameCore::Cache::City::Religion::~Religion()@plt>
-    0x271a598: jmp    271a5b6
-    0x271a59a: mov    QWORD PTR [rsp],rax
-    0x271a59e: jmp    271a5c0
-    0x271a5a0: mov    QWORD PTR [rsp],rax
-    0x271a5a4: jmp    271a5ca
-    0x271a5a6: mov    QWORD PTR [rsp],rax
-    0x271a5aa: jmp    271a5d4
-    0x271a5ac: mov    QWORD PTR [rsp],rax
-    0x271a5b0: jmp    271a5de
-    0x271a5b2: mov    QWORD PTR [rsp],rax
-    0x271a5b6: mov    rdi,QWORD PTR [rsp+0x8]
-    0x271a5bb: call   1f9a790 <GameCore::Cache::City::Districts::~Districts()@plt>
-    0x271a5c0: mov    rdi,QWORD PTR [rsp+0x10]
-    0x271a5c5: call   1f738d0 <GameCore::Cache::City::Citizens::~Citizens()@plt>
-    0x271a5ca: mov    rdi,QWORD PTR [rsp+0x18]
-    0x271a5cf: call   1e1aeb0 <GameCore::Cache::City::BuildQueue::~BuildQueue()@plt>
-    0x271a5d4: mov    rdi,QWORD PTR [rsp+0x20]
-    0x271a5d9: call   1f36870 <GameCore::Cache::City::Buildings::~Buildings()@plt>
-    0x271a5de: mov    rdi,rbx
-    0x271a5e1: call   1f07560 <GameCore::Cache::City::Instance::Values::~Values()@plt>
-    0x271a5e6: mov    rdi,QWORD PTR [rsp]
-    0x271a5ea: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x271a440);
-}
+// Linux XP2 RVA 0x271a440
+Instance::Instance() = default;
 
 // XP2 pending 0x271a5f0
 void Instance::Initialize(const GameCore::City::Instance * pkCity, bool bInitializeChildObjects) {
@@ -474,56 +352,19 @@ void Instance::Check(const GameCore::City::Instance * pkCity, const GameCore::Ca
     xp2::unimplemented(0x271aa30);
 }
 
-// XP2 pending 0x271aa80
-void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x271aa80: push   r14
-    0x271aa82: push   rbx
-    0x271aa83: push   rax
-    0x271aa84: mov    r14,rsi
-    0x271aa87: mov    rbx,rdi
-    0x271aa8a: lea    rsi,[r14+0x8]
-    0x271aa8e: call   1f5bf10 <GameCore::Cache::City::Instance::Values::operator=(GameCore::Cache::City::Instance::Values const&)@plt>
-    0x271aa93: lea    rdi,[rbx+0x580]
-    0x271aa9a: mov    rsi,r14
-    0x271aa9d: call   1f0a120 <GameCore::Cache::City::Culture::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aaa2: lea    rdi,[rbx+0x4b0]
-    0x271aaa9: mov    rsi,r14
-    0x271aaac: call   1fa2cc0 <GameCore::Cache::City::Districts::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aab1: lea    rdi,[rbx+0x4d8]
-    0x271aab8: mov    rsi,r14
-    0x271aabb: call   1f6fed0 <GameCore::Cache::City::Growth::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aac0: lea    rdi,[rbx+0x5a0]
-    0x271aac7: mov    rsi,r14
-    0x271aaca: call   1e4c900 <GameCore::Cache::City::Gold::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aacf: lea    rdi,[rbx+0x5b0]
-    0x271aad6: mov    rsi,r14
-    0x271aad9: call   1e050d0 <GameCore::Cache::City::Religion::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aade: lea    rdi,[rbx+0x610]
-    0x271aae5: mov    rsi,r14
-    0x271aae8: call   1f5e8e0 <GameCore::Cache::City::Trade::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aaed: lea    rdi,[rbx+0x6d8]
-    0x271aaf4: mov    rsi,r14
-    0x271aaf7: call   1e92ec0 <GameCore::Cache::City::CulturalIdentity::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271aafc: lea    rdi,[rbx+0x7c0]
-    0x271ab03: mov    rsi,r14
-    0x271ab06: call   1f23130 <GameCore::Cache::City::Power::Update(GameCore::Cache::City::EventStream::Entry const&)@plt>
-    0x271ab0b: lea    rdi,[rbx+0x858]
-    0x271ab12: mov    edx,0x1
-    0x271ab17: mov    rsi,r14
-    0x271ab1a: call   1e09840 <GameCore::Cache::AI::CityBuild::Update(GameCore::Cache::City::EventStream::Entry const&, bool)@plt>
-    0x271ab1f: add    rbx,0x910
-    0x271ab26: add    r14,0x4d8
-    0x271ab2d: xor    edx,edx
-    0x271ab2f: xor    ecx,ecx
-    0x271ab31: mov    rdi,rbx
-    0x271ab34: mov    rsi,r14
-    0x271ab37: add    rsp,0x8
-    0x271ab3b: pop    rbx
-    0x271ab3c: pop    r14
-    0x271ab3e: jmp    1e73580 <Data::TypedVariantMap::Copy(Data::TypedVariantMap const&, Types::ArrayMap<unsigned int, bool, 128u, 1u, 0u, Platform::StaticHeapAllocator> const*, bool)@plt>
-    */
-    xp2::unimplemented(0x271aa80);
+// Linux XP2 RVA 0x271aa80
+void Instance::Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool) {
+    m_kValues = kEventData.m_kCommon.m_kValues;
+    m_kCulture.Update(kEventData);
+    m_kDistricts.Update(kEventData);
+    m_kGrowth.Update(kEventData);
+    m_kGold.Update(kEventData);
+    m_kReligion.Update(kEventData);
+    m_kTrade.Update(kEventData);
+    m_kCulturalIdentity.Update(kEventData);
+    m_kPower.Update(kEventData);
+    m_kCityAi.Update(kEventData, true);
+    m_kProperties.Copy(kEventData.m_kProperties);
 }
 
 // XP2 pending 0x271ab50
@@ -727,7 +568,7 @@ GameCore::FixedPoint Instance::GetBuildingYield(unsigned int uiBuildingType, uns
 }
 
 // XP2 pending 0x271ad90
-const xp2::Type<"GameCore::City::Instance::BuildingYields"> * Instance::GetBuildingYields(unsigned int uiBuildingType) const {
+const c6::found_city::BuildingYieldRow * Instance::GetBuildingYields(unsigned int uiBuildingType) const {
     /* XP2 assembly
     0x271ad90: push   rbp
     0x271ad91: push   rbx
@@ -817,7 +658,7 @@ GameCore::FixedPoint Instance::GetBuildingPotentialYield(unsigned int uiBuilding
 }
 
 // XP2 pending 0x271ae80
-const xp2::Type<"GameCore::City::Instance::BuildingYields"> * Instance::GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const {
+const c6::found_city::BuildingYieldRow * Instance::GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const {
     /* XP2 assembly
     0x271ae80: push   rbp
     0x271ae81: push   r14
@@ -1137,18 +978,9 @@ GameCore::PlayerTypes Instance::GetJustConqueredFrom() const {
     xp2::unimplemented(0x271b1f0);
 }
 
-// XP2 pending 0x271b340
-GameCore::PlotCoord Instance::GetLocation() const {
-    /* XP2 assembly
-    0x271b340: push   rbx
-    0x271b341: mov    rbx,rdi
-    0x271b344: add    rsi,0x4
-    0x271b348: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x271b34d: mov    rax,rbx
-    0x271b350: pop    rbx
-    0x271b351: ret
-    */
-    xp2::unimplemented(0x271b340);
+// Linux XP2 RVA 0x271b340
+c6::PlotCoord Instance::GetLocation() const {
+    return m_kValues.m_kConstants.m_kLocation;
 }
 
 // Linux XP2 RVA 0x27265b0
@@ -1201,22 +1033,14 @@ GameCore::Cache::City::Trade & Instance::EditTrade() {
     return m_kTrade;
 }
 
-// XP2 pending 0x27737e0
+// Linux XP2 RVA 0x27737e0
 GameCore::Cache::AI::CityBuild & Instance::EditCityAi() {
-    /* XP2 assembly
-    0x27737e0: lea    rax,[rdi+0x858]
-    0x27737e7: ret
-    */
-    xp2::unimplemented(0x27737e0);
+    return m_kCityAi;
 }
 
-// XP2 pending 0x27737f0
-char * Instance::GetName() const {
-    /* XP2 assembly
-    0x27737f0: add    rdi,0x28
-    0x27737f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    xp2::unimplemented(0x27737f0);
+// Linux XP2 RVA 0x27737f0
+const char * Instance::GetName() const {
+    return m_kValues.m_kVariants.m_szName.c_str();
 }
 
 // Linux XP2 RVA 0x2773800
@@ -1224,22 +1048,14 @@ const ::Data::TypedVariantMap & Instance::GetProperties() const {
     return m_kProperties;
 }
 
-// XP2 pending 0x27739c0
+// Linux XP2 RVA 0x27739c0
 int Instance::GetX() const {
-    /* XP2 assembly
-    0x27739c0: mov    eax,DWORD PTR [rdi+0x4]
-    0x27739c3: ret
-    */
-    xp2::unimplemented(0x27739c0);
+    return m_kValues.m_kConstants.m_kLocation.x;
 }
 
-// XP2 pending 0x27739d0
+// Linux XP2 RVA 0x27739d0
 int Instance::GetY() const {
-    /* XP2 assembly
-    0x27739d0: mov    eax,DWORD PTR [rdi+0x8]
-    0x27739d3: ret
-    */
-    xp2::unimplemented(0x27739d0);
+    return m_kValues.m_kConstants.m_kLocation.y;
 }
 
 // Linux XP2 RVA 0x2773a30
@@ -1280,38 +1096,6 @@ bool Instance::IsOccupied() const {
 // Linux XP2 RVA 0x277ebd0
 const GameCore::Cache::City::Districts & Instance::GetDistricts() const {
     return m_kDistricts;
-}
-
-// XP2 pending 0x27c9ff0
-Instance::~Instance() {
-    /* XP2 assembly
-    0x27c9ff0: push   rbx
-    0x27c9ff1: mov    rbx,rdi
-    0x27c9ff4: lea    rdi,[rbx+0x910]
-    0x27c9ffb: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x27ca000: lea    rdi,[rbx+0x858]
-    0x27ca007: call   1e97300 <GameCore::Cache::AI::CityBuild::~CityBuild()@plt>
-    0x27ca00c: lea    rdi,[rbx+0x7c0]
-    0x27ca013: call   1e9bce0 <GameCore::Cache::City::Power::~Power()@plt>
-    0x27ca018: lea    rdi,[rbx+0x6d8]
-    0x27ca01f: call   1f95df0 <GameCore::Cache::City::CulturalIdentity::~CulturalIdentity()@plt>
-    0x27ca024: lea    rdi,[rbx+0x610]
-    0x27ca02b: call   1f376f0 <GameCore::Cache::City::Trade::~Trade()@plt>
-    0x27ca030: lea    rdi,[rbx+0x5b0]
-    0x27ca037: call   1e9fa70 <GameCore::Cache::City::Religion::~Religion()@plt>
-    0x27ca03c: lea    rdi,[rbx+0x4b0]
-    0x27ca043: call   1f9a790 <GameCore::Cache::City::Districts::~Districts()@plt>
-    0x27ca048: lea    rdi,[rbx+0x448]
-    0x27ca04f: call   1f738d0 <GameCore::Cache::City::Citizens::~Citizens()@plt>
-    0x27ca054: lea    rdi,[rbx+0xd8]
-    0x27ca05b: call   1e1aeb0 <GameCore::Cache::City::BuildQueue::~BuildQueue()@plt>
-    0x27ca060: lea    rdi,[rbx+0x98]
-    0x27ca067: call   1f36870 <GameCore::Cache::City::Buildings::~Buildings()@plt>
-    0x27ca06c: mov    rdi,rbx
-    0x27ca06f: pop    rbx
-    0x27ca070: jmp    1f07560 <GameCore::Cache::City::Instance::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27c9ff0);
 }
 
 // Linux XP2 RVA 0x280ddc0
@@ -1357,97 +1141,6 @@ const GameCore::Cache::City::Religion & Instance::GetReligion() const {
 // Linux XP2 RVA 0x2c7a540
 const GameCore::Cache::City::Power & Instance::GetPower() {
     return m_kPower;
-}
-
-// XP2 pending 0x2718010
-Instance::Values::Values() {
-    /* XP2 assembly
-    0x2718010: push   rbx
-    0x2718011: mov    rbx,rdi
-    0x2718014: call   1f94170 <GameCore::City::Reflection::Constants1::Constants1()@plt>
-    0x2718019: lea    rdi,[rbx+0x18]
-    0x271801d: call   1f974d0 <GameCore::City::Reflection::Variants1::Variants1()@plt>
-    0x2718022: xorps  xmm0,xmm0
-    0x2718025: movups XMMWORD PTR [rbx+0x88],xmm0
-    0x271802c: movups XMMWORD PTR [rbx+0x78],xmm0
-    0x2718030: movups XMMWORD PTR [rbx+0x68],xmm0
-    0x2718034: movups XMMWORD PTR [rbx+0x58],xmm0
-    0x2718038: movups XMMWORD PTR [rbx+0x48],xmm0
-    0x271803c: movups XMMWORD PTR [rbx+0x38],xmm0
-    0x2718040: pop    rbx
-    0x2718041: ret
-    */
-    xp2::unimplemented(0x2718010);
-}
-
-// XP2 pending 0x2718640
-Instance::Values::~Values() {
-    /* XP2 assembly
-    0x2718640: push   rbx
-    0x2718641: mov    rbx,rdi
-    0x2718644: sub    rdi,0xffffffffffffff80
-    0x2718648: call   1f1d8b0 <std::__1::__vector_base<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::~__vector_base()@plt>
-    0x271864d: lea    rdi,[rbx+0x68]
-    0x2718651: call   1f1d8b0 <std::__1::__vector_base<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::~__vector_base()@plt>
-    0x2718656: lea    rdi,[rbx+0x50]
-    0x271865a: call   1f1d8b0 <std::__1::__vector_base<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::~__vector_base()@plt>
-    0x271865f: lea    rdi,[rbx+0x38]
-    0x2718663: call   1e518a0 <std::__1::__vector_base<GameAttribute, std::__1::allocator<GameAttribute> >::~__vector_base()@plt>
-    0x2718668: add    rbx,0x18
-    0x271866c: mov    rdi,rbx
-    0x271866f: pop    rbx
-    0x2718670: jmp    1f13690 <GameCore::City::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x2718640);
-}
-
-// XP2 pending 0x271b2a0
-Instance::Values & Instance::Values::operator=(const Instance::Values &) {
-    /* XP2 assembly
-    0x271b2a0: push   r14
-    0x271b2a2: push   rbx
-    0x271b2a3: push   rax
-    0x271b2a4: mov    rbx,rsi
-    0x271b2a7: mov    r14,rdi
-    0x271b2aa: mov    al,BYTE PTR [rbx+0x10]
-    0x271b2ad: mov    BYTE PTR [r14+0x10],al
-    0x271b2b1: movups xmm0,XMMWORD PTR [rbx]
-    0x271b2b4: movups XMMWORD PTR [r14],xmm0
-    0x271b2b8: lea    rdi,[r14+0x18]
-    0x271b2bc: lea    rsi,[rbx+0x18]
-    0x271b2c0: call   1ec40b0 <GameCore::City::Reflection::Variants1::operator=(GameCore::City::Reflection::Variants1 const&)@plt>
-    0x271b2c5: cmp    r14,rbx
-    0x271b2c8: je     271b2db
-    0x271b2ca: lea    rdi,[r14+0x38]
-    0x271b2ce: mov    rsi,QWORD PTR [rbx+0x38]
-    0x271b2d2: mov    rdx,QWORD PTR [rbx+0x40]
-    0x271b2d6: call   1f260e0 <std::__1::enable_if<__is_forward_iterator<GameAttribute*>::value&&is_constructible<GameAttribute, std::__1::iterator_traits<GameAttribute*>::reference>::value, void>::type std::__1::vector<GameAttribute, std::__1::allocator<GameAttribute> >::assign<GameAttribute*>(GameAttribute*, GameAttribute*)@plt>
-    0x271b2db: cmp    r14,rbx
-    0x271b2de: je     271b2f1
-    0x271b2e0: lea    rdi,[r14+0x50]
-    0x271b2e4: mov    rsi,QWORD PTR [rbx+0x50]
-    0x271b2e8: mov    rdx,QWORD PTR [rbx+0x58]
-    0x271b2ec: call   1e8a1b0 <std::__1::enable_if<__is_forward_iterator<GameCore::City::Instance::BuildingYields*>::value&&is_constructible<GameCore::City::Instance::BuildingYields, std::__1::iterator_traits<GameCore::City::Instance::BuildingYields*>::reference>::value, void>::type std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::assign<GameCore::City::Instance::BuildingYields*>(GameCore::City::Instance::BuildingYields*, GameCore::City::Instance::BuildingYields*)@plt>
-    0x271b2f1: cmp    r14,rbx
-    0x271b2f4: je     271b307
-    0x271b2f6: lea    rdi,[r14+0x68]
-    0x271b2fa: mov    rsi,QWORD PTR [rbx+0x68]
-    0x271b2fe: mov    rdx,QWORD PTR [rbx+0x70]
-    0x271b302: call   1e8a1b0 <std::__1::enable_if<__is_forward_iterator<GameCore::City::Instance::BuildingYields*>::value&&is_constructible<GameCore::City::Instance::BuildingYields, std::__1::iterator_traits<GameCore::City::Instance::BuildingYields*>::reference>::value, void>::type std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::assign<GameCore::City::Instance::BuildingYields*>(GameCore::City::Instance::BuildingYields*, GameCore::City::Instance::BuildingYields*)@plt>
-    0x271b307: cmp    r14,rbx
-    0x271b30a: je     271b326
-    0x271b30c: mov    rdi,r14
-    0x271b30f: sub    rdi,0xffffffffffffff80
-    0x271b313: mov    rsi,QWORD PTR [rbx+0x80]
-    0x271b31a: mov    rdx,QWORD PTR [rbx+0x88]
-    0x271b321: call   1e8a1b0 <std::__1::enable_if<__is_forward_iterator<GameCore::City::Instance::BuildingYields*>::value&&is_constructible<GameCore::City::Instance::BuildingYields, std::__1::iterator_traits<GameCore::City::Instance::BuildingYields*>::reference>::value, void>::type std::__1::vector<GameCore::City::Instance::BuildingYields, std::__1::allocator<GameCore::City::Instance::BuildingYields> >::assign<GameCore::City::Instance::BuildingYields*>(GameCore::City::Instance::BuildingYields*, GameCore::City::Instance::BuildingYields*)@plt>
-    0x271b326: mov    rax,r14
-    0x271b329: add    rsp,0x8
-    0x271b32d: pop    rbx
-    0x271b32e: pop    r14
-    0x271b330: ret
-    */
-    xp2::unimplemented(0x271b2a0);
 }
 
 } // namespace GameCore::Cache::City

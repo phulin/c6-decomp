@@ -5,25 +5,23 @@
 
 namespace GameCore::Cache::City {
 
+// Implicit special members.
+// Linux XP2 RVA 0x271b270
 class Citizens {
 public:
     using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
     using IntArray = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
 
+    // Implicit special members.
+    // Linux XP2 RVA 0x27106d0 0x2710740
     class Values {
     public:
-        // XP2 declaration 0x27106d0
-        Values();
-        // XP2 declaration 0x2710740
-        ~Values();
-    private:
         IntArray m_aiWorkingPlot;  // 0x0
         IntArray m_aiForcedWorkingPlot;  // 0x18
         BoolArray m_abFavoredYields;  // 0x30
         BoolArray m_abDisfavoredYields;  // 0x48
     };
 
-    // XP2 declaration 0x2710380
     Citizens(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x2710390
     void Initialize(const GameCore::City::Citizens * pkCityCitizens, bool bInitailizeChildObjects);
@@ -51,8 +49,6 @@ public:
     bool IsFavoredYield(GameCore::YieldTypes yield) const;
     // XP2 declaration 0x2710690
     bool IsDisfavoredYield(GameCore::YieldTypes yield) const;
-    // XP2 declaration 0x271b270
-    ~Citizens();
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
     Values m_kValues;  // 0x8

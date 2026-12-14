@@ -47,7 +47,6 @@ public:
     unsigned int CountFreePowerByPlots(FreePowerSourceFixedList & vFreePowerPlots) const;
     // DWARF: uint CountGeneratedPowerByPlots(GameCore::Cache::City::Power::GeneratedPowerSourceFixedList & vGeneratedPowerPlots) const;
     unsigned int CountGeneratedPowerByPlots(GeneratedPowerSourceFixedList & vGeneratedPowerPlots) const;
-    // XP2 declaration 0x271d0d0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     bool IsFullyPoweredByActiveProject() const;
     c6::FixedPointT<8> GetRequiredPower() const;

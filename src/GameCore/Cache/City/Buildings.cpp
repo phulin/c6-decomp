@@ -2,15 +2,8 @@
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x270dcd0
-Buildings::Buildings(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x270dcd0: mov    QWORD PTR [rdi],rsi
-    0x270dcd3: add    rdi,0x8
-    0x270dcd7: jmp    1f125a0 <GameCore::Cache::City::Buildings::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x270dcd0);
-}
+// Linux XP2 RVA 0x270dcd0
+Buildings::Buildings(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x270dce0
 void Buildings::Initialize(const GameCore::City::Buildings * pkCityBuildings, bool bInitailizeChildObjects) {
@@ -784,56 +777,6 @@ bool Buildings::GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Local
     0x270e483: ret
     */
     xp2::unimplemented(0x270e410);
-}
-
-// XP2 pending 0x271b290
-Buildings::~Buildings() {
-    /* XP2 assembly
-    0x271b290: add    rdi,0x8
-    0x271b294: jmp    1e115f0 <GameCore::Cache::City::Buildings::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x271b290);
-}
-
-// XP2 pending 0x270e490
-Buildings::Values::Values() {
-    /* XP2 assembly
-    0x270e490: push   r14
-    0x270e492: push   rbx
-    0x270e493: push   rax
-    0x270e494: mov    rbx,rdi
-    0x270e497: lea    r14,[rbx+0x8]
-    0x270e49b: mov    rdi,r14
-    0x270e49e: call   1ed74e0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x270e4a3: add    rbx,0x20
-    0x270e4a7: mov    rdi,rbx
-    0x270e4aa: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x270e4af: add    rsp,0x8
-    0x270e4b3: pop    rbx
-    0x270e4b4: pop    r14
-    0x270e4b6: ret
-    0x270e4b7: mov    rbx,rax
-    0x270e4ba: mov    rdi,r14
-    0x270e4bd: call   1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x270e4c2: mov    rdi,rbx
-    0x270e4c5: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x270e490);
-}
-
-// XP2 pending 0x270e540
-Buildings::Values::~Values() {
-    /* XP2 assembly
-    0x270e540: push   rbx
-    0x270e541: mov    rbx,rdi
-    0x270e544: lea    rdi,[rbx+0x20]
-    0x270e548: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x270e54d: add    rbx,0x8
-    0x270e551: mov    rdi,rbx
-    0x270e554: pop    rbx
-    0x270e555: jmp    1ec2be0 <Types::Vector<short, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x270e540);
 }
 
 } // namespace GameCore::Cache::City

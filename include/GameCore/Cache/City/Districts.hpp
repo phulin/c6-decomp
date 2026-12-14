@@ -14,9 +14,7 @@ public:
         GameCore::CityDistricts::Reflection::Variants1 m_kVariants;
     };
 
-    // XP2 declaration 0x2715630
     Districts(GameCore::Cache::City::Instance * pkParent);
-    // XP2 declaration 0x2715640
     ~Districts();
     // XP2 declaration 0x2715650
     void Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects);
@@ -29,7 +27,6 @@ public:
     void Update(const GameCore::City::Districts * pkCityDistricts, bool bUpdateChildObjects, bool bSyncCheck);
     // XP2 declaration 0x2715720
     void Update(const GameCore::Cache::District::EventStream::Entry & kEventEntry, bool bUpdateChildObjects);
-    // XP2 declaration 0x27157e0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     // XP2 declaration 0x2715800
     GameCore::Cache::District::Instance * Find(GameCore::IDType id) const;
@@ -52,7 +49,6 @@ public:
     // XP2 declaration 0x2715c80
     // DWARF: static void Check(const GameCore::City::Districts * pkCityDistricts, const GameCore::Cache::City::Districts::Values & kValues);
     static void Check(const GameCore::City::Districts * pkCityDistricts, const Values & kValues);
-    // XP2 declaration 0x277a700
     // DWARF: const GameCore::Cache::City::Districts::DistrictIDList & GetList() const;
     const DistrictIDList & GetList() const;
 private:

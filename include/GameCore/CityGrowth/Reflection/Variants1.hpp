@@ -5,11 +5,11 @@
 
 namespace GameCore::CityGrowth::Reflection {
 
+// Implicit special members.
+// Linux XP2 RVA 0x271a340
 class Variants1 {
 public:
     Variants1();
-    // XP2 declaration 0x271a340
-    GameCore::CityGrowth::Reflection::Variants1 & operator=(const GameCore::CityGrowth::Reflection::Variants1 &);
     int m_iTurnsUntilGrowth;  // 0x0
     int m_iTurnsUntilStarvation;  // 0x4
     c6::FixedPointT<8> m_xFoodSurplus;  // 0x8

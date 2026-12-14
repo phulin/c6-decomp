@@ -7,11 +7,11 @@ namespace GameCore::Cache::City {
 
 class Growth {
 public:
+    // Implicit special members.
+    // Linux XP2 RVA 0x271a200
     class Values {
     public:
         Values();
-        // XP2 declaration 0x271a200
-        Growth::Values & operator=(const Growth::Values &);
         GameCore::CityGrowth::Reflection::Variants1 m_kVariants;  // 0x0
     };
 
@@ -26,7 +26,6 @@ public:
     // XP2 declaration 0x2719ea0
     // DWARF: static void Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::Cache::City::Growth::Values & kValues);
     static void Check(const GameCore::City::Growth * pkCityGrowth, const Values & kValues);
-    // XP2 declaration 0x2719ed0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     GameCore::Cache::City::Instance * GetCity() const;
     int GetTurnsUntilGrowth() const;

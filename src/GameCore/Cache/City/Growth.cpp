@@ -1,4 +1,5 @@
 #include "GameCore/Cache/City/Growth.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
@@ -303,19 +304,10 @@ void Growth::Check(const GameCore::City::Growth * pkCityGrowth, const GameCore::
     xp2::unimplemented(0x2719ea0);
 }
 
-// XP2 pending 0x2719ed0
+// Linux XP2 RVA 0x2719ed0
 void Growth::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x2719ed0: push   rax
-    0x2719ed1: cmp    DWORD PTR [rsi+0xa0],0x3
-    0x2719ed8: jne    2719eea
-    0x2719eda: add    rsi,0xa4
-    0x2719ee1: add    rdi,0x8
-    0x2719ee5: call   1e5b760 <GameCore::Cache::City::Growth::Values::operator=(GameCore::Cache::City::Growth::Values const&)@plt>
-    0x2719eea: pop    rax
-    0x2719eeb: ret
-    */
-    xp2::unimplemented(0x2719ed0);
+    if (kEventData.m_kGrowth.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kGrowth.m_kValues;
 }
 
 // Linux XP2 RVA 0x2719ef0
@@ -601,18 +593,5 @@ int Growth::GetGrowthThreshold() const {
 
 // Linux XP2 RVA 0x2718070
 Growth::Values::Values() = default;
-
-// XP2 pending 0x271a200
-Growth::Values & Growth::Values::operator=(const Growth::Values &) {
-    /* XP2 assembly
-    0x271a200: push   rbx
-    0x271a201: mov    rbx,rdi
-    0x271a204: call   1ece2f0 <GameCore::CityGrowth::Reflection::Variants1::operator=(GameCore::CityGrowth::Reflection::Variants1 const&)@plt>
-    0x271a209: mov    rax,rbx
-    0x271a20c: pop    rbx
-    0x271a20d: ret
-    */
-    xp2::unimplemented(0x271a200);
-}
 
 } // namespace GameCore::Cache::City

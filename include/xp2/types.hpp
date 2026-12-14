@@ -3791,7 +3791,7 @@ class Variants1;
 
 namespace GameCore::CityTrade::Reflection {
 class CityRouteInfo1;
-struct Variants1 {};
+struct Variants1;
 }
 
 namespace GameCore::Combat {

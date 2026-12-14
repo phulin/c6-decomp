@@ -7,11 +7,11 @@ namespace GameCore::Cache::City {
 
 class Culture {
 public:
+    // Implicit special members.
+    // Linux XP2 RVA 0x2715580
     class Values {
     public:
         Values();
-        // XP2 declaration 0x2715580
-        Culture::Values & operator=(const Culture::Values &);
         GameCore::CityCulture::Reflection::Variants1 m_kVariants;  // 0x0
     };
 
@@ -26,7 +26,6 @@ public:
     // XP2 declaration 0x2715490
     // DWARF: static void Check(const GameCore::City::Culture * pkCityCulture, const GameCore::Cache::City::Culture::Values & kValues);
     static void Check(const GameCore::City::Culture * pkCityCulture, const Values & kValues);
-    // XP2 declaration 0x27154c0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     GameCore::Cache::City::Instance * GetCity() const;
     int GetTurnsUntilExpansion() const;

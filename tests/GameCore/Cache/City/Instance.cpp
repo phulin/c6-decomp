@@ -1,12 +1,9 @@
 #include "GameCore/Cache/City/Instance.hpp"
 
-// XP2 test 0x270bb30 Instance::GetComponentID
-// XP2 test 0x271a440 Instance::Instance
 // XP2 test 0x271a5f0 Instance::Initialize
 // XP2 test 0x271a7c0 Instance::Fill
 // XP2 test 0x271a830 Instance::Update
 // XP2 test 0x271aa30 Instance::Check
-// XP2 test 0x271aa80 Instance::Update
 // XP2 test 0x271ab50 Instance::Update
 // XP2 test 0x271ab70 Instance::Update
 // XP2 test 0x271ab90 Instance::Update
@@ -26,12 +23,3 @@
 // XP2 test 0x271b160 Instance::CanRaze
 // XP2 test 0x271b1b0 Instance::GetLastTransferType
 // XP2 test 0x271b1f0 Instance::GetJustConqueredFrom
-// XP2 test 0x271b340 Instance::GetLocation
-// XP2 test 0x27737e0 Instance::EditCityAi
-// XP2 test 0x27737f0 Instance::GetName
-// XP2 test 0x27739c0 Instance::GetX
-// XP2 test 0x27739d0 Instance::GetY
-// XP2 test 0x27c9ff0 Instance::~Instance
-// XP2 test 0x2718010 Values::Values
-// XP2 test 0x2718640 Values::~Values
-// XP2 test 0x271b2a0 Values::operator=

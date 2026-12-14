@@ -1,4 +1,5 @@
 #include "GameCore/Cache/City/Power.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 #include "c6/city_turn.hpp"
 
@@ -136,19 +137,10 @@ unsigned int Power::CountGeneratedPowerByPlots(GeneratedPowerSourceFixedList& pl
     return static_cast<unsigned int>(plots.size());
 }
 
-// XP2 pending 0x271d0d0
+// Linux XP2 RVA 0x271d0d0
 void Power::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x271d0d0: push   rax
-    0x271d0d1: cmp    DWORD PTR [rsi+0x388],0x3
-    0x271d0d8: jne    271d0ea
-    0x271d0da: add    rsi,0x390
-    0x271d0e1: add    rdi,0x8
-    0x271d0e5: call   1e8be00 <GameCore::Cache::City::Power::Values::operator=(GameCore::Cache::City::Power::Values const&)@plt>
-    0x271d0ea: pop    rax
-    0x271d0eb: ret
-    */
-    xp2::unimplemented(0x271d0d0);
+    if (kEventData.m_kPower.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kPower.m_kValues;
 }
 
 // Linux XP2 RVA 0x277e970

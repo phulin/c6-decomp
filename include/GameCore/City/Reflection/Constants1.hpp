@@ -1,15 +1,16 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/geometry.hpp"
 
 namespace GameCore::City::Reflection {
 
+// Implicit special members.
+// Linux XP2 RVA 0x2718050
 class Constants1 {
 public:
-    // XP2 declaration 0x2718050
-    Constants1();
     unsigned int m_id;  // 0x0
-    GameCore::PlotCoord m_kLocation;  // 0x4
+    c6::PlotCoord m_kLocation = c6::PlotCoord::Default();  // 0x4
     GameCore::PlayerTypes m_eOriginalOwner;  // 0xc
     bool m_bOriginalCapital;  // 0x10
 };

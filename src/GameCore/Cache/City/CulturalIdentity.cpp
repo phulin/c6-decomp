@@ -1,16 +1,10 @@
 #include "GameCore/Cache/City/CulturalIdentity.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x27121b0
-CulturalIdentity::CulturalIdentity(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x27121b0: mov    QWORD PTR [rdi],rsi
-    0x27121b3: add    rdi,0x8
-    0x27121b7: jmp    1e32d00 <GameCore::Cache::City::CulturalIdentity::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x27121b0);
-}
+// Linux XP2 RVA 0x27121b0
+CulturalIdentity::CulturalIdentity(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x27121c0
 void CulturalIdentity::Initialize(const GameCore::City::CulturalIdentity * pkCulturalIdentity, bool bInitailizeChildObjects) {
@@ -534,19 +528,10 @@ void CulturalIdentity::Check(const GameCore::City::CulturalIdentity * pkCultural
     xp2::unimplemented(0x2712970);
 }
 
-// XP2 pending 0x27129c0
+// Linux XP2 RVA 0x27129c0
 void CulturalIdentity::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27129c0: push   rax
-    0x27129c1: cmp    DWORD PTR [rsi+0x2a0],0x3
-    0x27129c8: jne    27129da
-    0x27129ca: add    rsi,0x2a8
-    0x27129d1: add    rdi,0x8
-    0x27129d5: call   1e5d080 <GameCore::Cache::City::CulturalIdentity::Values::operator=(GameCore::Cache::City::CulturalIdentity::Values const&)@plt>
-    0x27129da: pop    rax
-    0x27129db: ret
-    */
-    xp2::unimplemented(0x27129c0);
+    if (kEventData.m_kCulturalIdentity.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kCulturalIdentity.m_kValues;
 }
 
 // Linux XP2 RVA 0x27129e0
@@ -774,49 +759,24 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyOwnedGreatWor
     xp2::unimplemented(0x2712b90);
 }
 
-// XP2 pending 0x2712c10
+// Linux XP2 RVA 0x2712c10
 const CulturalIdentity::CityIdentityPressureList & CulturalIdentity::GetCityIdentityPressures() const {
-    /* XP2 assembly
-    0x2712c10: lea    rax,[rdi+0x38]
-    0x2712c14: ret
-    */
-    xp2::unimplemented(0x2712c10);
+    return m_kValues.m_aCityIdentityPressures;
 }
 
-// XP2 pending 0x2712c20
+// Linux XP2 RVA 0x2712c20
 const CulturalIdentity::GovernorIdentityPressureList & CulturalIdentity::GetGovernorIdentityPressures() const {
-    /* XP2 assembly
-    0x2712c20: lea    rax,[rdi+0x58]
-    0x2712c24: ret
-    */
-    xp2::unimplemented(0x2712c20);
+    return m_kValues.m_aGovernorIdentityPressures;
 }
 
-// XP2 pending 0x2712c30
+// Linux XP2 RVA 0x2712c30
 const CulturalIdentity::GreatWorkIdentityPressureList & CulturalIdentity::GetGreatWorkIdentityPressures() const {
-    /* XP2 assembly
-    0x2712c30: lea    rax,[rdi+0x78]
-    0x2712c34: ret
-    */
-    xp2::unimplemented(0x2712c30);
+    return m_kValues.m_aGreatWorkIdentityPressures;
 }
 
-// XP2 pending 0x2712c40
+// Linux XP2 RVA 0x2712c40
 const CulturalIdentity::PlayerIdentityPresenceList & CulturalIdentity::GetPlayerIdentitiesInCity() const {
-    /* XP2 assembly
-    0x2712c40: lea    rax,[rdi+0x18]
-    0x2712c44: ret
-    */
-    xp2::unimplemented(0x2712c40);
-}
-
-// XP2 pending 0x271b240
-CulturalIdentity::~CulturalIdentity() {
-    /* XP2 assembly
-    0x271b240: add    rdi,0x8
-    0x271b244: jmp    1e342c0 <GameCore::Cache::City::CulturalIdentity::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x271b240);
+    return m_kValues.m_aPlayerIdentitiesPresent;
 }
 
 // Linux XP2 RVA 0x2779510
@@ -1053,18 +1013,9 @@ GameCore::FixedPoint CulturalIdentity::GetMaxLoyalty() const {
     xp2::unimplemented(0x2779850);
 }
 
-// XP2 pending 0x27798f0
-GameCore::FixedPoint CulturalIdentity::GetLoyalty() const {
-    /* XP2 assembly
-    0x27798f0: push   rbx
-    0x27798f1: mov    rbx,rdi
-    0x27798f4: add    rsi,0x8
-    0x27798f8: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x27798fd: mov    rax,rbx
-    0x2779900: pop    rbx
-    0x2779901: ret
-    */
-    xp2::unimplemented(0x27798f0);
+// Linux XP2 RVA 0x27798f0
+c6::FixedPointT<8> CulturalIdentity::GetLoyalty() const {
+    return m_kValues.m_xLoyalty;
 }
 
 // XP2 pending 0x2779930
@@ -1098,188 +1049,6 @@ GameCore::LoyaltyLevels CulturalIdentity::GetLoyaltyLevel() const {
     0x2779b26: ret
     */
     xp2::unimplemented(0x2779b20);
-}
-
-// XP2 pending 0x2712c50
-CulturalIdentity::Values::Values() {
-    /* XP2 assembly
-    0x2712c50: push   r15
-    0x2712c52: push   r14
-    0x2712c54: push   r12
-    0x2712c56: push   rbx
-    0x2712c57: push   rax
-    0x2712c58: mov    rbx,rdi
-    0x2712c5b: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712c60: lea    rdi,[rbx+0x4]
-    0x2712c64: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712c69: lea    rdi,[rbx+0x8]
-    0x2712c6d: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712c72: lea    rdi,[rbx+0xc]
-    0x2712c76: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712c7b: lea    r14,[rbx+0x10]
-    0x2712c7f: mov    rdi,r14
-    0x2712c82: call   1e80c40 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence, eastl::allocator>::vector()@plt>
-    0x2712c87: lea    r15,[rbx+0x30]
-    0x2712c8b: mov    rdi,r15
-    0x2712c8e: call   1f157c0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure, eastl::allocator>::vector()@plt>
-    0x2712c93: lea    r12,[rbx+0x50]
-    0x2712c97: mov    rdi,r12
-    0x2712c9a: call   1ea8720 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure, eastl::allocator>::vector()@plt>
-    0x2712c9f: lea    rdi,[rbx+0x70]
-    0x2712ca3: call   1e3b4c0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure, eastl::allocator>::vector()@plt>
-    0x2712ca8: lea    rdi,[rbx+0x90]
-    0x2712caf: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712cb4: lea    rdi,[rbx+0x94]
-    0x2712cbb: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712cc0: lea    rdi,[rbx+0x98]
-    0x2712cc7: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712ccc: lea    rdi,[rbx+0x9c]
-    0x2712cd3: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712cd8: lea    rdi,[rbx+0xa0]
-    0x2712cdf: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712ce4: lea    rdi,[rbx+0xa4]
-    0x2712ceb: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712cf0: lea    rdi,[rbx+0xa8]
-    0x2712cf7: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712cfc: lea    rdi,[rbx+0xac]
-    0x2712d03: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d08: lea    rdi,[rbx+0xb0]
-    0x2712d0f: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d14: lea    rdi,[rbx+0xb4]
-    0x2712d1b: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d20: lea    rdi,[rbx+0xb8]
-    0x2712d27: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d2c: lea    rdi,[rbx+0xbc]
-    0x2712d33: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d38: lea    rdi,[rbx+0xc0]
-    0x2712d3f: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d44: add    rbx,0xc4
-    0x2712d4b: mov    rdi,rbx
-    0x2712d4e: add    rsp,0x8
-    0x2712d52: pop    rbx
-    0x2712d53: pop    r12
-    0x2712d55: pop    r14
-    0x2712d57: pop    r15
-    0x2712d59: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    0x2712d5e: mov    rbx,rax
-    0x2712d61: mov    rdi,r12
-    0x2712d64: call   1ed84d0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure, eastl::allocator>::~vector()@plt>
-    0x2712d69: jmp    2712d6e
-    0x2712d6b: mov    rbx,rax
-    0x2712d6e: mov    rdi,r15
-    0x2712d71: call   1f61dc0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure, eastl::allocator>::~vector()@plt>
-    0x2712d76: jmp    2712d7b
-    0x2712d78: mov    rbx,rax
-    0x2712d7b: mov    rdi,r14
-    0x2712d7e: call   1eccfc0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence, eastl::allocator>::~vector()@plt>
-    0x2712d83: mov    rdi,rbx
-    0x2712d86: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2712c50);
-}
-
-// XP2 pending 0x2712d90
-CulturalIdentity::Values & CulturalIdentity::Values::operator=(const CulturalIdentity::Values &) {
-    /* XP2 assembly
-    0x2712d90: push   r14
-    0x2712d92: push   rbx
-    0x2712d93: push   rax
-    0x2712d94: mov    r14,rsi
-    0x2712d97: mov    rbx,rdi
-    0x2712d9a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712d9f: lea    rdi,[rbx+0x4]
-    0x2712da3: lea    rsi,[r14+0x4]
-    0x2712da7: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712dac: lea    rdi,[rbx+0x8]
-    0x2712db0: lea    rsi,[r14+0x8]
-    0x2712db4: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712db9: lea    rdi,[rbx+0xc]
-    0x2712dbd: lea    rsi,[r14+0xc]
-    0x2712dc1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712dc6: lea    rdi,[rbx+0x10]
-    0x2712dca: lea    rsi,[r14+0x10]
-    0x2712dce: call   1ef45e0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence, eastl::allocator>::operator=(eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence, eastl::allocator> const&)@plt>
-    0x2712dd3: lea    rdi,[rbx+0x30]
-    0x2712dd7: lea    rsi,[r14+0x30]
-    0x2712ddb: call   1f34d90 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure, eastl::allocator>::operator=(eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure, eastl::allocator> const&)@plt>
-    0x2712de0: lea    rdi,[rbx+0x50]
-    0x2712de4: lea    rsi,[r14+0x50]
-    0x2712de8: call   1e9c9d0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure, eastl::allocator>::operator=(eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure, eastl::allocator> const&)@plt>
-    0x2712ded: lea    rdi,[rbx+0x70]
-    0x2712df1: lea    rsi,[r14+0x70]
-    0x2712df5: call   1e07dd0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure, eastl::allocator>::operator=(eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure, eastl::allocator> const&)@plt>
-    0x2712dfa: lea    rdi,[rbx+0x90]
-    0x2712e01: lea    rsi,[r14+0x90]
-    0x2712e08: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e0d: lea    rdi,[rbx+0x94]
-    0x2712e14: lea    rsi,[r14+0x94]
-    0x2712e1b: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e20: lea    rdi,[rbx+0x98]
-    0x2712e27: lea    rsi,[r14+0x98]
-    0x2712e2e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e33: lea    rdi,[rbx+0x9c]
-    0x2712e3a: lea    rsi,[r14+0x9c]
-    0x2712e41: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e46: lea    rdi,[rbx+0xa0]
-    0x2712e4d: lea    rsi,[r14+0xa0]
-    0x2712e54: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e59: lea    rdi,[rbx+0xa4]
-    0x2712e60: lea    rsi,[r14+0xa4]
-    0x2712e67: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e6c: lea    rdi,[rbx+0xa8]
-    0x2712e73: lea    rsi,[r14+0xa8]
-    0x2712e7a: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e7f: lea    rdi,[rbx+0xac]
-    0x2712e86: lea    rsi,[r14+0xac]
-    0x2712e8d: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712e92: lea    rdi,[rbx+0xb0]
-    0x2712e99: lea    rsi,[r14+0xb0]
-    0x2712ea0: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712ea5: lea    rdi,[rbx+0xb4]
-    0x2712eac: lea    rsi,[r14+0xb4]
-    0x2712eb3: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712eb8: lea    rdi,[rbx+0xb8]
-    0x2712ebf: lea    rsi,[r14+0xb8]
-    0x2712ec6: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712ecb: lea    rdi,[rbx+0xbc]
-    0x2712ed2: lea    rsi,[r14+0xbc]
-    0x2712ed9: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712ede: lea    rdi,[rbx+0xc0]
-    0x2712ee5: lea    rsi,[r14+0xc0]
-    0x2712eec: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712ef1: lea    rdi,[rbx+0xc4]
-    0x2712ef8: lea    rsi,[r14+0xc4]
-    0x2712eff: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2712f04: movups xmm0,XMMWORD PTR [r14+0xc8]
-    0x2712f0c: movups XMMWORD PTR [rbx+0xc8],xmm0
-    0x2712f13: mov    rax,QWORD PTR [r14+0xd8]
-    0x2712f1a: mov    QWORD PTR [rbx+0xd8],rax
-    0x2712f21: mov    rax,rbx
-    0x2712f24: add    rsp,0x8
-    0x2712f28: pop    rbx
-    0x2712f29: pop    r14
-    0x2712f2b: ret
-    */
-    xp2::unimplemented(0x2712d90);
-}
-
-// XP2 pending 0x2712f30
-CulturalIdentity::Values::~Values() {
-    /* XP2 assembly
-    0x2712f30: push   rbx
-    0x2712f31: mov    rbx,rdi
-    0x2712f34: lea    rdi,[rbx+0x70]
-    0x2712f38: call   1f3ac40 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure, eastl::allocator>::~vector()@plt>
-    0x2712f3d: lea    rdi,[rbx+0x50]
-    0x2712f41: call   1ed84d0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure, eastl::allocator>::~vector()@plt>
-    0x2712f46: lea    rdi,[rbx+0x30]
-    0x2712f4a: call   1f61dc0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure, eastl::allocator>::~vector()@plt>
-    0x2712f4f: add    rbx,0x10
-    0x2712f53: mov    rdi,rbx
-    0x2712f56: pop    rbx
-    0x2712f57: jmp    1eccfc0 <eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x2712f30);
 }
 
 } // namespace GameCore::Cache::City

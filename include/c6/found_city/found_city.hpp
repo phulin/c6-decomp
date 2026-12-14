@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/found_city/building_yield_row.hpp"
 
 #include "c6/auto_archive.hpp"
 #include "c6/city_turn.hpp"
@@ -200,11 +201,6 @@ public:
     AutoVariableString toString() const;
 };
 
-struct BuildingYieldRow {
-    Id building;
-    std::vector<Id> amounts_q8;
-};
-
 [[nodiscard]] bool IsGameStateLocked(const initialization::Initializer&);
 
 // Addresses must remain stable. The city turn, identity and religion components
@@ -398,7 +394,7 @@ struct Record : CInstance {
     void ChangeAmenitiesFromStartingEra(Id delta);
 
 public:
-    class BuildingYields;
+    using BuildingYields = BuildingYieldRow;
     // XP2 declaration 0x1fcd170
     const GameCore::AI::CityBuild & GetCityBuildAI() const;
     // XP2 declaration 0x1fe4b70
@@ -696,25 +692,6 @@ public:
     // XP2 declaration 0x2d9e6f0
     static bool MakeRequest(const GameCore::Player::UnitID kWho, GameCore::Unit::Operations::Request * pkRequest);
     ~FoundCity() override;
-};
-
-} // namespace c6::found_city
-
-namespace c6::found_city {
-
-class Record::BuildingYields {
-public:
-    // XP2 declaration 0x2718770
-    ~BuildingYields();
-    // XP2 declaration 0x271bc90
-    Record::BuildingYields & Assign(const Record::BuildingYields &);
-    // XP2 declaration 0x271bcb0
-    BuildingYields(const Record::BuildingYields &);
-    // XP2 declaration 0x28b8980
-    BuildingYields();
-private:
-    GameCore::BuildingTypes m_eBuildingType;  // 0x0
-    xp2::Type<"GameCore::YieldIndexList<GameCore::FixedPoint>"> m_axYields;  // 0x8
 };
 
 } // namespace c6::found_city

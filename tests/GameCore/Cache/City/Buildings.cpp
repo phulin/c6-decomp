@@ -1,6 +1,5 @@
 #include "GameCore/Cache/City/Buildings.hpp"
 
-// XP2 test 0x270dcd0 Buildings::Buildings
 // XP2 test 0x270dce0 Buildings::Initialize
 // XP2 test 0x270dcf0 Buildings::Update
 // XP2 test 0x270dd20 Buildings::Check
@@ -23,6 +22,3 @@
 // XP2 test 0x270e380 Buildings::GetBuildingTourismFromGreatWorks
 // XP2 test 0x270e400 Buildings::GetBuildingMaintenance
 // XP2 test 0x270e410 Buildings::GetBuildingNameOverride
-// XP2 test 0x271b290 Buildings::~Buildings
-// XP2 test 0x270e490 Values::Values
-// XP2 test 0x270e540 Values::~Values

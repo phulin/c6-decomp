@@ -1,25 +1,10 @@
 #include "GameCore/Cache/City/Religion.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x271b260
-Religion::~Religion() {
-    /* XP2 assembly
-    0x271b260: add    rdi,0x8
-    0x271b264: jmp    1e435d0 <GameCore::Cache::City::Religion::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x271b260);
-}
-
-// XP2 pending 0x271f670
-Religion::Religion(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x271f670: mov    QWORD PTR [rdi],rsi
-    0x271f673: add    rdi,0x8
-    0x271f677: jmp    1f36db0 <GameCore::Cache::City::Religion::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x271f670);
-}
+// Linux XP2 RVA 0x271f670
+Religion::Religion(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x271f680
 void Religion::Initialize(const GameCore::City::Religion * pkCityReligion, bool bInitailizeChildObjects) {
@@ -213,19 +198,10 @@ void Religion::Check(const GameCore::City::Religion * pkCityReligion, const Game
     xp2::unimplemented(0x271f890);
 }
 
-// XP2 pending 0x271f8e0
+// Linux XP2 RVA 0x271f8e0
 void Religion::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x271f8e0: push   rax
-    0x271f8e1: cmp    DWORD PTR [rsi+0x168],0x3
-    0x271f8e8: jne    271f8fa
-    0x271f8ea: add    rsi,0x170
-    0x271f8f1: add    rdi,0x8
-    0x271f8f5: call   1e91a30 <GameCore::Cache::City::Religion::Values::operator=(GameCore::Cache::City::Religion::Values const&)@plt>
-    0x271f8fa: pop    rax
-    0x271f8fb: ret
-    */
-    xp2::unimplemented(0x271f8e0);
+    if (kEventData.m_kReligion.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kReligion.m_kValues;
 }
 
 // Linux XP2 RVA 0x271f900
@@ -243,15 +219,9 @@ GameCore::BeliefTypes Religion::GetActivePantheon() const {
     return m_kValues.m_kVariants.m_eActivePantheon;
 }
 
-// XP2 pending 0x271f930
+// Linux XP2 RVA 0x271f930
 void Religion::GetReligionsInCity(Religion::ReligionInCityVector & kReligionsInCity) const {
-    /* XP2 assembly
-    0x271f930: lea    rax,[rdi+0x20]
-    0x271f934: mov    rdi,rsi
-    0x271f937: mov    rsi,rax
-    0x271f93a: jmp    1f60c20 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::operator=(eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator> const&)@plt>
-    */
-    xp2::unimplemented(0x271f930);
+    kReligionsInCity = m_kValues.m_vkReligionsInCity;
 }
 
 // XP2 pending 0x271f940
@@ -370,80 +340,9 @@ int Religion::GetTurnsToNextReligion() const {
     return m_kValues.m_kVariants.m_iTurnsToNextReligion;
 }
 
-// XP2 pending 0x271fa70
+// Linux XP2 RVA 0x271fa70
 const Religion::CityReligiousPressureVector & Religion::GetReligiousPressureSources() const {
-    /* XP2 assembly
-    0x271fa70: lea    rax,[rdi+0x40]
-    0x271fa74: ret
-    */
-    xp2::unimplemented(0x271fa70);
-}
-
-// XP2 pending 0x27180e0
-Religion::Values::Values() {
-    /* XP2 assembly
-    0x27180e0: push   r14
-    0x27180e2: push   rbx
-    0x27180e3: push   rax
-    0x27180e4: mov    rbx,rdi
-    0x27180e7: call   1f339c0 <GameCore::CityReligion::Reflection::Variants1::Variants1()@plt>
-    0x27180ec: lea    r14,[rbx+0x18]
-    0x27180f0: mov    rdi,r14
-    0x27180f3: call   1eb3b80 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::vector()@plt>
-    0x27180f8: add    rbx,0x38
-    0x27180fc: mov    rdi,rbx
-    0x27180ff: call   1f5f350 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::vector()@plt>
-    0x2718104: add    rsp,0x8
-    0x2718108: pop    rbx
-    0x2718109: pop    r14
-    0x271810b: ret
-    0x271810c: mov    rbx,rax
-    0x271810f: mov    rdi,r14
-    0x2718112: call   1e9ebd0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::~vector()@plt>
-    0x2718117: mov    rdi,rbx
-    0x271811a: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27180e0);
-}
-
-// XP2 pending 0x27185c0
-Religion::Values::~Values() {
-    /* XP2 assembly
-    0x27185c0: push   rbx
-    0x27185c1: mov    rbx,rdi
-    0x27185c4: lea    rdi,[rbx+0x38]
-    0x27185c8: call   1ea2ac0 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::~vector()@plt>
-    0x27185cd: add    rbx,0x18
-    0x27185d1: mov    rdi,rbx
-    0x27185d4: pop    rbx
-    0x27185d5: jmp    1e9ebd0 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x27185c0);
-}
-
-// XP2 pending 0x271fa80
-Religion::Values & Religion::Values::operator=(const Religion::Values &) {
-    /* XP2 assembly
-    0x271fa80: push   r14
-    0x271fa82: push   rbx
-    0x271fa83: push   rax
-    0x271fa84: mov    rbx,rsi
-    0x271fa87: mov    r14,rdi
-    0x271fa8a: call   1fa40b0 <GameCore::CityReligion::Reflection::Variants1::operator=(GameCore::CityReligion::Reflection::Variants1 const&)@plt>
-    0x271fa8f: lea    rdi,[r14+0x18]
-    0x271fa93: lea    rsi,[rbx+0x18]
-    0x271fa97: call   1f60c20 <eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator>::operator=(eastl::vector<GameCore::CityReligion::Reflection::ReligionInCity1, eastl::allocator> const&)@plt>
-    0x271fa9c: lea    rdi,[r14+0x38]
-    0x271faa0: add    rbx,0x38
-    0x271faa4: mov    rsi,rbx
-    0x271faa7: call   1dffe00 <eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator>::operator=(eastl::vector<GameCore::CityReligion::Reflection::CityReligiousPressure, eastl::allocator> const&)@plt>
-    0x271faac: mov    rax,r14
-    0x271faaf: add    rsp,0x8
-    0x271fab3: pop    rbx
-    0x271fab4: pop    r14
-    0x271fab6: ret
-    */
-    xp2::unimplemented(0x271fa80);
+    return m_kValues.m_vkReligiousPressureSources;
 }
 
 } // namespace GameCore::Cache::City

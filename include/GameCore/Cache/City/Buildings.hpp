@@ -5,27 +5,29 @@
 #include "xp2/types.hpp"
 #include "Types/Vector.hpp"
 
+namespace GameCore::CityBuildings::Reflection {
+struct Variants1 {};
+}
+
 namespace GameCore::Cache::City {
 
+// Implicit special members.
+// Linux XP2 RVA 0x271b290
 class Buildings {
 public:
     using BoolArray = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingLocationArray = ::Types::Vector<short, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingTypeArray = ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0>>;
 
+    // Implicit special members.
+    // Linux XP2 RVA 0x270e490 0x270e540
     class Values {
     public:
-        // XP2 declaration 0x270e490
-        Values();
-        // XP2 declaration 0x270e540
-        ~Values();
-    private:
-        xp2::Type<"GameCore::CityBuildings::Reflection::Variants1"> m_kVariants;  // 0x0
+        GameCore::CityBuildings::Reflection::Variants1 m_kVariants;  // 0x0
         BuildingLocationArray m_aiBuildingLoc;  // 0x8
         BoolArray m_abPillaged;  // 0x20
     };
 
-    // XP2 declaration 0x270dcd0
     Buildings(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x270dce0
     void Initialize(const GameCore::City::Buildings * pkCityBuildings, bool bInitailizeChildObjects);
@@ -78,8 +80,6 @@ public:
     // XP2 declaration 0x270e410
     // DWARF: bool GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const;
     bool GetBuildingNameOverride(GameCore::BuildingTypes eBuilding, Localization::String & OutNameLocString) const;
-    // XP2 declaration 0x271b290
-    ~Buildings();
 private:
     GameCore::Cache::City::Instance * m_pkParent;  // 0x0
     Values m_kValues;  // 0x8

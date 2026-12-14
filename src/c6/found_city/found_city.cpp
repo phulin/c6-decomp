@@ -2339,53 +2339,6 @@ FAutoArchive& Record::GetAutoArchive() {
     return archive;
 }
 
-// XP2 pending 0x2718770
-Record::BuildingYields::~BuildingYields() {
-    /* XP2 assembly
-    0x2718770: add    rdi,0x8
-    0x2718774: jmp    1fa1050 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::~IndexList()@plt>
-    */
-    ::xp2::unimplemented(0x2718770);
-}
-
-// XP2 pending 0x271bc90
-Record::BuildingYields & Record::BuildingYields::Assign(const Record::BuildingYields &) {
-    /* XP2 assembly
-    0x271bc90: push   rbx
-    0x271bc91: mov    rbx,rdi
-    0x271bc94: mov    eax,DWORD PTR [rsi]
-    0x271bc96: mov    DWORD PTR [rbx],eax
-    0x271bc98: lea    rdi,[rbx+0x8]
-    0x271bc9c: add    rsi,0x8
-    0x271bca0: call   1ec6b90 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::operator=(GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    0x271bca5: mov    rax,rbx
-    0x271bca8: pop    rbx
-    0x271bca9: ret
-    */
-    ::xp2::unimplemented(0x271bc90);
-}
-
-// XP2 pending 0x271bcb0
-Record::BuildingYields::BuildingYields(const Record::BuildingYields &) {
-    /* XP2 assembly
-    0x271bcb0: mov    eax,DWORD PTR [rsi]
-    0x271bcb2: mov    DWORD PTR [rdi],eax
-    0x271bcb4: add    rdi,0x8
-    0x271bcb8: add    rsi,0x8
-    0x271bcbc: jmp    1e1b8a0 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList(GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> const&)@plt>
-    */
-    ::xp2::unimplemented(0x271bcb0);
-}
-
-// XP2 pending 0x28b8980
-Record::BuildingYields::BuildingYields() {
-    /* XP2 assembly
-    0x28b8980: add    rdi,0x8
-    0x28b8984: jmp    1f4cf00 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::IndexList()@plt>
-    */
-    ::xp2::unimplemented(0x28b8980);
-}
-
 } // namespace c6::found_city
 
 namespace c6::found_city {

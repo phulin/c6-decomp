@@ -2290,10 +2290,6 @@ int main() {
 // XP2 test 0x2898500 Instance::RestoreVisualState
 // XP2 test 0x2898630 Instance::RestoreVisibility
 // XP2 test 0x2898780 Instance::PostAutoArchiveCreate
-// XP2 test 0x2718770 BuildingYields::~BuildingYields
-// XP2 test 0x271bc90 BuildingYields::operator=
-// XP2 test 0x271bcb0 BuildingYields::BuildingYields
-// XP2 test 0x28b8980 BuildingYields::BuildingYields
 
 // XP2 test 0x263d9b0 Parameters::Parameters
 // XP2 test 0x28bcf00 Parameters::Parameters

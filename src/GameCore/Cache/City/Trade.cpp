@@ -1,25 +1,10 @@
 #include "GameCore/Cache/City/Trade.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x271b250
-Trade::~Trade() {
-    /* XP2 assembly
-    0x271b250: add    rdi,0x8
-    0x271b254: jmp    1e09c00 <GameCore::Cache::City::Trade::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x271b250);
-}
-
-// XP2 pending 0x2720c30
-Trade::Trade(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2720c30: mov    QWORD PTR [rdi],rsi
-    0x2720c33: add    rdi,0x8
-    0x2720c37: jmp    1f6fd10 <GameCore::Cache::City::Trade::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x2720c30);
-}
+// Linux XP2 RVA 0x2720c30
+Trade::Trade(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2720c40
 void Trade::Initialize(const GameCore::City::Trade * pkCityTrade, bool bInitailizeChildObjects) {
@@ -199,19 +184,10 @@ void Trade::Check(const GameCore::City::Trade * pkCityTrade, const Trade::Values
     xp2::unimplemented(0x2720e10);
 }
 
-// XP2 pending 0x2720e60
+// Linux XP2 RVA 0x2720e60
 void Trade::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x2720e60: push   rax
-    0x2720e61: cmp    DWORD PTR [rsi+0x1d8],0x3
-    0x2720e68: jne    2720e7a
-    0x2720e6a: add    rsi,0x1e0
-    0x2720e71: add    rdi,0x8
-    0x2720e75: call   1f9f0d0 <GameCore::Cache::City::Trade::Values::operator=(GameCore::Cache::City::Trade::Values const&)@plt>
-    0x2720e7a: pop    rax
-    0x2720e7b: ret
-    */
-    xp2::unimplemented(0x2720e60);
+    if (kEventData.m_kTrade.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kTrade.m_kValues;
 }
 
 // XP2 pending 0x2720ec0
@@ -300,144 +276,30 @@ GameCore::Cache::City::Instance * Trade::GetCity() const {
     return m_pkParent;
 }
 
-// XP2 pending 0x2720fc0
+// Linux XP2 RVA 0x2720fc0
 bool Trade::HasActiveTradingPost(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2720fc0: push   rax
-    0x2720fc1: add    rdi,0x8
-    0x2720fc5: movsxd rsi,esi
-    0x2720fc8: call   1fb47b0 <Types::StaticArray<bool, 64ul>::operator[](unsigned long) const@plt>
-    0x2720fcd: mov    al,BYTE PTR [rax]
-    0x2720fcf: pop    rcx
-    0x2720fd0: ret
-    */
-    xp2::unimplemented(0x2720fc0);
+    return m_kValues.m_kVariants.m_bActiveTradingPosts[static_cast<int>(ePlayer)];
 }
 
-// XP2 pending 0x2720fe0
+// Linux XP2 RVA 0x2720fe0
 bool Trade::HasInactiveTradingPost(GameCore::PlayerTypes ePlayer) const {
-    /* XP2 assembly
-    0x2720fe0: push   rax
-    0x2720fe1: add    rdi,0x48
-    0x2720fe5: movsxd rsi,esi
-    0x2720fe8: call   1fb47b0 <Types::StaticArray<bool, 64ul>::operator[](unsigned long) const@plt>
-    0x2720fed: mov    al,BYTE PTR [rax]
-    0x2720fef: pop    rcx
-    0x2720ff0: ret
-    */
-    xp2::unimplemented(0x2720fe0);
+    return m_kValues.m_kVariants.m_bInactiveTradingPosts[static_cast<int>(ePlayer)];
 }
 
-// XP2 pending 0x2721000
+// Linux XP2 RVA 0x2721000
 void Trade::GetOutgoingRoutes(Trade::RoutesVector & kRoutes) const {
-    /* XP2 assembly
-    0x2721000: lea    rax,[rdi+0x88]
-    0x2721007: mov    rdi,rsi
-    0x272100a: mov    rsi,rax
-    0x272100d: jmp    1ea84f0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::operator=(eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator> const&)@plt>
-    */
-    xp2::unimplemented(0x2721000);
+    kRoutes = m_kValues.m_kOutgoingRoutes;
 }
 
-// XP2 pending 0x2721020
+// Linux XP2 RVA 0x2721020
 void Trade::GetIncomingRoutes(Trade::RoutesVector & kRoutes) const {
-    /* XP2 assembly
-    0x2721020: lea    rax,[rdi+0xa8]
-    0x2721027: mov    rdi,rsi
-    0x272102a: mov    rsi,rax
-    0x272102d: jmp    1ea84f0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::operator=(eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator> const&)@plt>
-    */
-    xp2::unimplemented(0x2721020);
+    kRoutes = m_kValues.m_kIncomingRoutes;
 }
 
-// XP2 pending 0x2718500
-Trade::Values::~Values() {
-    /* XP2 assembly
-    0x2718500: push   rbx
-    0x2718501: mov    rbx,rdi
-    0x2718504: lea    rdi,[rbx+0xa0]
-    0x271850b: call   1f80190 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::~vector()@plt>
-    0x2718510: sub    rbx,0xffffffffffffff80
-    0x2718514: mov    rdi,rbx
-    0x2718517: pop    rbx
-    0x2718518: jmp    1f80190 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x2718500);
-}
-
-// XP2 pending 0x2720bc0
+// Linux XP2 RVA 0x2720bc0
 Trade::Values::Values() {
-    /* XP2 assembly
-    0x2720bc0: push   r14
-    0x2720bc2: push   rbx
-    0x2720bc3: push   rax
-    0x2720bc4: mov    rbx,rdi
-    0x2720bc7: mov    r14,rbx
-    0x2720bca: sub    r14,0xffffffffffffff80
-    0x2720bce: mov    rdi,r14
-    0x2720bd1: call   1f18be0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::vector()@plt>
-    0x2720bd6: lea    rdi,[rbx+0xa0]
-    0x2720bdd: call   1f18be0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::vector()@plt>
-    0x2720be2: mov    BYTE PTR [rsp+0x7],0x0
-    0x2720be7: lea    rsi,[rsp+0x7]
-    0x2720bec: mov    rdi,rbx
-    0x2720bef: call   1ece060 <Types::StaticArray<bool, 64ul>::fill(bool const&)@plt>
-    0x2720bf4: add    rbx,0x40
-    0x2720bf8: mov    BYTE PTR [rsp+0x6],0x0
-    0x2720bfd: lea    rsi,[rsp+0x6]
-    0x2720c02: mov    rdi,rbx
-    0x2720c05: call   1ece060 <Types::StaticArray<bool, 64ul>::fill(bool const&)@plt>
-    0x2720c0a: add    rsp,0x8
-    0x2720c0e: pop    rbx
-    0x2720c0f: pop    r14
-    0x2720c11: ret
-    0x2720c12: mov    rbx,rax
-    0x2720c15: mov    rdi,r14
-    0x2720c18: call   1f80190 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::~vector()@plt>
-    0x2720c1d: mov    rdi,rbx
-    0x2720c20: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2720bc0);
-}
-
-// XP2 pending 0x2721250
-Trade::Values & Trade::Values::operator=(const Trade::Values &) {
-    /* XP2 assembly
-    0x2721250: push   r14
-    0x2721252: push   rbx
-    0x2721253: push   rax
-    0x2721254: mov    rbx,rsi
-    0x2721257: mov    r14,rdi
-    0x272125a: movups xmm0,XMMWORD PTR [rbx+0x70]
-    0x272125e: movups XMMWORD PTR [r14+0x70],xmm0
-    0x2721263: movups xmm0,XMMWORD PTR [rbx+0x60]
-    0x2721267: movups XMMWORD PTR [r14+0x60],xmm0
-    0x272126c: movups xmm0,XMMWORD PTR [rbx+0x50]
-    0x2721270: movups XMMWORD PTR [r14+0x50],xmm0
-    0x2721275: movups xmm0,XMMWORD PTR [rbx+0x40]
-    0x2721279: movups XMMWORD PTR [r14+0x40],xmm0
-    0x272127e: movups xmm0,XMMWORD PTR [rbx]
-    0x2721281: movups xmm1,XMMWORD PTR [rbx+0x10]
-    0x2721285: movups xmm2,XMMWORD PTR [rbx+0x20]
-    0x2721289: movups xmm3,XMMWORD PTR [rbx+0x30]
-    0x272128d: movups XMMWORD PTR [r14+0x30],xmm3
-    0x2721292: movups XMMWORD PTR [r14+0x20],xmm2
-    0x2721297: movups XMMWORD PTR [r14+0x10],xmm1
-    0x272129c: movups XMMWORD PTR [r14],xmm0
-    0x27212a0: sub    rdi,0xffffffffffffff80
-    0x27212a4: sub    rsi,0xffffffffffffff80
-    0x27212a8: call   1ea84f0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::operator=(eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator> const&)@plt>
-    0x27212ad: lea    rdi,[r14+0xa0]
-    0x27212b4: add    rbx,0xa0
-    0x27212bb: mov    rsi,rbx
-    0x27212be: call   1ea84f0 <eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator>::operator=(eastl::vector<GameCore::CityTrade::Reflection::CityRouteInfo1, eastl::allocator> const&)@plt>
-    0x27212c3: mov    rax,r14
-    0x27212c6: add    rsp,0x8
-    0x27212ca: pop    rbx
-    0x27212cb: pop    r14
-    0x27212cd: ret
-    */
-    xp2::unimplemented(0x2721250);
+    m_kVariants.m_bActiveTradingPosts.fill(false);
+    m_kVariants.m_bInactiveTradingPosts.fill(false);
 }
 
 } // namespace GameCore::Cache::City

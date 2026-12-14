@@ -1,25 +1,13 @@
 #include "GameCore/Cache/AI/CityBuild.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::AI {
 
-// XP2 pending 0x2705d70
-CityBuild::CityBuild(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2705d70: mov    QWORD PTR [rdi],rsi
-    0x2705d73: add    rdi,0x8
-    0x2705d77: jmp    1e208d0 <GameCore::Cache::AI::CityBuild::Values::Values()@plt>
-    */
-    xp2::unimplemented(0x2705d70);
-}
+// Linux XP2 RVA 0x2705d70
+CityBuild::CityBuild(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
-// XP2 pending 0x2705d80
-CityBuild::~CityBuild() {
-    /* XP2 assembly
-    0x2705d80: add    rdi,0x8
-    0x2705d84: jmp    1e1a930 <GameCore::Cache::AI::CityBuild::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x2705d80);
-}
+// Linux XP2 RVA 0x2705d80
+CityBuild::~CityBuild() = default;
 
 // XP2 pending 0x2705d90
 void CityBuild::Initialize(const GameCore::AI::CityBuild * pkCityAi, bool bInitializeChildObjects) {
@@ -41,13 +29,8 @@ void CityBuild::Update(const GameCore::AI::CityBuild * pkCityAi, bool bUpdateChi
     xp2::unimplemented(0x2705da0);
 }
 
-// XP2 pending 0x2705db0
-void CityBuild::Uninitialize() {
-    /* XP2 assembly
-    0x2705db0: ret
-    */
-    xp2::unimplemented(0x2705db0);
-}
+// Linux XP2 RVA 0x2705db0
+void CityBuild::Uninitialize() {}
 
 // XP2 pending 0x2705dc0
 void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, CityBuild::Values & kValues) {
@@ -102,122 +85,44 @@ void CityBuild::Fill(const GameCore::AI::CityBuild * pkCityAi, CityBuild::Values
     xp2::unimplemented(0x2705dc0);
 }
 
-// XP2 pending 0x2705e60
-void CityBuild::Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects) {
-    /* XP2 assembly
-    0x2705e60: add    rsi,0x428
-    0x2705e67: add    rdi,0x8
-    0x2705e6b: jmp    1f7dcc0 <GameCore::Cache::AI::CityBuild::Values::operator=(GameCore::Cache::AI::CityBuild::Values const&)@plt>
-    */
-    xp2::unimplemented(0x2705e60);
+// Linux XP2 RVA 0x2705e60
+void CityBuild::Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool) {
+    m_kValues = kEventData.m_kCityAi.m_kValues;
 }
 
-// XP2 pending 0x276d640
-const std::vector<unsigned int> & CityBuild::GetBuildUnits() const {
-    /* XP2 assembly
-    0x276d640: lea    rax,[rdi+0x10]
-    0x276d644: ret
-    */
-    xp2::unimplemented(0x276d640);
+// Linux XP2 RVA 0x276d640
+const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetBuildUnits() const {
+    return m_kValues.m_kVariants.BuildUnitHashes;
 }
 
-// XP2 pending 0x276d650
-const std::vector<int> & CityBuild::GetBuilderIndices() const {
-    /* XP2 assembly
-    0x276d650: lea    rax,[rdi+0x28]
-    0x276d654: ret
-    */
-    xp2::unimplemented(0x276d650);
+// Linux XP2 RVA 0x276d650
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetBuilderIndices() const {
+    return m_kValues.m_kVariants.BuilderStartingIndices;
 }
 
-// XP2 pending 0x276d660
-const std::vector<int> & CityBuild::GetRecommendedImprovementScores() const {
-    /* XP2 assembly
-    0x276d660: lea    rax,[rdi+0x70]
-    0x276d664: ret
-    */
-    xp2::unimplemented(0x276d660);
+// Linux XP2 RVA 0x276d660
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetRecommendedImprovementScores() const {
+    return m_kValues.m_kVariants.BestImprovementScores;
 }
 
-// XP2 pending 0x276d670
-const std::vector<unsigned int> & CityBuild::GetRecommendedImprovements() const {
-    /* XP2 assembly
-    0x276d670: lea    rax,[rdi+0x58]
-    0x276d674: ret
-    */
-    xp2::unimplemented(0x276d670);
+// Linux XP2 RVA 0x276d670
+const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetRecommendedImprovements() const {
+    return m_kValues.m_kVariants.BestImprovementHashes;
 }
 
-// XP2 pending 0x276d680
-const std::vector<int> & CityBuild::GetRecommendedImprovementSpots() const {
-    /* XP2 assembly
-    0x276d680: lea    rax,[rdi+0x40]
-    0x276d684: ret
-    */
-    xp2::unimplemented(0x276d680);
+// Linux XP2 RVA 0x276d680
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetRecommendedImprovementSpots() const {
+    return m_kValues.m_kVariants.BestImprovementSpots;
 }
 
-// XP2 pending 0x276d6c0
-const std::vector<int> & CityBuild::GetBuildRecommendationScores() const {
-    /* XP2 assembly
-    0x276d6c0: lea    rax,[rdi+0xa0]
-    0x276d6c7: ret
-    */
-    xp2::unimplemented(0x276d6c0);
+// Linux XP2 RVA 0x276d6c0
+const ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetBuildRecommendationScores() const {
+    return m_kValues.m_kVariants.BuildRecommendationScores;
 }
 
-// XP2 pending 0x276d6d0
-const std::vector<unsigned int> & CityBuild::GetBuildRecommendations() const {
-    /* XP2 assembly
-    0x276d6d0: lea    rax,[rdi+0x88]
-    0x276d6d7: ret
-    */
-    xp2::unimplemented(0x276d6d0);
-}
-
-// XP2 pending 0x2705e70
-CityBuild::Values::Values() {
-    /* XP2 assembly
-    0x2705e70: jmp    1f95b40 <GameCore::AiCityBuild::Reflection::Variants1::Variants1()@plt>
-    */
-    xp2::unimplemented(0x2705e70);
-}
-
-// XP2 pending 0x2705e80
-CityBuild::Values::~Values() {
-    /* XP2 assembly
-    0x2705e80: jmp    1f13ea0 <GameCore::AiCityBuild::Reflection::Variants1::~Variants1()@plt>
-    */
-    xp2::unimplemented(0x2705e80);
-}
-
-// XP2 pending 0x2705e90
-CityBuild::Values & CityBuild::Values::operator=(const CityBuild::Values &) {
-    /* XP2 assembly
-    0x2705e90: push   rbx
-    0x2705e91: mov    rbx,rdi
-    0x2705e94: call   1f74e60 <GameCore::AiCityBuild::Reflection::Variants1::operator=(GameCore::AiCityBuild::Reflection::Variants1 const&)@plt>
-    0x2705e99: mov    rax,rbx
-    0x2705e9c: pop    rbx
-    0x2705e9d: ret
-    */
-    xp2::unimplemented(0x2705e90);
-}
-
-// XP2 pending 0x27c7340
-CityBuild::Values::Values(CityBuild::Values &&) {
-    /* XP2 assembly
-    0x27c7340: jmp    1f5c080 <GameCore::AiCityBuild::Reflection::Variants1::Variants1(GameCore::AiCityBuild::Reflection::Variants1&&)@plt>
-    */
-    xp2::unimplemented(0x27c7340);
-}
-
-// XP2 pending 0x27c8400
-CityBuild::Values::Values(const CityBuild::Values &) {
-    /* XP2 assembly
-    0x27c8400: jmp    1e9c820 <GameCore::AiCityBuild::Reflection::Variants1::Variants1(GameCore::AiCityBuild::Reflection::Variants1 const&)@plt>
-    */
-    xp2::unimplemented(0x27c8400);
+// Linux XP2 RVA 0x276d6d0
+const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> & CityBuild::GetBuildRecommendations() const {
+    return m_kValues.m_kVariants.BuildRecommendationHashes;
 }
 
 } // namespace GameCore::Cache::AI

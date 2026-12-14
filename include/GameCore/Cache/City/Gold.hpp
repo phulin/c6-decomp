@@ -11,7 +11,6 @@ public:
         GameCore::CityGold::Reflection::Variants1 m_kVariants;
     };
 
-    // XP2 declaration 0x2719870
     Gold(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x2719880
     void Initialize(const GameCore::City::Gold * pkCityGold, bool bInitailizeChildObjects);
@@ -23,7 +22,6 @@ public:
     // XP2 declaration 0x27198b0
     // DWARF: static void Check(const GameCore::City::Gold * pkCityGold, const GameCore::Cache::City::Gold::Values & kValues);
     static void Check(const GameCore::City::Gold * pkCityGold, const Values & kValues);
-    // XP2 declaration 0x27198c0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     GameCore::Cache::City::Instance * GetCity() const;
     // XP2 declaration 0x27198f0

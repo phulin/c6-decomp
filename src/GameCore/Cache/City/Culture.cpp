@@ -1,4 +1,5 @@
 #include "GameCore/Cache/City/Culture.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
@@ -103,19 +104,10 @@ void Culture::Check(const GameCore::City::Culture * pkCityCulture, const GameCor
     xp2::unimplemented(0x2715490);
 }
 
-// XP2 pending 0x27154c0
+// Linux XP2 RVA 0x27154c0
 void Culture::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27154c0: push   rax
-    0x27154c1: cmp    DWORD PTR [rsi+0x140],0x3
-    0x27154c8: jne    27154da
-    0x27154ca: add    rsi,0x144
-    0x27154d1: add    rdi,0x8
-    0x27154d5: call   1f64f60 <GameCore::Cache::City::Culture::Values::operator=(GameCore::Cache::City::Culture::Values const&)@plt>
-    0x27154da: pop    rax
-    0x27154db: ret
-    */
-    xp2::unimplemented(0x27154c0);
+    if (kEventData.m_kCulture.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kCulture.m_kValues;
 }
 
 // Linux XP2 RVA 0x27154e0
@@ -173,18 +165,5 @@ int Culture::GetTourism() const {
 
 // Linux XP2 RVA 0x2715570
 Culture::Values::Values() = default;
-
-// XP2 pending 0x2715580
-Culture::Values & Culture::Values::operator=(const Culture::Values &) {
-    /* XP2 assembly
-    0x2715580: push   rbx
-    0x2715581: mov    rbx,rdi
-    0x2715584: call   1e02d10 <GameCore::CityCulture::Reflection::Variants1::operator=(GameCore::CityCulture::Reflection::Variants1 const&)@plt>
-    0x2715589: mov    rax,rbx
-    0x271558c: pop    rbx
-    0x271558d: ret
-    */
-    xp2::unimplemented(0x2715580);
-}
 
 } // namespace GameCore::Cache::City

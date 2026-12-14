@@ -1,6 +1,9 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameAttribute.hpp"
+#include "c6/found_city/building_yield_row.hpp"
+#include <vector>
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/Cache/City/BuildQueue.hpp"
 #include "GameCore/Cache/City/Buildings.hpp"
@@ -21,28 +24,24 @@
 
 namespace GameCore::Cache::City {
 
+// Implicit special members.
+// Linux XP2 RVA 0x27c9ff0
 class Instance {
 public:
+    // Implicit special members.
+    // Linux XP2 RVA 0x2718010 0x2718640 0x271b2a0
     class Values {
     public:
-        // XP2 declaration 0x2718010
-        Values();
-        // XP2 declaration 0x2718640
-        ~Values();
-        // XP2 declaration 0x271b2a0
-        Instance::Values & operator=(const Instance::Values &);
         GameCore::City::Reflection::Constants1 m_kConstants;  // 0x0
         GameCore::City::Reflection::Variants1 m_kVariants;  // 0x18
-        xp2::Type<"GameCore::City::Instance::CityYieldsArray"> m_axCityYields;  // 0x38
-        xp2::Type<"GameCore::City::Instance::CityBuildingYieldsArray"> m_aCityBuildingYields;  // 0x50
-        xp2::Type<"GameCore::City::Instance::CityBuildingYieldsArray"> m_aCityBuildingPotentialYieldsWithoutCityPower;  // 0x68
-        xp2::Type<"GameCore::City::Instance::CityBuildingYieldsArray"> m_aCityBuildingPotentialYieldsWithCityPower;  // 0x80
+        std::vector<::GameAttribute> m_axCityYields;  // 0x38
+        std::vector<c6::found_city::BuildingYieldRow> m_aCityBuildingYields;  // 0x50
+        std::vector<c6::found_city::BuildingYieldRow> m_aCityBuildingPotentialYieldsWithoutCityPower;  // 0x68
+        std::vector<c6::found_city::BuildingYieldRow> m_aCityBuildingPotentialYieldsWithCityPower;  // 0x80
     };
 
-    // XP2 declaration 0x270bb30
     GameCore::Player::CityID GetComponentID() const;
     GameCore::PlayerTypes GetOwner() const;
-    // XP2 declaration 0x271a440
     Instance();
     // XP2 declaration 0x271a5f0
     void Initialize(const GameCore::City::Instance * pkCity, bool bInitializeChildObjects);
@@ -54,7 +53,6 @@ public:
     // XP2 declaration 0x271aa30
     // DWARF: static void Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues);
     static void Check(const GameCore::City::Instance * pkCity, const Values & kValues);
-    // XP2 declaration 0x271aa80
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x271ab50
     void Update(const GameCore::Cache::CityBuildings::EventStream::Entry & kEventData, bool bUpdateChildObjects);
@@ -74,12 +72,12 @@ public:
     GameCore::FixedPoint GetBuildingYield(unsigned int uiBuildingType, unsigned int uiYieldType) const;
     // XP2 declaration 0x271ad90
     // DWARF: const GameCore::City::Instance::BuildingYields * GetBuildingYields(uint uiBuildingType) const;
-    const xp2::Type<"GameCore::City::Instance::BuildingYields"> * GetBuildingYields(unsigned int uiBuildingType) const;
+    const c6::found_city::BuildingYieldRow * GetBuildingYields(unsigned int uiBuildingType) const;
     // XP2 declaration 0x271adf0
     GameCore::FixedPoint GetBuildingPotentialYield(unsigned int uiBuildingType, unsigned int uiYieldType, bool bWithCityPower) const;
     // XP2 declaration 0x271ae80
     // DWARF: const GameCore::City::Instance::BuildingYields * GetBuildingPotentialYields(uint uiBuildingType, bool bWithCityPower) const;
-    const xp2::Type<"GameCore::City::Instance::BuildingYields"> * GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const;
+    const c6::found_city::BuildingYieldRow * GetBuildingPotentialYields(unsigned int uiBuildingType, bool bWithCityPower) const;
     // XP2 declaration 0x271af20
     // DWARF: std::__1::string GetYieldToolTip(uint eYieldType) const;
     std::string GetYieldToolTip(unsigned int eYieldType) const;
@@ -101,8 +99,7 @@ public:
     GameCore::CityTransferTypes GetLastTransferType() const;
     // XP2 declaration 0x271b1f0
     GameCore::PlayerTypes GetJustConqueredFrom() const;
-    // XP2 declaration 0x271b340
-    GameCore::PlotCoord GetLocation() const;
+    c6::PlotCoord GetLocation() const;
     GameCore::Cache::City::Districts & EditDistricts();
     const GameCore::Cache::City::Buildings & GetBuildings() const;
     GameCore::Cache::City::Buildings & EditBuildings();
@@ -113,15 +110,11 @@ public:
     GameCore::Cache::City::Culture & EditCulture();
     GameCore::Cache::City::Religion & EditReligion();
     GameCore::Cache::City::Trade & EditTrade();
-    // XP2 declaration 0x27737e0
     GameCore::Cache::AI::CityBuild & EditCityAi();
-    // XP2 declaration 0x27737f0
-    char * GetName() const;
+    const char * GetName() const;
     // DWARF: const Data::TypedVariantMap & GetProperties() const;
     const ::Data::TypedVariantMap & GetProperties() const;
-    // XP2 declaration 0x27739c0
     int GetX() const;
-    // XP2 declaration 0x27739d0
     int GetY() const;
     unsigned int GetID() const;
     GameCore::PlayerTypes GetOriginalOwner() const;
@@ -131,8 +124,6 @@ public:
     bool IsOriginalCapital() const;
     bool IsOccupied() const;
     const GameCore::Cache::City::Districts & GetDistricts() const;
-    // XP2 declaration 0x27c9ff0
-    ~Instance();
     GameCore::Cache::City::CulturalIdentity & EditCulturalIdentity();
     GameCore::Cache::City::Power & EditPower();
     const GameCore::Cache::City::BuildQueue & GetBuildQueue() const;

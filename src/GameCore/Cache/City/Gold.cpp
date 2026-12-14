@@ -1,15 +1,10 @@
 #include "GameCore/Cache/City/Gold.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x2719870
-Gold::Gold(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2719870: mov    QWORD PTR [rdi],rsi
-    0x2719873: ret
-    */
-    xp2::unimplemented(0x2719870);
-}
+// Linux XP2 RVA 0x2719870
+Gold::Gold(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
 // XP2 pending 0x2719880
 void Gold::Initialize(const GameCore::City::Gold * pkCityGold, bool bInitailizeChildObjects) {
@@ -43,16 +38,10 @@ void Gold::Check(const GameCore::City::Gold * pkCityGold, const Gold::Values & k
     xp2::unimplemented(0x27198b0);
 }
 
-// XP2 pending 0x27198c0
+// Linux XP2 RVA 0x27198c0
 void Gold::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27198c0: cmp    DWORD PTR [rsi+0x15c],0x3
-    0x27198c7: jne    27198d2
-    0x27198c9: mov    al,BYTE PTR [rsi+0x160]
-    0x27198cf: mov    BYTE PTR [rdi+0x8],al
-    0x27198d2: ret
-    */
-    xp2::unimplemented(0x27198c0);
+    if (kEventData.m_kGold.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kGold.m_kValues;
 }
 
 // Linux XP2 RVA 0x27198e0

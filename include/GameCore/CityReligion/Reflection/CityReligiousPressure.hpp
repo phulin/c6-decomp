@@ -1,28 +1,20 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 namespace GameCore::CityReligion::Reflection {
 
+// Implicit special members.
+// Linux XP2 RVA 0x271fbc0 0x2720070 0x27201b0 0x2720980 0x2720ad0
 class CityReligiousPressure {
 public:
-    // XP2 declaration 0x271fbc0
-    CityReligiousPressure();
-    // XP2 declaration 0x2720070
-    GameCore::CityReligion::Reflection::CityReligiousPressure & operator=(const GameCore::CityReligion::Reflection::CityReligiousPressure &);
-    // XP2 declaration 0x27201b0
-    CityReligiousPressure(const GameCore::CityReligion::Reflection::CityReligiousPressure &);
-    // XP2 declaration 0x2720980
-    CityReligiousPressure(GameCore::CityReligion::Reflection::CityReligiousPressure &&);
-    // XP2 declaration 0x2720ad0
-    GameCore::CityReligion::Reflection::CityReligiousPressure & operator=(GameCore::CityReligion::Reflection::CityReligiousPressure &&);
-private:
     GameCore::Player::CityID kCityID;  // 0x0
     GameCore::ReligionTypes eReligionType;  // 0x8
-    GameCore::FixedPoint xReligiousPressureTotal;  // 0xc
-    GameCore::FixedPoint xReligiousPressureFromCity;  // 0x10
-    GameCore::FixedPoint xReligiousPressureFromTrade;  // 0x14
+    c6::FixedPointT<8> xReligiousPressureTotal;  // 0xc
+    c6::FixedPointT<8> xReligiousPressureFromCity;  // 0x10
+    c6::FixedPointT<8> xReligiousPressureFromTrade;  // 0x14
 };
 
 } // namespace GameCore::CityReligion::Reflection

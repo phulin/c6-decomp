@@ -9,6 +9,8 @@
 
 namespace GameCore::Cache::City {
 
+// Implicit special members.
+// Linux XP2 RVA 0x271b240
 class CulturalIdentity {
 public:
     using CityIdentityPressureList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure>;
@@ -16,36 +18,32 @@ public:
     using GreatWorkIdentityPressureList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure>;
     using PlayerIdentityPresenceList = eastl::vector<GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence>;
 
+    // Implicit special members.
+    // Linux XP2 RVA 0x2712c50 0x2712d90 0x2712f30
     class Values {
     public:
-        // XP2 declaration 0x2712c50
-        Values();
-        // XP2 declaration 0x2712d90
-        CulturalIdentity::Values & operator=(const CulturalIdentity::Values &);
-        // XP2 declaration 0x2712f30
-        ~Values();
-        GameCore::FixedPoint m_xLoyalty;  // 0x0
-        GameCore::FixedPoint m_xMaxLoyalty;  // 0x4
-        GameCore::FixedPoint m_xLoyaltyPerTurn;  // 0x8
-        GameCore::FixedPoint m_xLoyaltyPerTurnFromIdentityPressureRatio;  // 0xc
+        c6::FixedPointT<8> m_xLoyalty;  // 0x0
+        c6::FixedPointT<8> m_xMaxLoyalty;  // 0x4
+        c6::FixedPointT<8> m_xLoyaltyPerTurn;  // 0x8
+        c6::FixedPointT<8> m_xLoyaltyPerTurnFromIdentityPressureRatio;  // 0xc
         PlayerIdentityPresenceList m_aPlayerIdentitiesPresent;  // 0x10
         CityIdentityPressureList m_aCityIdentityPressures;  // 0x30
         GovernorIdentityPressureList m_aGovernorIdentityPressures;  // 0x50
         GreatWorkIdentityPressureList m_aGreatWorkIdentityPressures;  // 0x70
-        GameCore::FixedPoint m_xIdentityPerTurnFromOwnership;  // 0x90
-        GameCore::FixedPoint m_xIdentityPerTurnFromMartialLaw;  // 0x94
-        GameCore::FixedPoint m_xIdentityPerTurnFromOccupation;  // 0x98
-        GameCore::FixedPoint m_xIdentityPerTurnFromStarvation;  // 0x9c
-        GameCore::FixedPoint m_xIdentityPerTurnFromTradeRoutes;  // 0xa0
-        GameCore::FixedPoint m_xIdentityPerTurnFromGovernor;  // 0xa4
-        GameCore::FixedPoint m_xIdentityPerTurnFromHappiness;  // 0xa8
-        GameCore::FixedPoint m_xIdentityPerTurnFromReligion;  // 0xac
-        GameCore::FixedPoint m_xIdentityPerTurnFromInfluenceTokens;  // 0xb0
-        GameCore::FixedPoint m_xIdentityPerTurnFromModifiers;  // 0xb4
-        GameCore::FixedPoint m_xIdentityPerTurnFromOriginalOwnership;  // 0xb8
-        GameCore::FixedPoint m_xIdentityPerTurnFromOwnershipBeforeOccupation;  // 0xbc
-        GameCore::FixedPoint m_xIdentityPerTurnFromFreeCities;  // 0xc0
-        GameCore::FixedPoint m_xIdentityPerTurnFromCityStates;  // 0xc4
+        c6::FixedPointT<8> m_xIdentityPerTurnFromOwnership;  // 0x90
+        c6::FixedPointT<8> m_xIdentityPerTurnFromMartialLaw;  // 0x94
+        c6::FixedPointT<8> m_xIdentityPerTurnFromOccupation;  // 0x98
+        c6::FixedPointT<8> m_xIdentityPerTurnFromStarvation;  // 0x9c
+        c6::FixedPointT<8> m_xIdentityPerTurnFromTradeRoutes;  // 0xa0
+        c6::FixedPointT<8> m_xIdentityPerTurnFromGovernor;  // 0xa4
+        c6::FixedPointT<8> m_xIdentityPerTurnFromHappiness;  // 0xa8
+        c6::FixedPointT<8> m_xIdentityPerTurnFromReligion;  // 0xac
+        c6::FixedPointT<8> m_xIdentityPerTurnFromInfluenceTokens;  // 0xb0
+        c6::FixedPointT<8> m_xIdentityPerTurnFromModifiers;  // 0xb4
+        c6::FixedPointT<8> m_xIdentityPerTurnFromOriginalOwnership;  // 0xb8
+        c6::FixedPointT<8> m_xIdentityPerTurnFromOwnershipBeforeOccupation;  // 0xbc
+        c6::FixedPointT<8> m_xIdentityPerTurnFromFreeCities;  // 0xc0
+        c6::FixedPointT<8> m_xIdentityPerTurnFromCityStates;  // 0xc4
         GameCore::PlayerTypes m_ePotentialTransferPlayer;  // 0xc8
         GameCore::PlayerTypes m_eMartialLawTargetPlayer;  // 0xcc
         GameCore::IdentityConversionOutcome m_eConversionOutcome;  // 0xd0
@@ -54,7 +52,6 @@ public:
         GameCore::LoyaltyLevels m_eLoyaltyLevel;  // 0xdc
     };
 
-    // XP2 declaration 0x27121b0
     CulturalIdentity(GameCore::Cache::City::Instance * pkParent);
     // XP2 declaration 0x27121c0
     void Initialize(const GameCore::City::CulturalIdentity * pkCulturalIdentity, bool bInitailizeChildObjects);
@@ -66,7 +63,6 @@ public:
     // XP2 declaration 0x2712970
     // DWARF: static void Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const GameCore::Cache::City::CulturalIdentity::Values & kValues);
     static void Check(const GameCore::City::CulturalIdentity * pkCulturalIdentity, const Values & kValues);
-    // XP2 declaration 0x27129c0
     void Update(const GameCore::Cache::City::EventStream::Entry & kEventData);
     GameCore::Cache::City::Instance * GetCity() const;
     // XP2 declaration 0x27129f0
@@ -81,20 +77,14 @@ public:
     GameCore::FixedPoint GetIdentityPerTurnFromNearbyForeignGreatWorks() const;
     // XP2 declaration 0x2712b90
     GameCore::FixedPoint GetIdentityPerTurnFromNearbyOwnedGreatWorks() const;
-    // XP2 declaration 0x2712c10
     // DWARF: const GameCore::Cache::City::CulturalIdentity::CityIdentityPressureList & GetCityIdentityPressures() const;
     const CityIdentityPressureList & GetCityIdentityPressures() const;
-    // XP2 declaration 0x2712c20
     // DWARF: const GameCore::Cache::City::CulturalIdentity::GovernorIdentityPressureList & GetGovernorIdentityPressures() const;
     const GovernorIdentityPressureList & GetGovernorIdentityPressures() const;
-    // XP2 declaration 0x2712c30
     // DWARF: const GameCore::Cache::City::CulturalIdentity::GreatWorkIdentityPressureList & GetGreatWorkIdentityPressures() const;
     const GreatWorkIdentityPressureList & GetGreatWorkIdentityPressures() const;
-    // XP2 declaration 0x2712c40
     // DWARF: const GameCore::Cache::City::CulturalIdentity::PlayerIdentityPresenceList & GetPlayerIdentitiesInCity() const;
     const PlayerIdentityPresenceList & GetPlayerIdentitiesInCity() const;
-    // XP2 declaration 0x271b240
-    ~CulturalIdentity();
     const GameCore::IdentityConversionOutcome GetConversionOutcome() const;
     // XP2 declaration 0x2779570
     GameCore::FixedPoint GetLoyaltyPerTurnFromIdentityPressureRatio() const;
@@ -129,8 +119,7 @@ public:
     bool IsAlwaysFullyLoyal() const;
     // XP2 declaration 0x2779850
     GameCore::FixedPoint GetMaxLoyalty() const;
-    // XP2 declaration 0x27798f0
-    GameCore::FixedPoint GetLoyalty() const;
+    c6::FixedPointT<8> GetLoyalty() const;
     // XP2 declaration 0x2779930
     GameCore::FixedPoint GetLoyaltyPerTurn() const;
     GameCore::PlayerTypes GetPotentialTransferPlayer() const;

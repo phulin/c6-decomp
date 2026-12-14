@@ -1,25 +1,13 @@
 #include "GameCore/Cache/City/Districts.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 
 namespace GameCore::Cache::City {
 
-// XP2 pending 0x2715630
-Districts::Districts(GameCore::Cache::City::Instance * pkParent) {
-    /* XP2 assembly
-    0x2715630: mov    QWORD PTR [rdi],rsi
-    0x2715633: add    rdi,0x8
-    0x2715637: jmp    1f9a5f0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x2715630);
-}
+// Linux XP2 RVA 0x2715630
+Districts::Districts(GameCore::Cache::City::Instance * pkParent) : m_pkParent(pkParent) {}
 
-// XP2 pending 0x2715640
-Districts::~Districts() {
-    /* XP2 assembly
-    0x2715640: add    rdi,0x8
-    0x2715644: jmp    1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2715640);
-}
+// Linux XP2 RVA 0x2715640
+Districts::~Districts() = default;
 
 // XP2 pending 0x2715650
 void Districts::Initialize(const GameCore::City::Districts * pkCityDistricts, bool bInitailizeChildObjects) {
@@ -171,16 +159,10 @@ void Districts::Update(const GameCore::Cache::District::EventStream::Entry & kEv
     xp2::unimplemented(0x2715720);
 }
 
-// XP2 pending 0x27157e0
+// Linux XP2 RVA 0x27157e0
 void Districts::Update(const GameCore::Cache::City::EventStream::Entry & kEventData) {
-    /* XP2 assembly
-    0x27157e0: cmp    DWORD PTR [rsi+0x1c8],0x3
-    0x27157e7: jne    27157f4
-    0x27157e9: mov    rax,QWORD PTR [rsi+0x1cc]
-    0x27157f0: mov    QWORD PTR [rdi+0x20],rax
-    0x27157f4: ret
-    */
-    xp2::unimplemented(0x27157e0);
+    if (kEventData.m_kDistricts.m_eCommand == EventStream::Command::UPDATE)
+        m_kValues = kEventData.m_kDistricts.m_kValues;
 }
 
 // XP2 pending 0x2715800
@@ -632,13 +614,9 @@ void Districts::Check(const GameCore::City::Districts * pkCityDistricts, const G
     xp2::unimplemented(0x2715c80);
 }
 
-// XP2 pending 0x277a700
+// Linux XP2 RVA 0x277a700
 const Districts::DistrictIDList & Districts::GetList() const {
-    /* XP2 assembly
-    0x277a700: lea    rax,[rdi+0x8]
-    0x277a704: ret
-    */
-    xp2::unimplemented(0x277a700);
+    return m_kDistricts;
 }
 
 } // namespace GameCore::Cache::City
