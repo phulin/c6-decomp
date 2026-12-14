@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -94,7 +95,7 @@ private:
     // XP2 declaration 0x213be90
     // DWARF: void MoveToSafestPoint(GameCore::Unit::Instance * unit, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & usedSafeyPoints);
     void MoveToSafestPoint(GameCore::Unit::Instance * unit, xp2::Type<"Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> >"> & usedSafeyPoints);
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Homeland>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Homeland> m_syncArchive{*this, "AI::Homeland"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     ::c6::FAutoVariable<unsigned int, GameCore::AI::Homeland> m_controlId;  // 0xa8

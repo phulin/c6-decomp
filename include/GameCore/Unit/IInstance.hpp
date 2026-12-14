@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
@@ -14,7 +15,7 @@ public:
     // XP2 declaration 0x2c1c760
     bool IsAI() const;
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::Unit::IInstance>"> m_syncArchive;  // 0x8
+    ::c6::FAutoArchiveClassContainer<GameCore::Unit::IInstance> m_syncArchive{*this, "Unit"};  // 0x8
     GameCore::Definition::UnitReference m_kDefinitionRef;  // 0xa0
     ::c6::FAutoVariable<unsigned int, GameCore::Unit::IInstance> m_id;  // 0xa8
     ::c6::FAutoVariable<GameCore::UnitTypes, GameCore::Unit::IInstance> m_eTypeIndex;  // 0xc0

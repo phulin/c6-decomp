@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "xp2/types.hpp"
 
 namespace GameCore::AI {
@@ -47,7 +48,7 @@ public:
     const short * front() const;
 private:
     xp2::Type<"const int"> CITY_INFLUENCE_VALUE;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::InfluenceMap>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::InfluenceMap> m_syncArchive{*this, "AI::InfluenceMap"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     xp2::Type<"GameCore::Message::Handle"> m_unitDiedHandle;  // 0xa0
     xp2::Type<"FAutoVariable<Types::Vector<short, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::InfluenceMap>"> m_influence;  // 0xb0

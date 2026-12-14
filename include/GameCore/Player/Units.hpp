@@ -1,6 +1,11 @@
 #pragma once
 
-#include "c6/auto_variable_string.hpp"
+#include <EASTL/vector.h>
+#include <EASTL/hash_map.h>
+#include "GameCore/Player/RandomPromotionSelection.hpp"
+#include "GameCore/Player/ProposedPromotion.hpp"
+#include "GameCore/Player/BasePromotion.hpp"
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "c6/fixed_point.hpp"
 #include "xp2/types.hpp"
@@ -42,11 +47,11 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::Player::Units>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::Player::Units> m_syncArchive{*this, "Player::Units"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pkParent;  // 0x98
     xp2::Type<"GameCore::Player::Units::UnitList"> m_kUnits;  // 0xa0
     unsigned int m_uiPeakUnits;  // 0xe8
-    xp2::Type<"FAutoVariable<eastl::vector<GameCore::UnitTypes, eastl::allocator>, GameCore::Player::Units>"> m_kUnlimitedPromotionChoiceUnitTypes;  // 0xf0
+    ::c6::FAutoVariable<eastl::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_kUnlimitedPromotionChoiceUnitTypes;  // 0xf0
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_unitBuildMap;  // 0x120
     ::c6::FAutoVariable<bool, GameCore::Player::Units> m_bNoSettlingCities;  // 0x148
     ::c6::FAutoVariable<bool, GameCore::Player::Units> m_bNoForeignHeal;  // 0x160
@@ -59,15 +64,15 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiEnableWallAttackWholeGamePromotionClass;  // 0x258
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aUnitFreePass;  // 0x280
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aUnitEmbarkationPass;  // 0x2a8
-    xp2::Type<"FAutoVariable<eastl::hash_map<unsigned int, eastl::hash_map<unsigned int, unsigned int, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>, eastl::hash<unsigned int>, eastl::equal_to<unsigned int>, eastl::allocator, false>, GameCore::Player::Units>"> m_aiAddOnDistrictFounding;  // 0x2d0
+    ::c6::FAutoVariable<eastl::hash_map<unsigned int, eastl::hash_map<unsigned int, unsigned int>>, GameCore::Player::Units> m_aiAddOnDistrictFounding;  // 0x2d0
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iExtraBuildCharges;  // 0x308
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Units>"> m_aiExtraBuildCharges;  // 0x320
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iExtraSpreadCharges;  // 0x348
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iEmbarkedMovementModifier;  // 0x360
     ::c6::FAutoVariable<int, GameCore::Player::Units> m_iUpgradeMilitaryFormationOnCityConquestCount;  // 0x378
-    xp2::Type<"FAutoVariable<eastl::vector<GameCore::Player::RandomPromotionSelection, eastl::allocator>, GameCore::Player::Units>"> m_PromotionSelections;  // 0x390
-    xp2::Type<"FAutoVariable<eastl::vector<GameCore::Player::ProposedPromotion, eastl::allocator>, GameCore::Player::Units>"> m_ProposedPromotions;  // 0x3c0
-    xp2::Type<"FAutoVariable<eastl::vector<GameCore::Player::BasePromotion, eastl::allocator>, GameCore::Player::Units>"> m_BasePromotions;  // 0x3f0
+    ::c6::FAutoVariable<eastl::vector<GameCore::Player::RandomPromotionSelection>, GameCore::Player::Units> m_PromotionSelections;  // 0x390
+    ::c6::FAutoVariable<eastl::vector<GameCore::Player::ProposedPromotion>, GameCore::Player::Units> m_ProposedPromotions;  // 0x3c0
+    ::c6::FAutoVariable<eastl::vector<GameCore::Player::BasePromotion>, GameCore::Player::Units> m_BasePromotions;  // 0x3f0
     ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::Player::Units> m_eLandCorpsUnlockCivic;  // 0x420
     ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::Player::Units> m_eLandArmyUnlockCivic;  // 0x438
     ::c6::FAutoVariable<GameCore::CivicTypes, GameCore::Player::Units> m_eNavalCorpsUnlockCivic;  // 0x450

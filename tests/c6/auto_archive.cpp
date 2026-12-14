@@ -28,7 +28,10 @@ void strings() {
 
 void header() {
     Owner owner;
-    c6::FAutoArchive archive(&owner, "archive");
+    c6::FAutoArchiveClassContainer<Owner> container(owner, "archive");
+    c6::FAutoArchive& archive = container;
+    if (&container.m_classInstance != &owner || archive.owner != &owner || archive.sync)
+        throw std::runtime_error("local archive binding");
     auto& header = archive.getHeader();
     archive.SetID(0xfedcba9876543210ULL);
     header.SetPriority(0xff);

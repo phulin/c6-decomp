@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -126,7 +127,7 @@ public:
     // XP2 declaration 0x29fbcc0
     int GetAgendaPreference(GameCore::AgendaTypes agenda) const;
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::GrandStrategic>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::GrandStrategic> m_syncArchive{*this, "AI::GrandStrategic"};  // 0x0
     GameCore::Player::Instance * m_pPlayer;  // 0x98
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::GrandStrategic> m_priority;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xb8

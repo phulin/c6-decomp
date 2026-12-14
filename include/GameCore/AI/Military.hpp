@@ -140,7 +140,7 @@ private:
     xp2::Type<"const int"> AI_MILITARY;
     xp2::Type<"const int"> AI_OPERATION_EVAL;
     xp2::Type<"const int"> OBSOLETE_ALLOWED_NUM_OPERATIONS;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Military>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Military> m_syncArchive{*this, "AI::Military"};  // 0x0
     GameCore::Player::Instance * m_player;  // 0x98
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Military> m_priority;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivateSignal;  // 0xb8

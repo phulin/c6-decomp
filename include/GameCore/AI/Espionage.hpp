@@ -45,7 +45,7 @@ public:
     ::c6::FAutoArchive & GetAutoArchive();
 private:
     xp2::Type<"const uint"> AI_ESPIONAGE_LOGGING;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Espionage>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Espionage> m_syncArchive{*this, "AI::Espionage"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
     ::c6::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -89,7 +90,7 @@ public:
     int NumUnrevealedTiles() const;
 private:
     xp2::Type<"const int"> ESTIMATE_NUMBER_TARGETS;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Targets>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive{*this, "AI::Targets"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_player;  // 0xa0
     xp2::Type<"GameCore::AI::Targets::PrioritizeUnitsFcn"> m_prioritizeUnits;  // 0xa8

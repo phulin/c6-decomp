@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/AI/PlayerComponent.hpp"
@@ -54,7 +55,7 @@ private:
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     unsigned int ms_uiComponentIndex;
     xp2::Type<"const uint"> AI_GOVERNOR_LOGGING;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Governors>"> m_syncArchive;  // 0x8
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_offTurnSignal;  // 0xa8
     xp2::Type<"GameCore::Message::Handle"> m_receivedContractSignal;  // 0xb8

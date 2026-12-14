@@ -75,7 +75,7 @@ public:
     // XP2 declaration 0x26e53a0
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::Manager> m_syncArchive{*this, "AI::BehaviorTree::Manager"};  // 0x0
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0x98
     xp2::Type<"GameCore::Message::Handle"> m_turnSignal;  // 0xa8
     xp2::Type<"GameCore::Message::Handle"> m_turnEndSignal;  // 0xb8

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
@@ -15,7 +16,7 @@ protected:
     // XP2 declaration 0x288cf10
     virtual void InitializePostLoad();
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::City::IInstance>"> m_syncArchive;  // 0x8
+    ::c6::FAutoArchiveClassContainer<GameCore::City::IInstance> m_syncArchive{*this, "City"};  // 0x8
     ::c6::FAutoVariable<unsigned int, GameCore::City::IInstance> m_id;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::City::IInstance>"> m_kLocation;  // 0xb8
     ::c6::FAutoVariable<GameCore::PlayerTypes, GameCore::City::IInstance> m_eOwner;  // 0xd0

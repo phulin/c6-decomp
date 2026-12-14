@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -35,7 +36,7 @@ public:
     // XP2 declaration 0x2bc6420
     void GetWMDCounts(int * pkBuffer, unsigned int uiBufferSize) const;
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::Player::WMDs>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::Player::WMDs> m_syncArchive{*this, "WMDs"};  // 0x0
     GameCore::Player::Instance * m_pkParent;  // 0x98
     xp2::Type<"FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::WMDs>"> m_aiWMDs;  // 0xa0
     ::c6::FAutoVariable<unsigned int, GameCore::Player::WMDs> m_uiWMDArraySize;  // 0xc8

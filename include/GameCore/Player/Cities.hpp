@@ -1,5 +1,7 @@
 #pragma once
 
+#include <EASTL/vector.h>
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -27,7 +29,7 @@ public:
     // XP2 declaration 0x2a59fd0
     unsigned int GetAICitiesCaptured(bool neverHuman) const;
 private:
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::Player::Cities>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pPlayer;  // 0x98
     xp2::Type<"GameCore::Player::Cities::CityList"> m_kCities;  // 0xa0
     bool m_Initialized;  // 0xe8
@@ -38,7 +40,7 @@ private:
     ::c6::FAutoVariable<GameCore::ContinentTypes, GameCore::Player::Cities> m_eHomeContinent;  // 0x108
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::ContinentTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_aeSettledContinents;  // 0x120
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_buildingBuildMap;  // 0x148
-    xp2::Type<"FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>, eastl::allocator>, GameCore::Player::Cities>"> m_buildingBuildOverrides;  // 0x170
+    ::c6::FAutoVariable<eastl::vector<eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes>>, GameCore::Player::Cities> m_buildingBuildOverrides;  // 0x170
     ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iExtraStartingPopulationOffHomeContinent;  // 0x1a0
     ::c6::FAutoVariable<int, GameCore::Player::Cities> m_iPopulationAfterConquest;  // 0x1b8
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> >, GameCore::Player::Cities>"> m_bannedBuildings;  // 0x1d0

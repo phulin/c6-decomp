@@ -137,7 +137,7 @@ public:
     ::c6::FAutoArchive & GetAutoArchive();
 private:
     xp2::Type<"const unsigned int"> NUM_CHILD_TREES;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::BehaviorTree>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::BehaviorTree::BehaviorTree> m_syncArchive{*this, "BehaviorTree"};  // 0x0
     ::c6::FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> m_numNodes;  // 0x98
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_definitions;  // 0xb0
     xp2::Type<"FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::BehaviorTree::BehaviorTree>"> m_decisionStates;  // 0xd8

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -141,7 +142,7 @@ private:
     GameCore::PlotCoord FindNearbyTarget(GameCore::Unit::Instance * pUnit, int iRange, GameCore::AI::AiTargetType eType);
     // XP2 declaration 0x21a1020
     int EstimateDamageToTarget(const GameCore::AI::AiTarget & target, const GameCore::Map::Plot::Instance * plot);
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::Tactical>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::Tactical> m_syncArchive{*this, "AI::Tactical"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>"> m_prioritizedMoves;  // 0xa8

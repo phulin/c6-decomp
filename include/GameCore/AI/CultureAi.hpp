@@ -1,5 +1,8 @@
 #pragma once
 
+#include <EASTL/vector.h>
+#include "c6/fixed_point.hpp"
+#include "c6/auto_archive.hpp"
 #include "c6/auto_variable.hpp"
 #include "xp2/types.hpp"
 
@@ -110,7 +113,7 @@ public:
     bool HasNaturalist() const;
 private:
     xp2::Type<"const int"> AI_GOVERNMENT_POLICIES;
-    xp2::Type<"FAutoArchiveClassContainer<GameCore::AI::CultureAi>"> m_syncArchive;  // 0x0
+    ::c6::FAutoArchiveClassContainer<GameCore::AI::CultureAi> m_syncArchive{*this, "AI::CultureAi"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x98
     xp2::Type<"GameCore::Message::Handle"> m_turnActivatedSignal;  // 0xa0
     xp2::Type<"GameCore::Message::Handle"> m_startTurnSignal;  // 0xb0
@@ -134,7 +137,7 @@ private:
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_congressPseudoYieldPreferences;  // 0x298
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_pseudoYieldPreferences;  // 0x2c0
     xp2::Type<"FAutoVariable<Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> >, GameCore::AI::CultureAi>"> m_bestSlotPolicyValues;  // 0x2e8
-    xp2::Type<"FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>"> m_nationalParkSpots;  // 0x310
+    ::c6::FAutoVariable<eastl::vector<int>, GameCore::AI::CultureAi> m_nationalParkSpots;  // 0x310
     ::c6::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
     ::c6::FAutoVariable<bool, GameCore::AI::CultureAi> m_mustChangePolicies;  // 0x358
     xp2::Type<"FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>"> m_greatWorkManager;  // 0x370
