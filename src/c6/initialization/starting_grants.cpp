@@ -2271,31 +2271,10 @@ int StartingUnit::GetNoDefensiveBonusCount() const {
     ::xp2::unimplemented(0x2c28e00);
 }
 
-// XP2 pending 0x2c29040
+// Linux XP2 RVA 0x2c29040
 void StartingUnit::ChangeUpgradeDiscount(int iDiscount) {
-    /* XP2 assembly
-    0x2c29040: push   r14
-    0x2c29042: push   rbx
-    0x2c29043: push   rax
-    0x2c29044: mov    rbx,rdi
-    0x2c29047: lea    r14,[rbx+0x5a8]
-    0x2c2904e: add    esi,DWORD PTR [rbx+0x5b8]
-    0x2c29054: mov    DWORD PTR [rsp+0x4],esi
-    0x2c29058: lea    rsi,[rsp+0x4]
-    0x2c2905d: mov    rdi,r14
-    0x2c29060: call   1f68960 <FAutoVariable<int, GameCore::Unit::Instance>::operator=(int&&)@plt>
-    0x2c29065: cmp    DWORD PTR [rbx+0x5b8],0x0
-    0x2c2906c: jns    2c29080
-    0x2c2906e: mov    DWORD PTR [rsp],0x0
-    0x2c29075: mov    rsi,rsp
-    0x2c29078: mov    rdi,r14
-    0x2c2907b: call   1f68960 <FAutoVariable<int, GameCore::Unit::Instance>::operator=(int&&)@plt>
-    0x2c29080: add    rsp,0x8
-    0x2c29084: pop    rbx
-    0x2c29085: pop    r14
-    0x2c29087: ret
-    */
-    ::xp2::unimplemented(0x2c29040);
+    veteran.discount = static_cast<Id>(std::int64_t{veteran.discount} + iDiscount);
+    if (veteran.discount < 0) veteran.discount = 0;
 }
 
 // Resolve the live grant catalog in the same order as Types::GetTypeIndexT.

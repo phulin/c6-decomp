@@ -561,8 +561,11 @@ TurnUnit turn_unit(const Actor& actor) {
 }
 }
 
-bool Upgrade::CanStart(const Actor& actor, const Command&, bool preview, Values*) {
-    return upgrades(actor).CanStart(&actor.unit, preview);
+bool Upgrade::CanStart(const Actor& actor, const Command&, bool preview, Values* results) {
+    unit_upgrade::Details details;
+    const bool valid = upgrades(actor).CanStart(&actor.unit, preview, results ? &details : nullptr);
+    if (results && details.target != -1) results->scalars[0x3c0dec5b] = details.target;
+    return valid;
 }
 
 void Upgrade::Start(Actor& actor, const Command& cmd) {

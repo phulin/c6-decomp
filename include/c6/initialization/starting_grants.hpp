@@ -280,7 +280,6 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2c28e00
     int GetNoDefensiveBonusCount() const;
-    // XP2 declaration 0x2c29040
     void ChangeUpgradeDiscount(int iDiscount);
     [[nodiscard]] Id GetAbilityCount(const StartingGrants&, Id ability) const;
     // XP2 declaration 0x2c29880

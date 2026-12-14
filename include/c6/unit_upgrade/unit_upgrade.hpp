@@ -83,7 +83,7 @@ struct Manager : public components::Component {
     void Uninitialize() override;
     void Reset();
     Id government_percent = 0;
-    bool ignore_strategic = false, ignore_levied = false;
+    bool ignore_strategic = false;
     std::vector<Ability>& abilities = live.grants.abilities;
     std::map<Id, std::vector<Hash>>& unit_tags = live.grants.unit_tags;
     std::function<void(Unit&, Id, bool)>& ability_signal = live.grants.ability_signal;
@@ -154,8 +154,7 @@ struct Operation : skip_turn::BaseHandler {
     void Start(skip_turn::Manager&, const skip_turn::Node&, skip_turn::StartData&) const override;
 
 public:
-    // XP2 declaration 0x2db9360
-    static GameCore::Unit::Operations::Request MakeRequest();
+    [[nodiscard]] static skip_turn::Request MakeRequest(const skip_turn::Context&);
     // XP2 declaration 0x2db9390
     void Destruct();
 };

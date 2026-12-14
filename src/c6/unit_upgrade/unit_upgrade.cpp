@@ -1,4 +1,4 @@
-#include "GameCore/Unit/Operations/Request.hpp"
+#include "c6/player_effects/player_bonuses.hpp"
 #include "GameEffects/type_info.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
 
@@ -200,7 +200,8 @@ bool Manager::CanUpgrade(const Unit* unit, bool visible_only, Details* details) 
     if (!row || row->strategic_resource == -1 || ignore_strategic) return valid;
     const auto* queue = Queue(lifetime.world, plot);
     if (!queue || !row->resource_cost || queue->CanIgnoreStrategicResourceRequirements() ||
-        (ignore_levied && unit->levied)) return valid;
+        (player_effects::Bonuses{live.grants.game.players.at(unit->owner)}.GetIgnoreStrategicResourceLevied() &&
+         unit->levied)) return valid;
     const Id resource = row->strategic_resource;
     const Id available = Resources().GetResourceAmount(resource, ResourceOwnership::Owned, true);
     const Id cost = GetUpgradeResourceCost(*unit);
@@ -420,7 +421,8 @@ Unit* Manager::StartXP2(Unit& old) {
         if (row && row->strategic_resource != -1) {
             const auto* queue = Queue(lifetime.world, Plot(*next));
             if (queue && !queue->CanIgnoreStrategicResourceRequirements() &&
-                !(ignore_levied && levied)) {
+                !(player_effects::Bonuses{live.grants.game.players.at(old.owner)}.GetIgnoreStrategicResourceLevied() &&
+                  levied)) {
                 const Id resource = row->strategic_resource;
                 const Id cost = GetUpgradeResourceCost(old);
                 Resources().ChangeResourceAmount(resource, ResourceOwnership::Owned, -cost,
@@ -470,20 +472,9 @@ void Operation::Start(skip_turn::Manager& actor, const skip_turn::Node&, skip_tu
 
 namespace c6::unit_upgrade {
 
-// XP2 pending 0x2db9360
-GameCore::Unit::Operations::Request Operation::MakeRequest() {
-    /* XP2 assembly
-    0x2db9360: push   rbx
-    0x2db9361: mov    rbx,rdi
-    0x2db9364: call   1e40820 <GameCore::Unit::Operations::Upgrade::GetOperationType()@plt>
-    0x2db9369: mov    rdi,rbx
-    0x2db936c: mov    esi,eax
-    0x2db936e: call   1f80d90 <GameCore::Unit::Operations::Request::Request(GameCore::UnitOperationTypes)@plt>
-    0x2db9373: mov    rax,rbx
-    0x2db9376: pop    rbx
-    0x2db9377: ret
-    */
-    ::xp2::unimplemented(0x2db9360);
+// Linux XP2 RVA 0x2db9360
+skip_turn::Request Operation::MakeRequest(const skip_turn::Context& context) {
+    return {{GetOperationType(context)}};
 }
 
 // XP2 pending 0x2db9390

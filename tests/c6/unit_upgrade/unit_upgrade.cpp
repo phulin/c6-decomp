@@ -1,11 +1,13 @@
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "c6/unit_upgrade/unit_upgrade.hpp"
+#include "c6/player_effects/player_bonuses.hpp"
 #include "c6/improvement_capture.hpp"
 #include "c6/unit_commands/unit_commands.hpp"
 #include "c6/unit_operations/unit_operations.hpp"
 #include "c6/city_commands.hpp"
 
 #include <array>
+#include <limits>
 #include <stdexcept>
 
 namespace {
@@ -259,7 +261,13 @@ void quotes() {
     f.grants.types[sword].upgrades.clear();
     unit.veteran.discount = -3;
     check(unit.veteran.GetUpgradeDiscount() == -3, "signed unit discount");
-    unit.veteran.discount = 5;
+    unit.ChangeUpgradeDiscount(2);
+    check(unit.veteran.GetUpgradeDiscount() == 0, "clamp after adding to a loaded signed discount");
+    unit.ChangeUpgradeDiscount(std::numeric_limits<Id>::max());
+    unit.ChangeUpgradeDiscount(1);
+    check(unit.veteran.GetUpgradeDiscount() == 0, "signed 32-bit wrap before clamp");
+    unit.ChangeUpgradeDiscount(8);
+    unit.ChangeUpgradeDiscount(-3);
     check(unit.veteran.GetUpgradeDiscount() == 5, "live discount for the quote");
     unit.military_formation = 1;
     check(m.GetUpgradeCost(&unit) == 210 && m.GetUpgradeResourceCost(unit) == 40, "corps");
@@ -318,10 +326,13 @@ void legality() {
     m.ignore_strategic = true;
     check(m.CanStart(&unit, false), "civilization level exemption");
     m.ignore_strategic = false;
-    m.ignore_levied = true;
+    player_effects::Bonuses bonuses{f.game.players[0]};
+    player_effects::AdjustUnitIgnoreStrategicResourceLevied exemption;
+    check(exemption.Initialize({.ignore = true}) && exemption.Apply(bonuses), "apply levy exemption");
     check(!m.CanStart(&unit, false), "non-levied");
     unit.levied = true;
     check(m.CanStart(&unit, false), "levied exemption");
+    check(exemption.Remove(bonuses) && !m.CanStart(&unit, false), "removing exemption restores stock check");
     unit.levied = false;
     auto& queue = f.cities.players.at(0).cities.at(first).queue;
     queue.SetIgnoreStrategicResourceRequirements(true);
@@ -550,7 +561,15 @@ void archived_command() {
           cmd::Upgrade::EditParameters(request.parameters).target == center, "upgrade location");
     commands.Execute(actor, request);
     check(f.command_events.empty() && !unit.operations.IsDelayedDeath(), "inactive command suppressed");
+    cmd::Values results;
+    check(commands.CanStart(actor, request, true, &results) && results.scalars.at(0x3c0dec5b) == sword,
+          "preview reports upgrade target");
     context.turn_active = true;
+    results.scalars.clear();
+    f.resources.Stock()[0].reserved = 81;
+    check(!commands.CanStart(actor, request, false, &results) && results.scalars.at(0x3c0dec5b) == sword,
+          "insufficient stock still reports target");
+    f.resources.Stock()[0].reserved = 0;
     commands.Execute(actor, request);
     check(f.command_events == std::vector<Hash>{cmd::upgrade}, "local upgrade command event");
     Unit* next = &f.player.units.at(new_id);
@@ -619,7 +638,13 @@ void xp2_payment() {
         other.player.treasury.SetGoldBalance(256000);
         if (i == 0) other.config.slots[0].level = religion::minor_level;
         if (i == 1) queue.SetIgnoreStrategicResourceRequirements(true);
-        if (i == 2) old.levied = other.manager.ignore_levied = true;
+        if (i == 2) {
+            old.levied = true;
+            other.manager.notify = [&](Event event, Unit&) {
+                if (event == Event::processed)
+                    player_effects::Bonuses{other.game.players[0]}.ChangeIgnoreStrategicResourceLevied(1);
+            };
+        }
         if (i == 3) other.cities.plots.at(other.map.GetPlotIndex(center)).purchased.reset();
         if (i == 4) other.manager.ignore_strategic = true;
         check(other.manager.StartXP2(old) &&
@@ -659,11 +684,16 @@ void operation() {
           "definition order and deferred manager lookup");
     auto& handler = dynamic_cast<Operation&>(*registry.GetHandler(1));
     ops::Manager actor{f.player.movement.units.at(old_id), old.operations, nullptr, context, f};
-    ops::Node node{Operation::GetOperationType(context), 1, ops::awake, -1};
+    const auto request = Operation::MakeRequest(context);
+    check(request.runtime_id == 1 && request.directive == -1 && !request.flags && !request.parameters &&
+          !request.append && !request.from_user && !lookups, "upgrade request defaults");
+    check(Operation::MakeRequest({}).runtime_id == -1, "unregistered upgrade request");
+    ops::Node node{request, 1, ops::awake, -1};
     check(!handler.CanStart(actor, node, {}, false) && !handler.CanStart(actor, node, center, true),
           "disabled operation");
     f.player.treasury.SetGoldBalance(256000);
     f.grants.types[sword].build_charges = 2;
+    old.ChangeUpgradeDiscount(5);
     old.build_charges = 3;
     old.promotions = {7};
     f.xp(old).points = 15;
@@ -684,7 +714,7 @@ void operation() {
     check(!f.xp(next).can_promote && !f.xp(next).at_threshold && f.xp(next).notify_needed &&
           f.xp(next).general_q8 == 256 && !next.veteran.HasAbility(0),
           "unconditional reset, no ability or modifier transfer");
-    check(f.player.treasury.GetGoldBalance() == 870 * 256 &&
+    check(f.player.treasury.GetGoldBalance() == 875 * 256 &&
           f.resources.Stock()[0].amounts[0] == 100, "operation prices after creation");
     check(events == std::vector{Event::operation, Event::levied, Event::processed, Event::unit_signal,
                                 Event::upgraded}, "operation order");
@@ -750,7 +780,6 @@ int main() {
     failed_creation();
 }
 
-// XP2 test 0x2db9360 Upgrade::MakeRequest
 // XP2 test 0x2db9390 Upgrade::~Upgrade
 
 // XP2 test 0x2c48a60 Manager::RegisterComponent
