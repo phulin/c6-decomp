@@ -1,3 +1,7 @@
+#include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
+#include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
+#include "c6/quests/upkeep.hpp"
+#include "c6/trade/trade.hpp"
 #include "terrain_fixture.hpp"
 #include "c6/components/archaeology.hpp"
 #include "c6/components/culture_components.hpp"
@@ -116,6 +120,89 @@ void district_charges() {
           !owner.project_percent && !owner.wonder_percent && !f.gameplay.calls, "stacked build charges");
 }
 
+void trade_traits() {
+    WorldFixture f;
+    auto& owner = f.grants.State(0);
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
+    trade::Manager manager{f.map};
+    f.game.players[0].upkeep = &upkeep;
+    upkeep.trade.emplace(manager, 0);
+    auto route = f.bindings.Factory(41, "EFFECT_ADJUST_PLAYER_IMPROVED_ROUTE_LEVEL");
+    auto tiles = f.bindings.Factory(42, "EFFECT_ADJUST_PLAYER_TRADE_GAIN_TILES_EN_ROUTE");
+    auto post = f.bindings.Factory(43, "EFFECT_ADJUST_PLAYER_IMMEDIATE_TRADING_POST");
+    check(route && tiles && post, "player trade factories");
+    auto satrapies = route->create(definition({{"ImprovedRouteLevel", "1"}}), f.world);
+    auto cree = tiles->create(definition({{"GainTileRadius", "3"}}), f.world);
+    auto ortoo = post->create(definition({{"ImmediateTradingPost", "1"}}), f.world);
+    check(satrapies && cree && ortoo && !satrapies->apply(f.player, 1) &&
+          !cree->remove(f.player, 1) && manager.players.empty(), "missing trade state never inserted");
+    auto& trade = manager.players[0];
+    trade.ChangeImprovedRouteLevel(4);
+    check(!satrapies->apply(f.world, 1) && satrapies->apply(f.player, 1) &&
+          trade.GetImprovedRouteLevel() == 5 && satrapies->remove(f.player, 1) &&
+          trade.GetImprovedRouteLevel() == 4, "Satrapies adjusts the live route level");
+    trade.SetGainTilesEnRouteRadius(7);
+    check(cree->apply(f.player, 2) && cree->apply(f.player, 3) && trade.GetGainTilesEnRouteRadius() == 3 &&
+          trade.IsGainTilesEnRoute() && cree->remove(f.player, 2) && !trade.IsGainTilesEnRoute() &&
+          trade.GetGainTilesEnRouteRadius() == -3, "Cree removal sets negative radius");
+    check(ortoo->apply(f.player, 4) && ortoo->apply(f.player, 5) && ortoo->remove(f.player, 4) &&
+          trade.IsImmediateTradingPost() && ortoo->remove(f.player, 5) && !trade.IsImmediateTradingPost(),
+          "Ortoo stacks and unwinds");
+    GameEffects::Effects::AdjustPlayerImprovedRouteLevel level(f.bindings);
+    check(level.Initialize(definition({{"ImprovedRouteLevel", "-1.25"}})) && level.Apply(f.player) &&
+          trade.GetImprovedRouteLevel() == 2 && level.Remove(f.player) && level.Initialize(definition()) &&
+          level.Apply(f.player) && trade.GetImprovedRouteLevel() == 4 && !f.gameplay.calls,
+          "signed Q8 and missing level resets to zero");
+}
+
+void conversion() {
+    WorldFixture f;
+    f.game.grants = &f.grants;
+    f.game.players[0].game = &f.game;
+    auto& culture = f.grants.State(0).culture;
+    auto factory = f.bindings.Factory(44, "EFFECT_ADJUST_CULTURE_BOMB_CONVERTS_CITY");
+    check(factory.has_value(), "Lithuanian Union factory");
+    auto effect = factory->create(definition({{"ConvertsCity", "true"}}), f.world);
+    check(effect && !effect->apply(f.invalid, 1) && effect->apply(f.player, 1) &&
+          culture.DoesCultureBombConvertsCity() && effect->remove(f.player, 1) &&
+          !culture.DoesCultureBombConvertsCity(), "conversion flag on grant player");
+    GameEffects::Effects::AdjustCultureBombConvertsCity conversion(f.bindings);
+    check(conversion.Initialize(definition()) && conversion.Apply(f.player) &&
+          culture.DoesCultureBombConvertsCity() && conversion.Initialize(definition({{"ConvertsCity", "false"}})) &&
+          conversion.Apply(f.player) && !culture.DoesCultureBombConvertsCity() &&
+          conversion.Remove(f.player) && culture.DoesCultureBombConvertsCity() && !f.gameplay.calls,
+          "default true and inverse on removal");
+}
+
+void wonder_envoys() {
+    WorldFixture f;
+    religion::PlayerReligion religion{0};
+    const WorkerCityID key{0, 0x10000};
+    auto& city = f.cities.players[0].cities.try_emplace(key.id, key, religion).first->second;
+    auto subject = f.objects.MakeObject(&city);
+    auto factory = f.bindings.Factory(45, "EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER");
+    check(factory.has_value(), "Apadana factory");
+    auto apadana = factory->create(definition({{"Amount", "2"}}), f.player);
+    check(apadana && !apadana->apply(f.player, 1) && apadana->apply(subject, 1) &&
+          city.wonder_envoys == 2, "Apadana modifies its city");
+    wonders::Construction construction{f.land, city};
+    BuildingDefinition row;
+    row.rules.wonder = true;
+    BuildingProduction production{std::span{&row, 1}};
+    city.queue.effects.buildings = &production;
+    influence::PlayerInfluence influence;
+    construction.influence = &influence;
+    construction.PostWonderConstructionComplete(0, true);
+    check(!influence.GetTokensToGive(), "transfer skips envoys");
+    construction.PostWonderConstructionComplete(0, false);
+    check(influence.GetTokensToGive() == 2 && apadana->remove(subject, 1) &&
+          !city.GetWonderGrantEnvoys(), "wonder awards two envoys, then modifier removed");
+    construction.PostWonderConstructionComplete(0, false);
+    check(influence.GetTokensToGive() == 2 && !f.gameplay.calls, "earned envoys retained");
+}
+
 void cliffs() {
     WorldFixture f;
     check(GetAdjacentPlotAtDistance({0, 6}, 4, 2, 32, 16, true, false) == PlotCoord{30, 6}, "wrap west");
@@ -152,6 +239,9 @@ int main() {
     mechanics();
     players();
     district_charges();
+    trade_traits();
+    conversion();
+    wonder_envoys();
     cliffs();
 }
 

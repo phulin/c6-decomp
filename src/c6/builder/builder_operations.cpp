@@ -267,12 +267,6 @@ Id Routes::GetTypeIndex(Hash value) const {
 
 Id Routes::GetIndex(Hash value) const { return GetTypeIndex(value); }
 
-// Linux XP2 RVA 0x2b95f00
-Id Routes::GetImprovedRouteLevel(Id owner) const {
-    const auto it = improved_level.find(owner);
-    return it == improved_level.end() ? 0 : it->second;
-}
-
 // Linux XP2 RVA 0x2bcdb40
 bool Routes::CanHaveRoute(PlotCoord location, Id type) const {
     return CanHaveRoute(map.build.yields.map.GetPlot(location), type);
@@ -318,7 +312,9 @@ Id Routes::GetBestRouteToBuild(const Plot* p, Id owner, Id unit) const {
         value = row.GetPlacementValue();
     }
     if (plot_owner == -1) return best;
-    const Id level = GetImprovedRouteLevel(plot_owner);
+    const auto* player = game.GetPlayer(plot_owner);
+    const auto* trade = player ? player->GetTrade() : nullptr;
+    const Id level = trade ? trade->GetImprovedRouteLevel() : 0;
     if (value < 0 || level <= 0) return best;
     // The second scan uses exact placement equality and the last non-unit-only match.
     const Id wanted = Id(Hash(value) + Hash(level));

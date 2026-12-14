@@ -1,5 +1,6 @@
 #include "c6/builder/builder_operations.hpp"
 #include "c6/terrain/terrain.hpp"
+#include "c6/quests/upkeep.hpp"
 #include "c6/trade/trade.hpp"
 #include "c6/trade_effects/trade_effects.hpp"
 #include "c6/unit_activation.hpp"
@@ -435,10 +436,17 @@ void route_selection() {
     f.plot.owner = 1;
     routes.definitions.push_back({0x5555, 3, 0, -1, nullptr, false, true});
     routes.definitions.push_back({0x6666, 3, 0, -1, nullptr, false, true});
-    routes.improved_level[1] = 2;
-    check(routes.GetImprovedRouteLevel(0) == 0 && routes.GetImprovedRouteLevel(1) == 2 &&
+    auto& owner = f.grants.State(1);
+    influence::PlayerInfluence influence;
+    PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, f.stock};
+    trade::Manager manager{f.map};
+    upkeep.trade.emplace(manager, 1);
+    f.processor.players[1].valid = true;
+    f.game.players[1].upkeep = &upkeep;
+    manager.players[1].ChangeImprovedRouteLevel(2);
+    check(manager.players[1].GetImprovedRouteLevel() == 2 &&
           routes.GetBestRouteToBuild(home, 0, 0) == 3, "owner trade upgrade takes last exact match");
-    routes.improved_level[1] = 1;
+    manager.players[1].ChangeImprovedRouteLevel(-1);
     check(routes.GetBestRouteToBuild(home, 0, 0) == 0, "trade upgrade does not round up");
     f.plot.terrain = 1;
     check(routes.CanHaveRoute(home, -1) && !routes.CanHaveRoute(home, 0), "water permits removal");

@@ -1161,10 +1161,10 @@ void wonder_race() {
     };
     influence::PlayerInfluence influence;
     site.influence = &influence;
-    site.ChangeWonderGrantEnvoys(-1);
+    f.city.ChangeWonderGrantEnvoys(-1);
     site.PostWonderConstructionComplete(0, false);
-    check(!influence.GetTokensToGive() && site.GetWonderGrantEnvoys() == -1, "no negative envoy grant");
-    site.ChangeWonderGrantEnvoys(3);
+    check(!influence.GetTokensToGive() && f.city.GetWonderGrantEnvoys() == -1, "no negative envoy grant");
+    f.city.ChangeWonderGrantEnvoys(3);
     site.PostWonderConstructionComplete(0, true);
     f.production.OnPostConstructionComplete(-1, false);
     site.WonderConstructionComplete(0, f.p->index, true);

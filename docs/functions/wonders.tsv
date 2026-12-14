@@ -28,6 +28,6 @@ rva	implementation	test	status	limits
 0x2bd6740	c6::wonders::Construction::OnPreCreateWonder	tests/c6/wonders/wonders.cpp canal_connections	implemented	Supply canal direction. Calls PreCreateDistrict for eligible opposite banks.
 0x2bd6b30	c6::wonders::World::RemoveWonderFromCities	tests/c6/wonders/wonders.cpp wonder_race, canal_connections	implemented	Alive list and city slots. Bind losing queues, player stats and new front rules for active refunds.
 0x2bd4de0	c6::wonders::Construction::WonderConstructionComplete	tests/c6/wonders/wonders.cpp wonder_race	implemented	Resolved human status and contact. Notification localization, visible site selection and delivery external.
-0x2423b00	c6::wonders::Construction::ChangeWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
-0x2bd7b60	c6::wonders::Construction::GetWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2423b00	c6::found_city::Record::ChangeWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
+0x2bd7b60	c6::found_city::Record::GetWonderGrantEnvoys	tests/c6/wonders/wonders.cpp wonder_race	implemented	Signed city modifier count.
 0x2bd5110	c6::wonders::Construction::PostWonderConstructionComplete	tests/c6/wonders/wonders.cpp wonder_race	implemented	Bind the owner influence manager and its subscribers.

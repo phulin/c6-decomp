@@ -9,16 +9,13 @@ class AdjustPlayerGainTilesEnRoute : public GameEffects::Effects::PlayerEffect {
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a7600
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a7680
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a76a0
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2436270
-    virtual ~AdjustPlayerGainTilesEnRoute();
-    // XP2 declaration 0x258dbb0
-    static void Construct();
+    explicit AdjustPlayerGainTilesEnRoute(c6::modifiers::WorldBindings& bindings);
+    ~AdjustPlayerGainTilesEnRoute() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player& object) override;
+    bool Remove(const Player& object) override;
 private:
     int i_GainTileRadius;  // 0x8
 };

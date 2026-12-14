@@ -321,6 +321,8 @@ struct Record : CInstance {
     [[nodiscard]] DistrictWork* EditDistrict();
     [[nodiscard]] religion::CityReligion& EditReligion();
     [[nodiscard]] trade::CityTrade& EditTrade();
+    void ChangeWonderGrantEnvoys(Id delta);
+    [[nodiscard]] Id GetWonderGrantEnvoys() const;
     [[nodiscard]] identity::CulturalIdentity& EditCulturalIdentity();
     [[nodiscard]] CityPower& EditPower();
     [[nodiscard]] const CityDistricts& GetDistricts() const;

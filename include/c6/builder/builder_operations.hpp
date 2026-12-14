@@ -168,7 +168,6 @@ struct Routes {
     std::vector<Route> definitions{};
     std::vector<std::pair<Id, Id>> builders{}; // Unit and route, in definition order
     std::vector<RouteCost> costs{};
-    std::map<Id, Id> improved_level{}; // Trade modifier by tile owner
     std::map<Id, std::int8_t> route_era{};
     bool world_builder_active = false;
     std::function<void(PlotCoord, Id, Id)> route_changed{};
@@ -196,7 +195,6 @@ struct Routes {
     bool RestoreVisualState(const Plot&, bool all_directions);
     [[nodiscard]] Id GetTypeIndex(Hash) const;
     [[nodiscard]] Id GetIndex(Hash) const;
-    [[nodiscard]] Id GetImprovedRouteLevel(Id owner) const;
     [[nodiscard]] bool CanHaveRoute(const Plot*, Id) const;
     [[nodiscard]] bool CanHaveRoute(PlotCoord, Id) const;
     [[nodiscard]] Id GetBestRouteToBuild(const Plot*, Id owner, Id unit) const;

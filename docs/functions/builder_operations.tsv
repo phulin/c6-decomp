@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2a3e000	c6::builder::Improvement::IsBuildOnAdjacentPlot	tests/c6/builder/builder_operations.cpp adjacency	implemented	-
 0x2a3e290	c6::builder::Improvement::IsRemovable	tests/c6/builder/builder_operations.cpp removal	implemented	-
 0x2a78350	c6::builder::Planting::HasFeaturesModifiedUnlock	tests/c6/builder/builder_operations.cpp forest	implemented	Supplied feature and civic unlock pairs.
-0x2b95f00	c6::builder::Routes::GetImprovedRouteLevel	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
+0x2b95f00	c6::trade::Player::GetImprovedRouteLevel	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2bcd420	c6::builder::Routes::SetRouteType(Id, Id, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2bcd460	c6::builder::Routes::SetRouteType(Plot*, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection, route_visibility	implemented	Supplied signal subscribers.
 0x2bcd5c0	c6::builder::Routes::SetRouteType(PlotCoord, Id, Id)	tests/c6/builder/builder_operations.cpp route_selection	implemented	-

@@ -15,6 +15,16 @@
 
 namespace c6 {
 
+// Linux XP2 RVA 0x2423b00
+void found_city::Record::ChangeWonderGrantEnvoys(std::int32_t delta) {
+    wonder_envoys = static_cast<std::int32_t>(std::int64_t{wonder_envoys} + delta);
+}
+
+// Linux XP2 RVA 0x2bd7b60
+std::int32_t found_city::Record::GetWonderGrantEnvoys() const {
+    return wonder_envoys;
+}
+
 // Linux XP2 RVA 0x2886df0
 void DistrictWork::MarkForDelete() noexcept {
     marked_for_delete = true;
@@ -725,23 +735,13 @@ void Construction::WonderConstructionComplete(Id building, Id plot, bool transfe
     world.RemoveWonderFromCities(building, city.key);
 }
 
-// Linux XP2 RVA 0x2423b00
-void Construction::ChangeWonderGrantEnvoys(Id delta) {
-    grant_envoys = static_cast<Id>(std::int64_t{grant_envoys} + delta);
-}
-
-// Linux XP2 RVA 0x2bd7b60
-Id Construction::GetWonderGrantEnvoys() const {
-    return grant_envoys;
-}
-
 // Linux XP2 RVA 0x2bd5110
 void Construction::PostWonderConstructionComplete(Id building, bool transfer) {
     const auto* catalog = city.queue.effects.buildings;
     if (transfer || !catalog || static_cast<std::size_t>(building) >= catalog->definitions.size() ||
         !catalog->definitions[building].rules.wonder) return;
-    if (GetWonderGrantEnvoys() > 0 && influence)
-        influence->ChangeTokensToGive(GetWonderGrantEnvoys(), observe_influence);
+    if (city.GetWonderGrantEnvoys() > 0 && influence)
+        influence->ChangeTokensToGive(city.GetWonderGrantEnvoys(), observe_influence);
 }
 
 // Placement and clearing use the initialized map and district bindings.

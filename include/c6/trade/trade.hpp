@@ -415,6 +415,7 @@ struct Player {
     void Uninitialize();
     Int GetPlayer() const;
     Int CountOutgoingRoutes(const Manager* game) const;
+    [[nodiscard]] Int GetImprovedRouteLevel() const;
     void ChangeImprovedRouteLevel(Int delta);
     bool IsInternationalMajorsTradeDisabled() const;
     void ChangeInternationalMajorsTradeDisabledCount(Manager& game, Int delta);

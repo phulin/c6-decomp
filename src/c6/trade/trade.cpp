@@ -203,6 +203,9 @@ void Player::ChangeImprovedRouteLevel(Int delta) {
     if (delta) improved_level = add(improved_level, delta);
 }
 
+// Linux XP2 RVA 0x2b95f00
+Int Player::GetImprovedRouteLevel() const { return improved_level; }
+
 // Linux XP2 RVA 0x2b96040
 bool Player::IsInternationalMajorsTradeDisabled() const { return majors_disabled > 0; }
 

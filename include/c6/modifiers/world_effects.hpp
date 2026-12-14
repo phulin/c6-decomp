@@ -19,6 +19,7 @@ struct WorldBindings {
     production_commands::World* production = nullptr;
     std::span<const std::string> yield_types{};
 
+    initialization::Player* EditSubject(const initialization::Player&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);
 };
 

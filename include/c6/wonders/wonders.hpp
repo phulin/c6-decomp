@@ -108,11 +108,8 @@ struct Construction {
     [[nodiscard]] Id GetYieldPerWonderComplete(Id yield) const;
     void ChangeYieldPerWonderComplete(Id yield, Id delta);
 
-    Id grant_envoys = 0;
     influence::PlayerInfluence* influence = nullptr;
     influence::Observer observe_influence{};
-    [[nodiscard]] Id GetWonderGrantEnvoys() const;
-    void ChangeWonderGrantEnvoys(Id delta);
     bool OnPreCreateWonder(Id building, const Plot& site);
     void WonderConstructionComplete(Id building, Id plot, bool transfer);
     void PostWonderConstructionComplete(Id building, bool transfer);

@@ -9,16 +9,13 @@ class AdjustCultureBombConvertsCity : public GameEffects::Effects::PlayerEffect 
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2349dd0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x2349e40
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2349e60
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x24317f0
-    virtual ~AdjustCultureBombConvertsCity();
-    // XP2 declaration 0x2480300
-    static void Construct();
+    explicit AdjustCultureBombConvertsCity(c6::modifiers::WorldBindings& bindings);
+    ~AdjustCultureBombConvertsCity() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player& object) override;
+    bool Remove(const Player& object) override;
 private:
     bool m_bConvertsCity;  // 0x8
 };

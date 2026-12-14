@@ -9,16 +9,13 @@ class AdjustPlayerImprovedRouteLevel : public GameEffects::Effects::PlayerEffect
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x234ebf0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x234ec70
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x234ec90
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x2432100
-    virtual ~AdjustPlayerImprovedRouteLevel();
-    // XP2 declaration 0x2496760
-    static void Construct();
+    explicit AdjustPlayerImprovedRouteLevel(c6::modifiers::WorldBindings& bindings);
+    ~AdjustPlayerImprovedRouteLevel() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player& object) override;
+    bool Remove(const Player& object) override;
 private:
     int m_iImprovedRouteLevel;  // 0x8
 };

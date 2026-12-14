@@ -9,16 +9,13 @@ class AdjustPlayerImmediateTradingPost : public GameEffects::Effects::PlayerEffe
 public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a78f0
-    virtual bool Initialize(const GameEffects::EffectParameters & parameters);
-    // XP2 declaration 0x23a7970
-    virtual bool Apply(GameEffects::PlayerReference object);
-    // XP2 declaration 0x23a7990
-    virtual bool Remove(GameEffects::PlayerReference object);
-    // XP2 declaration 0x24362d0
-    virtual ~AdjustPlayerImmediateTradingPost();
-    // XP2 declaration 0x258ec10
-    static void Construct();
+    explicit AdjustPlayerImmediateTradingPost(c6::modifiers::WorldBindings& bindings);
+    ~AdjustPlayerImmediateTradingPost() override;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const c6::modifiers::Definition&) override;
+    bool Apply(const Player& object) override;
+    bool Remove(const Player& object) override;
 private:
     int m_iImmediateTradingPost;  // 0x8
 };

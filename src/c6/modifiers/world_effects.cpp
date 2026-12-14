@@ -2,6 +2,11 @@
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
 #include "GameEffects/Effects/AssignGameProperty.hpp"
 #include "GameEffects/type_info.hpp"
+#include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
+#include "GameEffects/Effects/AdjustPlayerImmediateTradingPost.hpp"
+#include "GameEffects/Effects/AdjustPlayerGainTilesEnRoute.hpp"
+#include "GameEffects/Effects/AdjustCultureBombConvertsCity.hpp"
+#include "GameEffects/Effects/GrantCityOwnerInfluenceTokenWonder.hpp"
 
 #include "c6/components/archaeology.hpp"
 #include "c6/components/culture_components.hpp"
@@ -36,6 +41,11 @@ const Map::Plot* PlotFromObject(const Object& object) {
 
 } // namespace
 
+initialization::Player* WorldBindings::EditSubject(const initialization::Player& subject) const {
+    auto* player = terrain.world.build.game.grants.game.EditValidPlayer(subject.GetID());
+    return player == &subject ? player : nullptr;
+}
+
 std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::string_view name) {
     if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignPlayerProperty>(*this); });
@@ -53,6 +63,16 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<ExploreEntireMap>(*this); });
     if (name == AddSequesteredCarbon::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<AddSequesteredCarbon>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerImprovedRouteLevel::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerImprovedRouteLevel>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerImmediateTradingPost::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerImmediateTradingPost>(*this); });
+    if (name == GameEffects::Effects::AdjustPlayerGainTilesEnRoute::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerGainTilesEnRoute>(*this); });
+    if (name == GameEffects::Effects::AdjustCultureBombConvertsCity::GetTypeName())
+        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustCultureBombConvertsCity>(*this); });
+    if (name == GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder::GetTypeName())
+        return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::GrantCityOwnerInfluenceTokenWonder>(); });
     if (name == MapRemoveCliffsInDirection::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<MapRemoveCliffsInDirection>(*this); });
     return {};
