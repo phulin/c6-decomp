@@ -1,3 +1,14 @@
+#include "c6/requirements/requirements_era_is.hpp"
+#include "c6/requirements/requirements_player_environment.hpp"
+#include "c6/requirements/requirements_player_exploitation.hpp"
+#include "c6/requirements/requirements_player_has_most_promotion_class.hpp"
+#include "c6/requirements/requirements_player_has_most_religion_followers.hpp"
+#include "c6/requirements/requirements_player_standing_army_lead.hpp"
+#include "c6/requirements/requirements_team_has_most_promotion_class.hpp"
+#include "c6/requirements/requirements_team_has_most_religion_followers.hpp"
+#include "GameCore/Definition/era.hpp"
+#include "c6/eras/eras.hpp"
+#include "c6/great_people/great_people.hpp"
 #include "c6/requirements/requirements_player_has_comp_stomp_victory.hpp"
 #include "c6/requirements/requirements_player_has_golden_horde_victory.hpp"
 #include "c6/requirements/requirements_team_has_ancient_rivals_victory.hpp"
@@ -82,11 +93,12 @@ struct Fixture : test::ConstructionFixture {
     }
 
     template<class T>
-    std::shared_ptr<T> make(int player) {
+    std::shared_ptr<T> make(int player, modifiers::ModifierArguments args = {}) {
         auto row = std::make_shared<Definition>();
-        row->id = T::GetTypeName();
+        row->id = std::string(T::GetTypeName()) + std::to_string(next);
+        row->arguments = std::move(args);
         row->type = next++;
-        check(data.Register(registry, row->type, row->id), "register scenario requirement");
+        check(data.Register(registry, row->type, T::GetTypeName()), "register scenario requirement");
         registry.AddRequirementDefinition(row);
         auto leaf = registry.GetRequirement(subjects[0], subjects[player], row->id);
         auto result = std::dynamic_pointer_cast<T>(leaf);
@@ -101,6 +113,214 @@ struct Fixture : test::ConstructionFixture {
         return result;
     }
 };
+
+void followers() {
+    Fixture f;
+    const religion::ReligionData founded[] = {{1, 0, {1, 1}}, {2, 1, {2, 2}}, {3, 2, {3, 3}}};
+    f.religions.religions = founded;
+    auto& a = f.city.faith;
+    auto& b = f.add(1, 1, 50).faith;
+    auto& c = f.add(2, 2, 51).faith;
+    religion::CityReligion* cities[] = {&a, &b, &c};
+    f.religions.ever_alive_cities = cities;
+    a.majority = 1;
+    b.majority = 2;
+    c.majority = 3;
+    a.entries = {{1, 5, 500}, {2, 1, 100}};
+    b.entries = {{2, 5, 500}};
+    c.entries = {{3, 2, 200}};
+    auto player = f.make<PlayerHasMostReligionFollowers>(0);
+    auto team = f.make<TeamHasMostReligionFollowers>(0);
+    int count = -1;
+    std::vector<int> tied;
+    check(player->CheckFollowerCount(count, tied) && count == 5 && tied == std::vector{1} &&
+          !player->IsMet() && team->IsMet(), "majority followers only, individual tie, team lead");
+    b.entries = {{2, 7, 700}};
+    std::vector<const v::Members*> teams;
+    check(team->CheckFollowerCount(count, teams) && count == 7 && teams.size() == 1 &&
+          team->IsMet() && team->Test() == NotMet, "team tie before turn refresh");
+    f.events.turn_started.Emit(7);
+    check(!team->IsMet() && !player->CheckFollowerCount(count, tied), "greater rival, tied team");
+    b.entries = {{2, 8, 800}};
+    check(!team->CheckFollowerCount(count, teams), "higher team rejects");
+    b.entries = {{2, 4, 400}};
+    f.events.turn_started.Emit(8);
+    check(player->IsMet() && team->IsMet(), "unique leader after turn");
+    check(player->Initialize({std::make_shared<Definition>(), {}, f.subjects[0]}) &&
+          !player->IsMet(), "missing game");
+    player.reset();
+    team.reset();
+    check(f.events.turn_started.Empty(), "follower handles released");
+}
+
+void promotions() {
+    Fixture f;
+    f.grants.types.resize(3);
+    f.grants.types[0].promotion_class = "MELEE";
+    f.grants.types[1].promotion_class = "melee";
+    auto add = [&](int owner, int type, int formation) -> initialization::StartingUnit& {
+        auto& units = f.grants.State(owner).units;
+        auto id = static_cast<movement::Id>(units.size() + 1);
+        return units.try_emplace(id, owner, type, id, -1, formation).first->second;
+    };
+    auto& own = add(0, 0, 1);
+    auto& other = add(1, 0, 2);
+    auto& ally = add(2, 0, 0);
+    auto& unrelated = add(0, 1, 2);
+    auto& empty = add(0, 2, 2);
+    const modifiers::ModifierArguments args{{"PromotionClass", "MELEE"}};
+    auto player = f.make<PlayerHasMostPromotionClass>(0, args);
+    auto team = f.make<TeamHasMostPromotionClass>(0, args);
+    check(!player->IsMet() && !team->IsMet(), "army beats corps, opposing team wins score tie");
+    std::vector<const v::Members*> tied;
+    int count = 0;
+    check(team->CheckUnitCount(count, tied) && count == 3 && tied.size() == 2 &&
+          !team->CountTeamScore(nullptr) && !team->CountPromotionClass(nullptr) &&
+          team->FindLowestPlayerID(nullptr) == -1, "team ties include own roster");
+    f.scores[1]->cached_score = 2;
+    f.events.unit_created.Emit(&unrelated, nullptr);
+    f.events.unit_destroyed.Emit(&empty);
+    check(!team->IsMet() && team->Test() == Met, "different and absent classes ignored");
+    f.events.unit_created.Emit(&ally, nullptr);
+    check(team->IsMet(), "equal score resolved by lowest member");
+    ally.operations.delayed_death = true;
+    f.events.unit_destroyed.Emit(&ally);
+    check(!team->IsMet(), "departing unit excluded");
+    other.military_formation = 1;
+    std::vector<int> players;
+    check(player->CheckUnitCount(count, players) && count == 2 && players == std::vector{1} &&
+          player->Test() == NotMet && team->Test() == Met, "score advantage differs by roster");
+    f.scores[1]->cached_score = 1;
+    f.events.turn_started.Emit(1);
+    check(player->IsMet() && !f.make<PlayerHasMostPromotionClass>(1, args)->IsMet(),
+          "equal scores use lowest player");
+    own.military_formation = 0;
+    f.events.unit_created.Emit(&other, nullptr);
+    check(!player->IsMet(), "matching opponent creation invalidates");
+    other.operations.delayed_death = true;
+    f.events.unit_destroyed.Emit(&other);
+    check(player->IsMet() && team->IsMet(), "sole leader");
+    player.reset();
+    team.reset();
+    check(f.events.unit_created.Empty() && f.events.unit_destroyed.Empty() &&
+          f.events.turn_started.Empty(), "unit handles released");
+}
+
+void army() {
+    Fixture f;
+    auto& a = f.statistics[0]->history.strength[2];
+    auto& b = f.statistics[1]->history.strength[2];
+    auto rule = f.make<PlayerStandingArmyLead>(1, {{"MinimumDelta", "-5"}, {"StrengthRatio", "1.5"}});
+    check(!rule->IsMet(), "no armies");
+    a = 10;
+    b = 14;
+    f.events.unit_created.Emit(nullptr, nullptr);
+    check(!rule->IsMet(), "delta too small");
+    b = 15;
+    f.events.unit_promotion_earned.Emit(nullptr, 2);
+    check(rule->IsMet(), "inclusive positive ratio and delta");
+    a = 20;
+    b = 29;
+    f.events.unit_destroyed.Emit(nullptr);
+    check(!rule->IsMet(), "below positive ratio");
+    auto row = std::make_shared<Definition>();
+    row->arguments = {{"StrengthRatio", "-2"}};
+    a = 20;
+    b = 10;
+    check(rule->Initialize({row, f.subjects[0], f.subjects[1]}) && rule->IsMet(),
+          "negative ratio reverses comparison");
+    --a;
+    check(rule->Test() == NotMet, "negative ratio misses by one");
+    row->arguments = {};
+    a = 0;
+    b = 5;
+    check(rule->Initialize({row, f.subjects[0], f.subjects[1]}) && rule->IsMet(),
+          "zero ratio with default delta");
+    rule.reset();
+    check(f.events.unit_created.Empty() && f.events.unit_promotion_earned.Empty() &&
+          f.events.unit_destroyed.Empty(), "army handles released");
+}
+
+void observations() {
+    Fixture f;
+    auto& seen = f.statistics[0]->history.observations;
+    seen.parks[1] = 8;
+    seen.forests[1] = 3;
+    seen.removed[1] = 1;
+    auto green = f.make<PlayerEnvironment>(1);
+    check(!green->IsMet() && !f.make<PlayerEnvironment>(0)->IsMet(), "equal threshold and self");
+    ++seen.forests[1];
+    f.events.player_turn_start.Emit(1);
+    check(!green->IsMet() && green->Test() == Met, "subject turn ignored");
+    f.events.player_turn_start.Emit(0);
+    check(green->IsMet(), "context turn refresh");
+    auto below = f.make<PlayerEnvironment>(1, {{"BelowThreshold", "1"}, {"ForestPlacedValue", "4"}});
+    check(!below->IsMet(), "score 51 above threshold");
+    ++seen.removed[1];
+    f.events.player_turn_start.Emit(0);
+    check(below->IsMet() && !green->IsMet(), "score 46 and exact equality");
+    auto& city = f.add(1, 1, 50);
+    for (int i = 0; i < 4; ++i) {
+        f.cities.plots[i].purchased = city.key;
+        f.yields.plots.at(i).terrain = 0;
+        f.yields.plots.at(i).improvement = i ? -1 : 0;
+    }
+    const modifiers::ModifierArguments args{{"TileExploitationPercentageHighThreshold", "75"},
+        {"TileExploitationPercentageLowThreshold", "25"}, {"TileExploitationValue", "10"},
+        {"PlotFeaturesRemovedValue", "4"}, {"NationalParksConstructedValue", "1"},
+        {"TotalScoreThreshold", "0"}, {"BelowThreshold", "1"}};
+    auto exploit = f.make<PlayerExploitation>(1, args);
+    check(exploit->IsMet() && !f.make<PlayerExploitation>(0, args)->IsMet(), "inclusive low and self");
+    f.yields.plots.at(1).improvement = 0;
+    f.events.player_turn_start.Emit(1);
+    check(exploit->IsMet() && exploit->Test() == NotMet, "neutral band equality and turn filtering");
+    f.events.player_turn_start.Emit(0);
+    check(!exploit->IsMet(), "context refresh");
+    --seen.removed[1];
+    check(exploit->Test() == Met, "removed minus parks");
+    f.yields.plots.at(2).improvement = 0;
+    check(exploit->Test() == NotMet, "inclusive high");
+    city.queue.effects.delayed_death = true;
+    check(exploit->Test() == Met, "absent holdings yield zero percent");
+    green.reset();
+    below.reset();
+    exploit.reset();
+    check(f.events.player_turn_start.Empty(), "observation handles released");
+}
+
+void chronology() {
+    Fixture f;
+    great_people::GreatPeople people;
+    score::Eras scores;
+    eras::GameEras world{f.game, people, f.techs, f.culture, scores};
+    GameCore::Definition::EraCollection definitions;
+    for (int index = 0; index < 3; ++index) {
+        auto row = std::make_unique<GameCore::Definition::Era>();
+        row->m_EraType = "ERA_" + std::to_string(index);
+        row->SetCollectionIndex(index);
+        row->SetChronologyIndex(index ? 4 : 3);
+        definitions.push_back(std::move(row));
+    }
+    f.transfers.eras = &world;
+    f.data.era_definitions = &definitions;
+    people.current_era = 0;
+    auto era = f.make<EraIs>(0, {{"EraType", "ERA_1"}});
+    check(!era->IsMet() && f.events.player_era_changed.Empty(), "only game era subscribed");
+    people.current_era = 2;
+    f.events.game_era_changed.Emit(0, 2);
+    check(era->IsMet(), "different index with matching chronology");
+    people.current_era = 0;
+    f.events.game_era_changed.Emit(2, 0);
+    f.events.game_era_changed.Emit(0, -1);
+    era->OnPlayerChangeEra(1, 2, 0);
+    check(era->IsMet() && era->Test() == NotMet, "leaving target does not refresh cached state");
+    era->OnPlayerChangeEra(0, 2, 0);
+    check(!era->IsMet(), "direct context-player handler");
+    people.current_era = -1;
+    check(era->Test() == NotMet && !f.make<EraIs>(1)->IsMet(), "missing era");
+    era.reset();
+    check(f.events.game_era_changed.Empty(), "era handle released");
+}
 
 void horde() {
     Fixture f;
@@ -268,6 +488,11 @@ void highest() {
 }
 
 int main() {
+    followers();
+    promotions();
+    army();
+    observations();
+    chronology();
     horde();
     stomp();
     domination();

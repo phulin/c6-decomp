@@ -70,6 +70,18 @@ struct Rules : OwnerFixture {
 
 void constants() {
     Rules f;
+    check(f.make(f.player, "REQUIREMENT_MET")->GetState() == req::Met &&
+          f.make(f.player, "REQUIREMENT_NOT_MET")->GetState() == req::NotMet, "ordinary constant states");
+    f.city.original_capital = true;
+    auto original = f.make(f.capital, "REQUIREMENT_CITY_IS_ORIGINAL_CAPITAL");
+    check(original->GetState() == req::AlwaysMet, "original capital");
+    auto row = std::make_shared<req::Definition>();
+    check(original->Initialize({row, f.capital, f.player}) && original->IsMet(), "city context fallback");
+    f.city.original_capital = false;
+    check(original->IsMet() && original->Initialize({row, f.player, f.capital}) &&
+          original->GetState() == req::NeverMet, "constant until reinitialized");
+    row->inverse = true;
+    check(original->Initialize({row}) && original->GetState() == req::AlwaysMet, "inverted absent city");
     f.leader("LEADER_CLEOPATRA");
     f.tags.tag_names = {"PIRATE_CIVILIZATION"};
     f.tags.hash_types = {{f.config.slots[0].leader, 0}};

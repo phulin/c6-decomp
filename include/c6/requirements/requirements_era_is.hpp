@@ -2,35 +2,25 @@
 
 #include "xp2/types.hpp"
 
-#include "c6/requirements/requirements.hpp"
+#include "c6/requirements/scenario_victory.hpp"
 
 namespace c6::requirements {
 
-class EraIs : public SimpleRequirement {
+class EraIs : public ScenarioRequirement {
 public:
     // Linux XP2 RVA 0x250cb80
-    EraIs() = default;
+    explicit EraIs(ScenarioBindings& data) : ScenarioRequirement(data) {}
     // Linux XP2 RVA 0x23796f0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_ERA_IS"; }
+    ~EraIs() override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
+    void OnGameEraChanged(int old_era, int new_era);
+    void OnPlayerChangeEra(int player, int old_era, int new_era);
 private:
-    Unsubscribe m_OnGameEraChangedEventHandle{};
-    Unsubscribe m_OnPlayerChangedEraHandle{};
-    std::int32_t m_EraType{};
+    std::array<Unsubscribe, 1> handles_{};
     std::int32_t m_EraChronologyIndex{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2379710
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x2379850
-    // XP2 declaration 0x23798c0
-    void Destruct();
-    // XP2 declaration 0x23798e0
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2379930
-    void OnPlayerChangeEra(GameCore::PlayerTypes ePlayer, GameCore::EraTypes eOldEra, GameCore::EraTypes eEra);
-    // XP2 declaration 0x2379980
-    void OnGameEraChanged(GameCore::EraTypes eOldEra, GameCore::EraTypes eEra);
 };
 
 } // namespace c6::requirements

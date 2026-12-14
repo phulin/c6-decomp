@@ -32,8 +32,6 @@ public:
     // XP2 declaration 0x2ba52c0
     // DWARF: GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
     GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement);
-    // XP2 declaration 0x2ba5720
-    int GetNumUnitsOfPromotionClass(const char * promotionClass) const;
     // XP2 declaration 0x2ba84f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

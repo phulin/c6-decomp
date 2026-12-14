@@ -88,11 +88,11 @@ int main() {
           "REQUIREMENT_CITY_HAS_RESOURCE_TYPE_IMPROVED");
     check(CityIsProducingProject(societies), CityIsProducingProject::GetTypeName(),
           "REQUIREMENT_CITY_IS_PRODUCING_PROJECT");
-    check(LeafProbe<EraIs>(), EraIs::GetTypeName(),
+    check(EraIs(scenarios), EraIs::GetTypeName(),
           "REQUIREMENT_ERA_IS");
-    check(LeafProbe<PlayerEnvironment>(), PlayerEnvironment::GetTypeName(),
+    check(PlayerEnvironment(scenarios), PlayerEnvironment::GetTypeName(),
           "REQUIREMENT_PLAYER_ENVIRONMENT");
-    check(LeafProbe<PlayerExploitation>(), PlayerExploitation::GetTypeName(),
+    check(PlayerExploitation(scenarios), PlayerExploitation::GetTypeName(),
           "REQUIREMENT_PLAYER_EXPLOITATION");
     check(LeafProbe<PlayerHasAtLeastNumBuildings>(), PlayerHasAtLeastNumBuildings::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS");
@@ -106,13 +106,13 @@ int main() {
           "REQUIREMENT_PLAYER_HAS_HIGHEST_SCORE");
     check(LeafProbe<PlayerHasImprovement>(), PlayerHasImprovement::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_IMPROVEMENT");
-    check(LeafProbe<PlayerHasMostPromotionClass>(), PlayerHasMostPromotionClass::GetTypeName(),
+    check(PlayerHasMostPromotionClass(scenarios), PlayerHasMostPromotionClass::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_MOST_PROMOTION_CLASS");
-    check(LeafProbe<PlayerHasMostReligionFollowers>(), PlayerHasMostReligionFollowers::GetTypeName(),
+    check(PlayerHasMostReligionFollowers(scenarios), PlayerHasMostReligionFollowers::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_MOST_RELIGION_FOLLOWERS");
     check(LeafProbe<PlayerMeetsScoreThreshold>(), PlayerMeetsScoreThreshold::GetTypeName(),
           "REQUIREMENT_PLAYER_MEETS_SCORE_THRESHOLD");
-    check(LeafProbe<PlayerStandingArmyLead>(), PlayerStandingArmyLead::GetTypeName(),
+    check(PlayerStandingArmyLead(scenarios), PlayerStandingArmyLead::GetTypeName(),
           "REQUIREMENT_PLAYER_STANDING_ARMY_LEAD");
     check(PlotProbe<PlotImprovementTagMatches>(plots), PlotImprovementTagMatches::GetTypeName(),
           "REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES");
@@ -126,9 +126,9 @@ int main() {
           "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED");
     check(TeamHasAncientRivalsVictory(scenarios), TeamHasAncientRivalsVictory::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY");
-    check(LeafProbe<TeamHasMostPromotionClass>(), TeamHasMostPromotionClass::GetTypeName(),
+    check(TeamHasMostPromotionClass(scenarios), TeamHasMostPromotionClass::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_PROMOTION_CLASS");
-    check(LeafProbe<TeamHasMostReligionFollowers>(), TeamHasMostReligionFollowers::GetTypeName(),
+    check(TeamHasMostReligionFollowers(scenarios), TeamHasMostReligionFollowers::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_RELIGION_FOLLOWERS");
     check(TeamHasMostTerritory(scenarios), TeamHasMostTerritory::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_TERRITORY");

@@ -2,6 +2,10 @@
 #include "c6/requirements/scenario_victory.hpp"
 #include "c6/requirements/requirement_system.hpp"
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
+#include "GameEffects/Requirements/CityIsOriginalCapital.hpp"
+#include "GameEffects/Requirements/Met.hpp"
+#include "GameEffects/Requirements/NotMet.hpp"
+#include <type_traits>
 #include "GameEffects/Requirements/GameIsMultiplayer.hpp"
 #include "GameEffects/Requirements/PlayerLeaderTagMatches.hpp"
 #include "GameEffects/Requirements/PlayerLeaderTypeMatches.hpp"
@@ -29,10 +33,16 @@ modifiers::ArgumentProcessor Scenario::Arguments(const Parameters& parameters) c
 bool Scenario::Register(modifiers::RequirementSystem& system, std::uint32_t type, std::string_view name) {
     auto bind = [&]<class T>() {
         if (name != T::GetTypeName()) return false;
-        system.leaf_types[type].create = [this] { return std::make_shared<T>(*this); };
+        system.leaf_types[type].create = [this] {
+            if constexpr (std::is_constructible_v<T, Scenario&>) return std::make_shared<T>(*this);
+            else return std::make_shared<T>();
+        };
         return true;
     };
-    return bind.operator()<GameEffects::Requirements::CityLocationMatches>() ||
+    return bind.operator()<GameEffects::Requirements::Met>() ||
+           bind.operator()<GameEffects::Requirements::NotMet>() ||
+           bind.operator()<GameEffects::Requirements::CityIsOriginalCapital>() ||
+           bind.operator()<GameEffects::Requirements::CityLocationMatches>() ||
            bind.operator()<GameEffects::Requirements::GameIsMultiplayer>() ||
            bind.operator()<GameEffects::Requirements::PlayerLeaderTagMatches>() ||
            bind.operator()<GameEffects::Requirements::PlayerLeaderTypeMatches>() ||

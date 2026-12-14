@@ -3,6 +3,8 @@
 #include "xp2/types.hpp"
 #include "c6/requirements/requirements.hpp"
 
+namespace c6::requirements { struct Scenario; }
+
 namespace GameEffects::Requirements {
 
 class CityIsOriginalCapital : public GameEffects::Requirements::ConstRequirement {
@@ -10,13 +12,11 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x23771e0
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
+    c6::requirements::Scenario& data_;
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 public:
-    // XP2 declaration 0x2434fa0
-    virtual ~CityIsOriginalCapital();
-    // XP2 declaration 0x2503190
-    CityIsOriginalCapital();
+    ~CityIsOriginalCapital() override;
+    explicit CityIsOriginalCapital(c6::requirements::Scenario&);
 };
 
 } // namespace GameEffects::Requirements

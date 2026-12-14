@@ -6,8 +6,9 @@
 #include <optional>
 #include <span>
 
+namespace c6::modifiers { class ArgumentProcessor; struct ArgumentFunction; }
 namespace c6::found_city { struct Record; }
-namespace c6::initialization { struct Initializer; }
+namespace c6::initialization { struct Initializer; struct StartingUnit; }
 namespace c6::modifiers { class RequirementSystem; namespace events { struct Objects; } }
 namespace c6::victory { struct TeamWorld; }
 namespace c6::stats { struct Stats; }
@@ -18,6 +19,13 @@ namespace c6::requirements {
 struct ScenarioBindings {
     modifiers::events::Objects& objects;
     victory::TeamWorld& world;
+
+    const GameCore::Definition::EraCollection* era_definitions = nullptr;
+    std::span<const modifiers::ArgumentFunction> functions{};
+    modifiers::ArgumentProcessor Arguments(const Parameters&) const;
+    const char* PromotionClass(const initialization::StartingUnit*) const;
+    int GetNumUnitsOfPromotionClass(int player, const std::string& promotion) const;
+    int Followers(int player) const;
     bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
     std::optional<int> Player(const Object&) const;
     std::optional<int> Team(const Object&) const;

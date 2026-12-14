@@ -12,45 +12,16 @@ void Met::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("This requirement is always going to be marked as 'met'.  It's useful for debugging.");
 }
 
-// XP2 pending 0x233aa50
-bool Met::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    /* XP2 assembly
-    0x233aa50: push   rax
-    0x233aa51: xor    esi,esi
-    0x233aa53: call   1e0c670 <GameEffects::Requirements::ConstRequirement::SetState(GameEffects::RequirementState)@plt>
-    0x233aa58: mov    al,0x1
-    0x233aa5a: pop    rcx
-    0x233aa5b: ret
-    */
-    xp2::unimplemented(0x233aa50);
+// Linux XP2 RVA 0x233aa50
+bool Met::OnInitialize(const c6::requirements::Parameters&) {
+    SetState(c6::requirements::Met);
+    return true;
 }
 
-// XP2 pending 0x2430bc0
-Met::~Met() {
-    /* XP2 assembly
-    0x2430bc0: push   rbx
-    0x2430bc1: mov    rbx,rdi
-    0x2430bc4: call   1f6a070 <GameEffects::Requirements::ConstRequirement::~ConstRequirement()@plt>
-    0x2430bc9: mov    rdi,rbx
-    0x2430bcc: pop    rbx
-    0x2430bcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2430bc0);
-}
+// Linux XP2 RVA 0x2430bc0
+Met::~Met() = default;
 
-// XP2 pending 0x24544c0
-Met::Met() {
-    /* XP2 assembly
-    0x24544c0: push   rbx
-    0x24544c1: mov    rbx,rdi
-    0x24544c4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x24544c9: mov    rax,QWORD PTR [rip+0x16c0648]        # 3b14b18 <vtable for GameEffects::Requirements::Met+0xdbb30>
-    0x24544d0: add    rax,0x10
-    0x24544d4: mov    QWORD PTR [rbx],rax
-    0x24544d7: pop    rbx
-    0x24544d8: ret
-    */
-    xp2::unimplemented(0x24544c0);
-}
+// Linux XP2 RVA 0x24544c0
+Met::Met() = default;
 
 } // namespace GameEffects::Requirements

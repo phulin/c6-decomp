@@ -2,35 +2,26 @@
 
 #include "xp2/types.hpp"
 
-#include "c6/requirements/requirements.hpp"
+#include "c6/requirements/scenario_victory.hpp"
 
 namespace c6::requirements {
 
-class PlayerHasMostReligionFollowers : public SimpleRequirement {
+class PlayerHasMostReligionFollowers : public ScenarioRequirement {
 public:
     // Linux XP2 RVA 0x2527a30
-    PlayerHasMostReligionFollowers() = default;
+    explicit PlayerHasMostReligionFollowers(ScenarioBindings& data) : ScenarioRequirement(data) {}
     // Linux XP2 RVA 0x23840f0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_PLAYER_HAS_MOST_RELIGION_FOLLOWERS"; }
-private:
-    std::string m_promotionClass{};
-    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    ~PlayerHasMostReligionFollowers() override;
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const Parameters&) override;
+    State Test() override;
     // XP2 declaration 0x2384110
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x23841e0
-    bool CheckFollowerCount(int & subjectCount, GameEffects::Requirements::PlayerInstancePtrVec & tiedPlayers) const;
-    // XP2 declaration 0x2384320
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x23843d0
-    // XP2 declaration 0x2384440
-    void Destruct();
-    // XP2 declaration 0x2384460
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x23844d0
+    bool CheckFollowerCount(int& count, std::vector<int>& tied) const;
     void OnGameTurnStarted();
+private:
+    std::array<Unsubscribe, 1> handles_{};
 };
 
 } // namespace c6::requirements

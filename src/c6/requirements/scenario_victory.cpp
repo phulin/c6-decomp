@@ -10,6 +10,17 @@
 #include "c6/requirements/requirements_team_has_most_territory.hpp"
 #include "c6/victory/team_victory.hpp"
 
+#include "c6/deploy_operations/deploy_operations.hpp"
+#include "c6/modifiers/modifier_arguments.hpp"
+#include "c6/requirements/requirements_era_is.hpp"
+#include "c6/requirements/requirements_player_environment.hpp"
+#include "c6/requirements/requirements_player_exploitation.hpp"
+#include "c6/requirements/requirements_player_has_most_promotion_class.hpp"
+#include "c6/requirements/requirements_player_has_most_religion_followers.hpp"
+#include "c6/requirements/requirements_player_standing_army_lead.hpp"
+#include "c6/requirements/requirements_team_has_most_promotion_class.hpp"
+#include "c6/requirements/requirements_team_has_most_religion_followers.hpp"
+
 namespace c6::requirements {
 namespace ev = modifiers::events;
 
@@ -25,6 +36,14 @@ bool ScenarioBindings::Register(modifiers::RequirementSystem& system, std::uint3
            bind.operator()<PlayerHasGoldenHordeVictory>() ||
            bind.operator()<PlayerHasHighestScore>() ||
            bind.operator()<TeamHasAncientRivalsVictory>() ||
+           bind.operator()<EraIs>() ||
+           bind.operator()<PlayerEnvironment>() ||
+           bind.operator()<PlayerExploitation>() ||
+           bind.operator()<PlayerHasMostPromotionClass>() ||
+           bind.operator()<PlayerHasMostReligionFollowers>() ||
+           bind.operator()<PlayerStandingArmyLead>() ||
+           bind.operator()<TeamHasMostPromotionClass>() ||
+           bind.operator()<TeamHasMostReligionFollowers>() ||
            bind.operator()<TeamHasMostTerritory>();
 }
 
@@ -35,6 +54,38 @@ const I* ResolveInterface(ev::Objects& objects, const Object& ref) {
     const auto pooled = objects.pool.FindObject(ref->instance_id);
     return pooled.get() == ref.get() ? dynamic_cast<const I*>(pooled.get()) : nullptr;
 }
+}
+
+modifiers::ArgumentProcessor ScenarioBindings::Arguments(const Parameters& parameters) const {
+    modifiers::ArgumentProcessor args(parameters, [this](const Object& ref) -> modifiers::Object {
+        if (!ref) return {};
+        auto pooled = objects.pool.FindObject(ref->instance_id);
+        return pooled.get() == ref.get() ? pooled : nullptr;
+    });
+    args.functions = functions;
+    return args;
+}
+
+int ScenarioBindings::Followers(int player) const {
+    auto& cities = objects.world;
+    return religion::ReligionStats{cities.grants.State(player).religion, cities.religions}
+        .GetNumFollowers(true, false);
+}
+
+const char* ScenarioBindings::PromotionClass(const initialization::StartingUnit* unit) const {
+    const auto* definition = unit ? unit->GetDefinition(objects.world.grants) : nullptr;
+    return definition ? deploy_operations::GetPromotionClass(*definition) : nullptr;
+}
+
+// Linux XP2 RVA 0x2ba5720
+int ScenarioBindings::GetNumUnitsOfPromotionClass(int player, const std::string& promotion) const {
+    unsigned count = 0;
+    for (const auto& [id, unit] : objects.world.grants.State(player).GetList()) {
+        const auto* name = PromotionClass(&unit);
+        if (!name || unit.operations.IsDelayedDeath() || name != promotion) continue;
+        count += unit.military_formation == 1 ? 2 : unit.military_formation == 2 ? 3 : 1;
+    }
+    return static_cast<int>(count);
 }
 
 std::optional<int> ScenarioBindings::Player(const Object& ref) const {

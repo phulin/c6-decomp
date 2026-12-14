@@ -10,12 +10,9 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x233aa50
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
+    bool OnInitialize(const c6::requirements::Parameters&) override;
 public:
-    // XP2 declaration 0x2430bc0
-    virtual ~Met();
-    // XP2 declaration 0x24544c0
+    ~Met() override;
     Met();
 };
 
