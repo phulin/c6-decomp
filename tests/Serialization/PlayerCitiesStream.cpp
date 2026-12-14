@@ -1,6 +1,7 @@
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
@@ -247,6 +248,15 @@ void archive_city() {
     manager.Initialize(control);
     auto* ai = manager.Create();
     check(ai && !ai->GetCity(), "AI can precede its city in archive order");
+    // Load the AI field before the city archive binds the pool slot. No
+    // graph is present here and no route messages have fired.
+    const auto tradeField = words({3, 0x20000, id, 2, 7, 0, 1, 0x20001, 0x50009});
+    std::istringstream tradeBytes(tradeField);
+    Serialization::IStream tradeIn{tradeBytes, f.defs, yields, &f.transfer};
+    ai->loadTradeArchive(tradeIn);
+    auto& signals = f.game.GetSignals();
+    check(ai->GetTrade().currentRoutes() == 2 && !ai->GetAutoArchive().variables.at(18).dirty &&
+          signals.route_started.Empty() && signals.route_ended.Empty(), "loading the trade field only reads the AI state");
     const auto aiID = ai->GetComponentID().GetID();
     check(aiID == 0x10000 && manager.Find(aiID) == ai && manager.Find(0) == ai &&
           !manager.Find(none) && !manager.Find(1), "independent AI generation and slot lookup");
@@ -266,18 +276,25 @@ void archive_city() {
     live->PostAutoArchiveCreate();
     check(live->GetCityBuildAI().DefensiveBuildsOnly() && manager.builds.size() == 1,
           "repeated attachment reads the live city's garrison through the back pointer");
+    std::ostringstream tradeRoundTrip;
+    Serialization::OStream tradeOut{tradeRoundTrip, f.defs, yields};
+    tradeOut << ai->GetTrade();
+    check(tradeRoundTrip.str() == tradeField && !signals.route_started.Empty() && !signals.route_ended.Empty(),
+          "repeated attachment preserves the city ID, both trade counts and failed connections");
     auto& other = f.add(0x90004);
     other.districts.Initialize(other, f.cities);
     other.city_build_ai_id = aiID;
     other.PostAutoArchiveCreate();
     check(!other.HasCityBuildAI() && ai->GetCity() == live, "a repeated AI slot cannot steal another city's AI");
     f.roster.Remove(id);
-    check(!manager.Find(aiID) && manager.builds.empty(), "roster release destroys the AI immediately");
+    check(!manager.Find(aiID) && manager.builds.empty() && signals.route_started.Empty() && signals.route_ended.Empty(),
+          "roster release destroys the AI and disconnects its two game subscriptions");
     auto* replacement = manager.Create();
     check(replacement && replacement->GetComponentID().GetID() == 0x20000 &&
           manager.Find(aiID) == replacement && !replacement->GetCity() && !replacement->IsUnderThreat() &&
           !replacement->GetAutoArchive().GetID() && !replacement->GetAutoArchive().debug_full_payload_delta_union &&
-          replacement->GetAutoArchive().variables[18].value == &replacement->GetTrade(),
+          replacement->GetAutoArchive().variables[18].value == &replacement->GetTrade() &&
+          !replacement->GetTrade().currentRoutes(),
           "the recycled AI slot starts with no borrowed city or prior state");
     manager.Destroy(nullptr);
     manager.Destroy(replacement);
