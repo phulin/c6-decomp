@@ -123,12 +123,16 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     auto best = [&] { return int(UnitProduction::DefaultUnitAi(warrior)); };
     Globals::ms_pkCurrentGame = nullptr;
     check(!GlobalAi::IsInstanced() && !has(0) && best() == -1);
+    global.Initialize();
+    check(!global.IsInitialized());
     global.m_unitEfficiencies.Initialize();
     check(!global.GetUnitEfficiencyManager().HasAiType(warrior, UnitAITypes{0}));
     Globals::ms_pkCurrentGame = &game;
     check(!game.HasGlobalAi() && !GlobalAi::IsInstanced() && !has(0));
     auto probe = std::make_unique<UnitEfficiencyManager>();
     Globals::ms_pkCurrentContext = nullptr;
+    global.Initialize();
+    check(!global.IsInitialized());
     probe->Initialize();
     check(!probe->HasAiType(warrior, UnitAITypes{0}));
     Globals::ms_pkCurrentContext = &defs.context.context;
@@ -151,6 +155,7 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     probe->Execute(7);
     check(probe->HasAiType(warrior, UnitAITypes{32})); // The second pass ORs into existing words.
     probe.reset();
+    global.Initialize();
     global.m_unitEfficiencies.Initialize();
     check(has(32) && best() == 2);
     GameCore::Game::Instance other;

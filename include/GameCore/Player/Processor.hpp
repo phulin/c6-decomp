@@ -14,6 +14,7 @@
 #include "GameCore/Random.hpp"
 
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
@@ -599,7 +600,8 @@ enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED,
 
 struct GlobalAi {
     UnitEfficiencyManager m_unitEfficiencies;
-    InitializationState m_eState = InitializationState::UNINITIALIZED;
+    // Uninitialize publishes state 3 before waiting for role readers.
+    std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
     Simulation::AiJobList job_list;
     Platform::JobListHandle m_aiJobList = job_list.handle;
     bool m_bJobsRunning{};

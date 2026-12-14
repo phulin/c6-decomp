@@ -5074,8 +5074,15 @@ void GlobalAi::Initialize() {
     0x20f7e6a: mov    rdi,r14
     0x20f7e6d: call   1f76d40 <_Unwind_Resume@plt>
     */
+    if (IsInitialized() || !Context::Globals::GetGame() || !Context::Globals::GetContext() ||
+        !Context::Globals::GetDefinitions()) return;
     m_eState = InitializationState::INITIALIZING;
-    m_unitEfficiencies.Initialize();
+    try {
+        m_unitEfficiencies.Initialize();
+    } catch (...) {
+        m_eState = InitializationState::UNINITIALIZED;
+        throw;
+    }
     m_eState = InitializationState::INITIALIZED;
 }
 
@@ -6160,9 +6167,17 @@ void GlobalAi::Uninitialize() {
     0x20faa2b: ret
     */
     m_eState = InitializationState::UNINITIALIZING;
-    WaitForJobs();
+    std::exception_ptr failure;
+    try {
+        WaitForJobs();
+    } catch (...) {
+        // The host propagates worker failures only after joining the set.
+        failure = std::current_exception();
+    }
     m_unitEfficiencies.Uninitialize();
+    job_list.clear();
     m_eState = InitializationState::UNINITIALIZED;
+    if (failure) std::rethrow_exception(failure);
 }
 
 // Linux XP2 RVA 0x20faa30

@@ -775,6 +775,23 @@ void JobDispatch() {
         other.RunJobs();
     }
     check(second.runs == 3 && JobDispatchTest::detached(second));
+
+    ai.SubmitJob(first, name);
+    ai.RunJobs();
+    ai.SubmitJob(third, name);
+    try {
+        ai.Uninitialize();
+        check(false);
+    } catch (const std::logic_error& e) {
+        check(std::string_view(e.what()) == "worker");
+    }
+    check(ai.m_eState == GameCore::AI::InitializationState::UNINITIALIZED &&
+          !ai.AreJobsRunning() && JobDispatchTest::detached(third) && !third.runs);
+    ai.Uninitialize();
+    ai.SubmitJob(second, name);
+    ai.RunJobs();
+    ai.WaitForJobs();
+    check(second.runs == 4 && !third.runs);
 }
 
 void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,

@@ -31,12 +31,14 @@ void UnitEfficiencyManager::Initialize() {
         !Context::Globals::GetDefinitions() || m_efficiencies) return;
 
     m_numUnitTypes = Definitions::GetUnitDefinitions().GetCount();
-    m_efficiencies = std::make_unique<FixedPoint[]>(std::size_t(m_numUnitTypes) * m_numUnitTypes);
-    m_aiTypes = std::make_unique<UnitAiTypeTracker[]>(m_numUnitTypes);
+    auto efficiencies = std::make_unique<FixedPoint[]>(std::size_t(m_numUnitTypes) * m_numUnitTypes);
+    auto aiTypes = std::make_unique<UnitAiTypeTracker[]>(m_numUnitTypes);
     aiInfoCount = Definitions::GetUnitAiInfoDefinitions().GetCount();
     // XP2 uses the byte size as an int stride at 0x21bcf81 and 0x21bd10a.
     const auto stride = UnitAiTypeTracker::GetMemSizeNeeded(aiInfoCount);
     m_aiTypesMem = std::make_unique<int32_t[]>(std::size_t(m_numUnitTypes) * stride);
+    m_aiTypes = std::move(aiTypes);
+    m_efficiencies = std::move(efficiencies);
     Execute(0);
 }
 

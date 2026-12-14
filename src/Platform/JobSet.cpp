@@ -39,6 +39,10 @@ struct JobList {
     std::vector<std::unique_ptr<Platform::JobTask>> tasks;
 };
 
+void AiJobList::clear() noexcept {
+    reinterpret_cast<JobList*>(handle)->tasks.clear();
+}
+
 JobSubmission::JobSubmission(Platform::JobListHandle handle) noexcept
     : list(*reinterpret_cast<JobList*>(handle)), previous(list.tasks.size()) {}
 

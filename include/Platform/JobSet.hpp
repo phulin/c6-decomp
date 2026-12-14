@@ -56,11 +56,12 @@ private:
     std::size_t previous;
 };
 
-// GlobalAi::Initialize and Uninitialize are still pending. Own their host
-// list for the lifetime of each standalone AI instance.
+// Standalone AI clients also submit before Initialize. Keep the list handle
+// stable across activations but release its queued work at Uninitialize.
 struct AiJobList {
     Platform::JobListHandle handle = Platform::JobManager::CreateJobList();
     AiJobList() = default;
+    void clear() noexcept;
     AiJobList(const AiJobList&) = delete;
     AiJobList& operator=(const AiJobList&) = delete;
     ~AiJobList() { Platform::JobManager::FreeJobList(handle); }
