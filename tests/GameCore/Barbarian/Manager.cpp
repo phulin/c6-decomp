@@ -43,7 +43,12 @@ int sqlite3_close(sqlite3*);
 }
 
 namespace GameCore::AI {
+struct GrandStrategicTest {
+    static bool Promote(GrandStrategic& strategy, unsigned id) { return strategy.AddPrimaryRegion(id); }
+};
+
 struct MilitaryTest {
+    static const auto& Defenses(const Military& military) { return military.m_civDefense; }
     static const auto& Jobs(const Military& military) { return military.m_opEvaluators; }
     static void Update(Military& military) { military.UpdateOps(); }
     static int Current(const Military& military, unsigned type) { return military.m_currentOperationTypes[type]; }
@@ -1721,6 +1726,81 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         MilitaryTest::Update(defense);
         check(!defense.GetAllOperations().size() && !MilitaryTest::Current(defense, 0) && tree->m_markForDestroy,
               "prior quota blocks immediate replacement before inactive cleanup");
+        // A new turn after the operation ends uses the city's live defender
+        // shortage and refreshed observations in both primary regions.
+        auto& regions = map.EditRegions();
+        auto* inland = regions.Add();
+        auto* coast = regions.Add();
+        auto* pass = regions.AddChokepoint();
+        check(pass->JoinRegion(inland->GetID()) && pass->JoinRegion(coast->GetID()), "shared pass");
+        inland->JoinTo(pass->GetID());
+        coast->JoinTo(pass->GetID());
+        map.regions.owners.resize(world.map.GetPlotCount());
+        map.regions.owners[world.map.GetPlotIndex(home)] = inland;
+        map.regions.owners[world.map.GetPlotIndex(near)] = coast;
+        GameCore::AI::GrandStrategicTest::Promote(strategies[2], inland->GetID());
+        GameCore::AI::GrandStrategicTest::Promote(strategies[2], coast->GetID());
+        const auto report = [&](int player, unsigned id, PlotCoord plot) {
+            knowledge.UpdateUnit(PlayerTypes(player), GameCore::UnitTypes{0}, plot, 0,
+                                 GameCore::MilitaryFormationTypes{0}, id);
+        };
+        report(2, 21, home);
+        for (unsigned id = 22; id <= 25; ++id) report(0, id, near);
+        const auto refresh = [&] {
+            control.BeginTurn();
+            control.DoTurn(false, world.gameplay);
+            check(defense.HasAnalyzedForces() && !ai.AreJobsRunning() && !defense.GetAllOperations().size(),
+                  "force refresh waits for evaluation without starting a new operation");
+        };
+        city.city.population = 9;
+        build.CalculateDefendersNeeded();
+        defense.SetRival(PlayerTypes{-1});
+        refresh();
+        const auto& subjects = MilitaryTest::Defenses(defense);
+        using Type = GameCore::AI::MilitaryDefense::DefenseType;
+        check(subjects.size() == 2 && subjects[0].IsType(Type::CITY) && subjects[0].GetId() == city.GetID() &&
+              subjects[1].IsType(Type::CHOKE) && subjects[1].GetId() == pass->GetID(),
+              "city precedes one shared choke even when both regions are primary");
+        check(defense.GetRegionalStrengthOf(PlayerTypes{2}) == 20 && defense.GetRegionalStrengthOf(PlayerTypes{0}) == 80 &&
+              !defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 8 &&
+              build.DefendersNeeded() == 1 && defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 128,
+              "neutral margin of sixty is inclusive and the city still needs one defender");
+        auto& guard = defenders.grants.units.try_emplace(21, 2, 0, 21u).first->second;
+        guard.health.combat = 20;
+        guard.ai_type = 3;
+        guard.SetAiController(none);
+        build.CalculateDefendersNeeded();
+        report(0, 26, near);
+        refresh();
+        check(defense.NeedsMoreMilitary() && !build.DefendersNeeded() && guard.ai_type == 4 &&
+              guard.GetBarbarianTribeIndex() == int(city.GetID()) &&
+              !defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw,
+              "a fifth neutral unit exceeds the margin while the new guard removes the shortage bonus");
+        defense.SetRival(PlayerTypes{0});
+        defense.SetRival(PlayerTypes{0});
+        refresh();
+        check(defense.NeedsMoreMilitary() && MilitaryTest::Jobs(defense).size() == 12 &&
+              MilitaryTest::Jobs(defense)[8].GetOp() == campDef &&
+              defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 512,
+              "one rival group precedes the unopposed camp job and unthreatened combat weight caps at two");
+        build.setThreatState(GameCore::AI::Control::ControlPriority{7}, true);
+        auto& army = knowledge.m_playerArmies[0];
+        army.IncrementTurn();
+        army.IncrementTurn();
+        refresh();
+        check(defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 1024,
+              "threat lifts the cap and two-turn reports still count");
+        army.IncrementTurn();
+        for (unsigned id = 22; id <= 24; ++id) report(0, id, near);
+        city.queue.entries.push_back({{ProductionKind::unit, 0}});
+        refresh();
+        check(defense.GetRegionalStrengthOf(PlayerTypes{0}) == 60 && defense.GetRegionalStrengthOf(PlayerTypes{2}) == 20 &&
+              !defense.NeedsMoreMilitary() && defense.PseudoYieldBonus(GameCore::PseudoYieldTypes{combat}).raw == 256,
+              "expired sightings drop out and queued force meets the exact enemy margin without changing observations");
+        city.queue.entries.clear();
+        refresh();
+        check(defense.NeedsMoreMilitary() && subjects.size() == 2 && !world.gameplay.GetCallCount() &&
+              world.gameplay.GetSeed() == seed, "canceling production reopens demand without duplicating defenses or drawing");
         city.queue.effects.districts = nullptr;
         trees[2].Uninitialize();
         bt::Factory::Edit().Uninitialize();
@@ -1825,7 +1905,9 @@ void military_lists() {
         CREATE TABLE PseudoYields(PseudoYieldType, DefaultValue DEFAULT 0);
         INSERT INTO PseudoYields(PseudoYieldType) VALUES ('PSEUDOYIELD_UNIT_EXPLORER'),
             ('PSEUDOYIELD_UNIT_NAVAL_COMBAT'),('PSEUDOYIELD_UNIT_COMBAT'),
-            ('PSEUDOYIELD_STANDING_ARMY_VALUE'),('PSEUDOYIELD_NUCLEAR_WEAPON');
+            ('PSEUDOYIELD_NUCLEAR_WEAPON');
+        INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_STANDING_ARMY_NUMBER',0.5),
+            ('PSEUDOYIELD_STANDING_ARMY_VALUE',0.5);
         CREATE TABLE AiScoutUses(ScoutUseType);
         INSERT INTO AiScoutUses VALUES ('DEFAULT_LAND_SCOUTS');
         CREATE TABLE UnitPromotionClasses(PromotionClassType, Name);
@@ -1927,6 +2009,7 @@ void military_lists() {
         player.military_ai = &controllers[id];
         return player;
     };
+    check(!controllers[0].NeedsMoreMilitary(), "unbound military has no force demand");
     auto& barb = configure(0, Initialization::barbarian, none, false);
     auto& free = configure(1, Initialization::free_cities, MakeHash("LEADER_FREE_CITIES"), true);
     auto& minor = configure(2, Religion::minor_level, MakeHash("LEADER_MINOR_CIV_GENEVA"), true);

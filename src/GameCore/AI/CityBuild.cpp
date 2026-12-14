@@ -3806,9 +3806,8 @@ void CityBuild::CalculateDefendersNeeded() {
     auto& record = city();
     auto& world = manager().roster.player.world.cities;
     auto& player = world.grants.game.players.at(record.GetOwner());
-    const auto& values = (yields ? *yields : record.yields.value()).rules.defs;
-    const auto weight = values.NormalizePseudoYields(FixedPointT<8>{1},
-        values.PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER"), &player, -1);
+    const auto weight = ValueManager::NormalizePseudoYields(FixedPointT<8>{1},
+        ValueManager::PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER"), &player, -1);
     const auto root = FixedPointT<8>::FromFloat(std::sqrt(float(record.city.GetPopulation())));
     m_desiredDefenders.edit() = FixedPointT<8>::AsInt(int((std::int64_t(weight.raw) * root) >> 8));
 
@@ -3830,24 +3829,23 @@ void CityBuild::CalculateDefendersNeeded() {
     };
     auto replace = weakest();
     for (auto& [slot, unit] : roster.units) {
-        if (unit.ai_type == 3) {
-            if (unit.GetAiController() != UINT32_MAX) continue;
-        } else if (roster.GetCount() <= 2u * world.players.at(record.GetOwner()).GetList().size() || unit.ai_type != 2 ||
-                   UnitProduction::DefaultUnitAi(UnitTypes(unit.GetType())) != UnitAITypes{3}) {
+        if (unit.ai_type != 3 &&
+            (roster.GetCount() <= 2u * world.players.at(record.GetOwner()).GetList().size() ||
+             unit.ai_type != 2 || UnitProduction::DefaultUnitAi(UnitTypes(unit.GetType())) != UnitAITypes{3}))
             continue;
-        }
+        if (unit.GetAiController() != UINT32_MAX) continue;
         const auto domain = world.grants.types.at(unit.GetType()).domain;
         if (domain != 2 && (domain != 0 || !world.IsCoastalLand(*record.GetPlot(*world.grants.game.map), -1)))
             continue;
         if (reservedForPark(unit)) continue;
-        if (int(defenders.size()) >= m_desiredDefenders.m_value) {
+        const bool full = int(defenders.size()) >= m_desiredDefenders.m_value;
+        if (full) {
             if (replace == defenders.end() ||
                 (*replace)->health.GetCombat(false) >= unit.health.GetCombat(false)) continue;
             release(**replace);
-            defenders.erase(replace);
         }
-        // Automatic reassignment preserves the controller.
         setDefenderRole(manager(), unit, 4, int(record.GetID()));
+        if (full) defenders.erase(replace);
         defenders.push_back(&unit);
         replace = weakest();
     }

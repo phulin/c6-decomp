@@ -1410,24 +1410,11 @@ GameCore::FixedPoint Military::GetUnitPreference(GameCore::UnitPromotionClassTyp
     return FixedPoint::FromRaw(std::max(value, FixedPoint::FromFloat(0.1f)));
 }
 
-// XP2 pending 0x2148990
+// Linux XP2 RVA 0x2148990
 bool Military::NeedsMoreMilitary() const {
-    /* XP2 assembly
-    0x2148990: cmp    QWORD PTR [rdi+0x98],0x0
-    0x2148998: je     21489ba
-    0x214899a: mov    ecx,DWORD PTR [rdi+0x230]
-    0x21489a0: lea    edx,[rcx+0x14]
-    0x21489a3: mov    al,0x1
-    0x21489a5: cmp    edx,DWORD PTR [rdi+0x248]
-    0x21489ab: jl     21489b9
-    0x21489ad: add    ecx,0x3c
-    0x21489b0: cmp    ecx,DWORD PTR [rdi+0x260]
-    0x21489b6: setl   al
-    0x21489b9: ret
-    0x21489ba: xor    eax,eax
-    0x21489bc: ret
-    */
-    xp2::unimplemented(0x2148990);
+    if (!m_player) return false;
+    const unsigned own = m_regionalCombatStrength;
+    return int(own + 20u) < m_regionalEnemyStrength || int(own + 60u) < m_regionalOtherStrength;
 }
 
 // Linux XP2 RVA 0x21489c0
@@ -4664,23 +4651,11 @@ bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeRead
     xp2::unimplemented(0x214c780);
 }
 
-// XP2 pending 0x214c940
+// Linux XP2 RVA 0x214c940
 void Military::SetRival(GameCore::PlayerTypes rival) {
-    /* XP2 assembly
-    0x214c940: push   rbx
-    0x214c941: mov    ebx,esi
-    0x214c943: cmp    ebx,0xffffffff
-    0x214c946: je     214c962
-    0x214c948: add    rdi,0x5f8
-    0x214c94f: call   1eb6440 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214c954: movsxd rsi,ebx
-    0x214c957: mov    rdi,rax
-    0x214c95a: call   1f19210 <Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 1u, 0u> >::operator[](unsigned long)@plt>
-    0x214c95f: mov    BYTE PTR [rax],0x1
-    0x214c962: pop    rbx
-    0x214c963: ret
-    */
-    xp2::unimplemented(0x214c940);
+    if (rival == PlayerTypes{-1}) return;
+    m_syncArchive.variables[23].dirty = true;
+    m_playerRivals[unsigned(rival)] = true;
 }
 
 // XP2 pending 0x214c970

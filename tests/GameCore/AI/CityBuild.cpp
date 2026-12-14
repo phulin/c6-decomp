@@ -5309,6 +5309,12 @@ void cityDefense() {
     player.culture_ai = &culture;
     tied.park_charges = 1;
     check(culture.GetBestParkSpot() == -1, "no reserved national park");
+    strong.SetAiController(123);
+    a.CalculateDefendersNeeded();
+    check(!a.DefendersNeeded() && tied.ai_type == 4 && weak.ai_type == 4 &&
+          strong.ai_type == 2 && strong.GetAiController() == 123,
+          "surplus scout with a controller cannot replace a weaker defender");
+    strong.SetAiController(none);
     a.CalculateDefendersNeeded();
     check(a.DefendersNeeded() == 0 && tied.ai_type == 4 && strong.ai_type == 4 &&
           weak.ai_type == 3 && weak.barbarian_tribe == -1 && strong.barbarian_tribe == int(first) &&
