@@ -14,16 +14,6 @@ void DumpCallStack(lua_State * L) {
     xp2::unimplemented(0x2ce78a0);
 }
 
-// Linux XP2 RVA 0x2ce78b0
-bool CallHook(Host& host, Interfaces::IScriptSystem1& scripts, const char* name,
-              Interfaces::IScriptSystemArgs1* args, bool& value) {
-    const bool held = host.GetEngineUtility().HasGameCoreLock();
-    if (held) host.GetEngineUtility().ReleaseGameCoreLock();
-    const bool called = scripts.CallHook(name, args, value);
-    if (held) host.GetEngineUtility().GetGameCoreLock();
-    return called;
-}
-
 // XP2 pending 0x2ce7930
 bool CallProcessor(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, ::Data::TypedVariantMap & value) {
     /* XP2 assembly

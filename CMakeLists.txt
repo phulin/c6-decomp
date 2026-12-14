@@ -15,7 +15,7 @@ list(REMOVE_ITEM sources "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 # simulation objects from libc6 must not pull in the Lua VM.
 file(GLOB_RECURSE lua_sources CONFIGURE_DEPENDS src/GameCore/Lua/*.cpp src/GameCore/Cache/Lua/*.cpp)
 # The host interface is also used by ExecuteScript without a Lua stack.
-set_source_files_properties(src/GameCore/Lua/Utility/functions.cpp
+set_source_files_properties(src/GameCore/Lua/Utility/host.cpp
     src/GameCore/Lua/Args/Handle.cpp src/GameCore/Lua/GameSignals.cpp
     src/GameCore/Lua/functions.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
 list(REMOVE_ITEM sources ${lua_sources})
