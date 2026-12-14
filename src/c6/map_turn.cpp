@@ -644,60 +644,28 @@ PlotCoord RiverManager::GetFloodplainLocation(Id type) const {
 
 namespace c6::map_turn {
 
-// XP2 pending 0x2dd2a70
-const GameCore::Map::Feature::Manager & FeatureManager::Get(const GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2dd2a70: push   rax
-    0x2dd2a71: add    rdi,0x8
-    0x2dd2a75: mov    rax,QWORD PTR [rip+0xd43924]        # 3b163a0 <GameCore::Map::Feature::Manager::ms_uiComponentIndex-0xea2ec>
-    0x2dd2a7c: mov    esi,DWORD PTR [rax]
-    0x2dd2a7e: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2dd2a83: pop    rcx
-    0x2dd2a84: ret
-    */
-    ::xp2::unimplemented(0x2dd2a70);
+// Linux XP2 RVA 0x2dd2a70
+const FeatureManager& FeatureManager::Get(const components::Map* parent) {
+    auto* slot = parent->GetComponentByIndex(parent->feature_index);
+    return static_cast<const components::FeatureComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2dd2a90
-const GameCore::Map::Feature::Manager & FeatureManager::Get(const GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2dd2a90: push   rax
-    0x2dd2a91: add    rdi,0x8
-    0x2dd2a95: mov    rax,QWORD PTR [rip+0xd43904]        # 3b163a0 <GameCore::Map::Feature::Manager::ms_uiComponentIndex-0xea2ec>
-    0x2dd2a9c: mov    esi,DWORD PTR [rax]
-    0x2dd2a9e: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2dd2aa3: pop    rcx
-    0x2dd2aa4: ret
-    */
-    ::xp2::unimplemented(0x2dd2a90);
+// Linux XP2 RVA 0x2dd2a90
+const FeatureManager& FeatureManager::Get(const components::Map& parent) {
+    auto* slot = parent.GetComponentByIndex(parent.feature_index);
+    return static_cast<const components::FeatureComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2dd2ad0
-GameCore::Map::Feature::Manager & FeatureManager::Edit(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2dd2ad0: push   rax
-    0x2dd2ad1: add    rdi,0x8
-    0x2dd2ad5: mov    rax,QWORD PTR [rip+0xd438c4]        # 3b163a0 <GameCore::Map::Feature::Manager::ms_uiComponentIndex-0xea2ec>
-    0x2dd2adc: mov    esi,DWORD PTR [rax]
-    0x2dd2ade: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2dd2ae3: pop    rcx
-    0x2dd2ae4: ret
-    */
-    ::xp2::unimplemented(0x2dd2ad0);
+// Linux XP2 RVA 0x2dd2ad0
+FeatureManager& FeatureManager::Edit(components::Map* parent) {
+    auto* slot = parent->EditComponentByIndex(parent->feature_index);
+    return static_cast<components::FeatureComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2dd2af0
-GameCore::Map::Feature::Manager & FeatureManager::Edit(GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2dd2af0: push   rax
-    0x2dd2af1: add    rdi,0x8
-    0x2dd2af5: mov    rax,QWORD PTR [rip+0xd438a4]        # 3b163a0 <GameCore::Map::Feature::Manager::ms_uiComponentIndex-0xea2ec>
-    0x2dd2afc: mov    esi,DWORD PTR [rax]
-    0x2dd2afe: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2dd2b03: pop    rcx
-    0x2dd2b04: ret
-    */
-    ::xp2::unimplemented(0x2dd2af0);
+// Linux XP2 RVA 0x2dd2af0
+FeatureManager& FeatureManager::Edit(components::Map& parent) {
+    auto* slot = parent.EditComponentByIndex(parent.feature_index);
+    return static_cast<components::FeatureComponent*>(slot)->manager;
 }
 
 // XP2 pending 0x2dd2b80

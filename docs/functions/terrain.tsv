@@ -114,7 +114,11 @@ rva	implementation	test	status	limits
 0x2dd8310	c6::terrain::Builder::OnFeatureChanged	tests/c6/terrain/terrain.cpp volcano_sites	implemented	Single plot. Resolved XP2 definition.
 0x2dd8400	c6::terrain::Builder::OnFeatureChanged	tests/c6/terrain/terrain.cpp volcano_sites	implemented	Plot list. Resolved XP2 definition.
 0x2deda20	c6::terrain::Manager::Get	tests/c6/terrain/terrain.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
+0x2deda40	c6::terrain::Manager::Get(const map::Instance* parent)	tests/c6/terrain/terrain.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2deda60	c6::terrain::Manager::Get(const map::Instance& parent)	tests/c6/terrain/terrain.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
 0x2deda80	c6::terrain::Manager::Edit	tests/c6/terrain/terrain.cpp manager_access	implemented	Explicit game context and host-bound terrain component.
+0x2dedaa0	c6::terrain::Manager::Edit(map::Instance* parent)	tests/c6/terrain/terrain.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
+0x2dedac0	c6::terrain::Manager::Edit(map::Instance& parent)	tests/c6/terrain/terrain.cpp manager_access	implemented	Uses the live map’s bound terrain manager, as in the game lookup.
 0x2df0100	c6::terrain::Manager::Initialize	tests/c6/terrain/terrain.cpp territory_names	implemented	-
 0x2df0110	c6::terrain::Manager::Uninitialize	tests/c6/terrain/terrain.cpp territory_names	implemented	-
 0x2df0120	c6::terrain::Manager::Reset	tests/c6/terrain/terrain.cpp territory_names	implemented	-
@@ -131,4 +135,5 @@ rva	implementation	test	status	limits
 0x2df13f0	c6::terrain::Manager::IsOceanInGame	tests/c6/terrain/terrain.cpp territory_names	implemented	-
 0x2df1400	c6::terrain::Manager::IsSeaInGame	tests/c6/terrain/terrain.cpp territory_names	implemented	-
 0x2df1410	c6::terrain::IsNamedTerritoryInList	tests/c6/terrain/terrain.cpp territory_names	implemented	-
+0x2df1450	c6::terrain::Manager::FillCache(Id plot, climate::Lowland* out) const	tests/c6/terrain/terrain.cpp lowland_rivers	implemented	Copies all seven CoastalLowLand1 fields via the simulation lowland row, without ABI padding.
 0x2df2770	c6::terrain::Manager::GetParent	tests/c6/terrain/terrain.cpp territory_names	implemented	-

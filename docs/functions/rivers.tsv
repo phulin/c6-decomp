@@ -1,8 +1,14 @@
 rva	implementation	test	status	limits
+0x21d5730	c6::map_turn::RiverManager::IsPlotFloodable(Id plot) const	tests/c6/rivers.cpp periods	implemented	Uses the manager’s live river data model.
+0x21d5750	c6::map_turn::RiverManager::GetFloodPeriod(Id plot, Id minimum_severity) const	tests/c6/rivers.cpp periods	implemented	Preserves raw Q8 including the negative sentinel. Uses existing model severity and divisor preconditions.
+0x21d5a00	c6::plot_yield::River::GetRiverFloodplains() const	tests/c6/rivers.cpp periods	implemented	Live instance vector.
 0x21d6940	c6::map_turn::RiverManager::GetRiverModel	tests/c6/rivers.cpp model	implemented	-
+0x29efc10	c6::map_turn::RiverManager::CanBeFlooded(Id plot) const	tests/c6/rivers.cpp periods	implemented	Uses the manager’s live river data model.
 0x2a13550	c6::map_turn::RiverManager::GetNumFloodableRivers	tests/c6/rivers.cpp model	implemented	-
 0x2a13660	c6::plot_yield::River::GetFloodplains	tests/c6/rivers.cpp model	implemented	-
 0x2cce6b0	c6::map_turn::RiverManager::GetRiverIDAtEdge	tests/c6/rivers.cpp manager_edges	implemented	-
+0x2d61440	c6::map_turn::RiverManager::EditRiverAtEdge(Id plot, RiverDirection direction)	tests/c6/rivers.cpp manager_edges	implemented	Uses the manager’s map geometry and ordered river IDs.
+0x2d61460	c6::plot_yield::River::GetEdgeCount() const	tests/c6/rivers.cpp manager_edges	implemented	Live instance vector.
 0x2d61500	c6::map_turn::RiverManager::GetRiverAtEdge	tests/c6/rivers.cpp manager_edges	implemented	-
 0x2d626c0	c6::map_turn::RiverManager::EditRiverModel	tests/c6/rivers.cpp model	implemented	-
 0x2d66fc0	c6::map_turn::RiverManager::GetNumRivers	tests/c6/rivers.cpp model	implemented	-
@@ -14,6 +20,7 @@ rva	implementation	test	status	limits
 0x2d67040	c6::plot_yield::River::SetCustomName	tests/c6/rivers.cpp model	implemented	-
 0x2d724d0	c6::map_turn::RiverManager::EditRiverByID	tests/c6/rivers.cpp model	implemented	-
 0x2d724f0	c6::plot_yield::River::GetPlots	tests/c6/rivers.cpp model	implemented	-
+0x2d72510	c6::plot_yield::River::EditPlots()	tests/c6/rivers.cpp model	implemented	Live instance vector.
 0x2d72880	c6::map_turn::RiverManager::GetRiverIDs	tests/c6/rivers.cpp manager_edges	implemented	-
 0x2de40d0	c6::plot_yield::River::StoreRiverFloodingData	tests/c6/rivers.cpp periods	implemented	Resolved event rows and configured realism. Rejects zero Q8 divisors.
 0x2de4690	c6::plot_yield::River::IsPlotInRiver	tests/c6/rivers.cpp instance_edges	implemented	-
@@ -57,7 +64,11 @@ rva	implementation	test	status	limits
 0x2de5f90	c6::map_turn::RiverDataModel::IsPlotFloodable	tests/c6/rivers.cpp periods	implemented	-
 0x2de5fe0	c6::map_turn::RiverDataModel::GetFloodPeriod	tests/c6/rivers.cpp periods	implemented	Nonnegative severity. Rejects zero Q8 divisors.
 0x2de6190	c6::map_turn::RiverDataModel::IsRiverInGame	tests/c6/rivers.cpp discovery	implemented	-
+0x2de61f0	c6::map_turn::RiverManager::Get(const components::Map* parent)	tests/c6/rivers.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6210	c6::map_turn::RiverManager::Get(const components::Map& parent)	tests/c6/rivers.cpp river_slot	implemented	Requires the registered River component on the supplied map.
 0x2de6230	c6::map_turn::RiverManager::Edit	tests/c6/rivers.cpp river_slot	implemented	Per-game map registry. Missing or unbound slots return null.
+0x2de6250	c6::map_turn::RiverManager::Edit(components::Map* parent)	tests/c6/rivers.cpp river_slot	implemented	Requires the registered River component on the supplied map.
+0x2de6270	c6::map_turn::RiverManager::Edit(components::Map& parent)	tests/c6/rivers.cpp river_slot	implemented	Requires the registered River component on the supplied map.
 0x2de6290	c6::map_turn::RiverManager::RegisterComponent	tests/c6/rivers.cpp river_slot	implemented	The map retains its own slot index and the host supplies the factory.
 0x2de6380	c6::map_turn::RiverManager::RiverManager	tests/c6/rivers.cpp model	implemented	Parent map from the supplied plot rules. Supports borrowed fixture rows and omits the sync archive.
 0x2de6420	c6::map_turn::RiverManager::Initialize	tests/c6/rivers.cpp model	implemented	-

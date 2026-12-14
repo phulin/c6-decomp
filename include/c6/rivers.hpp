@@ -4,6 +4,7 @@
 #include "xp2/types.hpp"
 
 #include "c6/geometry.hpp"
+#include "c6/fixed_point.hpp"
 #include "c6/components/game_components.hpp"
 
 #include <cstdint>
@@ -99,12 +100,9 @@ struct River {
     void RebuildPlotList();
 
 public:
-    // XP2 declaration 0x21d5a00
-    const GameCore::Map::River::PlotIndexVector & GetRiverFloodplains() const;
-    // XP2 declaration 0x2d61460
-    int GetEdgeCount() const;
-    // XP2 declaration 0x2d72510
-    GameCore::Map::River::PlotIndexVector & EditPlots();
+    [[nodiscard]] const std::vector<Index>& GetRiverFloodplains() const;
+    [[nodiscard]] Index GetEdgeCount() const;
+    [[nodiscard]] std::vector<Index>& EditPlots();
     // XP2 declaration 0x2de3ee0
     void Write(Serialization::OStream & kSaveTo) const;
     // XP2 declaration 0x2de3fa0
@@ -297,23 +295,14 @@ struct RiverManager : RiverDataModel {
     void MarkFlooded(Id type, Id severity, Id turn, bool prevented);
 
 public:
-    // XP2 declaration 0x21d5730
-    bool IsPlotFloodable(int plotIndex) const;
-    // XP2 declaration 0x21d5750
-    GameCore::FixedPoint GetFloodPeriod(int plotIndex, int minSeverity) const;
-    using RiverDataModel::CanBeFlooded;
-    // XP2 declaration 0x29efc10
-    bool CanBeFlooded(int iPlotIndex, ::xp2::NativeCall) const;
-    // XP2 declaration 0x2d61440
-    GameCore::Map::River::Instance * EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection);
-    // XP2 declaration 0x2de61f0
-    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2de6210
-    static const GameCore::Map::River::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2de6250
-    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2de6270
-    static GameCore::Map::River::Manager & Edit(GameCore::Map::IInstance & kParent);
+    [[nodiscard]] bool IsPlotFloodable(Id plot) const;
+    [[nodiscard]] FixedPointT<8> GetFloodPeriod(Id plot, Id minimum_severity) const;
+    [[nodiscard]] bool CanBeFlooded(Id plot) const;
+    [[nodiscard]] plot_yield::River* EditRiverAtEdge(Id plot, RiverDirection direction);
+    static const RiverManager& Get(const components::Map* parent);
+    static const RiverManager& Get(const components::Map& parent);
+    static RiverManager& Edit(components::Map* parent);
+    static RiverManager& Edit(components::Map& parent);
     // XP2 declaration 0x2de6300
     static GameCore::Map::River::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2de6450

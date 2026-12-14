@@ -15,7 +15,11 @@ rva	implementation	test	status	limits
 0x2dd2880	c6::world::NaturalWonderVolcano::DoTurn	tests/c6/map_turn.cpp wonder	implemented	Supplied current turn, optional reporting subscriber and visibility lookup
 0x2dd29e0	c6::world::NaturalWonderVolcano::IsErupting	tests/c6/map_turn.cpp wonder	implemented	Supplied current turn
 0x2dd2a50	c6::map_turn::FeatureManager::Get	tests/c6/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2a70	c6::map_turn::FeatureManager::Get(const components::Map* parent)	tests/c6/map_turn.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2a90	c6::map_turn::FeatureManager::Get(const components::Map& parent)	tests/c6/map_turn.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
 0x2dd2ab0	c6::map_turn::FeatureManager::Edit	tests/c6/map_turn.cpp feature_slot	implemented	Game passed explicitly. Missing or incompatible local bindings return null.
+0x2dd2ad0	c6::map_turn::FeatureManager::Edit(components::Map* parent)	tests/c6/map_turn.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
+0x2dd2af0	c6::map_turn::FeatureManager::Edit(components::Map& parent)	tests/c6/map_turn.cpp feature_slot	implemented	Requires the registered Feature component on the supplied map.
 0x2dd2b10	c6::map_turn::FeatureManager::RegisterComponent	tests/c6/map_turn.cpp feature_slot	implemented	Map-local component index and supplied factory.
 0x2dd2ea0	c6::map_turn::VolcanoManager::Initialize	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.
 0x2dd2eb0	c6::map_turn::VolcanoManager::Uninitialize	tests/c6/plot_yield/plot_views.cpp eruption_risk	implemented	Bound terrain, river, climate and event managers.

@@ -62,7 +62,10 @@ void river_slot() {
     map.CreateComponents();
     check(RiverManager::Get(game) == &f.manager && RiverManager::Edit(game) == &f.manager,
           "shared river manager");
-    auto* row = RiverManager::Edit(game)->AppendRiver();
+    check(&RiverManager::Get(&map) == &f.manager && &RiverManager::Edit(map) == &f.manager,
+          "map and game share the same river component");
+    auto* row = RiverManager::Edit(&map).AppendRiver();
+    check(RiverManager::Get(map).GetRiverByIndex(0) == row, "map lookup sees appended river");
     check(RiverManager::Get(game)->GetRiverByIndex(0) == row, "changes visible through const lookup");
     map.river_index = map.feature_index;
     check(!RiverManager::Get(game) && !RiverManager::Edit(game), "foreign slot");
@@ -73,6 +76,9 @@ void model() {
     check(blank.GetPlots().empty() && blank.GetEdges().empty() && blank.GetFloodplains().empty() &&
           blank.GetCustomName().empty() && blank.floods.empty() && blank.periods_q8.empty() &&
           blank.chances_q8.empty(), "constructed river containers");
+    blank.EditPlots().push_back(19);
+    check(&blank.EditPlots() == &blank.GetPlots() && blank.GetPlots() == Ids{19} &&
+          blank.GetRiverFloodplains().empty(), "editing river plots leaves floodplain plots alone");
     map_turn::RiverDataModel fresh;
     check(!fresh.next_id && !fresh.GetNumRivers() && fresh.owned.empty() &&
           fresh.plot_river_ids.empty() && fresh.floodplain_river_ids.empty(), "fresh river model");
@@ -200,7 +206,12 @@ void manager_edges() {
           model.EditRiverAtEdge(0,D::west,m) == b, "first qualifying ID wins at cylindrical seam");
     check(m.GetRiverIDAtEdge(0,D::northeast) == -1 && !m.GetRiverAtEdge(0,D::northeast) &&
           !model.EditRiverAtEdge(0,D::northeast,m), "missing edge skips dangling IDs");
+    check(m.EditRiverAtEdge(0,D::west) == b && !m.EditRiverAtEdge(0,D::northeast) &&
+          a->GetEdgeCount() == 6 && b->GetEdgeCount() == 1, "live editable seam and missing edge");
+    m.EditRiverAtEdge(0,D::west)->SetType(18);
+    check(m.GetRiverAtEdge(7,D::east)->GetType() == 18, "reverse edge observes edit");
     m.RemoveRiverEdge(7,D::east,19);
+    check(!b->GetEdgeCount() && m.EditRiverAtEdge(0,D::west) == a, "seam falls through after removal");
     m.RemoveRiverEdge(0,7,19);
     m.RemoveRiverEdge({2,0},{1,0},12);
     m.RemoveRiverEdge(0,1,77);
@@ -308,6 +319,14 @@ void periods() {
           !model.IsPlotFloodable(2) && model.GetFloodPeriod(-1,0) == -256 &&
           model.GetFloodPeriod(8,0) == -256 && model.GetFloodPeriod(8,2) == 7602 &&
           model.GetFloodPeriod(8,3) == -256, "aggregate recalculates even negative periods");
+    const auto& manager = f.manager;
+    check(&a->GetRiverFloodplains() == &a->GetFloodplains() && a->GetRiverFloodplains() == Ids{8} &&
+          manager.IsPlotFloodable(8) && manager.CanBeFlooded(8) && !manager.IsPlotFloodable(48) &&
+          !manager.CanBeFlooded(2) && manager.GetFloodPeriod(-1,0).GetRaw() == -256 &&
+          manager.GetFloodPeriod(8,2).GetRaw() == 7602, "manager preserves severity and signed raw period");
+    model.floodplain_river_ids[3] = {99};
+    check(manager.IsPlotFloodable(3) && !manager.CanBeFlooded(3) &&
+          manager.GetFloodPeriod(3,0).GetRaw() == -256, "stale index has no named river or period");
     a->periods_q8[1] = 5120;
     b->floodplains.clear();
     check(model.GetFloodPeriod(8,1) == 3059, "combine severities at or above cutoff, skipping stale claims");
@@ -477,22 +496,11 @@ int main() {
     }
 }
 
-// XP2 test 0x21d5a00 Instance::GetRiverFloodplains
-// XP2 test 0x2d61460 Instance::GetEdgeCount
-// XP2 test 0x2d72510 Instance::EditPlots
 // XP2 test 0x2de3ee0 Instance::Write
 // XP2 test 0x2de3fa0 Instance::Read
 // XP2 test 0x2de9b90 Instance::~Instance
 // XP2 test 0x2dea3e0 Instance::toString
 
-// XP2 test 0x21d5730 Manager::IsPlotFloodable
-// XP2 test 0x21d5750 Manager::GetFloodPeriod
-// XP2 test 0x29efc10 Manager::CanBeFlooded
-// XP2 test 0x2d61440 Manager::EditRiverAtEdge
-// XP2 test 0x2de61f0 Manager::Get
-// XP2 test 0x2de6210 Manager::Get
-// XP2 test 0x2de6250 Manager::Edit
-// XP2 test 0x2de6270 Manager::Edit
 // XP2 test 0x2de6300 Manager::CreateComponent
 // XP2 test 0x2de6450 Manager::Read
 // XP2 test 0x2de66e0 Manager::Write

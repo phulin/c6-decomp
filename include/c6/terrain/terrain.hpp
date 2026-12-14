@@ -12,7 +12,7 @@
 #include <variant>
 
 namespace c6 { struct CityStream; }
-namespace c6::climate { struct Manager; }
+namespace c6::climate { struct Manager; struct Lowland; }
 
 namespace c6::terrain {
 
@@ -210,14 +210,10 @@ struct Manager {
 
 public:
     void ClearCoastalFlooding(WorkerCityID city);
-    // XP2 declaration 0x2deda40
-    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2deda60
-    static const GameCore::Map::Terrain::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2dedaa0
-    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dedac0
-    static GameCore::Map::Terrain::Manager & Edit(GameCore::Map::IInstance & kParent);
+    static const Manager& Get(const map::Instance* parent);
+    static const Manager& Get(const map::Instance& parent);
+    static Manager& Edit(map::Instance* parent);
+    static Manager& Edit(map::Instance& parent);
     // XP2 declaration 0x2dedae0
     static void RegisterComponent(const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc);
     // XP2 declaration 0x2dedb50
@@ -226,8 +222,7 @@ public:
     bool Read(Serialization::IStream & loadFrom, unsigned int uiBlockSize);
     // XP2 declaration 0x2df02b0
     bool Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2df1450
-    bool FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const;
+    [[nodiscard]] bool FillCache(Id plot, climate::Lowland* out) const;
     // XP2 declaration 0x2df3290
     // XP2 declaration 0x2df3300
     void Destruct();

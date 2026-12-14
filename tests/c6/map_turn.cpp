@@ -80,7 +80,11 @@ void feature_slot() {
           !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
     check(FeatureManager::Get(game) == &f.features && FeatureManager::Edit(game) == &f.features,
           "registered slot resolves the shared feature manager");
-    FeatureManager::Edit(game)->susceptible = {3, 7, 3};
+    check(&FeatureManager::Get(map) == &f.features && &FeatureManager::Edit(&map) == &f.features,
+          "map and game share the same feature component");
+    FeatureManager::Edit(map).susceptible = {3, 7, 3};
+    check(FeatureManager::Get(&map).susceptible == std::vector<int>{3, 7, 3},
+          "map pointer lookup preserves affected plot order");
     check(FeatureManager::Get(game)->susceptible == std::vector<int>{3, 7, 3},
           "read sees latest map edits");
     map.feature_index = 0;
@@ -433,10 +437,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2dd2a70 Manager::Get
-// XP2 test 0x2dd2a90 Manager::Get
-// XP2 test 0x2dd2ad0 Manager::Edit
-// XP2 test 0x2dd2af0 Manager::Edit
 // XP2 test 0x2dd2b80 Manager::CreateComponent
 // XP2 test 0x2dd2fd0 Manager::Read
 // XP2 test 0x2dd35a0 Manager::Write

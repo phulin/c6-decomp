@@ -40,14 +40,10 @@ struct FeatureManager {
         const std::function<bool(Id, Id)>& is_revealed) const;
 
 public:
-    // XP2 declaration 0x2dd2a70
-    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2a90
-    static const GameCore::Map::Feature::Manager & Get(const GameCore::Map::IInstance & kParent);
-    // XP2 declaration 0x2dd2ad0
-    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2dd2af0
-    static GameCore::Map::Feature::Manager & Edit(GameCore::Map::IInstance & kParent);
+    static const FeatureManager& Get(const components::Map* parent);
+    static const FeatureManager& Get(const components::Map& parent);
+    static FeatureManager& Edit(components::Map* parent);
+    static FeatureManager& Edit(components::Map& parent);
     // XP2 declaration 0x2dd2b80
     static GameCore::Map::Feature::Manager * CreateComponent(GameCore::Map::IInstance * pkParent);
     // XP2 declaration 0x2dd2fd0

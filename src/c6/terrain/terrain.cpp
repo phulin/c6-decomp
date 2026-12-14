@@ -1819,60 +1819,24 @@ void Manager::ClearCoastalFlooding(WorkerCityID city) {
     EditCoastalLowlands().ClearCoastalFlooding(city);
 }
 
-// XP2 pending 0x2deda40
-const GameCore::Map::Terrain::Manager & Manager::Get(const GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2deda40: push   rax
-    0x2deda41: add    rdi,0x8
-    0x2deda45: mov    rax,QWORD PTR [rip+0xd1da8c]        # 3b0b4d8 <GameCore::Map::Terrain::Manager::ms_uiComponentIndex-0xf51bc>
-    0x2deda4c: mov    esi,DWORD PTR [rax]
-    0x2deda4e: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2deda53: pop    rcx
-    0x2deda54: ret
-    */
-    ::xp2::unimplemented(0x2deda40);
+// Linux XP2 RVA 0x2deda40
+const Manager& Manager::Get(const map::Instance* parent) {
+    return *parent->terrain_manager;
 }
 
-// XP2 pending 0x2deda60
-const GameCore::Map::Terrain::Manager & Manager::Get(const GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2deda60: push   rax
-    0x2deda61: add    rdi,0x8
-    0x2deda65: mov    rax,QWORD PTR [rip+0xd1da6c]        # 3b0b4d8 <GameCore::Map::Terrain::Manager::ms_uiComponentIndex-0xf51bc>
-    0x2deda6c: mov    esi,DWORD PTR [rax]
-    0x2deda6e: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2deda73: pop    rcx
-    0x2deda74: ret
-    */
-    ::xp2::unimplemented(0x2deda60);
+// Linux XP2 RVA 0x2deda60
+const Manager& Manager::Get(const map::Instance& parent) {
+    return *parent.terrain_manager;
 }
 
-// XP2 pending 0x2dedaa0
-GameCore::Map::Terrain::Manager & Manager::Edit(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2dedaa0: push   rax
-    0x2dedaa1: add    rdi,0x8
-    0x2dedaa5: mov    rax,QWORD PTR [rip+0xd1da2c]        # 3b0b4d8 <GameCore::Map::Terrain::Manager::ms_uiComponentIndex-0xf51bc>
-    0x2dedaac: mov    esi,DWORD PTR [rax]
-    0x2dedaae: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2dedab3: pop    rcx
-    0x2dedab4: ret
-    */
-    ::xp2::unimplemented(0x2dedaa0);
+// Linux XP2 RVA 0x2dedaa0
+Manager& Manager::Edit(map::Instance* parent) {
+    return *parent->terrain_manager;
 }
 
-// XP2 pending 0x2dedac0
-GameCore::Map::Terrain::Manager & Manager::Edit(GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2dedac0: push   rax
-    0x2dedac1: add    rdi,0x8
-    0x2dedac5: mov    rax,QWORD PTR [rip+0xd1da0c]        # 3b0b4d8 <GameCore::Map::Terrain::Manager::ms_uiComponentIndex-0xf51bc>
-    0x2dedacc: mov    esi,DWORD PTR [rax]
-    0x2dedace: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2dedad3: pop    rcx
-    0x2dedad4: ret
-    */
-    ::xp2::unimplemented(0x2dedac0);
+// Linux XP2 RVA 0x2dedac0
+Manager& Manager::Edit(map::Instance& parent) {
+    return *parent.terrain_manager;
 }
 
 // XP2 pending 0x2dedae0
@@ -2069,35 +2033,13 @@ bool Manager::Write(Serialization::OStream & saveTo) const {
     ::xp2::unimplemented(0x2df02b0);
 }
 
-// XP2 pending 0x2df1450
-bool Manager::FillCache(int iPlotIndex, GameCore::Map::Reflection::CoastalLowLand1 * pOut) const {
-    /* XP2 assembly
-    0x2df1450: push   rbp
-    0x2df1451: push   rbx
-    0x2df1452: push   rax
-    0x2df1453: mov    rbx,rdx
-    0x2df1456: mov    ebp,esi
-    0x2df1458: test   rbx,rbx
-    0x2df145b: je     2df1483
-    0x2df145d: call   1ec9c80 <GameCore::Map::Terrain::Manager::GetCoastalLowlands() const@plt>
-    0x2df1462: mov    rdi,rax
-    0x2df1465: mov    esi,ebp
-    0x2df1467: call   1eb3c00 <GameCore::Map::Terrain::CoastalLowlandDataModel::GetCoastalLowLand(int) const@plt>
-    0x2df146c: test   rax,rax
-    0x2df146f: je     2df1483
-    0x2df1471: movups xmm0,XMMWORD PTR [rax]
-    0x2df1474: movups xmm1,XMMWORD PTR [rax+0x10]
-    0x2df1478: movups XMMWORD PTR [rbx+0x10],xmm1
-    0x2df147c: movups XMMWORD PTR [rbx],xmm0
-    0x2df147f: mov    al,0x1
-    0x2df1481: jmp    2df1485
-    0x2df1483: xor    eax,eax
-    0x2df1485: add    rsp,0x8
-    0x2df1489: pop    rbx
-    0x2df148a: pop    rbp
-    0x2df148b: ret
-    */
-    ::xp2::unimplemented(0x2df1450);
+// Linux XP2 RVA 0x2df1450
+bool Manager::FillCache(Id plot, climate::Lowland* out) const {
+    if (!out) return false;
+    const auto* tile = GetCoastalLowlands().GetCoastalLowLand(plot);
+    if (!tile) return false;
+    *out = *tile;
+    return true;
 }
 
 // XP2 pending 0x2df3290

@@ -19,6 +19,9 @@ void manager_access() {
           manager.deserts.empty() && manager.mountains.empty() && manager.lakes.empty() &&
           manager.oceans.empty() && manager.seas.empty(), "construct empty terrain on live map");
     world.terrain_manager = &manager;
+    check(&terrain::Manager::Get(world) == &manager && &terrain::Manager::Edit(&world) == &manager &&
+          &terrain::Manager::Get(&world) == &manager && &terrain::Manager::Edit(world) == &manager,
+          "terrain access resolves the manager bound to this map");
     terrain::Manager::Edit(f.game).Initialize(&f.map);
     check(&terrain::Manager::Get(f.game) == &manager &&
           terrain::Manager::Get(f.game).GetParent() == &f.map, "live terrain component");
@@ -217,6 +220,20 @@ void lowland_rivers() {
           r.edges == std::array{true, true, false, true, true, true} &&
           r.flow == std::array<std::int8_t, 6>{3, 4, -1, 1, 2, 3},
           "snapshot preserves local rivers and adds reverse edges including repeated crossing bits");
+    const terrain::Manager terrain{c};
+    climate::Lowland cached{-1, -1};
+    c.lowlands.front().flooded = true;
+    c.lowlands.front().protected_from_flooding = true;
+    check(!terrain.FillCache(f.p.index, nullptr) && terrain.FillCache(f.p.index, &cached) &&
+          cached.type == 1 && cached.plot == f.p.index && cached.original_terrain == 1 &&
+          cached.original_rivers.flow == r.flow && cached.original_rivers.edges == r.edges &&
+          cached.original_rivers.crossings == r.crossings && cached.original_rivers.count == r.count &&
+          cached.flooded && !cached.submerged && cached.protected_from_flooding,
+          "cache includes starting terrain, both river directions and current coastal flags");
+    c.lowlands.front().submerged = true;
+    check(!terrain.FillCache(-1, &cached) && cached.plot == f.p.index && !cached.submerged &&
+          terrain.FillCache(f.p.index, &cached) && cached.submerged,
+          "missing plots preserve the prior snapshot until a successful refresh");
     c.AddCoastalLowland(511, 0);
     check(c.lowlands.back().original_rivers.count == 0 && c.lowlands.back().original_rivers.flow[5] == -1,
           "no opposite edges beyond the map");
@@ -1445,15 +1462,10 @@ int main() {
 // XP2 test 0x2cce6e0 IgnoreExistingFeature::IgnoreExistingFeature
 // XP2 test 0x2d19bb0 IgnoreExistingFeature::operator bool
 
-// XP2 test 0x2deda40 Manager::Get
-// XP2 test 0x2deda60 Manager::Get
-// XP2 test 0x2dedaa0 Manager::Edit
-// XP2 test 0x2dedac0 Manager::Edit
 // XP2 test 0x2dedae0 Manager::RegisterComponent
 // XP2 test 0x2dedb50 Manager::CreateComponent
 // XP2 test 0x2df0190 Manager::Read
 // XP2 test 0x2df02b0 Manager::Write
-// XP2 test 0x2df1450 Manager::FillCache
 // XP2 test 0x2df3290 Manager::~Manager
 // XP2 test 0x2df3300 Manager::~Manager
 

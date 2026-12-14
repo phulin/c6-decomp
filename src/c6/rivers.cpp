@@ -751,31 +751,19 @@ bool RiverManager::AvoidsRandomEvent(Id plot, Id event,
 
 namespace c6::plot_yield {
 
-// XP2 pending 0x21d5a00
-const GameCore::Map::River::PlotIndexVector & River::GetRiverFloodplains() const {
-    /* XP2 assembly
-    0x21d5a00: lea    rax,[rdi+0x28]
-    0x21d5a04: ret
-    */
-    ::xp2::unimplemented(0x21d5a00);
+// Linux XP2 RVA 0x21d5a00
+const std::vector<Index>& River::GetRiverFloodplains() const {
+    return floodplains;
 }
 
-// XP2 pending 0x2d61460
-int River::GetEdgeCount() const {
-    /* XP2 assembly
-    0x2d61460: add    rdi,0x58
-    0x2d61464: jmp    1f177d0 <eastl::vector<GameCore::PlotCoord, eastl::allocator>::size() const@plt>
-    */
-    ::xp2::unimplemented(0x2d61460);
+// Linux XP2 RVA 0x2d61460
+Index River::GetEdgeCount() const {
+    return static_cast<Index>(edges.size());
 }
 
-// XP2 pending 0x2d72510
-GameCore::Map::River::PlotIndexVector & River::EditPlots() {
-    /* XP2 assembly
-    0x2d72510: lea    rax,[rdi+0x8]
-    0x2d72514: ret
-    */
-    ::xp2::unimplemented(0x2d72510);
+// Linux XP2 RVA 0x2d72510
+std::vector<Index>& River::EditPlots() {
+    return plots;
 }
 
 // XP2 pending 0x2de3ee0
@@ -960,133 +948,48 @@ AutoVariableString River::toString() const {
 
 namespace c6::map_turn {
 
-// XP2 pending 0x21d5730
-bool RiverManager::IsPlotFloodable(int plotIndex) const {
-    /* XP2 assembly
-    0x21d5730: push   rbx
-    0x21d5731: mov    ebx,esi
-    0x21d5733: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x21d5738: mov    rdi,rax
-    0x21d573b: mov    esi,ebx
-    0x21d573d: pop    rbx
-    0x21d573e: jmp    1f274d0 <GameCore::Map::River::RiverDataModel::IsPlotFloodable(int) const@plt>
-    */
-    ::xp2::unimplemented(0x21d5730);
+// Linux XP2 RVA 0x21d5730
+bool RiverManager::IsPlotFloodable(Id plot) const {
+    return GetRiverModel().IsPlotFloodable(plot);
 }
 
-// XP2 pending 0x21d5750
-GameCore::FixedPoint RiverManager::GetFloodPeriod(int plotIndex, int minSeverity) const {
-    /* XP2 assembly
-    0x21d5750: push   rbp
-    0x21d5751: push   r14
-    0x21d5753: push   rbx
-    0x21d5754: mov    r14d,ecx
-    0x21d5757: mov    ebp,edx
-    0x21d5759: mov    rbx,rdi
-    0x21d575c: mov    rdi,rsi
-    0x21d575f: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x21d5764: mov    rdi,rbx
-    0x21d5767: mov    rsi,rax
-    0x21d576a: mov    edx,ebp
-    0x21d576c: mov    ecx,r14d
-    0x21d576f: call   1f13a80 <GameCore::Map::River::RiverDataModel::GetFloodPeriod(int, int) const@plt>
-    0x21d5774: mov    rax,rbx
-    0x21d5777: pop    rbx
-    0x21d5778: pop    r14
-    0x21d577a: pop    rbp
-    0x21d577b: ret
-    */
-    ::xp2::unimplemented(0x21d5750);
+// Linux XP2 RVA 0x21d5750
+FixedPointT<8> RiverManager::GetFloodPeriod(Id plot, Id minimum_severity) const {
+    return {GetRiverModel().GetFloodPeriod(plot, minimum_severity)};
 }
 
-// XP2 pending 0x29efc10
-bool RiverManager::CanBeFlooded(int iPlotIndex, ::xp2::NativeCall) const {
-    /* XP2 assembly
-    0x29efc10: push   rbx
-    0x29efc11: mov    ebx,esi
-    0x29efc13: call   1e69e90 <GameCore::Map::River::Manager::GetRiverModel() const@plt>
-    0x29efc18: mov    rdi,rax
-    0x29efc1b: mov    esi,ebx
-    0x29efc1d: pop    rbx
-    0x29efc1e: jmp    1ead1b0 <GameCore::Map::River::RiverDataModel::CanBeFlooded(int) const@plt>
-    */
-    ::xp2::unimplemented(0x29efc10);
+// Linux XP2 RVA 0x29efc10
+bool RiverManager::CanBeFlooded(Id plot) const {
+    return GetRiverModel().CanBeFlooded(plot);
 }
 
-// XP2 pending 0x2d61440
-GameCore::Map::River::Instance * RiverManager::EditRiverAtEdge(int iPlotIndex, GameCore::DirectionTypes eEdgeDirection) {
-    /* XP2 assembly
-    0x2d61440: push   rbp
-    0x2d61441: push   rbx
-    0x2d61442: push   rax
-    0x2d61443: mov    ebx,edx
-    0x2d61445: mov    ebp,esi
-    0x2d61447: call   1e9f840 <GameCore::Map::River::Manager::EditRiverModel()@plt>
-    0x2d6144c: mov    rdi,rax
-    0x2d6144f: mov    esi,ebp
-    0x2d61451: mov    edx,ebx
-    0x2d61453: add    rsp,0x8
-    0x2d61457: pop    rbx
-    0x2d61458: pop    rbp
-    0x2d61459: jmp    1e5cc60 <GameCore::Map::River::RiverDataModel::EditRiverAtEdge(int, GameCore::DirectionTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2d61440);
+// Linux XP2 RVA 0x2d61440
+plot_yield::River* RiverManager::EditRiverAtEdge(Id plot, RiverDirection direction) {
+    return EditRiverModel().EditRiverAtEdge(plot, direction, *this);
 }
 
-// XP2 pending 0x2de61f0
-const GameCore::Map::River::Manager & RiverManager::Get(const GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2de61f0: push   rax
-    0x2de61f1: add    rdi,0x8
-    0x2de61f5: mov    rax,QWORD PTR [rip+0xd26914]        # 3b0cb10 <GameCore::Map::River::Manager::ms_uiComponentIndex-0xf3b80>
-    0x2de61fc: mov    esi,DWORD PTR [rax]
-    0x2de61fe: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2de6203: pop    rcx
-    0x2de6204: ret
-    */
-    ::xp2::unimplemented(0x2de61f0);
+// Linux XP2 RVA 0x2de61f0
+const RiverManager& RiverManager::Get(const components::Map* parent) {
+    auto* slot = parent->GetComponentByIndex(parent->river_index);
+    return static_cast<const components::RiverComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2de6210
-const GameCore::Map::River::Manager & RiverManager::Get(const GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2de6210: push   rax
-    0x2de6211: add    rdi,0x8
-    0x2de6215: mov    rax,QWORD PTR [rip+0xd268f4]        # 3b0cb10 <GameCore::Map::River::Manager::ms_uiComponentIndex-0xf3b80>
-    0x2de621c: mov    esi,DWORD PTR [rax]
-    0x2de621e: call   1e438f0 <CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x2de6223: pop    rcx
-    0x2de6224: ret
-    */
-    ::xp2::unimplemented(0x2de6210);
+// Linux XP2 RVA 0x2de6210
+const RiverManager& RiverManager::Get(const components::Map& parent) {
+    auto* slot = parent.GetComponentByIndex(parent.river_index);
+    return static_cast<const components::RiverComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2de6250
-GameCore::Map::River::Manager & RiverManager::Edit(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2de6250: push   rax
-    0x2de6251: add    rdi,0x8
-    0x2de6255: mov    rax,QWORD PTR [rip+0xd268b4]        # 3b0cb10 <GameCore::Map::River::Manager::ms_uiComponentIndex-0xf3b80>
-    0x2de625c: mov    esi,DWORD PTR [rax]
-    0x2de625e: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2de6263: pop    rcx
-    0x2de6264: ret
-    */
-    ::xp2::unimplemented(0x2de6250);
+// Linux XP2 RVA 0x2de6250
+RiverManager& RiverManager::Edit(components::Map* parent) {
+    auto* slot = parent->EditComponentByIndex(parent->river_index);
+    return static_cast<components::RiverComponent*>(slot)->manager;
 }
 
-// XP2 pending 0x2de6270
-GameCore::Map::River::Manager & RiverManager::Edit(GameCore::Map::IInstance & kParent) {
-    /* XP2 assembly
-    0x2de6270: push   rax
-    0x2de6271: add    rdi,0x8
-    0x2de6275: mov    rax,QWORD PTR [rip+0xd26894]        # 3b0cb10 <GameCore::Map::River::Manager::ms_uiComponentIndex-0xf3b80>
-    0x2de627c: mov    esi,DWORD PTR [rax]
-    0x2de627e: call   1e5e090 <CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x2de6283: pop    rcx
-    0x2de6284: ret
-    */
-    ::xp2::unimplemented(0x2de6270);
+// Linux XP2 RVA 0x2de6270
+RiverManager& RiverManager::Edit(components::Map& parent) {
+    auto* slot = parent.EditComponentByIndex(parent.river_index);
+    return static_cast<components::RiverComponent*>(slot)->manager;
 }
 
 // XP2 pending 0x2de6300
