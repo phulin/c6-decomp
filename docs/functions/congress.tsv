@@ -230,22 +230,6 @@ rva	implementation	test	status	limits
 0x2907860	c6::congress::Resolution::GetResolutionTypeString	tests/c6/congress/congress.cpp test_targets	implemented	-
 0x2938d80	c6::congress::Emergency::Emergency	tests/c6/congress/congress.cpp test_emergency_construction	implemented	Simulator scalar defaults and fixed score slots. Native default construction only initializes containers.
 0x2939f20	c6::congress::Emergency::Emergency	tests/c6/congress/congress.cpp test_emergency_construction	implemented	Simulator scalar defaults and fixed score slots. Native default construction only initializes containers.
-0x2951590	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Building target, supplied definition collection.
-0x2951810	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Feature target, supplied definition collection.
-0x2951890	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Resource target, supplied definition collection.
-0x2951910	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Yield target, supplied definition collection.
-0x2951990	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Policy target, supplied definition collection.
-0x2951a10	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	District target, supplied definition collection.
-0x2951d10	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Government target, supplied definition collection.
-0x2952290	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Religion target, supplied definition collection.
-0x2952a90	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Project target, supplied definition collection.
-0x2952c10	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	UnitOperation target, supplied definition collection.
-0x2952e10	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	GreatWorkObject target, supplied definition collection.
-0x2953010	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	Governor target, supplied definition collection.
-0x29536b0	c6::congress::Manager::GetResolutionIndex	tests/c6/congress/congress.cpp test_resolution_lookup	implemented	Supplied resolution definitions.
-0x2953810	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	GreatPersonClass target, supplied definition collection.
-0x2953890	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	UnitPromotionClass target, supplied definition collection.
-0x2953910	c6::congress::Manager::GetTargetHash	tests/c6/congress/congress.cpp test_decisions	implemented	MinorCivBonus target, supplied definition collection.
 0x2953e90	c6::congress::GetTargetTypeHash	tests/c6/congress/congress.cpp test_decisions	implemented	Building target, dense definition rows.
 0x29546d0	c6::congress::GetTargetTypeHash	tests/c6/congress/congress.cpp test_decisions	implemented	Feature target, dense definition rows.
 0x2954890	c6::congress::GetTargetTypeHash	tests/c6/congress/congress.cpp test_decisions	implemented	Resource target, dense definition rows. Also covered in deal_messages.tsv.

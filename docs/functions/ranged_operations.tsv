@@ -41,7 +41,6 @@ rva	implementation	test	status	limits
 0x28e0500	c6::ranged_operations::CanFightWhileEmbarked(Unit)	tests/c6/ranged_operations/ranged_operations.cpp priority_modifiers	implemented	Combat modifier getter.
 0x28e0800	c6::ranged_operations::Actor::GetCanMoveAfterAttacking	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
 0x293d400	c6::ranged_operations::Actor::SyncMovesRemaining	tests/c6/ranged_operations/ranged_operations.cpp actor_fields	implemented	-
-0x29538b0	c6::ranged_operations::PromotionClasses::GetIndex	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Loaded collection.
 0x295b170	c6::ranged_operations::PromotionClasses::GetTypeIndex	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
 0x2b5fdb0	c6::ranged_operations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/c6/melee_operations/melee_operations.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
 0x2bd8cc0	c6::ranged_operations::World::CalculateDamage	tests/c6/melee_operations/melee_operations.cpp wall_damage, district_generation, tests/c6/ranged_operations/ranged_operations.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.

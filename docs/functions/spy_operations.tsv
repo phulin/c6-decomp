@@ -31,7 +31,6 @@ rva	implementation	test	status	limits
 0x2866a50	c6::spy_operations::RemoveGreatWork	tests/c6/spy_operations.cpp great_work_heist	implemented	Clears the first match and refreshes the local city identity count.
 0x2877900	c6::spy_operations::World::SpawnRebelPartisans	tests/c6/spy_operations.cpp rebellion, recruit_partisans	implemented	Unit type choice supplied per attempt. Ordinary StartingGrants placement and immediate removal through unit lifetime.
 0x2885a70	c6::spy_operations::AreAnyPillaged	tests/c6/spy_operations.cpp recruit_partisans	implemented	District city ID supplied by the district plot.
-0x2952c30	c6::spy_operations::Types::GetIndex	tests/c6/spy_operations.cpp registration	implemented	-
 0x29588b0	c6::spy_operations::Types::GetTypeIndex	tests/c6/spy_operations.cpp registration	implemented	-
 0x2a5a830	c6::spy_operations::HasSlotForGreatWork	tests/c6/spy_operations.cpp great_work_heist	implemented	Uses the player city list and shared Great Work definitions.
 0x2aaf220	c6::spy_operations::World::AddEspionageIncursion	tests/c6/spy_operations.cpp casualties	implemented	Live war relation and optional incursion signal.

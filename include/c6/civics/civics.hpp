@@ -109,8 +109,7 @@ public:
     const GameCore::Definition::BuildingReferenceCollection & GetBuildingCollectionReference() const;
     // XP2 declaration 0x21d5630
     const GameCore::Definition::DistrictReferenceCollection & GetDistrictCollectionReference() const;
-    // XP2 declaration 0x21e3a50
-    const char * GetName() const;
+    [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x22799e0
     // XP2 declaration 0x2279ac0
     void Destruct();

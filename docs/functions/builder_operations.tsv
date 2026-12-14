@@ -1,6 +1,5 @@
 rva	implementation	test	status	limits
 0x242d630	c6::builder::Route::GetPlacementValue	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
-0x2951eb0	c6::builder::Routes::GetIndex	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2955df0	c6::builder::Routes::GetTypeIndex	tests/c6/builder/builder_operations.cpp route_selection	implemented	-
 0x2a3e000	c6::builder::Improvement::IsBuildOnAdjacentPlot	tests/c6/builder/builder_operations.cpp adjacency	implemented	-
 0x2a3e290	c6::builder::Improvement::IsRemovable	tests/c6/builder/builder_operations.cpp removal	implemented	-

@@ -41,7 +41,6 @@ rva	implementation	test	status	limits
 0x26ab340	c6::quests::TriggerCivicBoost::TriggerCivicBoost	tests/c6/quests/quests.cpp:TestConstructors	implemented	Two specific handles
 0x26ab430	c6::quests::Manager::ResetLogic	tests/c6/quests/quests.cpp:TestRegistration	implemented	-
 0x26ab520	c6::quests::Manager::GetCount	tests/c6/quests/quests.cpp:TestRegistration	implemented	-
-0x2952eb0	c6::quests::Manager::GetIndex	tests/c6/quests/quests.cpp:TestRegistration	implemented	-
 0x2958ff0	c6::quests::Manager::GetTypeIndex	tests/c6/quests/quests.cpp:TestRegistration	implemented	-
 0x295cda0	c6::quests::Manager::Find	tests/c6/quests/quests.cpp:TestRegistration	implemented	Linear scan of unique type hashes
 0x295d410	c6::quests::CommemorationEffects::At	tests/c6/quests/quests.cpp:TestCommemorationEffects	implemented	Dense commemoration definitions supplied

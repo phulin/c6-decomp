@@ -76,7 +76,6 @@ Id PromotionClasses::GetTypeIndex(Hash type) const {
     return ref ? Id(ref - hashes.data()) : -1;
 }
 
-// Linux XP2 RVA 0x29538b0
 Id PromotionClasses::GetIndex(Hash type) const {
     return GetTypeIndex(type);
 }

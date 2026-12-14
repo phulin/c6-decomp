@@ -105,8 +105,7 @@ public:
     const GameCore::Definition::ImprovementReferenceCollection & GetImprovementCollection() const;
     // XP2 declaration 0x21d6300
     const GameCore::Definition::PolicyReferenceCollection & GetPolicyCollection() const;
-    // XP2 declaration 0x21e39f0
-    const char * GetName() const;
+    [[nodiscard]] const char* GetName() const;
     // XP2 declaration 0x2280a80
     // XP2 declaration 0x2280b60
     void Destruct();

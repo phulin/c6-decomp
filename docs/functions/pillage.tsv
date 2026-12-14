@@ -13,5 +13,4 @@ rva	implementation	test	status	limits
 0x2886dc0	c6::DistrictWork::SetPillaged	tests/c6/pillage.cpp CheckDistrictInstance	implemented	Keeps the optional combat view synchronized.
 0x291e640	c6::DistrictWork::GetPlot	tests/c6/pillage.cpp CheckDistrictInstance	implemented	Initialized map and district location.
 0x291eb20	c6::DistrictWork::IsPillaged	tests/c6/pillage.cpp CheckDistrictInstance	implemented	-
-0x2951a30	c6::PlayerDistrictProduction::GetDistrictIndex	tests/c6/pillage.cpp CheckLookup	implemented	Uses the owner's zoning catalog.
 0x2954e30	c6::DistrictTypeIndex	tests/c6/pillage.cpp CheckLookup	implemented	Unique type hashes in definition order.

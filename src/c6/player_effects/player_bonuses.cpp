@@ -115,7 +115,6 @@ Id Bonuses::GetTypeIndex(Hash type) const {
     return row == flat.end() ? -1 : static_cast<Id>(row - flat.begin());
 }
 
-// Linux XP2 RVA 0x2952cb0
 Id Bonuses::GetIndex(Hash type) const { return GetTypeIndex(type); }
 
 // Linux XP2 RVA 0x2a568b0

@@ -39,7 +39,6 @@ rva	implementation	test	status	limits
 0x23dd9e0	c6::trade_effects::TradeRouteDisable::Apply	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x23dda50	c6::trade_effects::TradeRouteDisable::Remove	tests/c6/trade_effects/trade_effects.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x27e84a0	c6::PlayerResources::GetCityResourceAllocation	tests/c6/stockpile.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
-0x2952cb0	c6::player_effects::Bonuses::GetIndex	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
 0x2958a70	c6::player_effects::Bonuses::GetTypeIndex	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
 0x2a568b0	c6::player_effects::Bonuses::GetFlatBonus	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
 0x2a56900	c6::player_effects::Bonuses::GetTotalBonus	tests/c6/player_effects/player_bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.

@@ -189,7 +189,6 @@ void Manager::Initialize(std::vector<Hash> collection, bool present, components:
     SubscribeToSignals();
 }
 
-// Linux XP2 RVA 0x2952eb0
 Id Manager::GetIndex(Hash type) const {
     return GetTypeIndex(type);
 }

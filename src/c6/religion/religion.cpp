@@ -413,7 +413,6 @@ Id BeliefDefinitions::GetTypeIndex(std::uint32_t index_or_hash) const {
     return found == hashes.end() ? none : Id(found - hashes.begin());
 }
 
-// Linux XP2 RVA 0x2952330
 Id BeliefDefinitions::GetIndex(std::uint32_t index_or_hash) const {
     return GetTypeIndex(index_or_hash);
 }

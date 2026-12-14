@@ -4,7 +4,6 @@ rva	implementation	test	status	limits
 0x242c870	c6::trade_operations::BonusFavor::ChangeSendTradeRouteFavorByBonusType	tests/c6/trade_operations/trade_operations.cpp starts	implemented	-
 0x281fc00	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation0	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
 0x281fc10	c6::trade_operations::MakeTradeRoute::ClassParameters::AsLocation1	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	-
-0x29518b0	c6::trade_operations::Resources::GetIndex	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
 0x29548f0	c6::trade_operations::Resources::GetTypeIndex	tests/c6/trade_operations/trade_operations.cpp parameters	implemented	Loaded resource definitions in collection order.
 0x2c071a0	c6::trade::Manager::PlunderTrader	tests/c6/trade_operations/trade_operations.cpp plunder_gold	implemented	Dense yield definitions, supplied non-gold weight, combat modifier, notification and signal callbacks.
 0x2c08270	c6::trade::Manager::FindPotentialRouteDestinations	tests/c6/trade_operations/trade_operations.cpp admission	implemented	City centers identify their working city. Supply cities in native iteration order and initialized search inputs.

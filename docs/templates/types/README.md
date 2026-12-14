@@ -1,7 +1,8 @@
 # GameCore type lookups
 
 Run `python3 -B tools/type_assembly.py` to check the 471 namespace RVAs
-in the scaffold inventory. It also writes the normalized listings and full
+in the scaffold inventory and the 32 enum overloads originally modeled
+by local simulator adapters. It also writes the normalized listings and full
 concrete signatures to `target/templates/types`. The same checks run inside
 `tools/inline_assembly.py`. Review changes before refreshing with `--write`.
 
@@ -21,13 +22,21 @@ Only the verified row, catalog getter and enum vary across overloads.
   GetTypeName, GetName and GetDescription respectively. A missing row
   returns the empty C string at .rodata 0x2dfcd52. A present row's
   borrowed pointer is returned unchanged, including null.
-* The 199 enum overloads fetch the matching catalog before tail calling
-  the lookup. The 26 HashID wrappers tail call the enum overload without
-  changing the bits. Both sets take the typed catalog explicitly in C++
-  because the global repository is pending. Existing separately tagged
-  adapters retain their own addresses and implementations.
+* Each of the 77 enum types has GetHash, GetIndex and GetName overloads.
+  They obtain a typed collection through the corresponding
+  GameCore::Definitions getter. Each of the 26 inventoried HashID wrappers
+  tail calls an enum overload without changing the bits. The inner
+  GetType...T templates take the collection and enum as in XP2.
 
-`check_type_lookups` exercises every shared operation using real Unit and
-Continent rows in synthetic collections. Some other concrete row getters
-remain pending or unavailable on the simulator's aliased row types. The
-tests do not instantiate every pair or execute the original engine.
+The 231 ordinary overloads have individual RVA markers. The verifier
+checks their signatures, catalog selection and template calls against
+the native symbol and listing. The repository members and enum widths
+come from DWARF. Simulator subsystems that run on separately supplied
+rules retain local helpers for those inputs.
+
+`check_type_lookups` populates one catalog at a time in a context-owned
+repository. It calls the enum overloads and HashID templates for all 77
+row types and compares the results with the actual row getters. Unit
+and Continent cases exercise hash boundaries, nulls, duplicate hashes
+and borrowed strings. The fixture uses synthetic rows and does not
+execute the original engine.

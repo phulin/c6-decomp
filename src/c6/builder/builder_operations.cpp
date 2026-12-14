@@ -265,7 +265,6 @@ Id Routes::GetTypeIndex(Hash value) const {
     return it == definitions.end() ? -1 : Id(it - definitions.begin());
 }
 
-// Linux XP2 RVA 0x2951eb0
 Id Routes::GetIndex(Hash value) const { return GetTypeIndex(value); }
 
 // Linux XP2 RVA 0x2b95f00

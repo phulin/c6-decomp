@@ -1369,7 +1369,6 @@ int main() {
 // XP2 test 0x21d55d0 Civic::GetUnitCollection
 // XP2 test 0x21d5620 Civic::GetBuildingCollectionReference
 // XP2 test 0x21d5630 Civic::GetDistrictCollectionReference
-// XP2 test 0x21e3a50 Civic::GetName
 // XP2 test 0x22799e0 Civic::~Civic
 // XP2 test 0x2279ac0 Civic::~Civic
 

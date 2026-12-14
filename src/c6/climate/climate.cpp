@@ -576,7 +576,6 @@ Int CoastalLowlandTypeIndex(std::span<const CoastalLowland> definitions, Hash ke
     return row == definitions.end() ? -1 : row->type;
 }
 
-// Linux XP2 RVA 0x2953ab0
 Int Manager::GetCoastalLowlandIndex(Hash key) const {
     return CoastalLowlandTypeIndex(coastal_types, key);
 }

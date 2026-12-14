@@ -13,7 +13,6 @@ rva	implementation	test	status	limits
 0x242f9b0	c6::modifiers::events::GreatPersonIndividualReference::Create	tests/c6/modifiers/events/gameplay_events.cpp births	implemented	-
 0x242f9e0	c6::great_people::GreatPeople::IndividualAt	tests/c6/great_people/great_grants.cpp creation	implemented	Dense definitions.
 0x2869e40	c6::great_people::GreatPeople::FindIndividual	tests/c6/great_people/great_grants.cpp creation	implemented	Reverse scan for equal hashes in insertion order.
-0x2952a30	c6::great_people::GreatPeople::GetIndividualIndex	tests/c6/great_people/great_grants.cpp creation, recruitment	implemented	Individual index or type hash.
 0x29581b0	c6::great_people::GreatPeople::GetIndividualTypeIndex	tests/c6/great_people/great_grants.cpp creation	implemented	Individual hash supplied with each definition.
 0x29ce140	c6::components::GreatPeopleComponent::Get	tests/c6/components/archaeology.cpp components_setup	implemented	Game-local registration slot.
 0x29ce160	c6::components::GreatPeopleComponent::Edit	tests/c6/components/archaeology.cpp components_setup	implemented	Game-local registration slot.

@@ -1743,14 +1743,8 @@ const GameCore::Definition::DistrictReferenceCollection & Civic::GetDistrictColl
     ::xp2::unimplemented(0x21d5630);
 }
 
-// XP2 pending 0x21e3a50
-const char * Civic::GetName() const {
-    /* XP2 assembly
-    0x21e3a50: add    rdi,0x38
-    0x21e3a54: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x21e3a50);
-}
+// Linux XP2 RVA 0x21e3a50
+const char* Civic::GetName() const { return name.c_str(); }
 
 // XP2 pending 0x22799e0
 // XP2 pending 0x2279ac0

@@ -1430,14 +1430,8 @@ const GameCore::Definition::PolicyReferenceCollection & Technology::GetPolicyCol
     ::xp2::unimplemented(0x21d6300);
 }
 
-// XP2 pending 0x21e39f0
-const char * Technology::GetName() const {
-    /* XP2 assembly
-    0x21e39f0: add    rdi,0x30
-    0x21e39f4: jmp    1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    */
-    ::xp2::unimplemented(0x21e39f0);
-}
+// Linux XP2 RVA 0x21e39f0
+const char* Technology::GetName() const { return name.c_str(); }
 
 // XP2 pending 0x2280a80
 // XP2 pending 0x2280b60

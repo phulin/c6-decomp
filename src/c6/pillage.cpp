@@ -94,7 +94,6 @@ Index DistrictTypeIndex(std::span<const ZoningDefinition> definitions, Index typ
     return found == definitions.end() ? -1 : static_cast<Index>(found - definitions.begin());
 }
 
-// Linux XP2 RVA 0x2951a30
 Index PlayerDistrictProduction::GetDistrictIndex(Index type) const {
     return DistrictTypeIndex(definitions, type);
 }

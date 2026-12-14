@@ -1,8 +1,5 @@
 rva	implementation	test	status	limits
 0x206f6f0	c6::deals::Agreements::GetAgreementType	tests/c6/diplomacy/treaty_terms.cpp Proposal	implemented	Reads subtype
-0x2952210	c6::deals::Treaties::TechHash	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Dense collection hashes, unknown hashes preserved
-0x2952230	c6::deals::Treaties::TechIndex	tests/c6/diplomacy/treaty_terms.cpp Wire	implemented	Dense technology definitions
-0x29523b0	c6::deals::Treaties::AllianceIndex	tests/c6/diplomacy/treaty_terms.cpp Alliances	implemented	Dense alliance definitions
 0x2980ea0	c6::diplomacy::DiplomaticRelations::GetWarType	tests/c6/diplomacy/treaty_terms.cpp Peace	implemented	Self returns -1
 0x2980ec0	c6::diplomacy::DiplomaticRelations::SetJointWarTarget	tests/c6/diplomacy/treaty_terms.cpp WarTerms	implemented	Sentinel partner follows native triangular offset when in range
 0x2984690	c6::diplomacy::DiplomaticRelations::SetResearchAgreementTech	tests/c6/diplomacy/treaty_terms.cpp Research	implemented	Signal subscribers supplied

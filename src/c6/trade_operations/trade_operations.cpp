@@ -194,7 +194,6 @@ Int Resources::GetTypeIndex(Hash value) const {
     return it == rows.end() ? -1 : static_cast<Int>(it - rows.begin());
 }
 
-// Linux XP2 RVA 0x29518b0
 Int Resources::GetIndex(Hash value) const { return GetTypeIndex(value); }
 
 // Linux XP2 RVA 0x2da10d0

@@ -63,7 +63,6 @@ rva	implementation	test	status	limits
 0x28c5460	c6::religion::ReligionData::IsAwardsEnvoy	tests/c6/religion_effects/religion_effects.cpp beliefs	implemented	-
 0x28c55e0	c6::religion::ReligionData::Copy	tests/c6/religion/religion.cpp construction	implemented	Standard string and vectors own independent copies
 0x2939160	c6::religion::CityReligion::GetLastRealReligion	tests/c6/religion/religion.cpp construction	implemented	Last nonempty majority
-0x2952330	c6::religion::BeliefDefinitions::GetIndex	tests/c6/religion/religion.cpp found_pantheon	implemented	Uses the active belief definitions
 0x2956d30	c6::religion::BeliefDefinitions::GetTypeIndex	tests/c6/religion/religion.cpp found_pantheon	implemented	Supplied belief hashes in collection order, unsigned index and hash threshold
 0x29ecc30	c6::religion::PlayerReligion::GetGreatPersonFounder	tests/c6/religion_effects/religion_effects.cpp lifecycle	implemented	-
 0x2a15870	c6::religion::ReligionData::Default	tests/c6/religion/religion.cpp construction	implemented	Named constructor preserves aggregate callers

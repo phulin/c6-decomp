@@ -21,7 +21,6 @@ rva	implementation	test	status	limits
 0x28e0b20	c6::religious_units::UnitReligion::GetDistrictFaithOnPlunder	tests/c6/religious_units/religious_units.cpp component	implemented	-
 0x28e0b30	c6::religious_units::UnitReligion::GetImprovementFaithOnPlunder	tests/c6/religious_units/religious_units.cpp component	implemented	-
 0x28e1200	c6::religious_units::UnitReligion::IsLandVictorySpread	tests/c6/religious_units/religious_units.cpp component	implemented	-
-0x29522b0	c6::religious_units::ReligionDefinitions::GetIndex	tests/c6/religious_units/religious_units.cpp component	implemented	Religion definitions supplied.
 0x2956b70	c6::religious_units::ReligionDefinitions::GetTypeIndex	tests/c6/religious_units/religious_units.cpp component	implemented	Ordered collection indices and hashes.
 0x2b31b00	c6::initialization::StartingGrants::GrantYield	tests/c6/religious_units/religious_units.cpp grant_yield	implemented	Yield indices and initialized player managers supplied.
 0x2bf0eb0	c6::religious_units::UnitReligion::GetNWDeferredCharges	tests/c6/religious_units/religious_units.cpp component	implemented	-

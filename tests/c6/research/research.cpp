@@ -877,7 +877,6 @@ int main() {
 // XP2 test 0x21d62c0 Technology::GetProjectCollection
 // XP2 test 0x21d62d0 Technology::GetImprovementCollection
 // XP2 test 0x21d6300 Technology::GetPolicyCollection
-// XP2 test 0x21e39f0 Technology::GetName
 // XP2 test 0x2280a80 Technology::~Technology
 // XP2 test 0x2280b60 Technology::~Technology
 

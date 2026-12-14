@@ -926,21 +926,6 @@ Hash GetTargetTypeHash(std::span<const TargetDefinition> rows, Hash value) {
     return IsHash(value) ? value : UINT32_MAX;
 }
 
-// Linux XP2 RVA 0x2952290
-// Linux XP2 RVA 0x2951890
-// Linux XP2 RVA 0x2953890
-// Linux XP2 RVA 0x2951a10
-// Linux XP2 RVA 0x2951990
-// Linux XP2 RVA 0x2951d10
-// Linux XP2 RVA 0x2952a90
-// Linux XP2 RVA 0x2952e10
-// Linux XP2 RVA 0x2953810
-// Linux XP2 RVA 0x2953910
-// Linux XP2 RVA 0x2953010
-// Linux XP2 RVA 0x2951910
-// Linux XP2 RVA 0x2951590
-// Linux XP2 RVA 0x2951810
-// Linux XP2 RVA 0x2952c10
 Hash Manager::GetTargetHash(TargetKind kind, Int value) const {
     return GetTargetTypeHash(catalog(*this, kind), static_cast<Hash>(value));
 }
@@ -1827,7 +1812,6 @@ Int GetResolutionTypeIndex(std::span<const ResolutionDefinition> definitions, Ha
     return it == definitions.end() ? -1 : it->GetCollectionIndex();
 }
 
-// Linux XP2 RVA 0x29536b0
 Int Manager::GetResolutionIndex(Int value) const {
     return GetResolutionTypeIndex(definitions, static_cast<Hash>(value));
 }

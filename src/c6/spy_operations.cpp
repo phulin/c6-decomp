@@ -103,7 +103,6 @@ Id Types::GetTypeIndex(Hash value) const {
     return IsHash(value) ? Id(definitions.FindIndex(value)) : -1;
 }
 
-// Linux XP2 RVA 0x2952c30
 Id Types::GetIndex(Hash value) const {
     return GetTypeIndex(value);
 }

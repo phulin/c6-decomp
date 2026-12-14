@@ -841,7 +841,6 @@ Int GreatPeople::GetIndividualTypeIndex(std::uint32_t key) const {
     return row ? Int(row - individuals.data()) : none;
 }
 
-// Linux XP2 RVA 0x2952a30
 Int GreatPeople::GetIndividualIndex(std::uint32_t key) const {
     return GetIndividualTypeIndex(key);
 }

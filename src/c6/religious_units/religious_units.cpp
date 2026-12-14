@@ -37,7 +37,6 @@ Id ReligionDefinitions::GetTypeIndex(Hash value) const {
     return found == hashes.end() ? none : Id(found - hashes.begin());
 }
 
-// Linux XP2 RVA 0x29522b0
 Id ReligionDefinitions::GetIndex(Hash value) const {
     return GetTypeIndex(value);
 }

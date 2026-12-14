@@ -7,7 +7,6 @@ rva	implementation	test	status	limits
 0x270bbb0	c6::unit_operations::IsIndex	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
 0x2806020	c6::unit_operations::Cache::CanStartOperation	tests/c6/unit_operations/unit_operations.cpp cache_preview	implemented	Live lookup, lock callbacks and optional caller-owned results. No engine synchronization by default.
 0x28061a0	c6::unit_operations::Cache::RequestOperation	tests/c6/unit_operations/unit_operations.cpp admission	implemented	Turn state and broadcast supplied by the host.
-0x29517b0	c6::unit_operations::Improvements::GetIndex	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	-
 0x2954570	c6::unit_operations::Improvements::GetTypeIndex	tests/c6/unit_pillage/unit_pillage.cpp operation_requests	implemented	Aligned improvement collection with unique hashes.
 0x2c297e0	c6::unit_operations::Disabled::IsOperationDisabled	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	-
 0x2c29830	c6::unit_operations::Disabled::SetOperationDisabled	tests/c6/unit_operations/unit_operations.cpp definitions	implemented	Archive bookkeeping omitted.

@@ -40,7 +40,6 @@ rva	implementation	test	status	limits
 0x23cdf90	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Initialize	tests/c6/diplomacy/actions.cpp Effects	implemented	Resolved action and civilization indices
 0x23ce040	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Apply	tests/c6/diplomacy/actions.cpp Effects	implemented	Append one pair
 0x23ce060	c6::diplomacy::AdjustBannedDiplomaticActionsSpecificCivilization::Remove	tests/c6/diplomacy/actions.cpp Effects	implemented	Remove all matching pairs
-0x2952730	c6::diplomacy::DiplomaticActions::GetIndex	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Loaded action hashes and unique indices
 0x2be38f0	c6::diplomacy::DiplomaticActions::GetDiplomaticActionCost	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Loaded action, supported economic speed and positive purchase divisor
 0x2aa7970	c6::diplomacy::PlayerDiplomacy::IsDiplomaticActionValid	tests/c6/diplomacy/actions.cpp DelegationFixture	implemented	Resolved definition columns, live managers and externally supplied directed state. Failure template hashes without localization. Also Prerequisites, Eligibility, AllianceAndWar, Conditions and Warnings
 0x2aa3bf0	c6::diplomacy::PlayerDiplomacy::UpdateAvailableCasusBelli	tests/c6/diplomacy/actions.cpp CasusBelli	implemented	Met living majors. Bound validation and external notice sink

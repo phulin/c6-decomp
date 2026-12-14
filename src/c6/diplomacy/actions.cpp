@@ -345,7 +345,6 @@ void DiplomaticActions::Bind() {
     }
 }
 
-// Linux XP2 RVA 0x2952730
 Int DiplomaticActions::GetIndex(Id action) const {
     const auto& rules = proposals.world.rules;
     if (action == UINT32_MAX) return -1;

@@ -19,7 +19,6 @@ rva	implementation	test	status	limits
 0x29396b0	c6::climate::ClimateData::GetLastTurnWorstCO2	tests/c6/climate/climate.cpp models	implemented	-
 0x29396c0	c6::climate::AtmosphereModel::GetLastTurnAverageCO2	tests/c6/climate/climate.cpp models	implemented	-
 0x29396d0	c6::climate::ClimateData::GetLastTurnAverageCO2	tests/c6/climate/climate.cpp models	implemented	-
-0x2953ab0	c6::climate::Manager::GetCoastalLowlandIndex	tests/c6/climate/climate.cpp register_lowland	implemented	Supply ordered definitions with type hashes.
 0x295b870	c6::climate::CoastalLowlandTypeIndex	tests/c6/climate/climate.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
 0x2967940	c6::climate::ClimateData::ClimateData	tests/c6/climate/climate.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
 0x29686e0	c6::climate::ClimateData::Initialize	tests/c6/climate/climate.cpp initialize, tests/c6/weather/weather.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.

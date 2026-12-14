@@ -56,16 +56,13 @@ Int Resolve(std::span<const Id> hashes, Id value) {
 }
 } // namespace
 
-// Linux XP2 RVA 0x2952230
 Int Treaties::TechIndex(Id value) const { return Resolve(technologies, value); }
 
-// Linux XP2 RVA 0x2952210
 Id Treaties::TechHash(Id value) const {
     if (value < technologies.size()) return technologies[value];
     return IsHash(value) ? value : UINT32_MAX;
 }
 
-// Linux XP2 RVA 0x29523b0
 Int Treaties::AllianceIndex(Id value) const { return Resolve(alliances, value); }
 
 // Linux XP2 RVA 0x2aa8840

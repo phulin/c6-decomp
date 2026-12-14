@@ -396,7 +396,6 @@ Id Improvements::GetTypeIndex(Hash value) const {
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
-// Linux XP2 RVA 0x29517b0
 Id Improvements::GetIndex(Hash value) const {
     return GetTypeIndex(value);
 }

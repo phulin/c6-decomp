@@ -21,6 +21,12 @@ def group(folder, listings):
     members = {(r['owner'], r['method']) for r in read_tsv(folder / 'methods.tsv') if r['rva']}
     symbols = {r['rva']: r['symbol'] for r in read_tsv(folder.parent / 'graph/symbols.tsv')
                if 'GameCore::Types::' in r['symbol']}
+    # Some enum overloads were first modeled in simulator subsystems before
+    # the namespace inventory was built. Include their ELF entries as well.
+    overloads = {a for a, symbol in symbols.items()
+                 if re.fullmatch(r'GameCore::Types::Get(Hash|Index|Name)\(GameCore::[\w:]+\)', symbol)}
+    addresses.update(overloads)
+    source = (ROOT / 'src/GameCore/Types/functions.cpp').read_text()
     rows = {}
     for symbol in symbols.values():
         match = re.search(r'GetTypeHashT<.*?Definition::(\w+)>, (GameCore::[\w:]+)>', symbol)
@@ -58,23 +64,26 @@ def group(folder, listings):
             require(f'GameCore::Types::{method[:-1]}({enum})@plt' in raw, symbol)
         else:
             callee = method.replace('Get', 'GetType') + 'T'
-            require(f'Get{row}Definitions()@plt' in raw and f'{callee}<{collection}, {enum}>' in raw, symbol)
+            require(f'GameCore::Definitions::Get{row}Definitions()@plt' in raw and
+                    f'{callee}<{collection}, {enum}>' in raw, symbol)
+            require(('GameCore::Definition::Repository', f'Get{row}Definitions') in members, symbol)
+            key = enum.removeprefix('GameCore::')
+            result = {'GetHash': 'std::uint32_t', 'GetIndex': key, 'GetName': 'const char*'}[method]
+            binding = (f'// Linux XP2 RVA {a}\n{result} {method}({key} type) {{\n'
+                       f'    return {callee}(Definitions::Get{row}Definitions(), type);\n}}')
+            require(binding in source, symbol)
 
         def substitute(name):
             return name.replace(owner, '$Row').replace(enum, '$Enum').replace(f'Get{row}Definitions', 'Get$RowDefinitions')
 
         groups['Types', method, normalize(raw, substitute)][a] = symbol
-    return groups, rows
+    return groups, overloads
 
 
 def review(folder, listings, write=False):
-    groups, rows = group(folder, listings)
-    header = (ROOT / 'include/GameCore/Types/functions.hpp').read_text()
-    for enum, row in rows.items():
-        binding = f'template<> struct RowFor<{enum.removeprefix("GameCore::")}> {{ using type = Definition::{row}; }};'
-        require(binding in header, binding)
+    groups, overloads = group(folder, listings)
     folder = ROOT / 'docs/templates/types'
-    for name, data in zip(('addresses.tsv', 'archetypes.tsv'), indexes(groups, set())):
+    for name, data in zip(('addresses.tsv', 'archetypes.tsv'), indexes(groups, overloads)):
         path = folder / name
         if write:
             folder.mkdir(exist_ok=True)

@@ -1,472 +1,506 @@
 rva	implementation	test	status	limits
-0x264cc90	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x276d0a0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780760	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780770	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780780	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780790	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27807a0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27807b0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27807c0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27807d0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27807e0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780800	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780810	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780820	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780830	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780840	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780850	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780860	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780870	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2780880	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27cb560	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27cb590	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27d80e0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27e5af0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27e5b00	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x27e5b10	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29514b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29514d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29515b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29515d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29516b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29516d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951730	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29517d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29518d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29519b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29519d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951a90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951ab0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951b10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951b30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951b50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951b90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951bb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951bd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951c10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951c30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951c50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951c90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951cb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951cd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951d30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951d50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951d90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951db0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951dd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951e10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951e30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951e50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951e90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951ed0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951f10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951f30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951f50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951f90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951fb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2951fd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952010	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952030	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952050	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952090	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29520b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29520d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952110	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952130	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952150	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952190	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29521b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29521d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952250	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29522d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952310	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952350	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952390	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29523d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952410	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952430	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952450	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29524b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29524d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952590	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29525b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29525d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29526b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29526d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29527b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29527d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952810	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952890	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29528b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29528d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952910	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952990	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29529b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29529d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952a10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952ab0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952b10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952b30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952b50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952b90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952bb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952bd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952c50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952c90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952cd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952d10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952d30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952d50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952d90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952db0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952dd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952e30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952e50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952e90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952ed0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952f10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952f30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952f50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952f90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952fb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2952fd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953030	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953050	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953090	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29530b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29530d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953110	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953130	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953150	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953190	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29531b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29531d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953210	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953230	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953250	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953290	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29532b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29532d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953310	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953330	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953350	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953390	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29533b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29533d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953410	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953430	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953450	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29534b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29534d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953590	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29535b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29535d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29536d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953730	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29537b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29537d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29538d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953990	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29539b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x29539d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953a10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953a30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953a90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows. Typed catalog supplied explicitly in place of global getter.
-0x2953b10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953b70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953bd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953c50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953cd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953d30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953d90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953e10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953ef0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953f50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2953fd0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954050	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29540b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954110	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954190	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29542d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954350	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29543b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954410	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954490	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954510	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29545d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954650	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954730	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954790	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954810	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954950	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29549d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954ab0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954b10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954b90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954cd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954d50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954e90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954f10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2954ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29550d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29551b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29553d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29554d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29556f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29557d0	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp descriptions	implemented	Shared template tested with Continent rows.
-0x2955910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955a70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955b50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955bd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955c90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955d10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955d90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955e50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955ed0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955f50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2955fb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956010	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956090	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956110	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956170	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29561d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956250	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp descriptions	implemented	Shared template tested with Continent rows.
-0x29562d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956330	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956390	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956410	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956650	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29566b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956710	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956790	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29567f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956850	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29568d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956950	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29569b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956a10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956a90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956bd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956c50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956cd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956d90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956e10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956e90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956ef0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956f50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2956fd0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957050	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29570b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957110	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957190	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29572d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957350	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29573b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957410	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957490	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29574f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957550	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29575d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957630	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957690	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957710	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957770	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29577d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957850	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29578b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957a70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957b50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957bd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957c30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957c90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957d10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957d70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957dd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957e50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957eb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957f10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2957ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29580d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958370	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29583d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29584d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29586f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29587d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958990	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp descriptions	implemented	Shared template tested with Continent rows.
-0x2958a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958b50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958bb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958c10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958c90	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp descriptions	implemented	Shared template tested with Continent rows.
-0x2958d10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958d70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958dd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958eb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958f10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2958f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959130	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959190	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29592d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959350	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959430	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959490	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959510	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959590	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29595f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959650	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29596d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959750	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29597b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959810	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959890	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959910	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959970	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x29599d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959a50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959ab0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959b10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959b90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x2959ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a0d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a1b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a310	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a370	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a3d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a4d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a6f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a7d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a850	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a8b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295a990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295aa10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295aad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ab50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295abd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ac30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ac90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ad10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ad90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295adf0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295ae50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295aed0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295afb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b010	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b090	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b1d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b250	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b330	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b390	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b410	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b490	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b4f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b550	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b5d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b650	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b6b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b710	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b790	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b810	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b8d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
-0x295b950	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp units	implemented	Shared template tested with Unit rows.
+0x21e39f0	c6::research::Technology::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	-
+0x21e3a50	c6::civics::Civic::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	-
+0x264cc90	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x276d0a0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780760	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780770	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780780	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780790	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27807a0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27807b0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27807c0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27807d0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27807e0	GameCore::Types::GetHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780800	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780810	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780820	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780830	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780840	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780850	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780860	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780870	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2780880	GameCore::Types::GetNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27cb560	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27cb590	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27d80e0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27e5af0	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27e5b00	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x27e5b10	GameCore::Types::GetIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29514b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29514d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951590	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29515b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29515d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29516b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29516d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951730	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29517b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29517d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951810	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951890	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29518b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29518d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951910	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951990	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29519b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29519d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951a10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951a30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951a90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951ab0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951b10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951b30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951b50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951b90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951bb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951bd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951c10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951c30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951c50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951c90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951cb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951cd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951d10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951d30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951d50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951d90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951db0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951dd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951e10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951e30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951e50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951e90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951eb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951ed0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951f10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951f30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951f50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951f90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951fb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2951fd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952010	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952030	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952050	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952090	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29520b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29520d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952110	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952130	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952150	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952190	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29521b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29521d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952210	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952230	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952250	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952290	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29522b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29522d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952310	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952330	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952350	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952390	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29523b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29523d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952410	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952430	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952450	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29524b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29524d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952590	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29525b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29525d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29526b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29526d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952730	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29527b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29527d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952810	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952890	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29528b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29528d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952910	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952990	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29529b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29529d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952a10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952a30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952a90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952ab0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952b10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952b30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952b50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952b90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952bb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952bd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952c10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952c30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952c50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952c90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952cb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952cd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952d10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952d30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952d50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952d90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952db0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952dd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952e10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952e30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952e50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952e90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952eb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952ed0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952f10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952f30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952f50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952f90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952fb0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2952fd0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953010	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953030	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953050	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953090	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29530b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29530d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953110	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953130	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953150	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953190	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29531b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29531d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953210	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953230	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953250	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953290	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29532b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29532d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953310	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953330	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953350	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953390	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29533b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29533d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953410	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953430	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953450	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953490	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29534b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29534d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953510	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953530	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953550	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953590	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29535b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29535d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953610	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953630	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953650	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953690	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29536b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29536d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953710	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953730	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953750	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953790	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29537b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29537d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953810	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953830	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953850	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953890	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29538b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29538d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953910	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953930	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953950	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953990	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29539b0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29539d0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953a10	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953a30	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953a50	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953a90	GameCore::Types::GetHash	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953ab0	GameCore::Types::GetIndex	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953ad0	GameCore::Types::GetName	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953b10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953b70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953bd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953c50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953cd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953d30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953d90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953e10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953ef0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953f50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2953fd0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954050	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29540b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954110	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954190	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29542d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954350	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29543b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954410	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954490	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954510	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29545d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954650	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954730	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954790	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954810	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954950	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29549d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954ab0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954b10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954b90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954cd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954d50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954e90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954f10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2954ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29550d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29551b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29553d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29554d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29556f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29557d0	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955a70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955b50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955bd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955c90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955d10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955d90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955e50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955ed0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955f50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2955fb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956010	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956090	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956110	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956170	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29561d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956250	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29562d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956330	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956390	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956410	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956650	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29566b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956710	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956790	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29567f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956850	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29568d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956950	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29569b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956a10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956a90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956bd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956c50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956cd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956d90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956e10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956e90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956ef0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956f50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2956fd0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957050	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29570b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957110	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957190	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29572d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957350	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29573b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957410	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957490	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29574f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957550	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29575d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957630	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957690	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957710	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957770	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29577d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957850	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29578b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957a70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957b50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957bd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957c30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957c90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957d10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957d70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957dd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957e50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957eb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957f10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2957ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29580d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958370	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29583d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29584d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29586f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29587d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958990	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958a10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958ad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958b50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958bb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958c10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958c90	GameCore::Types::GetTypeDisplayDescriptionT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958d10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958d70	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958dd0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958eb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958f10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2958f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959130	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959190	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959210	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959270	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29592d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959350	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959430	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959490	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959510	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959590	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29595f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959650	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29596d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959750	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29597b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959810	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959890	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959910	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959970	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x29599d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959a50	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959ab0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959b10	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959b90	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959f90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x2959ff0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a050	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a0d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a150	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a1b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a210	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a290	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a310	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a370	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a3d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a450	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a4d0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a530	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a590	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a610	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a690	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a6f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a750	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a7d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a850	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a8b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a910	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295a990	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295aa10	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295aad0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ab50	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295abd0	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ac30	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ac90	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ad10	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ad90	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295adf0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295ae50	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295aed0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295afb0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b010	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b090	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b1d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b250	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b330	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b390	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b410	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b490	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b4f0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b550	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b5d0	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b650	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b6b0	GameCore::Types::GetTypeIndexT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b710	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b790	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b810	GameCore::Types::GetTypeHashT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b8d0	GameCore::Types::GetTypeNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
+0x295b950	GameCore::Types::GetTypeDisplayNameT	tests/GameCore/Types/functions.cpp catalog	implemented	Synthetic rows in the context repository.
