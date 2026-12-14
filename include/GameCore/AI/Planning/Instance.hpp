@@ -7,6 +7,7 @@
 #include "Types/Vector.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
+namespace Simulation::DistrictConstruction { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }
 
 namespace GameCore::AI::Planning {
@@ -14,7 +15,7 @@ namespace GameCore::AI::Planning {
 class Instance {
 public:
     class MoveInformation;
-    class TargetInformation;
+    struct TargetInformation;
     using SearchInformation = ::Types::Vector<MoveInformation, ::Types::LinearAlloc::Default<1, 0>>;
     using TargetPlanning = ::Types::Vector<TargetInformation, ::Types::LinearAlloc::Default<1, 0>>;
     using const_iterator = const MoveInformation*;
@@ -44,6 +45,7 @@ public:
     // Borrow the live map, rosters and placement rules for this unit's formation.
     void bindPlacement(Unit::Instance& unit, Simulation::Initialization::StartingGrants& grants,
                        Rules::Players::Shared::Instance& placement, std::span<const Simulation::Movement::Plot> plots);
+    void bindCombat(const Game::DiplomaticRelations&, const Simulation::DistrictConstruction::World&);
     void bindSearch(Formation::Movement& pool, const Map::Player::Visibility::Instance& visibility,
                     Simulation::Movement::Parameters parameters);
     bool CanReach(const GameCore::PlotCoord & location, unsigned int numTurns, bool movesRemain, unsigned int distance, GameCore::PlotCoord * goodLocation) const;
@@ -74,6 +76,9 @@ private:
     friend struct Formation::Movement;
     Simulation::Initialization::StartingGrants* grants_{};
     Rules::Players::Shared::Instance* placement_{};
+    const Game::DiplomaticRelations* diplomacy_{};
+    const Simulation::DistrictConstruction::World* districts_{};
+    AiTargetType civilian_{-1}, religious_{-1}, trader_{-1}, highPriority_{-1}, combatDistrict_{-1};
     Formation::Movement* pool_{};
     const Map::Player::Visibility::Instance* visibility_{};
     Simulation::Movement::Parameters parameters_{};
@@ -93,14 +98,11 @@ public:
     FixedPointT<8> MovesRemaining;  // 0xc
 };
 
-class Instance::TargetInformation {
-public:
+struct Instance::TargetInformation {
     TargetInformation();
     // XP2 declaration 0x21ba290
     TargetInformation(Instance::TargetInformation &&);
     TargetInformation(const Instance::TargetInformation &);
-private:
-    friend class Instance;
     static const int MAX_NUMBER_ATTACK_POSITIONS = 6;
     GameCore::AI::AiTargetType TargetType;  // 0x0
     GameCore::Player::ComponentID TargetId;  // 0x8

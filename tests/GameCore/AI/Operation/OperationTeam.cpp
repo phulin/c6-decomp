@@ -36,6 +36,8 @@
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -450,6 +452,126 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     check(planner.GetPotentialTargets().size() == 2);
 }
 
+void AttackPositions(Planning::Instance& planner, Simulation::Test::ConstructionFixture& world,
+                     GameCore::Unit::Instance& unit, std::vector<Simulation::Movement::Plot>& plots) {
+    using Simulation::PlotCoord;
+    const auto origin = unit.GetLocation();
+    const PlotCoord near{6, 4}, far{7, 4};
+    auto& actor = world.grants.players.at(unit.GetOwner()).movement.units.at(unit.GetID());
+    actor.combat = 12;
+    auto& enemy = world.grants.State(1);
+    world.game.processor.players[1].valid = true;
+    auto& defender = enemy.units.try_emplace(8, 1, 0, 8).first->second;
+    defender.operations.location = far;
+    enemy.movement.units[8].owner = 1;
+    GameCore::Game::DiplomaticRelations diplomacy(2);
+    Simulation::DistrictConstruction::World districts{world.world, {}};
+    GameCore::Player::Districts roster{};
+    districts.players[1] = &roster;
+    Simulation::PlotYield::DistrictState state{0};
+    Simulation::DistrictWork district{state, int(world.map.GetPlotIndex(far))};
+    planner.bindCombat(diplomacy, districts);
+
+    GameCore::Definition::TargetTypeCollection types;
+    Targets targets, empty;
+    targets.targetTypes = &types;
+    auto& list = const_cast<TargetList&>(targets.GetTargetList());
+    auto add = [&](const char* name, unsigned id) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        AiTarget target;
+        target.Location = far;
+        target.TargetId.Set(1, id);
+        target.TargetType = AiTargetType(types.size());
+        types.push_back(std::move(row));
+        list.push_back(target);
+    };
+    add("TARGET_SCRIPT_SUPPLIED", 8);
+    add("TARGET_CIVILIAN", 8);
+    add("TARGET_RELIGIOUS_UNIT", 8);
+    add("TARGET_TRADER", 8);
+    add("TARGET_HIGH_PRIORITY_UNIT", 8);
+    add("TARGET_ENEMY_COMBAT_DISTRICT", 9);
+    auto prepare = [&](int range) {
+        unit.range = range;
+        planner.Initialize(&unit, empty, 2);
+        planner.Execute();
+        planner.Reinitialize(targets, 2);
+        check(planner.GetPotentialTargets().size() == 6 && !planner.size());
+    };
+    auto candidate = [&](PlotCoord pos, PlotCoord parent, unsigned turn, int raw) {
+        planner.AddReachablePosition(pos, parent, turn, {raw}, true);
+        check(!planner.size());
+    };
+    const auto& results = planner.GetPotentialTargets();
+    unit.range = 0;
+    planner.Initialize(&unit, targets, 2);
+    planner.Execute();
+    check(planner.size() && results.size() == 6 && results[4].NumAttackPositions > 0);
+    planner.Reinitialize(targets, 2);
+    candidate(near, origin, 1, 1);
+    check(!results[4].NumAttackPositions);
+    world.grants.occupants.AddUnit({1, 8}, far, 3, world.map);
+    candidate(near, origin, 1, 0);
+    check(!results[4].NumAttackPositions);
+    check(world.grants.occupants.RemoveUnit({1, 8}, far, 3) == 3);
+    candidate(near, origin, 1, 0);
+    check(results[4].NumAttackPositions == 1 && results[4].AttackPositions[0] == near && results[4].AttackTurn[0] == 2);
+    candidate(far, near, 1, 0);
+    check(results[4].NumAttackPositions == 1 && results[4].AttackTurn[0] == 2);
+    check(!results[0].NumAttackPositions && !results[2].NumAttackPositions && !results[5].NumAttackPositions);
+
+    diplomacy.war_types.at(diplomacy.index(0, 1)) = 0;
+    roster.districts.emplace(9, &district);
+    defender.operations.delayed_death = true;
+    candidate(far, {7, 3}, 2, 0);
+    check(results[4].NumAttackPositions == 1 && results[5].NumAttackPositions == 1);
+    defender.operations.delayed_death = false;
+    candidate(far, {7, 3}, 2, 0);
+    check(results[2].NumAttackPositions == 1 && results[2].AttackTurn[0] == 2);
+    check(results[2].AttackPositions[0] == PlotCoord{7, 3});
+    diplomacy.war_types.at(diplomacy.index(0, 1)) = -1;
+    actor.combat = 0;
+    actor.religious_strength = 20;
+    prepare(0);
+    candidate(far, near, 1, 0);
+    check(results[2].NumAttackPositions == 1 && !results[4].NumAttackPositions && !results[5].NumAttackPositions);
+
+    actor.combat = 12;
+    actor.religious_strength = 0;
+    prepare(2);
+    GameCore::Map::Player::Visibility::Manager visibility(world.game);
+    GameCore::Unit::Sight::Manager sight{world.grants, world.yields, visibility};
+    world.grants.unit_sight = &sight;
+    unit.sight = 2;
+    candidate(origin, origin, 1, 256);
+    check(!results[4].NumAttackPositions);
+    unit.vision.plots.emplace_back(world.map.GetPlotIndex(far), 2);
+    candidate(origin, origin, 1, 256);
+    check(results[4].NumAttackPositions == 1 && results[4].AttackTurn[0] == 1);
+    check(!results[1].NumAttackPositions && !results[2].NumAttackPositions && !results[3].NumAttackPositions);
+    candidate(near, origin, 1, 256);
+    check(results[4].AttackTurn[1] == 2);
+    candidate(far, near, 1, 0);
+    check(results[1].AttackPositions[0] == near && results[1].AttackTurn[0] == 1);
+    check(results[4].AttackPositions[2] == far && results[4].AttackTurn[2] == 2);
+    check(!results[4].ExpectedDamage[2] && !results[4].ExpectedSelfDamage[2] &&
+          !results[4].ExpectedReturnDamage[2] && !results[4].ExpectedTargetReturnDamage[2] && !results[4].IsKillAttack[2]);
+    for (int i = 0; i < 6; ++i) candidate(world.map.GetAdjacentPlot(far, i)->location, far, 1, 256);
+    check(results[4].NumAttackPositions == 6 && results[5].NumAttackPositions == 6);
+    unit.attack_after_moving = true;
+    prepare(2);
+    candidate(near, origin, 1, -1);
+    check(results[4].NumAttackPositions == 1 && results[4].AttackTurn[0] == 1);
+    auto& water = plots.at(world.map.GetPlotIndex(far));
+    water.water = water.has_city_attributes = true;
+    water.city_domains = Simulation::Movement::Plot::GetDomainMask(actor.domain);
+    candidate(far, near, 1, 0);
+    check(!results[1].NumAttackPositions && results[4].NumAttackPositions == 1);
+    world.grants.unit_sight = nullptr;
+}
+
 void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instance& player) {
     namespace BT = GameCore::AI::BehaviorTree;
     using enum BT::ACTION_STATE;
@@ -619,6 +741,7 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
         twoTurns.bindPlacement(unit, world.grants, rules, plots);
         twoTurns.bindSearch(pool, visibility, {1, 2, 1, 2});
         Reachability(twoTurns, world, unit, plots);
+        AttackPositions(twoTurns, world, unit, plots);
         unit.SetAiPlanner(nullptr);
     }
     tree.Uninitialize();
