@@ -1,5 +1,12 @@
 #include "c6/requirements/requirements_team_has_most_territory.hpp"
 
+#include "c6/initialization/player_events.hpp"
+#include "c6/victory/team_victory.hpp"
+#include "c6/initialization/initialization.hpp"
+#include "GameEffects/Requirements/Victory/functions.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
+
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x2394bb0
@@ -112,195 +119,38 @@ void TeamHasMostTerritory::PushTextArguments(GameEffects::LocalizedString & str)
     ::xp2::unimplemented(0x2394bc0);
 }
 
-// XP2 pending 0x2394d40
-int TeamHasMostTerritory::GetTerritorySize(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x2394d40: push   rax
-    0x2394d41: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x2394d46: mov    rdi,rax
-    0x2394d49: pop    rax
-    0x2394d4a: jmp    1e70b70 <GameCore::Player::Stats::GetNumOwnedTiles() const@plt>
-    */
-    ::xp2::unimplemented(0x2394d40);
+// Linux XP2 RVA 0x2394d40
+int TeamHasMostTerritory::GetTerritorySize(const ScenarioBindings& data, int player) {
+    return data.Stats(player).GetNumOwnedTiles(data.objects.plots);
 }
 
-// XP2 pending 0x2394d50
-bool TeamHasMostTerritory::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    /* XP2 assembly
-    0x2394d50: push   r15
-    0x2394d52: push   r14
-    0x2394d54: push   rbx
-    0x2394d55: sub    rsp,0x40
-    0x2394d59: mov    rbx,rdi
-    0x2394d5c: call   1e3b090 <GameEffects::Instance::GetSignals()@plt>
-    0x2394d61: lea    r14,[rax+0x708]
-    0x2394d68: lea    r15,[rsp+0x10]
-    0x2394d6d: mov    rdi,r15
-    0x2394d70: mov    rsi,rbx
-    0x2394d73: call   2394de0 <std::__1::function<void (unsigned int)>::function<GameEffects::Requirements::TeamHasMostTerritory::OnInitialize(GameEffects::RequirementParameters const&)::$_300, void>(GameEffects::Requirements::TeamHasMostTerritory::OnInitialize(GameEffects::RequirementParameters const&)::$_300)>
-    0x2394d78: mov    rdi,rsp
-    0x2394d7b: mov    rsi,r14
-    0x2394d7e: mov    rdx,r15
-    0x2394d81: call   1f23f40 <GameCore::Message::SignalBase::ProtoSignal<void (unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (unsigned int)>)@plt>
-    0x2394d86: add    rbx,0x88
-    0x2394d8d: mov    rsi,rsp
-    0x2394d90: mov    rdi,rbx
-    0x2394d93: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2394d98: mov    rdi,rsp
-    0x2394d9b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2394da0: lea    rdi,[rsp+0x10]
-    0x2394da5: call   1e8c9a0 <std::__1::function<void (unsigned int)>::~function()@plt>
-    0x2394daa: mov    al,0x1
-    0x2394dac: add    rsp,0x40
-    0x2394db0: pop    rbx
-    0x2394db1: pop    r14
-    0x2394db3: pop    r15
-    0x2394db5: ret
-    0x2394db6: mov    rbx,rax
-    0x2394db9: mov    rdi,rsp
-    0x2394dbc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2394dc1: jmp    2394dc6
-    0x2394dc3: mov    rbx,rax
-    0x2394dc6: lea    rdi,[rsp+0x10]
-    0x2394dcb: call   1e8c9a0 <std::__1::function<void (unsigned int)>::~function()@plt>
-    0x2394dd0: mov    rdi,rbx
-    0x2394dd3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2394d50);
+// Linux XP2 RVA 0x2394d50
+bool TeamHasMostTerritory::OnInitialize(const Parameters&) {
+    Disconnect(handles_);
+    auto& signals = data_.world.game.GetSignals();
+    handles_[0] = signals.turn_started.Subscribe(
+        // Linux XP2 RVA 0x2409350
+        [this](std::uint32_t) { OnGameTurnStarted(); });
+    return true;
 }
 
-// XP2 pending 0x2394e00
-// XP2 pending 0x2394e60
-void TeamHasMostTerritory::Destruct() {
-    /* XP2 assembly
-    0x2394e00: push   r15
-    0x2394e02: push   r14
-    0x2394e04: push   rbx
-    0x2394e05: mov    rbx,rdi
-    0x2394e08: mov    rax,QWORD PTR [rip+0x1772949]        # 3b07758 <vtable for GameEffects::Requirements::TeamHasMostTerritory+0xd7ab8>
-    0x2394e0f: add    rax,0x10
-    0x2394e13: mov    QWORD PTR [rbx],rax
-    0x2394e16: lea    r14,[rbx+0x88]
-    0x2394e1d: mov    rdi,r14
-    0x2394e20: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2394e25: mov    rdi,r14
-    0x2394e28: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2394e2d: mov    rdi,rbx
-    0x2394e30: pop    rbx
-    0x2394e31: pop    r14
-    0x2394e33: pop    r15
-    0x2394e35: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x2394e3a: mov    r15,rax
-    0x2394e3d: mov    rdi,r14
-    0x2394e40: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2394e45: mov    rdi,rbx
-    0x2394e48: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x2394e4d: mov    rdi,r15
-    0x2394e50: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2394e60: push   rbx
-    0x2394e61: mov    rbx,rdi
-    0x2394e64: call   1ea2950 <GameEffects::Requirements::TeamHasMostTerritory::~TeamHasMostTerritory()@plt>
-    0x2394e69: mov    rdi,rbx
-    0x2394e6c: pop    rbx
-    0x2394e6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2394e00);
+// Linux XP2 RVA 0x2394e00
+// Linux XP2 RVA 0x2394e60
+TeamHasMostTerritory::~TeamHasMostTerritory() { Disconnect(handles_); }
+
+// Linux XP2 RVA 0x2394e80
+State TeamHasMostTerritory::Test() {
+    namespace v = GameEffects::Requirements::Victory;
+    const auto team = data_.Team(GetSubject());
+    if (!team || !data_.IsGame(GetContext())) return NotMet;
+    const auto& game = data_.world.game;
+    v::TeamScoreVec points;
+    v::CalculatePoints(points, game.GetTeamPlayersMap(), data_, GetTerritorySize);
+    if (!v::ContainsTeam(points, game, *team)) return NotMet;
+    return points.size() == 1 || v::ScoreTieBreaker(points, data_.world, *team) ? Met : NotMet;
 }
 
-// XP2 pending 0x2394e80
-GameEffects::RequirementState TeamHasMostTerritory::Test() {
-    /* XP2 assembly
-    0x2394e80: push   rbp
-    0x2394e81: push   r14
-    0x2394e83: push   rbx
-    0x2394e84: sub    rsp,0x50
-    0x2394e88: mov    rbx,rdi
-    0x2394e8b: call   1e0c690 <GameEffects::Requirements::SimpleRequirement::GetContext() const@plt>
-    0x2394e90: mov    rdi,QWORD PTR [rax]
-    0x2394e93: call   1f51c80 <GameEffects::IGameInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IGameInterface>()@plt>
-    0x2394e98: mov    rbp,rax
-    0x2394e9b: mov    rdi,rbx
-    0x2394e9e: call   1f74420 <GameEffects::Requirements::SimpleRequirement::GetSubject() const@plt>
-    0x2394ea3: mov    rdi,QWORD PTR [rax]
-    0x2394ea6: call   1eeba10 <GameEffects::ITeamInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::ITeamInterface>()@plt>
-    0x2394eab: mov    ebx,0x1
-    0x2394eb0: test   rbp,rbp
-    0x2394eb3: je     2394f6f
-    0x2394eb9: test   rax,rax
-    0x2394ebc: je     2394f6f
-    0x2394ec2: mov    rcx,QWORD PTR [rax]
-    0x2394ec5: mov    rdi,rax
-    0x2394ec8: call   QWORD PTR [rcx]
-    0x2394eca: mov    r14d,eax
-    0x2394ecd: mov    rax,QWORD PTR [rbp+0x0]
-    0x2394ed1: mov    rdi,rbp
-    0x2394ed4: call   QWORD PTR [rax+0x8]
-    0x2394ed7: test   rax,rax
-    0x2394eda: je     2394f6f
-    0x2394ee0: xorps  xmm0,xmm0
-    0x2394ee3: movaps XMMWORD PTR [rsp],xmm0
-    0x2394ee7: mov    QWORD PTR [rsp+0x10],0x0
-    0x2394ef0: mov    rdi,rax
-    0x2394ef3: call   1e18990 <GameCore::Game::Instance::GetPlayerManager() const@plt>
-    0x2394ef8: mov    rdi,rax
-    0x2394efb: call   1ea7980 <GameCore::Player::Manager::GetTeamPlayersMap() const@plt>
-    0x2394f00: mov    rbp,rax
-    0x2394f03: mov    rsi,QWORD PTR [rip+0x17865d6]        # 3b1b4e0 <GameEffects::Requirements::TeamHasMostTerritory::GetTerritorySize(GameCore::Player::Instance const*)+0x17867a0>
-    0x2394f0a: lea    rdi,[rsp+0x20]
-    0x2394f0f: call   1e852e0 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance const*), void>(int (*)(GameCore::Player::Instance const*))@plt>
-    0x2394f14: mov    rdi,rsp
-    0x2394f17: lea    rdx,[rsp+0x20]
-    0x2394f1c: mov    rsi,rbp
-    0x2394f1f: call   1e0ad30 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, eastl::hash_map<GameCore::TeamTypes, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator>, eastl::hash<GameCore::TeamTypes>, eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false> const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2394f24: lea    rdi,[rsp+0x20]
-    0x2394f29: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2394f2e: mov    rdi,rsp
-    0x2394f31: mov    esi,r14d
-    0x2394f34: call   1e47300 <GameEffects::Requirements::Victory::ContainsTeam(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, GameCore::TeamTypes)@plt>
-    0x2394f39: test   al,al
-    0x2394f3b: je     2394f67
-    0x2394f3d: mov    rax,QWORD PTR [rsp+0x8]
-    0x2394f42: sub    rax,QWORD PTR [rsp]
-    0x2394f46: cmp    rax,0x10
-    0x2394f4a: je     2394f5b
-    0x2394f4c: mov    rdi,rsp
-    0x2394f4f: mov    esi,r14d
-    0x2394f52: call   1f88940 <GameEffects::Requirements::Victory::ScoreTieBreaker(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, GameCore::TeamTypes)@plt>
-    0x2394f57: test   al,al
-    0x2394f59: je     2394f67
-    0x2394f5b: mov    rdi,rsp
-    0x2394f5e: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2394f63: xor    ebx,ebx
-    0x2394f65: jmp    2394f6f
-    0x2394f67: mov    rdi,rsp
-    0x2394f6a: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2394f6f: mov    eax,ebx
-    0x2394f71: add    rsp,0x50
-    0x2394f75: pop    rbx
-    0x2394f76: pop    r14
-    0x2394f78: pop    rbp
-    0x2394f79: ret
-    0x2394f7a: mov    rbx,rax
-    0x2394f7d: lea    rdi,[rsp+0x20]
-    0x2394f82: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2394f87: jmp    2394f8c
-    0x2394f89: mov    rbx,rax
-    0x2394f8c: mov    rdi,rsp
-    0x2394f8f: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2394f94: mov    rdi,rbx
-    0x2394f97: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2394e80);
-}
-
-// XP2 pending 0x2395240
-void TeamHasMostTerritory::OnGameTurnStarted() {
-    /* XP2 assembly
-    0x2395240: jmp    1e7f7a0 <GameEffects::Requirements::SimpleRequirement::Invalidate()@plt>
-    */
-    ::xp2::unimplemented(0x2395240);
-}
+// Linux XP2 RVA 0x2395240
+void TeamHasMostTerritory::OnGameTurnStarted() { Invalidate(); }
 
 } // namespace c6::requirements

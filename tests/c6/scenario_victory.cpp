@@ -1,0 +1,276 @@
+#include "c6/requirements/requirements_player_has_comp_stomp_victory.hpp"
+#include "c6/requirements/requirements_player_has_golden_horde_victory.hpp"
+#include "c6/requirements/requirements_team_has_ancient_rivals_victory.hpp"
+#include "c6/requirements/requirements_player_domination_victory.hpp"
+#include "c6/requirements/requirements_player_has_highest_score.hpp"
+#include "c6/requirements/requirements_team_has_most_territory.hpp"
+#include "GameEffects/Requirements/Victory/functions.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
+#include "c6/initialization/player_events.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
+#include "c6/quests/upkeep.hpp"
+#include "c6/requirements/requirement_system.hpp"
+#include "c6/stats/stats.hpp"
+#include "c6/victory/team_victory.hpp"
+#include "c6/visibility/visibility.hpp"
+#include "construction_fixture.hpp"
+
+namespace {
+using namespace c6;
+using namespace c6::requirements;
+using Horde = PlayerHasGoldenHordeVictory;
+using Stomp = PlayerHasCompStompVictory;
+using Rivals = TeamHasAncientRivalsVictory;
+namespace v = GameEffects::Requirements::Victory;
+
+void check(bool success, const char* message) {
+    if (!success) throw std::runtime_error(message);
+}
+
+struct Fixture : test::ConstructionFixture {
+    city_transfer::World transfers{cities};
+    victory::TeamWorld teams{game, transfers};
+    modifiers::events::Objects objects{cities, yields};
+    ScenarioBindings data{objects, teams};
+    modifiers::RequirementSystem registry;
+    initialization::GameSignals& events = game.GetSignals();
+    visibility::Manager sight{game};
+    influence::PlayerInfluence influence;
+    PlayerResources resources{Economic{100}, {}};
+    std::array<score::Player, 3> inputs;
+    std::array<congress::Player, 3> congress;
+    std::array<std::optional<stats::Stats>, 3> statistics;
+    std::array<std::optional<score::Scoring>, 3> scores;
+    std::array<std::optional<PlayerUpkeep>, 3> upkeep;
+    std::array<modifiers::Object, 4> subjects;
+    unsigned next = 1;
+
+    Fixture() {
+        game.grants = &grants;
+        transfers.improvements = &builder;
+        game.lists.majors = {2, 1, 0};
+        game.lists.alive = game.lists.ever_alive = game.allocation = {0, 1, 2, 3};
+        game.lists.ever_majors = {0, 1, 2, 4};
+        game.lists.teams = {{5, {2, 0}}, {1, {1}}};
+        for (int i = 0; i <= 4; ++i) {
+            game.players[i].id = i;
+            game.players[i].game = &game;
+            game.player_to_id[i] = game.player_to_index[i] = i;
+            config.slots[i].team = i == 0 || i == 2 ? 5 : i;
+            config.slots[i].level = i == 3 ? initialization::none : initialization::major;
+            config.slots[i].status = i < 3 ? 3 : 1;
+            processor.players[i].valid = true;
+            if (i == 4) continue;
+            processor.players[i].alive = true;
+            subjects[i] = objects.MakeObject(&game.players[i]);
+            cities.players[i].peak = 1;
+            if (i == 3) continue;
+            auto& state = grants.State(i);
+            congress[i].id = inputs[i].id = i;
+            auto& live = upkeep[i].emplace(techs, state.techs, state.treasury, culture,
+                                           state.culture, influence, resources);
+            live.scoring = &scores[i].emplace(inputs[i]);
+            live.stats = &statistics[i].emplace(state.treasury, congress[i]);
+            game.players[i].upkeep = &live;
+            scores[i]->cached_turn = processor.turn;
+            scores[i]->cached_score = i == 1 ? 100 : 1;
+        }
+        game.visibility = &sight;
+        sight.Initialize(16, 12, true, false);
+        city.identity.original_owner = 0;
+        city.original_capital = true;
+    }
+
+    template<class T>
+    std::shared_ptr<T> make(int player) {
+        auto row = std::make_shared<Definition>();
+        row->id = T::GetTypeName();
+        row->type = next++;
+        check(data.Register(registry, row->type, row->id), "register scenario requirement");
+        registry.AddRequirementDefinition(row);
+        auto leaf = registry.GetRequirement(subjects[0], subjects[player], row->id);
+        auto result = std::dynamic_pointer_cast<T>(leaf);
+        check(bool(result), "bind live requirement");
+        return result;
+    }
+
+    found_city::Record& add(int owner, int original, unsigned id) {
+        auto& result = cities.players[owner].cities.try_emplace(id, WorkerCityID{owner, id},
+            grants.State(owner).religion).first->second;
+        result.identity.original_owner = original;
+        return result;
+    }
+};
+
+void horde() {
+    Fixture f;
+    auto zero = f.make<Horde>(0);
+    check(zero->IsMet() && Horde::GetPlayerScore(f.data, 1) == 100, "all tied, lowest player wins");
+    check(!f.make<Horde>(3)->IsMet(), "non-major excluded");
+    f.statistics[1]->history.barbarians = 7;
+    f.statistics[0]->history.camps = 1;
+    f.builder.players[0].improved = {f.p->index};
+    check(Horde::GetBarbariansKilledScore(f.data, 1) == 7 &&
+          Horde::GetBarbariansCampsClearedScore(f.data, 0) == 3 &&
+          Horde::GetUnpillagedImprovementScore(f.data, 0) == 5 && zero->Test() == Met,
+          "weighted sum beats individual category");
+    f.plot.pillaged = true;
+    check(zero->IsMet() && zero->Test() == NotMet, "live pillage, cached leaf before turn");
+    f.events.turn_started.Emit(5);
+    check(!zero->IsMet(), "game turn invalidates");
+    PlayerStandings points{{1, -5}, {2, -4}, {0, -3}};
+    zero->AwardPoints(points, {{2, 1}});
+    zero->FilterByHighestScore(points);
+    check(points == PlayerStandings{{2, -3}, {0, -3}} && !zero->ContainsPlayer(points, 1),
+          "stable signed maximum");
+    check(zero->Initialize({std::make_shared<Definition>(), {}, f.subjects[0]}) &&
+          zero->Test() == NotMet, "absent game context");
+    zero.reset();
+    check(f.events.turn_started.Empty(), "horde disconnects after reinitialization");
+}
+
+void stomp() {
+    Fixture f;
+    auto one = f.make<Stomp>(1);
+    check(!one->IsMet(), "lowest ID wins equal capture counts despite civilization score");
+    auto& captured = f.add(1, 4, 50);
+    f.add(1, 3, 51);
+    f.add(1, 0, 52);
+    f.add(1, 1, 53);
+    f.add(1, -1, 54);
+    f.config.slots[4].nickname = "former";
+    check(!Stomp::GetAICitiesCaptured(f.data, 1) && f.data.GetAICitiesCaptured(1, false) == 1,
+          "exclude named AI, minor, human, self and missing founders");
+    f.config.slots[4].nickname.clear();
+    f.events.city_conquered.Emit(4, &captured);
+    check(one->IsMet(), "capture from eliminated AI major");
+    f.config.slots[2].status = 1;
+    f.events.turn_started.Emit(4);
+    check(!one->IsMet(), "remaining AI major suppresses victory");
+    f.game.lists.majors = {1, 0};
+    check(one->Test() == Met, "removed AI no longer blocks");
+    captured.queue.effects.delayed_death = true;
+    check(one->Test() == NotMet, "departing city excluded");
+    check(one->ScoreTieBreaker({{1, 4}}, 1) == Met && one->ScoreTieBreaker({}, 1) == NotMet,
+          "single and empty tiebreaks");
+    one.reset();
+    check(f.events.turn_started.Empty() && f.events.city_conquered.Empty(), "stomp disconnects");
+}
+
+void domination() {
+    Fixture f;
+    auto& rival = f.add(2, 4, 50);
+    rival.original_capital = true;
+    f.add(1, 3, 51).original_capital = true;
+    f.cities.players[1].peak = 0;
+    auto rule = f.make<PlayerDominationVictory>(0);
+    int current = -1, total = -1;
+    check(!rule->IsMet() && rule->GetProgress(current, total) && current == 1 && total == 3,
+          "teammate holds eliminated founder capital, unfounded major adds one");
+    f.cities.players[1].peak = 1;
+    check(rule->Test() == NotMet, "teammate cannot hold a required capital");
+    rival.queue.effects.delayed_death = true;
+    f.events.city_built.Emit(nullptr, false);
+    f.events.player_destroyed.Emit(0);
+    auto& other = f.add(1, 1, 52);
+    f.events.city_destroyed.Emit(&other);
+    f.events.city_razed.Emit(1, &other);
+    check(!rule->IsMet() && rule->Test() == AlwaysMet, "unrelated changes ignored");
+    f.events.city_razed.Emit(2, &rival);
+    check(rule->IsMet() && rule->GetProgress(current, total) && total == 1, "capital raze refresh");
+    f.transfers.states[2][50].transferring = true;
+    f.events.city_destroyed.Emit(&rival);
+    check(!rule->IsMet() && rule->GetProgress(current, total) && total == 2, "transfer still counts");
+    f.transfers.states[2][50].transferring = false;
+    f.events.city_built.Emit(&f.city, true);
+    check(rule->IsMet(), "own city refresh");
+    rival.queue.effects.delayed_death = false;
+    f.events.city_built.Emit(&rival, false);
+    check(!rule->IsMet(), "rival capital restored");
+    f.transfers.Destroy(&rival, false);
+    check(rule->IsMet(), "destruction publishes delayed death before erasing the record");
+    f.cities.players[0].peak = 0;
+    f.events.player_destroyed.Emit(2);
+    check(!rule->IsMet(), "other removal refresh");
+    f.game.lists.alive = {0};
+    check(rule->Test() == AlwaysMet, "last player bypasses founding");
+    f.game.lists.alive.clear();
+    check(rule->Test() == NeverMet && !rule->GetProgress(current, total) && total == 2,
+          "empty alive roster preserves outputs");
+    check(rule->Initialize({std::make_shared<Definition>()}) && rule->Test() == NeverMet,
+          "missing player interface");
+    check(f.events.city_built.Empty() && f.events.city_destroyed.Empty() &&
+          f.events.city_razed.Empty() && f.events.player_destroyed.Empty(), "domination disconnects");
+}
+
+void teams() {
+    Fixture f;
+    auto zero = f.make<Rivals>(0);
+    check(!zero->IsMet(), "four ties broken by team score sum");
+    f.sight.EditVisibility(2).SetGroupRevealed(visibility::own, 5, true);
+    f.events.turn_started.Emit(1);
+    check(zero->IsMet() && Rivals::GetNumRevealedHexes(f.data, 2) == 1,
+          "teammate reveal wins category");
+    f.inputs[1].tiles_pillaged = 500;
+    check(zero->Test() == NotMet, "category awards one point regardless of margin");
+    f.scores[1]->cached_score = 2;
+    check(zero->Test() == Met && !f.make<Rivals>(1)->IsMet(), "lowest player wins, not lowest team");
+    f.grants.State(1).culture.repeated = 5;
+    check(!Rivals::GetNumCivicsCompleted(f.data, 1) && !Rivals::GetNumWonders(f.data, 1) &&
+          Rivals::GetPlayerID(f.data, 2) == 2, "no repeat civics");
+    v::TeamScoreVec points;
+    v::CalculatePoints(points, f.game.lists.teams, f.data, Rivals::GetScore);
+    check(v::GetScoreForTeam(points, f.game, 5) == 1 && v::GetScoreForTeam(points, f.game, 3) == -1 &&
+          v::FindLowestPlayerID(points.back().first) == 0 && v::FindLowestPlayerID(nullptr) == -1 &&
+          !v::CalcTeamPointsSum(nullptr, f.data, Rivals::GetScore), "team identity and absent rows");
+    std::vector<const v::Members*> tied;
+    int sum = 0;
+    check(v::CheckTeamPointsSumLead(f.data, f.subjects[0], f.subjects[0], sum, tied, Rivals::GetScore)
+          && sum == 2 && tied == std::vector{&f.game.GetTeamPlayersMap().at(1)}, "equal opponents only");
+    f.scores[1]->cached_score = 3;
+    check(!v::CheckTeamPointsSumLead(f.data, f.subjects[0], f.subjects[0], sum, tied, Rivals::GetScore)
+          && sum == 2 && tied.size() == 1, "higher opponent rejects without clearing output");
+    f.scores[1]->cached_score = 2;
+    zero.reset();
+    auto territory = f.make<TeamHasMostTerritory>(0);
+    check(territory->IsMet(), "sole territory leader");
+    f.yields.plots.at(f.neighbor(0)->index).owner = 1;
+    f.events.turn_started.Emit(2);
+    check(!territory->IsMet(), "equal scores use lowest team");
+    const victory::TieBreaker items[] = {{{score::scenario1}, 1}, {{score::scenario2}, 4}};
+    f.teams.tie_breakers = items;
+    f.inputs[1].scenario1 = 5;
+    f.inputs[2].scenario2 = 1;
+    check(territory->Test() == Met, "priority-ordered raw team scores");
+    territory.reset();
+    check(f.events.turn_started.Empty(), "team cleanup");
+}
+
+void highest() {
+    Fixture f;
+    auto zero = f.make<PlayerHasHighestScore>(0);
+    check(!zero->IsMet(), "trailing major");
+    f.scores[1]->cached_score = 1;
+    f.events.player_turn_start.Emit(3);
+    check(zero->IsMet(), "any player start, tied score lowest ID");
+    const victory::TieBreaker items[] = {{{score::scenario1}, 1}, {{score::scenario2}, 4}};
+    f.teams.tie_breakers = items;
+    f.inputs[0].scenario1 = 8;
+    f.inputs[2].scenario2 = 1;
+    check(zero->Test() == NotMet && f.make<PlayerHasHighestScore>(2)->IsMet(),
+          "raw score per player by descending priority");
+    f.scores[2]->cached_score = 1 << 23;
+    check(zero->Test() == Met, "signed Q8 overflow excludes player");
+    zero.reset();
+    check(f.events.player_turn_start.Empty() && !f.gameplay.GetCallCount() &&
+          !f.map_rng.GetCallCount(), "score cleanup and unchanged RNG");
+}
+}
+
+int main() {
+    horde();
+    stomp();
+    domination();
+    teams();
+    highest();
+}

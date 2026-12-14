@@ -2,33 +2,27 @@
 
 #include "xp2/types.hpp"
 
-#include "c6/requirements/requirements.hpp"
+#include "c6/requirements/scenario_victory.hpp"
 
 namespace c6::requirements {
 
-class TeamHasMostTerritory : public SimpleRequirement {
+class TeamHasMostTerritory final : public ScenarioRequirement {
 public:
     // Linux XP2 RVA 0x2553c40
-    TeamHasMostTerritory() = default;
+    explicit TeamHasMostTerritory(ScenarioBindings& data) : ScenarioRequirement(data) {}
     // Linux XP2 RVA 0x2394ba0
     static constexpr std::string_view GetTypeName() { return "REQUIREMENT_TEAM_HAS_MOST_TERRITORY"; }
 private:
-    Unsubscribe m_OnGameTurnIncrementedEventHandle{};
+    std::array<Unsubscribe, 1> handles_{};
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x2394bc0
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x2394d40
-    static int GetTerritorySize(const GameCore::Player::Instance * p);
-    // XP2 declaration 0x2394d50
-    bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-    // XP2 declaration 0x2394e00
-    // XP2 declaration 0x2394e60
-    void Destruct();
-    // XP2 declaration 0x2394e80
-    GameEffects::RequirementState Test();
-    // XP2 declaration 0x2395240
+    static int GetTerritorySize(const ScenarioBindings&, int player);
+    bool OnInitialize(const Parameters&) override;
+    ~TeamHasMostTerritory() override;
+    State Test() override;
     void OnGameTurnStarted();
 };
 

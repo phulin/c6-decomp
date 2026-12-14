@@ -1,4 +1,5 @@
 #include "c6/requirements/scenario.hpp"
+#include "c6/requirements/scenario_victory.hpp"
 #include "c6/requirements/requirement_system.hpp"
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
 #include "GameEffects/Requirements/GameIsMultiplayer.hpp"
@@ -40,7 +41,8 @@ bool Scenario::Register(modifiers::RequirementSystem& system, std::uint32_t type
            bind.operator()<PlayerMeetsScoreThreshold>() ||
            bind.operator()<PlotPropertyMatches>() ||
            bind.operator()<SpecificLeaderEliminated>() ||
-           bind.operator()<UnitHasAbility>();
+           bind.operator()<UnitHasAbility>() ||
+           (victories && victories->Register(system, type, name));
 }
 
 } // namespace c6::requirements

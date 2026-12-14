@@ -1,5 +1,13 @@
 #include "c6/requirements/requirements_team_has_ancient_rivals_victory.hpp"
 
+#include "c6/initialization/player_events.hpp"
+#include "c6/victory/team_victory.hpp"
+#include "c6/initialization/initialization.hpp"
+#include "GameEffects/Requirements/Victory/functions.hpp"
+#include "c6/initialization/starting_grants.hpp"
+#include "c6/visibility/visibility.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
+
 namespace c6::requirements {
 
 // Linux XP2 RVA 0x23922b0
@@ -328,350 +336,85 @@ void TeamHasAncientRivalsVictory::PushTextArguments(GameEffects::LocalizedString
     ::xp2::unimplemented(0x23922c0);
 }
 
-// XP2 pending 0x23928b0
-int TeamHasAncientRivalsVictory::GetNumRevealedHexes(GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x23928b0: push   rax
-    0x23928b1: call   1ea60d0 <GameCore::Player::Instance::EditVisibility()@plt>
-    0x23928b6: mov    rdi,rax
-    0x23928b9: pop    rax
-    0x23928ba: jmp    1eb94d0 <GameCore::Map::Player::Visibility::Instance::GetNumRevealedHexes()@plt>
-    */
-    ::xp2::unimplemented(0x23928b0);
+// Linux XP2 RVA 0x23928b0
+int TeamHasAncientRivalsVictory::GetNumRevealedHexes(const ScenarioBindings& data, int player) {
+    auto& game = data.world.game;
+    if (!game.visibility) throw std::logic_error("missing player visibility");
+    return static_cast<int>(game.players.at(player).EditVisibility(*game.visibility).GetNumRevealedHexes());
 }
 
-// XP2 pending 0x23928c0
-int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x23928c0: push   rax
-    0x23928c1: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x23928c6: mov    rdi,rax
-    0x23928c9: pop    rax
-    0x23928ca: jmp    1eeb980 <GameCore::Player::Stats::GetNumtTilesPillaged() const@plt>
-    */
-    ::xp2::unimplemented(0x23928c0);
+// Linux XP2 RVA 0x23928c0
+int TeamHasAncientRivalsVictory::GetNumTilesPillaged(const ScenarioBindings& data, int player) {
+    return data.world.GetScoring(player).player.GetNumtTilesPillaged();
 }
 
-// XP2 pending 0x23928d0
-int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x23928d0: push   rax
-    0x23928d1: call   1f75e90 <GameCore::Player::Instance::GetCulture() const@plt>
-    0x23928d6: xor    esi,esi
-    0x23928d8: mov    rdi,rax
-    0x23928db: pop    rax
-    0x23928dc: jmp    1f81e00 <GameCore::Player::Culture::GetNumCivicsCompleted(bool) const@plt>
-    */
-    ::xp2::unimplemented(0x23928d0);
+// Linux XP2 RVA 0x23928d0
+int TeamHasAncientRivalsVictory::GetNumCivicsCompleted(const ScenarioBindings& data, int player) {
+    const auto* culture = data.world.game.players.at(player).GetCulture();
+    if (!culture) throw std::logic_error("missing player culture");
+    return culture->GetNumCivicsCompleted(data.objects.world.grants.civics, false);
 }
 
-// XP2 pending 0x23928f0
-int TeamHasAncientRivalsVictory::GetNumWonders(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x23928f0: push   rax
-    0x23928f1: call   1f08f10 <GameCore::Player::Instance::GetStats() const@plt>
-    0x23928f6: mov    rdi,rax
-    0x23928f9: pop    rax
-    0x23928fa: jmp    1e3db60 <GameCore::Player::Stats::GetNumWonders() const@plt>
-    */
-    ::xp2::unimplemented(0x23928f0);
+// Linux XP2 RVA 0x23928f0
+int TeamHasAncientRivalsVictory::GetNumWonders(const ScenarioBindings& data, int player) {
+    return data.world.GetScoring(player).player.GetNumWonders();
 }
 
-// XP2 pending 0x2392c90
-bool TeamHasAncientRivalsVictory::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    /* XP2 assembly
-    0x2392c90: push   r15
-    0x2392c92: push   r14
-    0x2392c94: push   rbx
-    0x2392c95: sub    rsp,0x40
-    0x2392c99: mov    rbx,rdi
-    0x2392c9c: call   1e3b090 <GameEffects::Instance::GetSignals()@plt>
-    0x2392ca1: lea    r14,[rax+0x708]
-    0x2392ca8: lea    r15,[rsp+0x10]
-    0x2392cad: mov    rdi,r15
-    0x2392cb0: mov    rsi,rbx
-    0x2392cb3: call   2392d20 <std::__1::function<void (unsigned int)>::function<GameEffects::Requirements::TeamHasAncientRivalsVictory::OnInitialize(GameEffects::RequirementParameters const&)::$_281, void>(GameEffects::Requirements::TeamHasAncientRivalsVictory::OnInitialize(GameEffects::RequirementParameters const&)::$_281)>
-    0x2392cb8: mov    rdi,rsp
-    0x2392cbb: mov    rsi,r14
-    0x2392cbe: mov    rdx,r15
-    0x2392cc1: call   1f23f40 <GameCore::Message::SignalBase::ProtoSignal<void (unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (unsigned int)>)@plt>
-    0x2392cc6: add    rbx,0x88
-    0x2392ccd: mov    rsi,rsp
-    0x2392cd0: mov    rdi,rbx
-    0x2392cd3: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2392cd8: mov    rdi,rsp
-    0x2392cdb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2392ce0: lea    rdi,[rsp+0x10]
-    0x2392ce5: call   1e8c9a0 <std::__1::function<void (unsigned int)>::~function()@plt>
-    0x2392cea: mov    al,0x1
-    0x2392cec: add    rsp,0x40
-    0x2392cf0: pop    rbx
-    0x2392cf1: pop    r14
-    0x2392cf3: pop    r15
-    0x2392cf5: ret
-    0x2392cf6: mov    rbx,rax
-    0x2392cf9: mov    rdi,rsp
-    0x2392cfc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2392d01: jmp    2392d06
-    0x2392d03: mov    rbx,rax
-    0x2392d06: lea    rdi,[rsp+0x10]
-    0x2392d0b: call   1e8c9a0 <std::__1::function<void (unsigned int)>::~function()@plt>
-    0x2392d10: mov    rdi,rbx
-    0x2392d13: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2392c90);
+// Linux XP2 RVA 0x2392c90
+bool TeamHasAncientRivalsVictory::OnInitialize(const Parameters&) {
+    Disconnect(handles_);
+    auto& signals = data_.world.game.GetSignals();
+    handles_[0] = signals.turn_started.Subscribe(
+        // Linux XP2 RVA 0x2408240
+        [this](std::uint32_t) { OnGameTurnStarted(); });
+    return true;
 }
 
-// XP2 pending 0x2392d40
-// XP2 pending 0x2392da0
-void TeamHasAncientRivalsVictory::Destruct() {
-    /* XP2 assembly
-    0x2392d40: push   r15
-    0x2392d42: push   r14
-    0x2392d44: push   rbx
-    0x2392d45: mov    rbx,rdi
-    0x2392d48: mov    rax,QWORD PTR [rip+0x177b731]        # 3b0e480 <vtable for GameEffects::Requirements::TeamHasAncientRivalsVictory+0xdeb20>
-    0x2392d4f: add    rax,0x10
-    0x2392d53: mov    QWORD PTR [rbx],rax
-    0x2392d56: lea    r14,[rbx+0x88]
-    0x2392d5d: mov    rdi,r14
-    0x2392d60: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x2392d65: mov    rdi,r14
-    0x2392d68: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2392d6d: mov    rdi,rbx
-    0x2392d70: pop    rbx
-    0x2392d71: pop    r14
-    0x2392d73: pop    r15
-    0x2392d75: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x2392d7a: mov    r15,rax
-    0x2392d7d: mov    rdi,r14
-    0x2392d80: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2392d85: mov    rdi,rbx
-    0x2392d88: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
-    0x2392d8d: mov    rdi,r15
-    0x2392d90: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2392da0: push   rbx
-    0x2392da1: mov    rbx,rdi
-    0x2392da4: call   1e76b30 <GameEffects::Requirements::TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory()@plt>
-    0x2392da9: mov    rdi,rbx
-    0x2392dac: pop    rbx
-    0x2392dad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2392d40);
+// Linux XP2 RVA 0x2392d40
+// Linux XP2 RVA 0x2392da0
+TeamHasAncientRivalsVictory::~TeamHasAncientRivalsVictory() { Disconnect(handles_); }
+
+// Linux XP2 RVA 0x2392dc0
+State TeamHasAncientRivalsVictory::Test() {
+    namespace v = GameEffects::Requirements::Victory;
+    if (!data_.IsGame(GetContext())) return NotMet;
+    const auto team = data_.Team(GetSubject());
+    if (!team) return NotMet;
+    const auto& game = data_.world.game;
+    const auto& teams = game.GetTeamPlayersMap();
+    v::TeamScoreVec points;
+    v::CalculatePoints(points, teams, data_, GetNumRevealedHexes);
+    v::CalculatePoints(points, teams, data_, GetNumTilesPillaged);
+    v::CalculatePoints(points, teams, data_, GetNumCivicsCompleted);
+    v::CalculatePoints(points, teams, data_, GetNumWonders);
+    v::FilterByHighestScore(points);
+    if (!v::ContainsTeam(points, game, *team)) return NotMet;
+    if (points.size() == 1) return Met;
+    v::TeamScoreVec scores;
+    v::CalculatePoints(scores, points, data_, GetScore);
+    if (!v::ContainsTeam(scores, game, *team)) return NotMet;
+    int winner = -1, lowest = -1;
+    for (const auto& [members, score] : scores) {
+        const int player = v::FindLowestPlayerID(members);
+        if (winner == -1 || player < lowest) {
+            winner = game.GetListTeamID(members);
+            lowest = player;
+        }
+    }
+    return winner == *team ? Met : NotMet;
 }
 
-// XP2 pending 0x2392dc0
-GameEffects::RequirementState TeamHasAncientRivalsVictory::Test() {
-    /* XP2 assembly
-    0x2392dc0: push   rbp
-    0x2392dc1: push   r15
-    0x2392dc3: push   r14
-    0x2392dc5: push   r13
-    0x2392dc7: push   r12
-    0x2392dc9: push   rbx
-    0x2392dca: sub    rsp,0x148
-    0x2392dd1: mov    rbp,rdi
-    0x2392dd4: call   1e0c690 <GameEffects::Requirements::SimpleRequirement::GetContext() const@plt>
-    0x2392dd9: mov    rdi,QWORD PTR [rax]
-    0x2392ddc: call   1f51c80 <GameEffects::IGameInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::IGameInterface>()@plt>
-    0x2392de1: mov    rbx,rax
-    0x2392de4: mov    r12d,0x1
-    0x2392dea: test   rbx,rbx
-    0x2392ded: je     2393050
-    0x2392df3: mov    rdi,rbp
-    0x2392df6: call   1f74420 <GameEffects::Requirements::SimpleRequirement::GetSubject() const@plt>
-    0x2392dfb: mov    rdi,QWORD PTR [rax]
-    0x2392dfe: call   1eeba10 <GameEffects::ITeamInterface* GameEffects::IModifierObject::QueryInterface<GameEffects::ITeamInterface>()@plt>
-    0x2392e03: test   rax,rax
-    0x2392e06: je     2393050
-    0x2392e0c: mov    rcx,QWORD PTR [rax]
-    0x2392e0f: mov    rdi,rax
-    0x2392e12: call   QWORD PTR [rcx]
-    0x2392e14: mov    r14d,eax
-    0x2392e17: mov    rax,QWORD PTR [rbx]
-    0x2392e1a: mov    rdi,rbx
-    0x2392e1d: call   QWORD PTR [rax+0x8]
-    0x2392e20: test   rax,rax
-    0x2392e23: je     2393050
-    0x2392e29: mov    rdi,rax
-    0x2392e2c: call   1e18990 <GameCore::Game::Instance::GetPlayerManager() const@plt>
-    0x2392e31: mov    rdi,rax
-    0x2392e34: call   1ea7980 <GameCore::Player::Manager::GetTeamPlayersMap() const@plt>
-    0x2392e39: mov    rbp,rax
-    0x2392e3c: xorps  xmm0,xmm0
-    0x2392e3f: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x2392e44: mov    QWORD PTR [rsp+0x20],0x0
-    0x2392e4d: mov    rsi,QWORD PTR [rip+0x17792c4]        # 3b0c118 <GameEffects::Requirements::TeamHasAncientRivalsVictory::GetNumRevealedHexes(GameCore::Player::Instance*)+0x1779868>
-    0x2392e54: lea    rdi,[rsp+0x110]
-    0x2392e5c: call   1f8a060 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance*), void>(int (*)(GameCore::Player::Instance*))@plt>
-    0x2392e61: lea    rdi,[rsp+0x10]
-    0x2392e66: lea    rdx,[rsp+0x110]
-    0x2392e6e: mov    rsi,rbp
-    0x2392e71: call   1e0ad30 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, eastl::hash_map<GameCore::TeamTypes, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator>, eastl::hash<GameCore::TeamTypes>, eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false> const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2392e76: lea    rdi,[rsp+0x110]
-    0x2392e7e: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2392e83: mov    rsi,QWORD PTR [rip+0x17842f6]        # 3b17180 <GameEffects::Requirements::TeamHasAncientRivalsVictory::GetNumTilesPillaged(GameCore::Player::Instance const*)+0x17848c0>
-    0x2392e8a: lea    rdi,[rsp+0xe0]
-    0x2392e92: call   1e852e0 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance const*), void>(int (*)(GameCore::Player::Instance const*))@plt>
-    0x2392e97: lea    rdi,[rsp+0x10]
-    0x2392e9c: lea    rdx,[rsp+0xe0]
-    0x2392ea4: mov    rsi,rbp
-    0x2392ea7: call   1e0ad30 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, eastl::hash_map<GameCore::TeamTypes, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator>, eastl::hash<GameCore::TeamTypes>, eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false> const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2392eac: lea    rdi,[rsp+0xe0]
-    0x2392eb4: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2392eb9: mov    rsi,QWORD PTR [rip+0x17802c0]        # 3b13180 <GameEffects::Requirements::TeamHasAncientRivalsVictory::GetNumCivicsCompleted(GameCore::Player::Instance const*)+0x17808b0>
-    0x2392ec0: lea    rdi,[rsp+0xb0]
-    0x2392ec8: call   1e852e0 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance const*), void>(int (*)(GameCore::Player::Instance const*))@plt>
-    0x2392ecd: lea    rdi,[rsp+0x10]
-    0x2392ed2: lea    rdx,[rsp+0xb0]
-    0x2392eda: mov    rsi,rbp
-    0x2392edd: call   1e0ad30 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, eastl::hash_map<GameCore::TeamTypes, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator>, eastl::hash<GameCore::TeamTypes>, eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false> const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2392ee2: lea    rdi,[rsp+0xb0]
-    0x2392eea: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2392eef: mov    rsi,QWORD PTR [rip+0x1783ea2]        # 3b16d98 <GameEffects::Requirements::TeamHasAncientRivalsVictory::GetNumWonders(GameCore::Player::Instance const*)+0x17844a8>
-    0x2392ef6: lea    rdi,[rsp+0x80]
-    0x2392efe: call   1e852e0 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance const*), void>(int (*)(GameCore::Player::Instance const*))@plt>
-    0x2392f03: lea    rdi,[rsp+0x10]
-    0x2392f08: lea    rdx,[rsp+0x80]
-    0x2392f10: mov    rsi,rbp
-    0x2392f13: call   1e0ad30 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, eastl::hash_map<GameCore::TeamTypes, eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator>, eastl::hash<GameCore::TeamTypes>, eastl::equal_to<GameCore::TeamTypes>, eastl::allocator, false> const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2392f18: lea    rdi,[rsp+0x80]
-    0x2392f20: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2392f25: lea    rdi,[rsp+0x10]
-    0x2392f2a: call   1f20890 <GameEffects::Requirements::Victory::FilterByHighestScore(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&)@plt>
-    0x2392f2f: lea    rdi,[rsp+0x10]
-    0x2392f34: mov    esi,r14d
-    0x2392f37: call   1e47300 <GameEffects::Requirements::Victory::ContainsTeam(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, GameCore::TeamTypes)@plt>
-    0x2392f3c: test   al,al
-    0x2392f3e: je     2393046
-    0x2392f44: mov    rax,QWORD PTR [rsp+0x18]
-    0x2392f49: sub    rax,QWORD PTR [rsp+0x10]
-    0x2392f4e: cmp    rax,0x10
-    0x2392f52: je     239302d
-    0x2392f58: xorps  xmm0,xmm0
-    0x2392f5b: movaps XMMWORD PTR [rsp+0x30],xmm0
-    0x2392f60: mov    QWORD PTR [rsp+0x40],0x0
-    0x2392f69: mov    rsi,QWORD PTR [rip+0x1783b40]        # 3b16ab0 <GameEffects::Requirements::TeamHasAncientRivalsVictory::GetScore(GameCore::Player::Instance const*)+0x17838b0>
-    0x2392f70: lea    rdi,[rsp+0x50]
-    0x2392f75: call   1e852e0 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::function<int (*)(GameCore::Player::Instance const*), void>(int (*)(GameCore::Player::Instance const*))@plt>
-    0x2392f7a: lea    rdi,[rsp+0x30]
-    0x2392f7f: lea    rsi,[rsp+0x10]
-    0x2392f84: lea    rdx,[rsp+0x50]
-    0x2392f89: call   1ebd420 <GameEffects::Requirements::Victory::CalculatePoints(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > > const&, std::__1::function<unsigned int (GameCore::Player::Instance*)>)@plt>
-    0x2392f8e: lea    rdi,[rsp+0x50]
-    0x2392f93: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2392f98: lea    rdi,[rsp+0x30]
-    0x2392f9d: mov    esi,r14d
-    0x2392fa0: call   1e47300 <GameEffects::Requirements::Victory::ContainsTeam(std::__1::vector<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >&, GameCore::TeamTypes)@plt>
-    0x2392fa5: test   al,al
-    0x2392fa7: je     239303c
-    0x2392fad: mov    rax,QWORD PTR [rsp+0x18]
-    0x2392fb2: sub    rax,QWORD PTR [rsp+0x10]
-    0x2392fb7: cmp    rax,0x10
-    0x2392fbb: je     2393023
-    0x2392fbd: mov    rbp,QWORD PTR [rsp+0x30]
-    0x2392fc2: cmp    rbp,QWORD PTR [rsp+0x38]
-    0x2392fc7: je     2393018
-    0x2392fc9: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x2392fd1: mov    r15d,0xffffffff
-    0x2392fd7: mov    rbx,QWORD PTR [rbp+0x0]
-    0x2392fdb: mov    rdi,rbx
-    0x2392fde: call   1ecd280 <GameEffects::Requirements::Victory::FindLowestPlayerID(eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*)@plt>
-    0x2392fe3: mov    r13d,eax
-    0x2392fe6: cmp    r15d,0xffffffff
-    0x2392fea: je     2392ff3
-    0x2392fec: cmp    r13d,DWORD PTR [rsp+0xc]
-    0x2392ff1: jge    239300b
-    0x2392ff3: call   1f1a120 <GameCore::Context::Globals::GetPlayerManager()@plt>
-    0x2392ff8: mov    rdi,rax
-    0x2392ffb: mov    rsi,rbx
-    0x2392ffe: call   1e98d00 <GameCore::Player::Manager::GetListTeamID(eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*) const@plt>
-    0x2393003: mov    r15d,eax
-    0x2393006: mov    DWORD PTR [rsp+0xc],r13d
-    0x239300b: add    rbp,0x10
-    0x239300f: cmp    rbp,QWORD PTR [rsp+0x38]
-    0x2393014: jne    2392fd7
-    0x2393016: jmp    239301e
-    0x2393018: mov    r15d,0xffffffff
-    0x239301e: cmp    r15d,r14d
-    0x2393021: jne    239303c
-    0x2393023: lea    rdi,[rsp+0x30]
-    0x2393028: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x239302d: lea    rdi,[rsp+0x10]
-    0x2393032: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2393037: xor    r12d,r12d
-    0x239303a: jmp    2393050
-    0x239303c: lea    rdi,[rsp+0x30]
-    0x2393041: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2393046: lea    rdi,[rsp+0x10]
-    0x239304b: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x2393050: mov    eax,r12d
-    0x2393053: add    rsp,0x148
-    0x239305a: pop    rbx
-    0x239305b: pop    r12
-    0x239305d: pop    r13
-    0x239305f: pop    r14
-    0x2393061: pop    r15
-    0x2393063: pop    rbp
-    0x2393064: ret
-    0x2393065: mov    rbx,rax
-    0x2393068: lea    rdi,[rsp+0x50]
-    0x239306d: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2393072: jmp    23930c6
-    0x2393074: jmp    23930c3
-    0x2393076: mov    rbx,rax
-    0x2393079: lea    rdi,[rsp+0x80]
-    0x2393081: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2393086: jmp    23930d0
-    0x2393088: mov    rbx,rax
-    0x239308b: lea    rdi,[rsp+0xb0]
-    0x2393093: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x2393098: jmp    23930d0
-    0x239309a: mov    rbx,rax
-    0x239309d: lea    rdi,[rsp+0xe0]
-    0x23930a5: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x23930aa: jmp    23930d0
-    0x23930ac: mov    rbx,rax
-    0x23930af: lea    rdi,[rsp+0x110]
-    0x23930b7: call   1e35560 <std::__1::function<unsigned int (GameCore::Player::Instance*)>::~function()@plt>
-    0x23930bc: jmp    23930d0
-    0x23930be: mov    rbx,rax
-    0x23930c1: jmp    23930d0
-    0x23930c3: mov    rbx,rax
-    0x23930c6: lea    rdi,[rsp+0x30]
-    0x23930cb: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x23930d0: lea    rdi,[rsp+0x10]
-    0x23930d5: call   1e5e6a0 <std::__1::__vector_base<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int>, std::__1::allocator<std::__1::tuple<eastl::fixed_vector<GameCore::Player::Instance*, 64ul, true, eastl::allocator> const*, int> > >::~__vector_base()@plt>
-    0x23930da: mov    rdi,rbx
-    0x23930dd: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2392dc0);
+// Linux XP2 RVA 0x2393200
+int TeamHasAncientRivalsVictory::GetScore(const ScenarioBindings& data, int player) {
+    return data.world.GetScore(player);
 }
 
-// XP2 pending 0x2393200
-int TeamHasAncientRivalsVictory::GetScore(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x2393200: jmp    1e3d8c0 <GameCore::Player::Instance::GetScore() const@plt>
-    */
-    ::xp2::unimplemented(0x2393200);
+// Linux XP2 RVA 0x2393290
+int TeamHasAncientRivalsVictory::GetPlayerID(const ScenarioBindings& data, int player) {
+    return data.world.game.players.at(player).GetID();
 }
 
-// XP2 pending 0x2393290
-int TeamHasAncientRivalsVictory::GetPlayerID(const GameCore::Player::Instance * p) {
-    /* XP2 assembly
-    0x2393290: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    ::xp2::unimplemented(0x2393290);
-}
-
-// XP2 pending 0x23932a0
-void TeamHasAncientRivalsVictory::OnGameTurnStarted() {
-    /* XP2 assembly
-    0x23932a0: jmp    1e7f7a0 <GameEffects::Requirements::SimpleRequirement::Invalidate()@plt>
-    */
-    ::xp2::unimplemented(0x23932a0);
-}
+// Linux XP2 RVA 0x23932a0
+void TeamHasAncientRivalsVictory::OnGameTurnStarted() { Invalidate(); }
 
 } // namespace c6::requirements

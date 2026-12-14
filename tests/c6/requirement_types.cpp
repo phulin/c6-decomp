@@ -34,6 +34,9 @@
 #include "c6/requirements/requirements_plot_any_adjacent_resource.hpp"
 #include "c6/requirements/requirements_game_climate_change_level_at_least.hpp"
 #include "construction_fixture.hpp"
+#include "c6/city_transfer/city_transfer.hpp"
+#include "c6/victory/team_victory.hpp"
+#include "c6/modifiers/events/effect_owners.hpp"
 #include "requirement_fixture.hpp"
 #include "c6/terrain/terrain.hpp"
 
@@ -68,7 +71,10 @@ void check(const SimpleRequirement& leaf, std::string_view actual, std::string_v
 
 int main() {
     c6::test::ConstructionFixture game;
+    c6::city_transfer::World transfers{game.cities};
+    c6::victory::TeamWorld teams{game.game, transfers};
     c6::modifiers::events::Objects objects{game.cities, game.yields};
+    ScenarioBindings scenarios{objects, teams};
     c6::modifiers::events::SocietyBindings societies{objects, game.builder};
     c6::visibility::Manager sight{game.game};
     c6::harvest::World harvest{game.builder, sight};
@@ -90,13 +96,13 @@ int main() {
           "REQUIREMENT_PLAYER_EXPLOITATION");
     check(LeafProbe<PlayerHasAtLeastNumBuildings>(), PlayerHasAtLeastNumBuildings::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_BUILDINGS");
-    check(LeafProbe<PlayerHasCompStompVictory>(), PlayerHasCompStompVictory::GetTypeName(),
+    check(PlayerHasCompStompVictory(scenarios), PlayerHasCompStompVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_COMP_STOMP_VICTORY");
     check(PlayerHasFeature(), PlayerHasFeature::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_FEATURE");
-    check(LeafProbe<PlayerHasGoldenHordeVictory>(), PlayerHasGoldenHordeVictory::GetTypeName(),
+    check(PlayerHasGoldenHordeVictory(scenarios), PlayerHasGoldenHordeVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_GOLDEN_HORDE_VICTORY");
-    check(LeafProbe<PlayerHasHighestScore>(), PlayerHasHighestScore::GetTypeName(),
+    check(PlayerHasHighestScore(scenarios), PlayerHasHighestScore::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_HIGHEST_SCORE");
     check(LeafProbe<PlayerHasImprovement>(), PlayerHasImprovement::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_IMPROVEMENT");
@@ -118,19 +124,19 @@ int main() {
           "REQUIREMENT_PLOT_WONDER_IS_ERA");
     check(LeafProbe<SpecificLeaderEliminated>(), SpecificLeaderEliminated::GetTypeName(),
           "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED");
-    check(LeafProbe<TeamHasAncientRivalsVictory>(), TeamHasAncientRivalsVictory::GetTypeName(),
+    check(TeamHasAncientRivalsVictory(scenarios), TeamHasAncientRivalsVictory::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_ANCIENT_RIVALS_VICTORY");
     check(LeafProbe<TeamHasMostPromotionClass>(), TeamHasMostPromotionClass::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_PROMOTION_CLASS");
     check(LeafProbe<TeamHasMostReligionFollowers>(), TeamHasMostReligionFollowers::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_RELIGION_FOLLOWERS");
-    check(LeafProbe<TeamHasMostTerritory>(), TeamHasMostTerritory::GetTypeName(),
+    check(TeamHasMostTerritory(scenarios), TeamHasMostTerritory::GetTypeName(),
           "REQUIREMENT_TEAM_HAS_MOST_TERRITORY");
     check(LeafProbe<UnitDeathXTurnsAgo>(), UnitDeathXTurnsAgo::GetTypeName(),
           "REQUIREMENT_UNITDEATH_X_TURNS_AGO");
     check(LeafProbe<UnitHasAbility>(), UnitHasAbility::GetTypeName(),
           "REQUIREMENT_UNIT_HAS_ABILITY");
-    check(LeafProbe<PlayerDominationVictory>(), PlayerDominationVictory::GetTypeName(),
+    check(PlayerDominationVictory(scenarios), PlayerDominationVictory::GetTypeName(),
           "REQUIREMENT_PLAYER_DOMINATION_VICTORY");
     check(LeafProbe<PlayerHasGreatPerson>(), PlayerHasGreatPerson::GetTypeName(),
           "REQUIREMENT_PLAYER_HAS_GREAT_PERSON");

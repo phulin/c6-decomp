@@ -177,6 +177,7 @@ cpp_checks!(capabilities);
 cpp_checks!(luxury);
 cpp_checks!(victory);
 cpp_checks!(team_victory);
+cpp_checks!(scenario_victory);
 cpp_checks!(elimination);
 cpp_checks!(behavior_tree_execution);
 cpp_checks!(behavior_tree_storage);

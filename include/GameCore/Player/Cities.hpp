@@ -28,8 +28,6 @@ public:
     // XP2 declaration 0x2a59720
     // DWARF: GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const GameCore::City::Placement::Parameters * pkPlacement);
     GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const xp2::Type<"GameCore::City::Placement::Parameters"> * pkPlacement);
-    // XP2 declaration 0x2a59fd0
-    unsigned int GetAICitiesCaptured(bool neverHuman) const;
 private:
     ::c6::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0
     xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pPlayer;  // 0x98

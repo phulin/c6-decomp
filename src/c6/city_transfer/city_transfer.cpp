@@ -101,6 +101,7 @@ ActivationCity* World::FindCity(Int owner, Hash id) {
 
 void World::Signal(Step step, Record& city, Int value) const {
     auto& signals = cities.grants.game.GetSignals();
+    if (step == Step::destroying) signals.city_destroyed.Emit(&city);
     if (step == Step::kept) signals.disloyal_city_kept.Emit(value, &city);
     if (step == Step::occupied) signals.city_occupied.Emit(value, &city);
     if (step == Step::last_occupied) signals.last_occupied.Emit(value, &city);

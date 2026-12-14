@@ -7,6 +7,7 @@
 namespace c6::modifiers { class RequirementSystem; }
 
 namespace c6::requirements {
+struct ScenarioBindings;
 
 // Bind the same object pool, movement dispatcher and XP2 definition collections
 // for the lifetime of the registered factories and their leaves.
@@ -21,6 +22,7 @@ struct Scenario {
     const GameCore::Definition::GreatPersonClassCollection& classes;
     const GameCore::Definition::UnitAbilityCollection& abilities;
     std::span<const modifiers::ArgumentFunction> functions{};
+    ScenarioBindings* victories = nullptr;
 
     bool Register(modifiers::RequirementSystem&, std::uint32_t, std::string_view);
     initialization::Initializer& Game() const { return objects.world.grants.game; }

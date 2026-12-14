@@ -6,4 +6,3 @@
 // XP2 test 0x20a8cd0 Cities::end
 // XP2 test 0x2a589c0 Cities::~Cities
 // XP2 test 0x2a59720 Cities::Create
-// XP2 test 0x2a59fd0 Cities::GetAICitiesCaptured
