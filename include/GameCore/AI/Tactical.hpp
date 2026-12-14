@@ -21,6 +21,7 @@ namespace GameCore::AI {
 class Tactical {
     friend struct TacticalRecruitmentTest;
     friend struct TacticalCampTest;
+    friend struct TacticalAttackTest;
 public:
     using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     void bindTurn(Player::Instance& player, const IdList& units);
@@ -57,7 +58,6 @@ private:
     void PlotBarbarianCampMoves();
     // XP2 declaration 0x2196b40
     void PlotCivilianAttackMoves();
-    // XP2 declaration 0x2196d80
     void PlotAttackUnitMoves(GameCore::AI::AiTargetType targetType, bool allowPoorOdds);
     // XP2 declaration 0x2197260
     void PlotChaseTargetMoves();

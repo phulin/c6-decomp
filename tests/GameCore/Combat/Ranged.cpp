@@ -37,6 +37,11 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
+#include "TacticalRules.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -44,6 +49,21 @@
 #include <stdexcept>
 
 namespace GameCore::AI {
+struct TacticalAttackTest {
+    static auto find(Tactical& ai, const Map::Plot::Instance* plot, bool ranged, bool ignoreDistrict) {
+        IdList ids;
+        if (ai.FindUnitsInStrikingDistance(plot, 2, ranged, ignoreDistrict, UnitAITypes{-1}))
+            for (const auto& unit : ai.m_UnitsForMove) {
+                if (unit.GetTarget() != plot) throw std::runtime_error("wrong tactical target plot");
+                ids.push_back(unit.GetID());
+            }
+        return ids;
+    }
+    static void attack(Tactical& ai, AiTargetType type, bool poorOdds) {
+        ai.PlotAttackUnitMoves(type, poorOdds);
+    }
+};
+
 struct TacticalCampTest {
     static void defend(Tactical& tactical, IDType id, PlotCoord camp) {
         TacticalUnit defender;
@@ -1128,6 +1148,224 @@ void operation_units(bool nearby) {
     game.commands = nullptr;
     owner.tactical_ai = nullptr;
     owner.external_targets = nullptr;
+}
+
+void tactical_unit_attack(int leader, Hash level, const char* priority, bool hasAttack) {
+    namespace AI = GameCore::AI;
+    Fixture f;
+    auto& game = f.game;
+    game.operations = &f.registry;
+    game.grants = &f.grants;
+    game.players[barbarian].id = barbarian;
+    auto& slot = f.config.slots[0];
+    slot.status = 1;
+    slot.level = level;
+    slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(leader)->GetTypeHash();
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    owner.ever_alive = true;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    owner.ai_control = &control;
+    control.owner = &owner;
+    control.player = 0;
+    control.players = game.player_view.storage;
+    control.initialized = true;
+    f.cities.plots.resize(f.grid.GetPlotCount());
+    GameCore::Map::Improvement::Builder builder{f.cities, f.tiles};
+    Wonders::World world{builder};
+    Harvest::World harvest{builder, f.vision};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
+    GameCore::Map::Instance map{f.grid, terrain};
+    game.map_instance = &map;
+    AI::InfluenceMap influence;
+    influence.bindMap(f.grid).resize(f.grid.GetPlotCount());
+    owner.influence_map = &influence;
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto name : {"TARGET_CIVILIAN", "TARGET_TRADER", "TARGET_RELIGIOUS_UNIT", "TARGET_LOW_PRIORITY_UNIT",
+                      "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    owner.external_targets = &targets;
+    targets.targetTypes = &types;
+    targets.relations = &f.placement.relations;
+    AI::AiTarget enemy;
+    enemy.TargetType = AI::AiTargetType{types.FindIndex(priority)};
+    enemy.TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    enemy.Location = to;
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    list.push_back(enemy);
+    auto& a = f.a;
+    a.context.player_human = a.context.unit_human = false;
+    a.move.attacks_remaining = 1;
+    a.unit.range = 1;
+    a.unit.ai_type = 3;
+    control.trackUpgrade(a.unit);
+    f.grants.types.resize(1);
+    f.grants.types[0].ranged = a.move.ranged_combat;
+    f.grants.types[0].combat = a.move.combat;
+    f.grants.occupants.AddUnit({0, archer}, from, 0, f.grid);
+    f.grants.occupants.AddUnit({barbarian, warrior}, to, 0, f.grid);
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(a.unit, f.grants, f.placement, plots);
+    planner.Initialize(&a.unit, targets, 0);
+    planner.Execute();
+    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, false);
+    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, true);
+    planner.DoCombatSimulations();
+    const auto* preview = planner.TargetInfo(enemy.TargetId, enemy.TargetType);
+    check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] > 0 &&
+          preview->ExpectedReturnDamage[0] > 1 && f.gameplay.calls == 601, "live tactical shot and retaliation preview");
+    a.unit.SetAiPlanner(&planner);
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& unit) -> auto& {
+        check(&unit == &a.unit, "tactical attack actor");
+        return a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+
+    AI::Tactical tactical;
+    check(tactical.Initialize(&owner), "tactical scheduler initialization");
+    tactical.bindTurn(owner, {archer});
+    using Probe = AI::TacticalAttackTest;
+    const auto* plot = map.BorrowPlot(f.grid.GetPlotIndex(to));
+    check(Probe::find(tactical, plot, false, false).empty() &&
+          Probe::find(tactical, plot, true, false) == GameCore::IdList{archer}, "exact range requires ranged reach");
+    if (leader == 0 && hasAttack) {
+        const auto* home = map.BorrowPlot(f.grid.GetPlotIndex(from));
+        Simulation::PlotYield::DistrictState district{0};
+        auto& tile = f.tiles.plots.at(f.grid.GetPlotIndex(from));
+        tile.district = &district;
+        a.unit.range = 0;
+        check(Probe::find(tactical, home, true, true).empty() &&
+              Probe::find(tactical, home, true, false) == GameCore::IdList{archer},
+              "positive district hit points exclude zero range and bombard only on request");
+        tile.district = nullptr;
+        a.unit.range = 1;
+
+        constexpr Hash first = 0x10003, last = 0x10004;
+        Participant b{f.grants.State(0), 0, first, {19, 12}, f.promotions, f};
+        Participant c{f.grants.State(0), 0, last, {19, 13}, f.promotions, f};
+        using Rules = GameCore::Rules::Players::Shared::Instance;
+        Rules right{f.grid, b.group.formation, b.player.units, 0, 0};
+        Rules rear{f.grid, c.group.formation, c.player.units, 0, 0};
+        AI::Planning::Instance secondPlan, thirdPlan;
+        const auto defend = [&](Participant& actor, Rules& rules, AI::Planning::Instance& plan) {
+            rules.definitions = f.placement.definitions;
+            rules.players = f.placement.players;
+            rules.relations = f.placement.relations;
+            rules.visible = f.placement.visible;
+            rules.hidden_visible = f.placement.hidden_visible;
+            actor.unit.ai_type = 4;
+            actor.unit.range = f.grid.GetPlotDistance(actor.unit.GetLocation(), to);
+            actor.move.ranged_combat = 25;
+            plan.bindPlacement(actor.unit, f.grants, rules, plots);
+            plan.Initialize(&actor.unit, targets, 0);
+            plan.AddReachablePosition(actor.unit.GetLocation(), actor.unit.GetLocation(), 2, FixedPointT<8>{1}, false);
+            actor.unit.SetAiPlanner(&plan);
+        };
+        defend(b, right, secondPlan);
+        defend(c, rear, thirdPlan);
+        tactical.bindTurn(owner, {first, last});
+        check(Probe::find(tactical, plot, true, false).empty(), "defenders alone stay home");
+        tactical.bindTurn(owner, {first, last, archer});
+        check(Probe::find(tactical, plot, true, false) == GameCore::IdList{last, archer},
+              "only the last leading defender accompanies a nondefender");
+        tactical.bindTurn(owner, {archer, first, last});
+        check(Probe::find(tactical, plot, true, false) == GameCore::IdList{archer, first, last},
+              "trailing defenders preserve roster order");
+        tactical.bindTurn(owner, {archer});
+        b.unit.SetAiPlanner(nullptr);
+        c.unit.SetAiPlanner(nullptr);
+    }
+    if (level == Initialization::free_cities) {
+        list.begin()->TargetType = AI::AiTargetType{types.FindIndex("TARGET_RELIGIOUS_UNIT")};
+        std::ranges::fill(f.placement.relations.war_types, -1);
+        Probe::attack(tactical, enemy.TargetType, false);
+        check(a.move.CanMove() && !a.unit.HasProcessedTurn(), "religious targets require war");
+        std::ranges::fill(f.placement.relations.war_types, 0);
+        list.begin()->TargetType = enemy.TargetType;
+    }
+    list.begin()->Location = {to.x + 6, to.y};
+    Probe::attack(tactical, enemy.TargetType, leader == 0);
+    list.begin()->Location = to;
+    f.d.unit.operations.delayed_death = true;
+    Probe::attack(tactical, enemy.TargetType, leader == 0);
+    f.d.unit.operations.delayed_death = false;
+    if (leader != 0) {
+        a.unit.health.damage = a.unit.health.max_damage - 1;
+        Probe::attack(tactical, enemy.TargetType, false);
+        a.unit.health.damage = 0;
+    }
+    check(a.move.CanMove() && !a.unit.HasProcessedTurn() && tactical.usedUnits().empty() &&
+          !f.d.unit.health.damage && f.gameplay.calls == 601, "distance six, delayed death and lethal replies reject orders");
+
+    // The combat order always spends the assignment, even when the live handler rejects the shot.
+    a.move.attacks_remaining = hasAttack;
+    list.begin()->Location = {to.x + 5, to.y};
+    control.update.emplace_back([&](int priority) {
+        if (priority == 1)
+            check(a.unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
+                  a.unit.GetAiController() == control.controllers.back().GetID(), "attack precedes controller release");
+        return true;
+    });
+    control.DoTurnActivate(true, f.gameplay);
+    control.DoTurn(true, f.gameplay);
+    check(control.IsDoneTurn() && !a.move.CanMove() && !a.move.attacks_remaining && a.unit.HasProcessedTurn() &&
+          a.unit.GetAiController() == UINT32_MAX && control.findUnit(archer)->controller == UINT32_MAX &&
+          tactical.remainingUnits().empty() && a.unit.GetLocation() == from, "orders consume movement and release control");
+    check(f.d.unit.health.damage == (hasAttack ? 29 : 0) && f.gameplay.calls == (hasAttack ? 602 : 601) &&
+          f.gameplay.seed == (hasAttack ? 0x0b018ff3u : 0xb3d48262u), "only an accepted tactical shot consumes RNG");
+    tactical.Uninitialize();
+    a.unit.SetAiPlanner(nullptr);
+    game.commands = nullptr;
+    owner.external_targets = nullptr;
+}
+
+void tactical_priorities() {
+    using GameCore::Context::Globals;
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "tactical database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    GameCore::Game::Instance game;
+    struct Restore {
+        GameCore::Context::Instance* context = Globals::GetContext();
+        GameCore::Game::Instance* game = Globals::GetGame();
+        ~Restore() {
+            Globals::ms_pkCurrentGame = game;
+            Globals::ms_pkCurrentContext = context;
+        }
+    } restore;
+    Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    definitions.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    Test::loadTacticalRules(raw);
+    auto district = std::make_unique<GameCore::Definition::District>();
+    district->SetDistrictType("DISTRICT_ENCAMPMENT");
+    district->SetHitPoints(100);
+    const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions())
+        .push_back(std::move(district));
+    auto global = std::make_unique<GameCore::AI::GlobalAi>();
+    game.global_ai = global.get();
+    Globals::ms_pkCurrentGame = &game;
+    global->Initialize();
+    tactical_unit_attack(0, Religion::minor_level, "TARGET_HIGH_PRIORITY_UNIT", true);
+    tactical_unit_attack(1, Initialization::barbarian, "TARGET_MEDIUM_PRIORITY_UNIT", true);
+    tactical_unit_attack(2, Initialization::free_cities, "TARGET_LOW_PRIORITY_UNIT", true);
+    tactical_unit_attack(0, Religion::minor_level, "TARGET_HIGH_PRIORITY_UNIT", false);
+    global->Uninitialize();
 }
 
 void camp_defense() {
@@ -2917,6 +3155,7 @@ int main() {
             auto* previous = GameCore::Context::Globals::GetContext();
             Test::DefinitionContext definitions;
             definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+            tactical_priorities();
             tactical_assignment();
             operation_units(true);
             operation_units(false);

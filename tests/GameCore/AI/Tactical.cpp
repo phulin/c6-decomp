@@ -5,7 +5,6 @@
 // XP2 test 0x2196310 Tactical::AddPlayerAgenda
 // XP2 test 0x2196920 Tactical::PlotBarbarianCampMoves
 // XP2 test 0x2196b40 Tactical::PlotCivilianAttackMoves
-// XP2 test 0x2196d80 Tactical::PlotAttackUnitMoves
 // XP2 test 0x2197260 Tactical::PlotChaseTargetMoves
 // XP2 test 0x2197290 Tactical::PlotCoastalRaids
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
