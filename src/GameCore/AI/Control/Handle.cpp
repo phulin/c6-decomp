@@ -24,14 +24,17 @@ const GameCore::AI::Control::Contract * Handle::operator->() const {
 }
 
 // Linux XP2 RVA 0x1fe4c00
-const GameCore::AI::Control::UnitRequestContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">) const {
-    return static_cast<const UnitRequestContract*>(get());
+template<class T> const T* Handle::As() const {
+    return static_cast<const T*>(get());
 }
 
 // Linux XP2 RVA 0x1fe5960
-GameCore::AI::Control::UnitRequestContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">) {
-    return static_cast<UnitRequestContract*>(get());
+template<class T> T* Handle::As() {
+    return static_cast<T*>(get());
 }
+
+template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
+template UnitRequestContract* Handle::As<UnitRequestContract>();
 
 // Linux XP2 RVA 0x20182e0
 Handle::Handle() {
@@ -259,7 +262,7 @@ AutoVariableString Handle::toString() const {
 }
 
 // XP2 pending 0x26d1670
-const GameCore::AI::Control::TechResearchContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::TechResearchContract">) const {
+template<> const TechResearchContract* Handle::As<TechResearchContract>() const {
     /* XP2 assembly
     0x26d1670: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
     */
@@ -267,7 +270,7 @@ const GameCore::AI::Control::TechResearchContract * Handle::As(xp2::Specializati
 }
 
 // XP2 pending 0x26d1690
-const GameCore::AI::Control::CivicResearchContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::CivicResearchContract">) const {
+template<> const CivicResearchContract* Handle::As<CivicResearchContract>() const {
     /* XP2 assembly
     0x26d1690: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
     */
@@ -275,7 +278,7 @@ const GameCore::AI::Control::CivicResearchContract * Handle::As(xp2::Specializat
 }
 
 // XP2 pending 0x26d16b0
-GameCore::AI::Control::TechResearchContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::TechResearchContract">) {
+template<> TechResearchContract* Handle::As<TechResearchContract>() {
     /* XP2 assembly
     0x26d16b0: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
     */
@@ -283,7 +286,7 @@ GameCore::AI::Control::TechResearchContract * Handle::As(xp2::Specialization<"Ga
 }
 
 // XP2 pending 0x26d1760
-GameCore::AI::Control::CivicResearchContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::CivicResearchContract">) {
+template<> CivicResearchContract* Handle::As<CivicResearchContract>() {
     /* XP2 assembly
     0x26d1760: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
     */
@@ -291,7 +294,7 @@ GameCore::AI::Control::CivicResearchContract * Handle::As(xp2::Specialization<"G
 }
 
 // XP2 pending 0x26e0200
-const GameCore::AI::Control::PurchasePlotContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::PurchasePlotContract">) const {
+template<> const PurchasePlotContract* Handle::As<PurchasePlotContract>() const {
     /* XP2 assembly
     0x26e0200: jmp    1e07fa0 <GameCore::AI::Control::Handle::get() const@plt>
     */
@@ -299,7 +302,7 @@ const GameCore::AI::Control::PurchasePlotContract * Handle::As(xp2::Specializati
 }
 
 // XP2 pending 0x26e0210
-GameCore::AI::Control::PurchasePlotContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::PurchasePlotContract">) {
+template<> PurchasePlotContract* Handle::As<PurchasePlotContract>() {
     /* XP2 assembly
     0x26e0210: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
     */
@@ -307,7 +310,7 @@ GameCore::AI::Control::PurchasePlotContract * Handle::As(xp2::Specialization<"Ga
 }
 
 // XP2 pending 0x2702ed0
-GameCore::AI::Control::DiplomaticActionContract * Handle::As(xp2::Specialization<"GameCore::AI::Control::DiplomaticActionContract">) {
+template<> DiplomaticActionContract* Handle::As<DiplomaticActionContract>() {
     /* XP2 assembly
     0x2702ed0: jmp    1ee2d60 <GameCore::AI::Control::Handle::get()@plt>
     */

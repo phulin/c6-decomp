@@ -11,7 +11,7 @@ public:
     class ClassParameters;
     // XP2 declaration 0x2702e90
     // DWARF: static GameCore::Unit::Commands::ExecuteScript::ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
-    static xp2::Type<"GameCore::Unit::Commands::ExecuteScript::ClassParameters"> * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
+    static ClassParameters * EditParameters(GameCore::SharedParameters::InstanceRef pkParameters);
     // XP2 declaration 0x2d80610
     static void Register();
     // XP2 declaration 0x2d80690

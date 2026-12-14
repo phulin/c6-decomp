@@ -517,7 +517,7 @@ GameCore::Unit::Operations::Types::TypeHash WMDStrike::GetOperationHash() {
 WMDStrike::~WMDStrike() = default;
 
 // XP2 pending 0x2db9f90
-xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * WMDStrike::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+WMDStrike::ClassParameters * WMDStrike::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x2db9f90: mov    rax,rsi
     0x2db9f93: ret
@@ -526,7 +526,7 @@ xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * WMDStrike:
 }
 
 // XP2 pending 0x2db9fa0
-const xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * WMDStrike::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+const WMDStrike::ClassParameters * WMDStrike::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x2db9fa0: mov    rax,rsi
     0x2db9fa3: ret

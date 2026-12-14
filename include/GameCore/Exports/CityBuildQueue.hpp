@@ -78,10 +78,10 @@ public:
     int GetConstructionPlot(GameCore::DistrictTypes eDistrict) const override;
     // XP2 declaration 0x2c7aaa0
     // DWARF: virtual void FillCache(GameCore::CityBuildQueue::Reflection::Constants1 * pkData);
-    void FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Constants1"> * pkData) override;
+    void FillCache(GameCore::CityBuildQueue::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7aab0
     // DWARF: virtual void FillCache(GameCore::CityBuildQueue::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    void FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
+    void FillCache(GameCore::CityBuildQueue::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
     // XP2 declaration 0x2c7aac0
     unsigned int GetConstructionLocationListSize() const override;
     // XP2 declaration 0x2c7aae0

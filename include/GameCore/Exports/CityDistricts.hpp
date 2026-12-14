@@ -24,10 +24,10 @@ public:
     GameCore::DistrictTypes GetDistrictAt(int plotid, bool bMustBeComplete) const override;
     // XP2 declaration 0x2c7b980
     // DWARF: virtual void FillCache(GameCore::CityDistricts::Reflection::Constants1 * pkData);
-    void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Constants1"> * pkData) override;
+    void FillCache(GameCore::CityDistricts::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7b990
     // DWARF: virtual void FillCache(GameCore::CityDistricts::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    void FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
+    void FillCache(GameCore::CityDistricts::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

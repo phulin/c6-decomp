@@ -223,7 +223,7 @@ void PlayerVisibility::FillRevealedCache(bool * pkBuffer, unsigned int uiBufferE
 }
 
 // XP2 pending 0x2c91780
-void PlayerVisibility::FillLayerCache(unsigned int uiLayerIndex, xp2::Type<"GameCore::Interfaces::IPlayerVisibility1::LayerEntryType"> * pkBuffer, unsigned int uiBufferElementSize) const {
+void PlayerVisibility::FillLayerCache(unsigned int uiLayerIndex, GameCore::Interfaces::IPlayerVisibility1::LayerEntryType * pkBuffer, unsigned int uiBufferElementSize) const {
     /* XP2 assembly
     0x2c91780: push   rbp
     0x2c91781: push   r15

@@ -30,10 +30,10 @@ public:
     ~WMDStrike() override;
     // XP2 declaration 0x2db9f90
     // DWARF: virtual GameCore::Unit::Operations::WMDStrike::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
     // XP2 declaration 0x2db9fa0
     // DWARF: virtual const GameCore::Unit::Operations::WMDStrike::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::Unit::Operations::WMDStrike::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual const ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
 class WMDStrike::ClassParameters : public GameCore::SharedParameters::Location0, public GameCore::SharedParameters::Instance {

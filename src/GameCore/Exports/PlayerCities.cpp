@@ -219,7 +219,7 @@ unsigned int PlayerCities::GetSize() const {
 }
 
 // XP2 pending 0x2c8d5b0
-xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerCities::Begin() const {
+GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::Begin() const {
     /* XP2 assembly
     0x2c8d5b0: push   rax
     0x2c8d5b1: mov    rax,rdi
@@ -244,7 +244,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerC
 }
 
 // XP2 pending 0x2c8d5f0
-xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerCities::End() const {
+GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::End() const {
     /* XP2 assembly
     0x2c8d5f0: push   rax
     0x2c8d5f1: mov    rax,rdi
@@ -269,7 +269,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerC
 }
 
 // XP2 pending 0x2c8d630
-xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerCities::Next(xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> kIter) const {
+GameCore::Interfaces::IPlayerCities1::CityListConstIterator PlayerCities::Next(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
     /* XP2 assembly
     0x2c8d630: push   rbx
     0x2c8d631: sub    rsp,0x10
@@ -298,7 +298,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> PlayerC
 }
 
 // XP2 pending 0x2c8d680
-GameCore::Interfaces::ICity1 * PlayerCities::Get(xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> kIter) const {
+GameCore::Interfaces::ICity1 * PlayerCities::Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const {
     /* XP2 assembly
     0x2c8d680: push   r14
     0x2c8d682: push   rbx

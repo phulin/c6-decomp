@@ -9,47 +9,49 @@ namespace GameCore::AI::BehaviorTree {
 
 class NodeDefinition {
 public:
-    // XP2 declaration 0x26e2380
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::UnitTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2460
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::TechTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2540
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::BuildingTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2620
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<int> & Get<int>(unsigned int i);
-    xp2::Type<"GameCore::AI::BehaviorTree::SharedData<int>"> & Get(unsigned int i, xp2::Specialization<"int">);
-    // XP2 declaration 0x26e2700
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<bool> & Get<bool>(unsigned int i);
-    xp2::Type<"GameCore::AI::BehaviorTree::SharedData<bool>"> & Get(unsigned int i, xp2::Specialization<"bool">);
-    // XP2 declaration 0x26e27e0
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord> & Get<GameCore::PlotCoord>(unsigned int i);
-    xp2::Type<"GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord>"> & Get(unsigned int i, xp2::Specialization<"GameCore::PlotCoord">);
-    // XP2 declaration 0x26e28c0
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<String::BasicT<String::BasicStringAlloc, ASCII> > & Get<String::BasicT<String::BasicStringAlloc, ASCII> >(unsigned int i);
-    xp2::Type<"GameCore::AI::BehaviorTree::SharedData<String::BasicT<String::BasicStringAlloc, ASCII> >"> & Get(unsigned int i, xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">);
-    // XP2 declaration 0x26e29a0
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::ImprovementTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2a80
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<unsigned int>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2b60
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<FixedPointT<8> > & Get<FixedPointT<8> >(unsigned int i);
-    xp2::Type<"GameCore::AI::BehaviorTree::SharedData<FixedPointT<8> >"> & Get(unsigned int i, xp2::Specialization<"FixedPointT<8>">);
-    // XP2 declaration 0x26e2c40
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::DistrictTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> >">);
-    // XP2 declaration 0x26e2d20
-    // DWARF: GameCore::AI::BehaviorTree::SharedData<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > > & Get<Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> > >(unsigned int i);
-    SharedData<PriorityList<GameCore::CivicTypes>> & Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >">);
+    template<class T>
+    SharedData<T>& Get(unsigned int i);
 
     NODE_SHAPE NodeShape{};
     NODE_TYPE NodeType{NODE_TYPE::NT_INVALID_NODE};
     NodeData Data;
     unsigned NumSharedData{};
 };
+
+// XP2 declaration 0x26e2380
+template<> SharedData<PriorityList<GameCore::UnitTypes>>& NodeDefinition::Get<PriorityList<GameCore::UnitTypes>>(unsigned int);
+
+// XP2 declaration 0x26e2460
+template<> SharedData<PriorityList<GameCore::TechTypes>>& NodeDefinition::Get<PriorityList<GameCore::TechTypes>>(unsigned int);
+
+// XP2 declaration 0x26e2540
+template<> SharedData<PriorityList<GameCore::BuildingTypes>>& NodeDefinition::Get<PriorityList<GameCore::BuildingTypes>>(unsigned int);
+
+// XP2 declaration 0x26e2620
+template<> SharedData<int>& NodeDefinition::Get<int>(unsigned int);
+
+// XP2 declaration 0x26e2700
+template<> SharedData<bool>& NodeDefinition::Get<bool>(unsigned int);
+
+// XP2 declaration 0x26e27e0
+template<> SharedData<Simulation::PlotCoord>& NodeDefinition::Get<Simulation::PlotCoord>(unsigned int);
+
+// XP2 declaration 0x26e28c0
+template<> SharedData<std::string>& NodeDefinition::Get<std::string>(unsigned int);
+
+// XP2 declaration 0x26e29a0
+template<> SharedData<PriorityList<GameCore::ImprovementTypes>>& NodeDefinition::Get<PriorityList<GameCore::ImprovementTypes>>(unsigned int);
+
+// XP2 declaration 0x26e2a80
+template<> SharedData<PriorityList<unsigned int>>& NodeDefinition::Get<PriorityList<unsigned int>>(unsigned int);
+
+// XP2 declaration 0x26e2b60
+template<> SharedData<FixedPointT<8>>& NodeDefinition::Get<FixedPointT<8>>(unsigned int);
+
+// XP2 declaration 0x26e2c40
+template<> SharedData<PriorityList<GameCore::DistrictTypes>>& NodeDefinition::Get<PriorityList<GameCore::DistrictTypes>>(unsigned int);
+
+// XP2 declaration 0x26e2d20
+template<> SharedData<PriorityList<GameCore::CivicTypes>>& NodeDefinition::Get<PriorityList<GameCore::CivicTypes>>(unsigned int);
 
 } // namespace GameCore::AI::BehaviorTree

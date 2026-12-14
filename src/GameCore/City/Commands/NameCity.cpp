@@ -279,7 +279,7 @@ bool NameCity::UpdatesEndTurnBlockingState() const {
 }
 
 // XP2 pending 0x281c830
-xp2::Type<"GameCore::City::Commands::NameCity::ClassParameters"> * NameCity::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+NameCity::ClassParameters * NameCity::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x281c830: mov    rax,rsi
     0x281c833: ret
@@ -288,7 +288,7 @@ xp2::Type<"GameCore::City::Commands::NameCity::ClassParameters"> * NameCity::Edi
 }
 
 // XP2 pending 0x281c840
-const xp2::Type<"GameCore::City::Commands::NameCity::ClassParameters"> * NameCity::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+const NameCity::ClassParameters * NameCity::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x281c840: mov    rax,rsi
     0x281c843: ret

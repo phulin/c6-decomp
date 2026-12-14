@@ -133,7 +133,7 @@ bool CityGold::CanPlaceUnit(unsigned int unitHash) {
 }
 
 // XP2 pending 0x2c7bc20
-void CityGold::FillCache(xp2::Type<"GameCore::CityGold::Reflection::Constants1"> * pkData) {
+void CityGold::FillCache(GameCore::CityGold::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c7bc20: ret
     */
@@ -141,7 +141,7 @@ void CityGold::FillCache(xp2::Type<"GameCore::CityGold::Reflection::Constants1">
 }
 
 // XP2 pending 0x2c7bc30
-void CityGold::FillCache(xp2::Type<"GameCore::CityGold::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void CityGold::FillCache(GameCore::CityGold::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c7bc30: ret
     */

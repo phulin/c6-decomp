@@ -22,16 +22,16 @@ public:
     GameCore::Interfaces::IDistrict1 * Find(GameCore::IDType id) const override;
     // XP2 declaration 0x2c8f3c0
     // DWARF: virtual GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator Begin() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> Begin() const override;
+    GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator Begin() const override;
     // XP2 declaration 0x2c8f400
     // DWARF: virtual GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator End() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> End() const override;
+    GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator End() const override;
     // XP2 declaration 0x2c8f440
     // DWARF: virtual GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator Next(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const;
-    xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> Next(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const override;
+    GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator Next(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const override;
     // XP2 declaration 0x2c8f490
     // DWARF: virtual GameCore::Interfaces::IDistrict1 * Get(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const;
-    GameCore::Interfaces::IDistrict1 * Get(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const override;
+    GameCore::Interfaces::IDistrict1 * Get(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

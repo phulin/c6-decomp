@@ -6,7 +6,7 @@ namespace GameEffects {
 IModifierObject::IModifierObject() = default;
 
 // XP2 pending 0x241ee30
-GameEffects::ICityInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::ICityInterface">) {
+template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>() {
     /* XP2 assembly
     0x241ee30: push   r14
     0x241ee32: push   rbx
@@ -30,7 +30,7 @@ GameEffects::ICityInterface * IModifierObject::TryQueryInterface(xp2::Specializa
 }
 
 // XP2 pending 0x241ee70
-GameEffects::IDistrictInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IDistrictInterface">) {
+template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInterface>() {
     /* XP2 assembly
     0x241ee70: push   r14
     0x241ee72: push   rbx
@@ -54,7 +54,7 @@ GameEffects::IDistrictInterface * IModifierObject::TryQueryInterface(xp2::Specia
 }
 
 // XP2 pending 0x241eeb0
-GameEffects::IPlayerInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IPlayerInterface">) {
+template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>() {
     /* XP2 assembly
     0x241eeb0: push   r14
     0x241eeb2: push   rbx
@@ -78,7 +78,7 @@ GameEffects::IPlayerInterface * IModifierObject::TryQueryInterface(xp2::Speciali
 }
 
 // XP2 pending 0x241eef0
-GameEffects::IUnitInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IUnitInterface">) {
+template<> IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>() {
     /* XP2 assembly
     0x241eef0: push   r14
     0x241eef2: push   rbx
@@ -102,7 +102,7 @@ GameEffects::IUnitInterface * IModifierObject::TryQueryInterface(xp2::Specializa
 }
 
 // XP2 pending 0x241f180
-GameEffects::ICityInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::ICityInterface">) {
+template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>() {
     /* XP2 assembly
     0x241f180: push   r14
     0x241f182: push   rbx
@@ -126,7 +126,7 @@ GameEffects::ICityInterface * IModifierObject::QueryInterface(xp2::Specializatio
 }
 
 // XP2 pending 0x241f270
-GameEffects::ITeamInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::ITeamInterface">) {
+template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>() {
     /* XP2 assembly
     0x241f270: push   r14
     0x241f272: push   rbx
@@ -150,7 +150,7 @@ GameEffects::ITeamInterface * IModifierObject::QueryInterface(xp2::Specializatio
 }
 
 // XP2 pending 0x241f3a0
-GameEffects::IPlayerInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IPlayerInterface">) {
+template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>() {
     /* XP2 assembly
     0x241f3a0: push   r14
     0x241f3a2: push   rbx
@@ -174,7 +174,7 @@ GameEffects::IPlayerInterface * IModifierObject::QueryInterface(xp2::Specializat
 }
 
 // XP2 pending 0x241f420
-GameEffects::IUnitInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IUnitInterface">) {
+template<> IUnitInterface* IModifierObject::QueryInterface<IUnitInterface>() {
     /* XP2 assembly
     0x241f420: push   r14
     0x241f422: push   rbx
@@ -198,7 +198,7 @@ GameEffects::IUnitInterface * IModifierObject::QueryInterface(xp2::Specializatio
 }
 
 // XP2 pending 0x241f4a0
-GameEffects::IProposedCombatInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IProposedCombatInterface">) {
+template<> IProposedCombatInterface* IModifierObject::QueryInterface<IProposedCombatInterface>() {
     /* XP2 assembly
     0x241f4a0: push   r14
     0x241f4a2: push   rbx
@@ -222,7 +222,7 @@ GameEffects::IProposedCombatInterface * IModifierObject::QueryInterface(xp2::Spe
 }
 
 // XP2 pending 0x241f640
-GameEffects::IPlotInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IPlotInterface">) {
+template<> IPlotInterface* IModifierObject::QueryInterface<IPlotInterface>() {
     /* XP2 assembly
     0x241f640: push   r14
     0x241f642: push   rbx
@@ -246,7 +246,7 @@ GameEffects::IPlotInterface * IModifierObject::QueryInterface(xp2::Specializatio
 }
 
 // XP2 pending 0x241f680
-GameEffects::IPlotYieldsInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IPlotYieldsInterface">) {
+template<> IPlotYieldsInterface* IModifierObject::QueryInterface<IPlotYieldsInterface>() {
     /* XP2 assembly
     0x241f680: push   r14
     0x241f682: push   rbx
@@ -270,7 +270,7 @@ GameEffects::IPlotYieldsInterface * IModifierObject::QueryInterface(xp2::Special
 }
 
 // XP2 pending 0x2421a20
-GameEffects::IGameInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IGameInterface">) {
+template<> IGameInterface* IModifierObject::QueryInterface<IGameInterface>() {
     /* XP2 assembly
     0x2421a20: push   r14
     0x2421a22: push   rbx
@@ -294,7 +294,7 @@ GameEffects::IGameInterface * IModifierObject::QueryInterface(xp2::Specializatio
 }
 
 // XP2 pending 0x2423440
-GameEffects::IBeliefInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IBeliefInterface">) {
+template<> IBeliefInterface* IModifierObject::QueryInterface<IBeliefInterface>() {
     /* XP2 assembly
     0x2423440: push   r14
     0x2423442: push   rbx
@@ -318,7 +318,7 @@ GameEffects::IBeliefInterface * IModifierObject::QueryInterface(xp2::Specializat
 }
 
 // XP2 pending 0x2423a20
-GameEffects::IDistrictInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IDistrictInterface">) {
+template<> IDistrictInterface* IModifierObject::QueryInterface<IDistrictInterface>() {
     /* XP2 assembly
     0x2423a20: push   r14
     0x2423a22: push   rbx
@@ -342,7 +342,7 @@ GameEffects::IDistrictInterface * IModifierObject::QueryInterface(xp2::Specializ
 }
 
 // XP2 pending 0x2424af0
-GameEffects::IProposedCombatInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IProposedCombatInterface">) {
+template<> IProposedCombatInterface* IModifierObject::TryQueryInterface<IProposedCombatInterface>() {
     /* XP2 assembly
     0x2424af0: push   r14
     0x2424af2: push   rbx
@@ -366,7 +366,7 @@ GameEffects::IProposedCombatInterface * IModifierObject::TryQueryInterface(xp2::
 }
 
 // XP2 pending 0x2424c50
-GameEffects::IReligionInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IReligionInterface">) {
+template<> IReligionInterface* IModifierObject::TryQueryInterface<IReligionInterface>() {
     /* XP2 assembly
     0x2424c50: push   r14
     0x2424c52: push   rbx
@@ -390,7 +390,7 @@ GameEffects::IReligionInterface * IModifierObject::TryQueryInterface(xp2::Specia
 }
 
 // XP2 pending 0x2424fb0
-GameEffects::ICombatResultsInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::ICombatResultsInterface">) {
+template<> ICombatResultsInterface* IModifierObject::QueryInterface<ICombatResultsInterface>() {
     /* XP2 assembly
     0x2424fb0: push   r14
     0x2424fb2: push   rbx
@@ -414,7 +414,7 @@ GameEffects::ICombatResultsInterface * IModifierObject::QueryInterface(xp2::Spec
 }
 
 // XP2 pending 0x2426330
-GameEffects::IReligionInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IReligionInterface">) {
+template<> IReligionInterface* IModifierObject::QueryInterface<IReligionInterface>() {
     /* XP2 assembly
     0x2426330: push   r14
     0x2426332: push   rbx
@@ -438,7 +438,7 @@ GameEffects::IReligionInterface * IModifierObject::QueryInterface(xp2::Specializ
 }
 
 // XP2 pending 0x2426cc0
-GameEffects::IPlotInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IPlotInterface">) {
+template<> IPlotInterface* IModifierObject::TryQueryInterface<IPlotInterface>() {
     /* XP2 assembly
     0x2426cc0: push   r14
     0x2426cc2: push   rbx
@@ -462,7 +462,7 @@ GameEffects::IPlotInterface * IModifierObject::TryQueryInterface(xp2::Specializa
 }
 
 // XP2 pending 0x2426d20
-GameEffects::IPlotYieldsInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IPlotYieldsInterface">) {
+template<> IPlotYieldsInterface* IModifierObject::TryQueryInterface<IPlotYieldsInterface>() {
     /* XP2 assembly
     0x2426d20: push   r14
     0x2426d22: push   rbx
@@ -486,7 +486,7 @@ GameEffects::IPlotYieldsInterface * IModifierObject::TryQueryInterface(xp2::Spec
 }
 
 // XP2 pending 0x2427380
-GameEffects::IRandomInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IRandomInterface">) {
+template<> IRandomInterface* IModifierObject::QueryInterface<IRandomInterface>() {
     /* XP2 assembly
     0x2427380: push   r14
     0x2427382: push   rbx
@@ -510,7 +510,7 @@ GameEffects::IRandomInterface * IModifierObject::QueryInterface(xp2::Specializat
 }
 
 // XP2 pending 0x2427810
-GameEffects::IUnitDeathInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IUnitDeathInterface">) {
+template<> IUnitDeathInterface* IModifierObject::TryQueryInterface<IUnitDeathInterface>() {
     /* XP2 assembly
     0x2427810: push   r14
     0x2427812: push   rbx
@@ -534,7 +534,7 @@ GameEffects::IUnitDeathInterface * IModifierObject::TryQueryInterface(xp2::Speci
 }
 
 // XP2 pending 0x2427880
-GameEffects::IUnitDeathInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IUnitDeathInterface">) {
+template<> IUnitDeathInterface* IModifierObject::QueryInterface<IUnitDeathInterface>() {
     /* XP2 assembly
     0x2427880: push   r14
     0x2427882: push   rbx
@@ -558,7 +558,7 @@ GameEffects::IUnitDeathInterface * IModifierObject::QueryInterface(xp2::Speciali
 }
 
 // XP2 pending 0x2427cf0
-GameEffects::IAllianceInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IAllianceInterface">) {
+template<> IAllianceInterface* IModifierObject::QueryInterface<IAllianceInterface>() {
     /* XP2 assembly
     0x2427cf0: push   r14
     0x2427cf2: push   rbx
@@ -582,7 +582,7 @@ GameEffects::IAllianceInterface * IModifierObject::QueryInterface(xp2::Specializ
 }
 
 // XP2 pending 0x2427ef0
-GameEffects::IEmergencyInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IEmergencyInterface">) {
+template<> IEmergencyInterface* IModifierObject::QueryInterface<IEmergencyInterface>() {
     /* XP2 assembly
     0x2427ef0: push   r14
     0x2427ef2: push   rbx
@@ -606,7 +606,7 @@ GameEffects::IEmergencyInterface * IModifierObject::QueryInterface(xp2::Speciali
 }
 
 // XP2 pending 0x2429290
-GameEffects::ICombatResultsInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::ICombatResultsInterface">) {
+template<> ICombatResultsInterface* IModifierObject::TryQueryInterface<ICombatResultsInterface>() {
     /* XP2 assembly
     0x2429290: push   r14
     0x2429292: push   rbx
@@ -630,7 +630,7 @@ GameEffects::ICombatResultsInterface * IModifierObject::TryQueryInterface(xp2::S
 }
 
 // XP2 pending 0x2429510
-GameEffects::IGovernorInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::IGovernorInterface">) {
+template<> IGovernorInterface* IModifierObject::QueryInterface<IGovernorInterface>() {
     /* XP2 assembly
     0x2429510: push   r14
     0x2429512: push   rbx
@@ -654,7 +654,7 @@ GameEffects::IGovernorInterface * IModifierObject::QueryInterface(xp2::Specializ
 }
 
 // XP2 pending 0x24296b0
-GameEffects::ITradeRouteInterface * IModifierObject::QueryInterface(xp2::Specialization<"GameEffects::ITradeRouteInterface">) {
+template<> ITradeRouteInterface* IModifierObject::QueryInterface<ITradeRouteInterface>() {
     /* XP2 assembly
     0x24296b0: push   r14
     0x24296b2: push   rbx
@@ -678,7 +678,7 @@ GameEffects::ITradeRouteInterface * IModifierObject::QueryInterface(xp2::Special
 }
 
 // XP2 pending 0x242acf0
-GameEffects::IEmergencyInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IEmergencyInterface">) {
+template<> IEmergencyInterface* IModifierObject::TryQueryInterface<IEmergencyInterface>() {
     /* XP2 assembly
     0x242acf0: push   r14
     0x242acf2: push   rbx
@@ -706,7 +706,7 @@ GameEffects::IEmergencyInterface * IModifierObject::TryQueryInterface(xp2::Speci
 IModifierObject::~IModifierObject() = default;
 
 // XP2 pending 0x2be2280
-GameEffects::IAllianceInterface * IModifierObject::TryQueryInterface(xp2::Specialization<"GameEffects::IAllianceInterface">) {
+template<> IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInterface>() {
     /* XP2 assembly
     0x2be2280: push   r14
     0x2be2282: push   rbx

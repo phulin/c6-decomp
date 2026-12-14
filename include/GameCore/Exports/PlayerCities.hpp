@@ -24,16 +24,16 @@ public:
     unsigned int GetSize() const override;
     // XP2 declaration 0x2c8d5b0
     // DWARF: virtual GameCore::Interfaces::IPlayerCities1::CityListConstIterator Begin() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> Begin() const override;
+    GameCore::Interfaces::IPlayerCities1::CityListConstIterator Begin() const override;
     // XP2 declaration 0x2c8d5f0
     // DWARF: virtual GameCore::Interfaces::IPlayerCities1::CityListConstIterator End() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> End() const override;
+    GameCore::Interfaces::IPlayerCities1::CityListConstIterator End() const override;
     // XP2 declaration 0x2c8d630
     // DWARF: virtual GameCore::Interfaces::IPlayerCities1::CityListConstIterator Next(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const;
-    xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> Next(xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> kIter) const override;
+    GameCore::Interfaces::IPlayerCities1::CityListConstIterator Next(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const override;
     // XP2 declaration 0x2c8d680
     // DWARF: virtual GameCore::Interfaces::ICity1 * Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const;
-    GameCore::Interfaces::ICity1 * Get(xp2::Type<"GameCore::Interfaces::IPlayerCities1::CityListConstIterator"> kIter) const override;
+    GameCore::Interfaces::ICity1 * Get(GameCore::Interfaces::IPlayerCities1::CityListConstIterator kIter) const override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

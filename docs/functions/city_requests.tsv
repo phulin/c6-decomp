@@ -28,8 +28,8 @@ rva	implementation	test	status	limits	assembly
 0x1fe48b0	GameCore::AI::Control::Handle::operator==	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x1fe48d0	GameCore::AI::Control::Handle::operator!=	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x1fe4900	GameCore::AI::Control::Handle::operator->	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
-0x1fe4c00	GameCore::AI::Control::Handle::As	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
-0x1fe5960	GameCore::AI::Control::Handle::As	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
+0x1fe4c00	GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>() const	tests/GameCore/AI/CityBuild.cpp buildRequests	implemented	Configured city production path.	-
+0x1fe5960	GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>()	tests/GameCore/AI/CityBuild.cpp buildRequests	implemented	Configured city production path.	-
 0x20182e0	GameCore::AI::Control::Handle::Handle	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x20182f0	GameCore::AI::Control::Handle::~Handle	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-
 0x20183c0	GameCore::AI::Control::Handle::Handle	tests/GameCore/AI/CityBuild.cpp buildRequests, requestPrototype	implemented	Configured city production path.	-

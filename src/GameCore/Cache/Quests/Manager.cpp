@@ -27,7 +27,7 @@ void Manager::Initialize(const GameCore::Quests::Manager * pkQuestsManager, bool
 }
 
 // XP2 pending 0x27f8cf0
-void Manager::Fill(const GameCore::Quests::Manager * pkQuestsManager, xp2::Type<"GameCore::QuestsManager::Reflection::Constants1"> * pkData) {
+void Manager::Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x27f8cf0: ret
     */
@@ -35,7 +35,7 @@ void Manager::Fill(const GameCore::Quests::Manager * pkQuestsManager, xp2::Type<
 }
 
 // XP2 pending 0x27f8d00
-void Manager::Fill(const GameCore::Quests::Manager * pkQuestsManager, xp2::Type<"GameCore::QuestsManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void Manager::Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x27f8d00: ret
     */

@@ -27,10 +27,10 @@ public:
     virtual bool UpdatesEndTurnBlockingState() const;
     // XP2 declaration 0x281c830
     // DWARF: virtual GameCore::City::Commands::NameCity::ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual xp2::Type<"GameCore::City::Commands::NameCity::ClassParameters"> * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual ClassParameters * EditParameters(GameCore::SharedParameters::Instance * pkParameters) const;
     // XP2 declaration 0x281c840
     // DWARF: virtual const GameCore::City::Commands::NameCity::ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
-    virtual const xp2::Type<"GameCore::City::Commands::NameCity::ClassParameters"> * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
+    virtual const ClassParameters * GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const;
 };
 
 class NameCity::ClassParameters : public GameCore::SharedParameters::Instance {

@@ -54,7 +54,7 @@ bool CityCitizens::IsPlotWorked(const GameCore::PlotCoord & kLocation) const {
 }
 
 // XP2 pending 0x2c7b1c0
-void CityCitizens::FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Constants1"> * pkData) {
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c7b1c0: ret
     */
@@ -62,7 +62,7 @@ void CityCitizens::FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Cons
 }
 
 // XP2 pending 0x2c7b1d0
-void CityCitizens::FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void CityCitizens::FillCache(GameCore::CityCitizens::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c7b1d0: ret
     */

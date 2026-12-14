@@ -3,6 +3,11 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
 
+namespace GameCore::TradeManager::Reflection {
+struct Constants1;
+struct Variants1;
+}
+
 namespace GameCore::Interfaces {
 
 class ITradeManager1 : public GameCore::Interfaces::ICvUnknown {
@@ -24,8 +29,8 @@ public:
     virtual GameCore::FixedPoint CalculateYieldFromIncomingRoutes(GameCore::PlayerTypes originCityPlayer, int originCityID, GameCore::YieldTypes yieldType) const = 0;
     virtual bool HasActiveRoute(GameCore::PlotCoord plotLocation) const = 0;
     virtual uint64_t GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation) const = 0;
-    virtual void FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> * pkData) const = 0;
-    virtual void FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) const = 0;
+    virtual void FillCache(GameCore::TradeManager::Reflection::Constants1 * pkData) const = 0;
+    virtual void FillCache(GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) const = 0;
 };
 
 } // namespace GameCore::Interfaces

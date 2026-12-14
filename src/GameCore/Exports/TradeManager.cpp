@@ -671,7 +671,7 @@ uint64_t TradeManager::GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation
 }
 
 // XP2 pending 0x2c935e0
-void TradeManager::FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> * pkData) const {
+void TradeManager::FillCache(GameCore::TradeManager::Reflection::Constants1 * pkData) const {
     /* XP2 assembly
     0x2c935e0: ret
     */
@@ -679,7 +679,7 @@ void TradeManager::FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Cons
 }
 
 // XP2 pending 0x2c935f0
-void TradeManager::FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) const {
+void TradeManager::FillCache(GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
     /* XP2 assembly
     0x2c935f0: ret
     */

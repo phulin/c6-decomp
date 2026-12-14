@@ -7,7 +7,7 @@
 namespace GameCore::Unit::Commands {
 
 // XP2 pending 0x2702e90
-xp2::Type<"GameCore::Unit::Commands::ExecuteScript::ClassParameters"> * ExecuteScript::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+ExecuteScript::ClassParameters * ExecuteScript::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2702e90: mov    rax,QWORD PTR [rdi]
     0x2702e93: ret

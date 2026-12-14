@@ -157,7 +157,7 @@ bool HeroTransformUnit::MakeRequests(const GameCore::PlotCoord & kLocation, Game
 }
 
 // XP2 pending 0x2d8a8d0
-const xp2::Type<"GameCore::Unit::Commands::HeroTransformUnit::ClassParameters"> * HeroTransformUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+const HeroTransformUnit::ClassParameters * HeroTransformUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d8a8d0: mov    rax,QWORD PTR [rdi]
     0x2d8a8d3: ret
@@ -166,7 +166,7 @@ const xp2::Type<"GameCore::Unit::Commands::HeroTransformUnit::ClassParameters"> 
 }
 
 // XP2 pending 0x2d8a8e0
-xp2::Type<"GameCore::Unit::Commands::HeroTransformUnit::ClassParameters"> * HeroTransformUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+HeroTransformUnit::ClassParameters * HeroTransformUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d8a8e0: mov    rax,QWORD PTR [rdi]
     0x2d8a8e3: ret

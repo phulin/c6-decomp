@@ -7,6 +7,8 @@ namespace GameCore::Interfaces {
 
 class IPlayerVisibility1 : public GameCore::Interfaces::ICvUnknown {
 public:
+    using LayerEntryType = std::int16_t;
+
     IPlayerVisibility1();
     static ::Types::GUID GetInterfaceId();
 
@@ -22,7 +24,7 @@ public:
     virtual bool IsLayerVisible(int iX, int iY, GameCore::VisibilityLayerTypes eLayer) const = 0;
     virtual bool IsLayerVisible(unsigned int uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const = 0;
     virtual void FillRevealedCache(bool * pkBuffer, unsigned int uiBufferElementSize) const = 0;
-    virtual void FillLayerCache(unsigned int uiLayerIndex, xp2::Type<"GameCore::Interfaces::IPlayerVisibility1::LayerEntryType"> * pkBuffer, unsigned int uiBufferElementSize) const = 0;
+    virtual void FillLayerCache(unsigned int uiLayerIndex, LayerEntryType * pkBuffer, unsigned int uiBufferElementSize) const = 0;
     virtual int GetLayerValue(unsigned int uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const = 0;
 };
 

@@ -28,7 +28,7 @@ public:
     GameCore::NamedVolcanoTypes GetVolcanoType(int iPlotIndex) const override;
     // XP2 declaration 0x2c8b170
     // DWARF: virtual GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector GetVolcanosEffecting(int iPlotIndex) const;
-    xp2::Type<"GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector"> GetVolcanosEffecting(int iPlotIndex) const override;
+    GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector GetVolcanosEffecting(int iPlotIndex) const override;
     // XP2 declaration 0x2c8b1b0
     // DWARF: virtual Localization::String GetVolcanoName(int iPlotIndex) const;
     Localization::String GetVolcanoName(int iPlotIndex) const override;

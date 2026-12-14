@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/TradeManager/Reflection/Constants1.hpp"
+#include "GameCore/TradeManager/Reflection/Variants1.hpp"
 #include <vector>
 
 namespace Simulation::Components { struct Game; }
@@ -14,11 +16,9 @@ public:
     // XP2 declaration 0x27f9340
     void Initialize(const GameCore::Trade::Manager * pkTradeManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f9350
-    // DWARF: static void Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Constants1 * pkData);
-    static void Fill(const GameCore::Trade::Manager * pkTradeManager, xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> * pkData);
+    static void Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Constants1 * pkData);
     // XP2 declaration 0x27f9360
-    // DWARF: static void Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    static void Fill(const GameCore::Trade::Manager * pkTradeManager, xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> * pkData, bool bOnlyChanged);
+    static void Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged);
     // XP2 declaration 0x27f9370
     void Uninitialize();
     // XP2 declaration 0x27f9380
@@ -52,8 +52,8 @@ public:
     void Bind(Simulation::Components::Game& game) { components = &game; }
 private:
     Simulation::Components::Game* components = nullptr;
-    xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> m_kConstants;  // 0x0
-    xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> m_kVariants;  // 0x1
+    GameCore::TradeManager::Reflection::Constants1 m_kConstants;  // 0x0
+    GameCore::TradeManager::Reflection::Variants1 m_kVariants;  // 0x1
 };
 
 } // namespace GameCore::Cache::Trade

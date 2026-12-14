@@ -9,6 +9,8 @@ namespace GameCore::Interfaces {
 
 class IMapFeatureManager1 : public GameCore::Interfaces::ICvUnknown {
 public:
+    using NamedVolcanoTypesVector = eastl::vector<GameCore::NamedVolcanoTypes, eastl::allocator>;
+
     static ::Types::GUID GetInterfaceId();
     IMapFeatureManager1();
 
@@ -16,7 +18,7 @@ public:
     virtual unsigned int GetNumVolcanoes() const = 0;
     virtual GameCore::NamedVolcanoTypes GetVolcanoTypeAtIndex(unsigned int uiIndex) const = 0;
     virtual GameCore::NamedVolcanoTypes GetVolcanoType(int iPlotIndex) const = 0;
-    virtual xp2::Type<"GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector"> GetVolcanosEffecting(int iPlotIndex) const = 0;
+    virtual NamedVolcanoTypesVector GetVolcanosEffecting(int iPlotIndex) const = 0;
     virtual Localization::String GetVolcanoName(int iPlotIndex) const = 0;
     virtual Localization::String GetVolcanoName(GameCore::NamedVolcanoTypes eVolcano) const = 0;
     virtual GameCore::PlotCoord GetVolcanoLocation(GameCore::NamedVolcanoTypes eVolcano) const = 0;

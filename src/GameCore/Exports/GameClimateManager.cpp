@@ -843,7 +843,7 @@ GameCore::StormID GameClimateManager::GetNextActiveStorm(const GameCore::StormID
 }
 
 // XP2 pending 0x2c87710
-unsigned int GameClimateManager::GetStormPlots(const GameCore::StormID kStorm, xp2::Type<"GameCore::Interfaces::IGameClimateManager1::PlotIndexVector"> & kPlots) const {
+unsigned int GameClimateManager::GetStormPlots(const GameCore::StormID kStorm, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
     /* XP2 assembly
     0x2c87710: push   r15
     0x2c87712: push   r14
@@ -1007,7 +1007,7 @@ GameCore::RandomEventTypes GameClimateManager::GetActiveDroughtTypeAtPlot(int iP
 }
 
 // XP2 pending 0x2c87970
-unsigned int GameClimateManager::GetDroughtPlots(const GameCore::DroughtID kDrought, xp2::Type<"GameCore::Interfaces::IGameClimateManager1::PlotIndexVector"> & kPlots) const {
+unsigned int GameClimateManager::GetDroughtPlots(const GameCore::DroughtID kDrought, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const {
     /* XP2 assembly
     0x2c87970: push   r15
     0x2c87972: push   r14

@@ -42,7 +42,7 @@ public:
     void FillRevealedCache(bool * pkBuffer, unsigned int uiBufferElementSize) const override;
     // XP2 declaration 0x2c91780
     // DWARF: virtual void FillLayerCache(uint uiLayerIndex, GameCore::Interfaces::IPlayerVisibility1::LayerEntryType * pkBuffer, uint uiBufferElementSize) const;
-    void FillLayerCache(unsigned int uiLayerIndex, xp2::Type<"GameCore::Interfaces::IPlayerVisibility1::LayerEntryType"> * pkBuffer, unsigned int uiBufferElementSize) const override;
+    void FillLayerCache(unsigned int uiLayerIndex, GameCore::Interfaces::IPlayerVisibility1::LayerEntryType * pkBuffer, unsigned int uiBufferElementSize) const override;
     // XP2 declaration 0x2c917e0
     int GetLayerValue(unsigned int uiPlotIndex, GameCore::VisibilityLayerTypes eLayer) const override;
 protected:

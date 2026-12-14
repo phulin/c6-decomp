@@ -418,7 +418,6 @@ void buildRequests(bool naval) {
     namespace control = GameCore::AI::Control;
     using enum bt::DataTypes;
     using enum bt::ACTION_STATE;
-    constexpr auto asUnit = xp2::Specialization<"GameCore::AI::Control::UnitRequestContract">{};
     constexpr control::ControlPriority normal{2};
     Fixture f;
     f.config.slots[0].level = Simulation::Religion::minor_level;
@@ -513,8 +512,8 @@ void buildRequests(bool naval) {
     military.AllowUnitConstruction(true);
     if (naval) {
         auto raw = factory.CreateContract(control::ContractType{0});
-        auto probe = raw.As(asUnit)->Initialize(GameCore::UnitTypes{1}, player, tree.GetControlId(),
-                                                 normal, 9, first, false);
+        auto probe = raw.As<control::UnitRequestContract>()->Initialize(
+            GameCore::UnitTypes{1}, player, tree.GetControlId(), normal, 9, first, false);
         auto& tile = f.cities.plots.at(f.map.GetPlotIndex(center));
         tile.city = true;
         tile.valid_domains = 1;
@@ -545,7 +544,7 @@ void buildRequests(bool naval) {
     check(tree.Update(normal) && tree.GetActionState() == BT_RUNNING, "leaf schedules real order");
     const auto id = d.UnitContract;
     auto handle = tree.GetContract(id);
-    const auto* request = std::as_const(handle).As(asUnit);
+    const auto* request = std::as_const(handle).As<control::UnitRequestContract>();
     check(id == (naval ? 4u : 3u) && request && request->GetId() == id && request->GetUnit() == GameCore::UnitTypes{1} &&
           request->GetOwner() == tree.GetControlId() && request->GetPlayer() == GameCore::PlayerTypes{0} &&
           d.ContractOwner == request->GetPlayer() && request->GetPriority() == 2 &&
@@ -600,8 +599,8 @@ void buildRequests(bool naval) {
     handle.Release();
     check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
     auto raw = factory.CreateContract(control::ContractType{0});
-    auto failed = raw.As(asUnit)->Initialize(GameCore::UnitTypes{1}, player, tree.GetControlId(), normal,
-                                             -1, first + 1, false);
+    auto failed = raw.As<control::UnitRequestContract>()->Initialize(
+        GameCore::UnitTypes{1}, player, tree.GetControlId(), normal, -1, first + 1, false);
     raw.Release();
     check(!failed->Validate(city) && failed->GetPresentValue().raw == -256, "required city and negative Q8");
     failed->SetTimeLimit(4);

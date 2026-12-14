@@ -3,7 +3,7 @@
 namespace GameCore::AI::BehaviorTree {
 
 // XP2 pending 0x26e2380
-SharedData<PriorityList<GameCore::UnitTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::UnitTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::UnitTypes>>& NodeDefinition::Get<PriorityList<GameCore::UnitTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e2380: mov    eax,esi
     0x26e2382: shl    rax,0x4
@@ -15,7 +15,7 @@ SharedData<PriorityList<GameCore::UnitTypes>> & NodeDefinition::Get(unsigned int
 }
 
 // XP2 pending 0x26e2460
-SharedData<PriorityList<GameCore::TechTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::TechTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::TechTypes>>& NodeDefinition::Get<PriorityList<GameCore::TechTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e2460: mov    eax,esi
     0x26e2462: shl    rax,0x4
@@ -27,7 +27,7 @@ SharedData<PriorityList<GameCore::TechTypes>> & NodeDefinition::Get(unsigned int
 }
 
 // XP2 pending 0x26e2540
-SharedData<PriorityList<GameCore::BuildingTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::BuildingTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::BuildingTypes>>& NodeDefinition::Get<PriorityList<GameCore::BuildingTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e2540: mov    eax,esi
     0x26e2542: shl    rax,0x4
@@ -39,7 +39,7 @@ SharedData<PriorityList<GameCore::BuildingTypes>> & NodeDefinition::Get(unsigned
 }
 
 // XP2 pending 0x26e2620
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<int>"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"int">) {
+template<> SharedData<int>& NodeDefinition::Get<int>(unsigned int i) {
     /* XP2 assembly
     0x26e2620: mov    eax,esi
     0x26e2622: shl    rax,0x4
@@ -51,7 +51,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<int>"> & NodeDefinition::Get(u
 }
 
 // XP2 pending 0x26e2700
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<bool>"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"bool">) {
+template<> SharedData<bool>& NodeDefinition::Get<bool>(unsigned int i) {
     /* XP2 assembly
     0x26e2700: mov    eax,esi
     0x26e2702: shl    rax,0x4
@@ -63,7 +63,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<bool>"> & NodeDefinition::Get(
 }
 
 // XP2 pending 0x26e27e0
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord>"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"GameCore::PlotCoord">) {
+template<> SharedData<Simulation::PlotCoord>& NodeDefinition::Get<Simulation::PlotCoord>(unsigned int i) {
     /* XP2 assembly
     0x26e27e0: mov    eax,esi
     0x26e27e2: shl    rax,0x4
@@ -75,7 +75,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<GameCore::PlotCoord>"> & NodeD
 }
 
 // XP2 pending 0x26e28c0
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<String::BasicT<String::BasicStringAlloc, ASCII> >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) {
+template<> SharedData<std::string>& NodeDefinition::Get<std::string>(unsigned int i) {
     /* XP2 assembly
     0x26e28c0: mov    eax,esi
     0x26e28c2: shl    rax,0x4
@@ -87,7 +87,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<String::BasicT<String::BasicSt
 }
 
 // XP2 pending 0x26e29a0
-SharedData<PriorityList<GameCore::ImprovementTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::ImprovementTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::ImprovementTypes>>& NodeDefinition::Get<PriorityList<GameCore::ImprovementTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e29a0: mov    eax,esi
     0x26e29a2: shl    rax,0x4
@@ -99,7 +99,7 @@ SharedData<PriorityList<GameCore::ImprovementTypes>> & NodeDefinition::Get(unsig
 }
 
 // XP2 pending 0x26e2a80
-SharedData<PriorityList<unsigned int>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<unsigned int>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<unsigned int>>& NodeDefinition::Get<PriorityList<unsigned int>>(unsigned int i) {
     /* XP2 assembly
     0x26e2a80: mov    eax,esi
     0x26e2a82: shl    rax,0x4
@@ -111,7 +111,7 @@ SharedData<PriorityList<unsigned int>> & NodeDefinition::Get(unsigned int i, xp2
 }
 
 // XP2 pending 0x26e2b60
-xp2::Type<"GameCore::AI::BehaviorTree::SharedData<FixedPointT<8> >"> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"FixedPointT<8>">) {
+template<> SharedData<FixedPointT<8>>& NodeDefinition::Get<FixedPointT<8>>(unsigned int i) {
     /* XP2 assembly
     0x26e2b60: mov    eax,esi
     0x26e2b62: shl    rax,0x4
@@ -123,7 +123,7 @@ xp2::Type<"GameCore::AI::BehaviorTree::SharedData<FixedPointT<8> >"> & NodeDefin
 }
 
 // XP2 pending 0x26e2c40
-SharedData<PriorityList<GameCore::DistrictTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::DistrictTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::DistrictTypes>>& NodeDefinition::Get<PriorityList<GameCore::DistrictTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e2c40: mov    eax,esi
     0x26e2c42: shl    rax,0x4
@@ -135,7 +135,7 @@ SharedData<PriorityList<GameCore::DistrictTypes>> & NodeDefinition::Get(unsigned
 }
 
 // XP2 pending 0x26e2d20
-SharedData<PriorityList<GameCore::CivicTypes>> & NodeDefinition::Get(unsigned int i, xp2::Specialization<"Types::Vector<GameCore::AI::BehaviorTree::BehaviorTreePriority<GameCore::CivicTypes>, Types::LinearAlloc::Default<1, 0> >">) {
+template<> SharedData<PriorityList<GameCore::CivicTypes>>& NodeDefinition::Get<PriorityList<GameCore::CivicTypes>>(unsigned int i) {
     /* XP2 assembly
     0x26e2d20: mov    eax,esi
     0x26e2d22: shl    rax,0x4

@@ -20,10 +20,10 @@ public:
     bool IsPlotWorked(const GameCore::PlotCoord & kLocation) const override;
     // XP2 declaration 0x2c7b1c0
     // DWARF: virtual void FillCache(GameCore::CityCitizens::Reflection::Constants1 * pkData);
-    void FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Constants1"> * pkData) override;
+    void FillCache(GameCore::CityCitizens::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7b1d0
     // DWARF: virtual void FillCache(GameCore::CityCitizens::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    void FillCache(xp2::Type<"GameCore::CityCitizens::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
+    void FillCache(GameCore::CityCitizens::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

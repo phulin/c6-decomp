@@ -29,7 +29,7 @@ std::shared_ptr<Objects::ModifierObject> GetModifierObject(Instance& game, int i
 }
 
 // XP2 pending 0x241d5b0
-void MakeHash(uint64_t & seed, const int & v, unsigned int args, xp2::Specialization<"int, unsigned int">) {
+template<> void MakeHash(uint64_t& seed, const int& v, unsigned int args) {
     /* XP2 assembly
     0x241d5b0: push   rbx
     0x241d5b1: sub    rsp,0x10
@@ -59,7 +59,7 @@ void MakeHash(uint64_t & seed, const int & v, unsigned int args, xp2::Specializa
 }
 
 // XP2 pending 0x242e740
-bool Index_LessThan(const GameCore::Map::Plot::Instance * a, const GameCore::Map::Plot::Instance * b, xp2::Specialization<"GameCore::Map::Plot::Instance">) {
+template<> bool Index_LessThan(const GameCore::Map::Plot::Instance* a, const GameCore::Map::Plot::Instance* b) {
     /* XP2 assembly
     0x242e740: push   rbp
     0x242e741: push   rbx
@@ -90,7 +90,7 @@ bool Index_LessThan(const GameCore::Map::Plot::Instance * a, const GameCore::Map
 }
 
 // XP2 pending 0x242e780
-std::function<void(GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(const std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>> &), std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>> (*convert)(GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes, const std::__1::tuple<GameCore::BeliefTypes, std::__1::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes> > &, std::__1::tuple<GameCore::BeliefTypes, std::__1::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes> > ">) {
+template<> std::function<void(GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>> &), std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>> (*convert)(GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes), const char* szLiteralName) {
     /* XP2 assembly
     0x242e780: push   rbx
     0x242e781: sub    rsp,0x50
@@ -131,7 +131,7 @@ GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCo
 }
 
 // XP2 pending 0x242e9d0
-std::function<void(GameCore::Map::Plot::Instance *, const GameCore::ImprovementInitializationParameters &)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(const GameEffects::ImprovementReference &), GameEffects::ImprovementReference (*convert)(GameCore::Map::Plot::Instance *, const GameCore::ImprovementInitializationParameters &), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, GameCore::Map::Plot::Instance *, const GameCore::ImprovementInitializationParameters &, const GameEffects::ImprovementReference &, GameEffects::ImprovementReference">) {
+template<> std::function<void(GameCore::Map::Plot::Instance *, const GameCore::ImprovementInitializationParameters &)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const ImprovementReference &), ImprovementReference (*convert)(GameCore::Map::Plot::Instance *, const GameCore::ImprovementInitializationParameters &), const char* szLiteralName) {
     /* XP2 assembly
     0x242e9d0: push   rbx
     0x242e9d1: sub    rsp,0x50
@@ -157,7 +157,7 @@ std::function<void(GameCore::Map::Plot::Instance *, const GameCore::ImprovementI
 }
 
 // XP2 pending 0x242eab0
-std::function<void(GameCore::City::Instance *)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(GameCore::City::Instance *const &), GameCore::City::Instance *(*convert)(GameCore::City::Instance *), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, GameCore::City::Instance *, GameCore::City::Instance *const &, GameCore::City::Instance *">) {
+template<> std::function<void(GameCore::City::Instance *)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(GameCore::City::Instance *const &), GameCore::City::Instance *(*convert)(GameCore::City::Instance *), const char* szLiteralName) {
     /* XP2 assembly
     0x242eab0: push   rbx
     0x242eab1: sub    rsp,0x50
@@ -192,7 +192,7 @@ GameEffects::CityReference MakeCityReference(GameCore::City::Instance * c) {
 }
 
 // XP2 pending 0x242ebc0
-std::function<void(GameCore::District::Instance *)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(GameCore::District::Instance *const &), GameCore::District::Instance *(*convert)(GameCore::District::Instance *), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, GameCore::District::Instance *, GameCore::District::Instance *const &, GameCore::District::Instance *">) {
+template<> std::function<void(GameCore::District::Instance *)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(GameCore::District::Instance *const &), GameCore::District::Instance *(*convert)(GameCore::District::Instance *), const char* szLiteralName) {
     /* XP2 assembly
     0x242ebc0: push   rbx
     0x242ebc1: sub    rsp,0x50
@@ -227,7 +227,7 @@ GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instanc
 }
 
 // XP2 pending 0x242f2e0
-std::function<void(GameCore::Unit::Instance *, GameCore::GoodyHutTypes)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(const GameEffects::UnitGoodyHutReference &), GameEffects::UnitGoodyHutReference (*convert)(GameCore::Unit::Instance *, GameCore::GoodyHutTypes), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, GameCore::Unit::Instance *, GameCore::GoodyHutTypes, const GameEffects::UnitGoodyHutReference &, GameEffects::UnitGoodyHutReference">) {
+template<> std::function<void(GameCore::Unit::Instance *, GameCore::GoodyHutTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const UnitGoodyHutReference &), UnitGoodyHutReference (*convert)(GameCore::Unit::Instance *, GameCore::GoodyHutTypes), const char* szLiteralName) {
     /* XP2 assembly
     0x242f2e0: push   rbx
     0x242f2e1: sub    rsp,0x50
@@ -253,7 +253,7 @@ std::function<void(GameCore::Unit::Instance *, GameCore::GoodyHutTypes)> Slot(Ga
 }
 
 // XP2 pending 0x242f3c0
-std::function<void(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(const GameEffects::PlotGoodyHutReference &), GameEffects::PlotGoodyHutReference (*convert)(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes, const GameEffects::PlotGoodyHutReference &, GameEffects::PlotGoodyHutReference">) {
+template<> std::function<void(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const PlotGoodyHutReference &), PlotGoodyHutReference (*convert)(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes), const char* szLiteralName) {
     /* XP2 assembly
     0x242f3c0: push   rbx
     0x242f3c1: sub    rsp,0x50
@@ -279,7 +279,7 @@ std::function<void(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutType
 }
 
 // XP2 pending 0x242f560
-std::function<void(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::AllianceTypes)> Slot(GameEffects::GameEventHandler * object, void (GameEffects::GameEventHandler::*method)(const std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> &), std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> (*convert)(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::AllianceTypes), const char * szLiteralName, xp2::Specialization<"GameEffects::GameEventHandler, void, const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::AllianceTypes, const std::__1::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> &, std::__1::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> ">) {
+template<> std::function<void(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::AllianceTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> &), std::tuple<GameCore::PlayerTypes, GameCore::PlayerTypes, GameCore::AllianceTypes> (*convert)(const GameCore::Player::Instance *, const GameCore::Player::Instance *, GameCore::AllianceTypes), const char* szLiteralName) {
     /* XP2 assembly
     0x242f560: push   rbx
     0x242f561: sub    rsp,0x50
@@ -305,7 +305,7 @@ std::function<void(const GameCore::Player::Instance *, const GameCore::Player::I
 }
 
 // XP2 pending 0x244c010
-void MakeHash(uint64_t & seed, const unsigned int & v, xp2::Specialization<"unsigned int">) {
+template<> void MakeHash(uint64_t& seed, const unsigned int& v) {
     /* XP2 assembly
     0x244c010: push   rbx
     0x244c011: sub    rsp,0x10

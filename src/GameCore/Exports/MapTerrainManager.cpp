@@ -133,7 +133,7 @@ bool MapTerrainManager::GetCoastalLowlandInfo(int iPlotIndex, GameCore::Map::Ref
 }
 
 // XP2 pending 0x2c8bf30
-void MapTerrainManager::GetProtectedPlots(xp2::Type<"GameCore::Interfaces::IMapTerrainManager1::PlotArray"> & kPlots, const GameCore::Player::CityID & kCityID, GameCore::CoastalLowlandTypes eLowlandType) const {
+void MapTerrainManager::GetProtectedPlots(GameCore::Interfaces::IMapTerrainManager1::PlotArray & kPlots, const GameCore::Player::CityID & kCityID, GameCore::CoastalLowlandTypes eLowlandType) const {
     /* XP2 assembly
     0x2c8bf30: push   rbp
     0x2c8bf31: push   r15

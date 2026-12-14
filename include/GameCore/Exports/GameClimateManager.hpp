@@ -78,7 +78,7 @@ public:
     virtual GameCore::StormID GetNextActiveStorm(const GameCore::StormID kID) const;
     // XP2 declaration 0x2c87710
     // DWARF: virtual uint GetStormPlots(const GameCore::StormID kStorm, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const;
-    virtual unsigned int GetStormPlots(const GameCore::StormID kStorm, xp2::Type<"GameCore::Interfaces::IGameClimateManager1::PlotIndexVector"> & kPlots) const;
+    virtual unsigned int GetStormPlots(const GameCore::StormID kStorm, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const;
     // XP2 declaration 0x2c87780
     virtual int GetPreviousStormDistanceFromPlot(int iPlotIndex) const;
     // XP2 declaration 0x2c877c0
@@ -91,7 +91,7 @@ public:
     virtual GameCore::RandomEventTypes GetActiveDroughtTypeAtPlot(int iPlotIndex) const;
     // XP2 declaration 0x2c87970
     // DWARF: virtual uint GetDroughtPlots(const GameCore::DroughtID kDrought, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const;
-    virtual unsigned int GetDroughtPlots(const GameCore::DroughtID kDrought, xp2::Type<"GameCore::Interfaces::IGameClimateManager1::PlotIndexVector"> & kPlots) const;
+    virtual unsigned int GetDroughtPlots(const GameCore::DroughtID kDrought, GameCore::Interfaces::IGameClimateManager1::PlotIndexVector & kPlots) const;
     // XP2 declaration 0x2c879e0
     virtual bool GetStormDataByID(const GameCore::StormID kStorm, GameCore::Interfaces::StormData1 * pStormData) const;
     // XP2 declaration 0x2c87a60

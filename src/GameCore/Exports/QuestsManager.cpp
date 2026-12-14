@@ -45,7 +45,7 @@ bool QuestsManager::HasActiveQuestFromPlayer(GameCore::PlayerTypes eActor, GameC
 }
 
 // XP2 pending 0x2c92ad0
-void QuestsManager::FillCache(xp2::Type<"GameCore::QuestsManager::Reflection::Constants1"> * pkData) {
+void QuestsManager::FillCache(GameCore::QuestsManager::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c92ad0: ret
     */
@@ -53,7 +53,7 @@ void QuestsManager::FillCache(xp2::Type<"GameCore::QuestsManager::Reflection::Co
 }
 
 // XP2 pending 0x2c92ae0
-void QuestsManager::FillCache(xp2::Type<"GameCore::QuestsManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void QuestsManager::FillCache(GameCore::QuestsManager::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c92ae0: ret
     */

@@ -501,7 +501,7 @@ int CityBuildQueue::GetConstructionPlot(GameCore::DistrictTypes eDistrict) const
 }
 
 // XP2 pending 0x2c7aaa0
-void CityBuildQueue::FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Constants1"> * pkData) {
+void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c7aaa0: ret
     */
@@ -509,7 +509,7 @@ void CityBuildQueue::FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::
 }
 
 // XP2 pending 0x2c7aab0
-void CityBuildQueue::FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void CityBuildQueue::FillCache(GameCore::CityBuildQueue::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c7aab0: ret
     */

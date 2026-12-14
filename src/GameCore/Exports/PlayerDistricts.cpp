@@ -110,7 +110,7 @@ GameCore::Interfaces::IDistrict1 * PlayerDistricts::Find(GameCore::IDType id) co
 }
 
 // XP2 pending 0x2c8f3c0
-xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> PlayerDistricts::Begin() const {
+GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistricts::Begin() const {
     /* XP2 assembly
     0x2c8f3c0: push   rax
     0x2c8f3c1: mov    rax,rdi
@@ -135,7 +135,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> 
 }
 
 // XP2 pending 0x2c8f400
-xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> PlayerDistricts::End() const {
+GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistricts::End() const {
     /* XP2 assembly
     0x2c8f400: push   rax
     0x2c8f401: mov    rax,rdi
@@ -160,7 +160,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> 
 }
 
 // XP2 pending 0x2c8f440
-xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> PlayerDistricts::Next(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const {
+GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator PlayerDistricts::Next(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const {
     /* XP2 assembly
     0x2c8f440: push   rbx
     0x2c8f441: sub    rsp,0x10
@@ -189,7 +189,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> 
 }
 
 // XP2 pending 0x2c8f490
-GameCore::Interfaces::IDistrict1 * PlayerDistricts::Get(xp2::Type<"GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator"> kIter) const {
+GameCore::Interfaces::IDistrict1 * PlayerDistricts::Get(GameCore::Interfaces::IPlayerDistricts1::DistrictListConstIterator kIter) const {
     /* XP2 assembly
     0x2c8f490: push   r14
     0x2c8f492: push   rbx

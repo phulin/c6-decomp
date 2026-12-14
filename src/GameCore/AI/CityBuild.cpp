@@ -9396,7 +9396,7 @@ void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore
 }
 
 // XP2 pending 0x200e970
-bool Contract::Execute(GameCore::AI::CultureAi & controller, ::xp2::Specialization<"GameCore::AI::CultureAi">) {
+template<> bool Contract::Execute<CultureAi>(CultureAi& controller) {
     /* XP2 assembly
     0x200e970: xor    eax,eax
     0x200e972: ret
@@ -9405,7 +9405,7 @@ bool Contract::Execute(GameCore::AI::CultureAi & controller, ::xp2::Specializati
 }
 
 // XP2 pending 0x200e980
-bool Contract::Execute(GameCore::AI::Diplomatic & controller, ::xp2::Specialization<"GameCore::AI::Diplomatic">) {
+template<> bool Contract::Execute<Diplomatic>(Diplomatic& controller) {
     /* XP2 assembly
     0x200e980: xor    eax,eax
     0x200e982: ret
@@ -9414,7 +9414,7 @@ bool Contract::Execute(GameCore::AI::Diplomatic & controller, ::xp2::Specializat
 }
 
 // XP2 pending 0x200e990
-bool Contract::Execute(GameCore::AI::Research & controller, ::xp2::Specialization<"GameCore::AI::Research">) {
+template<> bool Contract::Execute<Research>(Research& controller) {
     /* XP2 assembly
     0x200e990: xor    eax,eax
     0x200e992: ret
@@ -9423,7 +9423,7 @@ bool Contract::Execute(GameCore::AI::Research & controller, ::xp2::Specializatio
 }
 
 // XP2 pending 0x200e9a0
-bool Contract::Update(const GameCore::AI::CultureAi & controller, ::xp2::Specialization<"GameCore::AI::CultureAi">) {
+template<> bool Contract::Update<CultureAi>(const CultureAi& controller) {
     /* XP2 assembly
     0x200e9a0: xor    eax,eax
     0x200e9a2: ret
@@ -9432,7 +9432,7 @@ bool Contract::Update(const GameCore::AI::CultureAi & controller, ::xp2::Special
 }
 
 // XP2 pending 0x200e9b0
-bool Contract::Update(const GameCore::AI::Diplomatic & controller, ::xp2::Specialization<"GameCore::AI::Diplomatic">) {
+template<> bool Contract::Update<Diplomatic>(const Diplomatic& controller) {
     /* XP2 assembly
     0x200e9b0: xor    eax,eax
     0x200e9b2: ret
@@ -9441,7 +9441,7 @@ bool Contract::Update(const GameCore::AI::Diplomatic & controller, ::xp2::Specia
 }
 
 // XP2 pending 0x200e9c0
-bool Contract::Update(const GameCore::AI::Research & controller, ::xp2::Specialization<"GameCore::AI::Research">) {
+template<> bool Contract::Update<Research>(const Research& controller) {
     /* XP2 assembly
     0x200e9c0: xor    eax,eax
     0x200e9c2: ret
@@ -9450,7 +9450,7 @@ bool Contract::Update(const GameCore::AI::Research & controller, ::xp2::Speciali
 }
 
 // XP2 pending 0x200e9d0
-bool Contract::Validate(const GameCore::AI::CultureAi & controller, ::xp2::Specialization<"GameCore::AI::CultureAi">) const {
+template<> bool Contract::Validate<CultureAi>(const CultureAi& controller) const {
     /* XP2 assembly
     0x200e9d0: xor    eax,eax
     0x200e9d2: ret
@@ -9459,7 +9459,7 @@ bool Contract::Validate(const GameCore::AI::CultureAi & controller, ::xp2::Speci
 }
 
 // XP2 pending 0x200e9e0
-bool Contract::Validate(const GameCore::AI::Diplomatic & controller, ::xp2::Specialization<"GameCore::AI::Diplomatic">) const {
+template<> bool Contract::Validate<Diplomatic>(const Diplomatic& controller) const {
     /* XP2 assembly
     0x200e9e0: xor    eax,eax
     0x200e9e2: ret
@@ -9468,7 +9468,7 @@ bool Contract::Validate(const GameCore::AI::Diplomatic & controller, ::xp2::Spec
 }
 
 // XP2 pending 0x200e9f0
-bool Contract::Validate(const GameCore::AI::Research & controller, ::xp2::Specialization<"GameCore::AI::Research">) const {
+template<> bool Contract::Validate<Research>(const Research& controller) const {
     /* XP2 assembly
     0x200e9f0: xor    eax,eax
     0x200e9f2: ret
@@ -9477,7 +9477,7 @@ bool Contract::Validate(const GameCore::AI::Research & controller, ::xp2::Specia
 }
 
 // XP2 pending 0x200ea00
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller, ::xp2::Specialization<"GameCore::AI::Research">) const {
+template<> void Contract::LogContract<Research>(GameCore::Interfaces::ILogFile1* log, const Research& controller) const {
     /* XP2 assembly
     0x200ea00: ret
     */
@@ -9485,7 +9485,7 @@ void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore
 }
 
 // XP2 pending 0x200f460
-bool Contract::Execute(GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) {
+template<> bool Contract::Execute<CityBuild>(CityBuild& controller) {
     /* XP2 assembly
     0x200f460: xor    eax,eax
     0x200f462: ret
@@ -9494,7 +9494,7 @@ bool Contract::Execute(GameCore::AI::CityBuild & controller, ::xp2::Specializati
 }
 
 // XP2 pending 0x200f470
-bool Contract::Execute(GameCore::AI::Economic & controller, ::xp2::Specialization<"GameCore::AI::Economic">) {
+template<> bool Contract::Execute<Economic>(Economic& controller) {
     /* XP2 assembly
     0x200f470: xor    eax,eax
     0x200f472: ret
@@ -9503,7 +9503,7 @@ bool Contract::Execute(GameCore::AI::Economic & controller, ::xp2::Specializatio
 }
 
 // XP2 pending 0x200f480
-bool Contract::Execute(GameCore::AI::Religious & controller, ::xp2::Specialization<"GameCore::AI::Religious">) {
+template<> bool Contract::Execute<Religious>(Religious& controller) {
     /* XP2 assembly
     0x200f480: xor    eax,eax
     0x200f482: ret
@@ -9512,7 +9512,7 @@ bool Contract::Execute(GameCore::AI::Religious & controller, ::xp2::Specializati
 }
 
 // XP2 pending 0x200f490
-bool Contract::Update(const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) {
+template<> bool Contract::Update<CityBuild>(const CityBuild& controller) {
     /* XP2 assembly
     0x200f490: xor    eax,eax
     0x200f492: ret
@@ -9521,7 +9521,7 @@ bool Contract::Update(const GameCore::AI::CityBuild & controller, ::xp2::Special
 }
 
 // XP2 pending 0x200f4a0
-bool Contract::Update(const GameCore::AI::Economic & controller, ::xp2::Specialization<"GameCore::AI::Economic">) {
+template<> bool Contract::Update<Economic>(const Economic& controller) {
     /* XP2 assembly
     0x200f4a0: xor    eax,eax
     0x200f4a2: ret
@@ -9530,7 +9530,7 @@ bool Contract::Update(const GameCore::AI::Economic & controller, ::xp2::Speciali
 }
 
 // XP2 pending 0x200f4b0
-bool Contract::Update(const GameCore::AI::Religious & controller, ::xp2::Specialization<"GameCore::AI::Religious">) {
+template<> bool Contract::Update<Religious>(const Religious& controller) {
     /* XP2 assembly
     0x200f4b0: xor    eax,eax
     0x200f4b2: ret
@@ -9539,7 +9539,7 @@ bool Contract::Update(const GameCore::AI::Religious & controller, ::xp2::Special
 }
 
 // XP2 pending 0x200f4c0
-bool Contract::Validate(const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) const {
+template<> bool Contract::Validate<CityBuild>(const CityBuild& controller) const {
     /* XP2 assembly
     0x200f4c0: xor    eax,eax
     0x200f4c2: ret
@@ -9548,7 +9548,7 @@ bool Contract::Validate(const GameCore::AI::CityBuild & controller, ::xp2::Speci
 }
 
 // XP2 pending 0x200f4d0
-bool Contract::Validate(const GameCore::AI::Economic & controller, ::xp2::Specialization<"GameCore::AI::Economic">) const {
+template<> bool Contract::Validate<Economic>(const Economic& controller) const {
     /* XP2 assembly
     0x200f4d0: xor    eax,eax
     0x200f4d2: ret
@@ -9557,7 +9557,7 @@ bool Contract::Validate(const GameCore::AI::Economic & controller, ::xp2::Specia
 }
 
 // XP2 pending 0x200f4e0
-bool Contract::Validate(const GameCore::AI::Religious & controller, ::xp2::Specialization<"GameCore::AI::Religious">) const {
+template<> bool Contract::Validate<Religious>(const Religious& controller) const {
     /* XP2 assembly
     0x200f4e0: xor    eax,eax
     0x200f4e2: ret
@@ -9566,7 +9566,7 @@ bool Contract::Validate(const GameCore::AI::Religious & controller, ::xp2::Speci
 }
 
 // XP2 pending 0x200f4f0
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller, ::xp2::Specialization<"GameCore::AI::CityBuild">) const {
+template<> void Contract::LogContract<CityBuild>(GameCore::Interfaces::ILogFile1* log, const CityBuild& controller) const {
     /* XP2 assembly
     0x200f4f0: ret
     */
@@ -10039,7 +10039,7 @@ void Contract::MarkContractAccepted() {
 }
 
 // XP2 pending 0x20a8da0
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Economic & controller, ::xp2::Specialization<"GameCore::AI::Economic">) const {
+template<> void Contract::LogContract<Economic>(GameCore::Interfaces::ILogFile1* log, const Economic& controller) const {
     /* XP2 assembly
     0x20a8da0: ret
     */
@@ -10047,7 +10047,7 @@ void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore
 }
 
 // XP2 pending 0x217a5c0
-void Contract::LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Religious & controller, ::xp2::Specialization<"GameCore::AI::Religious">) const {
+template<> void Contract::LogContract<Religious>(GameCore::Interfaces::ILogFile1* log, const Religious& controller) const {
     /* XP2 assembly
     0x217a5c0: ret
     */

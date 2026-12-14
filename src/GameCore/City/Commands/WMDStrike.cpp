@@ -520,7 +520,7 @@ bool WMDStrike::UpdatesEndTurnBlockingState() const {
 }
 
 // XP2 pending 0x281fde0
-xp2::Type<"GameCore::City::Commands::WMDStrike::ClassParameters"> * WMDStrike::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+WMDStrike::ClassParameters * WMDStrike::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x281fde0: mov    rax,rsi
     0x281fde3: ret
@@ -529,7 +529,7 @@ xp2::Type<"GameCore::City::Commands::WMDStrike::ClassParameters"> * WMDStrike::E
 }
 
 // XP2 pending 0x281fdf0
-const xp2::Type<"GameCore::City::Commands::WMDStrike::ClassParameters"> * WMDStrike::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+const WMDStrike::ClassParameters * WMDStrike::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
     /* XP2 assembly
     0x281fdf0: mov    rax,rsi
     0x281fdf3: ret

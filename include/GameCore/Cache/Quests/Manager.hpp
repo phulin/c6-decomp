@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/QuestsManager/Reflection/Constants1.hpp"
+#include "GameCore/QuestsManager/Reflection/Variants1.hpp"
 
 namespace GameCore::Cache::Quests {
 
@@ -13,11 +15,9 @@ public:
     // XP2 declaration 0x27f8ce0
     void Initialize(const GameCore::Quests::Manager * pkQuestsManager, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f8cf0
-    // DWARF: static void Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Constants1 * pkData);
-    static void Fill(const GameCore::Quests::Manager * pkQuestsManager, xp2::Type<"GameCore::QuestsManager::Reflection::Constants1"> * pkData);
+    static void Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Constants1 * pkData);
     // XP2 declaration 0x27f8d00
-    // DWARF: static void Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    static void Fill(const GameCore::Quests::Manager * pkQuestsManager, xp2::Type<"GameCore::QuestsManager::Reflection::Variants1"> * pkData, bool bOnlyChanged);
+    static void Fill(const GameCore::Quests::Manager * pkQuestsManager, GameCore::QuestsManager::Reflection::Variants1 * pkData, bool bOnlyChanged);
     // XP2 declaration 0x27f8d10
     void Uninitialize();
     // XP2 declaration 0x27f8d20
@@ -31,8 +31,8 @@ public:
     // XP2 declaration 0x27f8e00
     String::Basic GetActiveQuestReward(GameCore::PlayerTypes eActor, GameCore::PlayerTypes eFromPlayer, GameCore::QuestTypes eQuest) const;
 private:
-    xp2::Type<"GameCore::QuestsManager::Reflection::Constants1"> m_kConstants;  // 0x0
-    xp2::Type<"GameCore::QuestsManager::Reflection::Variants1"> m_kVariants;  // 0x1
+    GameCore::QuestsManager::Reflection::Constants1 m_kConstants;  // 0x0
+    GameCore::QuestsManager::Reflection::Variants1 m_kVariants;  // 0x1
 };
 
 } // namespace GameCore::Cache::Quests

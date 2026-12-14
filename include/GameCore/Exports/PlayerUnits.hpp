@@ -22,16 +22,16 @@ public:
     unsigned int GetSize() const override;
     // XP2 declaration 0x2c912d0
     // DWARF: virtual GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator Begin() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> Begin() const override;
+    GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator Begin() const override;
     // XP2 declaration 0x2c91310
     // DWARF: virtual GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator End() const;
-    xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> End() const override;
+    GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator End() const override;
     // XP2 declaration 0x2c91350
     // DWARF: virtual GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator Next(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const;
-    xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> Next(xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> kIter) const override;
+    GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator Next(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const override;
     // XP2 declaration 0x2c913a0
     // DWARF: virtual GameCore::Interfaces::IUnit1 * Get(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const;
-    GameCore::Interfaces::IUnit1 * Get(xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> kIter) const override;
+    GameCore::Interfaces::IUnit1 * Get(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

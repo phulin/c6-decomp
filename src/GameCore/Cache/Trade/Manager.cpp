@@ -27,7 +27,7 @@ void Manager::Initialize(const GameCore::Trade::Manager * pkTradeManager, bool b
 }
 
 // XP2 pending 0x27f9350
-void Manager::Fill(const GameCore::Trade::Manager * pkTradeManager, xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> * pkData) {
+void Manager::Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x27f9350: ret
     */
@@ -35,7 +35,7 @@ void Manager::Fill(const GameCore::Trade::Manager * pkTradeManager, xp2::Type<"G
 }
 
 // XP2 pending 0x27f9360
-void Manager::Fill(const GameCore::Trade::Manager * pkTradeManager, xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void Manager::Fill(const GameCore::Trade::Manager * pkTradeManager, GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x27f9360: ret
     */

@@ -18,10 +18,10 @@ protected:
 public:
     // XP2 declaration 0x2c7ae10
     // DWARF: virtual void FillCache(GameCore::CityBuildings::Reflection::Constants1 * pkData);
-    void FillCache(xp2::Type<"GameCore::CityBuildings::Reflection::Constants1"> * pkData) override;
+    void FillCache(GameCore::CityBuildings::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7ae20
     // DWARF: virtual void FillCache(GameCore::CityBuildings::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    void FillCache(xp2::Type<"GameCore::CityBuildings::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
+    void FillCache(GameCore::CityBuildings::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
     // XP2 declaration 0x2c7ae30
     unsigned int GetBuildingLocationListSize() const override;
     // XP2 declaration 0x2c7ae60

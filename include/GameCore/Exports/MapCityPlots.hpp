@@ -22,7 +22,7 @@ public:
     GameCore::Player::CityID GetPurchasedByCityID(const GameCore::PlotCoord & kLocation) const override;
     // XP2 declaration 0x2c8acc0
     // DWARF: virtual uint GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore::Interfaces::IMapCityPlots1::CityPlotArray & kOutput) const;
-    unsigned int GetPurchasedPlots(const GameCore::Player::CityID & kID, xp2::Type<"GameCore::Interfaces::IMapCityPlots1::CityPlotArray"> & kOutput) const override;
+    unsigned int GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore::Interfaces::IMapCityPlots1::CityPlotArray & kOutput) const override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

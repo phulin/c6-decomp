@@ -45,10 +45,10 @@ public:
     uint64_t GetPlotRouteConnectivity(GameCore::PlotCoord plotLocation) const override;
     // XP2 declaration 0x2c935e0
     // DWARF: virtual void FillCache(GameCore::TradeManager::Reflection::Constants1 * pkData) const;
-    void FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Constants1"> * pkData) const override;
+    void FillCache(GameCore::TradeManager::Reflection::Constants1 * pkData) const override;
     // XP2 declaration 0x2c935f0
     // DWARF: virtual void FillCache(GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
-    void FillCache(xp2::Type<"GameCore::TradeManager::Reflection::Variants1"> * pkData, bool bOnlyChanged) const override;
+    void FillCache(GameCore::TradeManager::Reflection::Variants1 * pkData, bool bOnlyChanged) const override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

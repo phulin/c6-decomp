@@ -115,7 +115,7 @@ GameCore::Player::CityID MapCityPlots::GetPurchasedByCityID(const GameCore::Plot
 }
 
 // XP2 pending 0x2c8acc0
-unsigned int MapCityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kID, xp2::Type<"GameCore::Interfaces::IMapCityPlots1::CityPlotArray"> & kOutput) const {
+unsigned int MapCityPlots::GetPurchasedPlots(const GameCore::Player::CityID & kID, GameCore::Interfaces::IMapCityPlots1::CityPlotArray & kOutput) const {
     /* XP2 assembly
     0x2c8acc0: mov    rax,QWORD PTR [rdi+0x8]
     0x2c8acc4: test   rax,rax

@@ -792,10 +792,9 @@ void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Gam
     if (player.GetAiControlManager().human) return;
     auto& d = data.get<BuildFromCityData>();
     if (!d.MakeContract) return;
-    constexpr xp2::Specialization<"GameCore::AI::Control::UnitRequestContract"> asUnit{};
-    if (currentTree.GetContract(d.UnitContract).As(asUnit)) return;
+    if (currentTree.GetContract(d.UnitContract).As<Control::UnitRequestContract>()) return;
     auto handle = manager.controlFactory->CreateContract(Control::ContractType{0});
-    auto* request = handle.As(asUnit);
+    auto* request = handle.As<Control::UnitRequestContract>();
     if (!request) return;
     const int value = d.PresentValue.Get() ? *d.PresentValue.Get() : 0;
     const auto priority = d.ContractPriority.Get() ? Control::ControlPriority(*d.ContractPriority.Get())

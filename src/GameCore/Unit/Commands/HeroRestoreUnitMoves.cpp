@@ -111,7 +111,7 @@ bool HeroRestoreUnitMoves::MakeRequests(const GameCore::PlotCoord & kLocation, G
 }
 
 // XP2 pending 0x2d89d60
-const xp2::Type<"GameCore::Unit::Commands::HeroRestoreUnitMoves::ClassParameters"> * HeroRestoreUnitMoves::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+const HeroRestoreUnitMoves::ClassParameters * HeroRestoreUnitMoves::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d89d60: mov    rax,QWORD PTR [rdi]
     0x2d89d63: ret
@@ -120,7 +120,7 @@ const xp2::Type<"GameCore::Unit::Commands::HeroRestoreUnitMoves::ClassParameters
 }
 
 // XP2 pending 0x2d89d70
-xp2::Type<"GameCore::Unit::Commands::HeroRestoreUnitMoves::ClassParameters"> * HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+HeroRestoreUnitMoves::ClassParameters * HeroRestoreUnitMoves::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d89d70: mov    rax,QWORD PTR [rdi]
     0x2d89d73: ret

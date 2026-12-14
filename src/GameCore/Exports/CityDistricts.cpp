@@ -128,7 +128,7 @@ GameCore::DistrictTypes CityDistricts::GetDistrictAt(int plotid, bool bMustBeCom
 }
 
 // XP2 pending 0x2c7b980
-void CityDistricts::FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Constants1"> * pkData) {
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c7b980: ret
     */
@@ -136,7 +136,7 @@ void CityDistricts::FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Co
 }
 
 // XP2 pending 0x2c7b990
-void CityDistricts::FillCache(xp2::Type<"GameCore::CityDistricts::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void CityDistricts::FillCache(GameCore::CityDistricts::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c7b990: ret
     */

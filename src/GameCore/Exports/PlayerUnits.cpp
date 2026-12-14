@@ -110,7 +110,7 @@ unsigned int PlayerUnits::GetSize() const {
 }
 
 // XP2 pending 0x2c912d0
-xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUnits::Begin() const {
+GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator PlayerUnits::Begin() const {
     /* XP2 assembly
     0x2c912d0: push   rax
     0x2c912d1: mov    rax,rdi
@@ -135,7 +135,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUn
 }
 
 // XP2 pending 0x2c91310
-xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUnits::End() const {
+GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator PlayerUnits::End() const {
     /* XP2 assembly
     0x2c91310: push   rax
     0x2c91311: mov    rax,rdi
@@ -160,7 +160,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUn
 }
 
 // XP2 pending 0x2c91350
-xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUnits::Next(xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> kIter) const {
+GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator PlayerUnits::Next(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const {
     /* XP2 assembly
     0x2c91350: push   rbx
     0x2c91351: sub    rsp,0x10
@@ -189,7 +189,7 @@ xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> PlayerUn
 }
 
 // XP2 pending 0x2c913a0
-GameCore::Interfaces::IUnit1 * PlayerUnits::Get(xp2::Type<"GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator"> kIter) const {
+GameCore::Interfaces::IUnit1 * PlayerUnits::Get(GameCore::Interfaces::IPlayerUnits1::UnitListConstIterator kIter) const {
     /* XP2 assembly
     0x2c913a0: push   r14
     0x2c913a2: push   rbx

@@ -40,7 +40,7 @@ void CityBuildings::Destroy() {
 }
 
 // XP2 pending 0x2c7ae10
-void CityBuildings::FillCache(xp2::Type<"GameCore::CityBuildings::Reflection::Constants1"> * pkData) {
+void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Constants1 * pkData) {
     /* XP2 assembly
     0x2c7ae10: ret
     */
@@ -48,7 +48,7 @@ void CityBuildings::FillCache(xp2::Type<"GameCore::CityBuildings::Reflection::Co
 }
 
 // XP2 pending 0x2c7ae20
-void CityBuildings::FillCache(xp2::Type<"GameCore::CityBuildings::Reflection::Variants1"> * pkData, bool bOnlyChanged) {
+void CityBuildings::FillCache(GameCore::CityBuildings::Reflection::Variants1 * pkData, bool bOnlyChanged) {
     /* XP2 assembly
     0x2c7ae20: ret
     */

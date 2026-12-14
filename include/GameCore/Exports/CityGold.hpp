@@ -24,10 +24,10 @@ public:
     bool CanPlaceUnit(unsigned int unitHash) override;
     // XP2 declaration 0x2c7bc20
     // DWARF: virtual void FillCache(GameCore::CityGold::Reflection::Constants1 * pkData);
-    void FillCache(xp2::Type<"GameCore::CityGold::Reflection::Constants1"> * pkData) override;
+    void FillCache(GameCore::CityGold::Reflection::Constants1 * pkData) override;
     // XP2 declaration 0x2c7bc30
     // DWARF: virtual void FillCache(GameCore::CityGold::Reflection::Variants1 * pkData, bool bOnlyChanged);
-    void FillCache(xp2::Type<"GameCore::CityGold::Reflection::Variants1"> * pkData, bool bOnlyChanged) override;
+    void FillCache(GameCore::CityGold::Reflection::Variants1 * pkData, bool bOnlyChanged) override;
 protected:
     unsigned int IncrementReference();
     unsigned int DecrementReference();

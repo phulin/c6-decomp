@@ -168,7 +168,7 @@ bool HeroNavalGoldRaid::MakeRequests(const GameCore::PlotCoord & kLocation, Game
 }
 
 // XP2 pending 0x2d88a80
-const xp2::Type<"GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters"> * HeroNavalGoldRaid::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+const HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d88a80: mov    rax,QWORD PTR [rdi]
     0x2d88a83: ret
@@ -177,7 +177,7 @@ const xp2::Type<"GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters"> 
 }
 
 // XP2 pending 0x2d88a90
-xp2::Type<"GameCore::Unit::Commands::HeroNavalGoldRaid::ClassParameters"> * HeroNavalGoldRaid::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+HeroNavalGoldRaid::ClassParameters * HeroNavalGoldRaid::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d88a90: mov    rax,QWORD PTR [rdi]
     0x2d88a93: ret

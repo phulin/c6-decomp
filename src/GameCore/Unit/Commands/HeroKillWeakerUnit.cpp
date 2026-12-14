@@ -125,7 +125,7 @@ bool HeroKillWeakerUnit::MakeRequests(const GameCore::PlotCoord & kLocation, Gam
 }
 
 // XP2 pending 0x2d87ec0
-const xp2::Type<"GameCore::Unit::Commands::HeroKillWeakerUnit::ClassParameters"> * HeroKillWeakerUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
+const HeroKillWeakerUnit::ClassParameters * HeroKillWeakerUnit::GetParameters(const GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d87ec0: mov    rax,QWORD PTR [rdi]
     0x2d87ec3: ret
@@ -134,7 +134,7 @@ const xp2::Type<"GameCore::Unit::Commands::HeroKillWeakerUnit::ClassParameters">
 }
 
 // XP2 pending 0x2d87ed0
-xp2::Type<"GameCore::Unit::Commands::HeroKillWeakerUnit::ClassParameters"> * HeroKillWeakerUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
+HeroKillWeakerUnit::ClassParameters * HeroKillWeakerUnit::EditParameters(GameCore::SharedParameters::InstanceRef pkParameters) {
     /* XP2 assembly
     0x2d87ed0: mov    rax,QWORD PTR [rdi]
     0x2d87ed3: ret

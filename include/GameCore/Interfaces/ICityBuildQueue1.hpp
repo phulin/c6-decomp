@@ -3,6 +3,11 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Interfaces/ICvUnknown.hpp"
 
+namespace GameCore::CityBuildQueue::Reflection {
+struct Constants1;
+struct Variants1;
+}
+
 namespace GameCore::Interfaces {
 
 class ICityBuildQueue1 : public GameCore::Interfaces::ICvUnknown {
@@ -25,8 +30,8 @@ public:
     virtual int GetConstructionPlot(GameCore::HashID eProductionHash) const = 0;
     virtual int GetConstructionPlot(GameCore::BuildingTypes eBuilding) const = 0;
     virtual int GetConstructionPlot(GameCore::DistrictTypes eDistrict) const = 0;
-    virtual void FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Constants1"> * pkData) = 0;
-    virtual void FillCache(xp2::Type<"GameCore::CityBuildQueue::Reflection::Variants1"> * pkData, bool bOnlyChanged) = 0;
+    virtual void FillCache(GameCore::CityBuildQueue::Reflection::Constants1 * pkData) = 0;
+    virtual void FillCache(GameCore::CityBuildQueue::Reflection::Variants1 * pkData, bool bOnlyChanged) = 0;
     virtual unsigned int GetConstructionLocationListSize() const = 0;
     virtual unsigned int GetConstructionLocationList(short * pkBuffer, unsigned int uiBufferSize) const = 0;
     virtual int GetPercentComplete(GameCore::HashID eProductionHash) const = 0;

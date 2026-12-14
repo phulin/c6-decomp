@@ -1,6 +1,8 @@
 #include "GameCore/Exports/MapFeatureManager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 
+#include <EASTL/vector.h>
+
 namespace GameCore::Exports {
 
 // Linux XP2 RVA 0x2c8af90
@@ -126,7 +128,7 @@ GameCore::NamedVolcanoTypes MapFeatureManager::GetVolcanoType(int iPlotIndex) co
 }
 
 // XP2 pending 0x2c8b170
-xp2::Type<"GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector"> MapFeatureManager::GetVolcanosEffecting(int iPlotIndex) const {
+GameCore::Interfaces::IMapFeatureManager1::NamedVolcanoTypesVector MapFeatureManager::GetVolcanosEffecting(int iPlotIndex) const {
     /* XP2 assembly
     0x2c8b170: push   rbx
     0x2c8b171: mov    rax,rsi
