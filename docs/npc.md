@@ -89,12 +89,24 @@ Recruitment checks unclaimed units, then sorted offers from other controllers.
 A failed first pass retains the missing tags even if the second pass also
 fails. With no controlled units, the tribe receives those tags in melee,
 ranged, siege and support order. With controlled units, the node succeeds
-and leaves prior spawn requests intact. Trees with a military operation
-still require the pending operation lookup and team assignment. The
-[computed checks](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp)
-cover configured trees without an operation, including controller offers
-and a subsequent due spawn attempt. These paths consume no RNG draws.
-No live or archived output comparison was made.
+and leaves prior spawn requests intact. When the player's military component
+resolves the tree's operation ID, the node assigns units to team zero in
+controller order. The caller still supplies the operation and its teams.
+
+Assignment rejects a missing tree controller or an out-of-range team.
+For team zero, a unit already on any team succeeds without changing its
+controller. Other successful assignments set the tree controller before
+adding the ID to the selected team's member and new-member lists. Emergency
+readiness also accepts a team with a unit fewer than four tiles from its
+target. It uses the player's active roster and the game map.
+
+The [tree checks](../tests/GameCore/AI/BehaviorTree/BehaviorTree.cpp) cover
+operation lookup, controller offers, team assignment and a subsequent due
+spawn attempt. The [team checks](../tests/GameCore/AI/Operation/Operation.cpp)
+exercise duplicate IDs, wrapped distance and tree cleanup. Run
+`python3 -B tools/operation_team_lifetimes.py` to compare member operations
+and caller probes with XP2 assembly and DWARF. These are computed checks.
+No live or archived turn comparison was made.
 
 ## Free Cities
 
