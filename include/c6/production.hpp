@@ -358,7 +358,7 @@ struct UnitBuildingPrerequisite {
 struct SavedText {
     struct Argument;
     std::string key{};
-    std::vector<Argument> arguments{};
+    std::vector<Argument> arguments;
 };
 
 struct SavedText::Argument {
