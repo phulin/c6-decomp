@@ -32,6 +32,7 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/District/Pillage.hpp"
 
@@ -7134,70 +7135,21 @@ void Districts::Destruct() {
     ::xp2::unimplemented(0x2ae08f0);
 }
 
-// XP2 pending 0x2ae1960
-int Districts::GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const {
-    /* XP2 assembly
-    0x2ae1960: push   rbp
-    0x2ae1961: push   r15
-    0x2ae1963: push   r14
-    0x2ae1965: push   r13
-    0x2ae1967: push   r12
-    0x2ae1969: push   rbx
-    0x2ae196a: push   rax
-    0x2ae196b: mov    r15,rcx
-    0x2ae196e: mov    r13d,edx
-    0x2ae1971: mov    r14,rsi
-    0x2ae1974: mov    rbx,rdi
-    0x2ae1977: mov    rdi,r15
-    0x2ae197a: call   1fb8ff8 <GameCore::Map::Plot::Instance::GetImprovementType() const@plt>
-    0x2ae197f: mov    r12d,eax
-    0x2ae1982: mov    DWORD PTR [r14],0xffffffff
-    0x2ae1989: add    rbx,0x218
-    0x2ae1990: mov    rdi,rbx
-    0x2ae1993: call   1e06580 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::begin() const@plt>
-    0x2ae1998: mov    rbp,rax
-    0x2ae199b: mov    rdi,rbx
-    0x2ae199e: call   1e831d0 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::end() const@plt>
-    0x2ae19a3: cmp    rbp,rax
-    0x2ae19a6: je     2ae19f5
-    0x2ae19a8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2ae19b0: cmp    DWORD PTR [rbp+0x0],r13d
-    0x2ae19b4: jne    2ae19e4
-    0x2ae19b6: cmp    BYTE PTR [rbp+0xd],0x0
-    0x2ae19ba: je     2ae19c2
-    0x2ae19bc: cmp    r12d,DWORD PTR [rbp+0x10]
-    0x2ae19c0: jne    2ae19e4
-    0x2ae19c2: cmp    BYTE PTR [rbp+0xc],0x0
-    0x2ae19c6: je     2ae19d7
-    0x2ae19c8: mov    rax,QWORD PTR [r15]
-    0x2ae19cb: mov    rdi,r15
-    0x2ae19ce: call   QWORD PTR [rax+0x30]
-    0x2ae19d1: test   eax,eax
-    0x2ae19d3: jg     2ae19dc
-    0x2ae19d5: jmp    2ae19e4
-    0x2ae19d7: mov    eax,0x1
-    0x2ae19dc: imul   eax,DWORD PTR [rbp+0x8]
-    0x2ae19e0: test   eax,eax
-    0x2ae19e2: jg     2ae1a06
-    0x2ae19e4: add    rbp,0x14
-    0x2ae19e8: mov    rdi,rbx
-    0x2ae19eb: call   1e831d0 <eastl::vector<GameCore::Player::DistrictCreateYield, eastl::allocator>::end() const@plt>
-    0x2ae19f0: cmp    rbp,rax
-    0x2ae19f3: jne    2ae19b0
-    0x2ae19f5: xor    eax,eax
-    0x2ae19f7: add    rsp,0x8
-    0x2ae19fb: pop    rbx
-    0x2ae19fc: pop    r12
-    0x2ae19fe: pop    r13
-    0x2ae1a00: pop    r14
-    0x2ae1a02: pop    r15
-    0x2ae1a04: pop    rbp
-    0x2ae1a05: ret
-    0x2ae1a06: mov    ecx,DWORD PTR [rbp+0x4]
-    0x2ae1a09: mov    DWORD PTR [r14],ecx
-    0x2ae1a0c: jmp    2ae19f7
-    */
-    ::xp2::unimplemented(0x2ae1960);
+// Linux XP2 RVA 0x2ae1960
+int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district, const Map::Plot::Instance* plot) const {
+    const auto improvement = plot->tile().GetImprovementType();
+    yield = YieldTypes{-1};
+    for (const auto& row : creation_yields) {
+        if (row.district != static_cast<int>(district) ||
+            (row.require_improvement && row.improvement != improvement)) continue;
+        const int scale = row.per_appeal ? plot->terrain.world.build.yields.GetAppeal(plot->plot) : 1;
+        if (scale <= 0) continue;
+        const int amount = static_cast<int>(std::int64_t{scale} * row.amount);
+        if (amount <= 0) continue;
+        yield = YieldTypes{row.yield};
+        return amount;
+    }
+    return 0;
 }
 
 // XP2 pending 0x2ae21f0

@@ -3799,7 +3799,6 @@ int main() {
 // XP2 test 0x2824260 Operation::toString
 
 // XP2 test 0x2ae08f0 Districts::~Districts
-// XP2 test 0x2ae1960 Districts::GetDistrictCreationYield
 // XP2 test 0x2ae21f0 Districts::toString
 
 // XP2 test 0x290dfa0 Repository::~Repository

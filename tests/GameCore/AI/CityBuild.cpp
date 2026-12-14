@@ -1783,6 +1783,61 @@ void districtValues() {
     evaluator.Execute(0);
     check(ai.DistrictValue(1, site) == invalid_value && !ai.plots[1].can_build_district && !f.gameplay.calls,
           "completed district invalidates the former bid");
+
+    tile.district = nullptr;
+    f.zoning.districts.pop_back();
+    auto& districts = f.zone_player;
+    owner.districts = &districts;
+    GameCore::YieldTypes yield{1};
+    check(!districts.GetDistrictCreationYield(yield, type, &plot) && yield == GameCore::YieldTypes{-1},
+          "empty creation list clears the output yield");
+    districts.AddDistrictCreateYield(1, 0, 20, false, false, -1);
+    districts.AddDistrictCreateYield(1, 1, 20, false, true, 1);
+    districts.AddDistrictCreateYield(1, 1, -5, true, false, -1);
+    districts.AddDistrictCreateYield(1, 1, 0, false, false, -1);
+    districts.AddDistrictCreateYield(1, 1, 0x40000000, true, true, 0);
+    districts.AddDistrictCreateYield(2, 1, 3, true, true, 0);
+    tile.improvement = 0;
+    tile.appeal = -2;
+    yield = GameCore::YieldTypes{0};
+    check(!districts.GetDistrictCreationYield(yield, type, &plot) && yield == GameCore::YieldTypes{-1},
+          "negative appeal skips even negative amounts after district and improvement filtering");
+    districts.AddDistrictCreateYield(0, 1, 17, false, false, 1);
+    tile.appeal = 0;
+    check(districts.GetDistrictCreationYield(yield, type, &plot) == 17 && yield == GameCore::YieldTypes{0},
+          "zero appeal skips scaled grants and leaves unconditional grants eligible");
+    tile.appeal = 2;
+    check(districts.GetDistrictCreationYield(yield, type, &plot) == 6 && yield == GameCore::YieldTypes{2},
+          "signed 32-bit overflow is skipped and the first positive product wins");
+
+    append(GetYieldDefinitions()).SetDefaultValue(1.5f);
+    append(GetImprovementDefinitions());
+    auto improvementWeight = std::make_unique<GameCore::Definition::PseudoYield>();
+    improvementWeight->SetCollectionIndex(GetPseudoYieldDefinitions().GetCount());
+    improvementWeight->SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
+    improvementWeight->SetDefaultValue(1.0f);
+    const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions()).push_back(std::move(improvementWeight));
+    GlobalAi::ImprovementModifiers improvementModifiers;
+    improvementModifiers.emplace_back();
+    global.m_improvementModifiers = &improvementModifiers;
+    // Seventeen periods of district income less the displaced improvement, plus six units at 1.5.
+    check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw == (34 - 17 + 9) * 256,
+          "intact improvement replacement includes a single normalized creation yield");
+    const auto discounted = ValueManager::NetValue(type, FixedPointT<8>{2}, 2, 21, &plot, f.record);
+    tile.pillaged = true;
+    check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw == 34 * 256,
+          "pillaged improvement skips both displacement and creation yield");
+    tile.pillaged = false;
+    tile.improvement = -1;
+    check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw == 34 * 256,
+          "unimproved plot skips even unconditional creation yields");
+    tile.improvement = 0;
+    districts.RemoveDistrictCreateYield(2, 1);
+    districts.RemoveDistrictCreateYield(0, 1);
+    const auto baseline = ValueManager::NetValue(type, FixedPointT<8>{2}, 2, 21, &plot, f.record);
+    check(baseline.raw != invalid_value && discounted.raw == baseline.raw + 9 * 248 &&
+          tile.improvement == 0 && !f.gameplay.calls, "one-time bonus discounted at start without a grant or RNG");
+    global.m_improvementModifiers = nullptr;
 }
 
 void recommendationOrder(Fixture& f) {

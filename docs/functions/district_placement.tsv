@@ -60,6 +60,7 @@ rva	implementation	test	status	limits
 0x2a5a6a0	GameCore::Player::Districts::IsCityProductionBanned	tests/GameCore/City/Districts.cpp public_admission	implemented	Resolved district production ban list.
 0x2ae1800	GameCore::Player::Districts::AddDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Appends duplicates.
 0x2ae18a0	GameCore::Player::Districts::RemoveDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	First match only.
+0x2ae1960	GameCore::Player::Districts::GetDistrictCreationYield	tests/GameCore/AI/CityBuild.cpp districtValues	implemented	Live plot and registered creation rows. XP2 virtual slot 6 reads appeal. First positive signed 32-bit product sets the yield, otherwise zero and NO_YIELD. No grants.
 0x2ae1a10	GameCore::Player::Districts::AwardDistrictCreateYield	tests/GameCore/City/Districts.cpp creation_yields	implemented	Supplied player GrantYield. Observer text omitted.
 0x2ae2100	GameCore::Player::Districts::GetDistrictCannotBeBuiltAdjacentToCity	tests/GameCore/City/Districts.cpp modifiers	implemented	-
 0x2ae2130	GameCore::Player::Districts::HasAnyRequiredFeatures	tests/GameCore/City/Districts.cpp modifiers	implemented	Initialized feature counts.

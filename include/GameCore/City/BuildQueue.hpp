@@ -1101,6 +1101,7 @@ struct Districts {
     void AddDistrictCreateYield(std::int32_t yield, std::int32_t district, std::int32_t amount,
         bool per_appeal, bool require_improvement, std::int32_t improvement);
     void RemoveDistrictCreateYield(std::int32_t yield, std::int32_t district);
+    [[nodiscard]] int GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district, const Map::Plot::Instance* plot) const;
     void AwardDistrictCreateYield(std::int32_t district, std::int32_t improvement,
         const GameCore::Map::IInstance::Plot&, const GameCore::Map::Improvement::Yields&) const;
     [[nodiscard]] bool IsCityProductionBanned(std::int32_t district) const;
@@ -1126,8 +1127,6 @@ struct Districts {
 public:
     // XP2 declaration 0x2ae08f0
     void Destruct();
-    // XP2 declaration 0x2ae1960
-    int GetDistrictCreationYield(GameCore::YieldTypes & eYield, GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * pkPlot) const;
     // XP2 declaration 0x2ae21f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

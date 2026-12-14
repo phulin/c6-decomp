@@ -11633,13 +11633,21 @@ FixedPointT<8> ValueManager::NetValue(GameCore::DistrictTypes district, FixedPoi
     }
     FixedPointT<8> net{};
     if (tile.GetImprovementType() != -1 && !tile.IsImprovementPillaged()) {
-        const auto* work = city.queue.effects.districts;
-        if (!work || !work->player.creation_yields.empty()) return invalid;
         AiMapChanges lostChanges;
         const auto lost = Value(ImprovementTypes{tile.GetImprovementType()}, discountRate, startTurn, endTurn,
                                 plot, city, lostChanges);
         if (lost == invalid) return invalid;
         net.SetRaw(multiply(lost.GetRaw(), -1));
+        const auto& player = plot->terrain.world.build.game.grants.game.players.at(city.GetOwner());
+        const auto* districts = player.GetDistricts();
+        if (!districts) return invalid;
+        YieldTypes yield{-1};
+        const int amount = districts->GetDistrictCreationYield(yield, district, plot);
+        if (amount > 0 && yield != YieldTypes{-1}) {
+            if (!Definitions::GetYieldDefinitions().At(static_cast<unsigned>(yield))) return invalid;
+            const auto bonus = NormalizeYields(FixedPointT<8>{amount}, yield, nullptr);
+            net.SetRaw(add(net.GetRaw(), DiscountFixedAmount(bonus, discountRate, startTurn).GetRaw()));
+        }
     }
     bool repair = false;
     if (tile.GetDistrictType() == type) {
