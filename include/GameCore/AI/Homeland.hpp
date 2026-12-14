@@ -85,7 +85,6 @@ private:
     void PlotMissionaryMoves();
     // XP2 declaration 0x21377e0
     void PlotPlunderTraderMoves();
-    // XP2 declaration 0x2137b80
     void PlotPromotionMoves();
     // XP2 declaration 0x2138010
     void PlotReligiousCombatMoves();

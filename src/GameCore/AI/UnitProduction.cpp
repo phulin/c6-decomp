@@ -1842,61 +1842,11 @@ GameCore::FixedPoint UnitProduction::GetUnitEfficiencyAgainstEnemy(GameCore::Uni
     xp2::unimplemented(0x21bf8c0);
 }
 
-// XP2 pending 0x21bf970
+// Linux XP2 RVA 0x21bf970
 GameCore::FixedPoint UnitProduction::GetUnitEfficiency(GameCore::UnitTypes unit) const {
-    /* XP2 assembly
-    0x21bf970: push   r15
-    0x21bf972: push   r14
-    0x21bf974: push   r13
-    0x21bf976: push   r12
-    0x21bf978: push   rbx
-    0x21bf979: sub    rsp,0x10
-    0x21bf97d: mov    r15,rsi
-    0x21bf980: mov    r14,rdi
-    0x21bf983: mov    DWORD PTR [rsp+0x4],edx
-    0x21bf987: add    r15,0x10
-    0x21bf98b: mov    rdi,r15
-    0x21bf98e: call   1f8e780 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x21bf993: mov    rbx,rax
-    0x21bf996: mov    rdi,r15
-    0x21bf999: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf99e: mov    r12,rax
-    0x21bf9a1: lea    rax,[rsp+0x4]
-    0x21bf9a6: mov    QWORD PTR [rsp+0x8],rax
-    0x21bf9ab: cmp    rbx,r12
-    0x21bf9ae: je     21bf9db
-    0x21bf9b0: lea    r13,[rsp+0x8]
-    0x21bf9b5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21bf9c0: mov    rdi,r13
-    0x21bf9c3: mov    rsi,rbx
-    0x21bf9c6: call   21c0ed0 <GameCore::AI::UnitProduction::GetUnitEfficiency(GameCore::UnitTypes) const::$_8::operator()(GameCore::AI::UnitEfficiencyInfo const&) const>
-    0x21bf9cb: test   al,al
-    0x21bf9cd: jne    21bf9db
-    0x21bf9cf: add    rbx,0x168
-    0x21bf9d6: cmp    r12,rbx
-    0x21bf9d9: jne    21bf9c0
-    0x21bf9db: mov    rdi,r15
-    0x21bf9de: call   1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21bf9e3: cmp    rbx,rax
-    0x21bf9e6: je     21bf9fc
-    0x21bf9e8: add    rbx,0x160
-    0x21bf9ef: mov    rdi,r14
-    0x21bf9f2: mov    rsi,rbx
-    0x21bf9f5: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21bf9fa: jmp    21bfa07
-    0x21bf9fc: xorps  xmm0,xmm0
-    0x21bf9ff: mov    rdi,r14
-    0x21bfa02: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x21bfa07: mov    rax,r14
-    0x21bfa0a: add    rsp,0x10
-    0x21bfa0e: pop    rbx
-    0x21bfa0f: pop    r12
-    0x21bfa11: pop    r13
-    0x21bfa13: pop    r14
-    0x21bfa15: pop    r15
-    0x21bfa17: ret
-    */
-    xp2::unimplemented(0x21bf970);
+    for (const auto& row : m_offenseUnits)
+        if (row.UnitType == unit) return row.RawEfficiency;
+    return FixedPoint{0.0f};
 }
 
 // XP2 pending 0x21bfa20

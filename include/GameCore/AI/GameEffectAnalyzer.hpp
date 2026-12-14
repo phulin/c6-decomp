@@ -8,11 +8,8 @@ namespace GameCore::AI {
 
 class GameEffectAnalyzer {
 public:
-    // XP2 declaration 0x20e4650
     GameEffectAnalyzer();
-    // XP2 declaration 0x20e7c20
     ~GameEffectAnalyzer();
-    // XP2 declaration 0x20e7d60
     bool InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer);
     static bool SupportsOwnerAmenity(const ModifierAnalyzer& analyzer);
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);

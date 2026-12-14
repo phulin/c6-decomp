@@ -4883,7 +4883,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x203a910 GlobalAi::GetPoliciesHandler
 // XP2 test 0x203a920 GlobalAi::GetResolutionHandler
 // XP2 test 0x203a930 GlobalAi::GetDiscussionHandler
-// XP2 test 0x203af60 GlobalAi::GetEffectAnalyzer
 // XP2 test 0x206e310 GlobalAi::GetAllianceHandler
 // XP2 test 0x206e320 GlobalAi::GetDiploActionHandler
 // XP2 test 0x208e540 GlobalAi::GetDiplomaticActionEvaluators

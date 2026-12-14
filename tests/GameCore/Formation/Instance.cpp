@@ -31,6 +31,21 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 
+#include "Database/Sqlite.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+
+extern "C" {
+int sqlite3_open(const char*, sqlite3**);
+int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
+int sqlite3_close(sqlite3*);
+}
+
 #include <array>
 #include <stdexcept>
 
@@ -888,6 +903,152 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     f.game.map_instance = nullptr;
 }
 
+void promotionMoves(Test::DefinitionContext& definitions) {
+    namespace AI = GameCore::AI;
+    using GameCore::Context::Globals;
+    using GameCore::UnitPromotionTypes;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.processor.players[0].valid = true;
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    AI::GrandStrategic strategy;
+    strategy.bind(player);
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    f.grants.experience = f.military.experience;
+    auto& xp = f.xp(unit);
+    control.trackUpgrade(unit);
+    ops::MoveServices movement{f.roster, f};
+    a.operations.moves = &movement;
+    auto& context = f.contexts.at(id);
+    context.player_human = context.unit_human = false;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "promotion database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto& connection = definitions.context.m_pGameplayDatabase;
+    connection = std::make_unique<Database::SQLiteConnection>(raw);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE Types(Type, Hash);
+        CREATE TABLE DynamicModifiers(ModifierType, CollectionType, EffectType);
+        CREATE TABLE Modifiers(ModifierId, ModifierType, RunOnce, Permanent, NewOnly, Repeatable,
+                               OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit);
+        CREATE TABLE ModifierArguments(ModifierId, Name, Value, Type, Extra, SecondExtra);
+        CREATE TABLE UnitPromotionModifiers(UnitPromotionType, ModifierId);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS','COLLECTION_OWNER','EFFECT_GRANT_AIR_SLOTS');
+        INSERT INTO Modifiers VALUES ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS',0,0,0,0,NULL,NULL,0,0);
+        INSERT INTO UnitPromotionModifiers VALUES ('PROMOTION_FLIGHT_DECK','FLIGHT_DECK_BONUS_AIRCRAFT_SLOT');
+    )", nullptr, nullptr, nullptr), "promotion catalog tables");
+    for (auto name : {"MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS", "COLLECTION_OWNER", "EFFECT_GRANT_AIR_SLOTS"}) {
+        auto insert = std::unique_ptr<Database::IDatabaseQuery1>(connection->Query("INSERT INTO Types VALUES (?, ?)", -1));
+        check(insert && insert->Bind(1, name, false) && insert->Bind(2, int(MakeHash(name))), "bind promotion type");
+        insert->Step();
+    }
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    auto collection = std::make_shared<Modifiers::CollectionFactory>();
+    collection->type = MakeHash("COLLECTION_OWNER");
+    bindings.modifiers.collections.push_back(collection);
+    auto effect = std::make_shared<Modifiers::EffectFactory>();
+    effect->type = MakeHash("EFFECT_GRANT_AIR_SLOTS");
+    bindings.modifiers.effects.push_back(effect);
+    GameEffects::Instance effects(objects, std::move(bindings));
+    f.game.game_effects = &effects.GetModifierSystem();
+    GameCore::Game::Instance game;
+    auto global = std::make_unique<AI::GlobalAi>();
+    game.global_ai = global.get();
+    game.effects = &effects;
+    global->m_valueHorizons = {3};
+    auto* previousGame = Globals::ms_pkCurrentGame;
+    auto* previousParams = Globals::ms_pkParameters;
+    auto* previousMap = definitions.game.map_instance;
+    Globals::ms_pkCurrentGame = &game;
+    Globals::ms_pkParameters = &game.parameters;
+    definitions.game.map_instance = f.game.map_instance = &map;
+    auto& database = effects.GetDatabaseUtility();
+    const auto mods = database.GetModifierDefinitions(database.GetUnitPromotionModifiersSql(), "PROMOTION_FLIGHT_DECK");
+    AI::ModifierAnalyzer analysis;
+    check(mods.size() == 1 && !global->GetEffectAnalyzer().InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(mods.front()), analysis) &&
+          analysis.ModifierId == "FLIGHT_DECK_BONUS_AIRCRAFT_SLOT" && !analysis.EffectAnalyzer &&
+          analysis.CollectionAnalyzer, "stock owner modifier has no registered AI effect analyzer");
+
+    auto& rows = const_cast<GameCore::Definition::UnitPromotionCollection&>(
+        GameCore::Definitions::GetUnitPromotionDefinitions());
+    for (auto name : {"PROMOTION_FLIGHT_DECK", "SAME_LEVEL", "HIGHER_LEVEL"}) {
+        auto row = std::make_unique<GameCore::Definition::UnitPromotion>();
+        row->SetCollectionIndex(rows.size());
+        row->SetUnitPromotionType(name);
+        row->SetLevel(rows.size() == 2 ? 2 : 1);
+        rows.push_back(std::move(row));
+    }
+    f.promotions[2].prerequisites = {0};
+    auto& production = strategy.GetUnitProduction();
+    auto& units = production.m_offenseUnits;
+    units.resize(2);
+    units[0].UnitType = units[1].UnitType = GameCore::UnitTypes{0};
+    units[0].RawEfficiency = Q8{8};
+    units[1].RawEfficiency = Q8{42};
+    check(production.GetUnitEfficiency(GameCore::UnitTypes{0}) == Q8{8} &&
+          production.GetUnitEfficiency(GameCore::UnitTypes{1}) == Q8{}, "first matching raw efficiency or zero");
+    unit.health.damage = 60;
+    AI::ValueManager::ModList empty;
+    const auto value = [&](int index, int start, int end, const AI::ValueManager::ModList* list) {
+        return AI::ValueManager::Value(UnitPromotionTypes(index), Q8{}, start, end, unit, list);
+    };
+    check(value(0, 0, 3, nullptr) == Q8{8} && value(0, 0, 3, &empty) == Q8{13} &&
+          value(0, 3, 3, &empty) == Q8{5} && value(0, 4, 3, &empty).raw == AICities::invalid_value &&
+          value(2, 0, 3, &empty) == Q8{}, "healing cap, discounted interval, optional level floor and legality");
+
+    GameCore::Definition::AllowedMoveCollection moves;
+    auto move = std::make_unique<GameCore::Definition::AllowedMove>();
+    move->SetAllowedMoveType("Promotion");
+    move->SetCollectionIndex(0);
+    moves.push_back(std::move(move));
+    AI::Homeland homeland;
+    homeland.bindTurn(player, 27, moves, std::array{1});
+    const auto run = [&] { return homeland.DoTurn(AI::Control::ControlPriority{0}); };
+    check(run() && !unit.HasProcessedTurn() && unit.promotions.empty(), "readiness guard");
+    xp.can_promote = xp.notify_needed = true;
+    a.operations.unit.remaining_q8 = 0;
+    check(run() && xp.can_promote && !unit.HasProcessedTurn() && homeland.remainingUnits() == GameCore::IdList{id} &&
+          unit.promotions.empty(), "command rejection retains unprocessed unit");
+    a.operations.unit.remaining_q8 = 256;
+    check(run() && xp.HasPromotion(0) && !xp.HasPromotion(1) && !xp.HasPromotion(2) &&
+          xp.level == 2 && !xp.can_promote && !xp.notify_needed && unit.health.damage == 10 &&
+          !a.operations.unit.CanMove() && unit.HasProcessedTurn() && homeland.remainingUnits().empty(),
+          "equal positive scores keep first legal command and consume moves");
+    roster.manager.SetProcessedTurn(id, false);
+    a.operations.unit.remaining_q8 = 256;
+    xp.can_promote = true;
+    check(run() && xp.HasPromotion(2) && !xp.HasPromotion(1) && unit.HasProcessedTurn() &&
+          unit.health.damage == 0 && xp.level == 3 && !f.gameplay.calls,
+          "higher level beats earlier legal row with no random tie break");
+    definitions.game.map_instance = previousMap;
+    Globals::ms_pkParameters = previousParams;
+    Globals::ms_pkCurrentGame = previousGame;
+    connection.reset();
+}
+
 void homelandMoves() {
     namespace AI = GameCore::AI;
     namespace Orders = GameCore::Unit::Operations;
@@ -1521,6 +1682,7 @@ int main() {
     military_gates();
     merge_corps();
     merge_army();
+    promotionMoves(definitions);
 }
 
 // XP2 test 0x2d51f40 SingleUnit::toString

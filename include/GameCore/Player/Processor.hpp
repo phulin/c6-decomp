@@ -5,6 +5,7 @@
 #include "Types/Vector.hpp"
 #include "Platform/JobSet.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
 
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -600,6 +601,7 @@ enum class InitializationState : int { UNINITIALIZED, INITIALIZING, INITIALIZED,
 
 struct GlobalAi {
     UnitEfficiencyManager m_unitEfficiencies;
+    GameEffectAnalyzer m_effectAnalyzer;
     // Uninitialize publishes state 3 before waiting for role readers.
     std::atomic<InitializationState> m_eState{InitializationState::UNINITIALIZED};
     Simulation::AiJobList job_list;
@@ -650,7 +652,6 @@ public:
     ::GameCore::AI::Lists::Handler<int>& GetResolutionHandler();
     // XP2 declaration 0x203a930
     ::GameCore::AI::Lists::Handler<int>& GetDiscussionHandler();
-    // XP2 declaration 0x203af60
     GameCore::AI::GameEffectAnalyzer & GetEffectAnalyzer();
     // XP2 declaration 0x206e310
     ::GameCore::AI::Lists::Handler<GameCore::AI::DiplomaticPreference>& GetAllianceHandler();

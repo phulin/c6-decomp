@@ -2857,13 +2857,9 @@ const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
     ::xp2::unimplemented(0x203a930);
 }
 
-// XP2 pending 0x203af60
+// Linux XP2 RVA 0x203af60
 GameCore::AI::GameEffectAnalyzer & GlobalAi::GetEffectAnalyzer() {
-    /* XP2 assembly
-    0x203af60: lea    rax,[rdi+0x1d0]
-    0x203af67: ret
-    */
-    ::xp2::unimplemented(0x203af60);
+    return m_effectAnalyzer;
 }
 
 // XP2 pending 0x206e310

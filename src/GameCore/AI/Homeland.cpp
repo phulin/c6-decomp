@@ -17,6 +17,12 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -2950,7 +2956,7 @@ void Homeland::PlotPlunderTraderMoves() {
     xp2::unimplemented(0x21377e0);
 }
 
-// XP2 pending 0x2137b80
+// Linux XP2 RVA 0x2137b80
 void Homeland::PlotPromotionMoves() {
     /* XP2 assembly
     0x2137b80: push   rbp
@@ -3237,7 +3243,50 @@ void Homeland::PlotPromotionMoves() {
     0x2137ffe: mov    rdi,rbx
     0x2138001: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2137b80);
+    HomelandUnit move;
+    for (const auto id : m_CurrentTurnUnits) {
+        auto* unit = m_pPlayer->roster->grants.FindByID(id);
+        if (!unit || unit->operations.IsDelayedDeath()) continue;
+        auto& grants = *m_pPlayer->game->grants;
+        if (!grants.GetExperience(*unit).can_promote) continue;
+
+        auto* game = Context::Globals::GetGame();
+        if (!game || !game->effects || !game->global_ai || !Context::Globals::GetGameplayDatabase() ||
+            !m_pPlayer->grand_strategic_ai)
+            throw std::logic_error("promotion planning needs the active AI and gameplay catalog");
+        auto& database = game->effects->GetDatabaseUtility();
+        const auto* sql = GameEffects::DatabaseUtility::GetUnitPromotionModifiersSql();
+        const auto& xp = grants.GetExperience(*unit);
+        FixedPoint best{0};
+        UnitPromotionTypes choice{-1};
+        const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+        for (const auto& row : Definitions::GetUnitPromotionDefinitions()) {
+            const auto type = UnitPromotionTypes(row->GetCollectionIndex());
+            if (!xp.CanEarnPromotion(int(type), false)) continue;
+            const auto definitions = database.GetModifierDefinitions(sql, row->GetUnitPromotionType());
+            ValueManager::ModList mods;
+            mods.reserve(definitions.size());
+            for (const auto& definition : definitions) {
+                auto& analyzer = mods.emplace_back();
+                game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+                    std::make_shared<Simulation::Modifiers::DefinitionRef>(definition), analyzer);
+            }
+            const auto horizon = game->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
+            const auto value = ValueManager::Value(type, discount, 0, horizon, *unit, &mods);
+            if (value.raw > best.raw) {
+                best = value;
+                choice = type;
+            }
+        }
+        if (choice == UnitPromotionTypes{-1}) continue;
+        Unit::Commands::Request command;
+        Unit::Commands::Promote::MakeRequests(*m_pPlayer->game->commands, int(choice), command);
+        move.SetID(id);
+        move.SetMarkComplete(true);
+        move.SetUnitCommand(command);
+        m_currentMoves.push_back(move);
+    }
+    ExecuteCurrentMoves();
 }
 
 // XP2 pending 0x2138010
@@ -5424,6 +5473,14 @@ void Homeland::ExecuteCurrentMoves() {
         if (command.runtime_id == -1) continue;
         Simulation::UnitCommands::Actor actor{homelandOperations(*m_pPlayer, *unit), *unit};
         auto& commands = *m_pPlayer->game->commands;
+        std::optional<Simulation::UnitCommands::Promotions> promotions;
+        if (command.runtime_id == Unit::Commands::Promote::GetCommandType(commands)) {
+            auto& military = commands.worlds.formation->military(unit->GetOwner());
+            auto& xp = m_pPlayer->game->grants->GetExperience(*unit);
+            promotions.emplace(xp, military.health, Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED());
+            promotions->signals = m_pPlayer->game->signals.get();
+            actor.promotions = &*promotions;
+        }
         if (commands.CanStart(actor, command, false, nullptr)) {
             commands.Start(actor, command);
             complete();

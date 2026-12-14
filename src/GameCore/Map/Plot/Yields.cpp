@@ -48,6 +48,8 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -16499,7 +16501,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::Fix
     ::xp2::unimplemented(0x21d0ec0);
 }
 
-// XP2 pending 0x21d2130
+// Linux XP2 RVA 0x21d2130
 GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ModList * mods) {
     /* XP2 assembly
     0x21d2130: push   rbp
@@ -16703,7 +16705,42 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitPromotionTypes promotion,
     0x21d245a: mov    rdi,rbx
     0x21d245d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21d2130);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (startTurn > endTurn) return invalid;
+    const auto* map = Context::Globals::GetMap();
+    auto* owner = map ? map->game.GetPlayer(unit.GetOwner()) : nullptr;
+    if (!owner || !owner->game->grants) throw std::logic_error("promotion value needs the live unit roster");
+    auto& grants = *owner->game->grants;
+    auto* live = grants.players.at(unit.GetOwner()).FindByID(unit.GetID());
+    if (live != &unit) throw std::logic_error("promotion value unit belongs to another roster");
+    if (!grants.GetExperience(*live).CanEarnPromotion(int(promotion), false)) return {};
+    const auto& production = std::as_const(*owner).GetGrandStrategicAI().GetUnitProduction();
+    const auto efficiency = production.GetUnitEfficiency(UnitTypes(unit.GetType()));
+    const auto* params = Context::Globals::GetParameters();
+    if (!params || unit.health.max_damage <= 0) throw std::logic_error("missing promotion health rules");
+    const auto healed = std::min(unit.health.damage, params->EXPERIENCE_PROMOTE_HEALED());
+    const auto amount = Simulation::PlotYield::multiply_q8(efficiency.raw, FixedPoint{healed}.raw);
+    const auto income = FixedPoint::FromRaw(int(std::int64_t(amount) * 256 / FixedPoint{unit.health.max_damage}.raw));
+    const auto end = DiscountIncomeStream(income, discountRate, endTurn);
+    const auto start = DiscountIncomeStream(income, discountRate, startTurn);
+    auto value = FixedPoint::FromRaw(int(unsigned(end.raw) - unsigned(start.raw)));
+
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.DiscountRate = float(discountRate.raw) / 256.0f;
+    analysis.Player = owner;
+    analysis.Unit = &unit;
+    if (mods) {
+        AiMapChanges changes;
+        const auto bonus = ModifierValue(analysis, *mods, changes);
+        if (bonus == invalid) return invalid;
+        const int level = Definitions::GetUnitPromotionDefinitions().At(unsigned(promotion))->GetLevel();
+        const FixedPoint floor{int(5u * unsigned(level))};
+        const auto chosen = bonus.raw > floor.raw ? ModifierValue(analysis, *mods, changes) : floor;
+        value.raw = Simulation::PlotYield::add(value.raw, chosen.raw);
+    }
+    return value;
 }
 
 // XP2 pending 0x21d2470

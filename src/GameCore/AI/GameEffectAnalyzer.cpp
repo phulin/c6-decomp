@@ -4,10 +4,15 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20e4650
+// Linux XP2 RVA 0x20e4650
 GameEffectAnalyzer::GameEffectAnalyzer() {
     /* XP2 assembly
     0x20e4650: push   rbp
@@ -2941,36 +2946,17 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     0x20e7c12: mov    rdi,r13
     0x20e7c15: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20e4650);
+    static OwnerAnalyzer owner;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_OWNER"), &owner);
 }
 
-// XP2 pending 0x20e7c20
+// Linux XP2 RVA 0x20e7c20
 GameEffectAnalyzer::~GameEffectAnalyzer() {
-    /* XP2 assembly
-    0x20e7c20: push   r14
-    0x20e7c22: push   rbx
-    0x20e7c23: push   rax
-    0x20e7c24: mov    rbx,rdi
-    0x20e7c27: call   1e0a730 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameEffectAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameEffectAnalysis*> >, false> >::clear()@plt>
-    0x20e7c2c: lea    r14,[rbx+0x48]
-    0x20e7c30: mov    rdi,r14
-    0x20e7c33: call   1f2cf10 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameCollectionAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameCollectionAnalysis*> >, false> >::clear()@plt>
-    0x20e7c38: lea    rdi,[rbx+0xd8]
-    0x20e7c3f: call   1ead300 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementSetAnalyzer> >, false> >::~_Hash()@plt>
-    0x20e7c44: lea    rdi,[rbx+0x90]
-    0x20e7c4b: call   1efb5b0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameRequirementAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameRequirementAnalysis*> >, false> >::~_Hash()@plt>
-    0x20e7c50: mov    rdi,r14
-    0x20e7c53: call   1e22b00 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameCollectionAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameCollectionAnalysis*> >, false> >::~_Hash()@plt>
-    0x20e7c58: mov    rdi,rbx
-    0x20e7c5b: add    rsp,0x8
-    0x20e7c5f: pop    rbx
-    0x20e7c60: pop    r14
-    0x20e7c62: jmp    1e4bf30 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::AI::GameEffectAnalysis*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::AI::GameEffectAnalysis*> >, false> >::~_Hash()@plt>
-    */
-    xp2::unimplemented(0x20e7c20);
+    m_effectAnalyzers.clear();
+    m_collectionAnalyzers.clear();
 }
 
-// XP2 pending 0x20e7d60
+// Linux XP2 RVA 0x20e7d60
 bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer) {
     /* XP2 assembly
     0x20e7d60: push   rbp
@@ -3122,7 +3108,29 @@ bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierD
     0x20e7f5f: mov    rdi,rbx
     0x20e7f62: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20e7d60);
+    auto* game = Context::Globals::GetGame();
+    if (!game || !game->effects) return false;
+    const auto& system = game->effects->GetModifierSystem();
+    const auto& definition = dynamic_cast<const Simulation::Modifiers::DefinitionRef&>(*mod).definition;
+    unsigned collection{}, effect{};
+    if (!system.GetDynamicModifierDetails(definition->type, collection, effect)) return false;
+
+    // These effect hashes are absent from the constructor's XP2 registration
+    // table. Do not mistake an unrecovered analyzer for a missing native one.
+    const auto found = m_collectionAnalyzers.find(collection);
+    if (found == m_collectionAnalyzers.end() || !definition->subject_set.empty() ||
+        (effect != Utilities::MakeHash("EFFECT_GRANT_AIR_SLOTS") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_RIVERS") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_SHORES") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXERT_ZOC") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_ATTACK_RANGE") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_NUM_ATTACKS") &&
+         effect != Utilities::MakeHash("EFFECT_ADJUST_UNIT_ATTACK_AND_MOVE")))
+        throw std::logic_error("unsupported AI modifier analysis for " + mod->GetId());
+    analyzer.EffectAnalyzer = nullptr;
+    analyzer.CollectionAnalyzer = found->second;
+    analyzer.ModifierId = mod->GetId();
+    return false;
 }
 
 bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {

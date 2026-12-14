@@ -10,6 +10,7 @@
 #include <iosfwd>
 #include <map>
 
+namespace GameEffects { class Instance; }
 namespace GameCore::Phase { class Processor; }
 
 namespace Simulation {
@@ -30,6 +31,7 @@ struct Instance {
     [[nodiscard]] const GameCore::Game::GlobalParameters& GetParameters();
 
     GameCore::AI::GlobalAi* global_ai{}; // Borrowed from the active turn context.
+    GameEffects::Instance* effects{}; // Borrowed from the active gameplay catalog.
     GameCore::Random gameplay;
     GameCore::Random map;
     GameCore::Random policy;

@@ -44,7 +44,6 @@ public:
     bool IsObsoleteUnitOfConcern(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x21bf8c0
     GameCore::FixedPoint GetUnitEfficiencyAgainstEnemy(GameCore::UnitTypes unit) const;
-    // XP2 declaration 0x21bf970
     GameCore::FixedPoint GetUnitEfficiency(GameCore::UnitTypes unit) const;
     // XP2 declaration 0x21bfa20
     void CalculateBestUnitsInCity(const GameCore::City::Instance * city, GameCore::AI::EfficiencyInfoList & efficiencies) const;

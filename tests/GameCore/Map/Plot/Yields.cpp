@@ -1235,7 +1235,6 @@ int main() {
 // XP2 test 0x21d0b10 ValueManager::Value
 // XP2 test 0x21d0d00 ValueManager::Value
 // XP2 test 0x21d0ec0 ValueManager::Value
-// XP2 test 0x21d2130 ValueManager::Value
 // XP2 test 0x21d2470 ValueManager::TradeRouteValue
 // XP2 test 0x21d2640 ValueManager::AllianceValue
 // XP2 test 0x21d2860 ValueManager::AllianceBenefits
