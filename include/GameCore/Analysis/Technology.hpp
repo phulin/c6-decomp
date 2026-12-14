@@ -9,6 +9,9 @@ namespace GameCore::Analysis {
 class Technology {
 public:
     class GraphSearchNode;
+    using TechGraph = eastl::vector<GraphSearchNode>;
+    using TechPath = eastl::vector<GameCore::TechTypes>;
+
     // XP2 declaration 0x21e39c0
     ~Technology();
     // XP2 declaration 0x21e5240
@@ -21,12 +24,12 @@ private:
 public:
     // XP2 declaration 0x21e5520
     // DWARF: void FindFullResearchPath(GameCore::TechTypes target, GameCore::Analysis::Technology::TechPath & techPath) const;
-    void FindFullResearchPath(GameCore::TechTypes target, xp2::Type<"GameCore::Analysis::Technology::TechPath"> & techPath) const;
+    void FindFullResearchPath(GameCore::TechTypes target, TechPath & techPath) const;
     // XP2 declaration 0x21e56b0
     // DWARF: int ComputeScienceCost(const GameCore::Analysis::Technology::TechPath & techPath) const;
-    int ComputeScienceCost(const xp2::Type<"GameCore::Analysis::Technology::TechPath"> & techPath) const;
+    int ComputeScienceCost(const TechPath & techPath) const;
 private:
-    xp2::Type<"GameCore::Analysis::Technology::TechGraph"> m_vTechGraph;  // 0x0
+    TechGraph m_vTechGraph;  // 0x0
 };
 
 class Technology::GraphSearchNode {

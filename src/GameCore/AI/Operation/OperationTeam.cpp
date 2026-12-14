@@ -31,7 +31,7 @@ const GameCore::PlotCoord & OperationTeam::GetOpPosition(GameCore::AI::Operation
 }
 
 // XP2 pending 0x214f370
-xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> OperationTeam::begin() const {
+OperationTeam::const_iterator OperationTeam::begin() const {
     /* XP2 assembly
     0x214f370: add    rdi,0x18
     0x214f374: jmp    1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -40,7 +40,7 @@ xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> OperationTea
 }
 
 // XP2 pending 0x214f380
-xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> OperationTeam::end() const {
+OperationTeam::const_iterator OperationTeam::end() const {
     /* XP2 assembly
     0x214f380: add    rdi,0x18
     0x214f384: jmp    1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
@@ -2988,7 +2988,7 @@ void OperationTeam::SetTargetPoint(const Simulation::PlotCoord& target) {
 bool OperationTeam::MeetsMinimumRequirements() const { return m_isAtMinimums; }
 
 // XP2 pending 0x26d7660
-xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> OperationTeam::begin() {
+OperationTeam::iterator OperationTeam::begin() {
     /* XP2 assembly
     0x26d7660: add    rdi,0x18
     0x26d7664: jmp    1ef2080 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
@@ -2997,7 +2997,7 @@ xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> OperationTeam::beg
 }
 
 // XP2 pending 0x26d7670
-xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> OperationTeam::end() {
+OperationTeam::iterator OperationTeam::end() {
     /* XP2 assembly
     0x26d7670: add    rdi,0x18
     0x26d7674: jmp    1ec23c0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>

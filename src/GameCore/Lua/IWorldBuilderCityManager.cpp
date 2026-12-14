@@ -962,7 +962,7 @@ int32_t IWorldBuilderCityManager::lSetDistrictValue(lua_State * L) {
 }
 
 // XP2 pending 0x2d3fb80
-void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, xp2::Type<"GameCore::Requirements::Results"> * pResults) {
+void IWorldBuilderCityManager::PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults) {
     /* XP2 assembly
     0x2d3fb80: push   r14
     0x2d3fb82: push   rbx

@@ -36,7 +36,8 @@ struct Manager : public Simulation::Components::Component {
     Simulation::Components::Game* game = nullptr;
     using Simulation::Components::Component::Initialize;
     void Initialize(Simulation::Components::Game*);
-    void Reset();
+    void Uninitialize() override;
+    virtual void Reset();
     void DoTurn() noexcept;
     bool AddChild(Key parent, Key child);
     bool RemoveChild(Key parent, Key child);
@@ -57,9 +58,6 @@ public:
     // XP2 declaration 0x26966e0
     // XP2 declaration 0x2696720
     void Destruct();
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2696750
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x26967a0
     static GameCore::ObjectPairing::Manager & GetInstance();
     // XP2 declaration 0x2696df0

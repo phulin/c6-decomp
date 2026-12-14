@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
@@ -17,7 +18,7 @@ private:
     GameCore::AI::GameCollectionAnalysis * CollectionAnalyzer;  // 0x8
     unsigned int SubjectRequirementHash;  // 0x10
     GameEffects::ModifierId ModifierId;  // 0x18
-    xp2::Type<"GameCore::AI::GameEffectAnalysis::AnalysisData"> * EffectAnalyzerData;  // 0x30
+    GameEffectAnalysis::AnalysisData * EffectAnalyzerData;  // 0x30
 };
 
 } // namespace GameCore::AI

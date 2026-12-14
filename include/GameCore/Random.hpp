@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include <array>
@@ -11,6 +12,8 @@ namespace GameCore {
 
 class Random {
 public:
+    using SeedHistory = ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>;
+
     std::uint32_t seed = 0;
     std::uint32_t calls = 0;
     std::uint32_t resets = 1;
@@ -55,7 +58,7 @@ public:
     void RecordCallStack();
     // XP2 declaration 0x2d48ec0
     // DWARF: const GameCore::Random::SeedHistory & GetSeedHistory() const;
-    const ::xp2::Type<"GameCore::Random::SeedHistory"> & GetSeedHistory() const;
+    const SeedHistory & GetSeedHistory() const;
     // XP2 declaration 0x2d48f30
     bool GetCallStackDebuggingEnabled() const;
     // XP2 declaration 0x2d48f40

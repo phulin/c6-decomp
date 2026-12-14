@@ -1,11 +1,14 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include <EASTL/vector.h>
+#include <memory>
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class ReligiousManager {
+    using ReligiousArray = eastl::vector<std::unique_ptr<Religious>>;
 public:
     // XP2 declaration 0x2182a20
     // DWARF: AutoVariableString toString() const;
@@ -41,7 +44,7 @@ public:
     // DWARF: static bool DestroyMajorCivReligious(FAutoArchiveHeader & destroyArchive);
     static bool DestroyMajorCivReligious(::FAutoArchiveHeader & destroyArchive);
 private:
-    xp2::Type<"GameCore::AI::ReligiousManager::ReligiousArray"> m_aPlayerReligious;  // 0x0
+    ReligiousArray m_aPlayerReligious;  // 0x0
 };
 
 } // namespace GameCore::AI

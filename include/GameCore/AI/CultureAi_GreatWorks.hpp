@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "FixedPointT.hpp"
 #include <vector>
@@ -38,7 +39,7 @@ public:
 private:
     // XP2 declaration 0x2055950
     void CalculateGreatWorkValues();
-    xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
+    GameCore::ParentPtr<GameCore::Player::Instance> m_player;  // 0x28
     bool m_doneOffTurn;  // 0x30
     std::vector<FixedPointT<8>> m_greatWorkValues;  // 0x38
     std::vector<FixedPointT<8>> m_workingGreatWorkValues;  // 0x50

@@ -224,7 +224,7 @@ void Technology::BuildTechGraph() {
 }
 
 // XP2 pending 0x21e5520
-void Technology::FindFullResearchPath(GameCore::TechTypes target, xp2::Type<"GameCore::Analysis::Technology::TechPath"> & techPath) const {
+void Technology::FindFullResearchPath(GameCore::TechTypes target, TechPath & techPath) const {
     /* XP2 assembly
     0x21e5520: push   rbp
     0x21e5521: push   r15
@@ -347,7 +347,7 @@ void Technology::FindFullResearchPath(GameCore::TechTypes target, xp2::Type<"Gam
 }
 
 // XP2 pending 0x21e56b0
-int Technology::ComputeScienceCost(const xp2::Type<"GameCore::Analysis::Technology::TechPath"> & techPath) const {
+int Technology::ComputeScienceCost(const TechPath & techPath) const {
     /* XP2 assembly
     0x21e56b0: push   rbp
     0x21e56b1: push   r15

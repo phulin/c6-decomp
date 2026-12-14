@@ -24,6 +24,8 @@ namespace GameCore::Player { struct Instance; }
 namespace GameCore::Configuration::Game { struct Instance; }
 namespace Simulation::Initialization { struct Effects; struct GameState; }
 
+namespace GameCore::Rules { struct Manager; }
+
 namespace Simulation::Components {
 
 using Id = std::int32_t;
@@ -45,17 +47,34 @@ struct Component {
     virtual void Uninitialize() {}
 };
 
+// Each game owns its own singleton slots. Copies of an entry share the slot,
+// so releasing a rule clears all views even if registration moved the entry.
+struct RuleSlot {
+    std::unique_ptr<Component> instance;
+};
+
+struct Rule : Component {
+protected:
+    void ReleaseInstance() {
+        if (auto slot = owner.lock()) slot->instance.reset();
+    }
+
+private:
+    friend struct GameCore::Rules::Manager;
+    std::weak_ptr<RuleSlot> owner;
+};
+
 struct Game;
 }
 
-namespace GameCore::Rules { struct Manager; }
-
 namespace GameCore::Rules::Units {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
 
 public:
     // XP2 declaration 0x2bf3fb0
@@ -68,12 +87,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf4020
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::InitializePostLoad;
-    // XP2 declaration 0x2bf4040
-    void InitializePostLoad(::xp2::NativeCall);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2bf4050
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf56c0
     void Destruct();
     // XP2 declaration 0x2bf56e0
@@ -84,11 +97,12 @@ public:
 
 namespace GameCore::Rules::Districts {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
 
 public:
     // XP2 declaration 0x2be2c20
@@ -101,9 +115,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2c90
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2be2cc0
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2be2d50
     void Destruct();
     // XP2 declaration 0x2be2d70
@@ -114,11 +125,12 @@ public:
 
 namespace GameCore::Rules::Improvements {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
 
 public:
     // XP2 declaration 0x2bea8c0
@@ -131,9 +143,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bea930
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2bea960
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bec190
     void Destruct();
     // XP2 declaration 0x2bec1b0
@@ -144,11 +153,12 @@ public:
 
 namespace GameCore::Rules::Yields {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
 
 public:
     // XP2 declaration 0x2bf5a00
@@ -161,9 +171,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf5a70
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2bf5aa0
-    void Uninitialize(::xp2::NativeCall);
     [[nodiscard]] Simulation::Components::Id GetAdjacencyYield(const GameCore::Map::Instance&, Simulation::PlotYield::PlotInput,
         Simulation::Components::Id player, Simulation::Components::Hash city, Simulation::Components::Id district, Simulation::Components::Id yield);
     // XP2 declaration 0x2bf6ba0
@@ -176,11 +183,12 @@ public:
 
 namespace GameCore::Rules::Economic {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Components::Hash last_read_version = 0;
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
     [[nodiscard]] Simulation::Components::Id GetGoldPerPlayerForEmergency(const GameCore::Game::Eras&, Simulation::Components::Id gold_per_member_per_era) const;
 
 public:
@@ -194,9 +202,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be2e40
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2be2e70
-    void Uninitialize(::xp2::NativeCall);
     bool IsPopulationDistrict(GameCore::DistrictTypes eDistrict);
     int AdjustForGameSpeedInverted(int iStandardSpeedValue);
     int GetFavorForEmergency();
@@ -246,7 +251,8 @@ struct AIPlayerComponentEntry : Entry {
 
 struct RuleEntry : Entry {
     using Entry::Entry;
-    std::shared_ptr<Component> instance{};
+    std::shared_ptr<RuleSlot> slot;
+    [[nodiscard]] Component* GetInstance() const { return slot ? slot->instance.get() : nullptr; }
     // Linux XP2 RVA 0x2becd80
     RuleEntry(const RuleEntry&) = default;
     RuleEntry(RuleEntry&&) noexcept = default;

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/GameRequirementAnalysis.hpp"
+#include <unordered_map>
 #include <vector>
 
 namespace GameCore::AI {
@@ -10,7 +12,7 @@ public:
     class RequirementInfo;
     // XP2 declaration 0x20e4080
     // DWARF: GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementAnalysis *> > > & analyzers);
-    GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementAnalysis *> > >"> & analyzers);
+    GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, std::unordered_map<unsigned int, GameRequirementAnalysis*> & analyzers);
     // XP2 declaration 0x20e43e0
     GameRequirementSetAnalyzer(const GameCore::AI::GameRequirementSetAnalyzer & rhs);
     // XP2 declaration 0x20e4430
@@ -24,7 +26,8 @@ public:
     // XP2 declaration 0x20e4590
     bool MeetsRequirements(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::AiMapChanges & changes) const;
 private:
-    xp2::Type<"GameCore::AI::GameRequirementSetAnalyzer::TestType"> m_setType;  // 0x0
+    enum class TestType : int { ALL, ANY, NONE };
+    TestType m_setType;  // 0x0
     std::vector<GameCore::AI::GameRequirementSetAnalyzer::RequirementInfo> m_requirements;  // 0x8
 };
 
@@ -34,7 +37,7 @@ public:
     RequirementInfo();
 private:
     GameCore::AI::GameRequirementAnalysis * Requirement;  // 0x0
-    xp2::Type<"GameCore::AI::GameRequirementAnalysis::DataPtr"> Data;  // 0x8
+    GameRequirementAnalysis::DataPtr Data;  // 0x8
     bool InvertResult;  // 0x10
 };
 

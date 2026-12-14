@@ -309,7 +309,7 @@ void Stopwatch::SetLoggingDepth(int iDepth) {
 }
 
 // XP2 pending 0x2d52600
-::xp2::Type<"GameCore::Stopwatch::TimerValueType"> Stopwatch::PeekTimer() {
+Stopwatch::TimerValueType Stopwatch::PeekTimer() {
     /* XP2 assembly
     0x2d52600: lea    rdi,[rip+0xeb5349]        # 3c07950 <GameCore::ms_kTimer>
     0x2d52607: jmp    1e858a0 <Platform::SimpleTimer::Peek() const@plt>
@@ -318,7 +318,7 @@ void Stopwatch::SetLoggingDepth(int iDepth) {
 }
 
 // XP2 pending 0x2d52610
-::xp2::Type<"GameCore::Stopwatch::TimerValueType"> Stopwatch::GetTimerDelta(double dFrom) {
+Stopwatch::TimerValueType Stopwatch::GetTimerDelta(double dFrom) {
     /* XP2 assembly
     0x2d52610: push   rax
     0x2d52611: movsd  QWORD PTR [rsp],xmm0

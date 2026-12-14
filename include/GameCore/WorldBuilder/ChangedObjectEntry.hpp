@@ -3,7 +3,13 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
+#include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
+
+#include <list>
+
 namespace GameCore::WorldBuilder {
+
+using ValueChangedList = std::list<ValueChangedEntry>;
 
 class ChangedObjectEntry {
 public:

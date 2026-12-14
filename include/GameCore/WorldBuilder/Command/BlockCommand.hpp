@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
 
+#include <EASTL/list.h>
+
 namespace GameCore::WorldBuilder::Command {
 
 class BlockCommand : public GameCore::WorldBuilder::Command::Instance {

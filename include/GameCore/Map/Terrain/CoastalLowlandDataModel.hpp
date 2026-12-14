@@ -11,14 +11,17 @@ class CoastalLowlandDataModel {
 protected:
     CoastalLowlandDataModel() = default;
 public:
+    using ParentType = GameCore::Map::IInstance;
+
     // XP2 declaration 0x2817900
     ~CoastalLowlandDataModel();
     // XP2 declaration 0x2dedbd0
-    // DWARF: CoastalLowlandDataModel(GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType * pkParent);
-    CoastalLowlandDataModel(xp2::Type<"GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType"> * pkParent);
+    CoastalLowlandDataModel(ParentType * pkParent);
 private:
-    xp2::Type<"GameCore::Map::Terrain::CoastalLowlandDataModel::BuildingTypesArray"> m_aFloodProtectionBuildingTypes;  // 0x0
-    xp2::Type<"GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType"> * m_pkParent;  // 0x20
+    using BuildingTypesArray = eastl::vector<GameCore::BuildingTypes>;
+
+    BuildingTypesArray m_aFloodProtectionBuildingTypes;  // 0x0
+    ParentType * m_pkParent;  // 0x20
     ::FAutoVariable<eastl::vector<GameCore::Map::Terrain::CoastalLowland>, GameCore::Map::Terrain::CoastalLowlandDataModel> m_aCoastalLowlands;  // 0x28
 };
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Platform/Allocator.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore {
@@ -17,7 +18,7 @@ public:
     // XP2 declaration 0x2d737c0
     ~UTF8TextReader();
 private:
-    xp2::Type<"Platform::HeapAllocator<19, 0>"> m_kDefaultAllocator;  // 0x0
+    Platform::HeapAllocator<19, 0> m_kDefaultAllocator;  // 0x0
     Platform::MemoryBuffer m_kMemoryBuffer;  // 0x8
     size_t m_nFileSize;  // 0x28
     bool m_bIsOpen;  // 0x30

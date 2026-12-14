@@ -1,8 +1,6 @@
 #include "GameCore/WorldBuilder/Map/Manager.hpp"
 
 // XP2 test 0x2d5ed20 Manager::OnContinentTypeEdited
-// XP2 test 0x2d5fee0 Manager::Manager
-// XP2 test 0x2d5ff10 Manager::~Manager
 // XP2 test 0x2d5ff30 Manager::Initialize
 // XP2 test 0x2d5ffc0 Manager::ClearValueHandlers
 // XP2 test 0x2d60020 Manager::RegisterValueHandler

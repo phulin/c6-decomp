@@ -24,7 +24,6 @@
 
 // XP2 test 0x2620160 NoCultureBorderExpansion::NoCultureBorderExpansion
 
-// XP2 test 0x23ede20 PlotYields::GetTypeId
 // XP2 test 0x23ede40 PlotYields::GetTypeName
 // XP2 test 0x23ede80 PlotYields::GetName
 // XP2 test 0x23ee010 PlotYields::ToString

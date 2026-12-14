@@ -1,12 +1,12 @@
 #pragma once
 
+#include "GameCore/PlotCoord.hpp"
 #include "XP2/Types.hpp"
 
 #include <array>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
-#include <type_traits>
 #include <vector>
 
 namespace GameCore::Map { struct Instance; }
@@ -14,72 +14,7 @@ namespace GameCore::Map { struct Instance; }
 namespace Simulation {
 namespace Components { struct Map; }
 
-template<class Scalar>
-// Linux XP2 template TPlotCoord2.TPlotCoord2
-// Linux XP2 template TPlotCoord2.operator=
-struct TPlotCoord2 {
-    Scalar x;
-    Scalar y;
-
-    // Linux XP2 template TPlotCoord2.data
-    constexpr operator Scalar*() { return &x; }
-    constexpr operator const Scalar*() const { return &x; }
-
-    // Named constructors retain aggregate initialization for existing callers.
-    // Linux XP2 RVA 0x1fcce90
-    [[nodiscard]] static constexpr TPlotCoord2 Default() { return {-9999, -9999}; }
-
-    // Linux XP2 RVA 0x1fe6b30
-    [[nodiscard]] static constexpr TPlotCoord2 FromXY(Scalar x, Scalar y) {
-        return {x, y};
-    }
-
-    // Linux XP2 RVA 0x1fe4d10
-    [[nodiscard]] static constexpr TPlotCoord2 Copy(const TPlotCoord2& source) {
-        return {source.x, source.y};
-    }
-
-    // Linux XP2 RVA 0x2d084f0
-    [[nodiscard]] static constexpr TPlotCoord2 FromInt2(const std::array<Scalar, 2>& pair) {
-        return {pair[0], pair[1]};
-    }
-
-    // Linux XP2 RVA 0x1fe5510
-    void SetInvalid() { *this = Default(); }
-
-    // Linux XP2 RVA 0x2c482f0
-    void set(Scalar new_x, Scalar new_y) {
-        x = new_x;
-        y = new_y;
-    }
-
-    // Linux XP2 RVA 0x1fe2340
-    [[nodiscard]] bool IsValid() const { return x > Default().x && y > Default().y; }
-
-    // Linux XP2 RVA 0x1fe29c0
-    // Linux XP2 template TPlotCoord2.operator==
-    bool operator==(const TPlotCoord2&) const = default;
-
-    // Linux XP2 RVA 0x2127f00
-    constexpr bool operator!=(const TPlotCoord2& rhs) const { return !(*this == rhs); }
-
-    // Linux XP2 RVA 0x2d027b0
-    TPlotCoord2& operator+=(const TPlotCoord2& rhs) {
-        using Unsigned = std::make_unsigned_t<Scalar>;
-        x = static_cast<Scalar>(Unsigned(x) + Unsigned(rhs.x));
-        y = static_cast<Scalar>(Unsigned(y) + Unsigned(rhs.y));
-        return *this;
-    }
-
-    // Linux XP2 RVA 0x2d03240
-    [[nodiscard]] TPlotCoord2 operator-(TPlotCoord2 rhs) const {
-        using Unsigned = std::make_unsigned_t<Scalar>;
-        return {static_cast<Scalar>(Unsigned(x) - Unsigned(rhs.x)),
-                static_cast<Scalar>(Unsigned(y) - Unsigned(rhs.y))};
-    }
-};
-
-using PlotCoord = TPlotCoord2<std::int32_t>;
+using GameCore::PlotCoord;
 
 struct Hexspace {
     struct Direction {

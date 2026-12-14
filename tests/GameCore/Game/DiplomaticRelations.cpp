@@ -84,6 +84,11 @@ void TestRelationComponent() {
     live->Uninitialize();
     check(live->archive_id == UINT32_MAX && GameCore::Game::DiplomaticRelations::Get(world)->GetWarChangedTurn(1, 3) == 12,
           "detach archive without clearing pair data");
+    auto* diplomacy = GameCore::Rules::Diplomacy::Instance::Get(*world.rules);
+    live->rules = nullptr;
+    diplomacy->Uninitialize();
+    check(!GameCore::Rules::Diplomacy::Instance::Get(*world.rules),
+          "diplomacy rule releases its registry slot");
 }
 
 void TestSymmetricDeals() {
@@ -1002,7 +1007,6 @@ int main() {
 // XP2 test 0x2be26a0 Instance::IsFinalKindOf
 // XP2 test 0x2be26e0 Instance::Read
 // XP2 test 0x2be26f0 Instance::Write
-// XP2 test 0x2be2720 Instance::Uninitialize
 // XP2 test 0x2be2b60 Instance::~Instance
 // XP2 test 0x2be2b80 Instance::GetID
 

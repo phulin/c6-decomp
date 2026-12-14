@@ -3,6 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Cache/Game/Culture.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
+#include "Lua/Table.hpp"
 
 namespace GameCore::Cache::Lua {
 
@@ -20,7 +21,7 @@ public:
 private:
     // XP2 declaration 0x278b510
     // DWARF: static Lua::Table ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode);
-    static xp2::Type<"Lua::Table"> ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode);
+    static ::Lua::Table ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode);
 };
 
 } // namespace GameCore::Cache::Lua

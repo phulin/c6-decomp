@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Cache/Game/Component/IInstance.hpp"
+#include "GameCore/Congress/Reflection/Constants1.hpp"
 #include <string>
 #include <vector>
 
@@ -17,7 +18,7 @@ public:
         // XP2 declaration 0x280d0f0
         ~WorldCongressInfoCache();
     private:
-        xp2::Type<"GameCore::Congress::Reflection::Constants1"> constantCache;  // 0x0
+        GameCore::Congress::Reflection::Constants1 constantCache;  // 0x0
     };
 
     class Values {

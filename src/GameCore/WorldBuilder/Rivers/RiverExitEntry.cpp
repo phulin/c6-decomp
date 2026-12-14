@@ -4,7 +4,7 @@
 namespace GameCore::WorldBuilder::Rivers {
 
 // XP2 pending 0x2d72480
-RiverExitEntry::RiverExitEntry(int theRiverID, GameCore::WorldBuilder::Rivers::RiverLocation theLocation) {
+RiverExitEntry::RiverExitEntry(int theRiverID, GameCore::WorldBuilder::Rivers::RiverLocation theLocation) : kLocation(theLocation) {
     /* XP2 assembly
     0x2d72480: mov    DWORD PTR [rdi],esi
     0x2d72482: mov    QWORD PTR [rdi+0x4],rdx

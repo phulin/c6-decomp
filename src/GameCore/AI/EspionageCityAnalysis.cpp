@@ -143,7 +143,7 @@ GameCore::FixedPoint EspionageCityAnalysis::GetBaseScoreFor(GameCore::AI::Espion
 }
 
 // XP2 pending 0x20b42d0
-xp2::Type<"GameCore::AI::EspionageCityAnalysis::const_iterator"> EspionageCityAnalysis::begin() const {
+GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::begin() const {
     /* XP2 assembly
     0x20b42d0: lea    rax,[rdi+0x8]
     0x20b42d4: ret
@@ -152,7 +152,7 @@ xp2::Type<"GameCore::AI::EspionageCityAnalysis::const_iterator"> EspionageCityAn
 }
 
 // XP2 pending 0x20b42e0
-xp2::Type<"GameCore::AI::EspionageCityAnalysis::const_iterator"> EspionageCityAnalysis::end() const {
+GameCore::AI::EspionageCityAnalysis::const_iterator EspionageCityAnalysis::end() const {
     /* XP2 assembly
     0x20b42e0: lea    rax,[rdi+0x34]
     0x20b42e4: ret

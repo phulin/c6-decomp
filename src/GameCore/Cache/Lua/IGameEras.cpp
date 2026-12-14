@@ -1159,7 +1159,7 @@ int32_t IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State * L) {
 }
 
 // XP2 pending 0x278daf0
-String::Basic IGameEras::GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra) {
+String::Basic IGameEras::GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::EraScoreTypes eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra) {
     /* XP2 assembly
     0x278daf0: push   rbp
     0x278daf1: push   r15
@@ -1697,7 +1697,7 @@ String::Basic IGameEras::GetTextForEraScoreType(GameCore::Cache::Game::Eras * pk
 }
 
 // XP2 pending 0x278e3c0
-String::Basic IGameEras::GetTextForThresholdShiftType(GameCore::Cache::Game::Eras * pkInstance, xp2::Type<"GameCore::Game::Eras::ThresholdShiftTypes"> eStabilityScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra) {
+String::Basic IGameEras::GetTextForThresholdShiftType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::ThresholdShiftTypes eStabilityScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra) {
     /* XP2 assembly
     0x278e3c0: push   rbp
     0x278e3c1: push   r15

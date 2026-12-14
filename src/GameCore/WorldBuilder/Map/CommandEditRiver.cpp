@@ -270,7 +270,7 @@ bool CommandEditRiver::Redo() {
 }
 
 // XP2 pending 0x2d5f7e0
-xp2::Type<"GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode"> CommandEditRiver::CanAddRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide, GameCore::WorldBuilder::Map::EdgeIndices * paNeighboringEdges) {
+GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode CommandEditRiver::CanAddRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide, GameCore::WorldBuilder::Map::EdgeIndices * paNeighboringEdges) {
     /* XP2 assembly
     0x2d5f7e0: push   rbp
     0x2d5f7e1: push   r15
@@ -451,7 +451,7 @@ xp2::Type<"GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode"> CommandEd
 }
 
 // XP2 pending 0x2d5fa90
-xp2::Type<"GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode"> CommandEditRiver::CanRemoveRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide) {
+GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode CommandEditRiver::CanRemoveRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide) {
     /* XP2 assembly
     0x2d5fa90: push   rbp
     0x2d5fa91: push   r14

@@ -1,6 +1,14 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/City/Manager.hpp"
+#include "GameCore/WorldBuilder/Command/Manager.hpp"
+#include "GameCore/WorldBuilder/Configuration/Manager.hpp"
+#include "GameCore/WorldBuilder/Map/Manager.hpp"
+#include "GameCore/WorldBuilder/Mod/Manager.hpp"
+#include "GameCore/WorldBuilder/Player/Manager.hpp"
+#include "GameCore/WorldBuilder/SerializationDatabase.hpp"
+#include "GameCore/WorldBuilder/Unit/Manager.hpp"
 
 namespace GameCore::WorldBuilder {
 
@@ -12,15 +20,12 @@ public:
     GameCore::WorldBuilder::Player::Manager & GetPlayerManager();
     // XP2 declaration 0x2d41710
     GameCore::WorldBuilder::Unit::Manager & GetUnitManager();
-    // XP2 declaration 0x2d41970
     GameCore::WorldBuilder::City::Manager & GetCityManager();
     // XP2 declaration 0x2d41bd0
     GameCore::WorldBuilder::Map::Manager & GetMapManager();
-    // XP2 declaration 0x2d41e30
     GameCore::WorldBuilder::Mod::Manager & GetModManager();
     // XP2 declaration 0x2d42090
     GameCore::WorldBuilder::Configuration::Manager & GetConfigurationManager();
-    // XP2 declaration 0x2d420a0
     GameCore::WorldBuilder::Command::Manager & GetCommandManager();
     // XP2 declaration 0x2d420b0
     void ClearVisibilityPreviewPlayer();
@@ -47,12 +52,12 @@ public:
     const ::Types::GUID & GetID() const;
     // XP2 declaration 0x2d5e270
     // DWARF: Database::IDatabaseConnection1 * CreateSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
-    Database::IDatabaseConnection1 * CreateSerializationDatabase(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode);
+    Database::IDatabaseConnection1 * CreateSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
     // XP2 declaration 0x2d5e2d0
     void CloseSerializationDatabase();
     // XP2 declaration 0x2d5e2f0
     // DWARF: Database::IDatabaseConnection1 * OpenSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
-    Database::IDatabaseConnection1 * OpenSerializationDatabase(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode);
+    Database::IDatabaseConnection1 * OpenSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
     // XP2 declaration 0x2d5e350
     bool ReadFromSerializationDatabase();
 private:
@@ -98,13 +103,13 @@ private:
     bool m_bIsAdvancedMode;  // 0x3
     ::Types::GUID m_ID;  // 0x4
     GameCore::PlayerTypes m_eVisibilityPreviewPlayer;  // 0x14
-    xp2::Type<"GameCore::WorldBuilder::Player::Manager"> m_kPlayerManager;  // 0x18
-    xp2::Type<"GameCore::WorldBuilder::Unit::Manager"> m_kUnitManager;  // 0x19
-    xp2::Type<"GameCore::WorldBuilder::City::Manager"> m_kCityManager;  // 0x20
-    xp2::Type<"GameCore::WorldBuilder::Map::Manager"> m_kMapManager;  // 0xf8
-    xp2::Type<"GameCore::WorldBuilder::Mod::Manager"> m_kModManager;  // 0x188
-    xp2::Type<"GameCore::WorldBuilder::Command::Manager"> m_kCommandManager;  // 0x220
-    xp2::Type<"GameCore::WorldBuilder::Configuration::Manager"> m_kConfigurationManager;  // 0x258
+    GameCore::WorldBuilder::Player::Manager m_kPlayerManager;  // 0x18
+    GameCore::WorldBuilder::Unit::Manager m_kUnitManager;  // 0x19
+    GameCore::WorldBuilder::City::Manager m_kCityManager;  // 0x20
+    GameCore::WorldBuilder::Map::Manager m_kMapManager;  // 0xf8
+    GameCore::WorldBuilder::Mod::Manager m_kModManager;  // 0x188
+    GameCore::WorldBuilder::Command::Manager m_kCommandManager;  // 0x220
+    GameCore::WorldBuilder::Configuration::Manager m_kConfigurationManager;  // 0x258
 };
 
 } // namespace GameCore::WorldBuilder

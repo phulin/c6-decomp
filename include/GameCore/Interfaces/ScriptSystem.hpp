@@ -37,6 +37,8 @@ struct IScriptSystemArgs1 {
 };
 
 struct IScriptSystem1 {
+    enum class EventTarget : int { GAMECORE = 0, UI = 1, ALL = 2 };
+
     virtual IScriptSystemArgs1* CreateArgs() = 0;
     virtual void DestroyArgs(IScriptSystemArgs1*) = 0;
     virtual bool CallHook(const char*, IScriptSystemArgs1*, bool&) = 0;

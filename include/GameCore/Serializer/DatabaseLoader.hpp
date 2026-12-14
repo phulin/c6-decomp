@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/UTF8TextReader.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::Serializer {
@@ -17,10 +18,10 @@ public:
     // XP2 declaration 0x2d736d0
     ~DatabaseLoader();
 private:
-    xp2::Type<"Database::IDatabaseConnection1 &"> m_Connection;  // 0x0
+    Database::IDatabaseConnection1 & m_Connection;  // 0x0
     Database::QueryCache m_QueryCache;  // 0x8
     Database::XMLSerializer m_XMLSerializer;  // 0x58
-    xp2::Type<"GameCore::UTF8TextReader"> m_TextReader;  // 0x2f0
+    GameCore::UTF8TextReader m_TextReader;  // 0x2f0
 };
 
 } // namespace GameCore::Serializer

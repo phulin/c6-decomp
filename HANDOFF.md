@@ -29,6 +29,12 @@ connect native addresses to implementations, direct checks and known limits.
 The guides under `docs/templates` describe shared generic C++ families and
 their evidence.
 
+For fields and signatures, use the native C++ types identified by original
+DWARF. Add accurate forward declarations or include definitions for native
+dependencies. Do not use `xp2::Type`, `xp2::Name`, `xp2::Specialization` or
+`xp2::NativeCall` to stand in for native types or select overloads. Keep a tag
+helper only when original DWARF identifies it as an actual native type.
+
 Rows marked `scaffold=partial` point to existing definitions and, when
 available, their recorded checks. Review the retained assembly and limits
 in the function records, such as [tree execution](docs/functions/tree_execution.tsv),

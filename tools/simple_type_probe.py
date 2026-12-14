@@ -9,11 +9,13 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET_PLACEHOLDER = re.compile(
-    r'xp2::Type<"(?:const int|const uint|const unsigned int|const unsigned short|'
-    r'int\[6\]|bool\[6\]|short\[6\]|uint\[1\]|char\[512\]|wchar_t|lua_State|'
-    r'GameCore::Player::(?:CityID|UnitID|ComponentID)(?:::(?:Type|IDType))?)">'
+XP2_TAG_HELPER = re.compile(
+    r'(?<![\w:])(?:::)?xp2::(?:Type|Name|Specialization|NativeCall)\b'
 )
+CPP_SUFFIXES = {
+    ".h", ".hh", ".hpp", ".hxx", ".inc", ".inl", ".ipp", ".tcc",
+    ".c", ".cc", ".cpp", ".cxx", ".c++",
+}
 
 
 def changed_paths(base):
@@ -32,14 +34,14 @@ def main():
     parser.add_argument("--eastl-flags", type=Path)
     args = parser.parse_args()
 
-    for root in (ROOT / "include", ROOT / "src"):
+    for root in (ROOT / "include", ROOT / "src", ROOT / "tests"):
         for path in root.rglob("*"):
-            if not path.is_file() or path.suffix not in {".h", ".hpp", ".cc", ".cpp"}:
+            if not path.is_file() or path.suffix not in CPP_SUFFIXES:
                 continue
             for line_number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
-                if TARGET_PLACEHOLDER.search(line):
+                if XP2_TAG_HELPER.search(line):
                     raise RuntimeError(
-                        f"unresolved assigned placeholder: {path.relative_to(ROOT)}:{line_number}"
+                        f"artificial XP2 tag helper remains: {path.relative_to(ROOT)}:{line_number}"
                     )
 
     flags_path = args.eastl_flags
@@ -86,7 +88,7 @@ def main():
         )
         print(f"header ok: {header.relative_to(ROOT)}")
 
-    print(f"verified assigned placeholders, {len(sources)} paired sources, and {len(headers)} standalone headers")
+    print(f"verified no XP2 tag helpers, {len(sources)} paired sources, and {len(headers)} standalone headers")
     return 0
 
 

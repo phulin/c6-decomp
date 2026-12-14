@@ -1,11 +1,14 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include <EASTL/vector.h>
+#include <memory>
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class EspionageManager {
+    using EspionageArray = eastl::vector<std::unique_ptr<Espionage>>;
 public:
     // XP2 declaration 0x20b9420
     // DWARF: AutoVariableString toString() const;
@@ -41,7 +44,7 @@ public:
     // DWARF: static bool DestroyMajorCivEspionage(FAutoArchiveHeader & destroyArchive);
     static bool DestroyMajorCivEspionage(::FAutoArchiveHeader & destroyArchive);
 private:
-    xp2::Type<"GameCore::AI::EspionageManager::EspionageArray"> m_aPlayerEspionage;  // 0x0
+    EspionageArray m_aPlayerEspionage;  // 0x0
 };
 
 } // namespace GameCore::AI

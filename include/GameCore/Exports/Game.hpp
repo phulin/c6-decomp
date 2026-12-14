@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Reflection/Constants1.hpp"
+#include "GameCore/Game/Reflection/Variants1.hpp"
 #include "GameCore/Interfaces/IGame1.hpp"
 
 namespace GameCore::Exports {
@@ -99,10 +101,10 @@ public:
     virtual uint32_t GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool scaleOffTurn) const;
     // XP2 declaration 0x2c86a20
     // DWARF: virtual void FillCache(GameCore::Game::Reflection::Constants1 * pkData) const;
-    virtual void FillCache(xp2::Type<"GameCore::Game::Reflection::Constants1"> * pkData) const;
+    virtual void FillCache(GameCore::Game::Reflection::Constants1 * pkData) const;
     // XP2 declaration 0x2c86a40
     // DWARF: virtual void FillCache(GameCore::Game::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
-    virtual void FillCache(xp2::Type<"GameCore::Game::Reflection::Variants1"> * pkData, bool bOnlyChanged) const;
+    virtual void FillCache(GameCore::Game::Reflection::Variants1 * pkData, bool bOnlyChanged) const;
     // XP2 declaration 0x2c86a60
     virtual bool NeedsUpdate() const;
 protected:

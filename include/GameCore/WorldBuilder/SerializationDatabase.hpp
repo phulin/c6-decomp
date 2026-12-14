@@ -9,6 +9,10 @@ namespace GameCore::WorldBuilder {
 
 class SerializationDatabase {
 public:
+    enum class ErrorCode : int {
+        None = 0, FailedToOpen = 1, FailedToCreate = 2, FailedToLoad = 3, FailedToRestore = 4,
+    };
+
     // XP2 declaration 0x2d72c70
     SerializationDatabase();
     // XP2 declaration 0x2d72c90
@@ -34,10 +38,10 @@ protected:
 public:
     // XP2 declaration 0x2d731a0
     // DWARF: GameCore::WorldBuilder::IDatabasePtr Create(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
-    GameCore::WorldBuilder::IDatabasePtr Create(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode);
+    GameCore::WorldBuilder::IDatabasePtr Create(const ::Types::IOPath * pszPath, ErrorCode * pkErrorCode);
     // XP2 declaration 0x2d73320
     // DWARF: GameCore::WorldBuilder::IDatabasePtr Open(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode);
-    GameCore::WorldBuilder::IDatabasePtr Open(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode);
+    GameCore::WorldBuilder::IDatabasePtr Open(const ::Types::IOPath * pszPath, ErrorCode * pkErrorCode);
     // XP2 declaration 0x2d73450
     static bool ColumnExists(GameCore::WorldBuilder::IDatabasePtr pkDatabase, const char * pszTableName, const char * pszColumnName);
     // XP2 declaration 0x2d73540

@@ -1,23 +1,13 @@
 #include "GameCore/WorldBuilder/ChangedObjects.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 
 namespace GameCore::WorldBuilder {
 
-// XP2 pending 0x2d5a5e0
-ChangedObjects::ChangedObjects() {
-    /* XP2 assembly
-    0x2d5a5e0: jmp    1ebbea0 <std::MSVC2012::unordered_map<unsigned long, GameCore::WorldBuilder::ChangedObjectEntry, std::MSVC2012::hash<unsigned long>, std::__1::equal_to<unsigned long>, std::__1::allocator<std::__1::pair<unsigned long const, GameCore::WorldBuilder::ChangedObjectEntry> > >::unordered_map()@plt>
-    */
-    xp2::unimplemented(0x2d5a5e0);
-}
+// Linux XP2 RVA 0x2d5a5e0
+ChangedObjects::ChangedObjects() = default;
 
-// XP2 pending 0x2d5a610
-ChangedObjects::~ChangedObjects() {
-    /* XP2 assembly
-    0x2d5a610: jmp    1f3a060 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned long, GameCore::WorldBuilder::ChangedObjectEntry, std::MSVC2012::Detail::_Uhash_compare<unsigned long, std::MSVC2012::hash<unsigned long>, std::__1::equal_to<unsigned long> >, std::__1::allocator<std::__1::pair<unsigned long const, GameCore::WorldBuilder::ChangedObjectEntry> >, false> >::~_Hash()@plt>
-    */
-    xp2::unimplemented(0x2d5a610);
-}
+// Linux XP2 RVA 0x2d5a610
+ChangedObjects::~ChangedObjects() = default;
 
 // XP2 pending 0x2d74d20
 GameCore::WorldBuilder::ChangedObjectEntry * ChangedObjects::Add(GameCore::Player::ComponentID kID) {
@@ -170,12 +160,9 @@ void ChangedObjects::Remove(GameCore::Player::ComponentID kID) {
     xp2::unimplemented(0x2d755d0);
 }
 
-// XP2 pending 0x2d75620
+// Linux XP2 RVA 0x2d75620
 void ChangedObjects::Clear() {
-    /* XP2 assembly
-    0x2d75620: jmp    1f8a710 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned long, GameCore::WorldBuilder::ChangedObjectEntry, std::MSVC2012::Detail::_Uhash_compare<unsigned long, std::MSVC2012::hash<unsigned long>, std::__1::equal_to<unsigned long> >, std::__1::allocator<std::__1::pair<unsigned long const, GameCore::WorldBuilder::ChangedObjectEntry> >, false> >::clear()@plt>
-    */
-    xp2::unimplemented(0x2d75620);
+    m_kEntries.clear();
 }
 
 } // namespace GameCore::WorldBuilder

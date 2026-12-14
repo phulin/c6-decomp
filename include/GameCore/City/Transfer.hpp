@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/AI/TradeItem.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
 
 #include "Localization/String.hpp"
 #include "FixedPointT.hpp"
@@ -108,6 +110,9 @@ struct CityRules {
 }
 
 namespace GameCore::AI {
+
+template<class T>
+using AllianceIndexType = IndexList<T, Definition::AllianceCollection, &Definitions::GetAllianceDefinitions>;
 
 struct Diplomatic {
     const GameCore::Player::Diplomacy* relations = nullptr;
@@ -322,7 +327,7 @@ public:
     GameCore::AI::ActionEvalVector & EditDiploActionEvaluators();
     // XP2 declaration 0x2112e60
     // DWARF: GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference> & EditAlliancePreferences();
-    ::xp2::Type<"GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference>"> & EditAlliancePreferences();
+    AllianceIndexType<DiplomaticPreference> & EditAlliancePreferences();
     // XP2 declaration 0x2112ed0
     // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & EditDiplomaticPreferences();
     std::vector<int> & EditDiplomaticPreferences();

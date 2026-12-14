@@ -145,8 +145,13 @@ void test_introduction() {
     registry.Initialize();
     auto* installed = GameCore::Rules::Players::Instance::Get(registry);
     check(installed && installed == registry.GetRules(GameCore::Utilities::MakeHash("PLAYERS")), "live player rules");
+    auto witness = std::make_shared<int>(1);
+    installed->report = [witness](Hash, Hash, Hash, Id) {};
+    installed->Uninitialize();
+    check(witness.use_count() == 1 && !GameCore::Rules::Players::Instance::Get(registry),
+          "player rule release destroys its callbacks and clears the slot");
     registry.Uninitialize();
-    check(!GameCore::Rules::Players::Instance::Get(registry), "player rules released");
+    check(registry.entries.empty(), "manager skips the released player rule");
     Fixture f;
     auto& rules = f.host.rules;
     rules.last_read_version = 11;
@@ -958,6 +963,5 @@ int main() {
 // XP2 test 0x2bf13b0 Instance::Instance
 // XP2 test 0x2bf13e0 Instance::Read
 // XP2 test 0x2bf13f0 Instance::Write
-// XP2 test 0x2bf1420 Instance::Uninitialize
 // XP2 test 0x2bf18f0 Instance::GetWarmongerLevel
 // XP2 test 0x2bf2000 Instance::~Instance

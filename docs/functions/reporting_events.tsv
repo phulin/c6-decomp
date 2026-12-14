@@ -6,11 +6,55 @@ rva	implementation	test	status	limits	assembly
 0x242fcc0	GameCore::Player::DistrictID::DistrictID	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x27248c0	GameCore::Events::EventData::EventData	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2724670	GameCore::Events::EventData1::EventData1	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Zero-initialize the two otherwise indeterminate third fields.	-
-0x2d5dfc0	GameCore::WorldBuilder::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Scalar startup and instance publication only. Seven nested managers remain opaque.	inline
-0x290d890	GameCore::WorldBuilder::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp main	partial	Seven nested manager destructors remain opaque. Detach the simulator instance on destruction.	inline
-0x2d5e4e0	GameCore::WorldBuilder::Manager::GetInstance	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x2d5ea40	GameCore::WorldBuilder::Manager::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
-0x290bb30	GameCore::Context::Globals::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	Tolerate a missing WorldBuilder singleton before simulator initialization.	-
+0x2d5dfc0	GameCore::WorldBuilder::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	All seven member managers are constructed before instance publication. Host unordered map layouts differ.	-
+0x290d890	GameCore::WorldBuilder::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Destroy all seven member managers in reverse order. Detach the simulator instance on destruction.	-
+0x2d41970	GameCore::WorldBuilder::Manager::GetCityManager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d41e30	GameCore::WorldBuilder::Manager::GetModManager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d420a0	GameCore::WorldBuilder::Manager::GetCommandManager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d465a0	GameCore::WorldBuilder::Mod::Manager::GetLocalizationStrings	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with an empty language list.	-
+0x2d465b0	GameCore::WorldBuilder::Mod::LocalizationStringTable::GetLanguages	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with an empty language list.	-
+0x2d59590	GameCore::WorldBuilder::City::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked before handler registration.	-
+0x2d595e0	GameCore::WorldBuilder::City::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked before handler registration.	-
+0x2d59640	GameCore::WorldBuilder::City::Manager::Uninitialize	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked before handler registration.	-
+0x2d59750	GameCore::WorldBuilder::City::Manager::ClearValueHandlers	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked before handler registration.	-
+0x2d5a5e0	GameCore::WorldBuilder::ChangedObjects::ChangedObjects	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Host unordered map. Checked with no edits.	-
+0x2d5a610	GameCore::WorldBuilder::ChangedObjects::~ChangedObjects	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Host unordered map. Checked with no edits.	-
+0x2d5cfb0	GameCore::WorldBuilder::Command::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5cff0	GameCore::WorldBuilder::Command::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d030	GameCore::WorldBuilder::Command::Manager::Uninitialize	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d060	GameCore::WorldBuilder::Command::Manager::ClearRedo	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d070	GameCore::WorldBuilder::Command::Manager::ClearUndo	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d150	GameCore::WorldBuilder::Command::Manager::CanUndo	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d210	GameCore::WorldBuilder::Command::Manager::CanRedo	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with empty EASTL command lists.	-
+0x2d5d870	GameCore::WorldBuilder::Configuration::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d5d8a0	GameCore::WorldBuilder::Configuration::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d5fee0	GameCore::WorldBuilder::Map::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d5ff10	GameCore::WorldBuilder::Map::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d67390	GameCore::WorldBuilder::Mod::MetaData::MetaData	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d67460	GameCore::WorldBuilder::Mod::MetaData::Clear	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d67590	GameCore::WorldBuilder::Mod::MapSettings::MapSettings	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d67980	GameCore::WorldBuilder::Mod::LocalizationStringTable::LocalizationStringTable	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with an empty language list.	-
+0x2d67c70	GameCore::WorldBuilder::Mod::WorldBuilderSettings::WorldBuilderSettings	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d67ca0	GameCore::WorldBuilder::Mod::Manager::Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d67d00	GameCore::WorldBuilder::Mod::Manager::~Manager	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d681c0	GameCore::WorldBuilder::Mod::CommonData::CommonData	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d68320	GameCore::WorldBuilder::Mod::WorldBuilderSettings::~WorldBuilderSettings	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d68330	GameCore::WorldBuilder::Mod::MapSettings::~MapSettings	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d68360	GameCore::WorldBuilder::Mod::MetaData::~MetaData	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d683a0	GameCore::WorldBuilder::Mod::LocalizationStringTable::~LocalizationStringTable	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Checked with an empty language list.	-
+0x2d69ab0	GameCore::WorldBuilder::Mod::MetaData::GetID	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69ac0	GameCore::WorldBuilder::Mod::MetaData::GetVersion	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69ad0	GameCore::WorldBuilder::Mod::MetaData::GetTitle	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69ae0	GameCore::WorldBuilder::Mod::MetaData::GetType	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69af0	GameCore::WorldBuilder::Mod::MetaData::GetTeaser	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69b00	GameCore::WorldBuilder::Mod::MetaData::GetDescription	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69b10	GameCore::WorldBuilder::Mod::MetaData::GetAuthors	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69b20	GameCore::WorldBuilder::Mod::MetaData::GetSpecialThanks	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d69ff0	GameCore::WorldBuilder::Mod::Manager::GetMetaData	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Eight-byte BasicU8 strings use the simulator heap.	-
+0x2d75620	GameCore::WorldBuilder::ChangedObjects::Clear	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Host unordered map. Checked with no edits.	-
+0x2d5e4e0	GameCore::WorldBuilder::Manager::GetInstance	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x2d5ea40	GameCore::WorldBuilder::Manager::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	-	-
+0x290bb30	GameCore::Context::Globals::IsUnserializing	tests/GameCore/Reporting/Event/Functions.cpp worldBuilderLifetime	implemented	Tolerate a missing WorldBuilder singleton before simulator initialization.	-
 0x2723400	GameCore::Cache::Dispatcher::Register	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	std::function stores each delegate with the native parameter signature.	-
 0x2723550	GameCore::Cache::Dispatcher::Send	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-
 0x2723640	GameCore::Cache::Dispatcher::AreUpdatesEnabled	tests/GameCore/Reporting/Event/Functions.cpp main	implemented	-	-

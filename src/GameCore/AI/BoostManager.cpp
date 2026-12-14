@@ -344,7 +344,7 @@ const GameCore::Definition::Boost * BoostManager::GetBoostPtr(GameCore::CivicTyp
 }
 
 // XP2 pending 0x1fc9be0
-void BoostManager::ManageBoosts(const std::vector<const GameCore::Definition::Boost *> & desiredBoosts, xp2::Type<"GameCore::AI::BoostManager::BoostPresentValue"> valueFcn, xp2::Type<"GameCore::AI::BoostManager::TreeSystemName"> nameFcn) {
+void BoostManager::ManageBoosts(const std::vector<const GameCore::Definition::Boost *> & desiredBoosts, BoostPresentValue valueFcn, TreeSystemName nameFcn) {
     /* XP2 assembly
     0x1fc9be0: push   rbp
     0x1fc9be1: push   r15

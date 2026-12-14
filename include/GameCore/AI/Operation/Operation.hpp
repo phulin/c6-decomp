@@ -15,6 +15,9 @@ namespace GameCore::AI::Operation {
 
 class Operation {
 public:
+    using iterator = OperationTeam*;
+    using const_iterator = const OperationTeam*;
+
     unsigned GetTreeControlId() const;
     unsigned GetTreeManagerId() const;
     const Simulation::PlotCoord & GetTargetPoint() const;
@@ -29,10 +32,10 @@ public:
     bool IsWarReady() const;
     // XP2 declaration 0x214f340
     // DWARF: GameCore::AI::Operation::Operation::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x214f350
     // DWARF: GameCore::AI::Operation::Operation::const_iterator end() const;
-    xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> end() const;
+    const_iterator end() const;
     void SetEnemyPlayer(GameCore::PlayerTypes player);
     // XP2 declaration 0x214f3c0
     void ForceReadiness();
@@ -96,10 +99,10 @@ public:
     void SetControlId(unsigned id);
     // XP2 declaration 0x26d7620
     // DWARF: GameCore::AI::Operation::Operation::iterator begin();
-    xp2::Type<"GameCore::AI::Operation::Operation::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x26d7640
     // DWARF: GameCore::AI::Operation::Operation::iterator end();
-    xp2::Type<"GameCore::AI::Operation::Operation::iterator"> end();
+    iterator end();
     // XP2 declaration 0x26e6170
     void ForceTargetSwitch();
     // XP2 declaration 0x2702c30

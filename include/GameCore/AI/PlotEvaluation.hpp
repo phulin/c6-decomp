@@ -2,6 +2,8 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/DefinitionIndexLists.hpp"
+#include "GameCore/YieldIndexList.hpp"
 #include <vector>
 
 namespace GameCore::AI {
@@ -28,9 +30,9 @@ public:
 private:
     GameCore::PlotCoord Location;  // 0x0
     GameCore::ContinentTypes Continent;  // 0x8
-    xp2::Type<"GameCore::YieldIndexList<int>"> InnerRingYield;  // 0x10
-    xp2::Type<"GameCore::YieldIndexList<int>"> FullCityYield;  // 0x30
-    xp2::Type<"GameCore::TerrainIndexList<int>"> NumTerrains;  // 0x50
+    GameCore::YieldIndexList<int> InnerRingYield;  // 0x10
+    GameCore::YieldIndexList<int> FullCityYield;  // 0x30
+    GameCore::TerrainIndexList<int> NumTerrains;  // 0x50
     int MyNearestCity;  // 0x70
     int NearestEnemyCity;  // 0x74
     int Danger;  // 0x78

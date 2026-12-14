@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Path/FixedBuffer.hpp"
+#include "Types/List.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/API.hpp"
 
@@ -8,6 +10,7 @@ namespace GameCore::Tuner {
 class Manager {
 public:
     class StateEntry;
+    using StatesList = ::Types::List<StateEntry, 1, 0>;
     // XP2 declaration 0x2d56390
     Manager();
     // XP2 declaration 0x2d563a0
@@ -24,7 +27,7 @@ public:
     void UnloadState(const ::Types::IOPath * pszPath);
 private:
     lua_State * m_pkPrimaryLuaState;  // 0x0
-    xp2::Type<"GameCore::Tuner::Manager::StatesList"> m_aLuaStates;  // 0x8
+    StatesList m_aLuaStates;  // 0x8
 };
 
 class Manager::StateEntry {
@@ -38,7 +41,7 @@ public:
     // XP2 declaration 0x2d575a0
     StateEntry(const Manager::StateEntry &);
 private:
-    xp2::Type<"Path::FixedBuffer"> m_szPath;  // 0x0
+    Path::FixedBuffer m_szPath;  // 0x0
     lua_State * m_pkState;  // 0x420
 };
 

@@ -452,21 +452,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2bf13f0);
 }
 
-// XP2 pending 0x2bf1420
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bf1420: mov    rdi,QWORD PTR [rip+0x1015391]        # 3c067b8 <GameCore::Rules::Players::ms_pkInstance>
-    0x2bf1427: test   rdi,rdi
-    0x2bf142a: je     2bf1437
-    0x2bf142c: push   rax
-    0x2bf142d: mov    rax,QWORD PTR [rdi]
-    0x2bf1430: call   QWORD PTR [rax+0x8]
-    0x2bf1433: add    rsp,0x8
-    0x2bf1437: mov    QWORD PTR [rip+0x1015376],0x0        # 3c067b8 <GameCore::Rules::Players::ms_pkInstance>
-    0x2bf1442: ret
-    */
-    ::xp2::unimplemented(0x2bf1420);
-}
+// Linux XP2 RVA 0x2bf1420
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2bf18f0
 Localization::String Instance::GetWarmongerLevel(int iWarmongerPoints) {

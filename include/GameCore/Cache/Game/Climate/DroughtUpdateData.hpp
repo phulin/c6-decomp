@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Climate/ClimateData.hpp"
 
 namespace GameCore::Cache::Game::Climate {
 
@@ -16,7 +17,7 @@ public:
     DroughtUpdateData(const GameCore::Cache::Game::Climate::DroughtUpdateData &);
 private:
     unsigned int m_uiID;  // 0x0
-    xp2::Type<"GameCore::Game::Climate::Drought"> m_kDrought;  // 0x8
+    GameCore::Game::Climate::Drought m_kDrought;  // 0x8
 };
 
 } // namespace GameCore::Cache::Game::Climate

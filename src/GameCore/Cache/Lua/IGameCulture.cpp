@@ -106,7 +106,7 @@ int32_t IGameCulture::lGetActiveCivicNodes(lua_State * L) {
 }
 
 // XP2 pending 0x278b510
-xp2::Type<"Lua::Table"> IGameCulture::ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode) {
+::Lua::Table IGameCulture::ExposeCivicNode(lua_State * L, const GameCore::Cache::Game::Culture::CivicNode & kCivicNode) {
     /* XP2 assembly
     0x278b510: push   rbp
     0x278b511: push   r15

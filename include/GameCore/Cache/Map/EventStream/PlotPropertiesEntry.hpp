@@ -2,6 +2,8 @@
 
 #include "XP2/Types.hpp"
 
+namespace Data { class VariantContainer; }
+
 namespace GameCore::Cache::Map::EventStream {
 
 class PlotPropertiesEntry {
@@ -20,7 +22,7 @@ private:
     GameCore::Cache::Map::EventStream::Command m_eCommand;  // 0x0
     unsigned int m_uiPlotIndex;  // 0x4
     unsigned int m_hKey;  // 0x8
-    xp2::Type<"Data::VariantContainer"> * m_pkProperties;  // 0x10
+    ::Data::VariantContainer * m_pkProperties;  // 0x10
     bool m_bSingleVariant;  // 0x18
 };
 

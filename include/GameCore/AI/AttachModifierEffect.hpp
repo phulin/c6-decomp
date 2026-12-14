@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
@@ -24,7 +25,7 @@ public:
     // XP2 declaration 0x20e0cb0
     virtual ~ModifierData();
 private:
-    xp2::Type<"GameCore::AI::ModifierAnalyzer"> m_subModifier;  // 0x8
+    ModifierAnalyzer m_subModifier;  // 0x8
 };
 
 } // namespace GameCore::AI

@@ -596,7 +596,7 @@ unsigned int Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCor
 }
 
 // XP2 pending 0x27bc750
-unsigned int Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, unsigned int uiPlotIndex, unsigned int hKey, xp2::Type<"Data::VariantContainer"> * pkProperties) {
+unsigned int Manager::Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, unsigned int uiPlotIndex, unsigned int hKey, ::Data::VariantContainer * pkProperties) {
     /* XP2 assembly
     0x27bc750: push   rbp
     0x27bc751: push   r15

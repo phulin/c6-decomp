@@ -3,6 +3,7 @@
 #include "GameCore/Definition/References.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -395,9 +396,11 @@ public:
     void LogBids(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes player, int numVotes);
     // XP2 declaration 0x2c568c0
     void LogOptionsChosen(GameCore::PlayerTypes player, int option, int target);
-    // XP2 declaration 0x2c58420
-    // DWARF: void GetResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes player, GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> > & output) const;
-    void GetResolutionTargets(GameCore::PlayerTypes player, ::xp2::Type<"GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    template<class T>
+    using PossibleResolutionVector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
+
+    template<class T>
+    void GetResolutionTargets(GameCore::PlayerTypes player, PossibleResolutionVector<T>& output) const;
     // XP2 declaration 0x2c58440
     // DWARF: void GetResolutionTargetsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
     void GetResolutionTargetsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
@@ -405,6 +408,10 @@ public:
     // DWARF: void GetChosenTargetsForUI(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
     void GetChosenTargetsForUI(std::array<std::string, 64> & output) const;
 };
+
+// XP2 declaration 0x2c58420
+// DWARF: void GetResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes player, GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> > & output) const;
+template<> void Resolution::GetResolutionTargets<String::Basic>(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const;
 
 struct Policy {
     Simulation::Congress::Int target = -1, applied_turn = -1, passed = -1;
@@ -674,13 +681,18 @@ public:
     // XP2 declaration 0x2c4a260
     // XP2 declaration 0x2c4a310
     void Destruct();
-    // XP2 declaration 0x2c4d580
-    // DWARF: void GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
-    // XP2 declaration 0x2c4d630
-    // DWARF: void GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const;
+    template<class T>
+    void GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const;
+    template<class T>
+    void GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>& output) const;
 };
+
+// XP2 declaration 0x2c4d580
+// DWARF: void GetPossibleResolutionTargets<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
+template<> void Manager::GetPossibleResolutionTargets<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const;
+// XP2 declaration 0x2c4d630
+// DWARF: void GetPossibleResolutionTargetsForUI<String::BasicT<String::BasicStringAlloc, ASCII> >(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
+template<> void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const;
 
 } // namespace GameCore::Congress
 

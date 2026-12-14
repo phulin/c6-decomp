@@ -4248,7 +4248,7 @@ GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
 }
 
 // XP2 pending 0x2123b20
-void GrandStrategic::CreateTertiaryRegions(const xp2::Type<"std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<unsigned int> >"> & knownRegions) {
+void GrandStrategic::CreateTertiaryRegions(const std::unordered_set<unsigned int> & knownRegions) {
     /* XP2 assembly
     0x2123b20: push   r15
     0x2123b22: push   r14

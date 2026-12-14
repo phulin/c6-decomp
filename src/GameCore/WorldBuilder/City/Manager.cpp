@@ -1,80 +1,21 @@
 #include "GameCore/WorldBuilder/City/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/WorldBuilder/ValueChangeHandler.hpp"
 
 namespace GameCore::WorldBuilder::City {
 
-// XP2 pending 0x2d59590
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d59590: push   r15
-    0x2d59592: push   r14
-    0x2d59594: push   rbx
-    0x2d59595: mov    rbx,rdi
-    0x2d59598: call   1f2d1a0 <std::MSVC2012::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> > >::unordered_map()@plt>
-    0x2d5959d: lea    r14,[rbx+0x48]
-    0x2d595a1: mov    rdi,r14
-    0x2d595a4: call   1f2d1a0 <std::MSVC2012::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> > >::unordered_map()@plt>
-    0x2d595a9: lea    rdi,[rbx+0x90]
-    0x2d595b0: call   1ecdc30 <GameCore::WorldBuilder::ChangedObjects::ChangedObjects()@plt>
-    0x2d595b5: pop    rbx
-    0x2d595b6: pop    r14
-    0x2d595b8: pop    r15
-    0x2d595ba: ret
-    0x2d595bb: mov    r15,rax
-    0x2d595be: mov    rdi,r14
-    0x2d595c1: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d595c6: jmp    2d595cb
-    0x2d595c8: mov    r15,rax
-    0x2d595cb: mov    rdi,rbx
-    0x2d595ce: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d595d3: mov    rdi,r15
-    0x2d595d6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d59590);
-}
+// Linux XP2 RVA 0x2d59590
+Manager::Manager() = default;
 
-// XP2 pending 0x2d595e0
+// Linux XP2 RVA 0x2d595e0
 Manager::~Manager() {
-    /* XP2 assembly
-    0x2d595e0: push   r14
-    0x2d595e2: push   rbx
-    0x2d595e3: push   rax
-    0x2d595e4: mov    rbx,rdi
-    0x2d595e7: call   1f06aa0 <GameCore::WorldBuilder::City::Manager::Uninitialize()@plt>
-    0x2d595ec: lea    rdi,[rbx+0x90]
-    0x2d595f3: call   1e92200 <GameCore::WorldBuilder::ChangedObjects::~ChangedObjects()@plt>
-    0x2d595f8: lea    rdi,[rbx+0x48]
-    0x2d595fc: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d59601: mov    rdi,rbx
-    0x2d59604: add    rsp,0x8
-    0x2d59608: pop    rbx
-    0x2d59609: pop    r14
-    0x2d5960b: jmp    1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d59610: mov    r14,rax
-    0x2d59613: lea    rdi,[rbx+0x90]
-    0x2d5961a: call   1e92200 <GameCore::WorldBuilder::ChangedObjects::~ChangedObjects()@plt>
-    0x2d5961f: lea    rdi,[rbx+0x48]
-    0x2d59623: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d59628: mov    rdi,rbx
-    0x2d5962b: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d59630: mov    rdi,r14
-    0x2d59633: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2d595e0);
+    Uninitialize();
 }
 
-// XP2 pending 0x2d59640
+// Linux XP2 RVA 0x2d59640
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d59640: push   rbx
-    0x2d59641: mov    rbx,rdi
-    0x2d59644: call   1f5fd50 <GameCore::WorldBuilder::City::Manager::ClearValueHandlers()@plt>
-    0x2d59649: add    rbx,0x90
-    0x2d59650: mov    rdi,rbx
-    0x2d59653: pop    rbx
-    0x2d59654: jmp    1f48e70 <GameCore::WorldBuilder::ChangedObjects::Clear()@plt>
-    */
-    xp2::unimplemented(0x2d59640);
+    ClearValueHandlers();
+    m_kChangedObjects.Clear();
 }
 
 // XP2 pending 0x2d59660
@@ -142,54 +83,12 @@ void Manager::Initialize() {
     xp2::unimplemented(0x2d59660);
 }
 
-// XP2 pending 0x2d59750
+// Linux XP2 RVA 0x2d59750
 void Manager::ClearValueHandlers() {
-    /* XP2 assembly
-    0x2d59750: push   r15
-    0x2d59752: push   r14
-    0x2d59754: push   rbx
-    0x2d59755: mov    r14,rdi
-    0x2d59758: call   1f785f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::begin()@plt>
-    0x2d5975d: mov    rbx,rax
-    0x2d59760: jmp    2d59774
-    0x2d59762: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d59770: mov    rbx,QWORD PTR [rbx+0x8]
-    0x2d59774: mov    rdi,r14
-    0x2d59777: call   1f9d8f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::end()@plt>
-    0x2d5977c: cmp    rax,rbx
-    0x2d5977f: je     2d59792
-    0x2d59781: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2d59785: test   rdi,rdi
-    0x2d59788: je     2d59770
-    0x2d5978a: mov    rax,QWORD PTR [rdi]
-    0x2d5978d: call   QWORD PTR [rax+0x28]
-    0x2d59790: jmp    2d59770
-    0x2d59792: lea    r15,[r14+0x48]
-    0x2d59796: mov    rdi,r15
-    0x2d59799: call   1f785f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::begin()@plt>
-    0x2d5979e: mov    rbx,rax
-    0x2d597a1: jmp    2d597b4
-    0x2d597a3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2d597b0: mov    rbx,QWORD PTR [rbx+0x8]
-    0x2d597b4: mov    rdi,r15
-    0x2d597b7: call   1f9d8f0 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::end()@plt>
-    0x2d597bc: cmp    rax,rbx
-    0x2d597bf: je     2d597d2
-    0x2d597c1: mov    rdi,QWORD PTR [rbx+0x18]
-    0x2d597c5: test   rdi,rdi
-    0x2d597c8: je     2d597b0
-    0x2d597ca: mov    rax,QWORD PTR [rdi]
-    0x2d597cd: call   QWORD PTR [rax+0x28]
-    0x2d597d0: jmp    2d597b0
-    0x2d597d2: mov    rdi,r14
-    0x2d597d5: call   1ed1710 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::clear()@plt>
-    0x2d597da: mov    rdi,r15
-    0x2d597dd: pop    rbx
-    0x2d597de: pop    r14
-    0x2d597e0: pop    r15
-    0x2d597e2: jmp    1ed1710 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::clear()@plt>
-    */
-    xp2::unimplemented(0x2d59750);
+    for (const auto& entry : m_kCityValueHandlers) delete entry.second;
+    for (const auto& entry : m_kDistrictValueHandlers) delete entry.second;
+    m_kCityValueHandlers.clear();
+    m_kDistrictValueHandlers.clear();
 }
 
 // XP2 pending 0x2d597f0
@@ -913,7 +812,7 @@ void Manager::SetPlotOwner(const GameCore::PlotCoord & kLocation, const GameCore
 }
 
 // XP2 pending 0x2d5a010
-bool Manager::CreateBuilding(const GameCore::Player::CityID & kCity, GameCore::BuildingTypes eBuilding, unsigned int uiConstructionPercent, const GameCore::PlotCoord & kLocation, xp2::Type<"GameCore::Requirements::Results"> * pkResult) {
+bool Manager::CreateBuilding(const GameCore::Player::CityID & kCity, GameCore::BuildingTypes eBuilding, unsigned int uiConstructionPercent, const GameCore::PlotCoord & kLocation, GameCore::Requirements::Results * pkResult) {
     /* XP2 assembly
     0x2d5a010: push   rbp
     0x2d5a011: push   r15
@@ -1088,7 +987,7 @@ bool Manager::RemoveAllBuildings(const GameCore::Player::CityID & kOwningCity) {
 }
 
 // XP2 pending 0x2d5a230
-bool Manager::CreateDistrict(const GameCore::Player::CityID & kCity, GameCore::DistrictTypes eDistrict, unsigned int uiConstructionPercent, const GameCore::PlotCoord & kLocation, xp2::Type<"GameCore::Requirements::Results"> * pkResult) {
+bool Manager::CreateDistrict(const GameCore::Player::CityID & kCity, GameCore::DistrictTypes eDistrict, unsigned int uiConstructionPercent, const GameCore::PlotCoord & kLocation, GameCore::Requirements::Results * pkResult) {
     /* XP2 assembly
     0x2d5a230: push   rbp
     0x2d5a231: push   r15
@@ -1263,7 +1162,7 @@ bool Manager::RemoveAllDistricts(const GameCore::Player::CityID & kOwningCity) {
 }
 
 // XP2 pending 0x2d5a450
-xp2::Type<"GameCore::WorldBuilder::City::Manager::ValueHandlerMap"> * Manager::GetValueHandlerMap(int eComponentType) {
+GameCore::WorldBuilder::City::Manager::ValueHandlerMap * Manager::GetValueHandlerMap(int eComponentType) {
     /* XP2 assembly
     0x2d5a450: cmp    esi,0x3
     0x2d5a453: je     2d5a45e

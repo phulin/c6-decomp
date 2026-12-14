@@ -3112,7 +3112,7 @@ void Player::FinishFormationMoves(Id id, Reporter& reports) {
 namespace GameCore::AI::Planning {
 
 // XP2 pending 0x213cd30
-::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> PlotsOnly::begin() {
+PlotsOnly::iterator PlotsOnly::begin() {
     /* XP2 assembly
     0x213cd30: jmp    1e08160 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
     */
@@ -3120,7 +3120,7 @@ namespace GameCore::AI::Planning {
 }
 
 // XP2 pending 0x213cd40
-::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> PlotsOnly::end() {
+PlotsOnly::iterator PlotsOnly::end() {
     /* XP2 assembly
     0x213cd40: jmp    1edd650 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
     */
@@ -3288,7 +3288,7 @@ void Movement::Destruct() {
 }
 
 // XP2 pending 0x29498d0
-void Movement::BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+template<> void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance* pkFormation, GameCore::AI::Planning::Instance& output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers) {
     /* XP2 assembly
     0x29498d0: push   rbp
     0x29498d1: push   r15
@@ -3472,7 +3472,7 @@ void Movement::BreadthFirstSearch(const GameCore::Formation::Instance * pkFormat
 }
 
 // XP2 pending 0x2949ce0
-int Movement::BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+template<> int Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder) {
     /* XP2 assembly
     0x2949ce0: push   rbp
     0x2949ce1: push   r15
@@ -3615,7 +3615,7 @@ int Movement::BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode 
 }
 
 // XP2 pending 0x2949f10
-int Movement::BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">) {
+template<> int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder) {
     /* XP2 assembly
     0x2949f10: push   rbp
     0x2949f11: push   r15

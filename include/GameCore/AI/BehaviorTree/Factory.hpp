@@ -38,7 +38,7 @@ public:
 private:
     // XP2 declaration 0x26e19a0
     // DWARF: void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
-    void InitializeData(xp2::Type<"GameCore::AI::BehaviorTree::Factory::FactoryNodeData"> & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
+    void InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag);
     const Definition::BehaviorTreeCollection* definitions{};
     Manager m_prototypeManager;  // 0x20
     // Destroy the array before the manager that owns its shared data.

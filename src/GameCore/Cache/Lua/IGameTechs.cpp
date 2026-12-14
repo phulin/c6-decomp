@@ -106,7 +106,7 @@ int32_t IGameTechs::lGetActiveTechNodes(lua_State * L) {
 }
 
 // XP2 pending 0x2796b00
-xp2::Type<"Lua::Table"> IGameTechs::ExposeTechNode(lua_State * L, const GameCore::Cache::Game::Techs::TechNode & kTechNode) {
+::Lua::Table IGameTechs::ExposeTechNode(lua_State * L, const GameCore::Cache::Game::Techs::TechNode & kTechNode) {
     /* XP2 assembly
     0x2796b00: push   rbp
     0x2796b01: push   r15

@@ -2,6 +2,8 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
+#include <bit>
+
 namespace GameEffects::Collections {
 
 // XP2 pending 0x233f7b0
@@ -372,14 +374,10 @@ void NoCultureBorderExpansion::Construct() {
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23ede20
-Simulation::Modifiers::ObjectTypeId PlotYields::GetTypeId(::xp2::NativeCall) const {
-    /* XP2 assembly
-    0x23ede20: movabs rax,0x4003d094d30ce7a4
-    0x23ede2a: movabs rdx,0xf7ff8c89c67b0fa9
-    0x23ede34: ret
-    */
-    ::xp2::unimplemented(0x23ede20);
+// Linux XP2 RVA 0x23ede20
+Simulation::Modifiers::ObjectTypeId PlotYields::GetTypeId() const {
+    return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(
+        std::array{0x4003d094d30ce7a4ULL, 0xf7ff8c89c67b0fa9ULL});
 }
 
 // XP2 pending 0x23ede40
@@ -624,7 +622,7 @@ void PlotYields::Destruct() {
 }
 
 // XP2 pending 0x23f1b40
-GameEffects::ModifierReferenceList PlotYields::GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle) {
+GameEffects::ModifierReferenceList PlotYields::GetModifiers(Handle handle) {
     /* XP2 assembly
     0x23f1b40: push   r14
     0x23f1b42: push   rbx

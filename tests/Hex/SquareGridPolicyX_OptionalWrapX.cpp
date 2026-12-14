@@ -16,6 +16,9 @@ int main() {
     static_assert(sizeof(HEXVec_i) == 12 && sizeof(Hex::SquareGridPolicyX_OptionalWrapX) == 12);
     Hex::SquareGridPolicyX_OptionalWrapX policy;
     policy.m_i2Dims = {5, 4};
+    const HEXVec_i origin;
+    if (origin.i != 0 || origin.j != 0 || origin.k != 0)
+        throw std::runtime_error("default cube coordinates");
     HEXVec_i original(7, -3);
     if (original.i != 7 || original.j != -3 || original.k != -4)
         throw std::runtime_error("third cube component");

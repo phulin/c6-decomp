@@ -6,6 +6,13 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/AI/BoostManager.hpp"
+#include "GameCore/AI/CivicAnalyzer.hpp"
+#include "GameCore/AI/CultureAi_GreatWorks.hpp"
+#include "GameCore/AI/PolicyAnalyzer.hpp"
+#include "GameCore/AI/ResolutionAnalyzer.hpp"
+#include "GameCore/AI/RockBandAnalyzer.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -122,7 +129,7 @@ public:
 private:
     static const int AI_GOVERNMENT_POLICIES = -1141586331;
     ::FAutoArchiveClassContainer<GameCore::AI::CultureAi> m_syncArchive{*this, "AI::CultureAi"};  // 0x0
-    xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x98
+    GameCore::ParentPtr<GameCore::Player::Instance> m_player;  // 0x98
     GameCore::Message::Handle m_turnActivatedSignal;  // 0xa0
     GameCore::Message::Handle m_startTurnSignal;  // 0xb0
     GameCore::Message::Handle m_offTurnSignal;  // 0xc0
@@ -141,18 +148,18 @@ private:
     FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredResolutions;  // 0x1d0
     FAutoVariable<std::vector<int>, GameCore::AI::CultureAi> m_favoredDiscussions;  // 0x1f8
     FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::CultureAi> m_managedContracts;  // 0x220
-    xp2::Type<"FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>"> m_boostManager;  // 0x248
+    FAutoVariable<BoostManager, CultureAi> m_boostManager;  // 0x248
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_congressPseudoYieldPreferences;  // 0x298
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_pseudoYieldPreferences;  // 0x2c0
     FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_bestSlotPolicyValues;  // 0x2e8
     ::FAutoVariable<eastl::vector<int>, GameCore::AI::CultureAi> m_nationalParkSpots;  // 0x310
     ::FAutoVariable<int, GameCore::AI::CultureAi> m_numNaturalists;  // 0x340
     ::FAutoVariable<bool, GameCore::AI::CultureAi> m_mustChangePolicies;  // 0x358
-    xp2::Type<"FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>"> m_greatWorkManager;  // 0x370
-    xp2::Type<"GameCore::AI::CivicAnalyzer"> m_threadedCivicAnalyzer;  // 0x400
-    xp2::Type<"GameCore::AI::PolicyAnalyzer"> m_threadedPolicyAnalyzer;  // 0x438
-    xp2::Type<"GameCore::AI::ResolutionAnalyzer"> m_threadedResolutionAnalyzer;  // 0x470
-    xp2::Type<"GameCore::AI::RockBandAnalyzer"> m_threadedRockbandAnalyzer;  // 0x4a8
+    FAutoVariable<CultureAi_GreatWorks, CultureAi> m_greatWorkManager;  // 0x370
+    CivicAnalyzer m_threadedCivicAnalyzer;  // 0x400
+    PolicyAnalyzer m_threadedPolicyAnalyzer;  // 0x438
+    ResolutionAnalyzer m_threadedResolutionAnalyzer;  // 0x470
+    RockBandAnalyzer m_threadedRockbandAnalyzer;  // 0x4a8
     bool m_changingGovernment;  // 0x4e0
     FAutoVariable<std::vector<GameCore::AI::CivicAnalysis>, GameCore::AI::CultureAi> m_civicAnalyzers;  // 0x4e8
     FAutoVariable<std::vector<GameCore::AI::PolicyAnalysis>, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510

@@ -49,6 +49,7 @@ rva	implementation	test	status	limits
 0x2be2dd0	GameCore::Rules::Economic::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2be2e50	GameCore::Rules::Economic::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Reset the unsigned last read version.
 0x2be2e60	GameCore::Rules::Economic::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty native body.
+0x2be2e70	GameCore::Rules::Economic::Instance::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2be36f0	GameCore::Rules::Economic::Instance::IsPopulationDistrict	tests/GameCore/Game/Components.cpp economic_rules	implemented	Current repository index. Positive housing, aqueduct or city center, independent of RequiresPopulation.
 0x2be3930	GameCore::Rules::Economic::Instance::AdjustForGameSpeedInverted(int)	tests/GameCore/Game/Components.cpp economic_rules	implemented	Valid configured speed index or hash. Nonpositive cost multiplier returns the original signed int. Separate from the fixed-point overload.
 0x2be51e0	GameCore::Rules::Economic::Instance::GetGoldPerPlayerForEmergency	tests/GameCore/Game/Eras.cpp TestEmergencyGold	implemented	Live world era and supplied whole gold rate. Returns signed Q8.
@@ -67,6 +68,8 @@ rva	implementation	test	status	limits
 0x2bec6a0	GameCore::Rules::Manager::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf3fa0	GameCore::Rules::Units::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf4030	GameCore::Rules::Units::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Zeroes the rule version word.
+0x2bf4040	GameCore::Rules::Units::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty native body preserves the loaded version.
+0x2bf4050	GameCore::Rules::Units::Instance::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2bf59f0	GameCore::Rules::Yields::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2d52050	GameCore::Message::Handle::Handle (empty)	tests/GameCore/Message/Handle.cpp message_handles	implemented	-
 0x2d52060	GameCore::Message::Handle::Handle (ID and signal)	tests/GameCore/Message/Handle.cpp message_handles	implemented	Non-owning signal pointer.

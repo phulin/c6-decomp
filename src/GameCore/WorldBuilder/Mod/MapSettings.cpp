@@ -2,39 +2,8 @@
 
 namespace GameCore::WorldBuilder::Mod {
 
-// XP2 pending 0x2d67590
-MapSettings::MapSettings() {
-    /* XP2 assembly
-    0x2d67590: push   r15
-    0x2d67592: push   r14
-    0x2d67594: push   rbx
-    0x2d67595: mov    rbx,rdi
-    0x2d67598: call   1f4a720 <GameCore::WorldBuilder::Mod::CommonData::CommonData()@plt>
-    0x2d6759d: lea    r14,[rbx+0x8]
-    0x2d675a1: mov    rdi,r14
-    0x2d675a4: call   1f12bf0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT()@plt>
-    0x2d675a9: lea    r15,[rbx+0x10]
-    0x2d675ad: mov    rdi,r15
-    0x2d675b0: call   1f12bf0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT()@plt>
-    0x2d675b5: add    rbx,0x18
-    0x2d675b9: mov    rdi,rbx
-    0x2d675bc: call   1f12bf0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT()@plt>
-    0x2d675c1: pop    rbx
-    0x2d675c2: pop    r14
-    0x2d675c4: pop    r15
-    0x2d675c6: ret
-    0x2d675c7: mov    rbx,rax
-    0x2d675ca: mov    rdi,r15
-    0x2d675cd: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    0x2d675d2: jmp    2d675d7
-    0x2d675d4: mov    rbx,rax
-    0x2d675d7: mov    rdi,r14
-    0x2d675da: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    0x2d675df: mov    rdi,rbx
-    0x2d675e2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d67590);
-}
+// Linux XP2 RVA 0x2d67590
+MapSettings::MapSettings() = default;
 
 // XP2 pending 0x2d675f0
 void MapSettings::SetID(const char * pszID) {
@@ -86,22 +55,8 @@ void MapSettings::Clear() {
     xp2::unimplemented(0x2d67620);
 }
 
-// XP2 pending 0x2d68330
-MapSettings::~MapSettings() {
-    /* XP2 assembly
-    0x2d68330: push   rbx
-    0x2d68331: mov    rbx,rdi
-    0x2d68334: lea    rdi,[rbx+0x18]
-    0x2d68338: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    0x2d6833d: lea    rdi,[rbx+0x10]
-    0x2d68341: call   1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    0x2d68346: add    rbx,0x8
-    0x2d6834a: mov    rdi,rbx
-    0x2d6834d: pop    rbx
-    0x2d6834e: jmp    1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2d68330);
-}
+// Linux XP2 RVA 0x2d68330
+MapSettings::~MapSettings() = default;
 
 // XP2 pending 0x2d69b40
 const String::BasicU8 & MapSettings::GetName() const {

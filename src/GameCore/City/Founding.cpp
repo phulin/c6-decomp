@@ -1837,19 +1837,19 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
 }
 
 Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, Simulation::PlotCoord location, bool transfer) {
-    return Create(owner, params, PlacementParameters(location), transfer);
+    return Create(owner, params, Parameters(location), transfer);
 }
 
 // Linux XP2 RVA 0x2a59720
-Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, const PlacementParameters* source) {
-    PlacementParameters placement;
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, const Parameters* source) {
+    Parameters placement;
     if (source) placement = *source;
     placement.m_kWhere = Simulation::PlotCoord::FromXY(x, y);
     return Create(owner, params, placement, false);
 }
 
 // Linux XP2 RVA 0x2a58ef0
-Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, const PlacementParameters& placement, bool transfer) {
+Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters& params, const Parameters& placement, bool transfer) {
     const auto location = placement.m_kWhere;
     auto* city = Create(owner, params);
     if (!city) return nullptr;
@@ -2060,7 +2060,7 @@ void FoundCity::Start(Manager& manager, const Node&,
     manager.Send({Event::started, hash, 0});
     const auto majority = player.religion.GetReligionInMajorityOfCities(world.religions);
     Simulation::FoundCity::Parameters params;
-    GameCore::City::Placement::PlacementParameters placement;
+    GameCore::City::Placement::Parameters placement;
     placement.m_kWhere = unit.operations.location;
     params.original_owner = owner;
     params.capital = world.players[owner].cities.empty();
@@ -2446,10 +2446,10 @@ FAutoArchive& Instance::GetAutoArchive() {
 }
 
 // Linux XP2 RVA 0x263d9b0
-Placement::PlacementParameters::PlacementParameters() : m_kWhere(Simulation::PlotCoord::Default()) {}
+Placement::Parameters::Parameters() : m_kWhere(Simulation::PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x28bcf00
-Placement::PlacementParameters::PlacementParameters(const Simulation::PlotCoord& where) : m_kWhere(Simulation::PlotCoord::Copy(where)) {}
+Placement::Parameters::Parameters(const Simulation::PlotCoord& where) : m_kWhere(Simulation::PlotCoord::Copy(where)) {}
 
 // XP2 pending 0x28b2d10
 GameCore::City::Resources & Resources::Assign(const GameCore::City::Resources &) {

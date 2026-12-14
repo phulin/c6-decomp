@@ -17,7 +17,7 @@ CoastalLowlandDataModel::~CoastalLowlandDataModel() {
 }
 
 // XP2 pending 0x2dedbd0
-CoastalLowlandDataModel::CoastalLowlandDataModel(xp2::Type<"GameCore::Map::Terrain::CoastalLowlandDataModel::ParentType"> * pkParent) {
+CoastalLowlandDataModel::CoastalLowlandDataModel(ParentType * pkParent) {
     /* XP2 assembly
     0x2dedbd0: push   r15
     0x2dedbd2: push   r14

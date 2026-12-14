@@ -1894,7 +1894,7 @@ FeatureCheckOptions::CheckMultiTiled & FeatureCheckOptions::CheckMultiTiled::Ass
 }
 
 // XP2 pending 0x2cce6d0
-FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(::xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value"> eValue) {
+FeatureCheckOptions::CheckMultiTiled::CheckMultiTiled(Value eValue) {
     /* XP2 assembly
     0x2cce6d0: mov    BYTE PTR [rdi],sil
     0x2cce6d3: ret
@@ -1922,7 +1922,7 @@ FeatureCheckOptions::IgnoreExistingFeature & FeatureCheckOptions::IgnoreExisting
 }
 
 // XP2 pending 0x2cce6e0
-FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(::xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value"> eValue) {
+FeatureCheckOptions::IgnoreExistingFeature::IgnoreExistingFeature(Value eValue) {
     /* XP2 assembly
     0x2cce6e0: mov    BYTE PTR [rdi],sil
     0x2cce6e3: ret

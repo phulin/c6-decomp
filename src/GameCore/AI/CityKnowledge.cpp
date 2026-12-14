@@ -1622,7 +1622,7 @@ const std::vector<GameCore::GreatWorkListIndex> & CityKnowledge::GetCityGreatWor
 }
 
 // XP2 pending 0x21d66d0
-const xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> & CityKnowledge::GetOwnedResources() const {
+const GameCore::AI::CityKnowledge::ResourceIndexList<int> & CityKnowledge::GetOwnedResources() const {
     /* XP2 assembly
     0x21d66d0: lea    rax,[rdi+0xc0]
     0x21d66d7: ret

@@ -8,6 +8,9 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include "RecycledIDContainer.hpp"
 #include "XP2/Types.hpp"
 #include <vector>
 
@@ -15,30 +18,32 @@ namespace GameCore::Player {
 
 class Units {
 public:
+    using UnitList = RecycledIDContainer<GameCore::Unit::Instance, 8, 16>;
+
     // XP2 declaration 0x1fe4da0
     // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator begin();
-    xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> begin();
+    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator begin();
     // XP2 declaration 0x1fe4db0
     // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator end();
-    xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> end();
+    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator end();
     // XP2 declaration 0x2036bb0
     // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator begin() const;
-    xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> begin() const;
+    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator begin() const;
     // XP2 declaration 0x2036bc0
     // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator end() const;
-    xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> end() const;
+    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator end() const;
     // XP2 declaration 0x21d5f00
     int GetExtraBuildCharges(GameCore::UnitTypes eUnit) const;
     // XP2 declaration 0x2ba52c0
     // DWARF: GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
-    GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement);
+    GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
     // XP2 declaration 0x2ba84f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
 private:
     ::FAutoArchiveClassContainer<GameCore::Player::Units> m_syncArchive{*this, "Player::Units"};  // 0x0
-    xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_pkParent;  // 0x98
-    xp2::Type<"GameCore::Player::Units::UnitList"> m_kUnits;  // 0xa0
+    GameCore::ParentPtr<GameCore::Player::Instance> m_pkParent;  // 0x98
+    UnitList m_kUnits;  // 0xa0
     unsigned int m_uiPeakUnits;  // 0xe8
     ::FAutoVariable<eastl::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_kUnlimitedPromotionChoiceUnitTypes;  // 0xf0
     FAutoVariable<std::vector<GameCore::UnitTypes>, GameCore::Player::Units> m_unitBuildMap;  // 0x120

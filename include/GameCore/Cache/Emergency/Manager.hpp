@@ -1,6 +1,9 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Emergency/Reflection/Constants1.hpp"
+#include "GameCore/Emergency/Reflection/DynamicData1.hpp"
+#include "GameCore/Emergency/Reflection/Status1.hpp"
 #include <vector>
 
 namespace GameCore::Cache::Emergency {
@@ -63,9 +66,9 @@ public:
     // XP2 declaration 0x2785f00
     Manager::EmergencyInfoCache & operator=(const Manager::EmergencyInfoCache &);
 private:
-    xp2::Type<"GameCore::Emergency::Reflection::Constants1"> typeCache;  // 0x0
-    xp2::Type<"GameCore::Emergency::Reflection::DynamicData1"> dynamicsCache;  // 0x120
-    xp2::Type<"GameCore::Emergency::Reflection::Status1"> statusCache;  // 0x188
+    GameCore::Emergency::Reflection::Constants1 typeCache;  // 0x0
+    GameCore::Emergency::Reflection::DynamicData1 dynamicsCache;  // 0x120
+    GameCore::Emergency::Reflection::Status1 statusCache;  // 0x188
 };
 
 } // namespace GameCore::Cache::Emergency

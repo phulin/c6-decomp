@@ -38,8 +38,13 @@ rva	implementation	test	status	limits	assembly
 0x2004100	GameCore::AI::CityKnowledge::GetLocation	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Borrow observed location.	-
 0x2004110	GameCore::AI::CityKnowledge::OwnedBy	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Compare stored player.	-
 0x1ffe960	GameCore::AI::CityKnowledge::GetDefense	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Maximum reduced garrison or outer strength. Full value sums Q8 before shifting.	-
-0x2000370	GameCore::AI::CivKnowledge::CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Construct city, 64 army and yield lists. Other knowledge categories and index setup pending.	inline
-0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release represented lists and armies. Trade, war, player and camp knowledge pending.	inline
+0x1fffbe0	GameCore::AI::CityTradeInfo::Clear	tests/GameCore/AI/CityTradeInfo.cpp CityTradeInfoTest::Reset	implemented	Reset both city IDs without changing component type. Clear and resize each Q8 list using separate active yield counts, then reset both best yields and total. Synthetic empty, populated, grown and repeated resets.	-
+0x20038b0	GameCore::AI::CityTradeInfo::CityTradeInfo	tests/GameCore/AI/CityTradeInfo.cpp CheckCityTradeInfo	implemented	Construct the IDs, two EASTL vectors and Q8 total before Clear. Requires the active definition repository.	-
+0x2003920	GameCore::AI::CityTradeInfo::~CityTradeInfo	tests/GameCore/AI/CityTradeInfo.cpp CheckCityTradeInfo	implemented	Default member cleanup releases destination then origin vectors at scope exit.	-
+0x1fffc90	GameCore::AI::TradeKnowledge::TradeKnowledge	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Construct the best trade city before setting owner to -1.	-
+0x1fffcb0	GameCore::AI::TradeKnowledge::~TradeKnowledge	tests/GameCore/AI/TradeKnowledge.cpp CheckTradeKnowledge	implemented	Default member cleanup releases the populated best trade city.	-
+0x2000370	GameCore::AI::CivKnowledge::CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Construct the city, 64 army, camp, player, war and yield lists and trade knowledge. Unit index setup remains partial.	inline
+0x20004f0	GameCore::AI::CivKnowledge::~CivKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release trade knowledge, lists and armies. Uninitialize remains partial for populated camp, player and war state.	inline
 0x2000600	GameCore::AI::CivKnowledge::Uninitialize	tests/GameCore/AI/Operation/Operation.cpp Knowledge	partial	Release observations and participant armies. Camp, player and war lists pending.	inline
 0x20008a0	GameCore::AI::CivKnowledge::GetKnownCity	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	First matching component ID, including owner. Predicate at 0x20023b0.	-
 0x1fe5710	GameCore::AI::CivKnowledge::NumKnownCities	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Observed city count.	-

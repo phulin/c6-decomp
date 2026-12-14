@@ -2,12 +2,13 @@
 
 #include <cstdint>
 #include <memory>
+#include <new>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
 
 namespace Platform {
-template<unsigned int ePool, unsigned int nTag> struct StaticHeapAllocator;
+template<int ePool, int nTag> struct StaticHeapAllocator;
 }
 
 namespace Types {
@@ -46,13 +47,22 @@ template<class STATIC_ALLOC>
 struct DefaultStatic {};
 
 template<unsigned int ePool, unsigned int nTag>
-struct Default : DefaultStatic<Platform::StaticHeapAllocator<ePool, nTag>> {};
+struct Default : DefaultStatic<Platform::StaticHeapAllocator<ePool, nTag>> {
+    // The pathfinder uses heap 1, flags 0. Host storage keeps the 16-byte alignment.
+    template<class T>
+    static T* allocate(unsigned count) requires (ePool == 1 && nTag == 0) {
+        return static_cast<T*>(::operator new(sizeof(T) * count, std::align_val_t{16}));
+    }
+    static void deallocate(void* ptr) requires (ePool == 1 && nTag == 0) {
+        ::operator delete(ptr, std::align_val_t{16});
+    }
+};
 
 template<class T, unsigned int BUFFER_ELEMENTS, class STATIC_ALLOC>
 struct DefaultInlineStatic;
 
 // DWARF records a 208-byte inline allocation for eight visibility layers.
-// Other capacities and element sizes have not been checked.
+// The two 64-player specializations are declared with their AI owners.
 template<class T>
     requires (sizeof(T) == 24)
 struct DefaultInlineStatic<T, 8, Platform::StaticHeapAllocator<51, 0>> {
@@ -79,6 +89,9 @@ protected:
     unsigned int m_nCurrSize = 0;
     unsigned int m_nPadding = 0;
 public:
+    using iterator = T*;
+    using const_iterator = const T*;
+
     Vector() = default;
     Vector(const Vector&) = default;
     Vector(const Vector& other) requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
@@ -186,6 +199,9 @@ public:
     unsigned int size() const { return m_nCurrSize; }
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }
 };
+
+template<class T, unsigned int N>
+using InlineVector = Vector<T, LinearAlloc::DefaultInline<T, N, 1, 0>>;
 
 static_assert(sizeof(Vector<int, LinearAlloc::Default<1, 0>>) == 24);
 

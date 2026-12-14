@@ -354,138 +354,14 @@ AutoVariableString VictoryStrategy::toString() const {
     xp2::unimplemented(0x21d8620);
 }
 
-// XP2 pending 0x21d87b0
-VictoryStrategy::VictoryStrategy() {
-    /* XP2 assembly
-    0x21d87b0: push   rbp
-    0x21d87b1: push   r15
-    0x21d87b3: push   r14
-    0x21d87b5: push   r13
-    0x21d87b7: push   r12
-    0x21d87b9: push   rbx
-    0x21d87ba: sub    rsp,0x28
-    0x21d87be: mov    rbx,rdi
-    0x21d87c1: call   1f4b010 <Platform::Job::Job()@plt>
-    0x21d87c6: mov    rax,QWORD PTR [rip+0x1935f8b]        # 3b0e758 <vtable for GameCore::AI::VictoryStrategy+0xec118>
-    0x21d87cd: add    rax,0x10
-    0x21d87d1: mov    QWORD PTR [rbx],rax
-    0x21d87d4: lea    rdi,[rbx+0x28]
-    0x21d87d8: xor    esi,esi
-    0x21d87da: mov    QWORD PTR [rsp+0x20],rdi
-    0x21d87df: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x21d87e4: lea    r14,[rbx+0x30]
-    0x21d87e8: mov    rdi,r14
-    0x21d87eb: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d87f0: lea    rbp,[rbx+0x48]
-    0x21d87f4: mov    rdi,rbp
-    0x21d87f7: mov    QWORD PTR [rsp+0x18],r14
-    0x21d87fc: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d8801: lea    r13,[rbx+0x60]
-    0x21d8805: mov    rdi,r13
-    0x21d8808: mov    QWORD PTR [rsp+0x10],rbp
-    0x21d880d: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d8812: lea    rbp,[rbx+0x78]
-    0x21d8816: mov    rdi,rbp
-    0x21d8819: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d881e: lea    r14,[rbx+0x90]
-    0x21d8825: mov    rdi,r14
-    0x21d8828: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d882d: lea    r15,[rbx+0xa8]
-    0x21d8834: mov    rdi,r15
-    0x21d8837: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d883c: lea    r12,[rbx+0xc0]
-    0x21d8843: mov    rdi,r12
-    0x21d8846: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d884b: lea    rdi,[rbx+0xd8]
-    0x21d8852: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x21d8857: add    rsp,0x28
-    0x21d885b: pop    rbx
-    0x21d885c: pop    r12
-    0x21d885e: pop    r13
-    0x21d8860: pop    r14
-    0x21d8862: pop    r15
-    0x21d8864: pop    rbp
-    0x21d8865: ret
-    0x21d8866: mov    QWORD PTR [rsp+0x8],rax
-    0x21d886b: mov    rdi,r12
-    0x21d886e: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8873: jmp    21d887a
-    0x21d8875: mov    QWORD PTR [rsp+0x8],rax
-    0x21d887a: mov    rdi,r15
-    0x21d887d: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8882: jmp    21d8889
-    0x21d8884: mov    QWORD PTR [rsp+0x8],rax
-    0x21d8889: mov    rdi,r14
-    0x21d888c: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8891: jmp    21d8898
-    0x21d8893: mov    QWORD PTR [rsp+0x8],rax
-    0x21d8898: mov    rdi,rbp
-    0x21d889b: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d88a0: jmp    21d88a7
-    0x21d88a2: mov    QWORD PTR [rsp+0x8],rax
-    0x21d88a7: mov    rdi,r13
-    0x21d88aa: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d88af: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21d88b4: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d88b9: mov    rdi,QWORD PTR [rsp+0x18]
-    0x21d88be: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d88c3: mov    rdi,QWORD PTR [rsp+0x20]
-    0x21d88c8: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x21d88cd: mov    rdi,rbx
-    0x21d88d0: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x21d88d5: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21d88da: call   1f76d40 <_Unwind_Resume@plt>
-    0x21d88df: mov    QWORD PTR [rsp+0x8],rax
-    0x21d88e4: jmp    21d88af
-    0x21d88e6: mov    QWORD PTR [rsp+0x8],rax
-    0x21d88eb: jmp    21d88b9
-    0x21d88ed: mov    QWORD PTR [rsp+0x8],rax
-    0x21d88f2: jmp    21d88c3
-    */
-    xp2::unimplemented(0x21d87b0);
+// Linux XP2 RVA 0x21d87b0
+VictoryStrategy::VictoryStrategy() : m_player(nullptr) {
+    // XP2 leaves m_isDone for BeginTurn.
 }
 
-// XP2 pending 0x21d8900
-// XP2 pending 0x21d8980
-VictoryStrategy::~VictoryStrategy() {
-    /* XP2 assembly
-    0x21d8900: push   rbx
-    0x21d8901: mov    rbx,rdi
-    0x21d8904: mov    rax,QWORD PTR [rip+0x1935e4d]        # 3b0e758 <vtable for GameCore::AI::VictoryStrategy+0xec118>
-    0x21d890b: add    rax,0x10
-    0x21d890f: mov    QWORD PTR [rbx],rax
-    0x21d8912: lea    rdi,[rbx+0xd8]
-    0x21d8919: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d891e: lea    rdi,[rbx+0xc0]
-    0x21d8925: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d892a: lea    rdi,[rbx+0xa8]
-    0x21d8931: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8936: lea    rdi,[rbx+0x90]
-    0x21d893d: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8942: lea    rdi,[rbx+0x78]
-    0x21d8946: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d894b: lea    rdi,[rbx+0x60]
-    0x21d894f: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8954: lea    rdi,[rbx+0x48]
-    0x21d8958: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d895d: lea    rdi,[rbx+0x30]
-    0x21d8961: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21d8966: lea    rdi,[rbx+0x28]
-    0x21d896a: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x21d896f: mov    rdi,rbx
-    0x21d8972: pop    rbx
-    0x21d8973: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x21d8980: push   rbx
-    0x21d8981: mov    rbx,rdi
-    0x21d8984: call   1e93970 <GameCore::AI::VictoryStrategy::~VictoryStrategy()@plt>
-    0x21d8989: mov    rdi,rbx
-    0x21d898c: pop    rbx
-    0x21d898d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x21d8900);
-}
+// Linux XP2 RVA 0x21d8980
+// Linux XP2 RVA 0x21d8900
+VictoryStrategy::~VictoryStrategy() = default;
 
 // XP2 pending 0x21d89a0
 void VictoryStrategy::Initialize(GameCore::Player::Instance * player) {

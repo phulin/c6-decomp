@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "FAutoVariable.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 
 namespace GameCore::AI::Control {
@@ -27,7 +28,7 @@ public:
     // XP2 declaration 0x200e7f0
     virtual ~PurchasePlotContract();
 private:
-    xp2::Type<"FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::PurchasePlotContract>"> m_purchasePlot;  // 0x170
+    FAutoVariable<GameCore::PlotCoord, PurchasePlotContract> m_purchasePlot;  // 0x170
 };
 
 } // namespace GameCore::AI::Control

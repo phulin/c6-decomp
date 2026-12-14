@@ -4,6 +4,7 @@
 
 #include "GameCore/Definition/CivicPrereq.hpp"
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 
 #include <EASTL/vector.h>
@@ -492,6 +493,8 @@ public:
 };
 
 struct Culture {
+    using GreatWorkList = ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0>>;
+
     explicit Culture(Instance* player);
     explicit Culture(const GameCore::Game::Culture& game, Instance* player = nullptr);
 

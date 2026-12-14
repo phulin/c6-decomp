@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x1fe4da0
-xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> Units::begin() {
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
     /* XP2 assembly
     0x1fe4da0: add    rdi,0xa0
     0x1fe4da7: jmp    1fb10a0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::begin()@plt>
@@ -12,7 +12,7 @@ xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> Unit
 }
 
 // XP2 pending 0x1fe4db0
-xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> Units::end() {
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::end() {
     /* XP2 assembly
     0x1fe4db0: add    rdi,0xa0
     0x1fe4db7: jmp    1f21ee0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::end()@plt>
@@ -21,7 +21,7 @@ xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator"> Unit
 }
 
 // XP2 pending 0x2036bb0
-xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> Units::begin() const {
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
     /* XP2 assembly
     0x2036bb0: add    rdi,0xa0
     0x2036bb7: jmp    1f69a40 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::begin() const@plt>
@@ -30,7 +30,7 @@ xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"
 }
 
 // XP2 pending 0x2036bc0
-xp2::Type<"RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator"> Units::end() const {
+RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::end() const {
     /* XP2 assembly
     0x2036bc0: add    rdi,0xa0
     0x2036bc7: jmp    1f7ddd0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::end() const@plt>
@@ -68,7 +68,7 @@ int Units::GetExtraBuildCharges(GameCore::UnitTypes eUnit) const {
 }
 
 // XP2 pending 0x2ba52c0
-GameCore::Unit::Instance * Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const xp2::Type<"GameCore::Unit::Placement::Parameters"> & kPlacement) {
+GameCore::Unit::Instance * Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement) {
     /* XP2 assembly
     0x2ba52c0: push   r15
     0x2ba52c2: push   r14

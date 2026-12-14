@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
@@ -10,6 +12,8 @@
 namespace GameCore::AI {
 
 class CityKnowledge {
+    template<class T>
+    using ResourceIndexList = IndexList<T, Definition::ResourceCollection, &Definitions::GetResourceDefinitions>;
     // XP2 declaration 0x1ffc7e0
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x1ffc990
@@ -74,7 +78,7 @@ public:
     const std::vector<GameCore::GreatWorkListIndex> & GetCityGreatWorks() const;
     // XP2 declaration 0x21d66d0
     // DWARF: const GameCore::AI::CityKnowledge::ResourceIndexList<int> & GetOwnedResources() const;
-    const xp2::Type<"GameCore::AI::CityKnowledge::ResourceIndexList<int>"> & GetOwnedResources() const;
+    const ResourceIndexList<int> & GetOwnedResources() const;
 public:
     GameCore::Player::CityID m_id;  // 0x0
     Simulation::PlotCoord m_location = Simulation::PlotCoord::Default();  // 0x8
@@ -94,7 +98,7 @@ public:
     eastl::vector<bool> m_hasBuildings;  // 0x78
     eastl::vector<bool> m_buildingsInProgress;  // 0x90
     std::vector<GameCore::GreatWorkListIndex> m_greatWorksInCity;  // 0xa8
-    std::vector<int> m_ownedResources;  // 0xc0
+    ResourceIndexList<int> m_ownedResources;  // 0xc0
 };
 
 } // namespace GameCore::AI

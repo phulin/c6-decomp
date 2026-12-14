@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/AI/UnitInfo.hpp"
+#include "Types/Vector.hpp"
 #include <vector>
 
 #include "AutoVariableString.hpp"
@@ -9,6 +10,9 @@
 namespace GameCore::AI {
 
 class ArmyKnowledge {
+    using UnitInfoList = ::Types::Vector<UnitInfo, ::Types::LinearAlloc::Default<1, 0>>;
+    using ArmyInfoList = ::Types::Vector<UnitInfoList, ::Types::LinearAlloc::Default<1, 0>>;
+    using const_iterator = ArmyInfoList::const_iterator;
 public:
     // XP2 declaration 0x1ffd7c0
     // DWARF: AutoVariableString toString() const;
@@ -32,10 +36,10 @@ public:
     int UnitsAt(unsigned index, const Simulation::PlotCoord& loc, unsigned range, std::vector<UnitInfo>& info, unsigned numTurns, const GameCore::Map::IInstance& map) const;
     // XP2 declaration 0x1fff100
     // DWARF: int UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
-    int UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const;
+    int UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, UnitInfoList & info) const;
     // XP2 declaration 0x1fff1a0
     // DWARF: int Units(uint index, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const;
-    int Units(unsigned int index, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const;
+    int Units(unsigned int index, UnitInfoList & info) const;
     // XP2 declaration 0x1fff230
     void Reset();
     // XP2 declaration 0x1fff270
@@ -44,10 +48,10 @@ public:
     unsigned int size() const;
     // XP2 declaration 0x20f3390
     // DWARF: GameCore::AI::ArmyKnowledge::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x20f33a0
     // DWARF: GameCore::AI::ArmyKnowledge::const_iterator end() const;
-    xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> end() const;
+    const_iterator end() const;
     // XP2 declaration 0x21b1010
     GameCore::AI::ArmyKnowledge & operator=(const GameCore::AI::ArmyKnowledge &);
     std::vector<std::vector<UnitInfo>> m_armySize;  // 0x0

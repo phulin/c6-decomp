@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Cache/System/EventStream/IComponentManager.hpp"
 
+namespace Data { class VariantContainer; }
+
 namespace GameCore::Cache::Map::EventStream {
 
 // Linux XP2 RVA 0x27bd630 (implicit default constructor)
@@ -28,7 +30,7 @@ public:
     static unsigned int Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, const GameCore::Map::Plot::Instance * pkPlot, bool bChildObjects);
     // XP2 declaration 0x27bc750
     // DWARF: static uint Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, uint uiPlotIndex, uint hKey, Data::VariantContainer * pkProperties);
-    static unsigned int Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, unsigned int uiPlotIndex, unsigned int hKey, xp2::Type<"Data::VariantContainer"> * pkProperties);
+    static unsigned int Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, unsigned int uiPlotIndex, unsigned int hKey, ::Data::VariantContainer * pkProperties);
     // XP2 declaration 0x27bc800
     static unsigned int Add(GameCore::Cache::Map::EventStream::Type eType, GameCore::Cache::Map::EventStream::Command eCommand, GameCore::PlayerTypes ePlayer, const GameCore::Map::Player::Visibility::Instance * pkVisibility, unsigned int uiPlotIndex, GameCore::VisibilityLayerTypes eLayerType, bool bChildObjects);
     // XP2 declaration 0x27bc890

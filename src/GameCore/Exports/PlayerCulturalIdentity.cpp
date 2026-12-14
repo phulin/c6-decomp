@@ -24,7 +24,7 @@ void* PlayerCulturalIdentity::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c8d800
-PlayerCulturalIdentity::PlayerCulturalIdentity(const GameCore::Player::Instance & player) {
+PlayerCulturalIdentity::PlayerCulturalIdentity(const GameCore::Player::Instance & player) : m_uiRefCount(1), m_Player(player) {
     /* XP2 assembly
     0x2c8d800: push   r14
     0x2c8d802: push   rbx

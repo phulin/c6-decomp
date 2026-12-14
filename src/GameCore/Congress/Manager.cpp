@@ -2659,7 +2659,7 @@ void Manager::Destruct() {
 }
 
 // XP2 pending 0x2c4d580
-void Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
+template<> void Manager::GetPossibleResolutionTargets<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     /* XP2 assembly
     0x2c4d580: push   rbp
     0x2c4d581: push   r15
@@ -2724,7 +2724,7 @@ void Manager::GetPossibleResolutionTargets(GameCore::PlayerTypes choosingPlayer,
 }
 
 // XP2 pending 0x2c4d630
-void Manager::GetPossibleResolutionTargetsForUI(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, std::vector<std::string> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
+template<> void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(GameCore::PlayerTypes choosingPlayer, GameCore::ResolutionTypes chosenResolution, ::Types::Vector<String::Basic, ::Types::LinearAlloc::Default<1, 0>>& output) const {
     /* XP2 assembly
     0x2c4d630: push   rbp
     0x2c4d631: push   r15
@@ -3096,7 +3096,7 @@ void Resolution::LogOptionsChosen(GameCore::PlayerTypes player, int option, int 
 }
 
 // XP2 pending 0x2c58420
-void Resolution::GetResolutionTargets(GameCore::PlayerTypes player, ::xp2::Type<"GameCore::Congress::Resolution::PossibleResolutionVector<String::BasicT<String::BasicStringAlloc, ASCII> >"> & output, ::xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII>">) const {
+template<> void Resolution::GetResolutionTargets<String::Basic>(GameCore::PlayerTypes player, PossibleResolutionVector<String::Basic>& output) const {
     /* XP2 assembly
     0x2c58420: cmp    esi,0x3f
     0x2c58423: ja     2c5843a

@@ -14,6 +14,7 @@ rva	implementation	test	status	limits
 0x2bef010	GameCore::Rules::Placement::ExpelOptions::Clear	tests/GameCore/Rules/Placement/Instance.cpp options	implemented	-
 0x2bef1a0	GameCore::Rules::Placement::Instance::Initialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
 0x2bef1b0	GameCore::Rules::Placement::Instance::InitializePostLoad	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Requires loaded rules version, map and live roster.
+0x2bef330	GameCore::Rules::Placement::Instance::Uninitialize	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2bef360	GameCore::Rules::Placement::Instance::GetDefaultMapLayer(unit)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	-
 0x2bef3a0	GameCore::Rules::Placement::Instance::GetDefaultMapLayer(type)	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Loaded unit hashes and CLASS_RELIGIOUS_ALL tag.
 0x2bef410	GameCore::Rules::Placement::Instance::AwardPostMoveBonuses	tests/GameCore/Rules/Placement/Instance.cpp bonuses	implemented	Live features and charge reports.

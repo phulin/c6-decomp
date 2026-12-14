@@ -10,6 +10,8 @@ class Civic {
 public:
     using CivicPath = eastl::vector<GameCore::CivicTypes>;
     class GraphSearchNode;
+    using CivicGraph = eastl::vector<GraphSearchNode>;
+
     // XP2 declaration 0x21df270
     Civic();
     // XP2 declaration 0x21df280
@@ -27,7 +29,7 @@ public:
     // XP2 declaration 0x21e39b0
     ~Civic();
 private:
-    xp2::Type<"GameCore::Analysis::Civic::CivicGraph"> m_vCivicGraph;  // 0x0
+    CivicGraph m_vCivicGraph;  // 0x0
 };
 
 class Civic::GraphSearchNode {

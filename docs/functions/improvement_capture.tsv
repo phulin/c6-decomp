@@ -7,6 +7,7 @@ rva	implementation	test	status	limits
 0x2696460	GameCore::ObjectPairing::Manager::Edit	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
 0x2696570	GameCore::ObjectPairing::Manager::Manager	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Empty parent and child maps with archive ID. Sync infrastructure omitted.
 0x2696740	GameCore::ObjectPairing::Manager::Initialize	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	-
+0x2696750	GameCore::ObjectPairing::Manager::Uninitialize	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	Virtual tail call to Reset. The vtable relocation at 0x3ab2170 identifies slot +0x20.
 0x2696760	GameCore::ObjectPairing::Manager::Reset	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x2696790	GameCore::ObjectPairing::Manager::DoTurn	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	The host supplies pairing event subscribers.
 0x26967b0	GameCore::ObjectPairing::Manager::AddChild	tests/GameCore/ObjectPairing/Manager.cpp test_pairing	implemented	The host supplies pairing event subscribers.

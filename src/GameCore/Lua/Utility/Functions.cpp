@@ -280,7 +280,7 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 }
 
 // XP2 pending 0x2ce7bb0
-bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args) {
+bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, GameCore::Interfaces::IScriptSystem1::EventTarget eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args) {
     /* XP2 assembly
     0x2ce7bb0: push   rbp
     0x2ce7bb1: push   r15
@@ -759,7 +759,7 @@ GameCore::PlayerTypes GetPlayerID(lua_State* L, int iParamIndex) {
 }
 
 // XP2 pending 0x2ce8360
-int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField) {
+int GetNumberOrHash(::Lua::Table::Field & kField) {
     /* XP2 assembly
     0x2ce8360: push   rbx
     0x2ce8361: mov    rbx,rdi

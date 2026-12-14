@@ -3,7 +3,7 @@
 namespace GameCore::AI::Lists {
 
 // XP2 pending 0x21c2e40
-bool GetQueryVal(Database::IDatabaseQuery1 * query, xp2::Specialization<"bool">) {
+template<> bool GetQueryVal<bool>(Database::IDatabaseQuery1* query) {
     /* XP2 assembly
     0x21c2e40: mov    rax,QWORD PTR [rdi]
     0x21c2e43: mov    rax,QWORD PTR [rax+0xf0]
@@ -14,7 +14,7 @@ bool GetQueryVal(Database::IDatabaseQuery1 * query, xp2::Specialization<"bool">)
 }
 
 // XP2 pending 0x21c2e60
-int GetQueryVal(Database::IDatabaseQuery1 * query, xp2::Specialization<"int">) {
+template<> int GetQueryVal<int>(Database::IDatabaseQuery1* query) {
     /* XP2 assembly
     0x21c2e60: mov    rax,QWORD PTR [rdi]
     0x21c2e63: mov    rax,QWORD PTR [rax+0xf8]
@@ -25,7 +25,7 @@ int GetQueryVal(Database::IDatabaseQuery1 * query, xp2::Specialization<"int">) {
 }
 
 // XP2 pending 0x21c2e80
-String::Basic GetQueryVal(Database::IDatabaseQuery1 * query, xp2::Specialization<"String::BasicT<String::BasicStringAlloc, ASCII> ">) {
+template<> String::Basic GetQueryVal<String::Basic>(Database::IDatabaseQuery1* query) {
     /* XP2 assembly
     0x21c2e80: push   rbx
     0x21c2e81: mov    rax,rsi

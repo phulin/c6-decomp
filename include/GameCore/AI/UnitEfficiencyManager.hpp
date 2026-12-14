@@ -2,10 +2,13 @@
 
 #include "XP2/Types.hpp"
 
+namespace Types { template<class UINT_T> class DynamicBitField; }
+
 namespace GameCore::AI {
 
 // Native base: private Platform::Job
 class UnitEfficiencyManager {
+    using UnitAiTypeTracker = ::Types::DynamicBitField<int>;
 public:
     // XP2 declaration 0x21bcda0
     UnitEfficiencyManager();
@@ -30,7 +33,7 @@ private:
     static const int AI_UNIT_EFFICIENCIES = 2110226293;
     unsigned int m_numUnitTypes;  // 0x28
     GameCore::FixedPoint * m_efficiencies;  // 0x30
-    xp2::Type<"GameCore::AI::UnitEfficiencyManager::UnitAiTypeTracker"> * m_aiTypes;  // 0x38
+    UnitAiTypeTracker * m_aiTypes;  // 0x38
     int32_t * m_aiTypesMem;  // 0x40
 };
 

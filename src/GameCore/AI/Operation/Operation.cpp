@@ -98,7 +98,7 @@ bool Operation::IsWarReady() const {
 }
 
 // XP2 pending 0x214f340
-xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> Operation::begin() const {
+Operation::const_iterator Operation::begin() const {
     /* XP2 assembly
     0x214f340: add    rdi,0x158
     0x214f347: jmp    1f74ed0 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -107,7 +107,7 @@ xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> Operation::begin
 }
 
 // XP2 pending 0x214f350
-xp2::Type<"GameCore::AI::Operation::Operation::const_iterator"> Operation::end() const {
+Operation::const_iterator Operation::end() const {
     /* XP2 assembly
     0x214f350: add    rdi,0x158
     0x214f357: jmp    1f78920 <Types::Vector<GameCore::AI::Operation::OperationTeam, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
@@ -3132,7 +3132,7 @@ void Operation::SetControlId(unsigned id) {
 }
 
 // XP2 pending 0x26d7620
-xp2::Type<"GameCore::AI::Operation::Operation::iterator"> Operation::begin() {
+Operation::iterator Operation::begin() {
     /* XP2 assembly
     0x26d7620: push   rax
     0x26d7621: add    rdi,0x148
@@ -3145,7 +3145,7 @@ xp2::Type<"GameCore::AI::Operation::Operation::iterator"> Operation::begin() {
 }
 
 // XP2 pending 0x26d7640
-xp2::Type<"GameCore::AI::Operation::Operation::iterator"> Operation::end() {
+Operation::iterator Operation::end() {
     /* XP2 assembly
     0x26d7640: push   rax
     0x26d7641: add    rdi,0x148

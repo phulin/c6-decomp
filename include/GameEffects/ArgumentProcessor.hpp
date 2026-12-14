@@ -4,8 +4,10 @@
 
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 
+#include <EASTL/string_view.h>
 #include <map>
 #include <span>
+#include <string_view>
 
 namespace Simulation::Movement { struct UnitDefinition; }
 namespace Simulation::Modifiers {
@@ -63,7 +65,7 @@ public:
     bool TryGetValue(std::string_view, std::string&) const;
     Simulation::Modifiers::Id GetDefinitionIndex(std::string_view, const std::map<Simulation::Modifiers::Id, Simulation::Movement::UnitDefinition>&, Simulation::Modifiers::Id fallback) const;
 
-    using ArgumentName = std::string_view;
+    using ArgumentName = eastl::basic_string_view<char>;
     using ArgumentIndexList = std::array<std::uint32_t, 32>;
 
     // Linux XP2 template ArgumentProcessor.GetDefinitionIndex
@@ -71,7 +73,7 @@ public:
     std::uint32_t GetDefinitionIndex(ArgumentName name, const Definitions& definitions,
                                      std::uint32_t fallback) const {
         std::string type;
-        if (TryGetValue(name, type)) {
+        if (TryGetValue(std::string_view(name.data(), name.size()), type)) {
             for (const auto& row : definitions)
                 if (type == row->GetTypeName()) return row->GetCollectionIndex();
         }
@@ -83,7 +85,7 @@ public:
     std::uint64_t GetDefinitionHash(ArgumentName name, const Definitions& definitions,
                                     std::uint64_t fallback) const {
         std::string type;
-        if (TryGetValue(name, type)) {
+        if (TryGetValue(std::string_view(name.data(), name.size()), type)) {
             for (const auto& row : definitions)
                 if (type == row->GetTypeName()) return row->GetTypeHash();
         }
@@ -95,7 +97,7 @@ public:
     ArgumentIndexList::iterator GetDefinitionIndices(ArgumentName name, const Definitions& definitions,
                                                      ArgumentIndexList& values) const {
         std::array<std::string, 32> types;
-        const auto end = GetStringValues(name, types);
+        const auto end = GetStringValues(std::string_view(name.data(), name.size()), types);
         auto out = values.begin();
         for (auto type = types.begin(); type != end; ++type) {
             for (const auto& row : definitions) {
@@ -133,12 +135,6 @@ public:
     // XP2 declaration 0x20dd310
     // XP2 declaration 0x20e0c60
     void Destruct();
-    // XP2 declaration 0x20df410
-    // DWARF: uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> >(GameEffects::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD> & definitions, uint32_t default_value) const;
-    uint32_t GetDefinitionIndex(::xp2::Type<"GameEffects::ArgumentProcessor::ArgumentName"> name, const ::xp2::Type<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>"> & definitions, uint32_t default_value, ::xp2::Specialization<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::WMD>">) const;
-    // XP2 declaration 0x20df860
-    // DWARF: uint32_t GetDefinitionIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> >(GameEffects::ArgumentProcessor::ArgumentName name, const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass> & definitions, uint32_t default_value) const;
-    uint32_t GetDefinitionIndex(::xp2::Type<"GameEffects::ArgumentProcessor::ArgumentName"> name, const ::xp2::Type<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>"> & definitions, uint32_t default_value, ::xp2::Specialization<"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>">) const;
 };
 
 } // namespace GameEffects

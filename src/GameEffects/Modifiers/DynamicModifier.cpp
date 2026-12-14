@@ -2405,7 +2405,7 @@ void ModifierObject::Destruct() {
 }
 
 // XP2 pending 0x2336110
-size_t ModifierObject::LookupKeyHasher::operator()(const ::xp2::Type<"GameEffects::Objects::ModifierObject::LookupKey"> & k) const {
+size_t ModifierObject::LookupKeyHasher::operator()(const LookupKey& k) const {
     /* XP2 assembly
     0x2336110: push   rax
     0x2336111: mov    QWORD PTR [rsp],0x0

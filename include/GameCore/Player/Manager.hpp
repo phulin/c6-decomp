@@ -2,6 +2,9 @@
 
 #include "XP2/Types.hpp"
 #include "Data/TypedVariant.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include <memory>
+#include <vector>
 
 namespace GameCore::Player {
 
@@ -20,11 +23,16 @@ public:
     // XP2 declaration 0x2b52e00
     const char * GetCivilizationName(GameCore::PlayerTypes ePlayer) const;
 private:
+    using PlayerComponentRegistry = std::vector<PlayerComponentEntry>;
+    using AIPlayerComponentRegistry = std::vector<AIPlayerComponentEntry>;
+    using PlayerInstanceVector = std::vector<std::unique_ptr<GameCore::Player::Instance>>;
+    using PlayerReferenceVector = std::vector<GameCore::Player::Instance*>;
+
     bool m_Initialized;  // 0x0
     unsigned int m_uiPlayerCount;  // 0x4
-    xp2::Type<"GameCore::Player::Manager::PlayerReferenceVector"> m_aIndexToPlayer;  // 0x8
-    xp2::Type<"GameCore::Player::Manager::PlayerReferenceVector"> m_aIDToPlayer;  // 0x20
-    xp2::Type<"GameCore::Player::Manager::PlayerInstanceVector"> m_aAllocatedPlayers;  // 0x38
+    PlayerReferenceVector m_aIndexToPlayer;  // 0x8
+    PlayerReferenceVector m_aIDToPlayer;  // 0x20
+    PlayerInstanceVector m_aAllocatedPlayers;  // 0x38
     GameCore::Player::List m_aAlivePlayers;  // 0x50
     GameCore::Player::IDList m_aAlivePlayerIDs;  // 0x278
     GameCore::Player::List m_aWasEverAlivePlayers;  // 0x3a8
@@ -45,8 +53,8 @@ private:
     GameCore::Player::IDList m_aIDToID;  // 0x1b38
     GameCore::PlayerTypes m_eLocalPlayer;  // 0x1c68
     GameCore::PlayerTypes m_eLocalObserver;  // 0x1c6c
-    xp2::Type<"GameCore::Player::Manager::PlayerComponentRegistry"> m_kPlayerComponentRegistry;  // 0x1c70
-    xp2::Type<"GameCore::Player::Manager::AIPlayerComponentRegistry"> m_kAIPlayerComponentRegistry;  // 0x1c88
+    PlayerComponentRegistry m_kPlayerComponentRegistry;  // 0x1c70
+    AIPlayerComponentRegistry m_kAIPlayerComponentRegistry;  // 0x1c88
     ::Data::TypedVariantMap m_kDefaultProperties;  // 0x1ca0
 };
 

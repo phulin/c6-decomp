@@ -53,42 +53,11 @@ void Manager::OnContinentTypeEdited(int iPlotID, GameCore::ContinentTypes eConti
     xp2::unimplemented(0x2d5ed20);
 }
 
-// XP2 pending 0x2d5fee0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d5fee0: push   r14
-    0x2d5fee2: push   rbx
-    0x2d5fee3: push   rax
-    0x2d5fee4: mov    rbx,rdi
-    0x2d5fee7: call   1f2d1a0 <std::MSVC2012::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> > >::unordered_map()@plt>
-    0x2d5feec: lea    rdi,[rbx+0x48]
-    0x2d5fef0: call   1ecdc30 <GameCore::WorldBuilder::ChangedObjects::ChangedObjects()@plt>
-    0x2d5fef5: add    rsp,0x8
-    0x2d5fef9: pop    rbx
-    0x2d5fefa: pop    r14
-    0x2d5fefc: ret
-    0x2d5fefd: mov    r14,rax
-    0x2d5ff00: mov    rdi,rbx
-    0x2d5ff03: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d5ff08: mov    rdi,r14
-    0x2d5ff0b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d5fee0);
-}
+// Linux XP2 RVA 0x2d5fee0
+Manager::Manager() = default;
 
-// XP2 pending 0x2d5ff10
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d5ff10: push   rbx
-    0x2d5ff11: mov    rbx,rdi
-    0x2d5ff14: lea    rdi,[rbx+0x48]
-    0x2d5ff18: call   1e92200 <GameCore::WorldBuilder::ChangedObjects::~ChangedObjects()@plt>
-    0x2d5ff1d: mov    rdi,rbx
-    0x2d5ff20: pop    rbx
-    0x2d5ff21: jmp    1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    */
-    xp2::unimplemented(0x2d5ff10);
-}
+// Linux XP2 RVA 0x2d5ff10
+Manager::~Manager() = default;
 
 // XP2 pending 0x2d5ff30
 void Manager::Initialize() {

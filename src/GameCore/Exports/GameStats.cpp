@@ -24,7 +24,7 @@ void* GameStats::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c88c90
-GameStats::GameStats(const GameCore::Game::Stats & stats) {
+GameStats::GameStats(const GameCore::Game::Stats & stats) : m_uiRefCount(1), m_Stats(stats) {
     /* XP2 assembly
     0x2c88c90: push   r14
     0x2c88c92: push   rbx

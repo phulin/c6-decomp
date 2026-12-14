@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x206c510
-xp2::Type<"GameCore::AI::StateVector::iterator"> StateVector::begin() {
+GameCore::AI::StateVector::iterator StateVector::begin() {
     /* XP2 assembly
     0x206c510: add    rdi,0x28
     0x206c514: jmp    1e99fd0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::begin()@plt>
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::StateVector::iterator"> StateVector::begin() {
 }
 
 // XP2 pending 0x206c520
-xp2::Type<"GameCore::AI::StateVector::iterator"> StateVector::end() {
+GameCore::AI::StateVector::iterator StateVector::end() {
     /* XP2 assembly
     0x206c520: add    rdi,0x28
     0x206c524: jmp    1ee72c0 <Types::Vector<GameCore::AI::DiplomaticState, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticState, 64u, 1u, 0u> >::end()@plt>

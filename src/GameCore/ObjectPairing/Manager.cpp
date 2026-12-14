@@ -372,14 +372,8 @@ void Manager::Destruct() {
     ::xp2::unimplemented(0x26966e0);
 }
 
-// XP2 pending 0x2696750
-void Manager::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2696750: mov    rax,QWORD PTR [rdi]
-    0x2696753: jmp    QWORD PTR [rax+0x20]
-    */
-    ::xp2::unimplemented(0x2696750);
-}
+// Linux XP2 RVA 0x2696750
+void Manager::Uninitialize() { Reset(); }
 
 // XP2 pending 0x26967a0
 GameCore::ObjectPairing::Manager & Manager::GetInstance() {

@@ -24,7 +24,7 @@ void* GameEras::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c881e0
-GameEras::GameEras(const GameCore::Game::Eras & eras) {
+GameEras::GameEras(const GameCore::Game::Eras & eras) : m_uiRefCount(1), m_Eras(eras) {
     /* XP2 assembly
     0x2c881e0: push   r14
     0x2c881e2: push   rbx

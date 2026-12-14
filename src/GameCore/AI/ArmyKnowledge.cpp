@@ -450,7 +450,7 @@ int ArmyKnowledge::UnitsAt(unsigned index, const Simulation::PlotCoord& loc, uns
 }
 
 // XP2 pending 0x1fff100
-int ArmyKnowledge::UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const {
+int ArmyKnowledge::UnitsIn(unsigned int index, GameCore::IDType area, GameCore::IDType region, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const {
     /* XP2 assembly
     0x1fff100: push   rbp
     0x1fff101: push   r15
@@ -510,7 +510,7 @@ int ArmyKnowledge::UnitsIn(unsigned int index, GameCore::IDType area, GameCore::
 }
 
 // XP2 pending 0x1fff1a0
-int ArmyKnowledge::Units(unsigned int index, xp2::Type<"GameCore::AI::ArmyKnowledge::UnitInfoList"> & info) const {
+int ArmyKnowledge::Units(unsigned int index, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const {
     /* XP2 assembly
     0x1fff1a0: push   rbp
     0x1fff1a1: push   r15
@@ -744,7 +744,7 @@ unsigned int ArmyKnowledge::size() const {
 }
 
 // XP2 pending 0x20f3390
-xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> ArmyKnowledge::begin() const {
+GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::begin() const {
     /* XP2 assembly
     0x20f3390: jmp    1e85270 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
     */
@@ -752,7 +752,7 @@ xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> ArmyKnowledge::begin() 
 }
 
 // XP2 pending 0x20f33a0
-xp2::Type<"GameCore::AI::ArmyKnowledge::const_iterator"> ArmyKnowledge::end() const {
+GameCore::AI::ArmyKnowledge::const_iterator ArmyKnowledge::end() const {
     /* XP2 assembly
     0x20f33a0: jmp    1e2cf50 <Types::Vector<Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
     */

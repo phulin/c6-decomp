@@ -671,13 +671,13 @@ struct Placement {
     void DoFoundCity(Instance&);
     void Initialize(Instance&, const Simulation::FoundCity::Parameters&);
     Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&);
-    struct PlacementParameters {
-        PlacementParameters();
-        explicit PlacementParameters(const Simulation::PlotCoord&);
+    struct Parameters {
+        Parameters();
+        explicit Parameters(const Simulation::PlotCoord&);
         Simulation::PlotCoord m_kWhere;
     };
-    Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, const PlacementParameters* placement);
-    Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&, const PlacementParameters&, bool transfer);
+    Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, const Parameters* placement);
+    Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&, const Parameters&, bool transfer);
     Instance* Create(Simulation::FoundCity::Id owner, const Simulation::FoundCity::Parameters&, Simulation::PlotCoord, bool transfer);
     bool Set(Instance&, Simulation::PlotCoord, bool transfer);
     bool Set(Instance&, Simulation::FoundCity::Id x, Simulation::FoundCity::Id y, bool transfer);

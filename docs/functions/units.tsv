@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x1fcce90	Simulation::PlotCoord::Default	tests/GameCore/Map/IInstance.cpp coordinates	implemented	Named constructor preserves local aggregate initialization
+0x1fcce90	GameCore::PlotCoord::Default	tests/GameCore/Map/IInstance.cpp coordinates	implemented	Named constructor preserves local aggregate initialization
 0x1fe48a0	GameCore::City::BuildQueue::Front()	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Mutable queue front or null.
 0x1fe4f10	Simulation::Movement::Unit::GetDomain	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	Raw runtime domain, including -1.
 0x1fe5090	GameCore::City::BuildQueue::Front() const	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Const queue front or null.
-0x1fe5510	Simulation::PlotCoord::SetInvalid	tests/GameCore/Map/IInstance.cpp coordinates	implemented	-
+0x1fe5510	GameCore::PlotCoord::SetInvalid	tests/GameCore/Map/IInstance.cpp coordinates	implemented	-
 0x2004610	Simulation::SkipTurn::Operations::IsDelayedDeath	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
 0x2021030	Simulation::PlayerTurn::IsTurnActive	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
 0x20dee90	Simulation::Fortify::IsCombat	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.

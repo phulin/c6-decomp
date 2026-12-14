@@ -1765,7 +1765,7 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::Plot
 }
 
 // XP2 pending 0x2001890
-bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, unsigned int turnsSinceSeen) const {
+bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, GameCore::AI::CivKnowledge::ArmyInfo & info, unsigned int turnsSinceSeen) const {
     /* XP2 assembly
     0x2001890: push   rbp
     0x2001891: push   r15
@@ -1865,7 +1865,7 @@ bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::P
 }
 
 // XP2 pending 0x20019e0
-bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, unsigned int turnsSinceSeen) const {
+bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, GameCore::AI::CivKnowledge::ArmyInfo & info, unsigned int turnsSinceSeen) const {
     /* XP2 assembly
     0x20019e0: push   rbp
     0x20019e1: push   r15
@@ -2106,7 +2106,7 @@ int CivKnowledge::GetArmyStrength(GameCore::PlayerTypes player, const GameCore::
 }
 
 // XP2 pending 0x2001d20
-void CivKnowledge::GetUnseenUnits(GameCore::PlayerTypes playerId, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, int turnsSinceSeen, int allowedRange) const {
+void CivKnowledge::GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const {
     /* XP2 assembly
     0x2001d20: push   rbp
     0x2001d21: push   r15
@@ -2592,7 +2592,7 @@ void CivKnowledge::LogCivKnowledge() const {
 }
 
 // XP2 pending 0x20039c0
-const xp2::Type<"GameCore::AI::CivKnowledge::CityKnowledgeList"> & CivKnowledge::GetKnownCities() const {
+const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCities() const {
     /* XP2 assembly
     0x20039c0: mov    rax,rdi
     0x20039c3: ret
@@ -2636,7 +2636,7 @@ int CivKnowledge::GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) con
 }
 
 // XP2 pending 0x2167530
-const xp2::Type<"GameCore::AI::CivKnowledge::BarbarianKnowledgeList"> & CivKnowledge::GetKnownBarbCamps() const {
+const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & CivKnowledge::GetKnownBarbCamps() const {
     /* XP2 assembly
     0x2167530: lea    rax,[rdi+0x638]
     0x2167537: ret

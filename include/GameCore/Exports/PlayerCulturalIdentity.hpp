@@ -44,7 +44,7 @@ protected:
     unsigned int DecrementReference();
 private:
     unsigned int m_uiRefCount;  // 0x8
-    xp2::Type<"const GameCore::Player::Instance &"> m_Player;  // 0x10
+    const GameCore::Player::Instance & m_Player;  // 0x10
 };
 
 } // namespace GameCore::Exports

@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::AI::Planning {
@@ -10,16 +11,20 @@ class Instance {
 public:
     class MoveInformation;
     class TargetInformation;
+    using SearchInformation = ::Types::Vector<MoveInformation, ::Types::LinearAlloc::Default<1, 0>>;
+    using TargetPlanning = ::Types::Vector<TargetInformation, ::Types::LinearAlloc::Default<1, 0>>;
+    using const_iterator = const MoveInformation*;
+
     // XP2 declaration 0x213ca10
     // DWARF: GameCore::AI::Planning::Instance::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x213ca20
     // DWARF: GameCore::AI::Planning::Instance::const_iterator end() const;
-    xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> end() const;
+    const_iterator end() const;
     bool HasPotentialKill() const;
     // XP2 declaration 0x21a39d0
     // DWARF: const GameCore::AI::Planning::Instance::TargetPlanning & GetPotentialTargets() const;
-    const xp2::Type<"GameCore::AI::Planning::Instance::TargetPlanning"> & GetPotentialTargets() const;
+    const GameCore::AI::Planning::Instance::TargetPlanning & GetPotentialTargets() const;
     // XP2 declaration 0x21b7820
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -53,7 +58,7 @@ public:
     bool TurnsTo(const GameCore::PlotCoord & location, unsigned int & numTurns, GameCore::FixedPoint & movesLeft) const;
     // XP2 declaration 0x21b8b00
     // DWARF: const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
-    const xp2::Type<"GameCore::AI::Planning::Instance::TargetInformation"> * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
+    const GameCore::AI::Planning::Instance::TargetInformation * TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const;
     const GameCore::Unit::Instance * GetUnit() const;
     // XP2 declaration 0x21b9d90
     size_t size() const;
@@ -73,8 +78,8 @@ private:
     bool m_bUnitCanAttackAfterMoving;  // 0x28
     bool m_bUnitIsCombat;  // 0x29
     bool m_bHasReligiousStrength;  // 0x2a
-    xp2::Type<"GameCore::AI::Planning::Instance::SearchInformation"> m_availablePlots;  // 0x30
-    xp2::Type<"GameCore::AI::Planning::Instance::TargetPlanning"> m_availableTargets;  // 0x48
+    SearchInformation m_availablePlots;  // 0x30
+    TargetPlanning m_availableTargets;  // 0x48
     bool m_hasKill;  // 0x60
 };
 
@@ -106,7 +111,7 @@ private:
     GameCore::Player::ComponentID TargetId;  // 0x8
     GameCore::PlotCoord TargetLocation;  // 0x10
     int NumAttackPositions;  // 0x18
-    xp2::Type<"GameCore::PlotCoord[6]"> AttackPositions;  // 0x1c
+    GameCore::PlotCoord AttackPositions[MAX_NUMBER_ATTACK_POSITIONS];  // 0x1c
     int AttackTurn[6];  // 0x4c
     int ExpectedDamage[6];  // 0x64
     int ExpectedSelfDamage[6];  // 0x7c

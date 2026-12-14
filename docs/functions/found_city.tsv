@@ -34,6 +34,7 @@ rva	implementation	test	status	limits
 0x23dd4a0	GameEffects::Effects::NoCultureBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23dd4c0	GameEffects::Effects::NoCultureBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23edd30	GameEffects::Objects::PlotYields::PlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
+0x23ede20	GameEffects::Objects::PlotYields::GetTypeId	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	The modifier interface uses ObjectTypeId for the 16 bytes of GameEffects::ModifierObjectTypeId. The check compares both returned words in Linux byte order.
 0x23edec0	GameEffects::Objects::PlotYields::QueryInterface	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Unsupported requests use the supplied reporting hook.
 0x23ee1e0	GameEffects::Objects::PlotYields::Equal	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
 0x23ee240	GameEffects::Objects::PlotYields::IsTemporary	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
@@ -60,7 +61,7 @@ rva	implementation	test	status	limits
 0x23faaf0	GameEffects::Collections::CityPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x23fc080	GameEffects::Collections::PlayerPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x23fc420	GameEffects::Collections::SinglePlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
-0x263d9b0	GameCore::City::Placement::PlacementParameters::PlacementParameters()	tests/GameCore/City/Founding.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
+0x263d9b0	GameCore::City::Placement::Parameters::Parameters()	tests/GameCore/City/Founding.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
 0x287ff20	GameCore::City::Placement::DoFoundCity	tests/GameCore/City/Founding.cpp test_territory	implemented	Alive major list from the initializer.
 0x287fff0	GameCore::City::Placement::GetNumStartingPlots	tests/GameCore/City/Founding.cpp test_rules	implemented	Civilization level and modifier values supplied.
 0x28800d0	GameCore::City::Placement::AcquirePlots	tests/GameCore/City/Founding.cpp test_territory	implemented	Uses supplied ordered buyable plot candidates.
@@ -74,7 +75,7 @@ rva	implementation	test	status	limits
 0x2894390	GameCore::City::Placement::Initialize	tests/GameCore/City/Founding.cpp test_initialize, test_rules	implemented	Bind plot yield rules and transfer state. Optional city build component creation and initialization supplied.
 0x2894da0	GameCore::City::Placement::SetAsCapital	tests/GameCore/City/Founding.cpp test_placement, test_instance_events	implemented	Signal and report subscribers supplied.
 0x2898760	GameCore::City::Placement::HasDistrict	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	District roster at the city location. Fallback uses ordinary center completion.
-0x28bcf00	GameCore::City::Placement::PlacementParameters::PlacementParameters(const PlotCoord&)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy both coordinates.
+0x28bcf00	GameCore::City::Placement::Parameters::Parameters(const PlotCoord&)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy both coordinates.
 0x28bcfb0	GameCore::City::Instance::GetAutoArchive	tests/GameCore/City/Founding.cpp test_city_archive	implemented	Simulator stores the city archive on Record.
 0x28bd1c0	GameCore::City::Placement::Set(Record&, Id, Id, bool)	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects, test_opening	implemented	Bind placement, terrain, appeal, visibility and production. Send city-added through reporting before population and appeal. Expulsion, AI and other reports supplied.
 0x28bd7a0	GameCore::City::Placement::IsValidLocation	tests/GameCore/City/Founding.cpp test_location	implemented	-
@@ -96,9 +97,9 @@ rva	implementation	test	status	limits
 0x2a42620	GameCore::Map::Plot::CityAttributes::SetPlotYieldEffect	tests/GameCore/City/Founding.cpp test_attributes	implemented	-
 0x2a42630	GameCore::Map::Plot::CityAttributes::SetWorkingCity	tests/GameCore/City/Founding.cpp test_ownership	implemented	Working player follows current owner.
 0x2a58e10	GameCore::City::Placement::Create(Id, const Parameters&)	tests/GameCore/City/Founding.cpp test_rules, test_city_slots	implemented	Recycled slots. Optional city build component supplied.
-0x2a58ef0	GameCore::City::Placement::Create(Id, const Parameters&, const PlacementParameters&, bool)	tests/GameCore/City/Founding.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
+0x2a58ef0	GameCore::City::Placement::Create(Id, const Simulation::FoundCity::Parameters&, const Parameters&, bool)	tests/GameCore/City/Founding.cpp test_placement, test_yield_collections, test_second, test_founding_names	implemented	Optional NameManager binding, supplied signals and identity context. Failure uses transfer-mode destruction or placement removal without bound transfer state.
 0x2a59150	GameCore::City::Placement::AddPalace	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
-0x2a59720	GameCore::City::Placement::Create(Id, const Parameters&, Id, Id, const PlacementParameters*)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
+0x2a59720	GameCore::City::Placement::Create(Id, const Simulation::FoundCity::Parameters&, Id, Id, const Parameters*)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
 0x2a59a90	GameCore::City::Placement::GetOriginalCapitalCity	tests/GameCore/City/Founding.cpp test_rules	implemented	Supplied ever-alive player list.
 0x2a5c640	Simulation::FoundCity::Player::Add	tests/GameCore/City/Founding.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
 0x2a5c7a0	GameCore::City::Placement::Set(Record&, PlotCoord, bool)	tests/GameCore/City/Founding.cpp test_placement	implemented	-

@@ -32,7 +32,7 @@ protected:
     unsigned int DecrementReference();
 private:
     unsigned int m_uiRefCount;  // 0x8
-    xp2::Type<"const GameCore::Player::Governors &"> m_Governors;  // 0x10
+    const GameCore::Player::Governors & m_Governors;  // 0x10
 };
 
 } // namespace GameCore::Exports

@@ -50,4 +50,13 @@ public:
     void Free(void* data) override { FreeAligned(data); }
 };
 
+// XP2 DWARF 0x0b3490d5. The text reader owns this allocator by value.
+template<>
+class HeapAllocator<19, 0> : public Allocator {
+public:
+    HeapAllocator();
+    void* Allocate(std::size_t bytes, std::size_t alignment) override;
+    void Free(void* data) override;
+};
+
 } // namespace Platform

@@ -2040,7 +2040,7 @@ bool Initializer::InitializeNewGame() {
 namespace GameCore::Configuration::Game {
 
 // XP2 pending 0x28e45f0
-void Instance::Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * pkVariants, bool bOwnsValues) {
+void Instance::Construct(::Data::TypedVariantMap * pkVariants, bool bOwnsValues) {
     /* XP2 assembly
     0x28e45f0: push   rbp
     0x28e45f1: push   r15
@@ -2108,7 +2108,7 @@ void Instance::Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::M
 }
 
 // XP2 pending 0x28e4730
-::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * Instance::DisconnectValues() {
+::Data::TypedVariantMap * Instance::DisconnectValues() {
     /* XP2 assembly
     0x28e4730: push   rbx
     0x28e4731: mov    rbx,QWORD PTR [rdi+0x80]

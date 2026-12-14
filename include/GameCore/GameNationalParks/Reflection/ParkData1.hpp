@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/NationalParkID.hpp"
 #include "XP2/Types.hpp"
 
 #include <EASTL/vector.h>
@@ -24,7 +25,7 @@ private:
     GameCore::PlayerTypes m_eFounder;  // 0x0
     int m_iTurnFounded;  // 0x4
     eastl::vector<int> m_aPlotIndices;  // 0x8
-    xp2::Type<"GameCore::NationalParkID"> m_kID;  // 0x28
+    GameCore::NationalParkID m_kID;  // 0x28
     String::Basic m_szName;  // 0x30
 };
 

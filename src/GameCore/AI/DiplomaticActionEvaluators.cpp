@@ -766,7 +766,7 @@ GameCore::FixedPoint DiplomaticActionEvaluators::EvaluateDeal(GameCore::AI::Dipl
 }
 
 // XP2 pending 0x208c880
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DiplomaticEmbassyEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DiplomaticEmbassyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208c880: push   rbp
     0x208c881: push   r15
@@ -847,7 +847,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208c9a0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DemandTributeEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DemandTributeEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208c9a0: push   rbp
     0x208c9a1: push   r15
@@ -928,7 +928,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208cac0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::OpenBordersEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::OpenBordersEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208cac0: push   rbp
     0x208cac1: push   r15
@@ -1009,7 +1009,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208cbe0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DefensivePactEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DefensivePactEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208cbe0: push   rbp
     0x208cbe1: push   r15
@@ -1090,7 +1090,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208cd00
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::JointWarEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::JointWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208cd00: push   rbp
     0x208cd01: push   r15
@@ -1171,7 +1171,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208ce20
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ThirdPartyWarEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ThirdPartyWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208ce20: push   rbp
     0x208ce21: push   r15
@@ -1252,7 +1252,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208cf40
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ResearchAgreementEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ResearchAgreementEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208cf40: push   rbp
     0x208cf41: push   r15
@@ -1333,7 +1333,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d060
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::RequestAssistanceEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::RequestAssistanceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d060: push   rbp
     0x208d061: push   r15
@@ -1414,7 +1414,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d180
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DefaultDiplomaticActionEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DefaultDiplomaticActionEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d180: push   rbp
     0x208d181: push   r15
@@ -1495,7 +1495,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d2a0
-void DiplomaticActionEvaluators::AssociateWithWarType(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::SurpriseWarEvaluator">) {
+template<> void DiplomaticActionEvaluators::AssociateWithWarType<GameCore::AI::SurpriseWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d2a0: push   rbp
     0x208d2a1: push   r15
@@ -1575,7 +1575,7 @@ void DiplomaticActionEvaluators::AssociateWithWarType(GameCore::AI::DiplomaticAc
 }
 
 // XP2 pending 0x208d3c0
-void DiplomaticActionEvaluators::AssociateWithWarType(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DeclareWarEvaluator">) {
+template<> void DiplomaticActionEvaluators::AssociateWithWarType<GameCore::AI::DeclareWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d3c0: push   rbp
     0x208d3c1: push   r15
@@ -1655,7 +1655,7 @@ void DiplomaticActionEvaluators::AssociateWithWarType(GameCore::AI::DiplomaticAc
 }
 
 // XP2 pending 0x208d4e0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposePeaceEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ProposePeaceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d4e0: push   rbp
     0x208d4e1: push   r15
@@ -1736,7 +1736,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d600
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DiplomaticDelegationEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DiplomaticDelegationEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d600: push   rbp
     0x208d601: push   r15
@@ -1817,7 +1817,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d720
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::MakeAllianceEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::MakeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d720: push   rbp
     0x208d721: push   r15
@@ -1898,7 +1898,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d840
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DeclareFriendEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DeclareFriendEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d840: push   rbp
     0x208d841: push   r15
@@ -1979,7 +1979,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208d960
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposeDealEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ProposeDealEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208d960: push   rbp
     0x208d961: push   r15
@@ -2060,7 +2060,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208da80
-void DiplomaticActionEvaluators::AssociateWithAllianceType(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposeAllianceEvaluator">) {
+template<> void DiplomaticActionEvaluators::AssociateWithAllianceType<GameCore::AI::ProposeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208da80: push   rbp
     0x208da81: push   r15
@@ -2142,7 +2142,7 @@ void DiplomaticActionEvaluators::AssociateWithAllianceType(GameCore::AI::Diploma
 }
 
 // XP2 pending 0x208dbb0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontSpyEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontSpyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208dbb0: push   rbp
     0x208dbb1: push   r15
@@ -2223,7 +2223,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208dcd0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontConvertEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontConvertEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208dcd0: push   rbp
     0x208dcd1: push   r15
@@ -2304,7 +2304,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208ddf0
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontDigArtifactsEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontDigArtifactsEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208ddf0: push   rbp
     0x208ddf1: push   r15
@@ -2385,7 +2385,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208df10
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontSettleTooNearEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontSettleTooNearEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208df10: push   rbp
     0x208df11: push   r15
@@ -2466,7 +2466,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208e030
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::GrantInfluenceEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::GrantInfluenceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208e030: push   rbp
     0x208e031: push   r15
@@ -2547,7 +2547,7 @@ void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTIO
 }
 
 // XP2 pending 0x208e150
-void DiplomaticActionEvaluators::Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::MinorCivWarEvaluator">) {
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::MinorCivWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals) {
     /* XP2 assembly
     0x208e150: push   rbp
     0x208e151: push   r15

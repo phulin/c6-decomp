@@ -433,21 +433,8 @@ void Instance::Construct() {
     ::xp2::unimplemented(0x2bef120);
 }
 
-// XP2 pending 0x2bef330
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bef330: mov    rdi,QWORD PTR [rip+0x1017479]        # 3c067b0 <GameCore::Rules::Placement::ms_pkInstance>
-    0x2bef337: test   rdi,rdi
-    0x2bef33a: je     2bef347
-    0x2bef33c: push   rax
-    0x2bef33d: mov    rax,QWORD PTR [rdi]
-    0x2bef340: call   QWORD PTR [rax+0x8]
-    0x2bef343: add    rsp,0x8
-    0x2bef347: mov    QWORD PTR [rip+0x101745e],0x0        # 3c067b0 <GameCore::Rules::Placement::ms_pkInstance>
-    0x2bef352: ret
-    */
-    ::xp2::unimplemented(0x2bef330);
-}
+// Linux XP2 RVA 0x2bef330
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2bf10a0
 void Instance::Destruct() {

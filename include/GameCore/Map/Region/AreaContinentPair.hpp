@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Hex/GridPolicy_Base.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::Map::Region {
@@ -13,7 +14,7 @@ public:
 private:
     GameCore::IDType iArea;  // 0x0
     GameCore::ContinentTypes eContinent;  // 0x4
-    xp2::Type<"HEXVec_i"> hiCentroid;  // 0x8
+    HEXVec_i hiCentroid;  // 0x8
     unsigned int nPlots;  // 0x14
 };
 

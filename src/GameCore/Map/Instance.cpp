@@ -1530,6 +1530,9 @@ std::uint16_t FeaturePlots::AllocateLayout() {
     return static_cast<std::uint16_t>(slot);
 }
 
+// Linux XP2 RVA 0x2a488a0
+GameCore::Map::Improvement::Yields& Instance::GetImprovementYields() { return build.yields; }
+
 // Linux XP2 RVA 0x2a488b0
 const GameCore::Map::Improvement::Yields& Instance::GetImprovementYields() const { return build.yields; }
 
@@ -2052,16 +2055,6 @@ bool Instance::RestoreVisualState() {
     0x2a484e8: ret
     */
     ::xp2::unimplemented(0x2a48490);
-}
-
-// XP2 pending 0x2a488a0
-GameCore::Map::Improvement::Yields & Instance::GetImprovementYields(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2a488a0: mov    rax,QWORD PTR [rdi+0x288]
-    0x2a488a7: add    rax,0x5a
-    0x2a488ab: ret
-    */
-    ::xp2::unimplemented(0x2a488a0);
 }
 
 // XP2 pending 0x2a48970

@@ -1,4 +1,5 @@
 #include "GameCore/AI/EspionageManager.hpp"
+#include "GameCore/AI/Espionage.hpp"
 
 namespace GameCore::AI {
 

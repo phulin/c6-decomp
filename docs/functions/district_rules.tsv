@@ -22,6 +22,7 @@ rva	implementation	test	status	limits
 0x2bd5360	GameCore::Game::Climate::Manager::OnPlotCityOwnershipChanged	tests/GameCore/Map/Terrain/Builder.cpp ownership_protection	implemented	Requires bound city, terrain and plot views. Coastal event delivery supplied.
 0x2be2ca0	GameCore::Rules::Districts::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Clear the last read version.
 0x2be2cb0	GameCore::Rules::Districts::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty post-load hook.
+0x2be2cc0	GameCore::Rules::Districts::Instance::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2be5560	Simulation::Builder::CultureBombRecord::MoveBackward	tests/GameCore/Map/Improvement/Builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
 0x2be55b0	Simulation::Builder::CultureBombRecord::UninitializedMove	tests/GameCore/Map/Improvement/Builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
 0x2be5650	Simulation::Builder::CultureBombRecord::MoveBackwardGeneric	tests/GameCore/Map/Improvement/Builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
@@ -29,5 +30,7 @@ rva	implementation	test	status	limits
 0x2be5670	Simulation::Builder::CultureBombRecord::MoveBackwardImpl	tests/GameCore/Map/Improvement/Builder.cpp bomb_moves	implemented	Direct pointer range test. The gameplay list uses std::vector storage.
 0x2bea940	GameCore::Rules::Improvements::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Clear the last read version.
 0x2bea950	GameCore::Rules::Improvements::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty post-load hook.
+0x2bea960	GameCore::Rules::Improvements::Instance::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2bf5a80	GameCore::Rules::Yields::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Clear the last read version.
 0x2bf5a90	GameCore::Rules::Yields::Instance::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	Empty post-load hook.
+0x2bf5aa0	GameCore::Rules::Yields::Instance::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.

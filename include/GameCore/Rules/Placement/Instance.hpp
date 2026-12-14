@@ -20,7 +20,7 @@ struct MovementRules final : Component {
 
 namespace GameCore::Rules::Placement {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     using Unit = GameCore::Unit::Instance;
     using Options = ExpelOptions;
@@ -41,6 +41,7 @@ struct Instance final : Simulation::Components::Component {
     void Bind();
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
     [[nodiscard]] static Simulation::Components::Id GetDefaultMapLayer(const Simulation::Initialization::StartingGrants&, Simulation::Components::Hash type);
     [[nodiscard]] static Simulation::Components::Id GetDefaultMapLayer(const Simulation::Initialization::StartingGrants&, const Unit*);
     bool ChangeUnitLayer(Simulation::Initialization::Occupant, Simulation::PlotCoord, Simulation::Components::Id from, Simulation::Components::Id to);
@@ -77,9 +78,6 @@ public:
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2bef120
     static void Construct();
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2bef330
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf10a0
     void Destruct();
 };

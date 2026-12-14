@@ -367,7 +367,7 @@ void Random::RecordCallStack() {
 }
 
 // XP2 pending 0x2d48ec0
-const ::xp2::Type<"GameCore::Random::SeedHistory"> & Random::GetSeedHistory() const {
+const Random::SeedHistory & Random::GetSeedHistory() const {
     /* XP2 assembly
     0x2d48ec0: push   rbx
     0x2d48ec1: mov    al,BYTE PTR [rip+0xebea61]        # 3c07928 <guard variable for GameCore::Random::GetSeedHistory() const::empty>

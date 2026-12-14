@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Unit/Movement.hpp"
+#include "Types/Vector.hpp"
 
 #include <algorithm>
 #include <cstdint>
@@ -10,17 +11,6 @@
 #include <type_traits>
 
 namespace Types::LinearAlloc {
-
-// The pathfinder uses heap 1, flags 0. Host storage keeps the 16-byte alignment.
-template<unsigned Heap, unsigned Flags>
-struct Default {
-    static_assert(Heap == 1 && Flags == 0);
-    template<class T>
-    static T* allocate(unsigned count) {
-        return static_cast<T*>(::operator new(sizeof(T) * count, std::align_val_t{16}));
-    }
-    static void deallocate(void* ptr) { ::operator delete(ptr, std::align_val_t{16}); }
-};
 
 template<class T, unsigned N>
 struct InlinedLinearBlock {
@@ -38,10 +28,10 @@ struct InlinedLinearBlock {
 
 namespace GameCore::Pathfinder {
 
-template<class T, unsigned N, class Allocator = Types::LinearAlloc::Default<1, 0>>
+template<class T, unsigned N, class Allocator = ::Types::LinearAlloc::Default<1, 0>>
 class NodeVector : public Allocator {
     static_assert(std::is_trivially_copyable_v<T> && std::is_trivially_destructible_v<T>);
-    using INLINE_LINEAR_BLOCK = Types::LinearAlloc::InlinedLinearBlock<T, N>;
+    using INLINE_LINEAR_BLOCK = ::Types::LinearAlloc::InlinedLinearBlock<T, N>;
     INLINE_LINEAR_BLOCK m_kBlock;
 
 public:

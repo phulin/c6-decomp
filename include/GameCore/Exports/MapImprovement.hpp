@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Interfaces/IMapImprovement1.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 
 namespace GameCore::Exports {
 
@@ -42,7 +43,7 @@ protected:
     // XP2 declaration 0x2c8b7c0
     unsigned int DecrementReference();
 private:
-    xp2::Type<"GameCore::Map::Improvement::Instance"> m_kImprovement;  // 0x8
+    GameCore::Map::Improvement::Instance m_kImprovement;  // 0x8
     unsigned int m_uiRefCount;  // 0x10
 };
 

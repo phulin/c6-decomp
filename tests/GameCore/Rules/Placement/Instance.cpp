@@ -59,11 +59,14 @@ void lifecycle() {
     check(!MovementRules::Get(registry), "no movement rule before creation");
     registry.CreateRules();
     auto* placement = GameCore::Rules::Placement::Instance::Get(registry);
-    check(placement && placement == registry.entries.front().instance.get() &&
+    check(placement && placement == registry.entries.front().GetInstance() &&
           &placement->lifetime == &f.lifetime, "get the live placement rules from this game");
     auto* instance = MovementRules::Get(registry);
     check(instance && instance == registry.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")),
           "live movement rule");
+    placement->Uninitialize();
+    check(!GameCore::Rules::Placement::Instance::Get(registry) && MovementRules::Get(registry) == instance,
+          "placement releases only its own rule slot");
     auto& movement = *instance;
     movement.last_read_version = 9;
     movement.InitializePostLoad();
@@ -645,5 +648,4 @@ int main() try {
 // XP2 test 0x2bef0f0 Instance::IsKindOf
 // XP2 test 0x2bef110 Instance::IsFinalKindOf
 // XP2 test 0x2bef120 Instance::Instance
-// XP2 test 0x2bef330 Instance::Uninitialize
 // XP2 test 0x2bf10a0 Instance::~Instance

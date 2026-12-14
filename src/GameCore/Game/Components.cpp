@@ -223,31 +223,35 @@ void Manager::Register(const char* name, Simulation::Components::Factory create)
 // Linux XP2 RVA 0x2bec430
 Simulation::Components::Component* Manager::GetRules(Simulation::Components::Hash hash) const {
     for (const auto& entry : entries)
-        if (entry.hash == hash) return entry.instance.get();
+        if (entry.hash == hash) return entry.GetInstance();
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2bec2f0
 void Manager::CreateRules() {
-    for (auto& entry : entries) entry.instance = entry.create();
+    for (auto& entry : entries) {
+        entry.slot = std::make_shared<Simulation::Components::RuleSlot>(entry.create());
+        if (auto* rule = dynamic_cast<Simulation::Components::Rule*>(entry.GetInstance()))
+            rule->owner = entry.slot;
+    }
 }
 
 // Linux XP2 RVA 0x2bec330
 void Manager::InitializeRules() {
     for (const auto& entry : entries)
-        if (entry.instance) entry.instance->Initialize();
+        if (auto* instance = entry.GetInstance()) instance->Initialize();
 }
 
 // Linux XP2 RVA 0x2bec370
 void Manager::InitializePostLoad() {
     for (const auto& entry : entries)
-        if (entry.instance) entry.instance->InitializePostLoad();
+        if (auto* instance = entry.GetInstance()) instance->InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x2bec3b0
 void Manager::UninitializeRules() {
     for (const auto& entry : entries)
-        if (entry.instance) entry.instance->Uninitialize();
+        if (auto* instance = entry.GetInstance()) instance->Uninitialize();
     while (!entries.empty()) entries.pop_back();
 }
 
@@ -856,21 +860,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2be2c90);
 }
 
-// XP2 pending 0x2be2cc0
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2be2cc0: mov    rdi,QWORD PTR [rip+0x1023aa9]        # 3c06770 <GameCore::Rules::Districts::ms_pkInstance>
-    0x2be2cc7: test   rdi,rdi
-    0x2be2cca: je     2be2cd7
-    0x2be2ccc: push   rax
-    0x2be2ccd: mov    rax,QWORD PTR [rdi]
-    0x2be2cd0: call   QWORD PTR [rax+0x8]
-    0x2be2cd3: add    rsp,0x8
-    0x2be2cd7: mov    QWORD PTR [rip+0x1023a8e],0x0        # 3c06770 <GameCore::Rules::Districts::ms_pkInstance>
-    0x2be2ce2: ret
-    */
-    ::xp2::unimplemented(0x2be2cc0);
-}
+// Linux XP2 RVA 0x2be2cc0
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2be2d50
 void Instance::Destruct() {
@@ -958,21 +949,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2be2e40);
 }
 
-// XP2 pending 0x2be2e70
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2be2e70: mov    rdi,QWORD PTR [rip+0x1023901]        # 3c06778 <GameCore::Rules::Economic::ms_pkInstance>
-    0x2be2e77: test   rdi,rdi
-    0x2be2e7a: je     2be2e87
-    0x2be2e7c: push   rax
-    0x2be2e7d: mov    rax,QWORD PTR [rdi]
-    0x2be2e80: call   QWORD PTR [rax+0x8]
-    0x2be2e83: add    rsp,0x8
-    0x2be2e87: mov    QWORD PTR [rip+0x10238e6],0x0        # 3c06778 <GameCore::Rules::Economic::ms_pkInstance>
-    0x2be2e92: ret
-    */
-    ::xp2::unimplemented(0x2be2e70);
-}
+// Linux XP2 RVA 0x2be2e70
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // Linux XP2 RVA 0x2be36f0
 bool Instance::IsPopulationDistrict(GameCore::DistrictTypes eDistrict) {
@@ -1121,21 +1099,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2bea930);
 }
 
-// XP2 pending 0x2bea960
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bea960: mov    rdi,QWORD PTR [rip+0x101be31]        # 3c06798 <GameCore::Rules::Improvements::ms_pkInstance>
-    0x2bea967: test   rdi,rdi
-    0x2bea96a: je     2bea977
-    0x2bea96c: push   rax
-    0x2bea96d: mov    rax,QWORD PTR [rdi]
-    0x2bea970: call   QWORD PTR [rax+0x8]
-    0x2bea973: add    rsp,0x8
-    0x2bea977: mov    QWORD PTR [rip+0x101be16],0x0        # 3c06798 <GameCore::Rules::Improvements::ms_pkInstance>
-    0x2bea982: ret
-    */
-    ::xp2::unimplemented(0x2bea960);
-}
+// Linux XP2 RVA 0x2bea960
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2bec190
 void Instance::Destruct() {
@@ -1363,29 +1328,11 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2bf4020);
 }
 
-// XP2 pending 0x2bf4040
-void Instance::InitializePostLoad(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bf4040: ret
-    */
-    ::xp2::unimplemented(0x2bf4040);
-}
+// Linux XP2 RVA 0x2bf4040
+void Instance::InitializePostLoad() {}
 
-// XP2 pending 0x2bf4050
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bf4050: mov    rdi,QWORD PTR [rip+0x1012779]        # 3c067d0 <GameCore::Rules::Units::ms_pkInstance>
-    0x2bf4057: test   rdi,rdi
-    0x2bf405a: je     2bf4067
-    0x2bf405c: push   rax
-    0x2bf405d: mov    rax,QWORD PTR [rdi]
-    0x2bf4060: call   QWORD PTR [rax+0x8]
-    0x2bf4063: add    rsp,0x8
-    0x2bf4067: mov    QWORD PTR [rip+0x101275e],0x0        # 3c067d0 <GameCore::Rules::Units::ms_pkInstance>
-    0x2bf4072: ret
-    */
-    ::xp2::unimplemented(0x2bf4050);
-}
+// Linux XP2 RVA 0x2bf4050
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2bf56c0
 void Instance::Destruct() {
@@ -1475,21 +1422,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2bf5a70);
 }
 
-// XP2 pending 0x2bf5aa0
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2bf5aa0: mov    rdi,QWORD PTR [rip+0x1010d31]        # 3c067d8 <GameCore::Rules::Yields::ms_pkInstance>
-    0x2bf5aa7: test   rdi,rdi
-    0x2bf5aaa: je     2bf5ab7
-    0x2bf5aac: push   rax
-    0x2bf5aad: mov    rax,QWORD PTR [rdi]
-    0x2bf5ab0: call   QWORD PTR [rax+0x8]
-    0x2bf5ab3: add    rsp,0x8
-    0x2bf5ab7: mov    QWORD PTR [rip+0x1010d16],0x0        # 3c067d8 <GameCore::Rules::Yields::ms_pkInstance>
-    0x2bf5ac2: ret
-    */
-    ::xp2::unimplemented(0x2bf5aa0);
-}
+// Linux XP2 RVA 0x2bf5aa0
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // Linux XP2 RVA 0x2bf6880
 Simulation::Components::Id Instance::GetAdjacencyYield(const GameCore::Map::Instance& owner, Simulation::PlotYield::PlotInput input,

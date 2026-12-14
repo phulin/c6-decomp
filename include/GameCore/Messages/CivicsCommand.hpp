@@ -51,6 +51,10 @@ void ReadCommand(std::istream&, Command&);
 namespace GameCore::Messages {
 
 struct CivicsCommand {
+    enum CivicsCommandType {
+        ENACT_POLICY, CHANGE_GOVERNMENT, CLEAR_POLICY_SLOT, MULTI_POLICY_CHANGE
+    };
+
     static constexpr Simulation::CivicsCommands::Hash type = 0xe57882af;
     Simulation::CivicsCommands::Id player = -1;
     Simulation::CivicsCommands::Command command = Simulation::CivicsCommands::Command(-1);

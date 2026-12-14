@@ -4,7 +4,7 @@
 namespace GameCore::AI::Planning {
 
 // XP2 pending 0x213ca10
-xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> Instance::begin() const {
+Instance::const_iterator Instance::begin() const {
     /* XP2 assembly
     0x213ca10: add    rdi,0x30
     0x213ca14: jmp    1f82eb0 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -13,7 +13,7 @@ xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> Instance::begin() 
 }
 
 // XP2 pending 0x213ca20
-xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> Instance::end() const {
+Instance::const_iterator Instance::end() const {
     /* XP2 assembly
     0x213ca20: add    rdi,0x30
     0x213ca24: jmp    1f99e00 <Types::Vector<GameCore::AI::Planning::Instance::MoveInformation, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
@@ -25,7 +25,7 @@ xp2::Type<"GameCore::AI::Planning::Instance::const_iterator"> Instance::end() co
 bool Instance::HasPotentialKill() const { return m_hasKill; }
 
 // XP2 pending 0x21a39d0
-const xp2::Type<"GameCore::AI::Planning::Instance::TargetPlanning"> & Instance::GetPotentialTargets() const {
+const GameCore::AI::Planning::Instance::TargetPlanning & Instance::GetPotentialTargets() const {
     /* XP2 assembly
     0x21a39d0: lea    rax,[rdi+0x48]
     0x21a39d4: ret
@@ -1324,7 +1324,7 @@ bool Instance::TurnsTo(const GameCore::PlotCoord & location, unsigned int & numT
 }
 
 // XP2 pending 0x21b8b00
-const xp2::Type<"GameCore::AI::Planning::Instance::TargetInformation"> * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
+const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
     /* XP2 assembly
     0x21b8b00: push   rbp
     0x21b8b01: push   r15

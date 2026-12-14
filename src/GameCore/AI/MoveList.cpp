@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x213c980
-xp2::Type<"GameCore::AI::MoveList::const_iterator"> MoveList::begin() const {
+MoveList::const_iterator MoveList::begin() const {
     /* XP2 assembly
     0x213c980: add    rdi,0x18
     0x213c984: jmp    1ea7b40 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::MoveList::const_iterator"> MoveList::begin() const {
 }
 
 // XP2 pending 0x213c990
-xp2::Type<"GameCore::AI::MoveList::const_iterator"> MoveList::end() const {
+MoveList::const_iterator MoveList::end() const {
     /* XP2 assembly
     0x213c990: add    rdi,0x18
     0x213c994: jmp    1edcb20 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
@@ -341,7 +341,7 @@ void MoveList::Init(int numFlavors) {
 }
 
 // XP2 pending 0x215aab0
-xp2::Type<"GameCore::AI::MoveList::iterator"> MoveList::begin() {
+MoveList::iterator MoveList::begin() {
     /* XP2 assembly
     0x215aab0: add    rdi,0x18
     0x215aab4: jmp    1ed9000 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
@@ -350,7 +350,7 @@ xp2::Type<"GameCore::AI::MoveList::iterator"> MoveList::begin() {
 }
 
 // XP2 pending 0x215aac0
-xp2::Type<"GameCore::AI::MoveList::iterator"> MoveList::end() {
+MoveList::iterator MoveList::end() {
     /* XP2 assembly
     0x215aac0: add    rdi,0x18
     0x215aac4: jmp    1e34540 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>

@@ -1208,7 +1208,7 @@ uint32_t Game::GetPhaseTimeLimitForPlayer(GameCore::PlayerTypes playerID, bool s
 }
 
 // XP2 pending 0x2c86a20
-void Game::FillCache(xp2::Type<"GameCore::Game::Reflection::Constants1"> * pkData) const {
+void Game::FillCache(GameCore::Game::Reflection::Constants1 * pkData) const {
     /* XP2 assembly
     0x2c86a20: push   rbx
     0x2c86a21: mov    rbx,rsi
@@ -1222,7 +1222,7 @@ void Game::FillCache(xp2::Type<"GameCore::Game::Reflection::Constants1"> * pkDat
 }
 
 // XP2 pending 0x2c86a40
-void Game::FillCache(xp2::Type<"GameCore::Game::Reflection::Variants1"> * pkData, bool bOnlyChanged) const {
+void Game::FillCache(GameCore::Game::Reflection::Variants1 * pkData, bool bOnlyChanged) const {
     /* XP2 assembly
     0x2c86a40: push   rbx
     0x2c86a41: mov    rbx,rsi

@@ -8,7 +8,7 @@ unsigned int TargetList::size() const {
 }
 
 // XP2 pending 0x20e2eb0
-xp2::Type<"GameCore::AI::TargetList::const_iterator"> TargetList::begin() const {
+TargetList::const_iterator TargetList::begin() const {
     /* XP2 assembly
     0x20e2eb0: add    rdi,0x8
     0x20e2eb4: jmp    1fa5600 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -17,7 +17,7 @@ xp2::Type<"GameCore::AI::TargetList::const_iterator"> TargetList::begin() const 
 }
 
 // XP2 pending 0x20e2ec0
-xp2::Type<"GameCore::AI::TargetList::const_iterator"> TargetList::end() const {
+TargetList::const_iterator TargetList::end() const {
     /* XP2 assembly
     0x20e2ec0: add    rdi,0x8
     0x20e2ec4: jmp    1e3b1e0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
@@ -140,7 +140,7 @@ void TargetList::push_back(GameCore::AI::AiTarget & target) {
 }
 
 // XP2 pending 0x21acb30
-xp2::Type<"GameCore::AI::TargetList::iterator"> TargetList::begin() {
+TargetList::iterator TargetList::begin() {
     /* XP2 assembly
     0x21acb30: add    rdi,0x8
     0x21acb34: jmp    1ed6a60 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
@@ -149,7 +149,7 @@ xp2::Type<"GameCore::AI::TargetList::iterator"> TargetList::begin() {
 }
 
 // XP2 pending 0x21acb40
-xp2::Type<"GameCore::AI::TargetList::iterator"> TargetList::end() {
+TargetList::iterator TargetList::end() {
     /* XP2 assembly
     0x21acb40: add    rdi,0x8
     0x21acb44: jmp    1e0f700 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>

@@ -2707,7 +2707,7 @@ void GreatPeople::GetPassiveEffectText(GameCore::GreatPersonIndividualTypes eInd
 }
 
 // XP2 pending 0x29d2e40
-void GreatPeople::LogPersonAddedToPresentTimeline(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const {
+void GreatPeople::LogPersonAddedToPresentTimeline(const GreatPeople::TimelineEntry & kEntry) const {
     /* XP2 assembly
     0x29d2e40: mov    rax,rsi
     0x29d2e43: lea    rsi,[rip+0x57738e]        # 2f4a1d8 <typeinfo name for GameCore::Game::GreatPeople+0xb78>
@@ -2718,7 +2718,7 @@ void GreatPeople::LogPersonAddedToPresentTimeline(const ::xp2::Type<"GameCore::G
 }
 
 // XP2 pending 0x29d3040
-void GreatPeople::LogPersonGrantedToPlayer(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const {
+void GreatPeople::LogPersonGrantedToPlayer(const GreatPeople::TimelineEntry & kEntry) const {
     /* XP2 assembly
     0x29d3040: mov    rax,rsi
     0x29d3043: lea    rsi,[rip+0x57717c]        # 2f4a1c6 <typeinfo name for GameCore::Game::GreatPeople+0xb66>
@@ -2729,7 +2729,7 @@ void GreatPeople::LogPersonGrantedToPlayer(const ::xp2::Type<"GameCore::Game::Gr
 }
 
 // XP2 pending 0x29d32c0
-void GreatPeople::LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const {
+void GreatPeople::LogEvent(const char * sEvent, const GreatPeople::TimelineEntry & kEntry) const {
     /* XP2 assembly
     0x29d32c0: push   rbp
     0x29d32c1: push   r15

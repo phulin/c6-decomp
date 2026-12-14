@@ -3352,21 +3352,8 @@ void Instance::Write(Serialization::OStream & stream) {
     ::xp2::unimplemented(0x2be26f0);
 }
 
-// XP2 pending 0x2be2720
-void Instance::Uninitialize(::xp2::NativeCall) {
-    /* XP2 assembly
-    0x2be2720: mov    rdi,QWORD PTR [rip+0x1024041]        # 3c06768 <GameCore::Rules::Diplomacy::ms_pkInstance>
-    0x2be2727: test   rdi,rdi
-    0x2be272a: je     2be2737
-    0x2be272c: push   rax
-    0x2be272d: mov    rax,QWORD PTR [rdi]
-    0x2be2730: call   QWORD PTR [rax+0x8]
-    0x2be2733: add    rsp,0x8
-    0x2be2737: mov    QWORD PTR [rip+0x1024026],0x0        # 3c06768 <GameCore::Rules::Diplomacy::ms_pkInstance>
-    0x2be2742: ret
-    */
-    ::xp2::unimplemented(0x2be2720);
-}
+// Linux XP2 RVA 0x2be2720
+void Instance::Uninitialize() { ReleaseInstance(); }
 
 // XP2 pending 0x2be2b60
 void Instance::Destruct() {

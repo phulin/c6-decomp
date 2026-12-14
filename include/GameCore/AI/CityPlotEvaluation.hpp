@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/CityPlotInfo.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include <vector>
 
@@ -28,7 +29,7 @@ public:
     // XP2 declaration 0x1ffb6e0
     CityPlotEvaluation(const GameCore::AI::CityPlotEvaluation &);
 private:
-    xp2::Type<"GameCore::AI::CityPlotInfo"> m_evaluation;  // 0x0
+    CityPlotInfo m_evaluation;  // 0x0
     int m_index;  // 0x60
     GameCore::PlotCoord m_plot;  // 0x64
     bool m_evaluateWonders;  // 0x6c

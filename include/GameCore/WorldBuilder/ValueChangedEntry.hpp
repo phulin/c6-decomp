@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/ValueEntry.hpp"
 
 namespace GameCore::WorldBuilder {
 
@@ -26,8 +27,8 @@ public:
     GameCore::WorldBuilder::ValueEntry & EditChanged();
 private:
     unsigned int m_kType;  // 0x0
-    xp2::Type<"GameCore::WorldBuilder::ValueEntry"> m_kOriginal;  // 0x8
-    xp2::Type<"GameCore::WorldBuilder::ValueEntry"> m_kChanged;  // 0x30
+    GameCore::WorldBuilder::ValueEntry m_kOriginal;  // 0x8
+    GameCore::WorldBuilder::ValueEntry m_kChanged;  // 0x30
 };
 
 } // namespace GameCore::WorldBuilder

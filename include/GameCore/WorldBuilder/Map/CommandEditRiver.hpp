@@ -7,6 +7,12 @@ namespace GameCore::WorldBuilder::Map {
 
 class CommandEditRiver : public GameCore::WorldBuilder::Map::BaseCommand {
 public:
+    enum ResultCode {
+        JOINING_RIVERS = 2055488792,
+        NOT_NEAR_RIVER_OR_WATER = 1411502760,
+        SPLITTING_RIVER = -1805561157,
+    };
+
     // XP2 declaration 0x2d5f480
     CommandEditRiver(bool bAdd, GameCore::DirectionTypes eSide, GameCore::Map::Plot::Instance * pkPlot);
     // XP2 declaration 0x2d5f4c0
@@ -17,10 +23,10 @@ public:
     virtual bool Redo();
     // XP2 declaration 0x2d5f7e0
     // DWARF: static GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode CanAddRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide, GameCore::WorldBuilder::Map::EdgeIndices * paNeighboringEdges);
-    static xp2::Type<"GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode"> CanAddRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide, GameCore::WorldBuilder::Map::EdgeIndices * paNeighboringEdges);
+    static ResultCode CanAddRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide, GameCore::WorldBuilder::Map::EdgeIndices * paNeighboringEdges);
     // XP2 declaration 0x2d5fa90
     // DWARF: static GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode CanRemoveRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide);
-    static xp2::Type<"GameCore::WorldBuilder::Map::CommandEditRiver::ResultCode"> CanRemoveRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide);
+    static ResultCode CanRemoveRiver(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eSide);
 private:
     // XP2 declaration 0x2d5fad0
     GameCore::FlowDirectionTypes GetFlowDirection() const;

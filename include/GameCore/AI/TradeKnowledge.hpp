@@ -1,15 +1,14 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/AI/CityTradeInfo.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::AI {
 
 class TradeKnowledge {
 public:
-    // XP2 declaration 0x1fffc90
     TradeKnowledge();
-    // XP2 declaration 0x1fffcb0
     ~TradeKnowledge();
     // XP2 declaration 0x1fffcc0
     void Initialize(GameCore::PlayerTypes player);
@@ -33,7 +32,8 @@ public:
     // XP2 declaration 0x21b1070
     GameCore::AI::TradeKnowledge & operator=(const GameCore::AI::TradeKnowledge &);
 private:
-    xp2::Type<"GameCore::AI::CityTradeInfo"> m_bestTradeCity;  // 0x0
+    friend struct TradeKnowledgeTest;
+    GameCore::AI::CityTradeInfo m_bestTradeCity;  // 0x0
     GameCore::PlayerTypes m_owner;  // 0x60
 };
 

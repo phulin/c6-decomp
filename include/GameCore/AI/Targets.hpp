@@ -9,16 +9,26 @@ namespace Simulation::Movement { struct Relations; }
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.hpp"
 
 #include "GameCore/AI/ExplorationInfo.hpp"
 #include <EASTL/map.h>
 #include "GameCore/Map/IInstance.hpp"
 #include <vector>
 
+namespace GameCore {
+template<class T>
+using TargetTypeIndexList = IndexList<T, Definition::TargetTypeCollection, &Definitions::GetTargetTypeDefinitions>;
+} // namespace GameCore
+
 namespace GameCore::AI {
 
 class Targets {
+    using PrioritizeUnitsFcn = void (Targets::*)();
 public:
+    using const_iterator = TargetList::const_iterator;
+
     const Definition::TargetTypeCollection* targetTypes{};
     const Simulation::Movement::Relations* relations{};
     const GameCore::AI::TargetList & GetTargetList() const;
@@ -26,10 +36,10 @@ public:
     int GetReleaseTurn() const;
     // XP2 declaration 0x213cc70
     // DWARF: GameCore::AI::Targets::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::Targets::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x213cc80
     // DWARF: GameCore::AI::Targets::const_iterator end() const;
-    xp2::Type<"GameCore::AI::Targets::const_iterator"> end() const;
+    const_iterator end() const;
     // XP2 declaration 0x213ce60
     static const char * TargetName(const GameCore::AI::AiTargetType & type);
     // XP2 declaration 0x2171630
@@ -98,8 +108,8 @@ private:
     ::FAutoArchiveClassContainer<GameCore::AI::Targets> m_syncArchive{*this, "AI::Targets"};  // 0x0
     bool m_Initialized{};  // 0x98
     GameCore::Player::Instance * m_player{};  // 0xa0
-    xp2::Type<"GameCore::AI::Targets::PrioritizeUnitsFcn"> m_prioritizeUnits;  // 0xa8
-    xp2::Type<"GameCore::TargetTypeIndexList<bool>"> m_desiredTargets;  // 0xb8
+    PrioritizeUnitsFcn m_prioritizeUnits;  // 0xa8
+    GameCore::TargetTypeIndexList<bool> m_desiredTargets;  // 0xb8
     ::FAutoVariable<int, GameCore::AI::Targets> m_releaseTurn;  // 0xd8
     ::FAutoVariable<bool, GameCore::AI::Targets> m_newWarStarted;  // 0xf0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Targets> m_priority;  // 0x108

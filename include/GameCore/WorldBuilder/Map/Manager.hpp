@@ -1,16 +1,19 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/ChangedObjects.hpp"
+
+#include <unordered_map>
 
 namespace GameCore::WorldBuilder::Map {
 
 class Manager {
+    using ValueHandlerMap = std::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*>;
+
 public:
     // XP2 declaration 0x2d5ed20
     static void OnContinentTypeEdited(int iPlotID, GameCore::ContinentTypes eContinentType);
-    // XP2 declaration 0x2d5fee0
     Manager();
-    // XP2 declaration 0x2d5ff10
     ~Manager();
     // XP2 declaration 0x2d5ff30
     void Initialize();
@@ -64,8 +67,8 @@ public:
     // XP2 declaration 0x2d66f60
     const GameCore::WorldBuilder::ChangedObjects & GetChangedObjects() const;
 private:
-    xp2::Type<"GameCore::WorldBuilder::Map::Manager::ValueHandlerMap"> m_kValueHandlers;  // 0x0
-    xp2::Type<"GameCore::WorldBuilder::ChangedObjects"> m_kChangedObjects;  // 0x48
+    ValueHandlerMap m_kValueHandlers;  // 0x0
+    GameCore::WorldBuilder::ChangedObjects m_kChangedObjects;  // 0x48
 };
 
 } // namespace GameCore::WorldBuilder::Map

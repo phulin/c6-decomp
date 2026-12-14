@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 
 namespace Simulation::Modifiers {
@@ -119,6 +120,7 @@ struct ModifierObject : Simulation::Requirements::ModifierObject {
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& GetOnDestroyed();
 private:
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> destroyed_;
+    using LookupKey = std::tuple<int, unsigned int, std::string>;
     using CacheKey = std::pair<Simulation::Modifiers::Id, std::string>;
     std::map<CacheKey, std::weak_ptr<GameEffects::IRequirement>> leaves_;
     std::map<CacheKey, std::weak_ptr<GameEffects::RequirementSets::SimpleRequirementSet>> sets_;
@@ -496,8 +498,7 @@ namespace GameEffects::Objects {
 class ModifierObject::LookupKeyHasher {
 public:
     // XP2 declaration 0x2336110
-    // DWARF: size_t operator()(const GameEffects::Objects::ModifierObject::LookupKey & k) const;
-    size_t operator()(const xp2::Type<"GameEffects::Objects::ModifierObject::LookupKey"> & k) const;
+    size_t operator()(const LookupKey& k) const;
 };
 
 } // namespace GameEffects::Objects

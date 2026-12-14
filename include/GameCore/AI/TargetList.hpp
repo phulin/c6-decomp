@@ -9,13 +9,16 @@ namespace GameCore::AI {
 
 class TargetList {
 public:
+    using iterator = AiTarget*;
+    using const_iterator = const AiTarget*;
+
     unsigned int size() const;
     // XP2 declaration 0x20e2eb0
     // DWARF: GameCore::AI::TargetList::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::TargetList::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x20e2ec0
     // DWARF: GameCore::AI::TargetList::const_iterator end() const;
-    xp2::Type<"GameCore::AI::TargetList::const_iterator"> end() const;
+    const_iterator end() const;
     // XP2 declaration 0x21a8680
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -32,10 +35,10 @@ public:
     void push_back(GameCore::AI::AiTarget & target);
     // XP2 declaration 0x21acb30
     // DWARF: GameCore::AI::TargetList::iterator begin();
-    xp2::Type<"GameCore::AI::TargetList::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x21acb40
     // DWARF: GameCore::AI::TargetList::iterator end();
-    xp2::Type<"GameCore::AI::TargetList::iterator"> end();
+    iterator end();
     // XP2 declaration 0x21ad8c0
     GameCore::AI::TargetList & operator=(const GameCore::AI::TargetList & rhs);
     // XP2 declaration 0x26f4a90

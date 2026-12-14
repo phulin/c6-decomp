@@ -7,6 +7,7 @@
 #include "DefinitionContext.hpp"
 #include <cstring>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using GameCore::Cache::Dispatcher;
@@ -224,16 +225,61 @@ void sends() {
     Services::ms_pkEngineUtility = nullptr;
     check(Send(type) == -1 && engine.order == "AB", "unbound engine");
 }
+
+void worldBuilderStrings() {
+    namespace Mod = GameCore::WorldBuilder::Mod;
+    static_assert(sizeof(Mod::MetaData) == 0x48);
+    static_assert(sizeof(Mod::MapSettings) == 0x20);
+    static_assert(sizeof(Mod::WorldBuilderSettings) == 0x10);
+    static_assert(sizeof(Mod::LocalizationStringTable) == 0x20);
+    static_assert(sizeof(Mod::Manager) == 0x98);
+
+    String::BasicU8 value("Montréal");
+    check(value.GetLength() == 9 && value.GetAllocSize() == 10, "UTF-8 byte count and terminator");
+    String::BasicU8 copy(value);
+    check(copy == value && copy.c_str() != value.c_str(), "independent string copy");
+    auto* storage = copy.c_str();
+    copy = "";
+    check(copy.IsEmpty() && copy.GetLength() == 0 && copy.c_str() == storage, "reuse allocated string");
+    copy = "map";
+    String::BasicU8 moved(std::move(copy));
+    check(copy.IsEmpty() && moved.c_str() == storage && moved == "map", "transfer string storage");
+    value = std::move(moved);
+    check(value == "map" && moved == "Montréal", "move assignment swaps buffers");
+    value.Empty();
+    check(value.GetAllocSize() == 0 && value.c_str() == String::Basic{}.c_str(), "shared empty string");
+}
+
+void worldBuilderLifetime() {
+    using namespace Simulation;
+    for (int pass = 0; pass < 2; ++pass) {
+        {
+            GameCore::WorldBuilder::Manager manager;
+            check(&manager == &GameCore::WorldBuilder::Manager::GetInstance() && !manager.IsUnserializing() &&
+                  !Services::IsUnserializing() && !IsSuspended(), "world builder startup");
+            const auto& mod = manager.GetModManager();
+            const auto& metadata = mod.GetMetaData();
+            check(metadata.GetID() == ::Types::GUID{} && metadata.GetVersion() == 1 &&
+                  metadata.GetType() == "WorldBuilderMap", "default map metadata");
+            check(metadata.GetTitle().IsEmpty() && metadata.GetTeaser().IsEmpty() &&
+                  metadata.GetDescription().IsEmpty() && metadata.GetAuthors().IsEmpty() &&
+                  metadata.GetSpecialThanks().IsEmpty() && mod.GetLocalizationStrings().GetLanguages().empty(),
+                  "empty map text and localization");
+            auto& commands = manager.GetCommandManager();
+            check(!commands.CanUndo() && !commands.CanRedo(), "empty command history");
+            commands.Uninitialize();
+            manager.GetCityManager().Uninitialize();
+            check(!commands.CanUndo() && !commands.CanRedo(), "repeated command cleanup");
+        }
+        check(!GameCore::WorldBuilder::Manager::ms_pkInstance, "world builder detach");
+    }
+}
 } // namespace
 
 int main() {
     using namespace Simulation;
-    {
-        GameCore::WorldBuilder::Manager manager;
-        check(&manager == &GameCore::WorldBuilder::Manager::GetInstance() && !manager.IsUnserializing() &&
-              !Services::IsUnserializing() && !IsSuspended(), "world builder startup");
-    }
-    check(!GameCore::WorldBuilder::Manager::ms_pkInstance, "world builder detach");
+    worldBuilderStrings();
+    worldBuilderLifetime();
     Test::DefinitionContext fixture;
     auto& context = fixture.context;
     context.SetLoadingState(true);

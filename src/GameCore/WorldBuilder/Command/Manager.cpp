@@ -31,68 +31,19 @@ void Manager::Add(GameCore::WorldBuilder::Command::Instance * pkInstance) {
     xp2::unimplemented(0x2d5a660);
 }
 
-// XP2 pending 0x2d5cfb0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d5cfb0: push   r14
-    0x2d5cfb2: push   rbx
-    0x2d5cfb3: push   rax
-    0x2d5cfb4: mov    rbx,rdi
-    0x2d5cfb7: call   1f49590 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::list()@plt>
-    0x2d5cfbc: lea    rdi,[rbx+0x18]
-    0x2d5cfc0: call   1f49590 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::list()@plt>
-    0x2d5cfc5: mov    DWORD PTR [rbx+0x30],0x0
-    0x2d5cfcc: add    rsp,0x8
-    0x2d5cfd0: pop    rbx
-    0x2d5cfd1: pop    r14
-    0x2d5cfd3: ret
-    0x2d5cfd4: mov    r14,rax
-    0x2d5cfd7: mov    rdi,rbx
-    0x2d5cfda: call   1f5d3d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::~ListBase()@plt>
-    0x2d5cfdf: mov    rdi,r14
-    0x2d5cfe2: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d5cfb0);
-}
+// Linux XP2 RVA 0x2d5cfb0
+Manager::Manager() : m_uiBlockReferenceCount(0) {}
 
-// XP2 pending 0x2d5cff0
+// Linux XP2 RVA 0x2d5cff0
 Manager::~Manager() {
-    /* XP2 assembly
-    0x2d5cff0: push   r14
-    0x2d5cff2: push   rbx
-    0x2d5cff3: push   rax
-    0x2d5cff4: mov    rbx,rdi
-    0x2d5cff7: call   1ea19b0 <GameCore::WorldBuilder::Command::Manager::Uninitialize()@plt>
-    0x2d5cffc: lea    rdi,[rbx+0x18]
-    0x2d5d000: call   1f5d3d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::~ListBase()@plt>
-    0x2d5d005: mov    rdi,rbx
-    0x2d5d008: add    rsp,0x8
-    0x2d5d00c: pop    rbx
-    0x2d5d00d: pop    r14
-    0x2d5d00f: jmp    1f5d3d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::~ListBase()@plt>
-    0x2d5d014: mov    r14,rax
-    0x2d5d017: lea    rdi,[rbx+0x18]
-    0x2d5d01b: call   1f5d3d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::~ListBase()@plt>
-    0x2d5d020: mov    rdi,rbx
-    0x2d5d023: call   1f5d3d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::~ListBase()@plt>
-    0x2d5d028: mov    rdi,r14
-    0x2d5d02b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    xp2::unimplemented(0x2d5cff0);
+    Uninitialize();
 }
 
-// XP2 pending 0x2d5d030
+// Linux XP2 RVA 0x2d5d030
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x2d5d030: push   rbx
-    0x2d5d031: mov    rbx,rdi
-    0x2d5d034: mov    DWORD PTR [rbx+0x30],0x0
-    0x2d5d03b: call   1fa3ce0 <GameCore::WorldBuilder::Command::Manager::ClearRedo()@plt>
-    0x2d5d040: mov    rdi,rbx
-    0x2d5d043: pop    rbx
-    0x2d5d044: jmp    1ef4800 <GameCore::WorldBuilder::Command::Manager::ClearUndo()@plt>
-    */
-    xp2::unimplemented(0x2d5d030);
+    m_uiBlockReferenceCount = 0;
+    ClearRedo();
+    ClearUndo();
 }
 
 // XP2 pending 0x2d5d050
@@ -103,26 +54,15 @@ void Manager::Initialize() {
     xp2::unimplemented(0x2d5d050);
 }
 
-// XP2 pending 0x2d5d060
+// Linux XP2 RVA 0x2d5d060
 void Manager::ClearRedo() {
-    /* XP2 assembly
-    0x2d5d060: add    rdi,0x18
-    0x2d5d064: jmp    1e34280 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::clear()@plt>
-    */
-    xp2::unimplemented(0x2d5d060);
+    m_kRedoList.clear();
 }
 
-// XP2 pending 0x2d5d070
+// Linux XP2 RVA 0x2d5d070
 void Manager::ClearUndo() {
-    /* XP2 assembly
-    0x2d5d070: push   rbx
-    0x2d5d071: mov    rbx,rdi
-    0x2d5d074: call   1e34280 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::clear()@plt>
-    0x2d5d079: mov    DWORD PTR [rbx+0x30],0x0
-    0x2d5d080: pop    rbx
-    0x2d5d081: ret
-    */
-    xp2::unimplemented(0x2d5d070);
+    m_kUndoList.clear();
+    m_uiBlockReferenceCount = 0;
 }
 
 // XP2 pending 0x2d5d090
@@ -184,17 +124,9 @@ void Manager::Add(GameCore::WorldBuilder::Command::InstancePtr pkInstance) {
     xp2::unimplemented(0x2d5d090);
 }
 
-// XP2 pending 0x2d5d150
+// Linux XP2 RVA 0x2d5d150
 bool Manager::CanUndo() {
-    /* XP2 assembly
-    0x2d5d150: push   rax
-    0x2d5d151: call   1ec1560 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::size() const@plt>
-    0x2d5d156: test   eax,eax
-    0x2d5d158: setne  al
-    0x2d5d15b: pop    rcx
-    0x2d5d15c: ret
-    */
-    xp2::unimplemented(0x2d5d150);
+    return m_kUndoList.size() != 0;
 }
 
 // XP2 pending 0x2d5d160
@@ -255,18 +187,9 @@ bool Manager::Undo() {
     xp2::unimplemented(0x2d5d160);
 }
 
-// XP2 pending 0x2d5d210
+// Linux XP2 RVA 0x2d5d210
 bool Manager::CanRedo() {
-    /* XP2 assembly
-    0x2d5d210: push   rax
-    0x2d5d211: add    rdi,0x18
-    0x2d5d215: call   1ec1560 <eastl::list<std::__1::shared_ptr<GameCore::WorldBuilder::Command::Instance>, eastl::allocator>::size() const@plt>
-    0x2d5d21a: test   eax,eax
-    0x2d5d21c: setne  al
-    0x2d5d21f: pop    rcx
-    0x2d5d220: ret
-    */
-    xp2::unimplemented(0x2d5d210);
+    return m_kRedoList.size() != 0;
 }
 
 // XP2 pending 0x2d5d230
@@ -446,7 +369,7 @@ GameCore::WorldBuilder::Command::Manager & Manager::GetInstance() {
 }
 
 // XP2 pending 0x2d61550
-bool Manager::Do(GameCore::TerrainTypes & args, GameCore::ContinentTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes &, GameCore::ContinentTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes &, GameCore::ContinentTypes &, GameCore::Map::Plot::Instance *&>(GameCore::TerrainTypes & args, GameCore::ContinentTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61550: push   rbp
     0x2d61551: push   r15
@@ -533,7 +456,7 @@ bool Manager::Do(GameCore::TerrainTypes & args, GameCore::ContinentTypes & args2
 }
 
 // XP2 pending 0x2d61680
-bool Manager::Do(GameCore::TerrainTypes && args, GameCore::ContinentTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes, GameCore::ContinentTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetTerrain, GameCore::TerrainTypes, GameCore::ContinentTypes &, GameCore::Map::Plot::Instance *&>(GameCore::TerrainTypes && args, GameCore::ContinentTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61680: push   rbp
     0x2d61681: push   r15
@@ -620,7 +543,7 @@ bool Manager::Do(GameCore::TerrainTypes && args, GameCore::ContinentTypes & args
 }
 
 // XP2 pending 0x2d617b0
-bool Manager::Do(GameCore::FeatureTypes & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetFeature, GameCore::FeatureTypes &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetFeature, GameCore::FeatureTypes &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&>(GameCore::FeatureTypes & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d617b0: push   rbp
     0x2d617b1: push   r15
@@ -707,7 +630,7 @@ bool Manager::Do(GameCore::FeatureTypes & args, GameCore::DirectionTypes & args2
 }
 
 // XP2 pending 0x2d618f0
-bool Manager::Do(GameCore::ImprovementTypes & args, GameCore::PlayerTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetImprovement, GameCore::ImprovementTypes &, GameCore::PlayerTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetImprovement, GameCore::ImprovementTypes &, GameCore::PlayerTypes &, GameCore::Map::Plot::Instance *&>(GameCore::ImprovementTypes & args, GameCore::PlayerTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d618f0: push   rbp
     0x2d618f1: push   r15
@@ -794,7 +717,7 @@ bool Manager::Do(GameCore::ImprovementTypes & args, GameCore::PlayerTypes & args
 }
 
 // XP2 pending 0x2d61a20
-bool Manager::Do(GameCore::ResourceTypes & args, int & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes &, int &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetResource, GameCore::ResourceTypes &, int &, GameCore::Map::Plot::Instance *&>(GameCore::ResourceTypes & args, int & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61a20: push   rbp
     0x2d61a21: push   r15
@@ -881,7 +804,7 @@ bool Manager::Do(GameCore::ResourceTypes & args, int & args2, GameCore::Map::Plo
 }
 
 // XP2 pending 0x2d61b50
-bool Manager::Do(GameCore::RouteTypes & args, bool & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetRoute, GameCore::RouteTypes &, bool &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetRoute, GameCore::RouteTypes &, bool &, GameCore::Map::Plot::Instance *&>(GameCore::RouteTypes & args, bool & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61b50: push   rbp
     0x2d61b51: push   r15
@@ -968,7 +891,7 @@ bool Manager::Do(GameCore::RouteTypes & args, bool & args2, GameCore::Map::Plot:
 }
 
 // XP2 pending 0x2d61c80
-bool Manager::Do(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandEditRiver, bool &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandEditRiver, bool &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&>(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61c80: push   rbp
     0x2d61c81: push   r15
@@ -1055,7 +978,7 @@ bool Manager::Do(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::P
 }
 
 // XP2 pending 0x2d61db0
-bool Manager::Do(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandEditCliff, bool &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandEditCliff, bool &, GameCore::DirectionTypes &, GameCore::Map::Plot::Instance *&>(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::Plot::Instance *& args3) {
     /* XP2 assembly
     0x2d61db0: push   rbp
     0x2d61db1: push   r15
@@ -1142,7 +1065,7 @@ bool Manager::Do(bool & args, GameCore::DirectionTypes & args2, GameCore::Map::P
 }
 
 // XP2 pending 0x2d61f00
-bool Manager::Do(bool & args, GameCore::PlayerTypes & args2, const GameCore::PlotCoord & args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetRevealed, bool &, GameCore::PlayerTypes &, const GameCore::PlotCoord &">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetRevealed, bool &, GameCore::PlayerTypes &, const GameCore::PlotCoord &>(bool & args, GameCore::PlayerTypes & args2, const GameCore::PlotCoord & args3) {
     /* XP2 assembly
     0x2d61f00: push   rbp
     0x2d61f01: push   r15
@@ -1229,7 +1152,7 @@ bool Manager::Do(bool & args, GameCore::PlayerTypes & args2, const GameCore::Plo
 }
 
 // XP2 pending 0x2d62030
-bool Manager::Do(bool & args, GameCore::PlayerTypes & args2, GameCore::PlotCoord && args3, xp2::Specialization<"GameCore::WorldBuilder::Map::CommandSetRevealed, bool &, GameCore::PlayerTypes &, GameCore::PlotCoord">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Map::CommandSetRevealed, bool &, GameCore::PlayerTypes &, GameCore::PlotCoord>(bool & args, GameCore::PlayerTypes & args2, GameCore::PlotCoord && args3) {
     /* XP2 assembly
     0x2d62030: push   rbp
     0x2d62031: push   r15
@@ -1316,7 +1239,7 @@ bool Manager::Do(bool & args, GameCore::PlayerTypes & args2, GameCore::PlotCoord
 }
 
 // XP2 pending 0x2d6e6f0
-bool Manager::Do(const GameCore::PlotCoord & args, GameCore::Map::StartPosInfo && args2, xp2::Specialization<"GameCore::WorldBuilder::Player::CommandSetStartPos, const GameCore::PlotCoord &, GameCore::Map::StartPosInfo">) {
+template<> bool Manager::Do<GameCore::WorldBuilder::Player::CommandSetStartPos, const GameCore::PlotCoord &, GameCore::Map::StartPosInfo>(const GameCore::PlotCoord & args, GameCore::Map::StartPosInfo && args2) {
     /* XP2 assembly
     0x2d6e6f0: push   rbp
     0x2d6e6f1: push   r15

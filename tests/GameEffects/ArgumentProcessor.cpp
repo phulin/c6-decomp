@@ -17,6 +17,7 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/Happiness.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/MinorCivBonus.hpp"
@@ -30,6 +31,7 @@
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -118,8 +120,8 @@ void unit_index() {
 
 using GameCore::Definition::DefinitionCollectionWithTypeIndex;
 
-template<class T, class Index>
-void index_lookup(std::string T::*name, Index T::*index) {
+template<class T, class Initialize>
+void check_index_lookup(Initialize initialize) {
     DefinitionCollectionWithTypeIndex<T> rows;
     ModifierArguments values{{"Key", "TYPE"}, {"Key", "OTHER"}};
     GameEffects::ArgumentProcessor args(values, {});
@@ -127,18 +129,34 @@ void index_lookup(std::string T::*name, Index T::*index) {
     check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "empty definitions");
     for (auto id : {13, 8, 2}) {
         auto row = std::make_unique<T>();
-        row.get()->*name = id == 13 ? "OTHER" : "TYPE";
-        row.get()->*index = id;
+        initialize(*row, id == 13 ? "OTHER" : "TYPE", id);
         rows.push_back(std::move(row));
     }
     check(args.GetDefinitionIndex("Missing", rows, fallback) == fallback, "missing argument");
-    check(args.GetDefinitionIndex("Key", rows, fallback) == 8, "first stored index in collection order");
+    const GameEffects::ArgumentProcessor::ArgumentName key("KeySuffix", 3);
+    check(args.GetDefinitionIndex(key, rows, fallback) == 8, "first stored index for a bounded argument name");
     for (const std::string value : {"type", " TYPE", "TYP", "TYPE "}) {
         values.front().value = value;
         check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "exact scalar name");
     }
     values.front().value.assign("TYPE\0x", 6);
     check(args.GetDefinitionIndex("Key", rows, fallback) == fallback, "argument retains embedded NUL");
+}
+
+template<class T, class Index>
+void index_lookup(std::string T::*name, Index T::*index) {
+    check_index_lookup<T>([=](T& row, const char* type, int id) {
+        row.*name = type;
+        row.*index = id;
+    });
+}
+
+template<class T>
+void index_lookup(void (T::*set_type)(const char*)) {
+    check_index_lookup<T>([=](T& row, const char* type, int id) {
+        (row.*set_type)(type);
+        row.SetCollectionIndex(id);
+    });
 }
 
 template<class T>
@@ -221,6 +239,7 @@ void definition_lookups() {
     index_lookup(&GreatPersonIndividual::m_GreatPersonIndividualType, &GreatPersonIndividual::m_CollectionIndex);
     index_lookup(&GreatWorkObjectType::m_GreatWorkObjectType, &GreatWorkObjectType::m_CollectionIndex);
     index_lookup(&Happiness::m_HappinessType, &Happiness::m_CollectionIndex);
+    index_lookup(&HeroClass::SetHeroClassType);
     index_lookup(&Leader::m_LeaderType, &Leader::m_CollectionIndex);
     index_lookup(&MinorCivBonus::m_MinorCivBonusType, &MinorCivBonus::m_CollectionIndex);
     index_lookup(&Policy::m_PolicyType, &Policy::m_CollectionIndex);
@@ -235,6 +254,7 @@ void definition_lookups() {
     index_lookup(&UnitOperation::operation_type, &UnitOperation::index);
     index_lookup(&UnitPromotion::m_UnitPromotionType, &UnitPromotion::m_CollectionIndex);
     index_lookup(&UnitPromotionClass::m_PromotionClassType, &UnitPromotionClass::m_CollectionIndex);
+    index_lookup(&WMD::SetWeaponType);
 
     index_list(&Building::m_BuildingType, &Building::m_CollectionIndex);
     index_list(&DiplomaticAction::m_DiplomaticActionType, &DiplomaticAction::m_CollectionIndex);
@@ -380,5 +400,3 @@ int main() {
 
 // XP2 test 0x20dd310 ArgumentProcessor::~ArgumentProcessor
 // XP2 test 0x20e0c60 ArgumentProcessor::~ArgumentProcessor
-// XP2 test 0x20df410 ArgumentProcessor::GetDefinitionIndex
-// XP2 test 0x20df860 ArgumentProcessor::GetDefinitionIndex

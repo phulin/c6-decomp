@@ -2,6 +2,9 @@
 
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Analysis/Civic.hpp"
+#include "GameCore/Analysis/Economy.hpp"
+#include "GameCore/Analysis/Technology.hpp"
 
 namespace GameCore::Analysis {
 
@@ -53,9 +56,9 @@ public:
     ~Manager();
 private:
     static const int ANALYSIS_MANAGER_LOGGING = -104062858;
-    xp2::Type<"GameCore::Analysis::Technology"> m_Technology;  // 0x0
-    xp2::Type<"GameCore::Analysis::Civic"> m_Civic;  // 0x20
-    xp2::Type<"GameCore::Analysis::Economy"> m_Economy;  // 0x40
+    Technology m_Technology;  // 0x0
+    Civic m_Civic;  // 0x20
+    Economy m_Economy;  // 0x40
     GameCore::Message::Handle m_onPlayerTurnStarted;  // 0x48
 };
 

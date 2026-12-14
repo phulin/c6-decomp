@@ -568,7 +568,7 @@ void Member::Destruct() {
 }
 
 // XP2 pending 0x26acd50
-void Member::AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str) {
+void Member::AddPreviewText(Member::PreviewTextType eType, const Localization::String & str) {
     /* XP2 assembly
     0x26acd50: push   rbp
     0x26acd51: push   r15
@@ -627,7 +627,7 @@ void Member::AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextTy
 }
 
 // XP2 pending 0x26acdf0
-::xp2::Type<"GameCore::Combat::Member::PreviewText"> * Member::FindPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType) {
+Member::PreviewText * Member::FindPreviewText(Member::PreviewTextType eType) {
     /* XP2 assembly
     0x26acdf0: push   rbp
     0x26acdf1: push   r15
@@ -1241,7 +1241,7 @@ Member::PreviewText::~PreviewText() {
 }
 
 // XP2 pending 0x26aceb0
-Member::PreviewText::PreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eTypeIn) {
+Member::PreviewText::PreviewText(Member::PreviewTextType eTypeIn) {
     /* XP2 assembly
     0x26aceb0: mov    DWORD PTR [rdi],esi
     0x26aceb2: add    rdi,0x8
@@ -1310,7 +1310,7 @@ void Results::Destruct() {
 }
 
 // XP2 pending 0x26acd10
-void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str) {
+void Results::AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Member::PreviewTextType eType, const Localization::String & str) {
     /* XP2 assembly
     0x26acd10: mov    eax,esi
     0x26acd12: lea    rax,[rax+rax*8]

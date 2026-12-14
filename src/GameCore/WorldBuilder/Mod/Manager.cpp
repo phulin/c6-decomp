@@ -2,64 +2,16 @@
 
 namespace GameCore::WorldBuilder::Mod {
 
-// XP2 pending 0x2d465a0
+// Linux XP2 RVA 0x2d465a0
 const GameCore::WorldBuilder::Mod::LocalizationStringTable & Manager::GetLocalizationStrings() const {
-    /* XP2 assembly
-    0x2d465a0: lea    rax,[rdi+0x78]
-    0x2d465a4: ret
-    */
-    xp2::unimplemented(0x2d465a0);
+    return m_kLocalizationStrings;
 }
 
-// XP2 pending 0x2d67ca0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d67ca0: push   r15
-    0x2d67ca2: push   r14
-    0x2d67ca4: push   rbx
-    0x2d67ca5: mov    rbx,rdi
-    0x2d67ca8: call   1f63720 <GameCore::WorldBuilder::Mod::MetaData::MetaData()@plt>
-    0x2d67cad: lea    r14,[rbx+0x48]
-    0x2d67cb1: mov    rdi,r14
-    0x2d67cb4: call   1fa3d10 <GameCore::WorldBuilder::Mod::MapSettings::MapSettings()@plt>
-    0x2d67cb9: lea    rdi,[rbx+0x68]
-    0x2d67cbd: call   1e44130 <GameCore::WorldBuilder::Mod::WorldBuilderSettings::WorldBuilderSettings()@plt>
-    0x2d67cc2: add    rbx,0x78
-    0x2d67cc6: mov    rdi,rbx
-    0x2d67cc9: pop    rbx
-    0x2d67cca: pop    r14
-    0x2d67ccc: pop    r15
-    0x2d67cce: jmp    1ef00c0 <GameCore::WorldBuilder::Mod::LocalizationStringTable::LocalizationStringTable()@plt>
-    0x2d67cd3: mov    r15,rax
-    0x2d67cd6: mov    rdi,r14
-    0x2d67cd9: call   1e35e30 <GameCore::WorldBuilder::Mod::MapSettings::~MapSettings()@plt>
-    0x2d67cde: jmp    2d67ce3
-    0x2d67ce0: mov    r15,rax
-    0x2d67ce3: mov    rdi,rbx
-    0x2d67ce6: call   1e12a30 <GameCore::WorldBuilder::Mod::MetaData::~MetaData()@plt>
-    0x2d67ceb: mov    rdi,r15
-    0x2d67cee: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d67ca0);
-}
+// Linux XP2 RVA 0x2d67ca0
+Manager::Manager() = default;
 
-// XP2 pending 0x2d67d00
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d67d00: push   rbx
-    0x2d67d01: mov    rbx,rdi
-    0x2d67d04: lea    rdi,[rbx+0x78]
-    0x2d67d08: call   1e15360 <GameCore::WorldBuilder::Mod::LocalizationStringTable::~LocalizationStringTable()@plt>
-    0x2d67d0d: lea    rdi,[rbx+0x68]
-    0x2d67d11: call   1dff9a0 <GameCore::WorldBuilder::Mod::WorldBuilderSettings::~WorldBuilderSettings()@plt>
-    0x2d67d16: lea    rdi,[rbx+0x48]
-    0x2d67d1a: call   1e35e30 <GameCore::WorldBuilder::Mod::MapSettings::~MapSettings()@plt>
-    0x2d67d1f: mov    rdi,rbx
-    0x2d67d22: pop    rbx
-    0x2d67d23: jmp    1e12a30 <GameCore::WorldBuilder::Mod::MetaData::~MetaData()@plt>
-    */
-    xp2::unimplemented(0x2d67d00);
-}
+// Linux XP2 RVA 0x2d67d00
+Manager::~Manager() = default;
 
 // XP2 pending 0x2d67d30
 void Manager::Initialize() {
@@ -359,13 +311,9 @@ GameCore::WorldBuilder::Mod::Manager & Manager::GetInstance() {
     xp2::unimplemented(0x2d68190);
 }
 
-// XP2 pending 0x2d69ff0
+// Linux XP2 RVA 0x2d69ff0
 const GameCore::WorldBuilder::Mod::MetaData & Manager::GetMetaData() const {
-    /* XP2 assembly
-    0x2d69ff0: mov    rax,rdi
-    0x2d69ff3: ret
-    */
-    xp2::unimplemented(0x2d69ff0);
+    return m_kMetaData;
 }
 
 // XP2 pending 0x2d6a000

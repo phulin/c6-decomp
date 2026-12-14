@@ -111,7 +111,7 @@ bool CommandCreateDistrict::Redo() {
 }
 
 // XP2 pending 0x2d59240
-bool CommandCreateDistrict::Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, xp2::Type<"GameCore::Requirements::Results"> & kResults) {
+bool CommandCreateDistrict::Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, GameCore::Requirements::Results & kResults) {
     /* XP2 assembly
     0x2d59240: push   rbp
     0x2d59241: push   r15

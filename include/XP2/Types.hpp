@@ -3,6 +3,8 @@
 #include "GameCore/GameCoreTypes.hpp"
 #include "GameCore/Map/Plot/Reflection/CityAttributes1.hpp"
 #include "GameCore/Map/Plot/Reflection/Plot.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "String/Basic.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -30,21 +32,6 @@ class TypedVariantVectorMap;
 }
 
 namespace xp2 {
-
-// Select a pending overload explicitly when its signature would override a live callback.
-struct NativeCall {};
-
-// Unavailable native dependencies keep their full DWARF spelling as type identity.
-template<std::size_t N>
-struct Name {
-    char text[N];
-    constexpr Name(const char (&s)[N]) {
-        for (std::size_t i = 0; i < N; ++i) text[i] = s[i];
-    }
-};
-
-template<Name> struct Type {};
-template<Name> struct Specialization {};
 
 [[noreturn]] void unimplemented(std::uintptr_t rva) noexcept;
 
@@ -239,7 +226,6 @@ struct IDType {};
 using IdList = std::vector<unsigned int>;
 using IntRange = unsigned short;
 struct LocalizationString {};
-struct PlotCoord {};
 template<class, class> class AutoRegister;
 template<class> class CachedValue;
 template<class> class InitializeOnUse;
@@ -878,7 +864,6 @@ struct SpyChooseMissionData;
 struct SpyDoOperationData;
 struct SpyMoveToCityData;
 struct TurnLimitData;
-struct UnitPriorityList;
 struct UpgradeUnitsData;
 struct UseGreatPersonData;
 template<class> class BehaviorTreePriority;
@@ -5497,9 +5482,7 @@ class SerializationDatabase;
 class ValueChangeHandler;
 class ValueChangedEntry;
 class ValueEntry;
-struct ChangedObjectMap {};
 using IDatabasePtr = Database::IDatabaseConnection1*;
-struct ValueChangedList {};
 }
 
 namespace GameCore::WorldBuilder::City {
@@ -5526,8 +5509,8 @@ class Instance;
 class Manager;
 enum class ApplyTypes : int;
 enum class IResultCode : int;
-struct InstanceList {};
 using InstancePtr = std::shared_ptr<Instance>;
+using InstanceList = eastl::list<InstancePtr, eastl::allocator>;
 }
 
 namespace GameCore::WorldBuilder::Configuration {
@@ -7055,12 +7038,6 @@ struct MemoryBuffer {};
 namespace Serialization {
 class IStream;
 class OStream;
-}
-
-namespace String {
-struct Basic {};
-struct BasicA {};
-struct BasicU8 {};
 }
 
 namespace Types {

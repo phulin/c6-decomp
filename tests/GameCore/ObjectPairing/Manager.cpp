@@ -51,7 +51,10 @@ void test_occupation() {
 
 void test_pairing() {
     using Key = GameCore::Player::ComponentID;
-    GameCore::ObjectPairing::Manager pairs;
+    struct Pairing : GameCore::ObjectPairing::Manager {
+        int resets = 0;
+        void Reset() override { ++resets; Manager::Reset(); }
+    } pairs;
     constexpr auto invalid = GameCore::ObjectPairing::Manager::invalid;
     const Key base{2, 70, 7}, other{2, 70, 8}, a{2, 1, 7}, b{1, 1, 7};
     check(base.GetBits() == 0x0000000700460002ULL && invalid.GetBits() == 0xffffffff0000ffffULL &&
@@ -85,6 +88,13 @@ void test_pairing() {
     pairs.Reset();
     check(!pairs.GetNumChildren(base) && pairs.GetParent(a) == invalid && reports.size() == 5,
           "reset without removal events");
+    pairs.Initialize(&game);
+    pairs.AddChild(base, a);
+    Components::Component& component = pairs;
+    component.Uninitialize();
+    check(pairs.resets == 2 && pairs.game == &game && !pairs.GetNumChildren(base) &&
+          pairs.GetParent(a) == invalid && reports.size() == 6,
+          "shutdown dispatches virtual reset without removal events or detaching the game");
 }
 
 void test_rebase() {
@@ -208,6 +218,5 @@ int main() {
 // XP2 test 0x2696500 Manager::CreateComponent
 // XP2 test 0x26966e0 Manager::~Manager
 // XP2 test 0x2696720 Manager::~Manager
-// XP2 test 0x2696750 Manager::Uninitialize
 // XP2 test 0x26967a0 Manager::GetInstance
 // XP2 test 0x2696df0 Manager::toString

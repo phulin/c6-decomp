@@ -242,7 +242,7 @@ int Stats::GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const {
 }
 
 // XP2 pending 0x27ea750
-const xp2::Type<"TrackedValue"> & Stats::GetDiplomaticVictoryPoints() const {
+const ::TrackedValue & Stats::GetDiplomaticVictoryPoints() const {
     /* XP2 assembly
     0x27ea750: push   rax
     0x27ea751: mov    rdi,QWORD PTR [rdi]

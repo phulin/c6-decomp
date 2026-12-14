@@ -2,8 +2,21 @@
 
 #include "XP2/Types.hpp"
 
+#include <EASTL/vector.h>
+#include <functional>
+
 namespace GameCore::GENERALIZEDASSIGNMENT_ALGORITHM {
 
+using IntVector = eastl::vector<int>;
+using ProfitFunction = std::function<unsigned int(unsigned int, unsigned int, int)>;
+using LookupFunction = std::function<unsigned int(unsigned int, unsigned int)>;
+using CapacityFunction = std::function<unsigned int(unsigned int)>;
+using AssignFunction = std::function<int(unsigned int, int, int, int)>;
+using SetupFunction = std::function<void(IntVector&)>;
+using KnapsackFunction = std::function<IntVector(IntVector, IntVector, unsigned int)>;
+
 // XP2 declaration 0x2d48310
-xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector"> generalized_assignment(unsigned int N, unsigned int M, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::SetupFunction"> setup, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::ProfitFunction"> profit, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::LookupFunction"> weight, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::CapacityFunction"> capacity, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::AssignFunction"> assign, xp2::Type<"GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::KnapsackFunction"> singleKnapsack, unsigned int maxPasses);
+IntVector generalized_assignment(unsigned int N, unsigned int M, SetupFunction setup,
+    ProfitFunction profit, LookupFunction weight, CapacityFunction capacity,
+    AssignFunction assign, KnapsackFunction singleKnapsack, unsigned int maxPasses);
 } // namespace GameCore::GENERALIZEDASSIGNMENT_ALGORITHM

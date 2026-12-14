@@ -200,7 +200,7 @@ void registry_copies() {
     verify(rules.entries.front());
     {
         const RuleEntry copy = rules.entries.front();
-        check(copy.instance && copy.instance == rules.entries.front().instance,
+        check(copy.GetInstance() && copy.GetInstance() == rules.entries.front().GetInstance(),
               "rule entry points at the existing instance");
     }
     f.log.clear();
@@ -226,6 +226,7 @@ void rules() {
         rule.Initialize();
         check(!rule.last_read_version, "fresh rules clear the last read version");
     };
+    version(GameCore::Rules::Units::Instance{});
     version(GameCore::Rules::Economic::Instance{});
     version(GameCore::Rules::Districts::Instance{});
     version(GameCore::Rules::Improvements::Instance{});
@@ -248,8 +249,25 @@ void rules() {
           "UNITS rule instance");
     check(GameCore::Rules::Yields::Instance::Get(builtin) && GameCore::Rules::Yields::Instance::Get(builtin) == builtin.GetRules(MakeHash("YIELDS")),
           "YIELDS rule instance");
+    GameCore::Rules::Manager other;
+    other.Register("UNITS", {});
+    other.Initialize();
+    const auto* other_units = GameCore::Rules::Units::Instance::Get(other);
+    for (const auto& entry : builtin.entries) {
+        const RuleEntry copy = entry;
+        entry.GetInstance()->Uninitialize();
+        check(!copy.GetInstance() && !builtin.GetRules(entry.hash),
+              "rule shutdown clears the game slot and copied registration");
+    }
+    units.Uninitialize();
+    check(other_units && GameCore::Rules::Units::Instance::Get(other) == other_units,
+          "unbound and foreign rules leave this game alone");
+    builtin.CreateRules();
+    const RuleEntry restored = builtin.entries.front();
+    check(restored.GetInstance(), "rule registrations survive individual releases");
     builtin.UninitializeRules();
-    check(!GameCore::Rules::Units::Instance::Get(builtin), "cleared rule service");
+    check(!restored.GetInstance() && !GameCore::Rules::Units::Instance::Get(builtin),
+          "manager shutdown releases live rules even with a registration copy");
 
     GameCore::Rules::Manager rules;
     const auto make = [&](const char* name) { return f.resolve(Group::rule,name); };
@@ -261,7 +279,7 @@ void rules() {
     check(rules.entries.size() == 3 && !rules.GetRules(MakeHash("A")) &&
           !rules.GetRules(MakeHash("none")), "uncreated and unknown rules");
     rules.CreateRules();
-    check(f.log == Log{"+A","+C"} && rules.GetRules(MakeHash("A")) == rules.entries[0].instance.get() &&
+    check(f.log == Log{"+A","+C"} && rules.GetRules(MakeHash("A")) == rules.entries[0].GetInstance() &&
           !rules.GetRules(MakeHash("B")), "create in registration order including empty return");
     rules.InitializeRules();
     rules.InitializePostLoad();
@@ -651,7 +669,6 @@ int main() {
 // XP2 test 0x2be2c50 Instance::Instance
 // XP2 test 0x2be2c80 Instance::Read
 // XP2 test 0x2be2c90 Instance::Write
-// XP2 test 0x2be2cc0 Instance::Uninitialize
 // XP2 test 0x2be2d50 Instance::~Instance
 // XP2 test 0x2be2d70 Instance::GetID
 
@@ -660,7 +677,6 @@ int main() {
 // XP2 test 0x2be2e10 Instance::Instance
 // XP2 test 0x2be2e30 Instance::Read
 // XP2 test 0x2be2e40 Instance::Write
-// XP2 test 0x2be2e70 Instance::Uninitialize
 // XP2 test 0x2be5c70 Instance::~Instance
 // XP2 test 0x2be5c90 Instance::GetID
 
@@ -669,7 +685,6 @@ int main() {
 // XP2 test 0x2bea8f0 Instance::Instance
 // XP2 test 0x2bea920 Instance::Read
 // XP2 test 0x2bea930 Instance::Write
-// XP2 test 0x2bea960 Instance::Uninitialize
 // XP2 test 0x2bec190 Instance::~Instance
 // XP2 test 0x2bec1b0 Instance::GetID
 
@@ -686,8 +701,6 @@ int main() {
 // XP2 test 0x2bf3fe0 Instance::Instance
 // XP2 test 0x2bf4010 Instance::Read
 // XP2 test 0x2bf4020 Instance::Write
-// XP2 test 0x2bf4040 Instance::InitializePostLoad
-// XP2 test 0x2bf4050 Instance::Uninitialize
 // XP2 test 0x2bf56c0 Instance::~Instance
 // XP2 test 0x2bf56e0 Instance::GetID
 
@@ -696,7 +709,6 @@ int main() {
 // XP2 test 0x2bf5a30 Instance::Instance
 // XP2 test 0x2bf5a60 Instance::Read
 // XP2 test 0x2bf5a70 Instance::Write
-// XP2 test 0x2bf5aa0 Instance::Uninitialize
 // XP2 test 0x2bf6ba0 Instance::~Instance
 // XP2 test 0x2bf6bc0 Instance::GetID
 

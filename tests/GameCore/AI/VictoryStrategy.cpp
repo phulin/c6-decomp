@@ -6,9 +6,6 @@
 // XP2 test 0x21309b0 VictoryStrategy::operator=
 // XP2 test 0x21d8390 VictoryStrategy::InitializeLists
 // XP2 test 0x21d8620 VictoryStrategy::toString
-// XP2 test 0x21d87b0 VictoryStrategy::VictoryStrategy
-// XP2 test 0x21d8900 VictoryStrategy::~VictoryStrategy
-// XP2 test 0x21d8980 VictoryStrategy::~VictoryStrategy
 // XP2 test 0x21d89a0 VictoryStrategy::Initialize
 // XP2 test 0x21d89f0 VictoryStrategy::InitializePostLoad
 // XP2 test 0x21d8a70 VictoryStrategy::StartStrategy

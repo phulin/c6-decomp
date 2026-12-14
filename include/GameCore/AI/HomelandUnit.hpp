@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Operations/Request.hpp"
 
 namespace GameCore::AI {
 
@@ -31,8 +33,8 @@ private:
     unsigned int m_id;  // 0x0
     int m_movesToTarget;  // 0x4
     bool m_markComplete;  // 0x8
-    xp2::Type<"GameCore::Unit::Commands::Request"> m_command;  // 0x10
-    xp2::Type<"GameCore::Unit::Operations::Request"> m_order;  // 0x30
+    GameCore::Unit::Commands::Request m_command;  // 0x10
+    GameCore::Unit::Operations::Request m_order;  // 0x30
 };
 
 } // namespace GameCore::AI

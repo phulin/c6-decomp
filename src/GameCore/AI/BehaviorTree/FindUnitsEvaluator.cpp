@@ -211,7 +211,7 @@ bool FindUnitsEvaluator::ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *>
 }
 
 // XP2 pending 0x26d7280
-FindUnitsEvaluator::FindUnitsEvaluator(const GameCore::AI::BehaviorTree::UnitPriorityList & list, const GameCore::PlotCoord & location, bool getUpgradeable) {
+FindUnitsEvaluator::FindUnitsEvaluator(const GameCore::AI::BehaviorTree::UnitPriorityList & list, const GameCore::PlotCoord & location, bool getUpgradeable) : m_list(list), m_location(location) {
     /* XP2 assembly
     0x26d7280: push   rbp
     0x26d7281: push   r15

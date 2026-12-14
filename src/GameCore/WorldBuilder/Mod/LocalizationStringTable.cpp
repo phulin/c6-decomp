@@ -2,30 +2,13 @@
 
 namespace GameCore::WorldBuilder::Mod {
 
-// XP2 pending 0x2d465b0
-const xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationStringTable::List"> & LocalizationStringTable::GetLanguages() const {
-    /* XP2 assembly
-    0x2d465b0: lea    rax,[rdi+0x8]
-    0x2d465b4: ret
-    */
-    xp2::unimplemented(0x2d465b0);
+// Linux XP2 RVA 0x2d465b0
+const GameCore::WorldBuilder::Mod::LocalizationStringTable::List & LocalizationStringTable::GetLanguages() const {
+    return m_kList;
 }
 
-// XP2 pending 0x2d67980
-LocalizationStringTable::LocalizationStringTable() {
-    /* XP2 assembly
-    0x2d67980: push   rbx
-    0x2d67981: mov    rbx,rdi
-    0x2d67984: call   1f4a720 <GameCore::WorldBuilder::Mod::CommonData::CommonData()@plt>
-    0x2d67989: lea    rax,[rbx+0x8]
-    0x2d6798d: mov    QWORD PTR [rbx+0x8],rax
-    0x2d67991: mov    QWORD PTR [rbx+0x10],rax
-    0x2d67995: mov    QWORD PTR [rbx+0x18],0x0
-    0x2d6799d: pop    rbx
-    0x2d6799e: ret
-    */
-    xp2::unimplemented(0x2d67980);
-}
+// Linux XP2 RVA 0x2d67980
+LocalizationStringTable::LocalizationStringTable() = default;
 
 // XP2 pending 0x2d679a0
 bool LocalizationStringTable::Add(const char * pszLocale, const char * pszID, const char * pszString) {
@@ -300,13 +283,7 @@ bool LocalizationStringTable::SetByIndex(int iIndex, const char * pszLocale, con
     xp2::unimplemented(0x2d67c20);
 }
 
-// XP2 pending 0x2d683a0
-LocalizationStringTable::~LocalizationStringTable() {
-    /* XP2 assembly
-    0x2d683a0: add    rdi,0x8
-    0x2d683a4: jmp    1e53500 <std::__1::__list_imp<GameCore::WorldBuilder::Mod::LocalizationLanguageTable, std::__1::allocator<GameCore::WorldBuilder::Mod::LocalizationLanguageTable> >::~__list_imp()@plt>
-    */
-    xp2::unimplemented(0x2d683a0);
-}
+// Linux XP2 RVA 0x2d683a0
+LocalizationStringTable::~LocalizationStringTable() = default;
 
 } // namespace GameCore::WorldBuilder::Mod

@@ -62,6 +62,11 @@ enum class Progress : Int { invalid, claimed, submitted, accepted, failed, activ
 namespace GameCore::AI::Control {
 
 struct Contract {
+    enum class ContractProgress : int {
+        CP_INVALID, CP_CLAIMED, CP_SUBMITTED, CP_ACCEPTED,
+        CP_FAILED, CP_IN_PROGRESS, CP_CANCELLED, CP_COMPLETED
+    };
+
     Contract();
     virtual ~Contract();
     Simulation::AICities::Progress progress = Simulation::AICities::Progress::invalid;
@@ -148,7 +153,7 @@ public:
     void InitArchive();
     // XP2 declaration 0x2018bd0
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
-    const char * GetStatusString(::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> progress) const;
+    const char * GetStatusString(ContractProgress progress) const;
     // XP2 declaration 0x2018be0
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2018cc0
@@ -463,6 +468,10 @@ namespace Simulation::AICities {
 namespace GameCore::AI {
 
 struct Economic {
+    enum class SAVINGS_TYPE : std::int32_t {
+        SLUSH_FUND, PURCHASE_SAVING, EXPANSION_SAVING, GREAT_PERSON_SAVING, NUM_SAVINGS_ACCOUNTS
+    };
+
     Simulation::AICities::Int balance_q8 = 0;
     std::vector<Simulation::AICities::Int> savings_q8{0, 0, 0, 0};
     bool TryPurchaseUnit(CityManager&, const GameCore::City::Instance* limit, Simulation::AICities::Int unit, Simulation::AICities::Int formation);
@@ -502,10 +511,10 @@ public:
     bool CanPurchasePlot(const GameCore::PlotCoord & location) const;
     // XP2 declaration 0x20a5850
     // DWARF: bool CanAfford(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
-    bool CanAfford(GameCore::FixedPoint cost, ::xp2::Type<"GameCore::AI::Economic::SAVINGS_TYPE"> savings, GameCore::FixedPoint maxSlushFundPercentage) const;
+    bool CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const;
     // XP2 declaration 0x20a5920
     // DWARF: void Spend(GameCore::FixedPoint cost, GameCore::AI::Economic::SAVINGS_TYPE savings);
-    void Spend(GameCore::FixedPoint cost, ::xp2::Type<"GameCore::AI::Economic::SAVINGS_TYPE"> savings);
+    void Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings);
     // XP2 declaration 0x20a5a60
     GameCore::PlayerTypes GetOwner() const;
     // XP2 declaration 0x20a5a70

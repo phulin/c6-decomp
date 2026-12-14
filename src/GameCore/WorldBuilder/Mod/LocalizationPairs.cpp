@@ -3,7 +3,7 @@
 namespace GameCore::WorldBuilder::Mod {
 
 // XP2 pending 0x2d465e0
-const xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationPairs::List"> & LocalizationPairs::GetList() const {
+const GameCore::WorldBuilder::Mod::LocalizationPairs::List & LocalizationPairs::GetList() const {
     /* XP2 assembly
     0x2d465e0: mov    rax,rdi
     0x2d465e3: ret

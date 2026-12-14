@@ -1,16 +1,19 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationPair.hpp"
 
 #include <list>
 
 namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationPairs {
+    using List = std::list<LocalizationPair>;
+
 public:
     // XP2 declaration 0x2d465e0
     // DWARF: const GameCore::WorldBuilder::Mod::LocalizationPairs::List & GetList() const;
-    const xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationPairs::List"> & GetList() const;
+    const List & GetList() const;
     // XP2 declaration 0x2d676a0
     bool Add(const char * pszID, const char * pszString);
 private:
@@ -33,7 +36,7 @@ public:
     // XP2 declaration 0x2d68580
     LocalizationPairs(GameCore::WorldBuilder::Mod::LocalizationPairs &&);
 private:
-    xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationPairs::List"> m_kList;  // 0x0
+    List m_kList;  // 0x0
 };
 
 } // namespace GameCore::WorldBuilder::Mod

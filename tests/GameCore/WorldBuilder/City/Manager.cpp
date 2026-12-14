@@ -1,10 +1,6 @@
 #include "GameCore/WorldBuilder/City/Manager.hpp"
 
-// XP2 test 0x2d59590 Manager::Manager
-// XP2 test 0x2d595e0 Manager::~Manager
-// XP2 test 0x2d59640 Manager::Uninitialize
 // XP2 test 0x2d59660 Manager::Initialize
-// XP2 test 0x2d59750 Manager::ClearValueHandlers
 // XP2 test 0x2d597f0 Manager::RegisterValueHandler
 // XP2 test 0x2d59870 Manager::Create
 // XP2 test 0x2d599c0 Manager::Remove

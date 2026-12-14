@@ -13,7 +13,7 @@ unsigned CalcTeamPointsSum(const Members* members, const Bindings& data, Metric 
 }
 
 // XP2 pending 0x2392900
-void AddStatusIcon(const char * statusName, GameCore::TeamTypes subTeamID, GameEffects::LocalizedString & str, const GameCore::Player::TeamMap & teamsMap, xp2::Type<"GameEffects::Requirements::Victory::GetScoreFunction"> scoringFunction) {
+void AddStatusIcon(const char* statusName, GameCore::TeamTypes subTeamID, GameEffects::LocalizedString& str, const GameCore::Player::TeamMap& teamsMap, GetScoreFunction scoringFunction) {
     /* XP2 assembly
     0x2392900: push   rbp
     0x2392901: push   r15

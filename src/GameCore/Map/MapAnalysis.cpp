@@ -385,9 +385,9 @@ bool IsInCircle(PlotCoord a, PlotCoord b, PlotCoord c, PlotCoord d) {
     const float u = HexMagnitudeSq(a) - base;
     const float v = HexMagnitudeSq(b) - base;
     const float w = HexMagnitudeSq(c) - base;
-    a = a - d;
-    b = b - d;
-    c = c - d;
+    a = {a - d};
+    b = {b - d};
+    c = {c - d};
     const Int x = projected(a), y = projected(b), z = projected(c);
     return (x * b.y) * w + (y * c.y) * u + (z * a.y) * v
            - x * v * c.y - y * w * a.y - z * u * b.y > 0;
@@ -432,8 +432,8 @@ bool MergeRegion::MakeTriangle(Verts v, MergeRegion& left, MergeRegion& right) {
             for (auto i : neighbors) {
                 auto p = pos(i);
                 if (MapAnalysis::orientation(a, b, p) != 2) continue;
-                auto delta = is_left ? a - p : p - b;
-                float dot = Simulation::Regions::HexDotProduct(a - b, delta) / std::sqrt(Simulation::Regions::HexMagnitudeSq(delta));
+                const PlotCoord delta{is_left ? a - p : p - b};
+                float dot = Simulation::Regions::HexDotProduct({a - b}, delta) / std::sqrt(Simulation::Regions::HexMagnitudeSq(delta));
                 if (best == -1 || dot > first_dot) {
                     second = best;
                     second_dot = first_dot;
@@ -525,7 +525,7 @@ void MergeRegion::PruneUnitFaces(Verts v) {
         bool long_edge = false;
         for (auto i : t.edges) {
             auto [a, b] = edges[i];
-            auto d = Simulation::Regions::HexMagnitudeSq(v[a] - v[b]);
+            auto d = Simulation::Regions::HexMagnitudeSq({v[a] - v[b]});
             if (d == 3.f) continue;
             if (long_edge || d != 9.f) return false;
             long_edge = true;
@@ -581,7 +581,7 @@ bool CircumCircleStd(PlotCoord a, PlotCoord b, PlotCoord c, Center& out, Int& ra
     Int r2 = Int(Id(divide(fixed(z), d)) + Id(square(u) / 3) + Id(square(w)));
     if (r2 >= 0) radius = fixed(std::sqrt(real(r2)));
     else {
-        auto p = b - a, q = c - b, r = a - c;
+        const PlotCoord p{b - a}, q{c - b}, r{a - c};
         auto length = [](PlotCoord v) { return fixed(std::sqrt(HexMagnitudeSq(v))); };
         Int cross = fixed((projected(q) * r.y - projected(r) * q.y) * .5f * 2.5980761f);
         Int sine = divide(cross, mul(length(q), length(r)));
@@ -595,7 +595,7 @@ bool CircumCircleStd(PlotCoord a, PlotCoord b, PlotCoord c, Center& out, Int& ra
 // Linux XP2 RVA 0x2cf56e0
 bool CircumCircleRanged(PlotCoord a, PlotCoord b, PlotCoord c, Center& out, Int& radius) {
     PlotCoord offset{std::min({a.x, b.x, c.x}), std::min({a.y, b.y, c.y})};
-    if (!CircumCircleStd(a - offset, b - offset, c - offset, out, radius)) return false;
+    if (!CircumCircleStd({a - offset}, {b - offset}, {c - offset}, out, radius)) return false;
     out.x += offset.x * unit;
     out.y += offset.y * unit;
     return true;
@@ -624,7 +624,7 @@ void MergeRegion::CreateDualGraph(Verts v, bool ranged, std::vector<RegionCell>&
             auto& other = triangles[j];
             for (auto k : other.edges) {
                 auto e = edges[k];
-                if (Simulation::Regions::HexMagnitudeSq(v[indices[e.a]] - v[indices[e.b]]) == 3.f) continue;
+                if (Simulation::Regions::HexMagnitudeSq({v[indices[e.a]] - v[indices[e.b]]}) == 3.f) continue;
                 if (!Simulation::Regions::has(face.edges, k)) continue;
                 if (other.cell != Simulation::Regions::none && other.cell != face.cell) {
                     cell.LinkTo(other.cell);
@@ -724,7 +724,7 @@ Simulation::Regions::Id MergeRegion::FindTriangleContainingPoint(Verts v, Simula
     for (Simulation::Regions::Id i = 0; i < triangles.size(); ++i) {
         Simulation::PlotCoord a, b, c;
         GetVerts(v, i, a, b, c);
-        auto u = b - a, w = c - a;
+        const PlotCoord u{b - a}, w{c - a};
         Simulation::Regions::Int d = Simulation::Regions::Cross(u, w);
         Simulation::Regions::Int x = Simulation::Regions::divide(Simulation::Regions::Cross(p, w) - Simulation::Regions::Cross(a, w), d);
         Simulation::Regions::Int y = Simulation::Regions::divide(Simulation::Regions::Cross(a, u) - Simulation::Regions::Cross(p, u), d);
@@ -733,7 +733,7 @@ Simulation::Regions::Id MergeRegion::FindTriangleContainingPoint(Verts v, Simula
         Simulation::Regions::Int best = -Simulation::Regions::unit;
         auto closest = [&](Simulation::PlotCoord from, Simulation::PlotCoord to, Simulation::PlotCoord first) {
             Simulation::Regions::Center delta{p.x - from.x * Simulation::Regions::unit, p.y - from.y * Simulation::Regions::unit};
-            auto edge = to - from;
+            const PlotCoord edge{to - from};
             Simulation::Regions::Int h = Simulation::Regions::divide(std::abs(Simulation::Regions::Cross(delta, edge)), Simulation::Regions::fixed(std::sqrt(Simulation::Regions::HexMagnitudeSq(edge))));
             if (best < 0 || h < best) {
                 best = h;

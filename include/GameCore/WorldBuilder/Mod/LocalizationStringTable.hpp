@@ -2,17 +2,18 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/WorldBuilder/Mod/CommonData.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationLanguageTable.hpp"
 
 #include <list>
 
 namespace GameCore::WorldBuilder::Mod {
 
 class LocalizationStringTable : public GameCore::WorldBuilder::Mod::CommonData {
+    using List = std::list<LocalizationLanguageTable>;
+
 public:
-    // XP2 declaration 0x2d465b0
     // DWARF: const GameCore::WorldBuilder::Mod::LocalizationStringTable::List & GetLanguages() const;
-    const xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationStringTable::List"> & GetLanguages() const;
-    // XP2 declaration 0x2d67980
+    const List & GetLanguages() const;
     LocalizationStringTable();
     // XP2 declaration 0x2d679a0
     bool Add(const char * pszLocale, const char * pszID, const char * pszString);
@@ -32,10 +33,9 @@ public:
     std::list<GameCore::WorldBuilder::Mod::LocalizationLanguageTable>::const_iterator FindLocale(const char * pszLocale) const;
     // XP2 declaration 0x2d67c20
     bool SetByIndex(int iIndex, const char * pszLocale, const char * pszID, const char * pszString);
-    // XP2 declaration 0x2d683a0
     ~LocalizationStringTable();
 private:
-    xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationStringTable::List"> m_kList;  // 0x8
+    List m_kList;  // 0x8
 };
 
 } // namespace GameCore::WorldBuilder::Mod

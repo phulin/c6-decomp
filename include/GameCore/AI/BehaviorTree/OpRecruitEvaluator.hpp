@@ -14,7 +14,7 @@ public:
     // DWARF: virtual bool ChooseUnitsFrom(Types::Vector<GameCore::Unit::Instance *, Types::LinearAlloc::Default<1, 0> > & availableUnits);
     virtual bool ChooseUnitsFrom(std::vector<GameCore::Unit::Instance *> & availableUnits);
 private:
-    xp2::Type<"GameCore::AI::Operation::Operation &"> m_operation;  // 0x8
+    GameCore::AI::Operation::Operation & m_operation;  // 0x8
     bool m_ongoingRecruitment;  // 0x10
     int m_range;  // 0x14
 };

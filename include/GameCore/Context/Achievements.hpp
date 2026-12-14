@@ -5,6 +5,7 @@
 #include "XP2/Types.hpp"
 
 #include <map>
+#include <unordered_set>
 #include <vector>
 
 namespace GameCore::Context {
@@ -242,7 +243,8 @@ private:
     static const int NOBELBITS_PEACE = 2;
     static const int NOBELBITS_PHYSICS = 4;
     std::vector<unsigned int> m_DidoMoveContinents;  // 0x170
-    xp2::Type<"std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::__1::equal_to<int>, std::__1::allocator<int> >"> m_CitiesWithFullHealthPerTurn;  // 0x188
+    // DWARF: std::MSVC2012::unordered_set<int, std::MSVC2012::hash<int>, std::__1::equal_to<int>, std::__1::allocator<int> >
+    std::unordered_set<int> m_CitiesWithFullHealthPerTurn;  // 0x188
     std::map<GameCore::Player::ComponentID, unsigned int> m_DistrictsPillagedByRandomEvents;  // 0x1d0
     GameCore::Message::Handle m_OnTeamVictoriousHandle;  // 0x1e8
     GameCore::Message::Handle m_PlayerDefeatedHandle;  // 0x1f8

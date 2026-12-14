@@ -2,13 +2,15 @@
 
 #include "XP2/Types.hpp"
 
+#include <unordered_map>
+
 namespace GameCore::WorldBuilder {
+
+using ChangedObjectMap = std::unordered_map<unsigned long, ChangedObjectEntry>;
 
 class ChangedObjects {
 public:
-    // XP2 declaration 0x2d5a5e0
     ChangedObjects();
-    // XP2 declaration 0x2d5a610
     ~ChangedObjects();
     // XP2 declaration 0x2d74d20
     GameCore::WorldBuilder::ChangedObjectEntry * Add(GameCore::Player::ComponentID kID);
@@ -18,7 +20,6 @@ public:
     GameCore::WorldBuilder::ChangedObjectEntry * Edit(GameCore::Player::ComponentID kID);
     // XP2 declaration 0x2d755d0
     void Remove(GameCore::Player::ComponentID kID);
-    // XP2 declaration 0x2d75620
     void Clear();
 private:
     GameCore::WorldBuilder::ChangedObjectMap m_kEntries;  // 0x0

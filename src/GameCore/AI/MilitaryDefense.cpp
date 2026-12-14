@@ -366,7 +366,7 @@ void MilitaryDefense::Execute(const unsigned int threadId) {
 void MilitaryDefense::SetNeededDefenders(int num) { this->m_desiredNumUnits = num; }
 
 // XP2 pending 0x2159a50
-bool MilitaryDefense::IsType(xp2::Type<"GameCore::AI::MilitaryDefense::DefenseType"> defType) const {
+bool MilitaryDefense::IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const {
     /* XP2 assembly
     0x2159a50: cmp    DWORD PTR [rdi+0x30],esi
     0x2159a53: sete   al

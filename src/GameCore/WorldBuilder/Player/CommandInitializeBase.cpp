@@ -62,7 +62,7 @@ CommandInitializeBase::CommandInitializeBase(GameCore::PlayerTypes ePlayer) {
 }
 
 // XP2 pending 0x2d6ca30
-void CommandInitializeBase::CopyState(xp2::Type<"GameCore::WorldBuilder::Player::CommandInitializeBase::States"> eState) {
+void CommandInitializeBase::CopyState(GameCore::WorldBuilder::Player::CommandInitializeBase::States eState) {
     /* XP2 assembly
     0x2d6ca30: push   rbp
     0x2d6ca31: push   r15
@@ -112,7 +112,7 @@ void CommandInitializeBase::CopyState(xp2::Type<"GameCore::WorldBuilder::Player:
 }
 
 // XP2 pending 0x2d6cac0
-void CommandInitializeBase::ApplyState(xp2::Type<"GameCore::WorldBuilder::Player::CommandInitializeBase::States"> eState) {
+void CommandInitializeBase::ApplyState(GameCore::WorldBuilder::Player::CommandInitializeBase::States eState) {
     /* XP2 assembly
     0x2d6cac0: push   rbp
     0x2d6cac1: push   r15

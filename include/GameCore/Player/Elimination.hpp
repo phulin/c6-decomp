@@ -23,13 +23,14 @@ using Victory::Unsubscribe;
 
 namespace GameCore::Rules::Players {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Elimination::Hash last_read_version = 0;
     std::function<void(Simulation::Elimination::Hash event, Simulation::Elimination::Hash reason, Simulation::Elimination::Hash key, Simulation::Elimination::Id)> report{};
     std::function<void(GameCore::Player::Instance&, Simulation::Elimination::Hash)> introduced{};
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
     [[nodiscard]] Simulation::Elimination::Hash GetID() const;
     void PlayerIntroduced(Simulation::Initialization::Initializer&, Simulation::Elimination::Id player, Simulation::Elimination::Hash reason);
 
@@ -44,9 +45,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bf13f0
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2bf1420
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2bf18f0
     // DWARF: Localization::String GetWarmongerLevel(int iWarmongerPoints);
     Localization::String GetWarmongerLevel(int iWarmongerPoints);

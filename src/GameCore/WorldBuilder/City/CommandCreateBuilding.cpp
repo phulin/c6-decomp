@@ -111,7 +111,7 @@ bool CommandCreateBuilding::Redo() {
 }
 
 // XP2 pending 0x2d58de0
-bool CommandCreateBuilding::Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, xp2::Type<"GameCore::Requirements::Results"> & kResults) {
+bool CommandCreateBuilding::Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, GameCore::Requirements::Results & kResults) {
     /* XP2 assembly
     0x2d58de0: push   rbp
     0x2d58de1: push   r15

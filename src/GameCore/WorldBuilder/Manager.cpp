@@ -4,26 +4,6 @@ namespace GameCore::WorldBuilder {
 
 // Linux XP2 RVA 0x290d890
 Manager::~Manager() {
-    /* XP2 assembly
-    0x290d890: push   rbx
-    0x290d891: mov    rbx,rdi
-    0x290d894: lea    rdi,[rbx+0x258]
-    0x290d89b: call   1eda140 <GameCore::WorldBuilder::Configuration::Manager::~Manager()@plt>
-    0x290d8a0: lea    rdi,[rbx+0x220]
-    0x290d8a7: call   1f668b0 <GameCore::WorldBuilder::Command::Manager::~Manager()@plt>
-    0x290d8ac: lea    rdi,[rbx+0x188]
-    0x290d8b3: call   1edc9c0 <GameCore::WorldBuilder::Mod::Manager::~Manager()@plt>
-    0x290d8b8: lea    rdi,[rbx+0xf8]
-    0x290d8bf: call   1e9ddf0 <GameCore::WorldBuilder::Map::Manager::~Manager()@plt>
-    0x290d8c4: lea    rdi,[rbx+0x20]
-    0x290d8c8: call   1e0e160 <GameCore::WorldBuilder::City::Manager::~Manager()@plt>
-    0x290d8cd: lea    rdi,[rbx+0x19]
-    0x290d8d1: call   1e3aed0 <GameCore::WorldBuilder::Unit::Manager::~Manager()@plt>
-    0x290d8d6: add    rbx,0x18
-    0x290d8da: mov    rdi,rbx
-    0x290d8dd: pop    rbx
-    0x290d8de: jmp    1f72530 <GameCore::WorldBuilder::Player::Manager::~Manager()@plt>
-    */
     if (ms_pkInstance == this) ms_pkInstance = nullptr;
 }
 
@@ -45,13 +25,9 @@ GameCore::WorldBuilder::Unit::Manager & Manager::GetUnitManager() {
     xp2::unimplemented(0x2d41710);
 }
 
-// XP2 pending 0x2d41970
+// Linux XP2 RVA 0x2d41970
 GameCore::WorldBuilder::City::Manager & Manager::GetCityManager() {
-    /* XP2 assembly
-    0x2d41970: lea    rax,[rdi+0x20]
-    0x2d41974: ret
-    */
-    xp2::unimplemented(0x2d41970);
+    return m_kCityManager;
 }
 
 // XP2 pending 0x2d41bd0
@@ -63,13 +39,9 @@ GameCore::WorldBuilder::Map::Manager & Manager::GetMapManager() {
     xp2::unimplemented(0x2d41bd0);
 }
 
-// XP2 pending 0x2d41e30
+// Linux XP2 RVA 0x2d41e30
 GameCore::WorldBuilder::Mod::Manager & Manager::GetModManager() {
-    /* XP2 assembly
-    0x2d41e30: lea    rax,[rdi+0x188]
-    0x2d41e37: ret
-    */
-    xp2::unimplemented(0x2d41e30);
+    return m_kModManager;
 }
 
 // XP2 pending 0x2d42090
@@ -81,13 +53,9 @@ GameCore::WorldBuilder::Configuration::Manager & Manager::GetConfigurationManage
     xp2::unimplemented(0x2d42090);
 }
 
-// XP2 pending 0x2d420a0
+// Linux XP2 RVA 0x2d420a0
 GameCore::WorldBuilder::Command::Manager & Manager::GetCommandManager() {
-    /* XP2 assembly
-    0x2d420a0: lea    rax,[rdi+0x220]
-    0x2d420a7: ret
-    */
-    xp2::unimplemented(0x2d420a0);
+    return m_kCommandManager;
 }
 
 // XP2 pending 0x2d420b0
@@ -100,86 +68,9 @@ void Manager::ClearVisibilityPreviewPlayer() {
 }
 
 // Linux XP2 RVA 0x2d5dfc0
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d5dfc0: push   rbp
-    0x2d5dfc1: push   r15
-    0x2d5dfc3: push   r14
-    0x2d5dfc5: push   r13
-    0x2d5dfc7: push   r12
-    0x2d5dfc9: push   rbx
-    0x2d5dfca: sub    rsp,0x18
-    0x2d5dfce: mov    rbx,rdi
-    0x2d5dfd1: mov    WORD PTR [rbx],0x0
-    0x2d5dfd6: mov    BYTE PTR [rbx+0x2],0x1
-    0x2d5dfda: mov    DWORD PTR [rbx+0x14],0xffffffff
-    0x2d5dfe1: lea    rdi,[rbx+0x18]
-    0x2d5dfe5: mov    QWORD PTR [rsp+0x10],rdi
-    0x2d5dfea: call   1ef0850 <GameCore::WorldBuilder::Player::Manager::Manager()@plt>
-    0x2d5dfef: lea    r14,[rbx+0x19]
-    0x2d5dff3: mov    rdi,r14
-    0x2d5dff6: call   1e090d0 <GameCore::WorldBuilder::Unit::Manager::Manager()@plt>
-    0x2d5dffb: lea    rbp,[rbx+0x20]
-    0x2d5dfff: mov    rdi,rbp
-    0x2d5e002: mov    QWORD PTR [rsp+0x8],r14
-    0x2d5e007: call   1e26ec0 <GameCore::WorldBuilder::City::Manager::Manager()@plt>
-    0x2d5e00c: lea    r12,[rbx+0xf8]
-    0x2d5e013: mov    rdi,r12
-    0x2d5e016: mov    QWORD PTR [rsp],rbp
-    0x2d5e01a: call   1f56100 <GameCore::WorldBuilder::Map::Manager::Manager()@plt>
-    0x2d5e01f: lea    r13,[rbx+0x188]
-    0x2d5e026: mov    rdi,r13
-    0x2d5e029: call   1f2dde0 <GameCore::WorldBuilder::Mod::Manager::Manager()@plt>
-    0x2d5e02e: lea    r14,[rbx+0x220]
-    0x2d5e035: mov    rdi,r14
-    0x2d5e038: call   1e63460 <GameCore::WorldBuilder::Command::Manager::Manager()@plt>
-    0x2d5e03d: lea    r15,[rbx+0x258]
-    0x2d5e044: mov    rdi,r15
-    0x2d5e047: call   1f46490 <GameCore::WorldBuilder::Configuration::Manager::Manager()@plt>
-    0x2d5e04c: lea    rdi,[rbx+0x4]
-    0x2d5e050: call   1e43730 <Platform::ClearGUID(Types::guid_t&)@plt>
-    0x2d5e055: mov    QWORD PTR [rip+0xea9b7c],rbx        # 3c07bd8 <GameCore::WorldBuilder::ms_pkInstance>
-    0x2d5e05c: add    rsp,0x18
-    0x2d5e060: pop    rbx
-    0x2d5e061: pop    r12
-    0x2d5e063: pop    r13
-    0x2d5e065: pop    r14
-    0x2d5e067: pop    r15
-    0x2d5e069: pop    rbp
-    0x2d5e06a: ret
-    0x2d5e06b: mov    rbx,rax
-    0x2d5e06e: mov    rdi,r15
-    0x2d5e071: call   1eda140 <GameCore::WorldBuilder::Configuration::Manager::~Manager()@plt>
-    0x2d5e076: jmp    2d5e07b
-    0x2d5e078: mov    rbx,rax
-    0x2d5e07b: mov    rdi,r14
-    0x2d5e07e: call   1f668b0 <GameCore::WorldBuilder::Command::Manager::~Manager()@plt>
-    0x2d5e083: jmp    2d5e088
-    0x2d5e085: mov    rbx,rax
-    0x2d5e088: mov    rdi,r13
-    0x2d5e08b: call   1edc9c0 <GameCore::WorldBuilder::Mod::Manager::~Manager()@plt>
-    0x2d5e090: jmp    2d5e095
-    0x2d5e092: mov    rbx,rax
-    0x2d5e095: mov    rdi,r12
-    0x2d5e098: call   1e9ddf0 <GameCore::WorldBuilder::Map::Manager::~Manager()@plt>
-    0x2d5e09d: jmp    2d5e0a2
-    0x2d5e09f: mov    rbx,rax
-    0x2d5e0a2: mov    rdi,QWORD PTR [rsp]
-    0x2d5e0a6: call   1e0e160 <GameCore::WorldBuilder::City::Manager::~Manager()@plt>
-    0x2d5e0ab: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2d5e0b0: call   1e3aed0 <GameCore::WorldBuilder::Unit::Manager::~Manager()@plt>
-    0x2d5e0b5: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2d5e0ba: call   1f72530 <GameCore::WorldBuilder::Player::Manager::~Manager()@plt>
-    0x2d5e0bf: mov    rdi,rbx
-    0x2d5e0c2: call   1f76d40 <_Unwind_Resume@plt>
-    0x2d5e0c7: mov    rbx,rax
-    0x2d5e0ca: jmp    2d5e0ab
-    0x2d5e0cc: mov    rbx,rax
-    0x2d5e0cf: jmp    2d5e0b5
-    */
-    m_bIsUnserializing = m_bIsGenerating = false;
-    m_bIsMod = true;
-    m_eVisibilityPreviewPlayer = static_cast<GameCore::PlayerTypes>(-1);
+Manager::Manager()
+    : m_bIsUnserializing(false), m_bIsGenerating(false), m_bIsMod(true),
+      m_eVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1)) {
     m_ID = {};
     ms_pkInstance = this;
 }
@@ -322,7 +213,7 @@ const ::Types::GUID & Manager::GetID() const {
 }
 
 // XP2 pending 0x2d5e270
-Database::IDatabaseConnection1 * Manager::CreateSerializationDatabase(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode) {
+Database::IDatabaseConnection1 * Manager::CreateSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
     /* XP2 assembly
     0x2d5e270: push   r14
     0x2d5e272: push   rbx
@@ -373,7 +264,7 @@ void Manager::CloseSerializationDatabase() {
 }
 
 // XP2 pending 0x2d5e2f0
-Database::IDatabaseConnection1 * Manager::OpenSerializationDatabase(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode) {
+Database::IDatabaseConnection1 * Manager::OpenSerializationDatabase(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
     /* XP2 assembly
     0x2d5e2f0: push   r14
     0x2d5e2f2: push   rbx

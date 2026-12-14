@@ -1,6 +1,8 @@
 #pragma once
 
 #include "GameCore/Map/Signal.hpp"
+#include "GameCore/GameSummary/Repository.hpp"
+#include "GameCore/Shared/GameSummaryRepository.hpp"
 #include "XP2/Types.hpp"
 
 #include <string>
@@ -146,8 +148,8 @@ private:
     GameCore::GameSummary::DataSetType m_TotalGovernorTitlesDataSet;  // 0x6c
     std::vector<GameCore::Message::Handle> m_SignalHandles;  // 0x70
     bool m_bTransferredData;  // 0x88
-    xp2::Type<"GameCore::GameSummary::Repository"> m_Repository;  // 0x90
-    xp2::Type<"GameCore::Shared::GameSummaryRepository"> m_OldRepository;  // 0x178
+    GameCore::GameSummary::Repository m_Repository;  // 0x90
+    GameCore::Shared::GameSummaryRepository m_OldRepository;  // 0x178
 };
 
 } // namespace GameCore::GameSummary

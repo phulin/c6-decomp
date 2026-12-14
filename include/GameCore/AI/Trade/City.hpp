@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include <vector>
@@ -8,15 +10,17 @@
 namespace GameCore::AI::Trade {
 
 class City {
+    using TradeCities = ::Types::Vector<CityTradeConnection, ::Types::LinearAlloc::Default<1, 0>>;
+    using const_iterator = TradeCities::const_iterator;
 public:
     // XP2 declaration 0x1ff1df0
     GameCore::AI::Trade::City & operator=(const GameCore::AI::Trade::City &);
     // XP2 declaration 0x20f3740
     // DWARF: GameCore::AI::Trade::City::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::Trade::City::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x20f3750
     // DWARF: GameCore::AI::Trade::City::const_iterator end() const;
-    xp2::Type<"GameCore::AI::Trade::City::const_iterator"> end() const;
+    const_iterator end() const;
     // XP2 declaration 0x21b48e0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
@@ -40,7 +44,7 @@ private:
     GameCore::City::Instance * m_city;  // 0x0
     int m_curTradeRoutes;  // 0x8
     int m_curTradeUnits;  // 0xc
-    xp2::Type<"GameCore::AI::Trade::City::TradeCities"> m_tradeConnectedCities;  // 0x10
+    TradeCities m_tradeConnectedCities;  // 0x10
     std::vector<GameCore::Player::CityID> m_knownFailedConnections;  // 0x28
 };
 

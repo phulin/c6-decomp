@@ -14,5 +14,6 @@ rva	implementation	test	status	limits
 0x2aee6c0	GameCore::Player::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestLifecycle	implemented	-
 0x2bf1400	GameCore::Rules::Players::Instance::Initialize	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	-
 0x2bf1410	GameCore::Rules::Players::Instance::InitializePostLoad	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	-
+0x2bf1420	GameCore::Rules::Players::Instance::Uninitialize	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2bf1de0	GameCore::Rules::Players::Instance::PlayerIntroduced	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	Host binds report and signal consumers.
 0x2bf2020	GameCore::Rules::Players::Instance::GetID	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	-

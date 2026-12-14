@@ -17,7 +17,7 @@ int Targets::GetReleaseTurn() const {
 }
 
 // XP2 pending 0x213cc70
-xp2::Type<"GameCore::AI::Targets::const_iterator"> Targets::begin() const {
+Targets::const_iterator Targets::begin() const {
     /* XP2 assembly
     0x213cc70: add    rdi,0x250
     0x213cc77: jmp    1eceb80 <GameCore::AI::TargetList::begin() const@plt>
@@ -26,7 +26,7 @@ xp2::Type<"GameCore::AI::Targets::const_iterator"> Targets::begin() const {
 }
 
 // XP2 pending 0x213cc80
-xp2::Type<"GameCore::AI::Targets::const_iterator"> Targets::end() const {
+Targets::const_iterator Targets::end() const {
     /* XP2 assembly
     0x213cc80: add    rdi,0x250
     0x213cc87: jmp    1f24370 <GameCore::AI::TargetList::end() const@plt>

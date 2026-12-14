@@ -2120,7 +2120,7 @@ bool Manager::IsLoggingEnabledA() {
 }
 
 // XP2 pending 0x2c75b60
-::xp2::Type<"GameCore::Diplomacy::Deal::Manager::ILogFile"> * Manager::GetLogFile() {
+Manager::ILogFile * Manager::GetLogFile() {
     /* XP2 assembly
     0x2c75b60: push   rbx
     0x2c75b61: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>

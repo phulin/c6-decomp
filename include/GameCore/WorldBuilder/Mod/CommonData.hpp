@@ -11,7 +11,6 @@ protected:
 public:
     // XP2 declaration 0x2d681b0
     void SetDirty(bool bState);
-    // XP2 declaration 0x2d681c0
     CommonData();
 private:
     bool m_bDirty;  // 0x0

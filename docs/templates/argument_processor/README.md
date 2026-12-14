@@ -1,6 +1,6 @@
 # ArgumentProcessor definition lookups
 
-The [45 specializations](addresses.tsv) resolve to three methods in
+The [47 specializations](addresses.tsv) resolve to three methods in
 `GameEffects_ArgumentProcessing.h` at DWARF lines 84, 124 and 142.
 Each imported listing matched the pinned GNU objdump cache. Substituting
 the concrete row type, dropping call addresses while retaining symbols
@@ -22,8 +22,14 @@ a miss returns the entire 64-bit default.
 each recorded lookup with its simulator definition type. Lists emit all
 matches for each of up to 32 tokens. XP2 assumes at most 32 total matches.
 The reconstruction stops at 32 to prevent a write past the output array
-if duplicate names break that assumption. The HeroClass and WMD index
-listings remain pending along with their concrete row lifetimes and getters.
+if duplicate names break that assumption.
+
+The WMD (0x20df410) and HeroClass (0x20df860) index lookups each match
+all 74 instructions of District (0x20dd760) after normalizing the row type,
+call addresses and local jumps. Their checks use the public type and index
+setters and pass a bounded EASTL argument name. They cover duplicate rows
+in insertion order, missing arguments, empty collections, exact name
+comparisons and preservation of the 32-bit fallback.
 
 The Governor, GreatPersonIndividual and RealismSetting name getters take
 the string at offsets 0x28, 0x88 and 0x30 respectively. These offsets match

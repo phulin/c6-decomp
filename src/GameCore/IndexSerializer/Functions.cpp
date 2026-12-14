@@ -3,7 +3,7 @@
 namespace GameCore::IndexSerializer {
 
 // XP2 pending 0x2194880
-void YieldTypes_ReadArray(::Serialization::IStream & readFrom, xp2::Type<"GameCore::YieldIndexList<int>"> & writeTo, bool needsize, xp2::Specialization<"int">) {
+template<> void YieldTypes_ReadArray<int>(::Serialization::IStream& readFrom, YieldIndexList<int>& writeTo, bool needsize) {
     /* XP2 assembly
     0x2194880: push   rbp
     0x2194881: push   r15
@@ -105,7 +105,7 @@ void YieldTypes_ReadArray(::Serialization::IStream & readFrom, xp2::Type<"GameCo
 }
 
 // XP2 pending 0x289a040
-void YieldTypes_ReadArray(::Serialization::IStream & readFrom, xp2::Type<"GameCore::YieldIndexList<FixedPointT<8> >"> & writeTo, bool needsize, xp2::Specialization<"FixedPointT<8> ">) {
+template<> void YieldTypes_ReadArray<FixedPointT<8>>(::Serialization::IStream& readFrom, YieldIndexList<FixedPointT<8>>& writeTo, bool needsize) {
     /* XP2 assembly
     0x289a040: push   rbp
     0x289a041: push   r15

@@ -820,6 +820,8 @@ struct ReachabilityQueries {
 namespace GameCore::AI::Planning {
 
 struct PlotsOnly {
+    using iterator = Simulation::PlotCoord*;
+
     std::vector<Simulation::PlotCoord> positions{};
     bool require_moves = false;
 
@@ -831,10 +833,10 @@ struct PlotsOnly {
 public:
     // XP2 declaration 0x213cd30
     // DWARF: GameCore::AI::Planning::PlotsOnly::iterator begin();
-    ::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x213cd40
     // DWARF: GameCore::AI::Planning::PlotsOnly::iterator end();
-    ::xp2::Type<"GameCore::AI::Planning::PlotsOnly::iterator"> end();
+    iterator end();
     // XP2 declaration 0x21b78b0
     static void Construct();
     // XP2 declaration 0x21b78c0
@@ -897,16 +899,30 @@ public:
     static GameCore::Formation::Movement & GetInstance();
     // XP2 declaration 0x2945f30
     void Destruct();
-    // XP2 declaration 0x29498d0
-    // DWARF: static void BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, uint uiModifiers);
-    static void BreadthFirstSearch(const GameCore::Formation::Instance * pkFormation, GameCore::AI::Planning::Instance & output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
-    // XP2 declaration 0x2949ce0
-    // DWARF: int BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
-    int BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
-    // XP2 declaration 0x2949f10
-    // DWARF: int BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder);
-    int BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode * pkParent, GameCore::Pathfinder::WorkingNode * pkNode, int data, const void * pointer, GameCore::Pathfinder::Instance * pkFinder, ::xp2::Specialization<"GameCore::AI::Planning::Instance">);
+
+    template<class Planning>
+    static void BreadthFirstSearch(const GameCore::Formation::Instance* pkFormation, Planning& output,
+                                   bool bResetMovement, int iNumTurns, unsigned int uiModifiers);
+
+    template<class Planning>
+    int BreadthFirstPlanningPathNodeAdd(GameCore::Pathfinder::WorkingNode* pkParent,
+                                        GameCore::Pathfinder::WorkingNode* pkNode, int data,
+                                        const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
+
+    template<class Planning>
+    int BreadthFirstPlanningChildNodeAdd(GameCore::Pathfinder::WorkingNode* pkParent,
+                                         GameCore::Pathfinder::WorkingNode* pkNode, int data,
+                                         const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
 };
+
+// XP2 declaration 0x29498d0
+template<> void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(const GameCore::Formation::Instance* pkFormation, GameCore::AI::Planning::Instance& output, bool bResetMovement, int iNumTurns, unsigned int uiModifiers);
+
+// XP2 declaration 0x2949ce0
+template<> int Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
+
+// XP2 declaration 0x2949f10
+template<> int Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>(GameCore::Pathfinder::WorkingNode* pkParent, GameCore::Pathfinder::WorkingNode* pkNode, int data, const void* pointer, GameCore::Pathfinder::Instance* pkFinder);
 
 } // namespace GameCore::Formation
 

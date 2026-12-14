@@ -1,17 +1,27 @@
 #pragma once
 
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
-#include <vector>
 
 namespace GameCore::Utilities {
 
+template<class List, class Reader>
+int LoadSortedList(List& list, const char* listName);
+
+template<class List, class Reader>
+int ModifySortedList(List& list, const char* listName);
+
+using OperationList = ::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0>>;
+
 // XP2 declaration 0x2165f30
-int LoadSortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">);
+template<> int LoadSortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName);
+
 // XP2 declaration 0x2166120
-int ModifySortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">);
+template<> int ModifySortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName);
+
 // XP2 declaration 0x2d577e0
-unsigned int MakeHash(const xp2::Type<"char16"> * pszString);
+unsigned int MakeHash(const char16_t* pszString);
 // XP2 declaration 0x2d57800
 unsigned int MakeHash(const wchar_t * pszString);
 // XP2 declaration 0x2d57860

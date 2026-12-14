@@ -2,19 +2,8 @@
 
 namespace GameCore::WorldBuilder::Mod {
 
-// XP2 pending 0x2d67c70
-WorldBuilderSettings::WorldBuilderSettings() {
-    /* XP2 assembly
-    0x2d67c70: push   rbx
-    0x2d67c71: mov    rbx,rdi
-    0x2d67c74: call   1f4a720 <GameCore::WorldBuilder::Mod::CommonData::CommonData()@plt>
-    0x2d67c79: add    rbx,0x8
-    0x2d67c7d: mov    rdi,rbx
-    0x2d67c80: pop    rbx
-    0x2d67c81: jmp    1f12bf0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT()@plt>
-    */
-    xp2::unimplemented(0x2d67c70);
-}
+// Linux XP2 RVA 0x2d67c70
+WorldBuilderSettings::WorldBuilderSettings() = default;
 
 // XP2 pending 0x2d67c90
 void WorldBuilderSettings::SetID(const char * pszID) {
@@ -27,14 +16,8 @@ void WorldBuilderSettings::SetID(const char * pszID) {
     xp2::unimplemented(0x2d67c90);
 }
 
-// XP2 pending 0x2d68320
-WorldBuilderSettings::~WorldBuilderSettings() {
-    /* XP2 assembly
-    0x2d68320: add    rdi,0x8
-    0x2d68324: jmp    1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2d68320);
-}
+// Linux XP2 RVA 0x2d68320
+WorldBuilderSettings::~WorldBuilderSettings() = default;
 
 // XP2 pending 0x2d69b30
 const String::BasicU8 & WorldBuilderSettings::GetID() const {

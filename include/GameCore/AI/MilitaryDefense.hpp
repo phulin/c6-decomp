@@ -8,6 +8,7 @@ namespace GameCore::AI {
 // Native base: public Platform::Job
 class MilitaryDefense {
 public:
+    enum class DefenseType : int { INVALID = 0, CITY = 1, CHOKE = 2, NUM_TYPES = 3 };
     class Assignment;
     // XP2 declaration 0x2146480
     MilitaryDefense();
@@ -27,12 +28,12 @@ public:
     void SetNeededDefenders(int num);
     // XP2 declaration 0x2159a50
     // DWARF: bool IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const;
-    bool IsType(xp2::Type<"GameCore::AI::MilitaryDefense::DefenseType"> defType) const;
+    bool IsType(GameCore::AI::MilitaryDefense::DefenseType defType) const;
     // XP2 declaration 0x2159a60
     GameCore::IDType GetId() const;
 private:
     const GameCore::Player::Instance * m_player;  // 0x28
-    xp2::Type<"GameCore::AI::MilitaryDefense::DefenseType"> m_type;  // 0x30
+    DefenseType m_type;  // 0x30
     GameCore::IDType m_subject;  // 0x34
     int m_desiredNumUnits;  // 0x38
     int m_currentNumUnits;  // 0x3c

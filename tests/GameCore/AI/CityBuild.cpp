@@ -12,11 +12,15 @@
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include <cstddef>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
+#include <type_traits>
 
 namespace {
 using namespace Simulation;
@@ -903,6 +907,8 @@ void threats() {
     GameCore::AI::BehaviorTree::Factory factory;
     factory.configure(rows)[0].Initialize(1, factory.prototypeManager(), true);
     GameCore::AI::BehaviorTree::Manager trees;
+    Simulation::Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     GameCore::AI::Targets targets;
     GameCore::AI::Operation::OperationDef def;
     def.NameHash = static_cast<int>(GameCore::Utilities::MakeHash("defend"));
@@ -1106,6 +1112,78 @@ void activation() {
 
 } // namespace
 
+namespace Platform {
+
+struct JobLifetimeTest {
+    static void run(const Job& job) {
+        static_assert(sizeof(Job) == 0x28 && std::is_abstract_v<Job> && std::has_virtual_destructor_v<Job>);
+        static_assert(sizeof(JobID) == 0x10 && offsetof(JobID, m_szName) == 0 &&
+                      offsetof(JobID, m_nHash) == 8 && offsetof(JobID, m_nChannel) == 12);
+        check(!job.task && !job.jobSet && job.id.m_szName &&
+              std::string_view(job.id.m_szName) == "<Null Job Name>" &&
+              job.id.m_nHash == 0 && job.id.m_nChannel == 0, "unsubmitted job defaults");
+
+        const char name[] = "VictoryStrategy";
+        const JobID named(name, 0x80000001u);
+        check(named.m_szName == name && named.m_nHash == 0 && named.m_nChannel == 0x80000001u,
+              "job ID borrows the name and preserves all channel bits");
+    }
+};
+
+} // namespace Platform
+
+namespace GameCore::AI {
+
+struct StrategicLifetimeTest {
+    static void run() {
+        Simulation::Test::DefinitionContext fixture;
+        fixture.context.m_pkDefinitions = std::make_unique<Definition::Repository>();
+        CityPlanner planner;
+        check(!planner.m_player && !planner.m_settlePreferences.size() && !planner.m_wonderPreferences.size() &&
+              !planner.m_districtPreferences.size() && !planner.m_defaultCitySpecializationOffsets.size(),
+              "planner starts without a player or preferences");
+
+        // Construct a site directly while its copy and move constructors are pending.
+        struct OneSite : CityPlanner::CityEvaluation {
+            OneSite() {
+                m_kBlock.pBlock = std::allocator<CitySiteEvaluation>{}.allocate(1);
+                m_kBlock.nElements = 1;
+                std::construct_at(data());
+                m_nCurrSize = 1;
+            }
+        };
+        planner.m_settlePreferences = OneSite{};
+        auto* storage = planner.m_settlePreferences.data();
+        planner.m_wonderPreferences.push_back(4);
+        planner.m_districtPreferences.push_back(-3);
+        planner.m_defaultCitySpecializationOffsets.push_back(7);
+        planner.Uninitialize();
+        planner.Uninitialize();
+        check(!planner.m_settlePreferences.size() && planner.m_settlePreferences.data() == storage &&
+              planner.m_wonderPreferences.size() == 1 && planner.m_wonderPreferences[0] == 4 &&
+              planner.m_districtPreferences.size() == 1 && planner.m_districtPreferences[0] == -3 &&
+              planner.m_defaultCitySpecializationOffsets.size() == 1 && planner.m_defaultCitySpecializationOffsets[0] == 7,
+              "planner clears only the settlement sites and retains their storage");
+        planner.m_settlePreferences = OneSite{};
+
+        static_assert(sizeof(VictoryStrategy) == 0xf8);
+        auto strategy = std::make_unique<VictoryStrategy>();
+        Platform::JobLifetimeTest::run(*strategy);
+        check(!strategy->m_player.get() && !strategy->m_pursuingStrategies.size() &&
+              !strategy->m_forbiddenStrategies.size() && !strategy->m_mustChangeState.size() &&
+              !strategy->m_meetsExclusiveCondition.size() && !strategy->m_nextTurnChangeAllowed.size() &&
+              !strategy->m_extraStrategyConditions.size() && !strategy->m_pseudoYieldPriorities.size() &&
+              !strategy->m_yieldPriorities.size(), "victory strategy starts with a null parent and empty lists");
+        strategy->m_pursuingStrategies.push_back(true);
+        strategy->m_nextTurnChangeAllowed.push_back(11);
+        strategy->m_yieldPriorities.push_back(FixedPointT<8>{128});
+        std::unique_ptr<Platform::Job> job = std::move(strategy);
+        job.reset();
+    }
+};
+
+} // namespace GameCore::AI
+
 int main() {
     registration();
     jobs();
@@ -1122,6 +1200,7 @@ int main() {
     threats();
     sites();
     activation();
+    GameCore::AI::StrategicLifetimeTest::run();
     std::cout << "AI city checks passed\n";
 }
 

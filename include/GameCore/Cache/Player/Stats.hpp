@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameAttribute.hpp"
 #include "GameCore/PlayerStats/Reflection/Variants1.hpp"
 
 #include <string>
@@ -35,7 +36,7 @@ public:
     int GetNumBuildingsOfType(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x27ea750
     // DWARF: const TrackedValue & GetDiplomaticVictoryPoints() const;
-    const xp2::Type<"TrackedValue"> & GetDiplomaticVictoryPoints() const;
+    const ::TrackedValue & GetDiplomaticVictoryPoints() const;
     // XP2 declaration 0x27ea780
     GameCore::FixedPoint GetScienceVictoryPoints() const;
     // XP2 declaration 0x27ea7b0

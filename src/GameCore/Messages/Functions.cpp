@@ -3,7 +3,7 @@
 namespace GameCore::Messages {
 
 // XP2 pending 0x2d21fb0
-const char * GetCivicsCommandName(xp2::Type<"GameCore::Messages::CivicsCommand::CivicsCommandType"> eCommand) {
+const char * GetCivicsCommandName(CivicsCommand::CivicsCommandType eCommand) {
     /* XP2 assembly
     0x2d21fb0: cmp    edi,0x3
     0x2d21fb3: ja     2d21fc4

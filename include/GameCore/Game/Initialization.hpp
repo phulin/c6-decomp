@@ -448,10 +448,10 @@ private:
 public:
     // XP2 declaration 0x28e45f0
     // DWARF: Instance(GameCore::Configuration::Game::Instance::MapType * pkVariants, bool bOwnsValues);
-    static void Construct(::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * pkVariants, bool bOwnsValues);
+    static void Construct(::Data::TypedVariantMap * pkVariants, bool bOwnsValues);
     // XP2 declaration 0x28e4730
     // DWARF: GameCore::Configuration::Game::Instance::MapType * DisconnectValues();
-    ::xp2::Type<"GameCore::Configuration::Game::Instance::MapType"> * DisconnectValues();
+    ::Data::TypedVariantMap * DisconnectValues();
     const char * GetRuleSet() const;
     void SetRuleSet(const char * pszRuleset);
     GameCore::TurnTimerTypes GetTurnTimerType() const;

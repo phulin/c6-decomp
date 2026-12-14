@@ -13,8 +13,8 @@ public:
 private:
     static int ms_iHexDirectionX[6];
     static int ms_iHexDirectionY[6];
-    xp2::Type<"GameCore::DirectionTypes[6]"> ms_eTurnRightDirection;
-    xp2::Type<"GameCore::DirectionTypes[6]"> ms_eTurnLeftDirection;
+    static GameCore::DirectionTypes ms_eTurnRightDirection[6];
+    static GameCore::DirectionTypes ms_eTurnLeftDirection[6];
 };
 
 } // namespace GameCore::Cache::Map::Hexspace

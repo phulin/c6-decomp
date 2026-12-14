@@ -412,7 +412,7 @@ bool SerializationDatabase::Initialize() {
 }
 
 // XP2 pending 0x2d731a0
-GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Create(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode) {
+GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Create(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
     /* XP2 assembly
     0x2d731a0: push   rbp
     0x2d731a1: push   r15
@@ -528,7 +528,7 @@ GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Create(const ::Types
 }
 
 // XP2 pending 0x2d73320
-GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Open(const ::Types::IOPath * pszPath, xp2::Type<"GameCore::WorldBuilder::SerializationDatabase::ErrorCode"> * pkErrorCode) {
+GameCore::WorldBuilder::IDatabasePtr SerializationDatabase::Open(const ::Types::IOPath * pszPath, GameCore::WorldBuilder::SerializationDatabase::ErrorCode * pkErrorCode) {
     /* XP2 assembly
     0x2d73320: push   r15
     0x2d73322: push   r14

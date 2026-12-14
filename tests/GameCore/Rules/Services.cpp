@@ -79,7 +79,7 @@ int main() {
     manager.Initialize();
     manager.InitializePostLoad();
     for (const auto& entry : manager.entries)
-        if (!entry.instance) throw std::runtime_error("missing built-in rule");
+        if (!entry.GetInstance()) throw std::runtime_error("missing built-in rule");
     manager.Uninitialize();
     if (!manager.entries.empty()) throw std::runtime_error("registered rule release");
     prereqs<GameCore::Definition::District>();

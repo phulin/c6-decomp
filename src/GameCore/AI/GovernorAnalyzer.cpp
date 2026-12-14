@@ -20,7 +20,7 @@ GovernorAnalyzer::GovernorAnalyzer() {
 }
 
 // XP2 pending 0x2116b00
-void GovernorAnalyzer::Initialize(xp2::Type<"GameCore::GovernorIndexList<GameCore::AI::GovernorAnalysis>"> & analyzers, xp2::Type<"GameCore::GovernorPromotionIndexList<GameCore::AI::GovernorPromotionAnalysis>"> & promotionAnalyzers, bool canUseGovs) {
+void GovernorAnalyzer::Initialize(GameCore::GovernorIndexList<GovernorAnalysis> & analyzers, GameCore::GovernorPromotionIndexList<GovernorPromotionAnalysis> & promotionAnalyzers, bool canUseGovs) {
     /* XP2 assembly
     0x2116b00: mov    QWORD PTR [rdi+0x28],rsi
     0x2116b04: mov    QWORD PTR [rdi+0x30],rdx

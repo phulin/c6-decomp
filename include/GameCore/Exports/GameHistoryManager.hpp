@@ -35,7 +35,7 @@ protected:
     // XP2 declaration 0x2c88700
     unsigned int DecrementReference();
 private:
-    xp2::Type<"const GameCore::Game::History::Manager &"> m_GameHistoryManager;  // 0x8
+    const GameCore::Game::History::Manager & m_GameHistoryManager;  // 0x8
     unsigned int m_uiRefCount;  // 0x10
 };
 

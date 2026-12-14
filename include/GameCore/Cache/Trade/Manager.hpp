@@ -51,9 +51,10 @@ public:
     // Borrow the live component registry used by the gameplay instance.
     void Bind(Simulation::Components::Game& game) { components = &game; }
 private:
-    Simulation::Components::Game* components = nullptr;
     GameCore::TradeManager::Reflection::Constants1 m_kConstants;  // 0x0
     GameCore::TradeManager::Reflection::Variants1 m_kVariants;  // 0x1
+    // Simulator-only binding follows the two-byte XP2 record.
+    Simulation::Components::Game* components = nullptr;
 };
 
 } // namespace GameCore::Cache::Trade

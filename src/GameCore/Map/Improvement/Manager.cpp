@@ -16,7 +16,7 @@ void Manager::Initialize() {
 }
 
 // XP2 pending 0x2a3e900
-xp2::Type<"Data::TypedVariantManager"> * Manager::GetPropertyValueManager() {
+Data::TypedVariantManager * Manager::GetPropertyValueManager() {
     /* XP2 assembly
     0x2a3e900: push   rax
     0x2a3e901: call   1eef550 <GameCore::Map::GetInstance()@plt>

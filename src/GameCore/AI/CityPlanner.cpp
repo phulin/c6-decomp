@@ -61,7 +61,7 @@ GameCore::AI::BuildingPreference CityPlanner::GetWonderPreference(GameCore::Buil
 }
 
 // XP2 pending 0x21127e0
-std::vector<int> & CityPlanner::EditDistrictPreferences() {
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> & CityPlanner::EditDistrictPreferences() {
     /* XP2 assembly
     0x21127e0: lea    rax,[rdi+0x40]
     0x21127e4: ret
@@ -70,7 +70,7 @@ std::vector<int> & CityPlanner::EditDistrictPreferences() {
 }
 
 // XP2 pending 0x21135a0
-xp2::Type<"GameCore::AI::CityPlanner::CityEvaluation"> & CityPlanner::GetSettlePreferences() {
+CityPlanner::CityEvaluation & CityPlanner::GetSettlePreferences() {
     /* XP2 assembly
     0x21135a0: lea    rax,[rdi+0x10]
     0x21135a4: ret
@@ -263,78 +263,17 @@ AutoVariableString CityPlanner::toString() const {
     xp2::unimplemented(0x211ecc0);
 }
 
-// XP2 pending 0x211ee60
-CityPlanner::CityPlanner() {
-    /* XP2 assembly
-    0x211ee60: push   r15
-    0x211ee62: push   r14
-    0x211ee64: push   r12
-    0x211ee66: push   rbx
-    0x211ee67: push   rax
-    0x211ee68: mov    rbx,rdi
-    0x211ee6b: mov    QWORD PTR [rbx],0x0
-    0x211ee72: lea    r14,[rbx+0x10]
-    0x211ee76: mov    rdi,r14
-    0x211ee79: call   1f74b50 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211ee7e: lea    r15,[rbx+0x28]
-    0x211ee82: mov    rdi,r15
-    0x211ee85: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211ee8a: lea    r12,[rbx+0x40]
-    0x211ee8e: mov    rdi,r12
-    0x211ee91: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211ee96: add    rbx,0x58
-    0x211ee9a: mov    rdi,rbx
-    0x211ee9d: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211eea2: add    rsp,0x8
-    0x211eea6: pop    rbx
-    0x211eea7: pop    r12
-    0x211eea9: pop    r14
-    0x211eeab: pop    r15
-    0x211eead: ret
-    0x211eeae: mov    rbx,rax
-    0x211eeb1: mov    rdi,r12
-    0x211eeb4: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211eeb9: jmp    211eebe
-    0x211eebb: mov    rbx,rax
-    0x211eebe: mov    rdi,r15
-    0x211eec1: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211eec6: jmp    211eecb
-    0x211eec8: mov    rbx,rax
-    0x211eecb: mov    rdi,r14
-    0x211eece: call   1ee54c0 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211eed3: mov    rdi,rbx
-    0x211eed6: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211ee60);
-}
+// Linux XP2 RVA 0x211ee60
+CityPlanner::CityPlanner() : m_player(nullptr) {}
 
-// XP2 pending 0x211eee0
+// Linux XP2 RVA 0x211eee0
 CityPlanner::~CityPlanner() {
-    /* XP2 assembly
-    0x211eee0: push   rbx
-    0x211eee1: mov    rbx,rdi
-    0x211eee4: call   1ee2ec0 <GameCore::AI::CityPlanner::Uninitialize()@plt>
-    0x211eee9: lea    rdi,[rbx+0x58]
-    0x211eeed: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211eef2: lea    rdi,[rbx+0x40]
-    0x211eef6: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211eefb: lea    rdi,[rbx+0x28]
-    0x211eeff: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211ef04: add    rbx,0x10
-    0x211ef08: mov    rdi,rbx
-    0x211ef0b: pop    rbx
-    0x211ef0c: jmp    1ee54c0 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x211eee0);
+    Uninitialize();
 }
 
-// XP2 pending 0x211ef20
+// Linux XP2 RVA 0x211ef20
 void CityPlanner::Uninitialize() {
-    /* XP2 assembly
-    0x211ef20: add    rdi,0x10
-    0x211ef24: jmp    1f0edc0 <Types::Vector<GameCore::AI::CitySiteEvaluation, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x211ef20);
+    m_settlePreferences.clear();
 }
 
 // XP2 pending 0x211ef30
@@ -839,7 +778,7 @@ bool CityPlanner::EvaluateSettleLocation(const GameCore::Map::Plot::Instance * p
 }
 
 // XP2 pending 0x211f6e0
-xp2::Type<"GameAttribute"> CityPlanner::ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const {
+::GameAttribute CityPlanner::ScorePlot(const GameCore::AI::PlotEvaluation & plotEval, GameCore::AI::SettleScoreInformation * info) const {
     /* XP2 assembly
     0x211f6e0: push   rbp
     0x211f6e1: push   r15

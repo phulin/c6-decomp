@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/WorldBuilder/City/BaseCommand.hpp"
+#include "GameCore/Requirements/Results.hpp"
 
 namespace GameCore::WorldBuilder::City {
 
@@ -19,7 +20,7 @@ public:
     virtual bool Redo();
     // XP2 declaration 0x2d58de0
     // DWARF: bool Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, GameCore::Requirements::Results & kResults);
-    bool Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, xp2::Type<"GameCore::Requirements::Results"> & kResults);
+    bool Apply(GameCore::WorldBuilder::Command::ApplyTypes eType, GameCore::Requirements::Results & kResults);
     // XP2 declaration 0x2d58eb0
     virtual bool CanUndo() const;
     // XP2 declaration 0x2d58ec0

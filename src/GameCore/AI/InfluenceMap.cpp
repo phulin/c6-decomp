@@ -1043,7 +1043,7 @@ int InfluenceMap::GetReligiousInfluence(int index) const {
 }
 
 // XP2 pending 0x2141e30
-const GameCore::Map::Plot::Instance * InfluenceMap::GetSafestMovePlotFor(GameCore::Unit::Instance * unit, GameCore::FixedPoint range, const xp2::Type<"GameCore::AI::InfluenceMap::LocationVector"> * excludedPlots, bool canSwap, GameCore::PlotCoord goal, int needMovesLeft) const {
+const GameCore::Map::Plot::Instance * InfluenceMap::GetSafestMovePlotFor(GameCore::Unit::Instance * unit, GameCore::FixedPoint range, const GameCore::AI::InfluenceMap::LocationVector * excludedPlots, bool canSwap, GameCore::PlotCoord goal, int needMovesLeft) const {
     /* XP2 assembly
     0x2141e30: push   rbp
     0x2141e31: push   r15

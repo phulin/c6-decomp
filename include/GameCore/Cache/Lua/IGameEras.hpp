@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
 
 namespace GameCore::Cache::Lua {
@@ -29,10 +30,10 @@ public:
 protected:
     // XP2 declaration 0x278daf0
     // DWARF: static String::Basic GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::EraScoreTypes eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
-    static String::Basic GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
+    static String::Basic GetTextForEraScoreType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::EraScoreTypes eEraScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
     // XP2 declaration 0x278e3c0
     // DWARF: static String::Basic GetTextForThresholdShiftType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::ThresholdShiftTypes eStabilityScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
-    static String::Basic GetTextForThresholdShiftType(GameCore::Cache::Game::Eras * pkInstance, xp2::Type<"GameCore::Game::Eras::ThresholdShiftTypes"> eStabilityScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
+    static String::Basic GetTextForThresholdShiftType(GameCore::Cache::Game::Eras * pkInstance, GameCore::Game::Eras::ThresholdShiftTypes eStabilityScoreType, GameCore::PlayerTypes ePlayer, bool bForPreviousEra);
     // XP2 declaration 0x278e770
     static int32_t lGetCurrentEra(lua_State * L);
     // XP2 declaration 0x278e780

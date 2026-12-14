@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/ScopedInstance.hpp"
+#include "GameCore/Requirements/Results.hpp"
 
 namespace GameCore::Lua {
 
@@ -45,7 +46,7 @@ public:
 private:
     // XP2 declaration 0x2d3fb80
     // DWARF: static void PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults);
-    static void PushRequirementsResults(lua_State * L, xp2::Type<"GameCore::Requirements::Results"> * pResults);
+    static void PushRequirementsResults(lua_State * L, GameCore::Requirements::Results * pResults);
 public:
     // Linux XP2 RVA 0x2d40390
     static const char* GetTypeName() { return "WorldBuilderCityManager"; }

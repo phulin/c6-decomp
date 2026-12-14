@@ -3,7 +3,7 @@
 namespace GameCore::AI::BehaviorTree {
 
 // XP2 pending 0x2702b80
-OpRecruitEvaluator::OpRecruitEvaluator(GameCore::AI::Operation::Operation & op, bool ongoing, int range) {
+OpRecruitEvaluator::OpRecruitEvaluator(GameCore::AI::Operation::Operation & op, bool ongoing, int range) : m_operation(op) {
     /* XP2 assembly
     0x2702b80: push   rbp
     0x2702b81: push   r15

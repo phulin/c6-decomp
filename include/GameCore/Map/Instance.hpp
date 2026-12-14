@@ -378,6 +378,7 @@ struct Instance : InstanceValues {
     void RestoreMapSize(Simulation::Map::Hash size) { grid.map_size_ = size; }
     [[nodiscard]] GameCore::Player::ComponentID GetCity(Simulation::Map::Hash plot) const;
     [[nodiscard]] const GameCore::Map::Plot::CityAttributes& GetCityAttributes(Simulation::PlotCoord) const;
+    [[nodiscard]] GameCore::Map::Improvement::Yields& GetImprovementYields();
     [[nodiscard]] const GameCore::Map::Improvement::Yields& GetImprovementYields() const;
     [[nodiscard]] bool CanAccessResourceForProjectProduction(const GameCore::City::Instance&, Simulation::Map::Id resource) const;
     [[nodiscard]] GameCore::Map::Territory::Container& EditTerritories();
@@ -452,8 +453,6 @@ public:
     void Setup();
     // XP2 declaration 0x2a48490
     bool RestoreVisualState();
-    // XP2 declaration 0x2a488a0
-    GameCore::Map::Improvement::Yields & GetImprovementYields(::xp2::NativeCall);
     // XP2 declaration 0x2a48970
     const GameCore::Game::Instance & GetParent() const;
     // XP2 declaration 0x2a496d0

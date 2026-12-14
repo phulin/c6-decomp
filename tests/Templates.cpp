@@ -8,7 +8,7 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
@@ -175,13 +175,13 @@ void numeric() {
     bool overflow = false;
     check(Q8::AddClamped(INT32_MAX, 1, &overflow) == INT32_MAX && overflow, "positive clamp");
     check(Q8::AddClamped(2, 3, &overflow) == 5 && overflow, "sticky overflow");
-    Simulation::TPlotCoord2<Q8> point{{512}, {128}};
+    GameCore::TPlotCoord2<Q8> point{{512}, {128}};
     Q8* first = point;
     first->raw = -256;
-    check(point == Simulation::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
+    check(point == GameCore::TPlotCoord2<Q8>{{-256}, {128}}, "coordinate conversion aliases x");
     Simulation::Diplomacy::DiplomaticRelationship<bool> relation;
     check(!relation.value.has_value() && relation.game_turn == -1, "unset relationship before manager assignment");
-    Simulation::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
+    GameCore::TPlotCoord2<std::int16_t> p{INT16_MAX, 0};
     p += {1, -1};
     check(p.x == INT16_MIN && p.y == -1, "coordinate width");
 }

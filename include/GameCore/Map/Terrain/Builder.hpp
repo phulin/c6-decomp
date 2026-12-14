@@ -264,21 +264,25 @@ struct FeatureCheckOptions {
     FeatureCheckOptions(bool check_multi_tiled, bool ignore_existing);
 
     struct CheckMultiTiled {
+        enum class Value : bool { False = false, True = true };
+        Value bValue;  // 0x0
+
         // XP2 declaration 0x2cce670
         CheckMultiTiled& Assign(bool bState);
         // XP2 declaration 0x2cce6d0
-        // DWARF: CheckMultiTiled(GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value eValue);
-        CheckMultiTiled(xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::CheckMultiTiled::Value"> eValue);
+        CheckMultiTiled(Value eValue);
         // XP2 declaration 0x2d19c90
         operator bool() const;
     };
 
     struct IgnoreExistingFeature {
+        enum class Value : bool { False = false, True = true };
+        Value bValue;  // 0x0
+
         // XP2 declaration 0x2cce660
         IgnoreExistingFeature& Assign(bool bState);
         // XP2 declaration 0x2cce6e0
-        // DWARF: IgnoreExistingFeature(GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value eValue);
-        IgnoreExistingFeature(xp2::Type<"GameCore::Map::Terrain::Builder::FeatureCheckOptions::IgnoreExistingFeature::Value"> eValue);
+        IgnoreExistingFeature(Value eValue);
         // XP2 declaration 0x2d19bb0
         operator bool() const;
     };

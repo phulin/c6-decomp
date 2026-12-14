@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "RecycledIDContainer.hpp"
 #include "Hex/DynamicHexGrid.hpp"
 
 #include "GameCore/Map/MapAnalysis.hpp"
@@ -17,6 +18,8 @@ namespace GameCore::Map::Region {
 struct Container;
 
 struct Instance {
+    using const_iterator = const unsigned int*;
+
     Simulation::Regions::Id id = Simulation::Regions::none;
     Simulation::Regions::Int plots = 0;
     bool chokepoint = false;
@@ -40,10 +43,10 @@ struct Instance {
 public:
     // XP2 declaration 0x2127e90
     // DWARF: GameCore::Map::Region::Instance::const_iterator begin() const;
-    ::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2127ea0
     // DWARF: GameCore::Map::Region::Instance::const_iterator end() const;
-    ::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> end() const;
+    const_iterator end() const;
     void Reset();
     // XP2 declaration 0x2d029e0
     void Destruct();
@@ -128,6 +131,9 @@ struct Slots {
 namespace GameCore::Map::Region {
 
 struct Container {
+    using iterator = RecycledIDContainer<Instance, 8, 16>::iterator;
+    using const_iterator = RecycledIDContainer<Instance, 8, 16>::const_iterator;
+
     const GameCore::Map::IInstance& map;
     Simulation::Regions::Slots<Instance> instances{};
     Simulation::Regions::Slots<Chokepoint> chokepoints{};
@@ -152,16 +158,16 @@ struct Container {
 public:
     // XP2 declaration 0x2127a30
     // DWARF: GameCore::Map::Region::Container::const_iterator begin() const;
-    ::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x2127a40
     // DWARF: GameCore::Map::Region::Container::const_iterator end() const;
-    ::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> end() const;
+    const_iterator end() const;
     // XP2 declaration 0x2d06470
     // DWARF: GameCore::Map::Region::Container::iterator begin();
-    ::xp2::Type<"GameCore::Map::Region::Container::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x2d06480
     // DWARF: GameCore::Map::Region::Container::iterator end();
-    ::xp2::Type<"GameCore::Map::Region::Container::iterator"> end();
+    iterator end();
     // XP2 declaration 0x2d09920
     void Destruct();
 };

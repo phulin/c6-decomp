@@ -1,4 +1,4 @@
 archetype	family	method	count	example	operation
-GetDefinitionIndex	ArgumentProcessor	GetDefinitionIndex	29	0x20dd760	ArgumentProcessor.GetDefinitionIndex
+GetDefinitionIndex	ArgumentProcessor	GetDefinitionIndex	31	0x20dd760	ArgumentProcessor.GetDefinitionIndex
 GetDefinitionIndices	ArgumentProcessor	GetDefinitionIndices	9	0x241fb30	ArgumentProcessor.GetDefinitionIndices
 GetDefinitionHash	ArgumentProcessor	GetDefinitionHash	7	0x2425220	ArgumentProcessor.GetDefinitionHash

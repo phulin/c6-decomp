@@ -28,7 +28,7 @@ std::vector<UnitAITypes> resolveTags(const std::vector<unsigned>& hashes) {
 } // namespace
 
 // XP2 pending 0x20dfff0
-xp2::Type<"GameCore::AI::UnitProduction::const_iterator"> UnitProduction::begin() const {
+UnitProduction::const_iterator UnitProduction::begin() const {
     /* XP2 assembly
     0x20dfff0: add    rdi,0x10
     0x20dfff4: jmp    1f8e780 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -37,7 +37,7 @@ xp2::Type<"GameCore::AI::UnitProduction::const_iterator"> UnitProduction::begin(
 }
 
 // XP2 pending 0x20e0000
-xp2::Type<"GameCore::AI::UnitProduction::const_iterator"> UnitProduction::end() const {
+UnitProduction::const_iterator UnitProduction::end() const {
     /* XP2 assembly
     0x20e0000: add    rdi,0x10
     0x20e0004: jmp    1eab030 <Types::Vector<GameCore::AI::UnitEfficiencyInfo, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>

@@ -2,42 +2,11 @@
 
 namespace GameCore::WorldBuilder::Configuration {
 
-// XP2 pending 0x2d5d870
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d5d870: push   r14
-    0x2d5d872: push   rbx
-    0x2d5d873: push   rax
-    0x2d5d874: mov    rbx,rdi
-    0x2d5d877: call   1f2d1a0 <std::MSVC2012::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> > >::unordered_map()@plt>
-    0x2d5d87c: lea    rdi,[rbx+0x48]
-    0x2d5d880: call   1ecdc30 <GameCore::WorldBuilder::ChangedObjects::ChangedObjects()@plt>
-    0x2d5d885: add    rsp,0x8
-    0x2d5d889: pop    rbx
-    0x2d5d88a: pop    r14
-    0x2d5d88c: ret
-    0x2d5d88d: mov    r14,rax
-    0x2d5d890: mov    rdi,rbx
-    0x2d5d893: call   1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    0x2d5d898: mov    rdi,r14
-    0x2d5d89b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d5d870);
-}
+// Linux XP2 RVA 0x2d5d870
+Manager::Manager() = default;
 
-// XP2 pending 0x2d5d8a0
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d5d8a0: push   rbx
-    0x2d5d8a1: mov    rbx,rdi
-    0x2d5d8a4: lea    rdi,[rbx+0x48]
-    0x2d5d8a8: call   1e92200 <GameCore::WorldBuilder::ChangedObjects::~ChangedObjects()@plt>
-    0x2d5d8ad: mov    rdi,rbx
-    0x2d5d8b0: pop    rbx
-    0x2d5d8b1: jmp    1e31b90 <std::MSVC2012::Detail::_Hash<std::MSVC2012::Detail::_Umap_traits<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*, std::MSVC2012::Detail::_Uhash_compare<unsigned int, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int> >, std::__1::allocator<std::__1::pair<unsigned int const, GameCore::WorldBuilder::ValueChangeHandler*> >, false> >::~_Hash()@plt>
-    */
-    xp2::unimplemented(0x2d5d8a0);
-}
+// Linux XP2 RVA 0x2d5d8a0
+Manager::~Manager() = default;
 
 // XP2 pending 0x2d5d8c0
 void Manager::Initialize() {

@@ -498,7 +498,14 @@ void storage() {
 
     auto& cities = w.GetCityPlots();
     auto& tile = f.cities.plots[7];
-    check(&w.GetImprovementYields() == &f.yields && !w.GetCity(7).IsValid() &&
+    const auto& view = w;
+    auto& yields = w.GetImprovementYields();
+    const auto observer = yields.local_observer;
+    yields.local_observer = 7;
+    check(&yields == &f.yields && view.GetImprovementYields().local_observer == 7,
+          "mutable and const map views refer to the builder's yield rules");
+    yields.local_observer = observer;
+    check(!w.GetCity(7).IsValid() &&
           !w.GetCity(UINT32_MAX).IsValid() && !w.GetCityAttributes({-1, -1}).IsValid() &&
           !cities.GetPlotYieldData(-1) && !cities.GetPlotYieldData(7) &&
           cities.GetPurchasedByCityID({-1, -1}) == WorkerCityID{-1, UINT32_MAX}, "empty city views");
@@ -1872,7 +1879,6 @@ int main(int argc, char** argv) try {
 // XP2 test 0x2a47950 Instance::~Instance
 // XP2 test 0x2a47b20 Instance::~Instance
 // XP2 test 0x2a48490 Instance::RestoreVisualState
-// XP2 test 0x2a488a0 Instance::GetImprovementYields
 // XP2 test 0x2a48970 Instance::GetParent
 // XP2 test 0x2a496d0 Instance::IsKindOf
 // XP2 test 0x2a496e0 Instance::IsFinalKindOf

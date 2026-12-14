@@ -1,7 +1,5 @@
 #include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 
-// XP2 test 0x2d5d870 Manager::Manager
-// XP2 test 0x2d5d8a0 Manager::~Manager
 // XP2 test 0x2d5d8c0 Manager::Initialize
 // XP2 test 0x2d5d9a0 Manager::ClearValueHandlers
 // XP2 test 0x2d5da00 Manager::RegisterValueHandler

@@ -8817,7 +8817,7 @@ void Tactical::ExecuteCampDefense(const GameCore::PlotCoord & campLocation) {
 }
 
 // XP2 pending 0x219db00
-void Tactical::PlanCombatMoves(const xp2::Type<"GameCore::AI::Tactical::UnitList"> & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival) {
+void Tactical::PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival) {
     /* XP2 assembly
     0x219db00: push   rbp
     0x219db01: push   r15

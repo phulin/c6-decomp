@@ -8,38 +8,40 @@ namespace GameCore::AI {
 void InitializeIndices();
 // XP2 declaration 0x1fc9480
 bool IsActive();
+
+template<class Choice> bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, Choice preferredChoice);
 // XP2 declaration 0x2037b10
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::DistrictTypes preferredChoice, xp2::Specialization<"GameCore::DistrictTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::DistrictTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::DistrictTypes preferredChoice);
 // XP2 declaration 0x2037c20
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::FeatureTypes preferredChoice, xp2::Specialization<"GameCore::FeatureTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::FeatureTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::FeatureTypes preferredChoice);
 // XP2 declaration 0x2037d30
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GovernmentTypes preferredChoice, xp2::Specialization<"GameCore::GovernmentTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::GovernmentTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GovernmentTypes preferredChoice);
 // XP2 declaration 0x2037e40
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GreatPersonClassTypes preferredChoice, xp2::Specialization<"GameCore::GreatPersonClassTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::GreatPersonClassTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GreatPersonClassTypes preferredChoice);
 // XP2 declaration 0x2037f50
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GreatWorkObjectTypes preferredChoice, xp2::Specialization<"GameCore::GreatWorkObjectTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::GreatWorkObjectTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GreatWorkObjectTypes preferredChoice);
 // XP2 declaration 0x2038060
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::MinorCivBonusTypes preferredChoice, xp2::Specialization<"GameCore::MinorCivBonusTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::MinorCivBonusTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::MinorCivBonusTypes preferredChoice);
 // XP2 declaration 0x2038170
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::PlayerTypes preferredChoice, xp2::Specialization<"GameCore::PlayerTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::PlayerTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::PlayerTypes preferredChoice);
 // XP2 declaration 0x2038280
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::PolicyTypes preferredChoice, xp2::Specialization<"GameCore::PolicyTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::PolicyTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::PolicyTypes preferredChoice);
 // XP2 declaration 0x2038390
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ProjectTypes preferredChoice, xp2::Specialization<"GameCore::ProjectTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::ProjectTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ProjectTypes preferredChoice);
 // XP2 declaration 0x20384a0
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ReligionTypes preferredChoice, xp2::Specialization<"GameCore::ReligionTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::ReligionTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ReligionTypes preferredChoice);
 // XP2 declaration 0x20385b0
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ResourceTypes preferredChoice, xp2::Specialization<"GameCore::ResourceTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::ResourceTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::ResourceTypes preferredChoice);
 // XP2 declaration 0x20386c0
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::YieldTypes preferredChoice, xp2::Specialization<"GameCore::YieldTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::YieldTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::YieldTypes preferredChoice);
 // XP2 declaration 0x20387d0
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::UnitPromotionClassTypes preferredChoice, xp2::Specialization<"GameCore::UnitPromotionClassTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::UnitPromotionClassTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::UnitPromotionClassTypes preferredChoice);
 // XP2 declaration 0x2038960
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::BuildingTypes preferredChoice, xp2::Specialization<"GameCore::BuildingTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::BuildingTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::BuildingTypes preferredChoice);
 // XP2 declaration 0x2038a70
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GovernorTypes preferredChoice, xp2::Specialization<"GameCore::GovernorTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::GovernorTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::GovernorTypes preferredChoice);
 // XP2 declaration 0x2038b80
-bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::UnitOperationTypes preferredChoice, xp2::Specialization<"GameCore::UnitOperationTypes">);
+template<> bool TryToSubmitChoiceAndOption<GameCore::UnitOperationTypes>(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, GameCore::UnitOperationTypes preferredChoice);
 // XP2 declaration 0x20601d0
 void LogIt(GameCore::Interfaces::ILogFile1 * log, GameCore::PlayerTypes ePlayer, const char * pszMsg);
 // XP2 declaration 0x2086db0

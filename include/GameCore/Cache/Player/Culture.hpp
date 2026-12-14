@@ -2,6 +2,7 @@
 
 #include "GameAttribute.hpp"
 #include "GameCore/Analysis/Civic.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
 #include "GameCore/PlayerCulture/Reflection/Variants1.hpp"
 #include "Types/Vector.hpp"
@@ -123,7 +124,7 @@ public:
     bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
     // XP2 declaration 0x27cb180
     // DWARF: void GetGreatWorksInCity(uint cityID, GameCore::Player::Culture::GreatWorkList & kList);
-    void GetGreatWorksInCity(unsigned int cityID, ::xp2::Type<"GameCore::Player::Culture::GreatWorkList"> & kList);
+    void GetGreatWorksInCity(unsigned int cityID, GameCore::Player::Culture::GreatWorkList & kList);
 
 private:
     Instance * m_pkPlayer;  // 0x0

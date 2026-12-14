@@ -15067,7 +15067,7 @@ GameCore::AI::ActionEvalVector & Diplomatic::EditDiploActionEvaluators() {
 }
 
 // XP2 pending 0x2112e60
-::xp2::Type<"GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference>"> & Diplomatic::EditAlliancePreferences() {
+AllianceIndexType<DiplomaticPreference> & Diplomatic::EditAlliancePreferences() {
     /* XP2 assembly
     0x2112e60: lea    rax,[rdi+0x6048]
     0x2112e67: ret

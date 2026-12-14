@@ -3,7 +3,7 @@
 namespace Hex {
 
 // XP2 pending 0x2166be0
-xp2::Type<"HEXVec_i"> RoundToInt(const xp2::Type<"HEXVec"> & pIn) {
+HEXVec_i RoundToInt(const HEXVec & pIn) {
     /* XP2 assembly
     0x2166be0: push   r15
     0x2166be2: push   r14

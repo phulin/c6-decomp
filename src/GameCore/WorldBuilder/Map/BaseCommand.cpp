@@ -3,7 +3,7 @@
 namespace GameCore::WorldBuilder::Map {
 
 // XP2 pending 0x2d5eb00
-BaseCommand::BaseCommand(xp2::Type<"GameCore::WorldBuilder::Map::BaseCommand::Type"> eType, int iPlotIndex) {
+BaseCommand::BaseCommand(GameCore::WorldBuilder::Map::BaseCommand::Type eType, int iPlotIndex) {
     /* XP2 assembly
     0x2d5eb00: push   rbp
     0x2d5eb01: push   r14
@@ -26,7 +26,7 @@ BaseCommand::BaseCommand(xp2::Type<"GameCore::WorldBuilder::Map::BaseCommand::Ty
 }
 
 // XP2 pending 0x2d5eb30
-BaseCommand::BaseCommand(xp2::Type<"GameCore::WorldBuilder::Map::BaseCommand::Type"> eType, const GameCore::PlotCoord & kLocation) {
+BaseCommand::BaseCommand(GameCore::WorldBuilder::Map::BaseCommand::Type eType, const GameCore::PlotCoord & kLocation) {
     /* XP2 assembly
     0x2d5eb30: push   rbp
     0x2d5eb31: push   r14
@@ -50,7 +50,7 @@ BaseCommand::BaseCommand(xp2::Type<"GameCore::WorldBuilder::Map::BaseCommand::Ty
 }
 
 // XP2 pending 0x2d5eb60
-BaseCommand::BaseCommand(xp2::Type<"GameCore::WorldBuilder::Map::BaseCommand::Type"> eType, GameCore::Map::Plot::Instance * pkPlot) {
+BaseCommand::BaseCommand(GameCore::WorldBuilder::Map::BaseCommand::Type eType, GameCore::Map::Plot::Instance * pkPlot) {
     /* XP2 assembly
     0x2d5eb60: push   rbp
     0x2d5eb61: push   rbx

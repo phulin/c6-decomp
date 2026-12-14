@@ -1095,7 +1095,7 @@ bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
 }
 
 // XP2 pending 0x27cb180
-void Culture::GetGreatWorksInCity(unsigned int cityID, ::xp2::Type<"GameCore::Player::Culture::GreatWorkList"> & kList) {
+void Culture::GetGreatWorksInCity(unsigned int cityID, GameCore::Player::Culture::GreatWorkList & kList) {
     /* XP2 assembly
     0x27cb180: push   rbp
     0x27cb181: push   rbx

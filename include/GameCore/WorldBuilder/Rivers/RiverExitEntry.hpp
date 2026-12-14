@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/Rivers/RiverLocation.hpp"
 
 namespace GameCore::WorldBuilder::Rivers {
 
@@ -10,7 +11,7 @@ public:
     RiverExitEntry(int theRiverID, GameCore::WorldBuilder::Rivers::RiverLocation theLocation);
 private:
     int riverID;  // 0x0
-    xp2::Type<"GameCore::WorldBuilder::Rivers::RiverLocation"> kLocation;  // 0x4
+    GameCore::WorldBuilder::Rivers::RiverLocation kLocation;  // 0x4
 };
 
 } // namespace GameCore::WorldBuilder::Rivers

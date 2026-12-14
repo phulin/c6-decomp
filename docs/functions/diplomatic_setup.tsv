@@ -42,6 +42,7 @@ rva	implementation	test	status	limits
 0x2be26b0	GameCore::Rules::Diplomacy::Instance::Instance	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	-
 0x2be2700	GameCore::Rules::Diplomacy::Instance::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	-
 0x2be2710	GameCore::Rules::Diplomacy::Instance::InitializePostLoad	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Empty native body
+0x2be2720	GameCore::Rules::Diplomacy::Instance::Uninitialize	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Releases the registered instance through the game-local slot corresponding to ms_pkInstance. An unbound rule has no slot to clear.
 0x2be2750	GameCore::Rules::Diplomacy::Instance::AlliesShareVisibility	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Callback supplies boolean game option by hash
 0x2be2ae0	GameCore::Rules::Diplomacy::Instance::GetWorldCongressTurnsBetweenSessions	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Loaded maximum and speed. Also tests/GameCore/Player/Processor.cpp test_congress
 0x2be2b10	GameCore::Rules::Diplomacy::Instance::GetWorldCongressTurnsBetweenSpecialSessions	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Loaded minimum and speed. Separate from the unscaled legality gate

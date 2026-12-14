@@ -2,11 +2,14 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 
 namespace GameCore::AI {
 
 // Native base: public Platform::Job
 class SiteEvaluationJob {
+    using EvalVector = ::Types::Vector<CitySettleSiteEvaluation, ::Types::LinearAlloc::Default<1, 0>>;
 public:
     // XP2 declaration 0x2133c50
     SiteEvaluationJob(const GameCore::AI::SiteEvaluationJob &);
@@ -43,7 +46,7 @@ private:
     int m_scanSize;  // 0x2c
     GameCore::IDType m_regionId;  // 0x30
     GameCore::PlotCoord m_settleSpot;  // 0x34
-    xp2::Type<"GameCore::AI::SiteEvaluationJob::EvalVector"> m_results;  // 0x40
+    EvalVector m_results;  // 0x40
     bool m_hasGoodSpot;  // 0x58
     bool m_completed;  // 0x59
     const GameCore::AI::CityPlanner * m_planner;  // 0x60

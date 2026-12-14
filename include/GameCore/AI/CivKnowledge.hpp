@@ -1,6 +1,13 @@
 #pragma once
 
 #include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/AI/BarbarianKnowledge.hpp"
+#include "GameCore/AI/PlayerKnowledge.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/AI/ArmyKnowledge.hpp"
 #include <array>
 
@@ -12,11 +19,21 @@ namespace GameCore::Game { class GlobalParameters; }
 #include "FixedPointT.hpp"
 #include <vector>
 
+namespace GameCore {
+template<class T>
+using UnitIndexList = IndexList<T, Definition::UnitCollection, &Definitions::GetUnitDefinitions>;
+}
+
 namespace GameCore::AI {
 
 class CivKnowledge {
 public:
     class ArmyUnitInfo;
+    using ArmyInfo = ::Types::Vector<ArmyUnitInfo, ::Types::LinearAlloc::Default<1, 0>>;
+    using CityKnowledgeList = ::Types::Vector<CityKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
+    using BarbarianKnowledgeList = ::Types::Vector<BarbarianKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
+    using PlayerKnowledgeList = ::Types::Vector<PlayerKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
+    using WarKnowledgeList = ::Types::Vector<WarKnowledge, ::Types::LinearAlloc::Default<1, 0>>;
     // XP2 declaration 0x1fcd160
     unsigned int NumKnownCamps() const;
     unsigned int NumKnownCities() const;
@@ -69,15 +86,15 @@ public:
     int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, std::vector<CivKnowledge::ArmyUnitInfo>& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
     // XP2 declaration 0x2001890
     // DWARF: bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
-    bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, unsigned int turnsSinceSeen) const;
+    bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, ArmyInfo & info, unsigned int turnsSinceSeen) const;
     // XP2 declaration 0x20019e0
     // DWARF: bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
-    bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, unsigned int turnsSinceSeen) const;
+    bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, ArmyInfo & info, unsigned int turnsSinceSeen) const;
     // XP2 declaration 0x2001b60
     int GetArmyStrength(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, unsigned int turnsSinceSeen) const;
     // XP2 declaration 0x2001d20
     // DWARF: void GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
-    void GetUnseenUnits(GameCore::PlayerTypes playerId, xp2::Type<"GameCore::AI::CivKnowledge::ArmyInfo"> & info, int turnsSinceSeen, int allowedRange) const;
+    void GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     // XP2 declaration 0x2001ed0
     void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, GameCore::FixedPoint goalScore);
     // XP2 declaration 0x2001f20
@@ -90,7 +107,7 @@ public:
     void LogCivKnowledge() const;
     // XP2 declaration 0x20039c0
     // DWARF: const GameCore::AI::CivKnowledge::CityKnowledgeList & GetKnownCities() const;
-    const xp2::Type<"GameCore::AI::CivKnowledge::CityKnowledgeList"> & GetKnownCities() const;
+    const CityKnowledgeList & GetKnownCities() const;
     // XP2 declaration 0x2004220
     const GameCore::AI::ArmyKnowledge & GetArmyKnowledge(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x206dfa0
@@ -99,7 +116,7 @@ public:
     int GetTotalHostileArmiesOfType(GameCore::UnitTypes eUnitType) const;
     // XP2 declaration 0x2167530
     // DWARF: const GameCore::AI::CivKnowledge::BarbarianKnowledgeList & GetKnownBarbCamps() const;
-    const xp2::Type<"GameCore::AI::CivKnowledge::BarbarianKnowledgeList"> & GetKnownBarbCamps() const;
+    const BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const GameCore::AI::CityKnowledge & GetKnownCity(unsigned int i) const;
     // XP2 declaration 0x21aca50
     GameCore::AI::WarKnowledge & EditWarKnowledge(GameCore::PlayerTypes opponent);
@@ -115,11 +132,11 @@ public:
     const Game::GlobalParameters* parameters{};
     std::vector<CityKnowledge> m_knownCities;  // 0x0
     std::array<ArmyKnowledge, 64> m_playerArmies;  // 0x18
-    xp2::Type<"GameCore::UnitIndexList<int>"> m_totalHostileArmiesOfType;  // 0x618
-    xp2::Type<"GameCore::AI::CivKnowledge::BarbarianKnowledgeList"> m_barbarians;  // 0x638
-    xp2::Type<"GameCore::AI::CivKnowledge::PlayerKnowledgeList"> m_playerKnowledge;  // 0x650
-    xp2::Type<"GameCore::AI::CivKnowledge::WarKnowledgeList"> m_warKnowledge;  // 0x668
-    xp2::Type<"GameCore::AI::TradeKnowledge"> m_tradeKnowledge;  // 0x680
+    GameCore::UnitIndexList<int> m_totalHostileArmiesOfType;  // 0x618
+    BarbarianKnowledgeList m_barbarians;  // 0x638
+    PlayerKnowledgeList m_playerKnowledge;  // 0x650
+    WarKnowledgeList m_warKnowledge;  // 0x668
+    GameCore::AI::TradeKnowledge m_tradeKnowledge;  // 0x680
     GameCore::PlayerTypes m_owner;  // 0x6e8
     std::vector<FixedPointT<8>> m_yieldAverage;  // 0x6f0
     std::vector<FixedPointT<8>> m_yieldError;  // 0x708

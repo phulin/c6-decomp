@@ -202,6 +202,10 @@ struct EraListeners {
 namespace GameCore::Game {
 
 struct Eras {
+    enum class EraScoreTypes : int;
+    enum class ThresholdShiftTypes : int;
+    using EraScores = eastl::vector<int>;
+
     Simulation::Initialization::Initializer& game;
     GreatPeople& people;
     Techs& technologies;
@@ -335,7 +339,7 @@ public:
     void LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments);
     // XP2 declaration 0x2998b70
     // DWARF: void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore);
-    void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, ::xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eScore);
+    void SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore);
     // XP2 declaration 0x299a620
     // DWARF: void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool, eastl::allocator> & vPreviousGoldenAges, const eastl::vector<bool, eastl::allocator> & vPreviousDarkAges);
     void LogGoldenAgesAndDarkAges(GameCore::EraTypes eEra, const eastl::vector<bool> & vPreviousGoldenAges, const eastl::vector<bool> & vPreviousDarkAges);
@@ -683,7 +687,7 @@ public:
     // XP2 declaration 0x299e170
     ~PlayerScores();
 private:
-    xp2::Type<"GameCore::Game::Eras::EraScores"> vEraScores;  // 0x0
+    GameCore::Game::Eras::EraScores vEraScores;  // 0x0
     int iEraScorePerTechBoost;  // 0x20
     int iEraScorePerCivicBoost;  // 0x24
     int iEraScorePerCurrentTech;  // 0x28

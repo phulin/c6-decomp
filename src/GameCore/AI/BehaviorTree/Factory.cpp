@@ -1517,7 +1517,7 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
 }
 
 // XP2 pending 0x26e19a0
-void Factory::InitializeData(xp2::Type<"GameCore::AI::BehaviorTree::Factory::FactoryNodeData"> & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag) {
+void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeData & data, GameCore::AI::BehaviorTree::NodeDefinition & definition, GameCore::AI::BehaviorTree::Blackboard & blackboard, const char * dataTag) {
     /* XP2 assembly
     0x26e19a0: push   rbp
     0x26e19a1: push   r15

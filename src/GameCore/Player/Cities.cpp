@@ -3,7 +3,7 @@
 namespace GameCore::Player {
 
 // XP2 pending 0x1fe2870
-xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator"> Cities::begin() const {
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::begin() const {
     /* XP2 assembly
     0x1fe2870: add    rdi,0xa0
     0x1fe2877: jmp    1f56590 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin() const@plt>
@@ -12,7 +12,7 @@ xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator"
 }
 
 // XP2 pending 0x1fe2880
-xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator"> Cities::end() const {
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::end() const {
     /* XP2 assembly
     0x1fe2880: add    rdi,0xa0
     0x1fe2887: jmp    1f3a150 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end() const@plt>
@@ -21,7 +21,7 @@ xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator"
 }
 
 // XP2 pending 0x20a8cc0
-xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator"> Cities::begin() {
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::begin() {
     /* XP2 assembly
     0x20a8cc0: add    rdi,0xa0
     0x20a8cc7: jmp    1e46430 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::begin()@plt>
@@ -30,7 +30,7 @@ xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator"> Citi
 }
 
 // XP2 pending 0x20a8cd0
-xp2::Type<"RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator"> Cities::end() {
+RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::end() {
     /* XP2 assembly
     0x20a8cd0: add    rdi,0xa0
     0x20a8cd7: jmp    1f23e70 <RecycledIDContainer<GameCore::City::Instance, 8u, 16u>::end()@plt>

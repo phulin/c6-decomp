@@ -1,10 +1,12 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::Pathfinder {
 
 class Instance {
+    using WorkingNodeStack = ::Types::Vector<WorkingNode*, ::Types::LinearAlloc::Default<1, 0>>;
 public:
     // XP2 declaration 0x2a50500
     // XP2 declaration 0x2a50570
@@ -39,7 +41,7 @@ private:
     GameCore::Pathfinder::WorkingNode * m_pOpenTail;  // 0x148
     GameCore::Pathfinder::WorkingNode * m_pClosed;  // 0x150
     GameCore::Pathfinder::WorkingNode * m_pBest;  // 0x158
-    xp2::Type<"GameCore::Pathfinder::Instance::WorkingNodeStack"> m_kStack;  // 0x160
+    WorkingNodeStack m_kStack;  // 0x160
     GameCore::Pathfinder::WorkingNode ** m_ppaaNodes;  // 0x178
     Platform::CriticalSection m_kLock;  // 0x180
     void * m_pScratchPtr1;  // 0x1c0

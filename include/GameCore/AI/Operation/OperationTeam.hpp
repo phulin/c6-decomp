@@ -14,15 +14,18 @@ namespace GameCore::AI::Operation {
 // Linux XP2 RVA 0x21676d0 (implicit copy constructor)
 class OperationTeam {
 public:
+    using iterator = unsigned int*;
+    using const_iterator = const unsigned int*;
+
     class FormationPairs;
     // XP2 declaration 0x214f360
     const GameCore::PlotCoord & GetOpPosition(GameCore::AI::Operation::OPERATION_POINTS point) const;
     // XP2 declaration 0x214f370
     // DWARF: GameCore::AI::Operation::OperationTeam::const_iterator begin() const;
-    xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> begin() const;
+    const_iterator begin() const;
     // XP2 declaration 0x214f380
     // DWARF: GameCore::AI::Operation::OperationTeam::const_iterator end() const;
-    xp2::Type<"GameCore::AI::Operation::OperationTeam::const_iterator"> end() const;
+    const_iterator end() const;
     void Initialize(GameCore::Player::Instance * player, const GameCore::AI::Operation::TeamDefinition & def);
     // XP2 declaration 0x215cd50
     // DWARF: AutoVariableString toString() const;
@@ -71,10 +74,10 @@ public:
     bool MeetsMinimumRequirements() const;
     // XP2 declaration 0x26d7660
     // DWARF: GameCore::AI::Operation::OperationTeam::iterator begin();
-    xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x26d7670
     // DWARF: GameCore::AI::Operation::OperationTeam::iterator end();
-    xp2::Type<"GameCore::AI::Operation::OperationTeam::iterator"> end();
+    iterator end();
     // XP2 declaration 0x26d8160
     void AddEndangeredUnit(GameCore::IDType unitId);
     bool HasEnemiesInArea() const;

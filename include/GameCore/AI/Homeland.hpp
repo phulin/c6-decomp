@@ -4,12 +4,17 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
+#include "GameCore/AI/MoveList.hpp"
+#include "GameCore/AI/HomelandAiControlCallbacks.hpp"
+#include "GameCore/AI/HomelandUnit.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
 class Homeland {
+    using OrderList = ::Types::Vector<HomelandUnit, ::Types::LinearAlloc::Default<1, 0>>;
     // XP2 declaration 0x2134880
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x2134910
@@ -102,15 +107,15 @@ private:
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
     ::FAutoVariable<unsigned int, GameCore::AI::Homeland> m_controlId;  // 0xa8
-    xp2::Type<"GameCore::AI::HomelandAiControlCallbacks"> m_callbacks;  // 0xc0
+    GameCore::AI::HomelandAiControlCallbacks m_callbacks{this};  // 0xc0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_priority;  // 0xd0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Homeland> m_additionalPriority;  // 0xe8
     GameCore::Message::Handle m_turnActivatedSignal;  // 0x100
     GameCore::Message::Handle m_turnSignal;  // 0x110
     GameCore::Message::Handle m_turnEndSignal;  // 0x120
     GameCore::IdList m_CurrentTurnUnits;  // 0x130
-    xp2::Type<"GameCore::AI::Homeland::OrderList"> m_currentMoves;  // 0x148
-    xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>"> m_prioritizedMoves;  // 0x160
+    OrderList m_currentMoves;  // 0x148
+    FAutoVariable<MoveList, Homeland> m_prioritizedMoves;  // 0x160
     static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };
 

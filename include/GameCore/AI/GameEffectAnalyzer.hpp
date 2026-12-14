@@ -1,6 +1,8 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/GameRequirementSetAnalyzer.hpp"
+#include <unordered_map>
 
 namespace GameCore::AI {
 
@@ -15,10 +17,10 @@ public:
     // XP2 declaration 0x20e7f70
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);
 private:
-    xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameEffectAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameEffectAnalysis *> > >"> m_effectAnalyzers;  // 0x0
-    xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameCollectionAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameCollectionAnalysis *> > >"> m_collectionAnalyzers;  // 0x48
-    xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementAnalysis *> > >"> m_requirementAnalyzers;  // 0x90
-    xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementSetAnalyzer, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementSetAnalyzer> > >"> m_requirementSetAnalyzers;  // 0xd8
+    std::unordered_map<unsigned int, GameEffectAnalysis*> m_effectAnalyzers;  // 0x0
+    std::unordered_map<unsigned int, GameCollectionAnalysis*> m_collectionAnalyzers;  // 0x48
+    std::unordered_map<unsigned int, GameRequirementAnalysis*> m_requirementAnalyzers;  // 0x90
+    std::unordered_map<unsigned int, GameRequirementSetAnalyzer> m_requirementSetAnalyzers;  // 0xd8
 };
 
 } // namespace GameCore::AI

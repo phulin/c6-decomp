@@ -92,6 +92,10 @@ void ReleaseBuildQueue(GameCore::City::BuildQueue&);
 namespace GameEffects {
 
 struct PlotYields {
+private:
+    using Handle = std::uint32_t;
+
+public:
     explicit PlotYields(ModifierSystem*);
     std::function<void(const GameEffects::Objects::ModifierObject&, Simulation::Modifiers::ObjectTypeId)> unsupported_interface{};
     const std::vector<Simulation::FoundCity::PlotYieldEffect>& GetCollection(const GameCore::City::Placement&) const;
@@ -104,8 +108,7 @@ public:
     // XP2 declaration 0x23f1810
     void Destruct();
     // XP2 declaration 0x23f1b40
-    // DWARF: GameEffects::ModifierReferenceList GetModifiers(GameEffects::PlotYields::Handle handle);
-    GameEffects::ModifierReferenceList GetModifiers(::xp2::Type<"GameEffects::PlotYields::Handle"> handle);
+    GameEffects::ModifierReferenceList GetModifiers(Handle handle);
 };
 
 } // namespace GameEffects
@@ -126,6 +129,7 @@ struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInt
         Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface,
         Simulation::Modifiers::Events::CityInterface, Simulation::FoundCity::PlotYieldInterface {
     PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement);
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     [[nodiscard]] bool IsTemporary() const;
     [[nodiscard]] bool IsFixedLocation() const;
     bool Equal(const ModifierObject&) const override;
@@ -155,9 +159,6 @@ struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInt
     GameEffects::PlotYieldData data{};
 
 public:
-    using ModifierObject::GetTypeId;
-    // XP2 declaration 0x23ede20
-    Simulation::Modifiers::ObjectTypeId GetTypeId(::xp2::NativeCall) const;
     // XP2 declaration 0x23ede40
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

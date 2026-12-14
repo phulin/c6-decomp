@@ -3,7 +3,7 @@
 namespace GameCore::WorldBuilder::Player {
 
 // XP2 pending 0x2d6da90
-CommandSetStartPos::CommandSetStartPos(int iPlot, const GameCore::Map::StartPosInfo & kInfo) {
+CommandSetStartPos::CommandSetStartPos(int iPlot, const GameCore::Map::StartPosInfo & kInfo) : m_StartPosInfo(kInfo) {
     /* XP2 assembly
     0x2d6da90: push   rbp
     0x2d6da91: push   r14
@@ -28,7 +28,7 @@ CommandSetStartPos::CommandSetStartPos(int iPlot, const GameCore::Map::StartPosI
 }
 
 // XP2 pending 0x2d6dad0
-CommandSetStartPos::CommandSetStartPos(const GameCore::PlotCoord & rLoc, const GameCore::Map::StartPosInfo & kInfo) {
+CommandSetStartPos::CommandSetStartPos(const GameCore::PlotCoord & rLoc, const GameCore::Map::StartPosInfo & kInfo) : m_StartPosInfo(kInfo) {
     /* XP2 assembly
     0x2d6dad0: push   r15
     0x2d6dad2: push   r14

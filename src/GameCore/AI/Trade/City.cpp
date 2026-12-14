@@ -30,7 +30,7 @@ GameCore::AI::Trade::City & City::operator=(const GameCore::AI::Trade::City &) {
 }
 
 // XP2 pending 0x20f3740
-xp2::Type<"GameCore::AI::Trade::City::const_iterator"> City::begin() const {
+GameCore::AI::Trade::City::const_iterator City::begin() const {
     /* XP2 assembly
     0x20f3740: add    rdi,0x10
     0x20f3744: jmp    1ef9620 <Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -39,7 +39,7 @@ xp2::Type<"GameCore::AI::Trade::City::const_iterator"> City::begin() const {
 }
 
 // XP2 pending 0x20f3750
-xp2::Type<"GameCore::AI::Trade::City::const_iterator"> City::end() const {
+GameCore::AI::Trade::City::const_iterator City::end() const {
     /* XP2 assembly
     0x20f3750: add    rdi,0x10
     0x20f3754: jmp    1eab510 <Types::Vector<GameCore::AI::Trade::CityTradeConnection, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>

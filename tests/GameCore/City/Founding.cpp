@@ -975,9 +975,9 @@ void test_founding_names() {
 void test_placement() {
     {
         Fixture xy;
-        GameCore::City::Placement::PlacementParameters placement;
+        GameCore::City::Placement::Parameters placement;
         check(placement.m_kWhere == PlotCoord::Default(), "invalid default placement");
-        placement = GameCore::City::Placement::PlacementParameters(second);
+        placement = GameCore::City::Placement::Parameters(second);
         auto* city = xy.w.Create(0, {}, center.x, center.y, &placement);
         check(city && city->GetLocation() == center && placement.m_kWhere == second &&
               city->IsKindOf(0) && city->IsFinalKindOf(0) &&
@@ -1687,6 +1687,12 @@ void test_yield_interfaces() {
     const auto handle = world.AddPlotYields(p, first_city, 2);
     auto subject = world.yield_effects.front().object;
     auto& object = *subject;
+    static_assert(sizeof(Modifiers::ObjectTypeId) == sizeof(GameEffects::ModifierObjectTypeId));
+    const GameEffects::Objects::ModifierObject& modifier = object;
+    check(modifier.GetTypeId().bytes == std::array<std::uint8_t, 16>{
+              0xa4, 0xe7, 0x0c, 0xd3, 0x94, 0xd0, 0x03, 0x40,
+              0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7},
+          "plot yield object reports its GUID through the modifier interface");
     check(handle == 1 && object.GetGame() == &f.game && object.EditGame() == &f.game &&
           &object.EditPlotYields() == world.GetPlotYields(handle) &&
           &object.GetPlotYields() == &object.EditPlotYields() && object.GetPlot() == &p &&

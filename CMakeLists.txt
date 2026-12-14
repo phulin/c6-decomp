@@ -254,6 +254,7 @@ if(C6_CHECKS)
     c6_check(movement_operations GameCore/Unit/Operations/Movement)
     c6_check(npc GameCore/Barbarian/Manager)
     c6_check(operation_teams GameCore/AI/Operation/Operation)
+    target_sources(check_operation_teams PRIVATE tests/GameCore/AI/CityTradeInfo.cpp tests/GameCore/AI/TradeKnowledge.cpp)
     c6_check(operation_team_tick GameCore/AI/Operation/OperationTeam)
     c6_check(owner_effects GameEffects/Effects/Owner)
     target_sources(check_owner_effects PRIVATE

@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x206d490
-xp2::Type<"GameCore::AI::ActionEvalVector::iterator"> ActionEvalVector::begin() {
+GameCore::AI::ActionEvalVector::iterator ActionEvalVector::begin() {
     /* XP2 assembly
     0x206d490: add    rdi,0x28
     0x206d494: jmp    1e3ca80 <Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >::begin()@plt>
@@ -12,7 +12,7 @@ xp2::Type<"GameCore::AI::ActionEvalVector::iterator"> ActionEvalVector::begin() 
 }
 
 // XP2 pending 0x206d4a0
-xp2::Type<"GameCore::AI::ActionEvalVector::iterator"> ActionEvalVector::end() {
+GameCore::AI::ActionEvalVector::iterator ActionEvalVector::end() {
     /* XP2 assembly
     0x206d4a0: add    rdi,0x28
     0x206d4a4: jmp    1f15da0 <Types::Vector<GameCore::AI::DiplomaticActionHandler, Types::LinearAlloc::DefaultInline<GameCore::AI::DiplomaticActionHandler, 64u, 1u, 0u> >::end()@plt>

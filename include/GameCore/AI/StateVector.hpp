@@ -1,19 +1,31 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
+
+namespace Types::LinearAlloc {
+template<>
+struct DefaultInlineStatic<GameCore::AI::DiplomaticState, 64, Platform::StaticHeapAllocator<1, 0>> {
+private:
+    // XP2 DWARF member 0x006ab36e includes the inline allocation alignment allowance.
+    unsigned char m_aInlineBuffer[12816];
+};
+} // namespace Types::LinearAlloc
 
 namespace GameCore::AI {
 
 // Native base: public Platform::Job
 class StateVector {
+    using DiploStateVector = ::Types::InlineVector<DiplomaticState, 64>;
+    using iterator = DiploStateVector::iterator;
 public:
     // XP2 declaration 0x206c510
     // DWARF: GameCore::AI::StateVector::iterator begin();
-    xp2::Type<"GameCore::AI::StateVector::iterator"> begin();
+    iterator begin();
     // XP2 declaration 0x206c520
     // DWARF: GameCore::AI::StateVector::iterator end();
-    xp2::Type<"GameCore::AI::StateVector::iterator"> end();
+    iterator end();
     // XP2 declaration 0x206d450
     GameCore::AI::DiplomaticState & operator[](int i);
     // XP2 declaration 0x206d4b0
@@ -37,7 +49,7 @@ public:
     // XP2 declaration 0x20966b0
     virtual void Execute(const uint32_t nThreadID);
 private:
-    xp2::Type<"GameCore::AI::StateVector::DiploStateVector"> m_states;  // 0x28
+    DiploStateVector m_states;  // 0x28
     bool m_isUpdated;  // 0x3250
 };
 

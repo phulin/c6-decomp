@@ -8,6 +8,8 @@
 namespace GameCore {
 
 struct Stopwatch {
+    using TimerValueType = double;
+
     struct Timer {
         std::function<double()> peek;
         std::function<void(const Stopwatch&, const char*, double)> log;
@@ -54,10 +56,10 @@ public:
     static void SetLoggingDepth(int iDepth);
     // XP2 declaration 0x2d52600
     // DWARF: static GameCore::Stopwatch::TimerValueType PeekTimer();
-    static ::xp2::Type<"GameCore::Stopwatch::TimerValueType"> PeekTimer();
+    static TimerValueType PeekTimer();
     // XP2 declaration 0x2d52610
     // DWARF: static GameCore::Stopwatch::TimerValueType GetTimerDelta(double dFrom);
-    static ::xp2::Type<"GameCore::Stopwatch::TimerValueType"> GetTimerDelta(double dFrom);
+    static TimerValueType GetTimerDelta(double dFrom);
 };
 
 } // namespace GameCore

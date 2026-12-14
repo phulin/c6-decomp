@@ -24,7 +24,7 @@ void* GameHistoryManager::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c884e0
-GameHistoryManager::GameHistoryManager(const GameCore::Game::History::Manager & gameHistoryManager) {
+GameHistoryManager::GameHistoryManager(const GameCore::Game::History::Manager & gameHistoryManager) : m_GameHistoryManager(gameHistoryManager), m_uiRefCount(1) {
     /* XP2 assembly
     0x2c884e0: push   r14
     0x2c884e2: push   rbx

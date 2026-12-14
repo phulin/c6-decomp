@@ -3,6 +3,7 @@
 #include "GameCore/Interfaces/ScriptSystem.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "Lua/Table.hpp"
 
 #include <string>
 
@@ -88,7 +89,7 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, cons
 // XP2 declaration 0x2ce7b30
 bool CallAccumulator(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args, float & value);
 // XP2 declaration 0x2ce7bb0
-bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, xp2::Type<"GameCore::Interfaces::IScriptSystem1::EventTarget"> eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
+bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1 * pkScriptSystem, GameCore::Interfaces::IScriptSystem1::EventTarget eTarget, const char * szName, GameCore::Interfaces::IScriptSystemArgs1 * args);
 bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 bool GetPlotLocation(lua_State * L, Simulation::PlotCoord * pPlotLocation, int iParamIndex, int iExtraParameters, int * piNextParamIndex);
 // XP2 declaration 0x2ce7c40
@@ -108,7 +109,7 @@ GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iParamIndex);
 GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex);
 int GetNumberOrHash(lua_State * L, int iParamIndex);
 // XP2 declaration 0x2ce8360
-int GetNumberOrHash(xp2::Type<"Lua::Table::Field"> & kField);
+int GetNumberOrHash(::Lua::Table::Field & kField);
 bool GetNumberOrHashArray(lua_State * L, int iParamIndex, GameCore::Lua::Utility::NumberOrHashArray & kArray);
 // XP2 declaration 0x2ce84c0
 void TableToTypedVariantMap(lua_State * L, int iIndex, ::Data::TypedVariantMap * pkVariant);

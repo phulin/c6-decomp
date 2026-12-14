@@ -496,6 +496,7 @@ public:
     explicit Manager(Simulation::Deals::Context& context) : context_(context) { Initialize(); }
     void Initialize();
     void Uninitialize();
+    using ILogFile = GameCore::Interfaces::ILogFile1;
     using ParameterManager = GameCore::Definition::PropertyManager;
     [[nodiscard]] const ParameterManager& GetParameterManager() const;
     [[nodiscard]] static Simulation::Deals::Id GetItemValueType(const Simulation::Deals::Context&, Simulation::Deals::Id type, Simulation::Deals::Id subtype, Simulation::Deals::Id value);
@@ -552,7 +553,7 @@ public:
     static bool IsLoggingEnabledA();
     // XP2 declaration 0x2c75b60
     // DWARF: static GameCore::Diplomacy::Deal::Manager::ILogFile * GetLogFile();
-    static ::xp2::Type<"GameCore::Diplomacy::Deal::Manager::ILogFile"> * GetLogFile();
+    static ILogFile * GetLogFile();
 };
 
 } // namespace GameCore::Diplomacy::Deal

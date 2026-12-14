@@ -1,4 +1,5 @@
 #include "GameCore/AI/ReligiousManager.hpp"
+#include "GameCore/Player/Religion.hpp"
 
 namespace GameCore::AI {
 

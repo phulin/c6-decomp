@@ -2,14 +2,14 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "FixedPointT.hpp"
-#include <EASTL/vector.h>
-#include <vector>
+#include "Platform/Job.hpp"
+#include "Types/Vector.hpp"
 
 namespace GameCore::AI {
 
-// Native base: public Platform::Job
-class VictoryStrategy {
+class VictoryStrategy : public Platform::Job {
 public:
     // XP2 declaration 0x21279a0
     void BeginTurn();
@@ -26,11 +26,8 @@ public:
     // XP2 declaration 0x21d8620
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x21d87b0
     VictoryStrategy();
-    // XP2 declaration 0x21d8900
-    // XP2 declaration 0x21d8980
-    virtual ~VictoryStrategy();
+    ~VictoryStrategy() override;
     // XP2 declaration 0x21d89a0
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x21d89f0
@@ -50,23 +47,24 @@ private:
     void LogVictories(bool startedExclusive) const;
 public:
     // XP2 declaration 0x21d9960
-    virtual void Execute(const uint32_t nThreadID);
+    void Execute(const uint32_t nThreadID) override;
     // XP2 declaration 0x21d9e40
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21d9ea0
     bool IsPursuingStrategy(int iStrategyIndex) const;
 private:
+    friend struct StrategicLifetimeTest;
     static const int AI_VICTORY_STRATEGIES = 499488128;
     static const int MIN_TIME_IN_STRATEGY = 20;
-    xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0x28
-    eastl::vector<bool> m_pursuingStrategies;  // 0x30
-    eastl::vector<bool> m_forbiddenStrategies;  // 0x48
-    eastl::vector<bool> m_mustChangeState;  // 0x60
-    eastl::vector<bool> m_meetsExclusiveCondition;  // 0x78
-    std::vector<int> m_nextTurnChangeAllowed;  // 0x90
-    std::vector<int> m_extraStrategyConditions;  // 0xa8
-    std::vector<FixedPointT<8>> m_pseudoYieldPriorities;  // 0xc0
-    std::vector<FixedPointT<8>> m_yieldPriorities;  // 0xd8
+    GameCore::ParentPtr<GameCore::Player::Instance> m_player;  // 0x28
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> m_pursuingStrategies;  // 0x30
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> m_forbiddenStrategies;  // 0x48
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> m_mustChangeState;  // 0x60
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> m_meetsExclusiveCondition;  // 0x78
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_nextTurnChangeAllowed;  // 0x90
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> m_extraStrategyConditions;  // 0xa8
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_pseudoYieldPriorities;  // 0xc0
+    ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>> m_yieldPriorities;  // 0xd8
     bool m_isDone;  // 0xf0
 };
 

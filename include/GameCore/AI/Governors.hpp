@@ -4,6 +4,10 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/AI/GovernorAnalysis.hpp"
+#include "GameCore/AI/GovernorAnalyzer.hpp"
+#include "GameCore/AI/GovernorPromotionAnalysis.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "GameCore/AI/PlayerComponent.hpp"
 
 namespace GameCore::AI {
@@ -57,14 +61,14 @@ private:
     unsigned int ms_uiComponentIndex;
     static const unsigned int AI_GOVERNOR_LOGGING = 3225979038U;
     ::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
-    xp2::Type<"GameCore::ParentPtr<GameCore::Player::Instance>"> m_player;  // 0xa0
+    GameCore::ParentPtr<GameCore::Player::Instance> m_player;  // 0xa0
     GameCore::Message::Handle m_offTurnSignal;  // 0xa8
     GameCore::Message::Handle m_receivedContractSignal;  // 0xb8
     GameCore::Message::Handle m_startTurnSignal;  // 0xc8
-    xp2::Type<"GameCore::AI::GovernorAnalyzer"> m_governorAnalyzer;  // 0xd8
+    GovernorAnalyzer m_governorAnalyzer;  // 0xd8
     ::FAutoVariable<bool, GameCore::AI::Governors> m_doneOffTurn;  // 0x118
-    xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>"> m_governorAnalyzers;  // 0x130
-    xp2::Type<"FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>"> m_governorPromotionAnalyzers;  // 0x198
+    FAutoVariable<GovernorIndexList<GovernorAnalysis>, Governors> m_governorAnalyzers;  // 0x130
+    FAutoVariable<GovernorPromotionIndexList<GovernorPromotionAnalysis>, Governors> m_governorPromotionAnalyzers;  // 0x198
 };
 
 } // namespace GameCore::AI

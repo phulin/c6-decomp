@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Path/FixedBuffer.hpp"
+#include "Types/List.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/Lua/API.hpp"
 
@@ -8,6 +10,7 @@ namespace GameCore::Scripting {
 class Manager {
 public:
     class StateEntry;
+    using StatesList = ::Types::List<StateEntry, 1, 0>;
     // XP2 declaration 0x2d4d080
     Manager();
     // XP2 declaration 0x2d4d090
@@ -38,7 +41,7 @@ public:
     // XP2 declaration 0x2d4d630
     static GameCore::Scripting::Manager & GetInstance();
 private:
-    xp2::Type<"GameCore::Scripting::Manager::StatesList"> m_aLuaStates;  // 0x0
+    StatesList m_aLuaStates;  // 0x0
 };
 
 class Manager::StateEntry {
@@ -52,7 +55,7 @@ public:
     // XP2 declaration 0x2d4e190
     StateEntry(const Manager::StateEntry &);
 private:
-    xp2::Type<"Path::FixedBuffer"> m_szPath;  // 0x0
+    Path::FixedBuffer m_szPath;  // 0x0
     lua_State * m_pkState;  // 0x420
 };
 

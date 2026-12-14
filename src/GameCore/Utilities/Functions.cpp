@@ -5,7 +5,7 @@
 namespace GameCore::Utilities {
 
 // XP2 pending 0x2165f30
-int LoadSortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
+template<> int LoadSortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName) {
     /* XP2 assembly
     0x2165f30: push   rbp
     0x2165f31: push   r15
@@ -171,7 +171,7 @@ int LoadSortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, co
 }
 
 // XP2 pending 0x2166120
-int ModifySortedList(std::vector<GameCore::AI::Operation::OperationDef> & list, const char * listName, xp2::Specialization<"::Types::Vector<GameCore::AI::Operation::OperationDef, ::Types::LinearAlloc::Default<1, 0> >, GameCore::AI::Operation::OperationsListReader">) {
+template<> int ModifySortedList<OperationList, GameCore::AI::Operation::OperationsListReader>(OperationList& list, const char* listName) {
     /* XP2 assembly
     0x2166120: push   rbp
     0x2166121: push   r15
@@ -342,7 +342,7 @@ Hash MakeHash(const char* name) {
 }
 
 // XP2 pending 0x2d577e0
-unsigned int MakeHash(const xp2::Type<"char16"> * pszString) {
+unsigned int MakeHash(const char16_t* pszString) {
     /* XP2 assembly
     0x2d577e0: push   rbx
     0x2d577e1: mov    rbx,rdi

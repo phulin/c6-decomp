@@ -9898,7 +9898,7 @@ void Contract::InitArchive() {
 }
 
 // XP2 pending 0x2018bd0
-const char * Contract::GetStatusString(::xp2::Type<"GameCore::AI::Control::Contract::ContractProgress"> progress) const {
+const char * Contract::GetStatusString(ContractProgress progress) const {
     /* XP2 assembly
     0x2018bd0: movsxd rax,esi
     0x2018bd3: lea    rcx,[rip+0x19ed3e6]        # 3a05fc0 <GameCore::AI::Control::progressNames>
@@ -12235,7 +12235,7 @@ bool Economic::CanPurchasePlot(const GameCore::PlotCoord & location) const {
 }
 
 // XP2 pending 0x20a5850
-bool Economic::CanAfford(GameCore::FixedPoint cost, ::xp2::Type<"GameCore::AI::Economic::SAVINGS_TYPE"> savings, GameCore::FixedPoint maxSlushFundPercentage) const {
+bool Economic::CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings, GameCore::FixedPoint maxSlushFundPercentage) const {
     /* XP2 assembly
     0x20a5850: push   rbp
     0x20a5851: push   r15
@@ -12303,7 +12303,7 @@ bool Economic::CanAfford(GameCore::FixedPoint cost, ::xp2::Type<"GameCore::AI::E
 }
 
 // XP2 pending 0x20a5920
-void Economic::Spend(GameCore::FixedPoint cost, ::xp2::Type<"GameCore::AI::Economic::SAVINGS_TYPE"> savings) {
+void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {
     /* XP2 assembly
     0x20a5920: push   rbp
     0x20a5921: push   r15

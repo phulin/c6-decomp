@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x1fcca10	GameCore::Definition::DefinitionReferenceCollection::At	tests/Templates.cpp collections	implemented	Non-owning pointers.
-0x1fcda00	Simulation::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x1fcda00	GameCore::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
 0x1fd02b0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd0350	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd03f0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -4189,7 +4189,7 @@ rva	implementation	test	status	limits
 0x2421880	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2421f00	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2423d80	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x24249e0	Simulation::TPlotCoord2::operator Scalar*	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x24249e0	GameCore::TPlotCoord2::operator Scalar*	tests/Templates.cpp numeric	implemented	Scalar layout.
 0x2424b30	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2424be0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2424ca0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -6836,12 +6836,12 @@ rva	implementation	test	status	limits
 0x2c9f1b0	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c9f280	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2c9f330	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2ca81a0	Simulation::TPlotCoord2::operator Scalar*	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x2ca81a0	GameCore::TPlotCoord2::operator Scalar*	tests/Templates.cpp numeric	implemented	Scalar layout.
 0x2cc9b80	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
-0x2cfbc20	Simulation::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
-0x2cfbe10	Simulation::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
-0x2cfbe60	Simulation::TPlotCoord2::operator=	tests/Templates.cpp numeric	implemented	Scalar layout.
-0x2cfc510	Simulation::TPlotCoord2::operator==	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x2cfbc20	GameCore::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x2cfbe10	GameCore::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x2cfbe60	GameCore::TPlotCoord2::operator=	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x2cfc510	GameCore::TPlotCoord2::operator==	tests/Templates.cpp numeric	implemented	Scalar layout.
 0x2d0cb60	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2d0cc40	GameCore::Definition::DefinitionCollection::begin	tests/Templates.cpp collections	implemented	Logical owning sequence.
 0x2d0cc50	GameCore::Definition::DefinitionCollection::end	tests/Templates.cpp collections	implemented	Logical owning sequence.

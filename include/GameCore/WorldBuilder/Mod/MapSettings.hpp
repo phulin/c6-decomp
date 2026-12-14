@@ -7,7 +7,6 @@ namespace GameCore::WorldBuilder::Mod {
 
 class MapSettings : public GameCore::WorldBuilder::Mod::CommonData {
 public:
-    // XP2 declaration 0x2d67590
     MapSettings();
     // XP2 declaration 0x2d675f0
     void SetID(const char * pszID);
@@ -17,7 +16,6 @@ public:
     void SetDescription(const char * pszDescription);
     // XP2 declaration 0x2d67620
     void Clear();
-    // XP2 declaration 0x2d68330
     ~MapSettings();
     // XP2 declaration 0x2d69b40
     const String::BasicU8 & GetName() const;

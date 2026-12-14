@@ -24,7 +24,7 @@ void* PlayerGovernors::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c8f6b0
-PlayerGovernors::PlayerGovernors(const GameCore::Player::Governors & governors) {
+PlayerGovernors::PlayerGovernors(const GameCore::Player::Governors & governors) : m_uiRefCount(1), m_Governors(governors) {
     /* XP2 assembly
     0x2c8f6b0: push   r14
     0x2c8f6b2: push   rbx

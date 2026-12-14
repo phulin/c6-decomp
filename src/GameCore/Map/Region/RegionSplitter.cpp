@@ -847,7 +847,7 @@ void Chokepoint::Destruct() {
 }
 
 // XP2 pending 0x2127a30
-::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> Container::begin() const {
+Container::const_iterator Container::begin() const {
     /* XP2 assembly
     0x2127a30: add    rdi,0x8
     0x2127a34: jmp    1f8d100 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin() const@plt>
@@ -856,7 +856,7 @@ void Chokepoint::Destruct() {
 }
 
 // XP2 pending 0x2127a40
-::xp2::Type<"GameCore::Map::Region::Container::const_iterator"> Container::end() const {
+Container::const_iterator Container::end() const {
     /* XP2 assembly
     0x2127a40: add    rdi,0x8
     0x2127a44: jmp    1ebee50 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End() const@plt>
@@ -865,7 +865,7 @@ void Chokepoint::Destruct() {
 }
 
 // XP2 pending 0x2d06470
-::xp2::Type<"GameCore::Map::Region::Container::iterator"> Container::begin() {
+Container::iterator Container::begin() {
     /* XP2 assembly
     0x2d06470: add    rdi,0x8
     0x2d06474: jmp    1ee0cd0 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin()@plt>
@@ -874,7 +874,7 @@ void Chokepoint::Destruct() {
 }
 
 // XP2 pending 0x2d06480
-::xp2::Type<"GameCore::Map::Region::Container::iterator"> Container::end() {
+Container::iterator Container::end() {
     /* XP2 assembly
     0x2d06480: add    rdi,0x8
     0x2d06484: jmp    1f5db30 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End()@plt>
@@ -898,7 +898,7 @@ void Container::Destruct() {
 }
 
 // XP2 pending 0x2127e90
-::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> Instance::begin() const {
+Instance::const_iterator Instance::begin() const {
     /* XP2 assembly
     0x2127e90: add    rdi,0x10
     0x2127e94: jmp    1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
@@ -907,7 +907,7 @@ void Container::Destruct() {
 }
 
 // XP2 pending 0x2127ea0
-::xp2::Type<"GameCore::Map::Region::Instance::const_iterator"> Instance::end() const {
+Instance::const_iterator Instance::end() const {
     /* XP2 assembly
     0x2127ea0: add    rdi,0x10
     0x2127ea4: jmp    1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>

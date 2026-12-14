@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/Mod/LocalizationPairs.hpp"
 
 namespace GameCore::WorldBuilder::Mod {
 
@@ -28,7 +29,7 @@ public:
     LocalizationLanguageTable(GameCore::WorldBuilder::Mod::LocalizationLanguageTable &&);
 private:
     String::BasicU8 m_szLocale;  // 0x0
-    xp2::Type<"GameCore::WorldBuilder::Mod::LocalizationPairs"> m_kStrings;  // 0x8
+    GameCore::WorldBuilder::Mod::LocalizationPairs m_kStrings;  // 0x8
 };
 
 } // namespace GameCore::WorldBuilder::Mod

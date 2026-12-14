@@ -35,6 +35,7 @@
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Definition/BehaviorTree.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -42,6 +43,8 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include <source_location>
+
+namespace Simulation::Test { void CheckTradeKnowledge(GameCore::Definition::Repository&); }
 
 namespace {
 using namespace GameCore::AI::Operation;
@@ -426,6 +429,9 @@ int main() {
     Assignment(player, unit);
     world.game.grants = &world.grants;
     world.config.slots[0].level = Simulation::Initialization::barbarian;
+    Simulation::Test::DefinitionContext definitions;
+    definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Simulation::Test::CheckTradeKnowledge(*definitions.context.m_pkDefinitions);
     GameCore::AI::Targets targets;
     player.external_targets = &targets;
     Startup(world, player, targets);

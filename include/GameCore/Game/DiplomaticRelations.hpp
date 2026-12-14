@@ -23,7 +23,7 @@ namespace GameCore::Map::Player::Visibility { struct Manager; }
 
 namespace GameCore::Rules::Diplomacy {
 
-struct Instance final : Simulation::Components::Component {
+struct Instance final : Simulation::Components::Rule {
     Instance();
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Diplomacy::Id last_read_version;
@@ -33,6 +33,7 @@ struct Instance final : Simulation::Components::Component {
 
     void Initialize() override;
     void InitializePostLoad() override;
+    void Uninitialize() override;
     [[nodiscard]] bool AlliesShareVisibility() const;
     [[nodiscard]] Simulation::Diplomacy::Int GetWorldCongressTurnsBetweenSessions() const;
     [[nodiscard]] Simulation::Diplomacy::Int GetWorldCongressTurnsBetweenSpecialSessions() const;
@@ -46,9 +47,6 @@ public:
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be26f0
     void Write(Serialization::OStream & stream);
-    using Simulation::Components::Component::Uninitialize;
-    // XP2 declaration 0x2be2720
-    void Uninitialize(::xp2::NativeCall);
     // XP2 declaration 0x2be2b60
     void Destruct();
     // XP2 declaration 0x2be2b80

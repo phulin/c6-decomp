@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/ParentPtr.hpp"
 #include "XP2/Types.hpp"
 #include <vector>
 
@@ -29,7 +30,7 @@ public:
     // XP2 declaration 0x2c3bf40
     GameCore::Unit::GreatPerson & operator=(GameCore::Unit::GreatPerson &&);
 private:
-    xp2::Type<"GameCore::ParentPtr<GameCore::Unit::Instance>"> m_pUnit;  // 0x0
+    GameCore::ParentPtr<GameCore::Unit::Instance> m_pUnit;  // 0x0
     GameCore::GreatPersonIndividualTypes m_eIndividual;  // 0x8
     GameCore::GreatPersonClassTypes m_eClass;  // 0xc
     int m_iActionCharges;  // 0x10

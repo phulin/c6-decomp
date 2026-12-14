@@ -1,14 +1,17 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/WorldBuilder/ChangedObjects.hpp"
+
+#include <unordered_map>
 
 namespace GameCore::WorldBuilder::Configuration {
 
 class Manager {
+    using ValueHandlerMap = std::unordered_map<unsigned int, GameCore::WorldBuilder::ValueChangeHandler*>;
+
 public:
-    // XP2 declaration 0x2d5d870
     Manager();
-    // XP2 declaration 0x2d5d8a0
     ~Manager();
     // XP2 declaration 0x2d5d8c0
     void Initialize();
@@ -36,8 +39,8 @@ public:
     // XP2 declaration 0x2d5dc60
     static GameCore::WorldBuilder::Configuration::Manager & GetInstance();
 private:
-    xp2::Type<"GameCore::WorldBuilder::Configuration::Manager::ValueHandlerMap"> m_kValueHandlers;  // 0x0
-    xp2::Type<"GameCore::WorldBuilder::ChangedObjects"> m_kChangedObjects;  // 0x48
+    ValueHandlerMap m_kValueHandlers;  // 0x0
+    GameCore::WorldBuilder::ChangedObjects m_kChangedObjects;  // 0x48
 };
 
 } // namespace GameCore::WorldBuilder::Configuration

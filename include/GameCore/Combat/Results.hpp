@@ -7,6 +7,7 @@
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
 
+#include <EASTL/vector.h>
 #include <array>
 
 namespace Simulation::DistrictConstruction { struct World; }
@@ -91,15 +92,19 @@ private:
     std::uint16_t flags;
 
 public:
+    enum PreviewTextType {
+        TERRAIN, MODIFIER, PROMOTION, OPPONENT, ASSIST,
+        HEALTH, DEFENSES, INTERCEPTOR, ANTI_AIR, RESOURCES
+    };
     class PreviewText;
     // XP2 declaration 0x2168350
     void Destruct();
     // XP2 declaration 0x26acd50
     // DWARF: void AddPreviewText(GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
-    void AddPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str);
+    void AddPreviewText(Member::PreviewTextType eType, const Localization::String & str);
     // XP2 declaration 0x26acdf0
     // DWARF: GameCore::Combat::Member::PreviewText * FindPreviewText(GameCore::Combat::Member::PreviewTextType eType);
-    ::xp2::Type<"GameCore::Combat::Member::PreviewText"> * FindPreviewText(::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType);
+    Member::PreviewText * FindPreviewText(Member::PreviewTextType eType);
     // XP2 declaration 0x28e27e0
     // DWARF: void Write(Data::TypedVariantMap & kTo);
     void Write(::Data::TypedVariantMap & kTo);
@@ -216,7 +221,7 @@ public:
     void Destruct();
     // XP2 declaration 0x26acd10
     // DWARF: void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, GameCore::Combat::Member::PreviewTextType eType, const Localization::String & str);
-    void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, ::xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType, const Localization::String & str);
+    void AddPreviewText(GameCore::Combat::CombatMemberTypes memberType, Member::PreviewTextType eType, const Localization::String & str);
     // XP2 declaration 0x28e0480
     void SetWMDType(GameCore::WMDTypes eWMD);
     // XP2 declaration 0x28e0510
@@ -245,18 +250,20 @@ public:
 
 class Member::PreviewText {
 public:
+    using StringArray = eastl::vector<Localization::String>;
+
     // XP2 declaration 0x21683e0
     ~PreviewText();
     // XP2 declaration 0x26aceb0
     // DWARF: PreviewText(GameCore::Combat::Member::PreviewTextType eTypeIn);
-    PreviewText(xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eTypeIn);
+    PreviewText(PreviewTextType eTypeIn);
     // XP2 declaration 0x26ad350
     PreviewText(const Member::PreviewText &);
     // XP2 declaration 0x28e40a0
     Member::PreviewText & Assign(const Member::PreviewText &);
 private:
-    xp2::Type<"GameCore::Combat::Member::PreviewTextType"> eType;  // 0x0
-    xp2::Type<"GameCore::Combat::Member::PreviewText::StringArray"> aTextStrings;  // 0x8
+    PreviewTextType eType;  // 0x0
+    StringArray aTextStrings;  // 0x8
 };
 
 } // namespace GameCore::Combat

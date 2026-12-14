@@ -1883,7 +1883,7 @@ void Eras::LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::Hi
 }
 
 // XP2 pending 0x2998b70
-void Eras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, ::xp2::Type<"GameCore::Game::Eras::EraScoreTypes"> eScore) {
+void Eras::SendQuestRecordedNotification(GameCore::PlayerTypes ePlayer, Localization::String szEra, GameCore::Game::Eras::EraScoreTypes eScore) {
     /* XP2 assembly
     0x2998b70: push   rbp
     0x2998b71: push   r14

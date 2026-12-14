@@ -2,11 +2,8 @@
 
 // XP2 test 0x2d414b0 Manager::GetPlayerManager
 // XP2 test 0x2d41710 Manager::GetUnitManager
-// XP2 test 0x2d41970 Manager::GetCityManager
 // XP2 test 0x2d41bd0 Manager::GetMapManager
-// XP2 test 0x2d41e30 Manager::GetModManager
 // XP2 test 0x2d42090 Manager::GetConfigurationManager
-// XP2 test 0x2d420a0 Manager::GetCommandManager
 // XP2 test 0x2d420b0 Manager::ClearVisibilityPreviewPlayer
 // XP2 test 0x2d5e0e0 Manager::Initialize
 // XP2 test 0x2d5e160 Manager::SetID

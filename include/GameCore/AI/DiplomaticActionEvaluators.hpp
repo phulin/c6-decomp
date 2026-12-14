@@ -25,75 +25,9 @@ public:
     // XP2 declaration 0x2085750
     GameCore::FixedPoint EvaluateDeal(GameCore::AI::DiplomaticActions action, const GameCore::Player::Instance & a, const GameCore::Player::Instance & b, int & extra, unsigned int & secondExtra, GameCore::AI::DealDirection direction) const;
 private:
-    // XP2 declaration 0x208c880
-    // DWARF: void Associate<GameCore::AI::DiplomaticEmbassyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DiplomaticEmbassyEvaluator">);
-    // XP2 declaration 0x208c9a0
-    // DWARF: void Associate<GameCore::AI::DemandTributeEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DemandTributeEvaluator">);
-    // XP2 declaration 0x208cac0
-    // DWARF: void Associate<GameCore::AI::OpenBordersEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::OpenBordersEvaluator">);
-    // XP2 declaration 0x208cbe0
-    // DWARF: void Associate<GameCore::AI::DefensivePactEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DefensivePactEvaluator">);
-    // XP2 declaration 0x208cd00
-    // DWARF: void Associate<GameCore::AI::JointWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::JointWarEvaluator">);
-    // XP2 declaration 0x208ce20
-    // DWARF: void Associate<GameCore::AI::ThirdPartyWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ThirdPartyWarEvaluator">);
-    // XP2 declaration 0x208cf40
-    // DWARF: void Associate<GameCore::AI::ResearchAgreementEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ResearchAgreementEvaluator">);
-    // XP2 declaration 0x208d060
-    // DWARF: void Associate<GameCore::AI::RequestAssistanceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::RequestAssistanceEvaluator">);
-    // XP2 declaration 0x208d180
-    // DWARF: void Associate<GameCore::AI::DefaultDiplomaticActionEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DefaultDiplomaticActionEvaluator">);
-    // XP2 declaration 0x208d2a0
-    // DWARF: void AssociateWithWarType<GameCore::AI::SurpriseWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals);
-    void AssociateWithWarType(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::SurpriseWarEvaluator">);
-    // XP2 declaration 0x208d3c0
-    // DWARF: void AssociateWithWarType<GameCore::AI::DeclareWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals);
-    void AssociateWithWarType(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DeclareWarEvaluator">);
-    // XP2 declaration 0x208d4e0
-    // DWARF: void Associate<GameCore::AI::ProposePeaceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposePeaceEvaluator">);
-    // XP2 declaration 0x208d600
-    // DWARF: void Associate<GameCore::AI::DiplomaticDelegationEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DiplomaticDelegationEvaluator">);
-    // XP2 declaration 0x208d720
-    // DWARF: void Associate<GameCore::AI::MakeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::MakeAllianceEvaluator">);
-    // XP2 declaration 0x208d840
-    // DWARF: void Associate<GameCore::AI::DeclareFriendEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::DeclareFriendEvaluator">);
-    // XP2 declaration 0x208d960
-    // DWARF: void Associate<GameCore::AI::ProposeDealEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposeDealEvaluator">);
-    // XP2 declaration 0x208da80
-    // DWARF: void AssociateWithAllianceType<GameCore::AI::ProposeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals);
-    void AssociateWithAllianceType(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::ProposeAllianceEvaluator">);
-    // XP2 declaration 0x208dbb0
-    // DWARF: void Associate<GameCore::AI::KeepPromiseDontSpyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontSpyEvaluator">);
-    // XP2 declaration 0x208dcd0
-    // DWARF: void Associate<GameCore::AI::KeepPromiseDontConvertEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontConvertEvaluator">);
-    // XP2 declaration 0x208ddf0
-    // DWARF: void Associate<GameCore::AI::KeepPromiseDontDigArtifactsEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontDigArtifactsEvaluator">);
-    // XP2 declaration 0x208df10
-    // DWARF: void Associate<GameCore::AI::KeepPromiseDontSettleTooNearEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::KeepPromiseDontSettleTooNearEvaluator">);
-    // XP2 declaration 0x208e030
-    // DWARF: void Associate<GameCore::AI::GrantInfluenceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::GrantInfluenceEvaluator">);
-    // XP2 declaration 0x208e150
-    // DWARF: void Associate<GameCore::AI::MinorCivWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
-    void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals, xp2::Specialization<"GameCore::AI::MinorCivWarEvaluator">);
+    template<class Evaluator> void Associate(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+    template<class Evaluator> void AssociateWithWarType(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals);
+    template<class Evaluator> void AssociateWithAllianceType(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals);
 public:
     // XP2 declaration 0x208e620
     bool MustReevaluate(GameCore::AI::DiplomaticActions action) const;
@@ -113,5 +47,52 @@ private:
     eastl::vector<std::function<FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, int &, unsigned int &, GameCore::AI::DealDirection)>> m_dealEvaluatorActions;  // 0xa8
     eastl::vector<bool> m_reevaluateForDeals;  // 0xc8
 };
+
+// XP2 declaration 0x208c880
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DiplomaticEmbassyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208c9a0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DemandTributeEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208cac0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::OpenBordersEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208cbe0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DefensivePactEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208cd00
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::JointWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208ce20
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ThirdPartyWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208cf40
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ResearchAgreementEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d060
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::RequestAssistanceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d180
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DefaultDiplomaticActionEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d2a0
+template<> void DiplomaticActionEvaluators::AssociateWithWarType<GameCore::AI::SurpriseWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals);
+// XP2 declaration 0x208d3c0
+template<> void DiplomaticActionEvaluators::AssociateWithWarType<GameCore::AI::DeclareWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::WarTypes warType, bool reevaluateForDeals);
+// XP2 declaration 0x208d4e0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ProposePeaceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d600
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DiplomaticDelegationEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d720
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::MakeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d840
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::DeclareFriendEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208d960
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::ProposeDealEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208da80
+template<> void DiplomaticActionEvaluators::AssociateWithAllianceType<GameCore::AI::ProposeAllianceEvaluator>(GameCore::AI::DiplomaticActions ACTION, GameCore::AllianceTypes allianceType, bool reevaluateForDeals);
+// XP2 declaration 0x208dbb0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontSpyEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208dcd0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontConvertEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208ddf0
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontDigArtifactsEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208df10
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::KeepPromiseDontSettleTooNearEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208e030
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::GrantInfluenceEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
+// XP2 declaration 0x208e150
+template<> void DiplomaticActionEvaluators::Associate<GameCore::AI::MinorCivWarEvaluator>(GameCore::AI::DiplomaticActions ACTION, bool reevaluateForDeals);
 
 } // namespace GameCore::AI

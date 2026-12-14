@@ -7,6 +7,8 @@ rva	archetype	definition
 0x20de760	GetDefinitionIndex	GovernmentSlot
 0x20deff0	GetDefinitionIndex	UnitPromotionClass
 0x20df220	GetDefinitionIndex	Terrain
+0x20df410	GetDefinitionIndex	WMD
+0x20df860	GetDefinitionIndex	HeroClass
 0x20dfa60	GetDefinitionIndex	UnitAbility
 0x20e09b0	GetDefinitionIndex	UnitOperation
 0x241f7b0	GetDefinitionIndex	DiplomaticVisibilitySource

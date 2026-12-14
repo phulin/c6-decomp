@@ -1,5 +1,4 @@
 #include "GameCore/Exports/MapImprovement.hpp"
-#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 
 namespace GameCore::Exports {
@@ -26,7 +25,7 @@ void* MapImprovement::operator new(size_t bytes) {
 }
 
 // XP2 pending 0x2c8b550
-MapImprovement::MapImprovement(GameCore::Map::Improvement::Instance kImprovement) {
+MapImprovement::MapImprovement(GameCore::Map::Improvement::Instance kImprovement) : m_kImprovement(kImprovement), m_uiRefCount(1) {
     /* XP2 assembly
     0x2c8b550: push   r14
     0x2c8b552: push   rbx

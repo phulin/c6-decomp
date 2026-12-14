@@ -4,12 +4,16 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
+#include "GameCore/AI/MoveList.hpp"
+#include "GameCore/AI/TacticalAiControlCallbacks.hpp"
 #include "GameCore/AI/TacticalUnit.hpp"
 #include <vector>
 
 namespace GameCore::AI {
 
 class Tactical {
+    using UnitList = ::Types::Vector<const GameCore::Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>>;
     // XP2 declaration 0x2195480
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x2195510
@@ -113,7 +117,7 @@ private:
 public:
     // XP2 declaration 0x219db00
     // DWARF: void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
-    void PlanCombatMoves(const xp2::Type<"GameCore::AI::Tactical::UnitList"> & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
+    void PlanCombatMoves(const GameCore::AI::Tactical::UnitList & units, const GameCore::AI::TargetList & targets, GameCore::AI::CombatOrderVector & orders, bool mustBeEqualAttack, bool maximizeSurvival);
     // XP2 declaration 0x219e910
     void ExecuteAttack(const GameCore::AI::CombatOrderVector & orders);
 private:
@@ -148,9 +152,9 @@ private:
     ::FAutoArchiveClassContainer<GameCore::AI::Tactical> m_syncArchive{*this, "AI::Tactical"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
-    xp2::Type<"FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>"> m_prioritizedMoves;  // 0xa8
+    FAutoVariable<MoveList, Tactical> m_prioritizedMoves;  // 0xa8
     ::FAutoVariable<unsigned int, GameCore::AI::Tactical> m_controlId;  // 0xe8
-    xp2::Type<"GameCore::AI::TacticalAiControlCallbacks"> m_callbacks;  // 0x100
+    GameCore::AI::TacticalAiControlCallbacks m_callbacks{this};  // 0x100
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Tactical> m_controlPriority;  // 0x110
     GameCore::Message::Handle m_turnActivateSignal;  // 0x128
     GameCore::Message::Handle m_turnSignal;  // 0x138

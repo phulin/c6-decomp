@@ -391,13 +391,13 @@ public:
     void GetPassiveEffectText(GameCore::GreatPersonIndividualTypes eIndividual, String::Basic & sText) const;
     // XP2 declaration 0x29d2e40
     // DWARF: void LogPersonAddedToPresentTimeline(const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
-    void LogPersonAddedToPresentTimeline(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
+    void LogPersonAddedToPresentTimeline(const TimelineEntry & kEntry) const;
     // XP2 declaration 0x29d3040
     // DWARF: void LogPersonGrantedToPlayer(const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
-    void LogPersonGrantedToPlayer(const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
+    void LogPersonGrantedToPlayer(const TimelineEntry & kEntry) const;
     // XP2 declaration 0x29d32c0
     // DWARF: void LogEvent(const char * sEvent, const GameCore::Game::GreatPeople::TimelineEntry & kEntry) const;
-    void LogEvent(const char * sEvent, const ::xp2::Type<"GameCore::Game::GreatPeople::TimelineEntry"> & kEntry) const;
+    void LogEvent(const char * sEvent, const TimelineEntry & kEntry) const;
 };
 
 } // namespace GameCore::Game

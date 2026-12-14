@@ -2,26 +2,11 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x1fffc90
-TradeKnowledge::TradeKnowledge() {
-    /* XP2 assembly
-    0x1fffc90: push   rbx
-    0x1fffc91: mov    rbx,rdi
-    0x1fffc94: call   1fb7e90 <GameCore::AI::CityTradeInfo::CityTradeInfo()@plt>
-    0x1fffc99: mov    DWORD PTR [rbx+0x60],0xffffffff
-    0x1fffca0: pop    rbx
-    0x1fffca1: ret
-    */
-    xp2::unimplemented(0x1fffc90);
-}
+// Linux XP2 RVA 0x1fffc90
+TradeKnowledge::TradeKnowledge() : m_owner{-1} {}
 
-// XP2 pending 0x1fffcb0
-TradeKnowledge::~TradeKnowledge() {
-    /* XP2 assembly
-    0x1fffcb0: jmp    1ec65e0 <GameCore::AI::CityTradeInfo::~CityTradeInfo()@plt>
-    */
-    xp2::unimplemented(0x1fffcb0);
-}
+// Linux XP2 RVA 0x1fffcb0
+TradeKnowledge::~TradeKnowledge() = default;
 
 // XP2 pending 0x1fffcc0
 void TradeKnowledge::Initialize(GameCore::PlayerTypes player) {

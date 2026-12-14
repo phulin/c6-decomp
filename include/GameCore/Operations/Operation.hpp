@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AutoVariableString.hpp"
+#include "GameCore/Operations/CustomParameters.hpp"
 #include "XP2/Types.hpp"
 
 namespace GameCore::Operations {
@@ -13,7 +14,7 @@ public:
 private:
     unsigned int eOperation;  // 0x0
     unsigned int eDirective;  // 0x4
-    xp2::Type<"GameCore::Operations::CustomParameters"> kCustomParameters;  // 0x8
+    CustomParameters kCustomParameters;  // 0x8
     int iFlags;  // 0x24
 };
 

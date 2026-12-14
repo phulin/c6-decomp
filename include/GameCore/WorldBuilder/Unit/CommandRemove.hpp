@@ -3,6 +3,8 @@
 #include "XP2/Types.hpp"
 #include "GameCore/WorldBuilder/Unit/BaseCommand.hpp"
 
+#include <EASTL/list.h>
+
 namespace GameCore::WorldBuilder::Unit {
 
 class CommandRemove : public GameCore::WorldBuilder::Unit::BaseCommand {

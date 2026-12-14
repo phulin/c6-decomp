@@ -3,7 +3,7 @@
 namespace GameCore::AI {
 
 // XP2 pending 0x20e4080
-GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, xp2::Type<"std::MSVC2012::unordered_map<unsigned int, GameCore::AI::GameRequirementAnalysis *, std::MSVC2012::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<const unsigned int, GameCore::AI::GameRequirementAnalysis *> > >"> & analyzers) {
+GameRequirementSetAnalyzer::GameRequirementSetAnalyzer(GameEffects::RequirementSetDefinitionReference & definition, std::unordered_map<unsigned int, GameRequirementAnalysis*> & analyzers) {
     /* XP2 assembly
     0x20e4080: push   rbp
     0x20e4081: push   r15

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Definition/References.hpp"
+#include "Types/Vector.hpp"
 #include "XP2/Types.hpp"
 #include "Data/TypedVariant.hpp"
 
@@ -533,6 +534,8 @@ namespace GameCore::AI {
 
 // All definition arrays and references retain native collection order.
 struct ValueManager {
+    using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
+
     Simulation::PlotYield::YieldTypes types;
     std::vector<Simulation::PlotYield::Yield> yields{};
     std::vector<GameCore::Definition::Terrain> terrains{};
@@ -558,11 +561,9 @@ struct ValueManager {
 
 public:
     // XP2 declaration 0x21c2ee0
-    // DWARF: static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::BeliefTypes belief, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21c3030
-    // DWARF: static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const GameCore::AI::ValueManager::ModList & mods, GameCore::AI::AiMapChanges & changes);
-    static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> & mods, GameCore::AI::AiMapChanges & changes);
+    static GameCore::FixedPoint ModifierValue(GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods, GameCore::AI::AiMapChanges & changes);
     // XP2 declaration 0x21c31b0
     static GameCore::FixedPoint Value(GameCore::BuildingTypes building, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::PlotCoord & plot, GameCore::AI::AiMapChanges & changes);
     // XP2 declaration 0x21c4a50
@@ -592,18 +593,15 @@ public:
     // XP2 declaration 0x21c8a90
     static GameCore::FixedPoint GainResourceValue(const GameCore::Player::Instance & player, GameCore::ResourceTypes resource, int addResource, GameCore::FixedPoint discountRate, int startTurn, int endTurn);
     // XP2 declaration 0x21c9530
-    // DWARF: static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const Types::Vector<GameCore::PolicyTypes, Types::LinearAlloc::Default<1, 0> > & policies, const Types::Vector<GameCore::GovernmentTypes, Types::LinearAlloc::Default<1, 0> > & govts, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & policyMods, const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & govtMods, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const std::vector<GameCore::PolicyTypes> & policies, const std::vector<GameCore::GovernmentTypes> & govts, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & policyMods, const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & govtMods, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::Types::Vector<GameCore::PolicyTypes, ::Types::LinearAlloc::Default<1, 0>> & policies, const ::Types::Vector<GameCore::GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>> & govts, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & policyMods, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & govtMods, const ModList * mods);
     // XP2 declaration 0x21ca0b0
     static GameCore::FixedPoint DiscountTimedIncomeStream(GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime);
     // XP2 declaration 0x21ca190
-    // DWARF: static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::CommemorationTypes commemoration, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21ca260
     static GameCore::FixedPoint Value(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city, GameCore::AI::AiMapChanges & changes);
     // XP2 declaration 0x21cbfd0
-    // DWARF: static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::ProjectTypes project, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city, const ModList * mods);
     // XP2 declaration 0x21ccc80
     static GameCore::FixedPoint NetValue(GameCore::DistrictTypes district, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     // XP2 declaration 0x21cd260
@@ -617,36 +615,29 @@ public:
     // XP2 declaration 0x21cf260
     static FixedPointT<8> CityValue(const GameCore::AI::CityKnowledge & cityKnowledge, const GameCore::Player::Instance * player);
     // XP2 declaration 0x21cf6a0
-    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernmentTypes government, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21cfab0
-    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernorTypes governor, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance * city, const ModList * mods);
     // XP2 declaration 0x21d0010
-    // DWARF: static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::GovernorPromotionTypes govPromotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21d0270
     static GameCore::FixedPoint NetValue(GameCore::ImprovementTypes improvement, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city);
     // XP2 declaration 0x21d0a00
     static GameCore::UnitTypes GetCheapestBuilderForImprovement(GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player);
     // XP2 declaration 0x21d0b10
-    // DWARF: static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::PolicyTypes policy, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21d0d00
     static GameCore::FixedPoint Value(GameCore::ResolutionTypes resolution, int option, GameCore::FixedPoint discount, int startTurn, int endTurn, const GameCore::Player::Instance & player);
     // XP2 declaration 0x21d0ec0
-    // DWARF: static GameCore::FixedPoint Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods);
     // XP2 declaration 0x21d2130
-    // DWARF: static GameCore::FixedPoint Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint Value(GameCore::UnitPromotionTypes promotion, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Unit::Instance & unit, const ModList * mods);
     // XP2 declaration 0x21d2470
     static GameCore::FixedPoint TradeRouteValue(const GameCore::Player::Instance * player, GameCore::FixedPoint discount, int startTurn, int endTurn, const int extraRoutes);
     // XP2 declaration 0x21d2640
     static GameCore::FixedPoint AllianceValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21d2860
-    // DWARF: static GameCore::FixedPoint AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint AllianceBenefits(GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ModList * mods);
     // XP2 declaration 0x21d2950
     static GameCore::FixedPoint WarValue(GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21d3220
@@ -654,8 +645,7 @@ public:
     // XP2 declaration 0x21d3430
     static GameCore::FixedPoint WarmongerCost(GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn, const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent);
     // XP2 declaration 0x21d35e0
-    // DWARF: static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const GameCore::AI::ValueManager::ModList * mods);
-    static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ::xp2::Type<"GameCore::AI::ValueManager::ModList"> * mods);
+    static GameCore::FixedPoint InfluenceValue(int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient, const ModList * mods);
     // XP2 declaration 0x21d3720
     static GameCore::UnitTypes GetBuilderType();
     // XP2 declaration 0x21d3750
@@ -968,8 +958,7 @@ public:
     // XP2 declaration 0x27f82e0
     void Update(const GameCore::Cache::Map::EventStream::PlotPropertiesEntry & kEventData, bool bUpdateChildObjects);
     // XP2 declaration 0x27f8300
-    // DWARF: void SetCachedProperties(uint hKey, const Data::VariantContainer & kContainer);
-    void SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data::VariantContainer"> & kContainer);
+    void SetCachedProperties(unsigned int hKey, const ::Data::VariantContainer & kContainer);
     void ClearCachedProperties(unsigned int hKey);
     // XP2 declaration 0x27f8460
     void Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects);
@@ -1122,6 +1111,7 @@ private:
     [[nodiscard]] bool has_civic(const Simulation::PlotYield::Player& player, Simulation::PlotYield::Index civic) const;
 
 public:
+    using PlotIndexArray = std::vector<int>;
     class YieldContributions;
     [[nodiscard]] Simulation::PlotYield::Index GetDistrictYieldFrom(Simulation::PlotYield::Index district, Simulation::PlotYield::Index yield, Simulation::PlotYield::Index x, Simulation::PlotYield::Index y,
         std::span<const Simulation::PlotYield::MapChange> changes = {}) const;
@@ -1158,7 +1148,7 @@ public:
     YieldContributions(Yields::YieldContributions &&);
 private:
     unsigned int uiAdjacencyYieldChangeType;  // 0x0
-    xp2::Type<"GameCore::Map::Improvement::Yields::PlotIndexArray"> kPlots;  // 0x8
+    PlotIndexArray kPlots;  // 0x8
 };
 
 } // namespace GameCore::Map::Improvement

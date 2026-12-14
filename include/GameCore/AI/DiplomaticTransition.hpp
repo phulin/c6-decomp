@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/AI/DiplomaticSupport.hpp"
 
 namespace GameCore::AI {
 
@@ -49,8 +50,8 @@ private:
     int m_throttleTurns;  // 0x4c
     uint32_t m_conditionHash;  // 0x50
     uint32_t m_transitionHash;  // 0x54
-    const xp2::Type<"GameCore::AI::DiplomaticSupport::ConditionFunction"> * m_condition;  // 0x58
-    const xp2::Type<"GameCore::AI::DiplomaticSupport::TransitionFunction"> * m_transition;  // 0x60
+    const GameCore::AI::DiplomaticSupport::ConditionFunction * m_condition;  // 0x58
+    const GameCore::AI::DiplomaticSupport::TransitionFunction * m_transition;  // 0x60
     GameCore::AI::ActionList m_transitionActions;  // 0x68
     GameCore::AI::ActionList m_actionsGained;  // 0x88
     GameCore::AI::ActionList m_actionsLost;  // 0xa8

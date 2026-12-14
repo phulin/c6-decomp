@@ -5,10 +5,12 @@
 #include <memory>
 #include <type_traits>
 
+struct HEXVec;
+
 namespace Hex {
 
 // XP2 declaration 0x2166be0
-xp2::Type<"HEXVec_i"> RoundToInt(const xp2::Type<"HEXVec"> & pIn);
+HEXVec_i RoundToInt(const HEXVec & pIn);
 
 // Linux XP2 template HexGrid.initialize
 template<class Grid>

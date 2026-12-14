@@ -1432,7 +1432,7 @@ int32_t IGameHistoryManager::lWritePrideMomentInfo(lua_State * L) {
 }
 
 // XP2 pending 0x27919e0
-xp2::Type<"Lua::Table"> IGameHistoryManager::ExposeMomentData(lua_State * L, const GameCore::Cache::Game::History::Manager::Moment * pkMoment) {
+::Lua::Table IGameHistoryManager::ExposeMomentData(lua_State * L, const GameCore::Cache::Game::History::Manager::Moment * pkMoment) {
     /* XP2 assembly
     0x27919e0: push   rbp
     0x27919e1: push   r15

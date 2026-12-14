@@ -6,8 +6,18 @@
 namespace GameCore::WorldBuilder::Player {
 
 class CommandInitializeBase : public GameCore::WorldBuilder::Player::BaseCommand {
-public:
-    class State;
+    enum States { BEFORE = 0, AFTER = 1 };
+
+    struct State {
+        // XP2 declaration 0x2d6e690
+        State();
+        // XP2 declaration 0x2d6e6d0
+        ~State();
+        GameCore::SlotStatus m_eSlotStatus;  // 0x0
+        String::BasicU8 m_szLeaderTypeName;  // 0x8
+        String::BasicU8 m_szCivilizationTypeName;  // 0x10
+    };
+
 protected:
     CommandInitializeBase() = default;
 public:
@@ -16,10 +26,10 @@ public:
 protected:
     // XP2 declaration 0x2d6ca30
     // DWARF: void CopyState(GameCore::WorldBuilder::Player::CommandInitializeBase::States eState);
-    void CopyState(xp2::Type<"GameCore::WorldBuilder::Player::CommandInitializeBase::States"> eState);
+    void CopyState(States eState);
     // XP2 declaration 0x2d6cac0
     // DWARF: void ApplyState(GameCore::WorldBuilder::Player::CommandInitializeBase::States eState);
-    void ApplyState(xp2::Type<"GameCore::WorldBuilder::Player::CommandInitializeBase::States"> eState);
+    void ApplyState(States eState);
 public:
     // XP2 declaration 0x2d6cb50
     virtual void Close();
@@ -27,19 +37,7 @@ public:
     // XP2 declaration 0x2d6e840
     virtual ~CommandInitializeBase();
 private:
-    xp2::Type<"GameCore::WorldBuilder::Player::CommandInitializeBase::State[2]"> m_kStates;  // 0x10
-};
-
-class CommandInitializeBase::State {
-public:
-    // XP2 declaration 0x2d6e690
-    State();
-    // XP2 declaration 0x2d6e6d0
-    ~State();
-private:
-    GameCore::SlotStatus m_eSlotStatus;  // 0x0
-    String::BasicU8 m_szLeaderTypeName;  // 0x8
-    String::BasicU8 m_szCivilizationTypeName;  // 0x10
+    State m_kStates[2];  // 0x10
 };
 
 } // namespace GameCore::WorldBuilder::Player

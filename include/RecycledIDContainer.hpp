@@ -1,11 +1,39 @@
 #pragma once
 
+#include <EASTL/vector.h>
 #include <cstdint>
 #include <stdexcept>
 
 // Slot lookup deliberately ignores the generation. The full-width invalid ID is distinct.
 template<class T, unsigned BlockSize = 8, unsigned SlotBits = 16>
 struct RecycledIDContainer {
+private:
+    struct BlockEntry {
+        T* m_pObject;
+        struct Link {
+            BlockEntry* m_pPrev;
+            BlockEntry* m_pNext;
+        };
+        union {
+            Link m_kLink;
+            unsigned int m_uiPrev;
+        };
+    };
+    struct BlockHeader {
+        BlockEntry m_aEntries[BlockSize];
+    };
+
+public:
+    class iterator {
+    protected:
+        BlockEntry* m_pkBlock;
+    };
+
+    class const_iterator {
+    protected:
+        const BlockEntry* m_pkBlock;
+    };
+
     static_assert(SlotBits > 0 && SlotBits < 32 && BlockSize > 0);
     static constexpr std::uint32_t limit = 1u << SlotBits;
     static_assert(limit % BlockSize == 0);
@@ -34,4 +62,16 @@ struct RecycledIDContainer {
         free_slots.clear();
         for (std::uint32_t i = 0; i < capacity; ++i) free_slots.push_back(i);
     }
+
+protected:
+    // XP2 RecycledIDContainer.h, empty state from the unit constructor at 0x2ba9800.
+    using BlockArray = eastl::vector<BlockHeader*>;
+    BlockArray m_kBlocks;  // 0x0
+    unsigned int m_uiCount = 0;  // 0x20
+    unsigned int m_uiLastIndex = 0;  // 0x24
+    unsigned int m_uiCurrentIDBits = 0;  // 0x28
+    unsigned int m_uiHeadFreeEntry = UINT32_MAX;  // 0x2c
+    unsigned int m_uiTailFreeEntry = UINT32_MAX;  // 0x30
+    BlockEntry* m_pHeadAllocatedEntry = nullptr;  // 0x38
+    BlockEntry* m_pTailAllocatedEntry = nullptr;  // 0x40
 };

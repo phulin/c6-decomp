@@ -6,9 +6,6 @@
 // XP2 test 0x21135a0 CityPlanner::GetSettlePreferences
 // XP2 test 0x211ea90 CityPlanner::Initialize
 // XP2 test 0x211ecc0 CityPlanner::toString
-// XP2 test 0x211ee60 CityPlanner::CityPlanner
-// XP2 test 0x211eee0 CityPlanner::~CityPlanner
-// XP2 test 0x211ef20 CityPlanner::Uninitialize
 // XP2 test 0x211ef30 CityPlanner::AddPlayerAgenda
 // XP2 test 0x211f030 CityPlanner::DoTurnActivate
 // XP2 test 0x211f060 CityPlanner::InitializeCityPriorities

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FAutoArchive.hpp"
+#include "GameCore/AI/EspionageAnalyzer.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
@@ -54,7 +55,7 @@ private:
     GameCore::Player::Instance * m_player;  // 0xa0
     ::FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage> m_priority;  // 0xa8
     FAutoVariable<std::vector<GameCore::AI::EspionageCityAnalysis>, GameCore::AI::Espionage> m_analyses;  // 0xc0
-    xp2::Type<"GameCore::AI::EspionageAnalyzer"> m_analyzer;  // 0xe8
+    GameCore::AI::EspionageAnalyzer m_analyzer;  // 0xe8
     FAutoVariable<std::vector<GameCore::Player::CityID>, GameCore::AI::Espionage> m_citySpyMemoryCityId;  // 0x120
     FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryCaptures;  // 0x148
     FAutoVariable<std::vector<int>, GameCore::AI::Espionage> m_citySpyMemoryTurn;  // 0x170

@@ -3,7 +3,7 @@
 namespace GameEffects::Serialization {
 
 // XP2 pending 0x23e9760
-bool Load(::Serialization::IStream & loadFrom, GameEffects::ModifierObjectReference & object, xp2::Type<"GameEffects::Serialization::CityObject_t">) {
+bool Load(::Serialization::IStream& loadFrom, ModifierObjectReference& object, CityObject_t) {
     /* XP2 assembly
     0x23e9760: push   r15
     0x23e9762: push   r14
@@ -106,7 +106,7 @@ bool Load(::Serialization::IStream & loadFrom, GameEffects::ModifierObjectRefere
 }
 
 // XP2 pending 0x23e98d0
-bool Save(::Serialization::OStream & saveTo, const GameEffects::ModifierObjectReference & object, xp2::Type<"GameEffects::Serialization::CityObject_t">) {
+bool Save(::Serialization::OStream& saveTo, const ModifierObjectReference& object, CityObject_t) {
     /* XP2 assembly
     0x23e98d0: push   rbx
     0x23e98d1: sub    rsp,0x20
@@ -173,7 +173,7 @@ bool Save(::Serialization::OStream & saveTo, const GameEffects::ModifierObjectRe
 }
 
 // XP2 pending 0x23ec660
-bool Load(::Serialization::IStream & loadFrom, GameEffects::ModifierObjectReference & object, xp2::Type<"GameEffects::Serialization::GovernorObject_t">) {
+bool Load(::Serialization::IStream& loadFrom, ModifierObjectReference& object, GovernorObject_t) {
     /* XP2 assembly
     0x23ec660: push   r14
     0x23ec662: push   rbx
@@ -256,7 +256,7 @@ bool Load(::Serialization::IStream & loadFrom, GameEffects::ModifierObjectRefere
 }
 
 // XP2 pending 0x23ec7a0
-bool Save(::Serialization::OStream & saveTo, const GameEffects::ModifierObjectReference & object, xp2::Type<"GameEffects::Serialization::GovernorObject_t">) {
+bool Save(::Serialization::OStream& saveTo, const ModifierObjectReference& object, GovernorObject_t) {
     /* XP2 assembly
     0x23ec7a0: push   rbx
     0x23ec7a1: sub    rsp,0x20

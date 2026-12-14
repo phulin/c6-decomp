@@ -9,6 +9,8 @@ namespace GameCore::AI {
 
 class DiplomaticSupport {
 public:
+    using TransitionFunction = std::function<bool(GameCore::Player::Instance &, const GameCore::Player::Instance &)>;
+    using ConditionFunction = std::function<bool(const GameCore::Player::Instance &, const GameCore::Player::Instance &)>;
     // XP2 declaration 0x209ac00
     DiplomaticSupport();
     // XP2 declaration 0x209ac70
@@ -54,8 +56,8 @@ public:
     // XP2 declaration 0x21018d0
     ~DiplomaticSupport();
 private:
-    eastl::hash_map<unsigned int, std::function<bool(const GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_conditionFunctions;  // 0x0
-    eastl::hash_map<unsigned int, std::function<bool(GameCore::Player::Instance &, const GameCore::Player::Instance &)>> m_transitionFunctions;  // 0x28
+    eastl::hash_map<unsigned int, ConditionFunction> m_conditionFunctions;  // 0x0
+    eastl::hash_map<unsigned int, TransitionFunction> m_transitionFunctions;  // 0x28
 };
 
 } // namespace GameCore::AI
