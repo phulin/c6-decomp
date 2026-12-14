@@ -1364,10 +1364,145 @@ void treeJobs() {
     ImprovementTimingTest::treeJobs(owner, f.techs, f.culture, definitions.catalog.global_ai, upkeep);
     check(techs.queue == std::vector<int>{4} && civics.queue == std::vector<int>{4} && !f.gameplay.calls,
           "tree jobs leave external queues and gameplay RNG untouched");
+
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    auto& global = definitions.catalog.global_ai;
+    global.m_valueHorizons[1] = 21;
+    for (auto& node : f.techs.nodes) node.prerequisites.clear();
+    techs.Initialize(f.techs, owner);
+    techs.acquired[3] = true;
+    techs.boost_triggered[2] = true;
+    techs.queue = {4};
+    f.turns.players[0].valid = true;
+    Control::Manager scheduler;
+    scheduler.initialized = true;
+    scheduler.player = 0;
+    owner.ai_control = &scheduler;
+    f.roster.manager.ai_control = &scheduler;
+    const auto previousReceivers = owner.GetSignals().received_new_contract.GetSubscriptionCount();
+    GameCore::AI::Research science;
+    owner.research_ai = &science;
+    owner.InitializeAiSystems();
+    check(!science.IsInitialized(), "research waits for global AI initialization");
+    global.m_eState = InitializationState::INITIALIZED;
+    owner.InitializeAiSystems();
+    owner.InitializeAiSystems();
+    auto& signals = owner.GetSignals();
+    check(science.IsInitialized() && science.GetOwner() == GameCore::PlayerTypes{0} &&
+          scheduler.owner == &owner && signals.off_turn_processing.GetSubscriptionCount() == 1 &&
+          !science.HasAnalyzedTechTree() && science.HasTech(GameCore::TechTypes{3}) &&
+          science.HasTechBoostFor(GameCore::TechTypes{2}), "research binds one owner and its live technology state");
+    scheduler.BeginTurn();
+    check(scheduler.HasOutOfTurnProcessing() && !science.HasAnalyzedTechTree(), "start resets the analyzer");
+    scheduler.DoTurn(false, f.gameplay);
+    check(scheduler.HasOutOfTurnProcessing() && science.HasAnalyzedTechTree() && !global.AreJobsRunning() &&
+          science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} && !f.gameplay.calls,
+          "inactive pass joins the populated tech job without making a choice");
+    scheduler.DoTurn(false, f.gameplay);
+    check(!scheduler.HasOutOfTurnProcessing() && techs.queue == std::vector<int>{4},
+          "a second inactive poll is idle");
+    science.EditFavoredTechs().assign(6, false);
+    science.AddFavoredTech(GameCore::TechTypes{5}, true);
+    science.AddFavoredTech(GameCore::TechTypes{5}, true);
+    science.DoTurnActivate(Control::ControlPriority{2}, true);
+    scheduler.DoTurnActivate(false, f.gameplay);
+    check(science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{190} &&
+          !signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
+          "wrong priority and later activation skip scoring");
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(science.TechValue(GameCore::TechTypes{5}) == FixedPointT<8>{285} && techs.queue == std::vector<int>{4},
+          "first activation applies the favored multiplier once and respects the current task bias");
+    scheduler.DoTurnDeactivate(true);
+    check(signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
+          "deactivation publishes durations for researchable units");
+
+    auto& factory = global.GetControlFactory();
+    auto raw = factory.CreateContract(Control::ContractType::ResearchTech);
+    auto* request = raw.As<Control::TechResearchContract>();
+    request->instance = &owner;
+    check(!request->Validate(science), "empty contract cannot be received");
+    auto handle = request->Initialize(GameCore::TechTypes{1}, 3, 2000, science.GetOwner());
+    scheduler.SubmitContract(handle);
+    check(handle->GetProgress() == Progress::accepted && scheduler.FindContract(handle->GetId()) == request &&
+          handle->GetPriority() == 3 && handle->GetPresentValue() == FixedPointT<8>{2000},
+          "the research listener accepts a shared factory contract");
+    scheduler.BeginTurn();
+    check(!science.HasAnalyzedTechTree(), "next start clears completed analysis");
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(science.HasAnalyzedTechTree() && !global.AreJobsRunning() && techs.queue == std::vector<int>{1} &&
+          FixedPointT<8>{2000} < science.TechValue(GameCore::TechTypes{1}) && !f.gameplay.calls,
+          "activation waits for the new job and a contract overcomes the live queue bias");
+    check(request->Update(science) && handle->GetProgress() == Progress::active, "queue front activates contract");
+    units.unit_manager = nullptr;
+    check(techs.SetResearchProgress(f.techs, 1, 4 * 256, upkeep.research_effects) &&
+          handle->GetProgress() == Progress::completed && !request->Validate(science) &&
+          techs.queue == std::vector<int>{5} && !f.gameplay.calls,
+          "completion updates the contract and chooses the next scored technology before queue cleanup");
+    scheduler.BeginTurn();
+    scheduler.DoTurnActivate(true, f.gameplay);
+    scheduler.DoTurnDeactivate(true);
+    check(!signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}) && !f.gameplay.calls,
+          "owned technology loses its unit duration after reevaluation");
+    science.Uninitialize();
+    science.Uninitialize();
+    check(!science.IsInitialized() && !signals.off_turn_processing.GetSubscriptionCount() &&
+          signals.received_new_contract.GetSubscriptionCount() == previousReceivers && signals.tech_added.Empty(),
+          "research teardown removes its own subscriptions once");
+
+    f.config.slots[0].level = init::barbarian;
+    GameCore::AI::Research barbarian;
+    owner.research_ai = &barbarian;
+    techs.Reset(f.techs);
+    owner.InitializeAiSystems();
+    scheduler.BeginTurn();
+    scheduler.DoTurn(false, f.gameplay);
+    check(scheduler.HasOutOfTurnProcessing() && !barbarian.HasAnalyzedTechTree() && !global.AreJobsRunning(),
+          "barbarian pass acknowledges work but never evaluates rows");
+    scheduler.DoTurn(false, f.gameplay);
+    check(!scheduler.HasOutOfTurnProcessing(), "barbarian acknowledgement occurs only once");
+    barbarian.SetResearchTarget(GameCore::TechTypes{2});
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(techs.queue.empty() && !f.gameplay.calls, "unowned standing target suppresses a fallback draw");
+    barbarian.SetResearchTarget(GameCore::TechTypes{-1});
+    scheduler.DoTurnDeactivate(true);
+    check(techs.queue == std::vector<int>{0} && f.gameplay.calls == 1 && f.gameplay.seed == 12345,
+          "empty queue at deactivation draws from legal technologies in definition order");
+    NpcKnowledge knowledge{f.techs, f.culture, techs, civics};
+    knowledge.free_techs = {true};
+    GameCore::Barbarian::Manager grants;
+    grants.knowledge = &knowledge;
+    grants.AcquireTechsAndCivics();
+    check(barbarian.HasTech(GameCore::TechTypes{0}) && techs.queue == std::vector<int>{5} &&
+          f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u && !f.map_random.calls,
+          "barbarian free grant dispatches completion and replaces the queue with one gameplay draw");
+    grants.AcquireTechsAndCivics();
+    check(f.gameplay.calls == 2, "already acquired free tech produces no completion");
+    const auto status = f.config.slots[0].status;
+    f.config.slots[0].status = 3;
+    techs.queue.clear();
+    scheduler.DoTurnActivate(true, f.gameplay);
+    scheduler.DoTurnDeactivate(true);
+    check(techs.queue.empty() && f.gameplay.calls == 2, "human handoff suppresses automatic orders");
+    f.config.slots[0].status = status;
+    barbarian.Uninitialize();
+
+    GameCore::AI::Research external;
+    owner.research_ai = &external;
+    f.config.slots[0].level = init::major;
+    techs.queue = {5};
+    owner.InitializeAiSystems();
+    scheduler.BeginTurn();
+    scheduler.DoTurnActivate(true, f.gameplay);
+    check(!external.IsInitialized() && !scheduler.HasOutOfTurnProcessing() &&
+          techs.queue == std::vector<int>{5} && f.gameplay.calls == 2, "major orders stay external");
+    owner.research_ai = nullptr;
+    owner.ai_control = nullptr;
+    f.roster.manager.ai_control = &f.control;
+    GameCore::Context::Globals::ms_pkParameters = definitions.restore.parameters;
     f.roster.manager.upkeep = nullptr;
     f.roster.manager.player_eras = nullptr;
     owner.EditCities()->production = nullptr;
-    units.unit_manager = nullptr;
 }
 
 void harvestValues() {

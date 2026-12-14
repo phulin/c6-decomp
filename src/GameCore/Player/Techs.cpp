@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -754,6 +755,7 @@ void Techs::SetTech(const GameCore::Game::Techs& game, Simulation::Research::Tec
     const auto emit = [&](Simulation::Research::ResearchStep step) {
         if (effects.dispatch) effects.dispatch(step, id);
     };
+    if (parent_ && parent_->player_signals) EditPlayer().GetSignals().tech_added.Emit(id);
     emit(player_acquired);
     emit(ai_gain_tech);
     if (parent_) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());

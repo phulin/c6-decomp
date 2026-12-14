@@ -2,6 +2,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -1261,7 +1262,7 @@ void Initializer::InitializePlayer(Id id) {
     const Hash era = slot.GetStartingEraTypeID();
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
-    if (players[id].military_ai || players[id].m_pkDiplomaticAi) players[id].InitializeAiSystems();
+    if (players[id].military_ai || players[id].m_pkDiplomaticAi || players[id].research_ai) players[id].InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -3379,6 +3380,11 @@ void Instance::InitializeAiSystems() {
             GetDiplomaticAI().Initialize(this);
     }
     if (military_ai) GetMilitaryAI().Initialize(this);
+    if (research_ai && game) {
+        const auto& slot = game->config.GetPlayerConfiguration(GetID());
+        if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
+            GetResearchAI().Initialize(this);
+    }
 }
 
 // XP2 pending 0x2b312f0

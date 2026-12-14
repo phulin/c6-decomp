@@ -269,7 +269,7 @@ rva	implementation	test	status	limits
 0x2b8acd0	GameCore::Player::Techs::SetResearchProgress	tests/GameCore/Player/Techs.cpp CheckReports	implemented	Localized text omitted. Synchronous event recipients external.
 0x2b8b010	GameCore::Player::Techs::MoreToResearch	tests/GameCore/Player/Techs.cpp CheckEligibilityAndCounts	implemented	-
 0x2b8b080	GameCore::Player::Techs::GetResearchProgress	tests/GameCore/Player/Techs.cpp CheckProgress	implemented	-
-0x2b8b0f0	GameCore::Player::Techs::SetTech	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit costs, formation tech updates and district costs at 0x2b8b24a, 0x2b8b262 and 0x2b8b27a. Signals, diplomacy and alive majors supplied.
+0x2b8b0f0	GameCore::Player::Techs::SetTech	tests/GameCore/Player/Techs.cpp CheckTeamResearch, CheckEligibilityAndCounts, tests/GameCore/City/Training.cpp CheckAcquisitionCosts	implemented	Live unit costs, formation tech updates and district costs at 0x2b8b24a, 0x2b8b262 and 0x2b8b27a. Dispatch tech_added on the bound player at 0x2b8b20b before AI and cost updates (tests/GameCore/AI/CityBuild.cpp treeJobs). Additional observers, diplomacy and alive majors supplied.
 0x2b8b390	GameCore::Player::Techs::CalculateScienceYield	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Resolved city, belief, influence, diplomacy and great person yields. Localized breakdown omitted.
 0x2b8b830	GameCore::Player::Techs::SetScienceRateChange	tests/GameCore/Player/Techs.cpp CheckScienceYield	implemented	Player-bound observer.
 0x2b8b890	GameCore::Player::Techs::IsResearchingTech	tests/GameCore/Player/Techs.cpp CheckQueue	implemented	-

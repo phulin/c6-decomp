@@ -1,6 +1,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
@@ -969,6 +970,7 @@ namespace GameCore::Player {
 // allocation. Only those borrowed views survive placement in a fresh slot.
 // Linux XP2 RVA 0x2b2c900
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
+    if (research_ai) research_ai->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     Instance fresh;
     fresh.roster = roster;
@@ -997,6 +999,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 // The native modifier reference check only logs diagnostics.
 // Linux XP2 RVA 0x2b2e9f0
 void Instance::Destroy() {
+    if (research_ai) research_ai->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     SetModifierObject(nullptr);
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
@@ -1228,6 +1231,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (!player_lifecycle.uninitialize) effects.Run(Step::uninitialize_player, id);
     // Disconnect AI listeners before clearing the unit roster and player signals.
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
+    if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     uninitialize(Kind::ai_governors);
     player.encountered_units.clear();

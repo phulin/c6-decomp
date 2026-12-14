@@ -1422,7 +1422,6 @@ private:
     std::int32_t m_YIELD_PRODUCTION_CITY_TERRAIN_REPLACE;
 
 public:
-    // XP2 declaration 0x1fe4cc0
     int AI_CURRENT_TASK_BIAS() const;
     // XP2 declaration 0x206de20
     int AI_TRADE_VALUE_FOR_AID() const;

@@ -700,13 +700,9 @@ bool GlobalParameters::Get(Query* rows, const char* name, std::uint32_t* out, st
     return read_parameter(rows ? rows->statement_ : nullptr, name, out, fallback);
 }
 
-// XP2 pending 0x1fe4cc0
+// Linux XP2 RVA 0x1fe4cc0
 int GlobalParameters::AI_CURRENT_TASK_BIAS() const {
-    /* XP2 assembly
-    0x1fe4cc0: mov    eax,DWORD PTR [rdi+0xc]
-    0x1fe4cc3: ret
-    */
-    ::xp2::unimplemented(0x1fe4cc0);
+    return m_AI_CURRENT_TASK_BIAS;
 }
 
 // XP2 pending 0x206de20

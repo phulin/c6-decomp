@@ -9,13 +9,9 @@ namespace GameCore::AI::Control {
 class TechResearchContract : public GameCore::AI::Control::Contract {
 public:
     TechResearchContract();
-    // XP2 declaration 0x200c460
     GameCore::AI::Control::Handle Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner);
-    // XP2 declaration 0x200c4e0
     bool Execute(GameCore::AI::Research & controller) override;
-    // XP2 declaration 0x200c520
     bool Update(const GameCore::AI::Research & controller) override;
-    // XP2 declaration 0x200c740
     bool Validate(const GameCore::AI::Research & controller) const override;
     // XP2 declaration 0x200c7a0
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const override;

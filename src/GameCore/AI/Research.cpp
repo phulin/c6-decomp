@@ -9,26 +9,39 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include <algorithm>
+#include <stdexcept>
 
 namespace GameCore::AI {
+namespace {
+bool autonomousResearch(const Player::Instance& player) {
+    const auto& slot = player.game->config.GetPlayerConfiguration(player.GetID());
+    return slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
+           player.IsFreeCities(player.game->config);
+}
 
-// XP2 pending 0x1fe50b0
+bool canQueueResearch(const Player::Instance& player) {
+    return autonomousResearch(player) && !player.game->config.GetPlayerConfiguration(player.GetID()).IsHuman();
+}
+
+Simulation::PlayerUpkeep& researchUpkeep(const Player::Instance& player) {
+    if (auto* upkeep = player.active_upkeep()) return *upkeep;
+    throw std::logic_error("missing active research inputs");
+}
+
+bool workingResearchContract(Control::Handle& handle) {
+    using Simulation::AICities::Progress;
+    return handle.get() && (handle->GetProgress() == Progress::active || handle->GetProgress() == Progress::accepted);
+}
+} // namespace
+
+// Linux XP2 RVA 0x1fe50b0
 bool Research::HasAnalyzedTechTree() const {
-    /* XP2 assembly
-    0x1fe50b0: push   rbx
-    0x1fe50b1: mov    rbx,rdi
-    0x1fe50b4: lea    rdi,[rbx+0x148]
-    0x1fe50bb: call   1e6cb40 <GameCore::AI::TechAnalyzer::IsUpdated() const@plt>
-    0x1fe50c0: test   al,al
-    0x1fe50c2: je     1fe50d0
-    0x1fe50c4: cmp    BYTE PTR [rbx+0x140],0x0
-    0x1fe50cb: setne  al
-    0x1fe50ce: jmp    1fe50d2
-    0x1fe50d0: xor    eax,eax
-    0x1fe50d2: pop    rbx
-    0x1fe50d3: ret
-    */
-    xp2::unimplemented(0x1fe50b0);
+    return m_treeAnalyzer.IsUpdated() && m_doneOffTurn.m_value;
 }
 
 // Linux XP2 RVA 0x210ce40
@@ -1077,79 +1090,73 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
             m_favoredTechs.m_value.Initialize(false);
         }
     }
+    const bool scheduled = player->research_ai == this && autonomousResearch(*player);
+    if (scheduled) {
+        if (auto* control = m_pPlayer->ai_control) {
+            control->owner = m_pPlayer;
+            control->players = player->game->player_view.storage;
+        }
+        if (!m_pPlayer->player_signals) m_pPlayer->player_signals = std::make_unique<Player::Signals>();
+        auto& signals = m_pPlayer->GetSignals();
+        m_techAddedSignal = signals.tech_added.SubscribeHandle([this](int tech) {
+            OnResearchCompleted(TechTypes{tech});
+        });
+        m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+            DoTurnActivate(Control::ControlPriority{priority}, first);
+        });
+        m_turnDeactivatedSignal = signals.turn_deactivate.SubscribeHandle([this](int priority) {
+            DoTurnDeactivate(Control::ControlPriority{priority});
+        });
+        // The wrapper at 0x218915a returns true after resetting both flags.
+        m_startNewTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+            m_treeAnalyzer.ResetTurn();
+            m_doneOffTurn.m_value = false;
+            return true;
+        });
+        m_receivedContractSignal = signals.received_new_contract.Subscribe(Message::Slot(this, &Research::ReceiveContract));
+        m_getEfficiencySignal = signals.needs_unit_efficiency.Subscribe([this](UnitTypes unit) {
+            return m_turnsToResearchUnit.m_value.at(static_cast<unsigned>(unit)) != 0;
+        });
+    }
     m_techModifiers.reserve(technologies.GetCount());
     const auto* query = GameEffects::DatabaseUtility::GetTechModifiersSql();
     for (const auto& tech : technologies)
         Simulation::AICities::AppendTreeModifiers(m_techModifiers, query, tech->GetTechnologyType());
+    if (!scheduled) return;
+    auto& offTurn = m_pPlayer->GetSignals().off_turn_processing;
+    if (player->GetLevel(player->game->config) == Simulation::Initialization::barbarian) {
+        // 0x21893e0 consumes the pass without submitting the analyzer.
+        m_offTurnProcessingSignal = offTurn.Subscribe([this](ShouldContinueFunction shouldContinue) {
+            if (m_doneOffTurn.m_value) return OffTurnProcessingStatus::NOT_PROCESSED;
+            m_doneOffTurn.m_value = true;
+            return shouldContinue();
+        });
+    } else {
+        m_offTurnProcessingSignal = offTurn.Subscribe(Message::Slot(this, &Research::DoOffTurn));
+    }
 }
 
 // Linux XP2 RVA 0x2185920
 bool Research::IsInitialized() const { return m_Initialized; }
 
-// XP2 pending 0x2185930
+// Linux XP2 RVA 0x2185930
 void Research::Uninitialize() {
-    /* XP2 assembly
-    0x2185930: push   rbx
-    0x2185931: mov    rbx,rdi
-    0x2185934: cmp    BYTE PTR [rbx+0x98],0x0
-    0x218593b: je     2185a5f
-    0x2185941: mov    BYTE PTR [rbx+0x98],0x0
-    0x2185948: mov    esi,0xffffffff
-    0x218594d: mov    rdi,rbx
-    0x2185950: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2185955: lea    rdi,[rbx+0x180]
-    0x218595c: call   1f906d0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x2185961: mov    rdi,rax
-    0x2185964: call   1f6e790 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2185969: lea    rdi,[rbx+0x1a8]
-    0x2185970: call   1fa30e0 <FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::Research>::edit()@plt>
-    0x2185975: mov    rdi,rax
-    0x2185978: call   1f8eea0 <GameCore::AI::BoostManager::Uninitialize()@plt>
-    0x218597d: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2185984: test   rdi,rdi
-    0x2185987: je     2185a5f
-    0x218598d: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2185992: lea    rdi,[rax+0x18]
-    0x2185996: lea    rsi,[rbx+0xc0]
-    0x218599d: call   1e51df0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::TechTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21859a2: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21859a9: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21859ae: lea    rdi,[rax+0x1f8]
-    0x21859b5: lea    rsi,[rbx+0xd0]
-    0x21859bc: call   1e2fe60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21859c1: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21859c8: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21859cd: lea    rdi,[rax+0x228]
-    0x21859d4: lea    rsi,[rbx+0xe0]
-    0x21859db: call   1f10db0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21859e0: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21859e7: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21859ec: lea    rdi,[rax+0x1e0]
-    0x21859f3: lea    rsi,[rbx+0xf0]
-    0x21859fa: call   1e51620 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x21859ff: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2185a06: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2185a0b: lea    rdi,[rax+0x258]
-    0x2185a12: lea    rsi,[rbx+0x100]
-    0x2185a19: call   1f5abb0 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x2185a1e: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2185a25: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2185a2a: lea    rdi,[rax+0x270]
-    0x2185a31: lea    rsi,[rbx+0x110]
-    0x2185a38: call   1e5c5c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x2185a3d: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2185a44: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2185a49: lea    rdi,[rax+0x168]
-    0x2185a50: add    rbx,0x120
-    0x2185a57: mov    rsi,rbx
-    0x2185a5a: call   1e8e080 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::UnitTypes), GameCore::Message::CollectorOr<bool> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x2185a5f: pop    rbx
-    0x2185a60: ret
-    */
-    xp2::unimplemented(0x2185930);
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    m_managedContracts.m_value.clear();
+    m_boostManager.m_value.Uninitialize();
+    if (!m_pPlayer) return;
+    m_techAddedSignal.Unsubscribe();
+    m_turnActivatedSignal.Unsubscribe();
+    m_turnDeactivatedSignal.Unsubscribe();
+    m_startNewTurnSignal.Unsubscribe();
+    m_offTurnProcessingSignal.Unsubscribe();
+    m_receivedContractSignal.Unsubscribe();
+    m_getEfficiencySignal.Unsubscribe();
 }
 
-// XP2 pending 0x2185a70
+// Linux XP2 RVA 0x2185a70
 void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x2185a70: push   rbp
@@ -1598,204 +1605,95 @@ void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     0x2186105: mov    rdi,rbx
     0x2186108: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2185a70);
+    if (priority != m_priority.m_value || !firstActivation) return;
+    const auto& upkeep = researchUpkeep(*m_pPlayer);
+    const auto* techs = m_pPlayer->GetTechs();
+    m_turnsRemainingOnCurrentResearch.m_value = techs->GetTurnsLeft(upkeep.tech_rules, upkeep.science);
+    auto& contracts = m_managedContracts.m_value;
+    for (auto& handle : contracts) {
+        if (workingResearchContract(handle) && handle->Validate(*this)) {
+            if (handle->Update(*this)) handle->Execute(*this);
+        } else {
+            if (handle) handle->Update(*this);
+            handle.Release();
+        }
+    }
+    auto& rows = m_treeAnalysis.m_value;
+    for (auto& row : rows) row.CalculateFullValue(rows, IsFavoredTech(row.GoalTech()));
+    auto* tail = std::remove(contracts.begin(), contracts.end(), nullptr);
+    while (contracts.end() != tail) contracts.erase(contracts.end() - 1);
+
+    const auto current = GetCurrentResearch();
+    bool choose = current == TechTypes{-1};
+    if (!choose) {
+        const auto* parameters = Context::Globals::GetParameters();
+        if (!parameters) throw std::logic_error("missing AI current task bias");
+        const auto bias = parameters->AI_CURRENT_TASK_BIAS();
+        const auto target = m_researchTarget.m_value == TechTypes{-1} ? current : m_researchTarget.m_value;
+        auto threshold = rows[static_cast<unsigned>(target)].Value();
+        threshold += FixedPoint{static_cast<int>(10u * bias)};
+        // XP2 tests ownership only on the challenger.
+        const auto* best = rows.begin();
+        for (auto* row = best + 1; row != rows.end(); ++row)
+            if (best->Value() < row->Value() && !row->HasTech()) best = row;
+        if (best->NextTech() != current && threshold < best->Value() &&
+            techs->CanResearch(upkeep.tech_rules, static_cast<int>(best->NextTech())) &&
+            best->NextTech() == best->GoalTech()) {
+            for (auto& handle : contracts) handle->Update(*this);
+            choose = true;
+        }
+    }
+    if (choose && canQueueResearch(*m_pPlayer)) QueueNextTech(TechTypes{-1});
+    // Event reporting, the temporary boost ranking and score logging remain pending.
 }
 
-// XP2 pending 0x2186110
+// Linux XP2 RVA 0x2186110
 void Research::QueueNextTech(GameCore::TechTypes completedTech) {
-    /* XP2 assembly
-    0x2186110: push   rbp
-    0x2186111: push   r15
-    0x2186113: push   r14
-    0x2186115: push   r13
-    0x2186117: push   r12
-    0x2186119: push   rbx
-    0x218611a: sub    rsp,0xa8
-    0x2186121: mov    r14d,esi
-    0x2186124: mov    rbp,rdi
-    0x2186127: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x218612e: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2186133: test   al,al
-    0x2186135: jne    21863dd
-    0x218613b: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2186142: call   1e764c0 <GameCore::Player::Instance::EditTechs()@plt>
-    0x2186147: mov    QWORD PTR [rsp+0x8],rax
-    0x218614c: lea    r15,[rbp+0x208]
-    0x2186153: mov    rdi,r15
-    0x2186156: call   1ea56c0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x218615b: mov    rbx,rax
-    0x218615e: mov    rdi,r15
-    0x2186161: call   1f83550 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x2186166: mov    r12,rax
-    0x2186169: mov    DWORD PTR [rsp+0x18],r14d
-    0x218616e: cmp    rbx,r12
-    0x2186171: mov    QWORD PTR [rsp+0x10],rbp
-    0x2186176: je     21861b6
-    0x2186178: mov    r14,rbx
-    0x218617b: add    r14,0x50
-    0x218617f: cmp    r14,r12
-    0x2186182: je     21861b6
-    0x2186184: lea    r13,[rsp+0x18]
-    0x2186189: nop    DWORD PTR [rax+0x0]
-    0x2186190: mov    rdi,r13
-    0x2186193: mov    rsi,rbx
-    0x2186196: mov    rdx,r14
-    0x2186199: call   21872e0 <GameCore::AI::Research::QueueNextTech(GameCore::TechTypes)::$_1::operator()(GameCore::AI::TechTreeAnalysis const&, GameCore::AI::TechTreeAnalysis const&) const>
-    0x218619e: mov    rbp,r14
-    0x21861a1: test   al,al
-    0x21861a3: jne    21861a8
-    0x21861a5: mov    rbp,rbx
-    0x21861a8: add    r14,0x50
-    0x21861ac: mov    rbx,rbp
-    0x21861af: cmp    r12,r14
-    0x21861b2: jne    2186190
-    0x21861b4: jmp    21861b9
-    0x21861b6: mov    rbp,rbx
-    0x21861b9: mov    rdi,r15
-    0x21861bc: call   1f83550 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x21861c1: cmp    rbp,rax
-    0x21861c4: je     218624e
-    0x21861ca: mov    rdi,rbp
-    0x21861cd: call   1e01590 <GameCore::AI::TechTreeAnalysis::GetNumTurns() const@plt>
-    0x21861d2: test   eax,eax
-    0x21861d4: jle    218624e
-    0x21861d6: mov    rdi,rbp
-    0x21861d9: call   1e65bc0 <GameCore::AI::TechTreeAnalysis::NextTech() const@plt>
-    0x21861de: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21861e3: mov    esi,eax
-    0x21861e5: call   1fb8ef0 <GameCore::Player::Techs::CanResearch(GameCore::TechTypes) const@plt>
-    0x21861ea: test   al,al
-    0x21861ec: je     218624e
-    0x21861ee: mov    rdi,rbp
-    0x21861f1: call   1f1bdb0 <GameCore::AI::TechTreeAnalysis::GoalTech() const@plt>
-    0x21861f6: mov    DWORD PTR [rsp+0x18],eax
-    0x21861fa: mov    rbx,QWORD PTR [rsp+0x10]
-    0x21861ff: lea    rdi,[rbx+0x248]
-    0x2186206: lea    rsi,[rsp+0x18]
-    0x218620b: call   1e651b0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>::operator=(GameCore::TechTypes&&)@plt>
-    0x2186210: mov    rdi,rbp
-    0x2186213: call   1e65bc0 <GameCore::AI::TechTreeAnalysis::NextTech() const@plt>
-    0x2186218: xor    edx,edx
-    0x218621a: mov    rbp,QWORD PTR [rsp+0x8]
-    0x218621f: mov    rdi,rbp
-    0x2186222: mov    esi,eax
-    0x2186224: call   1fb7080 <GameCore::Player::Techs::SetResearchingTech(GameCore::TechTypes, GameCore::Player::Techs::InsertMode)@plt>
-    0x2186229: mov    rdi,rbp
-    0x218622c: call   1e6ce10 <GameCore::Player::Techs::GetTurnsLeft() const@plt>
-    0x2186231: mov    DWORD PTR [rsp+0x18],eax
-    0x2186235: add    rbx,0x290
-    0x218623c: lea    rsi,[rsp+0x18]
-    0x2186241: mov    rdi,rbx
-    0x2186244: call   1eef510 <FAutoVariable<int, GameCore::AI::Research>::operator=(int&&)@plt>
-    0x2186249: jmp    21863dd
-    0x218624e: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x2186253: mov    rdi,rax
-    0x2186256: call   1e84ba0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::GetCount() const@plt>
-    0x218625b: mov    r13d,eax
-    0x218625e: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2186263: mov    rdx,QWORD PTR [rip+0x19963de]        # 3b1c648 <GameCore::Game::Instance::GetRandNum(unsigned short, char const*)+0x1b37408>
-    0x218626a: lea    rdi,[rsp+0x90]
-    0x2186272: xor    ecx,ecx
-    0x2186274: mov    rsi,rax
-    0x2186277: call   1f03f80 <fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short> fastdelegate::MakeDelegate<GameCore::Game::Instance, GameCore::Game::Instance, unsigned short, char const*, unsigned short>(GameCore::Game::Instance*, unsigned short (GameCore::Game::Instance::*)(unsigned short, char const*))@plt>
-    0x218627c: mov    rbp,QWORD PTR [rsp+0x10]
-    0x2186281: lea    r15,[rbp+0x248]
-    0x2186288: mov    DWORD PTR [rsp+0x18],0xffffffff
-    0x2186290: lea    rsi,[rsp+0x18]
-    0x2186295: mov    rdi,r15
-    0x2186298: call   1fb2a30 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>::operator==(GameCore::TechTypes const&) const@plt>
-    0x218629d: test   al,al
-    0x218629f: jne    21862c3
-    0x21862a1: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x21862a8: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x21862ad: mov    esi,DWORD PTR [rbp+0x258]
-    0x21862b3: mov    rdi,rax
-    0x21862b6: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x21862bb: test   al,al
-    0x21862bd: je     21863dd
-    0x21862c3: lea    rbx,[rsp+0x18]
-    0x21862c8: mov    rdi,rbx
-    0x21862cb: call   1e7d070 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::WeightedVector()@plt>
-    0x21862d0: mov    rdi,rbx
-    0x21862d3: call   1ed3610 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::clear()@plt>
-    0x21862d8: test   r13d,r13d
-    0x21862db: je     218633a
-    0x21862dd: xor    ebx,ebx
-    0x21862df: lea    r12,[rsp+0x18]
-    0x21862e4: lea    r14,[rsp+0x4]
-    0x21862e9: nop    DWORD PTR [rax+0x0]
-    0x21862f0: mov    DWORD PTR [rsp+0x4],ebx
-    0x21862f4: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x21862fb: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x2186300: mov    esi,DWORD PTR [rsp+0x4]
-    0x2186304: mov    rdi,rax
-    0x2186307: call   1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    0x218630c: test   al,al
-    0x218630e: jne    2186332
-    0x2186310: mov    esi,DWORD PTR [rsp+0x4]
-    0x2186314: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2186319: call   1fb8ef0 <GameCore::Player::Techs::CanResearch(GameCore::TechTypes) const@plt>
-    0x218631e: test   al,al
-    0x2186320: je     2186332
-    0x2186322: mov    edx,0x1
-    0x2186327: mov    rdi,r12
-    0x218632a: mov    rsi,r14
-    0x218632d: call   1e0f800 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::push_back(GameCore::TechTypes const&, int)@plt>
-    0x2186332: add    ebx,0x1
-    0x2186335: cmp    ebx,r13d
-    0x2186338: jb     21862f0
-    0x218633a: lea    rdi,[rsp+0x18]
-    0x218633f: call   1e39620 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::size() const@plt>
-    0x2186344: test   eax,eax
-    0x2186346: jle    21863d3
-    0x218634c: lea    rdx,[rip+0xca8642]        # 2e2e995 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Religious, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Religious*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Religious::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x1d5>
-    0x2186353: lea    rdi,[rsp+0x18]
-    0x2186358: lea    rsi,[rsp+0x90]
-    0x2186360: call   1ecd240 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::ChooseAtRandom(fastdelegate::FastDelegate2<unsigned short, char const*, unsigned short>*, char const*)@plt>
-    0x2186365: mov    DWORD PTR [rsp+0x4],eax
-    0x2186369: lea    rsi,[rsp+0x4]
-    0x218636e: mov    rdi,r15
-    0x2186371: call   1e651b0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>::operator=(GameCore::TechTypes&&)@plt>
-    0x2186376: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x218637d: call   1e764c0 <GameCore::Player::Instance::EditTechs()@plt>
-    0x2186382: mov    esi,DWORD PTR [rbp+0x258]
-    0x2186388: xor    edx,edx
-    0x218638a: mov    rdi,rax
-    0x218638d: call   1fb7080 <GameCore::Player::Techs::SetResearchingTech(GameCore::TechTypes, GameCore::Player::Techs::InsertMode)@plt>
-    0x2186392: mov    rdi,QWORD PTR [rbp+0xa0]
-    0x2186399: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x218639e: mov    rdi,rax
-    0x21863a1: call   1e6ce10 <GameCore::Player::Techs::GetTurnsLeft() const@plt>
-    0x21863a6: mov    DWORD PTR [rsp+0x4],eax
-    0x21863aa: add    rbp,0x290
-    0x21863b1: lea    rsi,[rsp+0x4]
-    0x21863b6: mov    rdi,rbp
-    0x21863b9: call   1eef510 <FAutoVariable<int, GameCore::AI::Research>::operator=(int&&)@plt>
-    0x21863be: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x21863c6: lea    rsi,[rsp+0x4]
-    0x21863cb: mov    rdi,r15
-    0x21863ce: call   1e651b0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>::operator=(GameCore::TechTypes&&)@plt>
-    0x21863d3: lea    rdi,[rsp+0x18]
-    0x21863d8: call   1fb3bd0 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::~WeightedVector()@plt>
-    0x21863dd: add    rsp,0xa8
-    0x21863e4: pop    rbx
-    0x21863e5: pop    r12
-    0x21863e7: pop    r13
-    0x21863e9: pop    r14
-    0x21863eb: pop    r15
-    0x21863ed: pop    rbp
-    0x21863ee: ret
-    0x21863ef: jmp    21863f7
-    0x21863f1: jmp    21863f7
-    0x21863f3: jmp    21863f7
-    0x21863f5: jmp    21863f7
-    0x21863f7: mov    rbx,rax
-    0x21863fa: lea    rdi,[rsp+0x18]
-    0x21863ff: call   1fb3bd0 <GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10>::~WeightedVector()@plt>
-    0x2186404: mov    rdi,rbx
-    0x2186407: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2186110);
+    if (!canQueueResearch(*m_pPlayer)) return;
+    auto& upkeep = researchUpkeep(*m_pPlayer);
+    auto* techs = m_pPlayer->EditTechs();
+    const auto& rules = upkeep.tech_rules;
+    // 0x21872e0 compares challengers in definition order.
+    const auto replace = [completedTech](const TechTreeAnalysis& a, const TechTreeAnalysis& b) {
+        if (a.NextTech() == b.NextTech()) {
+            if (static_cast<int>(static_cast<unsigned>(a.GetNumTurns()) * b.GetNumTurns()) <= 0)
+                return a.GetNumTurns() < b.GetNumTurns();
+        } else {
+            if (a.NextTech() == completedTech) return true;
+            if (b.NextTech() == completedTech) return false;
+        }
+        if (a.HasTech() != b.HasTech()) return a.HasTech();
+        if (a.IsLeaf() != b.IsLeaf()) {
+            if (a.IsLeaf() && a.NextTech() == a.GoalTech() && b.NextTech() != b.GoalTech()) return false;
+            if (b.IsLeaf() && b.NextTech() == b.GoalTech() && a.NextTech() != a.GoalTech()) return true;
+        }
+        return a.Value() < b.Value();
+    };
+    const TechTreeAnalysis* best = nullptr;
+    for (const auto& row : m_treeAnalysis.m_value)
+        if (!best || replace(*best, row)) best = &row;
+    if (best && best->GetNumTurns() > 0 && techs->CanResearch(rules, static_cast<int>(best->NextTech()))) {
+        m_researchTarget.m_value = best->GoalTech();
+        techs->SetResearchingTech(rules, static_cast<int>(best->NextTech()),
+                                  Simulation::Research::InsertMode::Replace, upkeep.research_effects.report);
+        m_turnsRemainingOnCurrentResearch.m_value = techs->GetTurnsLeft(rules, upkeep.science);
+        return;
+    }
+    if (m_researchTarget.m_value != TechTypes{-1} && !HasTech(m_researchTarget.m_value)) return;
+    Utilities::WeightedVector<TechTypes, 10> choices;
+    const auto count = Definitions::GetTechnologyDefinitions().GetCount();
+    for (unsigned i = 0; i < count; ++i) {
+        const int index = static_cast<int>(i);
+        if (!techs->HasTech(rules, index) && techs->CanResearch(rules, index)) choices.push_back(TechTypes{index}, 1);
+    }
+    if (choices.size() <= 0) return;
+    m_researchTarget.m_value = choices.ChooseAtRandom([this](std::uint16_t bound, const char*) {
+        return m_pPlayer->game->GetRandNum(bound);
+    }, "BT Research Choice");
+    techs->SetResearchingTech(rules, static_cast<int>(m_researchTarget.m_value),
+                              Simulation::Research::InsertMode::Replace, upkeep.research_effects.report);
+    m_turnsRemainingOnCurrentResearch.m_value = techs->GetTurnsLeft(rules, upkeep.science);
+    m_researchTarget.m_value = TechTypes{-1};
 }
 
 // XP2 pending 0x2186410
@@ -1958,117 +1856,24 @@ void Research::LogTechScores() {
     xp2::unimplemented(0x2186410);
 }
 
-// XP2 pending 0x2186670
+// Linux XP2 RVA 0x2186670
 void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
-    /* XP2 assembly
-    0x2186670: push   rbx
-    0x2186671: mov    rbx,rdi
-    0x2186674: call   1fabe00 <GameCore::AI::Research::UpdateTreeSearchInfo()@plt>
-    0x2186679: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2186680: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x2186685: mov    rdi,rax
-    0x2186688: call   1fb9360 <GameCore::Player::Techs::GetResearchingTech() const@plt>
-    0x218668d: cmp    eax,0xffffffff
-    0x2186690: jne    21866a2
-    0x2186692: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2186699: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x218669e: test   al,al
-    0x21866a0: je     21866a4
-    0x21866a2: pop    rbx
-    0x21866a3: ret
-    0x21866a4: mov    esi,0xffffffff
-    0x21866a9: mov    rdi,rbx
-    0x21866ac: pop    rbx
-    0x21866ad: jmp    1e6cad0 <GameCore::AI::Research::QueueNextTech(GameCore::TechTypes)@plt>
-    */
-    xp2::unimplemented(0x2186670);
+    UpdateTreeSearchInfo();
+    if (GetCurrentResearch() == TechTypes{-1} && canQueueResearch(*m_pPlayer)) QueueNextTech(TechTypes{-1});
 }
 
-// XP2 pending 0x21866c0
+// Linux XP2 RVA 0x21866c0
 void Research::UpdateTreeSearchInfo() {
-    /* XP2 assembly
-    0x21866c0: push   rbp
-    0x21866c1: push   r15
-    0x21866c3: push   r14
-    0x21866c5: push   r13
-    0x21866c7: push   r12
-    0x21866c9: push   rbx
-    0x21866ca: sub    rsp,0x18
-    0x21866ce: mov    r15,rdi
-    0x21866d1: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x21866d6: mov    rdi,rax
-    0x21866d9: call   1e84ba0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::GetCount() const@plt>
-    0x21866de: mov    ebx,eax
-    0x21866e0: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x21866e5: mov    rdi,rax
-    0x21866e8: call   1eb2df0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::GetCount() const@plt>
-    0x21866ed: mov    ebp,eax
-    0x21866ef: lea    r14,[r15+0x220]
-    0x21866f6: mov    rdi,r14
-    0x21866f9: call   1f138f0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x21866fe: mov    DWORD PTR [rsp+0xc],0x0
-    0x2186706: lea    rdx,[rsp+0xc]
-    0x218670b: mov    rdi,rax
-    0x218670e: mov    esi,ebp
-    0x2186710: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x2186715: test   ebx,ebx
-    0x2186717: jle    21867c7
-    0x218671d: add    r15,0x208
-    0x2186724: mov    eax,ebx
-    0x2186726: mov    QWORD PTR [rsp+0x10],rax
-    0x218672b: xor    r13d,r13d
-    0x218672e: xchg   ax,ax
-    0x2186730: mov    rdi,r15
-    0x2186733: mov    rsi,r13
-    0x2186736: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x218673b: mov    rdi,rax
-    0x218673e: call   1e01590 <GameCore::AI::TechTreeAnalysis::GetNumTurns() const@plt>
-    0x2186743: mov    r12d,eax
-    0x2186746: test   r12d,r12d
-    0x2186749: js     21867b8
-    0x218674b: mov    rdi,r15
-    0x218674e: mov    rsi,r13
-    0x2186751: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2186756: mov    rdi,rax
-    0x2186759: call   1ec8690 <GameCore::AI::TechTreeAnalysis::GetNumUnits() const@plt>
-    0x218675e: test   eax,eax
-    0x2186760: jle    21867b8
-    0x2186762: xor    ebp,ebp
-    0x2186764: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2186770: mov    rdi,r14
-    0x2186773: call   1f138f0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x2186778: mov    rbx,rax
-    0x218677b: mov    rdi,r15
-    0x218677e: mov    rsi,r13
-    0x2186781: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2186786: mov    rdi,rax
-    0x2186789: mov    esi,ebp
-    0x218678b: call   1f53ff0 <GameCore::AI::TechTreeAnalysis::GetUnit(int) const@plt>
-    0x2186790: movsxd rsi,eax
-    0x2186793: mov    rdi,rbx
-    0x2186796: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x218679b: mov    DWORD PTR [rax],r12d
-    0x218679e: add    ebp,0x1
-    0x21867a1: mov    rdi,r15
-    0x21867a4: mov    rsi,r13
-    0x21867a7: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21867ac: mov    rdi,rax
-    0x21867af: call   1ec8690 <GameCore::AI::TechTreeAnalysis::GetNumUnits() const@plt>
-    0x21867b4: cmp    ebp,eax
-    0x21867b6: jl     2186770
-    0x21867b8: add    r13,0x1
-    0x21867bc: cmp    r13,QWORD PTR [rsp+0x10]
-    0x21867c1: jne    2186730
-    0x21867c7: add    rsp,0x18
-    0x21867cb: pop    rbx
-    0x21867cc: pop    r12
-    0x21867ce: pop    r13
-    0x21867d0: pop    r14
-    0x21867d2: pop    r15
-    0x21867d4: pop    rbp
-    0x21867d5: ret
-    */
-    xp2::unimplemented(0x21866c0);
+    const auto count = Definitions::GetTechnologyDefinitions().GetCount();
+    auto& durations = m_turnsToResearchUnit.m_value;
+    durations.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
+    for (unsigned i = 0; i < count; ++i) {
+        const auto& row = m_treeAnalysis.m_value[i];
+        const int turns = row.GetNumTurns();
+        if (turns < 0) continue;
+        for (int j = 0; j < row.GetNumUnits(); ++j)
+            durations[static_cast<unsigned>(row.GetUnit(j))] = turns;
+    }
 }
 
 // XP2 pending 0x21867e0
@@ -2270,70 +2075,28 @@ void Research::GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoin
     xp2::unimplemented(0x21867e0);
 }
 
-// XP2 pending 0x2186aa0
+// Linux XP2 RVA 0x2186aa0
 GameCore::AI::OffTurnProcessingStatus Research::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    /* XP2 assembly
-    0x2186aa0: push   r14
-    0x2186aa2: push   rbx
-    0x2186aa3: push   rax
-    0x2186aa4: mov    r14,rsi
-    0x2186aa7: mov    rbx,rdi
-    0x2186aaa: xor    eax,eax
-    0x2186aac: cmp    BYTE PTR [rbx+0x140],0x0
-    0x2186ab3: jne    2186adb
-    0x2186ab5: lea    rdi,[rbx+0x130]
-    0x2186abc: mov    BYTE PTR [rsp+0x7],0x1
-    0x2186ac1: lea    rsi,[rsp+0x7]
-    0x2186ac6: call   1e18ab0 <FAutoVariable<bool, GameCore::AI::Research>::operator=(bool&&)@plt>
-    0x2186acb: mov    rdi,rbx
-    0x2186ace: call   1e0c230 <GameCore::AI::Research::AnalyzeMilitaryTech()@plt>
-    0x2186ad3: mov    rdi,r14
-    0x2186ad6: call   1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
-    0x2186adb: add    rsp,0x8
-    0x2186adf: pop    rbx
-    0x2186ae0: pop    r14
-    0x2186ae2: ret
-    */
-    xp2::unimplemented(0x2186aa0);
+    if (m_doneOffTurn.m_value) return OffTurnProcessingStatus::NOT_PROCESSED;
+    m_doneOffTurn.m_value = true;
+    AnalyzeMilitaryTech();
+    return shouldContinue();
 }
 
-// XP2 pending 0x2186af0
+// Linux XP2 RVA 0x2186af0
 void Research::AnalyzeMilitaryTech() {
-    /* XP2 assembly
-    0x2186af0: push   r14
-    0x2186af2: push   rbx
-    0x2186af3: push   rax
-    0x2186af4: mov    r14,rdi
-    0x2186af7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2186afc: mov    rdi,rax
-    0x2186aff: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2186b04: mov    rbx,rax
-    0x2186b07: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x2186b0c: mov    rdi,rax
-    0x2186b0f: call   1e84ba0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>::GetCount() const@plt>
-    0x2186b14: lea    rsi,[r14+0x148]
-    0x2186b1b: lea    rdx,[rip+0xca7ebf]        # 2e2e9e1 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Religious, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Religious*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Religious::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x221>
-    0x2186b22: mov    rdi,rbx
-    0x2186b25: call   1f5f3f0 <GameCore::AI::GlobalAi::SubmitJob(Platform::Job&, char const*)@plt>
-    0x2186b2a: mov    rdi,rbx
-    0x2186b2d: add    rsp,0x8
-    0x2186b31: pop    rbx
-    0x2186b32: pop    r14
-    0x2186b34: jmp    1f564d0 <GameCore::AI::GlobalAi::RunJobs()@plt>
-    */
-    xp2::unimplemented(0x2186af0);
+    auto& global = Context::Globals::GetGame()->GetGlobalAi();
+    (void)Definitions::GetTechnologyDefinitions().GetCount();
+    global.SubmitJob(m_treeAnalyzer, "Tech Tree Analysis");
+    global.RunJobs();
 }
 
-// XP2 pending 0x2186b40
+// Linux XP2 RVA 0x2186b40
 GameCore::PlayerTypes Research::GetOwner() const {
-    /* XP2 assembly
-    0x2186b40: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x2186b47: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    xp2::unimplemented(0x2186b40);
+    return PlayerTypes{m_pPlayer->GetID()};
 }
 
-// XP2 pending 0x2186b50
+// Linux XP2 RVA 0x2186b50
 void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
     /* XP2 assembly
     0x2186b50: push   rbp
@@ -2476,7 +2239,19 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
     0x2186d61: pop    rbp
     0x2186d62: ret
     */
-    xp2::unimplemented(0x2186b50);
+    m_turnsRemainingOnCurrentResearch.m_value = 0;
+    auto& rows = m_treeAnalysis.m_value;
+    for (auto& row : rows) row.CalculateFullValue(rows, IsFavoredTech(row.GoalTech()));
+    for (auto& handle : m_managedContracts.m_value) {
+        if (workingResearchContract(handle)) {
+            handle->Update(*this);
+            handle->Execute(*this);
+        } else {
+            handle.Release();
+        }
+    }
+    // Economic::UnlockNewTradeRoute for matching Route_XP2 rows remains pending.
+    QueueNextTech(completedTech);
 }
 
 // Linux XP2 RVA 0x2186d70
@@ -2484,33 +2259,14 @@ GameCore::TechTypes Research::GetCurrentResearch() const {
     return TechTypes{m_pPlayer->GetTechs()->GetResearchingTech()};
 }
 
-// XP2 pending 0x2186d90
+// Linux XP2 RVA 0x2186d90
 void Research::SetResearchTarget(GameCore::TechTypes tech) {
-    /* XP2 assembly
-    0x2186d90: push   rax
-    0x2186d91: mov    DWORD PTR [rsp+0x4],esi
-    0x2186d95: add    rdi,0x248
-    0x2186d9c: lea    rsi,[rsp+0x4]
-    0x2186da1: call   1e46990 <void CopyAssignment<GameCore::TechTypes, FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> >(FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>&, GameCore::TechTypes const&)@plt>
-    0x2186da6: pop    rax
-    0x2186da7: ret
-    */
-    xp2::unimplemented(0x2186d90);
+    m_researchTarget.m_value = tech;
 }
 
-// XP2 pending 0x2186db0
+// Linux XP2 RVA 0x2186db0
 bool Research::HasTech(GameCore::TechTypes tech) const {
-    /* XP2 assembly
-    0x2186db0: push   rbx
-    0x2186db1: mov    ebx,esi
-    0x2186db3: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x2186dba: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x2186dbf: mov    rdi,rax
-    0x2186dc2: mov    esi,ebx
-    0x2186dc4: pop    rbx
-    0x2186dc5: jmp    1fb8900 <GameCore::Player::Techs::HasTech(GameCore::TechTypes) const@plt>
-    */
-    xp2::unimplemented(0x2186db0);
+    return m_pPlayer->GetTechs()->HasTech(researchUpkeep(*m_pPlayer).tech_rules, static_cast<int>(tech));
 }
 
 // XP2 pending 0x2186dd0
@@ -2608,44 +2364,11 @@ GameCore::TechTypes Research::GetBestResearchAgreementTech(GameCore::PlayerTypes
     xp2::unimplemented(0x2186dd0);
 }
 
-// XP2 pending 0x2186f00
+// Linux XP2 RVA 0x2186f00
 bool Research::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x2186f00: push   r15
-    0x2186f02: push   r14
-    0x2186f04: push   rbx
-    0x2186f05: mov    r15,rsi
-    0x2186f08: mov    r14,rdi
-    0x2186f0b: xor    ebx,ebx
-    0x2186f0d: xor    esi,esi
-    0x2186f0f: mov    rdi,r15
-    0x2186f12: call   1e859f0 <GameCore::AI::Control::Handle::operator!=(GameCore::AI::Control::Contract const*) const@plt>
-    0x2186f17: test   al,al
-    0x2186f19: je     2186f56
-    0x2186f1b: mov    rdi,r15
-    0x2186f1e: call   1f3efe0 <GameCore::AI::Control::Handle::operator->()@plt>
-    0x2186f23: mov    rcx,QWORD PTR [rax]
-    0x2186f26: mov    rdi,rax
-    0x2186f29: mov    rsi,r14
-    0x2186f2c: call   QWORD PTR [rcx+0xa0]
-    0x2186f32: test   al,al
-    0x2186f34: je     2186f54
-    0x2186f36: add    r14,0x180
-    0x2186f3d: mov    rdi,r14
-    0x2186f40: call   1f906d0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x2186f45: mov    rdi,rax
-    0x2186f48: mov    rsi,r15
-    0x2186f4b: call   1e06740 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::Control::Handle const&)@plt>
-    0x2186f50: mov    bl,0x1
-    0x2186f52: jmp    2186f56
-    0x2186f54: xor    ebx,ebx
-    0x2186f56: mov    eax,ebx
-    0x2186f58: pop    rbx
-    0x2186f59: pop    r14
-    0x2186f5b: pop    r15
-    0x2186f5d: ret
-    */
-    xp2::unimplemented(0x2186f00);
+    if (!contract || !contract->Validate(*this)) return false;
+    m_managedContracts.m_value.push_back(contract);
+    return true;
 }
 
 // Linux XP2 RVA 0x2186f60
@@ -2665,101 +2388,20 @@ FixedPoint Research::TechValue(TechTypes tech) const {
     return m_treeAnalysis.m_value[static_cast<int>(tech)].Value();
 }
 
-// XP2 pending 0x2187040
+// Linux XP2 RVA 0x2187040
 bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
-    /* XP2 assembly
-    0x2187040: push   rbx
-    0x2187041: mov    ebx,esi
-    0x2187043: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x218704a: call   1eb1e50 <GameCore::Player::Instance::GetTechs() const@plt>
-    0x218704f: mov    rdi,rax
-    0x2187052: mov    esi,ebx
-    0x2187054: pop    rbx
-    0x2187055: jmp    1fb8978 <GameCore::Player::Techs::HasBoostBeenTriggered(GameCore::TechTypes) const@plt>
-    */
-    xp2::unimplemented(0x2187040);
+    return m_pPlayer->GetTechs()->HasBoostBeenTriggered(researchUpkeep(*m_pPlayer).tech_rules, static_cast<int>(tech));
 }
 
-// XP2 pending 0x2187060
+// Linux XP2 RVA 0x2187060
 void Research::IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount) {
-    /* XP2 assembly
-    0x2187060: push   r15
-    0x2187062: push   r14
-    0x2187064: push   r13
-    0x2187066: push   r12
-    0x2187068: push   rbx
-    0x2187069: sub    rsp,0x20
-    0x218706d: mov    r14,rdx
-    0x2187070: mov    rbx,rdi
-    0x2187073: lea    rdi,[rbx+0x208]
-    0x218707a: movsxd r15,esi
-    0x218707d: mov    rsi,r15
-    0x2187080: call   1efe0a0 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x2187085: lea    r12,[rsp+0x18]
-    0x218708a: mov    rdi,r12
-    0x218708d: mov    rsi,rax
-    0x2187090: call   1f0bf10 <GameCore::AI::TechTreeAnalysis::Value() const@plt>
-    0x2187095: lea    r13,[rsp+0x10]
-    0x218709a: xor    esi,esi
-    0x218709c: mov    rdi,r13
-    0x218709f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21870a4: mov    rdi,r12
-    0x21870a7: mov    rsi,r13
-    0x21870aa: call   1f46d50 <FixedPointT<8u>::operator>=(FixedPointT<8u> const&) const@plt>
-    0x21870af: test   al,al
-    0x21870b1: je     21870eb
-    0x21870b3: add    rbx,0x1f8
-    0x21870ba: mov    rdi,rbx
-    0x21870bd: call   1e5c5f0 <FAutoVariable<Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Research>::edit()@plt>
-    0x21870c2: mov    rdi,rax
-    0x21870c5: mov    rsi,r15
-    0x21870c8: call   1f83140 <Types::Vector<GameCore::AI::TechTreeAnalysis, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21870cd: mov    rbx,rax
-    0x21870d0: lea    r15,[rsp+0x8]
-    0x21870d5: mov    rdi,r15
-    0x21870d8: mov    rsi,r14
-    0x21870db: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21870e0: mov    rdi,rbx
-    0x21870e3: mov    rsi,r15
-    0x21870e6: call   1e87e60 <GameCore::AI::TechTreeAnalysis::Increase(FixedPointT<8u>)@plt>
-    0x21870eb: add    rsp,0x20
-    0x21870ef: pop    rbx
-    0x21870f0: pop    r12
-    0x21870f2: pop    r13
-    0x21870f4: pop    r14
-    0x21870f6: pop    r15
-    0x21870f8: ret
-    */
-    xp2::unimplemented(0x2187060);
+    auto& row = m_treeAnalysis.m_value[static_cast<unsigned>(tech)];
+    if (row.Value().raw >= 0) row.Increase(amount);
 }
 
-// XP2 pending 0x2187100
+// Linux XP2 RVA 0x2187100
 void Research::AddFavoredTech(GameCore::TechTypes tech, bool favored) {
-    /* XP2 assembly
-    0x2187100: push   rbp
-    0x2187101: push   r14
-    0x2187103: push   rbx
-    0x2187104: mov    r14d,edx
-    0x2187107: mov    ebp,esi
-    0x2187109: mov    rbx,rdi
-    0x218710c: lea    rdi,[rbx+0x270]
-    0x2187113: call   1f1c9e0 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::operator[](int) const@plt>
-    0x2187118: movzx  eax,BYTE PTR [rax]
-    0x218711b: cmp    eax,r14d
-    0x218711e: je     218713c
-    0x2187120: add    rbx,0x260
-    0x2187127: mov    rdi,rbx
-    0x218712a: call   1e22b10 <FAutoVariable<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>, GameCore::AI::Research>::edit()@plt>
-    0x218712f: mov    rdi,rax
-    0x2187132: mov    esi,ebp
-    0x2187134: call   1e3bcd0 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::operator[](int)@plt>
-    0x2187139: mov    BYTE PTR [rax],r14b
-    0x218713c: pop    rbx
-    0x218713d: pop    r14
-    0x218713f: pop    rbp
-    0x2187140: ret
-    */
-    xp2::unimplemented(0x2187100);
+    if (IsFavoredTech(tech) != favored) m_favoredTechs.m_value[static_cast<int>(tech)] = favored;
 }
 
 // XP2 pending 0x21871b0

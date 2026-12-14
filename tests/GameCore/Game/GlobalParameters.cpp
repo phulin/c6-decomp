@@ -14,6 +14,7 @@ using GameCore::Game::GlobalParameters;
 
 namespace {
 void defaults(const GlobalParameters& p) {
+    if (p.AI_CURRENT_TASK_BIAS() != 80) throw std::runtime_error("AI_CURRENT_TASK_BIAS");
     if (p.AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS() != 1) throw std::runtime_error("AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS");
     if (p.AGENDAS_MAJOR_CIV_RANDOM_AGENDAS() != 1) throw std::runtime_error("AGENDAS_MAJOR_CIV_RANDOM_AGENDAS");
     if (p.ALLIANCE_LEVEL_COUNT() != 3) throw std::runtime_error("ALLIANCE_LEVEL_COUNT");
@@ -481,7 +482,6 @@ int main() {
     defaults(p);
 }
 
-// XP2 test 0x1fe4cc0 GlobalParameters::AI_CURRENT_TASK_BIAS
 // XP2 test 0x206de20 GlobalParameters::AI_TRADE_VALUE_FOR_AID
 // XP2 test 0x208e8e0 GlobalParameters::AI_TURNS_BETWEEN_FRIENDSHIP_OFFERS
 // XP2 test 0x208ea50 GlobalParameters::AI_TURNS_BETWEEN_PEACE_OFFERS

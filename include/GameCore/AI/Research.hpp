@@ -24,8 +24,8 @@ namespace GameCore::AI {
 
 class Research {
     friend struct ImprovementTimingTest;
+    friend class Control::TechResearchContract;
 public:
-    // XP2 declaration 0x1fe50b0
     bool HasAnalyzedTechTree() const;
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& EditFavoredTechs();
 private:
@@ -42,47 +42,35 @@ private:
     void InitializeLists(const GameCore::Player::Instance * player);
 public:
     bool IsInitialized() const;
-    // XP2 declaration 0x2185930
     void Uninitialize();
-    // XP2 declaration 0x2185a70
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
-    // XP2 declaration 0x2186110
     void QueueNextTech(GameCore::TechTypes completedTech);
     // XP2 declaration 0x2186410
     void LogTechScores();
 public:
-    // XP2 declaration 0x2186670
     void DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority);
 private:
-    // XP2 declaration 0x21866c0
     void UpdateTreeSearchInfo();
 public:
     // XP2 declaration 0x21867e0
     // DWARF: void GetBestTechsToResearch(uint numTechs, GameCore::FixedPoint minScore, Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0> > & techs, Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & scores) const;
     void GetBestTechsToResearch(unsigned int numTechs, GameCore::FixedPoint minScore, std::vector<unsigned int> & techs, std::vector<int> & scores) const;
 private:
-    // XP2 declaration 0x2186aa0
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x2186af0
     void AnalyzeMilitaryTech();
 public:
-    // XP2 declaration 0x2186b40
     GameCore::PlayerTypes GetOwner() const;
-    // XP2 declaration 0x2186b50
     void OnResearchCompleted(GameCore::TechTypes completedTech);
     GameCore::TechTypes GetCurrentResearch() const;
-    // XP2 declaration 0x2186d90
     void SetResearchTarget(GameCore::TechTypes tech);
-    // XP2 declaration 0x2186db0
     bool HasTech(GameCore::TechTypes tech) const;
     // XP2 declaration 0x2186dd0
     GameCore::TechTypes GetBestResearchAgreementTech(GameCore::PlayerTypes partner) const;
 private:
-    // XP2 declaration 0x2186f00
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
 public:
-    // The host can supply completed analysis rows before native job scheduling is available.
+    // Standalone valuation checks can also supply completed rows.
     void BindAnalysis(Player::Instance& player, TechTreeAnalysis::Rows&& rows, int remaining) {
         m_pPlayer = &player;
         m_treeAnalysis.m_value = std::move(rows);
@@ -93,11 +81,8 @@ public:
     }
     int EstimatedTurnsToResearch(GameCore::TechTypes tech) const;
     GameCore::FixedPoint TechValue(GameCore::TechTypes tech) const;
-    // XP2 declaration 0x2187040
     bool HasTechBoostFor(GameCore::TechTypes tech) const;
-    // XP2 declaration 0x2187060
     void IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount);
-    // XP2 declaration 0x2187100
     void AddFavoredTech(GameCore::TechTypes tech, bool favored);
     // XP2 declaration 0x21871b0
     void InitializePostLoad();
@@ -121,10 +106,10 @@ private:
     GameCore::Message::Handle m_getEfficiencySignal;  // 0x120
     ::FAutoVariable<bool, GameCore::AI::Research> m_doneOffTurn;  // 0x130
     TechAnalyzer m_treeAnalyzer;  // 0x148
-    FAutoVariable<std::vector<GameCore::AI::Control::Handle>, GameCore::AI::Research> m_managedContracts;  // 0x180
+    FAutoVariable<::Types::Vector<Control::Handle, ::Types::LinearAlloc::Default<1, 0>>, GameCore::AI::Research> m_managedContracts;  // 0x180
     FAutoVariable<BoostManager, Research> m_boostManager;  // 0x1a8
     FAutoVariable<TechTreeAnalysis::Rows, GameCore::AI::Research> m_treeAnalysis;  // 0x1f8
-    FAutoVariable<std::vector<int>, GameCore::AI::Research> m_turnsToResearchUnit;  // 0x220
+    FAutoVariable<::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>, GameCore::AI::Research> m_turnsToResearchUnit;  // 0x220
     ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> m_researchTarget;  // 0x248
     FAutoVariable<IndexList<bool, Definition::TechnologyCollection, &Definitions::GetTechnologyDefinitions>, Research> m_favoredTechs;  // 0x260
     ::FAutoVariable<int, GameCore::AI::Research> m_turnsRemainingOnCurrentResearch;  // 0x290
