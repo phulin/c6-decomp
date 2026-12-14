@@ -1,6 +1,9 @@
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -1382,6 +1385,168 @@ void clans() {
           f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
+void military_lists() {
+    using GameCore::AI::Military;
+    using GameCore::Context::Globals;
+    using GameCore::Utilities::MakeHash;
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open military catalog");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    // XP2 NPC operation rows and limits, a one-row subset of Default_List, and synthetic agenda overlays.
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE TypeProperties(Type, Name, Value);
+        CREATE TABLE Leaders(LeaderType, Name DEFAULT 'Name', InheritFrom, OperationList,
+            IsBarbarianLeader DEFAULT 0, SceneLayers DEFAULT 0, Sex DEFAULT 'Male', SameSexPercentage DEFAULT 0);
+        INSERT INTO Leaders(LeaderType, InheritFrom, OperationList, IsBarbarianLeader) VALUES
+            ('LEADER_BARBARIAN',NULL,'Barbarian Ops',1),
+            ('LEADER_FREE_CITIES',NULL,'Free Cities Operations',0),
+            ('LEADER_MINOR_CIV_DEFAULT',NULL,NULL,0),
+            ('LEADER_MINOR_CIV_SCIENTIFIC','LEADER_MINOR_CIV_DEFAULT',NULL,0),
+            ('LEADER_MINOR_CIV_GENEVA','LEADER_MINOR_CIV_SCIENTIFIC',NULL,0),
+            ('CHILD','LEADER_FREE_CITIES',NULL,0);
+        CREATE TABLE LeaderTraits(LeaderType, TraitType);
+        INSERT INTO LeaderTraits VALUES ('LEADER_BARBARIAN','TRAIT_LEADER_BARBARIAN'),
+            ('LEADER_FREE_CITIES','TRAIT_LEADER_FREE_CITIES'), ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT'),
+            ('LEADER_MINOR_CIV_SCIENTIFIC','MINOR_CIV_SCIENTIFIC_TRAIT');
+        CREATE TABLE CivilizationTraits(CivilizationType, TraitType);
+        CREATE TABLE Difficulties(DifficultyType, Name);
+        INSERT INTO Difficulties VALUES ('ONE','One'), ('TWO','Two');
+        CREATE TABLE AllowedMoves(AllowedMoveType, Value, IsHomeland, IsTactical);
+        CREATE TABLE AiScoutUses(ScoutUseType);
+        INSERT INTO AiScoutUses VALUES ('DEFAULT_LAND_SCOUTS');
+        CREATE TABLE UnitPromotionClasses(PromotionClassType, Name);
+        INSERT INTO UnitPromotionClasses VALUES ('PROMOTION_CLASS_RECON','Recon');
+        CREATE TABLE AiOperationTypes(OperationType, Value);
+        INSERT INTO AiOperationTypes(rowid, OperationType, Value) VALUES (3,'ATTACK_BARBARIANS',0),(9,'CITY_ASSAULT',1);
+        CREATE TABLE AiLists(ListType,LeaderType,AgendaType,System,MinDifficulty,MaxDifficulty);
+        INSERT INTO AiLists VALUES
+            ('FreeCitiesOperationLimits','TRAIT_LEADER_FREE_CITIES',NULL,'AiOperationTypes',NULL,NULL),
+            ('BaseOperationsLimits','MINOR_CIV_DEFAULT_TRAIT',NULL,'AiOperationTypes',NULL,NULL),
+            ('MinorCivUnitBuilds','MINOR_CIV_DEFAULT_TRAIT',NULL,'UnitPromotionClasses',NULL,NULL),
+            ('Change',NULL,'TEST','AiOperationTypes',NULL,NULL),
+            ('War',NULL,'TEST','PerWarOperationTypes','TWO',NULL),
+            ('Scouts',NULL,'TEST','AiScoutUses',NULL,NULL),
+            ('Recon',NULL,'TEST','UnitPromotionClasses',NULL,NULL);
+        CREATE TABLE AiFavoredItems(ListType,Item,Favored DEFAULT 1,Value,StringVal,TooltipString);
+        INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES
+            ('FreeCitiesOperationLimits','CITY_ASSAULT',10),('BaseOperationsLimits','CITY_ASSAULT',1),
+            ('BaseOperationsLimits','ATTACK_BARBARIANS',1),('MinorCivUnitBuilds','PROMOTION_CLASS_RECON',-100),
+            ('Change','CITY_ASSAULT',-2),('War','CITY_ASSAULT',3),('Scouts','DEFAULT_LAND_SCOUTS',25),
+            ('Recon','PROMOTION_CLASS_RECON',-25);
+        CREATE TABLE Agendas(AgendaType, Description, Name, OperationList);
+        INSERT INTO Agendas VALUES ('AGENDA_CHANGE','Change','Change','Replace'),('AGENDA_EMPTY','Empty','Empty',NULL);
+        CREATE TABLE AgendaTraits(AgendaType, TraitType);
+        INSERT INTO AgendaTraits VALUES ('AGENDA_CHANGE','TEST');
+        CREATE TABLE TargetTypes(TargetType);
+        INSERT INTO TargetTypes VALUES ('TARGET_BARBARIAN_CAMP'),('TARGET_ENEMY_COMBAT_DISTRICT');
+        CREATE TABLE AiOperationLists(ListType, BaseList);
+        CREATE TABLE AllowedOperations(ListType, OperationDef, RemoveRef);
+        INSERT INTO AllowedOperations VALUES
+            ('Default_List','Attack Barb Camp',0),('Barbarian Ops','Barbarian Builder Capture',0),
+            ('Barbarian Ops','Barbarian Attack',0),('Barbarian Ops','Barbarian City Assault',0),
+            ('Free Cities Operations','Free Cities Raid',0),('Replace','Free Cities Raid',1),
+            ('Replace','Attack Barb Camp',0);
+        CREATE TABLE AiOperationDefs(OperationName, TargetType, TargetParameter, EnemyType, BehaviorTree,
+            Priority, MaxTargetDistInRegion, MaxTargetDistInArea, MaxTargetDistInWorld, MaxTargetStrength,
+            MaxTargetDefense, MinOddsOfSuccess, SelfStart, MustBeAtWar, MustHaveNukes, MustHaveUnits,
+            OperationType, AllowTargetUpdate, TargetLuaScript, ActiveEmergency);
+        INSERT INTO AiOperationDefs VALUES
+            ('Attack Barb Camp','TARGET_BARBARIAN_CAMP',0,'NONE','Simple Operation Attack',3,-1,25,0,-1,-1,
+             0.5,1,0,0,-1,'ATTACK_BARBARIANS',1,NULL,NULL),
+            ('Barbarian Builder Capture','TARGET_BARBARIAN_CAMP',0,'NONE','Escort Worker To Camp',3,-1,-1,0,
+             -1,-1,0,0,0,0,-1,NULL,1,NULL,NULL),
+            ('Barbarian Attack','TARGET_ENEMY_COMBAT_DISTRICT',0,'NONE','Raid City',3,10,5,0,-1,-1,
+             0,0,0,0,-1,NULL,0,NULL,NULL),
+            ('Barbarian City Assault','TARGET_ENEMY_COMBAT_DISTRICT',0,'NONE','Barbarian City Attack',4,10,5,0,
+             -1,-1,0,0,0,0,-1,NULL,0,NULL,NULL),
+            ('Free Cities Raid','TARGET_ENEMY_COMBAT_DISTRICT',0,'WAR','Free Cities Assault',3,-1,-1,0,-1,-1,
+             0,0,0,0,-1,'CITY_ASSAULT',1,NULL,NULL);
+        CREATE TABLE AiOperationTeams(OperationName, TeamName, MinUnits, MaxUnits, InitialStrengthAdvantage,
+            OngoingStrengthAdvantage, SafeRallyPoint, Condition);
+        INSERT INTO AiOperationTeams VALUES ('Free Cities Raid','Free Cities Assault Force',1,-1,-40,0,0,NULL);
+        CREATE TABLE OpTeamRequirements(TeamName, AiType, MinNumber, MaxNumber, MinPercentage, MaxPercentage,
+            ReconsiderWhilePreparing, AiTypeDependence);
+    )", nullptr, nullptr, nullptr), "seed military catalog");
+
+    auto* priorContext = Globals::ms_pkCurrentContext;
+    auto fixture = std::make_unique<Test::DefinitionContext>();
+    auto& context = fixture->context;
+    context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    context.m_pkDefinitions->Initialize(context.GetGameplayDatabase());
+    GameCore::Game::Instance active;
+    active.global_ai = &fixture->global_ai;
+    auto* priorGame = std::exchange(Globals::ms_pkCurrentGame, &active);
+    std::array<Military, 6> controllers;
+    auto configure = [&](int id, unsigned level, unsigned leader, bool ever) -> GameCore::Player::Instance& {
+        auto& slot = fixture->config.slots[id];
+        slot.level = level;
+        slot.leader = leader;
+        auto& player = fixture->game.players[id];
+        player.game = &fixture->game;
+        player.id = id;
+        player.ever_alive = ever;
+        player.difficulty = 1;
+        player.military_ai = &controllers[id];
+        return player;
+    };
+    auto& barb = configure(0, Initialization::barbarian, none, false);
+    auto& free = configure(1, Initialization::free_cities, MakeHash("LEADER_FREE_CITIES"), true);
+    auto& minor = configure(2, Religion::minor_level, MakeHash("LEADER_MINOR_CIV_GENEVA"), true);
+    auto& child = configure(3, Initialization::free_cities, MakeHash("CHILD"), true);
+    auto& missing = configure(4, Religion::minor_level, none, true);
+    auto& inactive = configure(5, Religion::minor_level, none, false);
+    barb.InitializeAiSystems();
+    check(!controllers[0].boundTo(barb), "global AI must be initialized");
+    fixture->global_ai.Initialize();
+    for (auto* player : {&barb, &free, &minor, &child, &missing, &inactive}) player->InitializeAiSystems();
+
+    const auto& raids = controllers[0].allowedOperations();
+    check(raids.size() == 3 && raids[0].OpName == "Barbarian Builder Capture" && int(raids[0].Priority) == 3 &&
+          raids[1].OpName == "Barbarian Attack" && int(raids[1].Priority) == 3 &&
+          raids[2].OpName == "Barbarian City Assault" && int(raids[2].Priority) == 4 &&
+          controllers[0].archive().GetID() == UINT32_MAX, "barbarian personality and ordered operation priorities");
+    auto& military = controllers[1];
+    const auto& ops = military.allowedOperations();
+    auto& limits = military.GetAllowedOperationTypes();
+    check(military.archive().GetID() == 0x370001 && military.archive().header.m_priority == 4 &&
+          ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && ops[0].OpType == 1 &&
+          ops[0].Teams.size() == 1 && int(ops[0].Priority) == 3 && limits.size() == 2 &&
+          limits[0] == 0 && limits[1] == 10 && military.perWarLimits()[1] == 0, "Free Cities raid and limits");
+    check(controllers[3].allowedOperations().size() == 1 &&
+          controllers[3].allowedOperations()[0].OpName == "Free Cities Raid", "inherited operation list");
+    check(controllers[2].allowedOperations().size() == 1 &&
+          controllers[2].allowedOperations()[0].OpName == "Attack Barb Camp" &&
+          controllers[2].GetAllowedOperationTypes()[1] == 1 &&
+          controllers[2].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0,
+          "minor uses default list with inherited trait limits and recon suppression");
+    check(controllers[4].allowedOperations().size() == 1 && controllers[4].GetAllowedOperationTypes().size() == 2 &&
+          controllers[4].GetAllowedOperationTypes()[1] == 0 && controllers[4].GetScoutUses().size() == 1 &&
+          controllers[4].GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 0 &&
+          controllers[5].allowedOperations().empty() && controllers[5].GetAllowedOperationTypes().empty(),
+          "missing leader resets arrays while inactive slot skips lists");
+    military.AddPlayerAgenda(GameCore::AgendaTypes{-1});
+    free.InitializeAgenda(1);
+    check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10, "no operation overlay");
+    check(free.AddAgenda(0, 1) && !free.AddAgenda(0, 1), "agenda insertion and duplicate rejection");
+    check(ops.size() == 1 && ops[0].OpName == "Attack Barb Camp" && limits[1] == 8 &&
+          military.perWarLimits()[1] == 3 && military.GetScoutUses()[0].raw == 64 &&
+          military.GetUnitPreference(GameCore::UnitPromotionClassTypes{0}).raw == 192 &&
+          controllers[3].GetAllowedOperationTypes()[1] == 10 && raids.size() == 3, "per-player agenda changes");
+    child.difficulty = 0;
+    child.InitializeAgenda(0);
+    check(controllers[3].perWarLimits()[1] == 0 && controllers[3].GetAllowedOperationTypes()[1] == 8,
+          "agenda handicap gate is per player and per handler");
+    military.Initialize(&free);
+    check(ops.size() == 1 && ops[0].OpName == "Free Cities Raid" && limits[1] == 10 &&
+          military.GetScoutUses()[0].raw == 0 && fixture->gameplay.GetCallCount() == 0, "reset without RNG");
+    fixture->global_ai.Uninitialize();
+    free.InitializeAgenda(0);
+    check(limits[1] == 10, "no agenda dispatch after global teardown");
+    Globals::ms_pkCurrentGame = priorGame;
+    Globals::ms_pkCurrentContext = priorContext;
+}
+
 void operation_definitions() {
     using namespace GameCore::AI::Operation;
     using GameCore::Utilities::MakeHash;
@@ -1714,6 +1879,7 @@ int main() try {
     clan_technology();
     clans();
     operation_definitions();
+    military_lists();
     operations();
     evaluation();
     names();

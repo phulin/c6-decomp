@@ -217,6 +217,14 @@ public:
             std::destroy_n(data() + count, m_nCurrSize - count);
         m_nCurrSize = static_cast<unsigned>(count);
     }
+    bool empty() const { return size() == 0; }
+    void assign(unsigned count, T value)
+        requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+        clear();
+        reserve(count);
+        if (count) std::uninitialized_fill_n(data(), count, value);
+        m_nCurrSize = count;
+    }
     unsigned int capacity() const { return m_kBlock.nElements; }
     void reserve(std::size_t count)
         requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
@@ -246,6 +254,10 @@ public:
         std::destroy_at(tail);
         --m_nCurrSize;
         return pos;
+    }
+    T& at(std::size_t i) {
+        if (i >= size()) throw std::out_of_range("vector index");
+        return data()[i];
     }
     T& operator[](std::size_t i) { return m_kBlock.pBlock[i]; }
     const T& operator[](std::size_t i) const { return m_kBlock.pBlock[i]; }

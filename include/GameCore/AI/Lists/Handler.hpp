@@ -26,16 +26,13 @@ public:
     Handler() = default;
 
     // XP2 declaration 0x2102a20
-    // XP2 declaration 0x2102bf0
     // XP2 declaration 0x2102da0
-    // XP2 declaration 0x2102f50
     // XP2 declaration 0x2102170
     // XP2 declaration 0x2102340
     // XP2 declaration 0x21024f0
     // XP2 declaration 0x2101c40
     // XP2 declaration 0x2101fc0
     // XP2 declaration 0x21026a0
-    // XP2 declaration 0x2103800
     // XP2 declaration 0x21039b0
     // XP2 declaration 0x2103b60
     template<class Repository>
@@ -46,7 +43,7 @@ public:
     void Initialize(const char* itemTable, const char* itemColumn, const char* systemName,
                     const T&& defaultVal, const Repository& repository, LISTFUNC&& list);
 
-    // Linux XP2 RVA 0x20f8790 0x20f8950 0x20f90a0 0x20f9450 0x20f9620
+    // Linux XP2 RVA 0x20f8790 0x20f8950 0x20f90a0 0x20f9450 0x20f9620 0x20f9800
     template<class Count, class Index, class InitializeList, class ModifyValue>
     void Initialize(const char* itemTable, const char* itemColumn, const char* systemName,
                     const T&& defaultVal, Count&& count, Index&& index, InitializeList&& initializeList,

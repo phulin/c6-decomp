@@ -2,6 +2,7 @@
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/Lists/Functions.hpp"
 #include "GameCore/AI/MoveList.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -349,6 +350,32 @@ struct HandlerTest {
               "agenda trait binding");
         check(homeland.m_listQuery->Bind(1, "Civ", false) && homeland.m_listQuery->Step() &&
               GetQueryVal<int>(homeland.m_listQuery.get()) == 7, "direct list binding");
+        // Share the current projection (integer Value = 7) across the military callbacks.
+        auto* current = homeland.m_listQuery.get();
+        Military military;
+        auto& owner = fixture.game.players[0];
+        owner.military_ai = &military;
+        auto& operations = ai.GetOperationsHandler();
+        auto& perWar = ai.GetPerWarOperationsHandler();
+        auto& scouts = ai.GetScoutUseHandler();
+        auto& units = ai.GetUnitPreferenceHandler();
+        check(&operations.m_listRetrievalFcn(owner) == &military.GetAllowedOperationTypes() &&
+              &scouts.m_listRetrievalFcn(owner) == &military.GetScoutUses() &&
+              !units.m_listRetrievalFcn && !perWar.m_listRetrievalFcn && !perWar.m_primaryValueFcn,
+              "retrieve player military limits and scout uses");
+        check(operations.m_primaryValueFcn(current) == 7 && units.m_primaryValueFcn(current) == Q8{7} &&
+              scouts.m_primaryValueFcn(current) == Q8{7}, "unscaled primary military values");
+        int limit = INT32_MIN;
+        operations.m_modValueFcn(current, limit, true);
+        check(limit == INT32_MAX - 6, "operation limit subtraction wraps");
+        perWar.m_modValueFcn(current, limit, false);
+        check(limit == INT32_MIN, "per-war addition wraps");
+        Q8 preference{1};
+        units.m_modValueFcn(current, preference, true);
+        check(preference.raw == 239, "subtract Q8 percentage");
+        scouts.m_modValueFcn(current, preference, false);
+        check(preference == Q8{1}, "add Q8 percentage");
+        owner.military_ai = nullptr;
         int wrapped = INT32_MAX;
         homeland.m_modValueFcn(homeland.m_listQuery.get(), wrapped, true);
         check(wrapped == INT32_MIN + 6 && homeland.m_listQuery->Reset(), "move add wraps and ignores remove");

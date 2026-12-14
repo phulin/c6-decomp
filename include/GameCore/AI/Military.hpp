@@ -6,6 +6,8 @@
 #include "GameCore/Message/Handle.hpp"
 #include "XP2/Types.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include <EASTL/fixed_vector.h>
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
@@ -13,6 +15,14 @@
 #include <deque>
 #include <map>
 #include <vector>
+
+namespace GameCore {
+// Scout use queries edit the native vector in place through Lists::Handler.
+template<>
+struct IndexListStorage<FixedPointT<8>, Definition::AiScoutUseCollection> {
+    using type = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+};
+}
 
 namespace GameCore::AI {
 
@@ -46,27 +56,26 @@ public:
     bool IsPreparingForWarWith(GameCore::PlayerTypes player) const;
     // DWARF: const RecycledIDContainer<GameCore::AI::Operation::Operation, 8, 16> & GetAllOperations() const;
     const ActiveOperations& GetAllOperations() const;
-    // XP2 declaration 0x210f9d0
-    // DWARF: Types::Vector<FixedPointT<8>, Types::LinearAlloc::Default<1, 0> > & GetScoutUses();
-    std::vector<FixedPointT<8>> & GetScoutUses();
-    // DWARF: Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & GetAllowedOperationTypes();
-    std::vector<int> & GetAllowedOperationTypes();
+    using Preferences = ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>;
+    using Limits = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    Preferences& GetScoutUses();
+    Limits& GetAllowedOperationTypes();
+    const Operation::OperationDefList& allowedOperations() const { return m_allowedOperations; }
+    const Limits& perWarLimits() const { return m_perWarOperationTypes; }
     FixedPointT<8> PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const;
 private:
-    // XP2 declaration 0x2145be0
     void InitializeLists(const GameCore::Player::Instance * player);
-    // XP2 declaration 0x2146360
     void InitArchive();
 public:
     Military();
     std::vector<FixedPointT<8>>& pseudoYieldPreferences() { return m_pseudoYieldPreferences; }
     void bind(Player::Instance& owner);
+    bool boundTo(const Player::Instance& player) const { return m_player == &player; }
     // Supplied definitions must outlive their evaluators.
     Operation::OperationEvaluator& addEvaluator(const Operation::OperationDef&, PlayerTypes enemy = PlayerTypes{-1});
     const FAutoArchive& archive() const { return m_syncArchive; }
     ~Military();
     Operation::Operation& install(unsigned id, Player::Instance& owner);
-    // XP2 declaration 0x2147700
     void Initialize(GameCore::Player::Instance * player);
     void Uninitialize();
     GameCore::AI::Operation::Operation * StartMilitaryOperation(unsigned int opHash, Simulation::PlotCoord target, bool allowInvalidStart);
@@ -142,7 +151,6 @@ public:
     // XP2 declaration 0x214d200
     // DWARF: static bool DestroyOperation(FAutoArchiveHeader & destroyArchive);
     static bool DestroyOperation(::FAutoArchiveHeader & destroyArchive);
-    // XP2 declaration 0x214d2b0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     // XP2 declaration 0x21d6320
     GameCore::TechTypes GetDesiredTech() const;
@@ -167,9 +175,9 @@ private:
     GameCore::Message::Handle m_disconnectionSignal;  // 0x118
     bool m_doneOffTurn{};  // 0x128
     Operation::OperationDefList m_allowedOperations;  // 0x130
-    std::vector<int> m_allowedOperationTypes{};  // 0x148
-    std::vector<int> m_perWarOperationTypes{};  // 0x170
-    std::vector<int> m_currentOperationTypes{};  // 0x198
+    Limits m_allowedOperationTypes{};  // 0x148
+    Limits m_perWarOperationTypes{};  // 0x170
+    Limits m_currentOperationTypes{};  // 0x198
     ActiveOperations m_activeOperations;  // 0x1c0
     std::vector<Operation::OperationEvaluator> m_opEvaluators;  // 0x208
     int m_regionalCombatStrength{};  // 0x220
@@ -178,10 +186,11 @@ private:
     bool m_onWarFooting{};  // 0x268
     std::vector<int> m_turnsCitiesTaken{};  // 0x280
     eastl::fixed_vector<int, 64> m_regionalMilitaryStrength{};  // 0x2a8
-    std::vector<FixedPointT<8>> m_defaultUnitPreferences{};  // 0x3e0
+    Preferences m_defaultUnitPreferences{};  // 0x3e0
     std::vector<FixedPointT<8>> m_modifiedUnitPreferences{};  // 0x408
     std::vector<FixedPointT<8>> m_pseudoYieldPreferences{};  // 0x430
-    std::vector<FixedPointT<8>> m_scoutUsePreferences;  // 0x458
+    IndexList<FixedPointT<8>, Definition::AiScoutUseCollection,
+              &Definitions::GetAiScoutUseDefinitions, void> m_scoutUsePreferences;  // 0x458
     ::FixedPointT<8> m_genericUnitPreference{};  // 0x488
     int m_desiredNumExplorers{};  // 0x4a0
     int m_desiredNumNavalExplorers{1};  // 0x4b8

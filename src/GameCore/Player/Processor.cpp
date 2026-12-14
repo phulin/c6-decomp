@@ -9,6 +9,8 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Definition/AiOperationType.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -5021,6 +5023,13 @@ void GlobalAi::Initialize() {
             m_cityTriggersQuery.Initialize("CityEvents", "EventType", String::Basic{},
                 Definitions::GetCityEventDefinitions(), {});
 
+            m_scoutUseQuery.Initialize("AiScoutUses", "ScoutUseType", FixedPointT<8>{0},
+                Definitions::GetAiScoutUseDefinitions(),
+                // Linux XP2 RVA 0x20fc610
+                [](Player::Instance& player) -> auto& { return player.GetMilitaryAI().GetScoutUses(); });
+            m_unitPreferenceQuery.Initialize("UnitPromotionClasses", "PromotionClassType", FixedPointT<8>{1},
+                                            Definitions::GetUnitPromotionClassDefinitions(), {});
+
             using Preferences = Lists::Handler<int>;
             auto preferences = [](Preferences& handler, const auto& rows, const char* table, const char* column,
                                   Preferences::LISTFUNC retrieve) {
@@ -5088,6 +5097,22 @@ void GlobalAi::Initialize() {
             };
             initialize(m_homelandMoveQuery, "Homeland");
             initialize(m_tacticalMoveQuery, "Tactics");
+
+            const auto& types = Definitions::GetAiOperationTypeDefinitions();
+            m_operationsQuery.Initialize("AiOperationTypes", "OperationType", 0, types,
+                // Linux XP2 RVA 0x2100520
+                [](Player::Instance& player) -> auto& { return player.GetMilitaryAI().GetAllowedOperationTypes(); });
+            m_perWarOperationsQuery.Initialize("AiOperationTypes", "OperationType", "PerWarOperationTypes", 0,
+                // Linux XP2 RVA 0x2100700
+                [&types] { return types.GetCount(); },
+                // Linux XP2 RVA 0x2100800
+                [&types](int row) { return types.AtRow(row)->GetCollectionIndex(); },
+                [](Lists::Handler<int>::LIST&) {},
+                // Linux XP2 RVA 0x2100990
+                [](Database::IDatabaseQuery1* query, int& current, bool remove) {
+                    const unsigned delta = Lists::GetQueryVal<int>(query);
+                    current = static_cast<int>(current + (remove ? -delta : delta));
+                }, {});
         }
     } catch (...) {
         m_unitEfficiencies.Uninitialize();
@@ -5099,6 +5124,10 @@ void GlobalAi::Initialize() {
         m_citySiteQuery = {};
         m_homelandMoveQuery = {};
         m_tacticalMoveQuery = {};
+        m_scoutUseQuery = {};
+        m_unitPreferenceQuery = {};
+        m_operationsQuery = {};
+        m_perWarOperationsQuery = {};
         m_eState = InitializationState::UNINITIALIZED;
         throw;
     }

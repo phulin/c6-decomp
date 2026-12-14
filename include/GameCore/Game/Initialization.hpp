@@ -811,7 +811,6 @@ public:
     GameCore::Player::NameManager & EditNameManager();
     // XP2 declaration 0x2b2f4a0
     void Destruct();
-    // XP2 declaration 0x2b30cd0
     void InitializeAiSystems();
     // XP2 declaration 0x2b312f0
     bool RestoreVisualState();

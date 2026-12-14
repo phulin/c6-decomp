@@ -1,5 +1,7 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/District/Pillage.hpp"
@@ -1259,6 +1261,7 @@ void Initializer::InitializePlayer(Id id) {
     const Hash era = slot.GetStartingEraTypeID();
     SetStartingEra(id, missing(era) ? config.GetStartEra() : era);
     effects.Run(Step::player_ai, id);
+    if (players[id].military_ai) players[id].InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
     if (slot.level == barbarian) effects.Run(Step::barbarian_player, id);
@@ -1304,11 +1307,21 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b30de0
 void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const auto* rules = game ? game->agenda_rules : nullptr;
-    if (!rules || !rules->ai_instanced || !rules->ai_initialized || !rules->notify) return;
+    const bool external = rules && rules->ai_instanced && rules->ai_initialized && rules->notify;
+    const bool native = (military_ai || grand_strategic_ai || GetCityManager()) &&
+                        AI::GlobalAi::IsInstanced() && AI::GlobalAi::Get().IsInitialized();
+    if (!external && !native) return;
     using enum Simulation::Initialization::PlayerPart;
     for (auto part : {city_manager, culture_ai, diplomatic, economic, grand_strategic,
                       homeland, military, research, tactical, behavior_trees}) {
-        rules->notify(part, *this, agenda);
+        if (native && part == city_manager && GetCityManager())
+            GetCityManager()->AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this))
+            GetGrandStrategicAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == military && military_ai && military_ai->boundTo(*this))
+            GetMilitaryAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (external)
+            rules->notify(part, *this, agenda);
     }
 }
 
@@ -3302,7 +3315,7 @@ void Instance::Destruct() {
     ::xp2::unimplemented(0x2b2f4a0);
 }
 
-// XP2 pending 0x2b30cd0
+// Linux XP2 RVA 0x2b30cd0
 void Instance::InitializeAiSystems() {
     /* XP2 assembly
     0x2b30cd0: push   rbx
@@ -3367,7 +3380,8 @@ void Instance::InitializeAiSystems() {
     0x2b30ddd: pop    rbx
     0x2b30dde: ret
     */
-    ::xp2::unimplemented(0x2b30cd0);
+    if (!AI::GlobalAi::IsInstanced() || !AI::GlobalAi::Get().IsInitialized()) return;
+    if (military_ai) GetMilitaryAI().Initialize(this);
 }
 
 // XP2 pending 0x2b312f0

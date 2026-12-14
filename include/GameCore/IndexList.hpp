@@ -6,12 +6,17 @@
 #include <vector>
 
 namespace GameCore {
-template<class T, class Catalog = void, auto GetCatalog = nullptr>
+// vector<bool> has proxy references. XP2 returns true references even for a bool list.
+template<class T, class Catalog>
+struct IndexListStorage {
+    using type = std::conditional_t<std::is_same_v<T, bool>, std::deque<T>, std::vector<T>>;
+};
+
+template<class T, class Catalog = void, auto GetCatalog = nullptr, class = void>
 // Linux XP2 template IndexList.operator=
 // Linux XP2 template IndexList.~IndexList
 struct IndexList {
-    // vector<bool> has proxy references. XP2 returns true references even for a bool list.
-    using Storage = std::conditional_t<std::is_same_v<T, bool>, std::deque<T>, std::vector<T>>;
+    using Storage = typename IndexListStorage<T, Catalog>::type;
     Storage values;
     T fallback{};
 

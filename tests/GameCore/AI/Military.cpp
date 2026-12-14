@@ -3,10 +3,6 @@
 // XP2 test 0x1fe4a80 Military::IsOnWarFooting
 // XP2 test 0x206df40 Military::GetRegionalStrengthOf
 // XP2 test 0x208e930 Military::IsPreparingForWarWith
-// XP2 test 0x210f9d0 Military::GetScoutUses
-// XP2 test 0x2145be0 Military::InitializeLists
-// XP2 test 0x2146360 Military::InitArchive
-// XP2 test 0x2147700 Military::Initialize
 // XP2 test 0x2147d40 Military::StartMilitaryOperation
 // XP2 test 0x2147e70 Military::StartEmergencyOperation
 // XP2 test 0x2148490 Military::IsActivelyTargeting
@@ -36,5 +32,4 @@
 // XP2 test 0x214d150 Military::ScriptForceUpdateTargets
 // XP2 test 0x214d170 Military::CreateOperation
 // XP2 test 0x214d200 Military::DestroyOperation
-// XP2 test 0x214d2b0 Military::AddPlayerAgenda
 // XP2 test 0x21d6320 Military::GetDesiredTech

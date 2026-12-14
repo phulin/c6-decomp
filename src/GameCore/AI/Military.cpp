@@ -1,5 +1,11 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -124,21 +130,14 @@ bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
 // Linux XP2 RVA 0x208e970
 const ActiveOperations& Military::GetAllOperations() const { return m_activeOperations; }
 
-// XP2 pending 0x210f9d0
-std::vector<FixedPointT<8>> & Military::GetScoutUses() {
-    /* XP2 assembly
-    0x210f9d0: push   rax
-    0x210f9d1: add    rdi,0x458
-    0x210f9d8: call   1e21170 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>, GameCore::AI::Military>::edit()@plt>
-    0x210f9dd: mov    rdi,rax
-    0x210f9e0: pop    rax
-    0x210f9e1: jmp    1ec7540 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>::edit()@plt>
-    */
-    xp2::unimplemented(0x210f9d0);
+// Linux XP2 RVA 0x210f9d0
+Military::Preferences& Military::GetScoutUses() {
+    m_syncArchive.variables[13].dirty = true;
+    return m_scoutUsePreferences.edit();
 }
 
 // Linux XP2 RVA 0x21143c0
-std::vector<int> & Military::GetAllowedOperationTypes() {
+Military::Limits& Military::GetAllowedOperationTypes() {
     m_syncArchive.variables[1].dirty = true;
     return m_allowedOperationTypes;
 }
@@ -149,7 +148,7 @@ FixedPointT<8> Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) cons
     return m_pseudoYieldPreferences.at(static_cast<unsigned>(yield));
 }
 
-// XP2 pending 0x2145be0
+// Linux XP2 RVA 0x2145be0
 void Military::InitializeLists(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x2145be0: push   rbp
@@ -610,10 +609,59 @@ void Military::InitializeLists(const GameCore::Player::Instance * player) {
     0x2146357: mov    rdi,rbx
     0x214635a: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2145be0);
+    m_doneOffTurn = false;
+    if (!GlobalAi::HasAiPersonality(player)) return;
+
+    if (!Context::Globals::GetContext() || !Context::Globals::GetGameplayDatabase())
+        throw std::logic_error("military lists require a gameplay database");
+    const auto leader = GlobalAi::GetLeaderType(player);
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    const char* list = "Default_List";
+    if (leader != LeaderTypes{-1}) {
+        const auto* row = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader));
+        const char* name = row->GetLeaderType();
+        const CivilizationTypes civ{player->GetCivilizationType(player->game->config)};
+        const HandicapTypes handicap{player->difficulty};
+        ai.GetOperationsHandler().ExecuteLeaderQuery(GetAllowedOperationTypes(), name, civ, handicap);
+        m_syncArchive.variables[2].dirty = true;
+        ai.GetPerWarOperationsHandler().ExecuteLeaderQuery(m_perWarOperationTypes, name, civ, handicap);
+        m_syncArchive.variables[10].dirty = true;
+        ai.GetUnitPreferenceHandler().ExecuteLeaderQuery(m_defaultUnitPreferences, name, civ, handicap);
+        ai.GetScoutUseHandler().ExecuteLeaderQuery(GetScoutUses(), name, civ, handicap);
+        for (; row; row = row->GetInheritLeaderReference()) {
+            if (const char* inherited = row->GetOperationList()) {
+                list = inherited;
+                break;
+            }
+        }
+    } else {
+        GetAllowedOperationTypes().assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+        m_syncArchive.variables[2].dirty = true;
+        m_perWarOperationTypes.assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+        m_syncArchive.variables[10].dirty = true;
+        m_defaultUnitPreferences.assign(Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
+        m_syncArchive.variables[13].dirty = true;
+        m_scoutUsePreferences.Reset(FixedPoint{0});
+    }
+    Operation::Operation::InitializeDefinitionList(list, m_allowedOperations);
+    m_syncArchive.variables[3].dirty = true;
+    m_currentOperationTypes.assign(m_allowedOperationTypes.size(), 0);
+    m_syncArchive.variables[11].dirty = true;
+    m_modifiedUnitPreferences.assign(m_defaultUnitPreferences.size(), FixedPoint{0});
+    m_syncArchive.variables[12].dirty = true;
+    m_pseudoYieldPreferences.assign(Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+    m_syncArchive.variables[23].dirty = true;
+    m_playerRivals.assign(64, false);
+    m_syncArchive.variables[22].dirty = true;
+    m_prepareForWarWith.assign(64, false);
+    m_syncArchive.variables[19].dirty = true;
+    m_levyMilitaryCost.assign(64, FixedPoint{0});
+    m_syncArchive.variables[20].dirty = true;
+    m_levyMilitaryValue.assign(64, FixedPoint{0});
+    // Signal subscriptions at 0x2145fcb also run for slots without a personality.
 }
 
-// XP2 pending 0x2146360
+// Linux XP2 RVA 0x2146360
 void Military::InitArchive() {
     /* XP2 assembly
     0x2146360: push   r14
@@ -692,7 +740,14 @@ void Military::InitArchive() {
     0x2146474: pop    r14
     0x2146476: ret
     */
-    xp2::unimplemented(0x2146360);
+    if (m_player->IsParticipant()) {
+        Player::ComponentID component;
+        component.Set(m_player->GetID(), 0, 0x37);
+        m_syncArchive.SetID(component.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
+    m_syncArchive.getHeader().SetPriority(4);
 }
 
 // Linux XP2 RVA 0x2146900
@@ -727,90 +782,32 @@ Military::Military() {
 // Linux XP2 RVA 0x2147540
 Military::~Military() = default;
 
-// XP2 pending 0x2147700
+// Linux XP2 RVA 0x2147700
 void Military::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x2147700: push   r14
-    0x2147702: push   rbx
-    0x2147703: push   rax
-    0x2147704: mov    rbx,rdi
-    0x2147707: mov    QWORD PTR [rbx+0x98],rsi
-    0x214770e: call   1f34680 <GameCore::AI::Military::InitArchive()@plt>
-    0x2147713: mov    rsi,QWORD PTR [rbx+0x98]
-    0x214771a: mov    rdi,rbx
-    0x214771d: call   1f714b0 <GameCore::AI::Military::InitializeLists(GameCore::Player::Instance const*)@plt>
-    0x2147722: lea    rdi,[rbx+0x1c0]
-    0x2147729: call   1ec5130 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::Clear()@plt>
-    0x214772e: lea    rdi,[rbx+0x208]
-    0x2147735: call   1e75c40 <Types::Vector<GameCore::AI::Operation::OperationEvaluator, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x214773a: lea    rdi,[rbx+0x2a8]
-    0x2147741: call   1e78750 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x2147746: mov    DWORD PTR [rsp],0x0
-    0x214774d: mov    rdx,rsp
-    0x2147750: mov    esi,0x40
-    0x2147755: mov    rdi,rax
-    0x2147758: call   1ef3840 <Types::Vector<int, Types::LinearAlloc::DefaultInline<int, 64u, 1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x214775d: lea    rdi,[rbx+0x280]
-    0x2147764: call   1e58f20 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x2147769: mov    rdi,rax
-    0x214776c: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x2147771: mov    DWORD PTR [rsp],0x0
-    0x2147778: lea    rdi,[rbx+0x220]
-    0x214777f: mov    rsi,rsp
-    0x2147782: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x2147787: mov    DWORD PTR [rsp],0x0
-    0x214778e: lea    rdi,[rbx+0x238]
-    0x2147795: mov    rsi,rsp
-    0x2147798: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x214779d: mov    DWORD PTR [rsp],0x0
-    0x21477a4: lea    rdi,[rbx+0x250]
-    0x21477ab: mov    rsi,rsp
-    0x21477ae: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x21477b3: mov    BYTE PTR [rsp],0x0
-    0x21477b7: lea    rdi,[rbx+0x268]
-    0x21477be: mov    rsi,rsp
-    0x21477c1: call   1e48c50 <FAutoVariable<bool, GameCore::AI::Military>::operator=(bool&&)@plt>
-    0x21477c6: mov    r14,rsp
-    0x21477c9: xor    esi,esi
-    0x21477cb: mov    rdi,r14
-    0x21477ce: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21477d3: lea    rdi,[rbx+0x488]
-    0x21477da: mov    rsi,r14
-    0x21477dd: call   1eed9e0 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Military>::operator=(FixedPointT<8u>&&)@plt>
-    0x21477e2: mov    DWORD PTR [rsp],0x0
-    0x21477e9: lea    rdi,[rbx+0x4a0]
-    0x21477f0: mov    rsi,rsp
-    0x21477f3: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x21477f8: mov    rdi,QWORD PTR [rbx+0x98]
-    0x21477ff: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x2147804: movzx  eax,al
-    0x2147807: mov    DWORD PTR [rsp],eax
-    0x214780a: lea    rdi,[rbx+0x4b8]
-    0x2147811: mov    rsi,rsp
-    0x2147814: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x2147819: mov    DWORD PTR [rsp],0x0
-    0x2147820: lea    rdi,[rbx+0x4d0]
-    0x2147827: mov    rsi,rsp
-    0x214782a: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x214782f: mov    DWORD PTR [rsp],0x0
-    0x2147836: lea    rdi,[rbx+0x4e8]
-    0x214783d: mov    rsi,rsp
-    0x2147840: call   1f1e840 <FAutoVariable<int, GameCore::AI::Military>::operator=(int&&)@plt>
-    0x2147845: mov    BYTE PTR [rsp],0x1
-    0x2147849: lea    rdi,[rbx+0x568]
-    0x2147850: mov    rsi,rsp
-    0x2147853: call   1e48c50 <FAutoVariable<bool, GameCore::AI::Military>::operator=(bool&&)@plt>
-    0x2147858: mov    DWORD PTR [rsp],0xffffffff
-    0x214785f: add    rbx,0x670
-    0x2147866: mov    rsi,rsp
-    0x2147869: mov    rdi,rbx
-    0x214786c: call   1e64590 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Military>::operator=(GameCore::TechTypes&&)@plt>
-    0x2147871: add    rsp,0x8
-    0x2147875: pop    rbx
-    0x2147876: pop    r14
-    0x2147878: ret
-    */
-    xp2::unimplemented(0x2147700);
+    m_player = player;
+    InitArchive();
+    InitializeLists(m_player);
+    m_activeOperations.Clear();
+    m_opEvaluators.clear();
+    m_syncArchive.variables[9].dirty = true;
+    m_regionalMilitaryStrength.assign(64, 0);
+    m_syncArchive.variables[8].dirty = true;
+    m_turnsCitiesTaken.clear();
+    auto assign = [this](unsigned field, auto& destination, auto value) {
+        m_syncArchive.variables[field].dirty = true;
+        destination = value;
+    };
+    assign(4, m_regionalCombatStrength, 0);
+    assign(5, m_regionalEnemyStrength, 0);
+    assign(6, m_regionalOtherStrength, 0);
+    assign(7, m_onWarFooting, false);
+    assign(14, m_genericUnitPreference, FixedPoint{0});
+    assign(15, m_desiredNumExplorers, 0);
+    assign(16, m_desiredNumNavalExplorers, int(player->game->config.GetPlayerConfiguration(player->GetID()).IsMajor()));
+    assign(17, m_currentExplorers, 0);
+    assign(18, m_currentNavalExplorers, 0);
+    assign(21, m_allowUnitConstruction, true);
+    assign(24, m_mostDesiredTech, TechTypes{-1});
 }
 
 // Linux XP2 RVA 0x2147880
@@ -6293,104 +6290,21 @@ bool Military::DestroyOperation(::FAutoArchiveHeader & destroyArchive) {
     xp2::unimplemented(0x214d200);
 }
 
-// XP2 pending 0x214d2b0
+// Linux XP2 RVA 0x214d2b0
 void Military::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x214d2b0: push   rbp
-    0x214d2b1: push   r15
-    0x214d2b3: push   r14
-    0x214d2b5: push   r12
-    0x214d2b7: push   rbx
-    0x214d2b8: mov    r14d,esi
-    0x214d2bb: mov    rbx,rdi
-    0x214d2be: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x214d2c3: mov    rdi,rax
-    0x214d2c6: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x214d2cb: mov    r15,rax
-    0x214d2ce: mov    rdi,r15
-    0x214d2d1: call   1e02760 <GameCore::AI::GlobalAi::GetOperationsHandler()@plt>
-    0x214d2d6: mov    r12,rax
-    0x214d2d9: lea    rdi,[rbx+0x148]
-    0x214d2e0: call   1e58f20 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214d2e5: mov    rbp,rax
-    0x214d2e8: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214d2ef: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x214d2f4: mov    rdi,r12
-    0x214d2f7: mov    rsi,rbp
-    0x214d2fa: mov    edx,r14d
-    0x214d2fd: mov    ecx,eax
-    0x214d2ff: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x214d304: mov    rdi,r15
-    0x214d307: call   1ee0ec0 <GameCore::AI::GlobalAi::GetPerWarOperationsHandler()@plt>
-    0x214d30c: mov    r12,rax
-    0x214d30f: lea    rdi,[rbx+0x170]
-    0x214d316: call   1e58f20 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214d31b: mov    rbp,rax
-    0x214d31e: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214d325: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x214d32a: mov    rdi,r12
-    0x214d32d: mov    rsi,rbp
-    0x214d330: mov    edx,r14d
-    0x214d333: mov    ecx,eax
-    0x214d335: call   1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x214d33a: mov    rdi,r15
-    0x214d33d: call   1e6bbe0 <GameCore::AI::GlobalAi::GetUnitPreferenceHandler()@plt>
-    0x214d342: mov    r12,rax
-    0x214d345: lea    rdi,[rbx+0x3e0]
-    0x214d34c: call   1f5a200 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Military>::edit()@plt>
-    0x214d351: mov    rbp,rax
-    0x214d354: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214d35b: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x214d360: mov    rdi,r12
-    0x214d363: mov    rsi,rbp
-    0x214d366: mov    edx,r14d
-    0x214d369: mov    ecx,eax
-    0x214d36b: call   1e259e0 <GameCore::AI::Lists::Handler<FixedPointT<8u> >::ExecuteAgendaQuery(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x214d370: mov    rdi,r15
-    0x214d373: call   1f59070 <GameCore::AI::GlobalAi::GetScoutUseHandler()@plt>
-    0x214d378: mov    r15,rax
-    0x214d37b: lea    rdi,[rbx+0x458]
-    0x214d382: call   1e21170 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>, GameCore::AI::Military>::edit()@plt>
-    0x214d387: mov    rdi,rax
-    0x214d38a: call   1ec7540 <GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiScoutUse>, &GameCore::Definitions::GetAiScoutUseDefinitions, void>::edit()@plt>
-    0x214d38f: mov    rbp,rax
-    0x214d392: mov    rdi,QWORD PTR [rbx+0x98]
-    0x214d399: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x214d39e: mov    rdi,r15
-    0x214d3a1: mov    rsi,rbp
-    0x214d3a4: mov    edx,r14d
-    0x214d3a7: mov    ecx,eax
-    0x214d3a9: call   1e259e0 <GameCore::AI::Lists::Handler<FixedPointT<8u> >::ExecuteAgendaQuery(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x214d3ae: cmp    r14d,0xffffffff
-    0x214d3b2: je     214d3f6
-    0x214d3b4: call   1ef1980 <GameCore::Definitions::GetAgendaDefinitions()@plt>
-    0x214d3b9: mov    rdi,rax
-    0x214d3bc: mov    esi,r14d
-    0x214d3bf: call   1eeb8a0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Agenda>::At(unsigned int) const@plt>
-    0x214d3c4: mov    rbp,rax
-    0x214d3c7: mov    rdi,rbp
-    0x214d3ca: call   1f2f490 <GameCore::Definition::Agenda::GetAgendaType() const@plt>
-    0x214d3cf: mov    rdi,rbp
-    0x214d3d2: call   1ec0790 <GameCore::Definition::Agenda::GetOperationList() const@plt>
-    0x214d3d7: test   rax,rax
-    0x214d3da: je     214d3f6
-    0x214d3dc: add    rbx,0x130
-    0x214d3e3: mov    rdi,rax
-    0x214d3e6: mov    rsi,rbx
-    0x214d3e9: pop    rbx
-    0x214d3ea: pop    r12
-    0x214d3ec: pop    r14
-    0x214d3ee: pop    r15
-    0x214d3f0: pop    rbp
-    0x214d3f1: jmp    1e02f10 <GameCore::AI::Operation::Operation::ModifyDefinitionList(char const*, Types::Vector<GameCore::AI::Operation::OperationDef, Types::LinearAlloc::Default<1u, 0u> >&)@plt>
-    0x214d3f6: pop    rbx
-    0x214d3f7: pop    r12
-    0x214d3f9: pop    r14
-    0x214d3fb: pop    r15
-    0x214d3fd: pop    rbp
-    0x214d3fe: ret
-    */
-    xp2::unimplemented(0x214d2b0);
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    const HandicapTypes handicap{m_player->difficulty};
+    ai.GetOperationsHandler().ExecuteAgendaQuery(GetAllowedOperationTypes(), agenda, handicap);
+    m_syncArchive.variables[2].dirty = true;
+    ai.GetPerWarOperationsHandler().ExecuteAgendaQuery(m_perWarOperationTypes, agenda, handicap);
+    m_syncArchive.variables[10].dirty = true;
+    ai.GetUnitPreferenceHandler().ExecuteAgendaQuery(m_defaultUnitPreferences, agenda, handicap);
+    ai.GetScoutUseHandler().ExecuteAgendaQuery(GetScoutUses(), agenda, handicap);
+    if (agenda == AgendaTypes{-1}) return;
+    const auto* row = Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
+    (void)row->GetAgendaType();
+    if (const char* list = row->GetOperationList())
+        Operation::Operation::ModifyDefinitionList(list, m_allowedOperations);
 }
 
 // XP2 pending 0x21d6320
