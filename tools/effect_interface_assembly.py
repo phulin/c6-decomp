@@ -1,4 +1,5 @@
-"""Compare the effect interface and eight stateless overrides to pinned XP2."""
+"""Compare the effect interface and concrete effect lifetime to pinned XP2."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -24,6 +25,60 @@ LEAVES = {
 }
 
 
+def functions(assembly):
+    return {sym: tuple(" ".join(op.split()) for op in re.findall(r"^\s*[a-f0-9]+:\s+(.+)", code, re.M))
+            for sym, code in re.findall(r"^0+ <(\w+)>:\n(.*?)(?:\n\n|\Z)", assembly, re.M | re.S)}
+
+
+def verify_lifetime(native, slots, emitted, optimized, outlined):
+    # XP2 uses libc++, the Linux check uses libstdc++. Compare the actual
+    # calls at each member offset with inlining disabled for the second probe.
+    prefix = "_ZN11GameEffects7Effects32GrantStrengthPerAdjacentUnitType"
+    complete, deleting = slots[0x58], slots[0x60]
+    require((complete, deleting) == ("0x24348b0", "0x24348e0") and
+            native.raw[complete] == [(prefix + "D2Ev", 40)] and native.raw[deleting] == [(prefix + "D0Ev", 18)] and
+            emitted[0x58] == prefix + "D2Ev" and emitted[0x60] == prefix + "D0Ev", "wrong destructor slots")
+    with (native.folder / "types.jsonl").open() as records:
+        layout = next(row for line in records if OWNER in line and (row := json.loads(line))["name"] == OWNER)
+    require(layout["size"] == 72 and [(m["name"], m["offset"]) for m in layout["members"] if "offset" in m] ==
+            [("m_pGameEffects", 8), ("m_ModifierId", 16), ("m_Owner", 40), ("m_iAmountPerType", 56),
+             ("m_iCalculatedAmount", 60), ("m_eUnitType", 64)], "unexpected XP2 effect layout")
+
+    def relocate(op):
+        match = re.search(r" R_X86_64_\w+ (\w+)-0x4$", op)
+        return op if not match else op.split()[0] + " " + match[1]
+
+    host = tuple(map(relocate, outlined[prefix + "D1Ev"]))
+    xp2 = native.body(complete)
+    save = ("push rbx", "mov rbx,rdi")
+    tail = ("add rbx,0x10", "mov rdi,rbx", "pop rbx")
+    require(xp2 == save + (f"mov rax,QWORD PTR [rip+0x16d5ba5] # 3b0a460 <vtable for {OWNER}+0xc10b8>",
+                          "add rax,0x10", "mov QWORD PTR [rbx],rax", "lea rdi,[rbx+0x28]",
+                          "call 1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>") +
+            tail + ("jmp 1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, "
+                    "std::__1::allocator<char> >::~basic_string()@plt>",), "XP2 complete cleanup changed")
+    require(host == save + ("mov " + TABLE, "add rax,0x10", "mov QWORD PTR [rdi],rax", "add rdi,0x30",
+                           "call _ZNSt12__shared_ptrIN11GameEffects15IModifierObjectELN9__gnu_cxx12_Lock_policyE2EED2Ev") +
+            tail + ("jmp _ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEED2Ev",), "host cleanup changed")
+
+    destroy = f"1e8dd10 <{OWNER}::~GrantStrengthPerAdjacentUnitType()@plt>"
+    restore = ("mov rdi,rbx", "pop rbx")
+    require(native.body(deleting) == save + ("call " + destroy,) + restore + ("jmp 1e79f60 <operator delete(void*)@plt>",)
+            and tuple(map(relocate, outlined[prefix + "D0Ev"])) ==
+            save + ("call " + prefix + "D1Ev",) + restore + ("jmp _ZdlPv",), "wrong deleting destructor")
+    # Compare the factory product's final shared release and a separate delete expression.
+    dispose = [body for name, body in optimized.items()
+               if "32GrantStrengthPerAdjacentUnitType" in name and name.endswith("10_M_disposeEv")]
+    require(native.body("0x24ef430") == ("add rdi,0x18", "jmp " + destroy) and
+            dispose == [("mov rax,QWORD PTR [rdi+0x10]", "add rdi,0x10", "jmp QWORD PTR [rax+0x58]")],
+            "shared release must run the complete destructor")
+    require(optimized["initialize_effect"] == ("mov rax,QWORD PTR [rdi]", "mov rax,QWORD PTR [rax]", "jmp rax") and
+            optimized["apply_effect"] == ("mov rax,QWORD PTR [rdi]", "mov rax,QWORD PTR [rax+0x28]", "jmp rax"),
+            "unexpected initialization or application dispatch")
+    require(optimized["delete_effect"] == ("test rdi,rdi", "je b <delete_effect+0xb>", "mov rax,QWORD PTR [rdi]",
+                                           "jmp QWORD PTR [rax+0x60]", "ret"), "wrong delete dispatch")
+
+
 def verify(native):
     records = {r["rva"]: r["implementation"] for r in read_tsv(ROOT / "docs/functions/game_effects_factories.tsv")
                if r["test"] == "tools/effect_interface_assembly.py verify"}
@@ -42,7 +97,10 @@ def verify(native):
             "wrong abstract interface")
     require(set(slots[OWNER]) == set(range(0, 104, 8)), "wrong derived vtable")
     source = ['#include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.cpp"',
-              f"using T = {OWNER};", f"using I = {BASE};"]
+              f"using T = {OWNER};", f"using I = {BASE};",
+              'extern "C" bool initialize_effect(I* e, const GameEffects::EffectParameters& p) { return e->Initialize(p); }',
+              'extern "C" bool apply_effect(I* e, const GameEffects::ModifierObjectReference& s, int i) { return e->Apply(s, i); }',
+              'extern "C" void delete_effect(T* effect) { delete effect; }']
     for slot, (address, args, expected) in LEAVES.items():
         name = pure[slot // 8]
         require(slots[OWNER][slot] == address and methods[address]["method"] == name and
@@ -58,16 +116,24 @@ def verify(native):
                 }}''')
     with TemporaryDirectory() as directory:
         path = Path(directory) / "effect.o"
-        subprocess.run(["clang++-18", "-std=c++20", "-O2", "-ffunction-sections", "-fdata-sections",
-                        *eastl_flags(), "-I", ROOT / "src", "-I", ROOT / "include", "-x", "c++", "-c", "-o", path, "-"],
-                       input="\n".join(source), text=True, check=True)
+
+        def compile_effect(*flags):
+            subprocess.run(["clang++-18", "-std=c++20", "-O2", "-ffunction-sections", "-fdata-sections",
+                            *flags, *eastl_flags(), "-I", ROOT / "src", "-I", ROOT / "include",
+                            "-x", "c++", "-c", "-o", path, "-"], input="\n".join(source), text=True, check=True)
+            return functions(objdump(path, "-drw", "-Mintel", "--no-show-raw-insn"))
+
+        outlined = compile_effect("-fPIC", "-fno-inline")
+        # GNU objdump labels the shared D1/D2 entry with the complete alias.
+        aliases = re.findall(r" F (\.text\.\w+)\s+\w+ (\w+GrantStrengthPerAdjacentUnitTypeD[12]Ev)$",
+                             objdump(path, "-t"), re.M)
+        require(len(aliases) == 2 and aliases[0][0] == aliases[1][0], "D1/D2 aliases diverged")
+        bodies = compile_effect()
         relocations = objdump(path, "-r", "-j", ".data.rel.ro." + TABLE)
-        assembly = objdump(path, "-drw", "-Mintel", "--no-show-raw-insn")
     emitted = {int(off, 16) - 16: sym for off, sym in
                re.findall(r"^([0-9a-f]+) R_X86_64_64 +(_ZN\w+)$", relocations, re.M)}
     require(emitted.keys() == slots[OWNER].keys(), "missing or adjusted derived entry")
-    bodies = {sym: tuple(" ".join(op.split()) for op in re.findall(r"^\s*[a-f0-9]+:\s+(.+)", code, re.M))
-              for sym, code in re.findall(r"^0+ <(\w+)>:\n(.*?)(?:\n\n|\Z)", assembly, re.M | re.S)}
+    verify_lifetime(native, slots[OWNER], emitted, bodies, outlined)
     for index, name in enumerate(pure):
         slot = index * 8
         symbol = emitted[slot]
@@ -98,7 +164,7 @@ def verify(native):
                              "mov r9,QWORD PTR [rdi]", "mov rdx,rsp", "mov rsi,rcx", "mov ecx,eax",
                              f"call QWORD PTR [r9+{slot:#x}]")
             require(code == dispatch, f"{address}: unexpected interface caller {code}")
-    print("11 effect interface slots and 8 stateless XP2 overrides with direct and virtual callers passed.")
+    print("11 effect slots, 8 stateless overrides, both destructors and caller checks passed.")
 
 
 if __name__ == "__main__":

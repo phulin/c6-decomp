@@ -309,7 +309,10 @@ void adjacent_strength() {
     f.def->arguments = {{"Amount", "2"}, {"UnitType", "UNIT_COLOMBIAN_LLANERO"}};
     const auto owner = objects.MakeObject(&f.unit);
     check(factory && factory->validate(f.def) == 0, "registered combat effect");
+    const auto references = owner.use_count();
     auto effect = factory->create(f.def, owner);
+    check(effect && owner.use_count() == references + 1 && f.def.use_count() == 1,
+          "concrete product keeps one owner and releases the definition after initialization");
     auto& enemy = *f.grants.InitUnit(1, 1, {1, 4});
     auto& friend1 = *f.grants.InitUnit(0, 1, {11, 4});
     f.grants.types[1].layer = 7;
@@ -328,8 +331,24 @@ void adjacent_strength() {
     auto penalty = factory->create(f.def, owner);
     check(penalty && penalty->apply(defense, 8) && defense->GetCombat().defense == -4 &&
           defense->GetCombat().attack == 0, "defender centered signed Q8 bonus");
+    auto apply = effect->apply;
+    effect.reset();
+    check(owner.use_count() == references + 2 && apply(attack, 8) && attack->GetCombat().attack == 8,
+          "last dispatch reference keeps the original amount and owner alive");
+    apply = {};
+    check(owner.use_count() == references + 1, "final dispatch release destroys one product");
+    f.def->arguments[1].value = "UNIT_UNKNOWN";
+    {
+        auto missing = factory->create(f.def, owner);
+        check(missing && missing->apply(attack, 8) && attack->GetCombat().attack == 8,
+              "unknown unit type matches no neighbors");
+        auto wrong = factory->create(f.def, f.target);
+        check(wrong && !wrong->apply(attack, 8), "owner without player interface");
+    }
     f.unit.operations.location = init::invalid;
     check(!penalty->apply(defense, 8) && defense->GetCombat().defense == -4, "invalid center");
+    penalty.reset();
+    check(owner.use_count() == references, "all product owners released");
     f.unchanged_rng();
 }
 

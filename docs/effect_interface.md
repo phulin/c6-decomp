@@ -29,7 +29,35 @@ the second subclass's emitted interface entries with those slots. For the
 eight constant or empty overrides it also compares Clang 18 output with
 the GNU objdump listing, checks direct calls and verifies argument setup
 through the virtual dispatch instruction. The factory test exercises all
-slots with a test product. It does not instantiate the pending XP2 product.
+slots with a test product.
+
+## GrantStrengthPerAdjacentUnitType
+
+The combat factory creates the concrete product through
+`EffectFactory<GrantStrengthPerAdjacentUnitType>`. The gameplay check
+`adjacent_strength` in `tests/c6/modifiers/attachment_effects.cpp` exercises
+that route. Initialization retains the shared owner, copies the modifier
+ID and resolves the amount and unit type once. The definition adapter can
+then expire. A retained Apply function keeps the product alive and applies
+the original amount after the definition changes. The check also covers
+owner release, invalid interfaces, unknown unit types, combat on both sides
+and unchanged gameplay RNG. It uses synthetic inputs and the simulator's
+map and roster. Text formatting at 0x236d6b0 remains pending.
+
+XP2 constructs the interface and installs the concrete vptr at 0x24ef4c0.
+Only the string and shared owner are initialized there. At 0x24348b0 the
+complete destructor restores the vptr, releases the owner at 0x28 and
+destroys the string at 0x10. The deleting entry at 0x24348e0 follows that
+cleanup with unsized delete on the original pointer.
+
+The assembly check uses a second Clang 18 build with inlining disabled to
+expose both member calls and the delete target. The libstdc++ string places
+the owner at 0x30. The optimized host control block releases its product at
+offset 0x10 through slot 0x58. XP2 libc++ at 0x24ef430 calls the
+complete destructor directly for its product at offset 0x18. A separate
+delete expression checks slot 0x60. These checks compare ownership and
+dispatch across the two library layouts. They do not establish binary
+compatibility or live engine parity.
 
 ## Remaining lifetime work
 
@@ -50,7 +78,3 @@ slots with a test product. It does not instantiate the pending XP2 product.
   at offset 0x18 (constructor 0x241b760). PlayerEffect and UnitEffect
   also carry simulator service references. Reconciling live initialization
   and object dispatch is still required before promoting those lifetimes.
-* GrantStrengthPerAdjacentUnitType at 0x24348b0 restores its vptr, releases
-  the shared owner at 0x28, then destroys the string at 0x10. The existing
-  ModifierId placeholder cannot provide that cleanup. Its constructor,
-  both destructor entries and the stateful methods retain their listings.
