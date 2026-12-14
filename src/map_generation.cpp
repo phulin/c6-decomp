@@ -406,34 +406,165 @@ void ScriptMap::SetStartingPlot(std::optional<Id> reference, const Plot& p) {
 // GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>
 // XP2 pending 0x2246eb0
 c6::initialization::MapScripts::DefinitionCollectionWithTypeIndex() {
+    /* XP2 assembly
+    0x2246eb0: xorps  xmm0,xmm0
+    0x2246eb3: movups XMMWORD PTR [rdi+0x20],xmm0
+    0x2246eb7: movups XMMWORD PTR [rdi+0x10],xmm0
+    0x2246ebb: movups XMMWORD PTR [rdi],xmm0
+    0x2246ebe: ret
+    */
     throw "TODO: reconstruct 0x2246eb0";
 }
 // XP2 pending 0x2248ab0
 c6::initialization::MapScripts::~DefinitionCollectionWithTypeIndex() {
+    /* XP2 assembly
+    0x2248ab0: push   rbx
+    0x2248ab1: mov    rbx,rdi
+    0x2248ab4: call   1ee4790 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::clear()@plt>
+    0x2248ab9: lea    rdi,[rbx+0x18]
+    0x2248abd: call   1e3c870 <std::__1::__vector_base<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::~__vector_base()@plt>
+    0x2248ac2: mov    rdi,rbx
+    0x2248ac5: pop    rbx
+    0x2248ac6: jmp    1e3c870 <std::__1::__vector_base<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::~__vector_base()@plt>
+    */
     throw "TODO: reconstruct 0x2248ab0";
 }
 // XP2 pending 0x22a2660
 void c6::initialization::MapScripts::clear() {
+    /* XP2 assembly
+    0x22a2660: push   r15
+    0x22a2662: push   r14
+    0x22a2664: push   rbx
+    0x22a2665: mov    r14,rdi
+    0x22a2668: mov    rbx,QWORD PTR [r14]
+    0x22a266b: mov    r15,QWORD PTR [r14+0x8]
+    0x22a266f: cmp    rbx,r15
+    0x22a2672: je     22a2697
+    0x22a2674: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x22a2680: mov    rdi,QWORD PTR [rbx]
+    0x22a2683: test   rdi,rdi
+    0x22a2686: je     22a268e
+    0x22a2688: mov    rax,QWORD PTR [rdi]
+    0x22a268b: call   QWORD PTR [rax+0x8]
+    0x22a268e: add    rbx,0x8
+    0x22a2692: cmp    r15,rbx
+    0x22a2695: jne    22a2680
+    0x22a2697: mov    rax,QWORD PTR [r14]
+    0x22a269a: mov    rcx,QWORD PTR [r14+0x18]
+    0x22a269e: mov    QWORD PTR [r14+0x8],rax
+    0x22a26a2: mov    QWORD PTR [r14+0x20],rcx
+    0x22a26a6: pop    rbx
+    0x22a26a7: pop    r14
+    0x22a26a9: pop    r15
+    0x22a26ab: ret
+    */
     throw "TODO: reconstruct 0x22a2660";
 }
 // XP2 pending 0x22e40c0
 void c6::initialization::MapScripts::reserve(uint32_t count) {
+    /* XP2 assembly
+    0x22e40c0: push   r14
+    0x22e40c2: push   rbx
+    0x22e40c3: push   rax
+    0x22e40c4: mov    rbx,rdi
+    0x22e40c7: mov    r14d,esi
+    0x22e40ca: mov    rsi,r14
+    0x22e40cd: call   1e42980 <std::__1::vector<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::reserve(unsigned long)@plt>
+    0x22e40d2: add    rbx,0x18
+    0x22e40d6: mov    rdi,rbx
+    0x22e40d9: mov    rsi,r14
+    0x22e40dc: add    rsp,0x8
+    0x22e40e0: pop    rbx
+    0x22e40e1: pop    r14
+    0x22e40e3: jmp    1e42980 <std::__1::vector<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::reserve(unsigned long)@plt>
+    */
     throw "TODO: reconstruct 0x22e40c0";
 }
 // XP2 pending 0x22e4110
 void c6::initialization::MapScripts::push_back(GameCore::Definition::Map * value) {
+    /* XP2 assembly
+    0x22e4110: push   r14
+    0x22e4112: push   rbx
+    0x22e4113: push   rax
+    0x22e4114: mov    rbx,rdi
+    0x22e4117: mov    QWORD PTR [rsp],rsi
+    0x22e411b: test   rsi,rsi
+    0x22e411e: je     22e4168
+    0x22e4120: mov    rax,QWORD PTR [rbx+0x8]
+    0x22e4124: cmp    rax,QWORD PTR [rbx+0x10]
+    0x22e4128: jae    22e4138
+    0x22e412a: mov    rcx,QWORD PTR [rsp]
+    0x22e412e: mov    QWORD PTR [rax],rcx
+    0x22e4131: add    QWORD PTR [rbx+0x8],0x8
+    0x22e4136: jmp    22e4143
+    0x22e4138: mov    rsi,rsp
+    0x22e413b: mov    rdi,rbx
+    0x22e413e: call   1e0fd30 <void std::__1::vector<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::__emplace_back_slow_path<GameCore::Definition::Map*&>(GameCore::Definition::Map*&)@plt>
+    0x22e4143: mov    rdi,QWORD PTR [rbx+0x18]
+    0x22e4147: mov    rsi,QWORD PTR [rbx+0x20]
+    0x22e414b: lea    rbx,[rbx+0x18]
+    0x22e414f: mov    r14,rsp
+    0x22e4152: mov    rdx,r14
+    0x22e4155: call   1f86ee0 <std::__1::__wrap_iter<GameCore::Definition::Map**> ASL::StdLib::Lower_bound::lower_bound<std::__1::__wrap_iter<GameCore::Definition::Map**>, GameCore::Definition::Map*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::push_back(GameCore::Definition::Map*)::{lambda(GameCore::Definition::Map const*, GameCore::Definition::Map const*)#1}>(std::__1::__wrap_iter<GameCore::Definition::Map**>, std::__1::__wrap_iter<GameCore::Definition::Map**>, GameCore::Definition::Map* const&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Map>::push_back(GameCore::Definition::Map*)::{lambda(GameCore::Definition::Map const*, GameCore::Definition::Map const*)#1})@plt>
+    0x22e415a: mov    rdi,rbx
+    0x22e415d: mov    rsi,rax
+    0x22e4160: mov    rdx,r14
+    0x22e4163: call   1e735e0 <std::__1::__wrap_iter<GameCore::Definition::Map**> std::__1::vector<GameCore::Definition::Map*, std::__1::allocator<GameCore::Definition::Map*> >::emplace<GameCore::Definition::Map*&>(std::__1::__wrap_iter<GameCore::Definition::Map* const*>, GameCore::Definition::Map*&)@plt>
+    0x22e4168: add    rsp,0x8
+    0x22e416c: pop    rbx
+    0x22e416d: pop    r14
+    0x22e416f: ret
+    */
     throw "TODO: reconstruct 0x22e4110";
 }
 // XP2 pending 0x2299890
 c6::initialization::MapScripts::iterator c6::initialization::MapScripts::begin() {
+    /* XP2 assembly
+    0x2299890: mov    rax,QWORD PTR [rdi]
+    0x2299893: ret
+    */
     throw "TODO: reconstruct 0x2299890";
 }
 // XP2 pending 0x22998a0
 c6::initialization::MapScripts::iterator c6::initialization::MapScripts::end() {
+    /* XP2 assembly
+    0x22998a0: mov    rax,QWORD PTR [rdi+0x8]
+    0x22998a4: ret
+    */
     throw "TODO: reconstruct 0x22998a0";
 }
 // XP2 pending 0x2299c90
 const GameCore::Definition::Map * c6::initialization::MapScripts::AtRow(int32_t rowid) const {
+    /* XP2 assembly
+    0x2299c90: push   rbp
+    0x2299c91: push   r15
+    0x2299c93: push   r14
+    0x2299c95: push   rbx
+    0x2299c96: push   rax
+    0x2299c97: mov    r15d,esi
+    0x2299c9a: mov    rbx,QWORD PTR [rdi]
+    0x2299c9d: mov    rbp,QWORD PTR [rdi+0x8]
+    0x2299ca1: xor    r14d,r14d
+    0x2299ca4: cmp    rbx,rbp
+    0x2299ca7: je     2299ccb
+    0x2299ca9: nop    DWORD PTR [rax+0x0]
+    0x2299cb0: mov    rdi,QWORD PTR [rbx]
+    0x2299cb3: call   1e58080 <GameCore::Definition::Map::GetDatabaseRowId() const@plt>
+    0x2299cb8: cmp    eax,r15d
+    0x2299cbb: je     2299cc8
+    0x2299cbd: add    rbx,0x8
+    0x2299cc1: cmp    rbp,rbx
+    0x2299cc4: jne    2299cb0
+    0x2299cc6: jmp    2299ccb
+    0x2299cc8: mov    r14,QWORD PTR [rbx]
+    0x2299ccb: mov    rax,r14
+    0x2299cce: add    rsp,0x8
+    0x2299cd2: pop    rbx
+    0x2299cd3: pop    r14
+    0x2299cd5: pop    r15
+    0x2299cd7: pop    rbp
+    0x2299cd8: ret
+    */
     throw "TODO: reconstruct 0x2299c90";
 }
 #endif // XP2 scaffold
@@ -442,10 +573,24 @@ const GameCore::Definition::Map * c6::initialization::MapScripts::AtRow(int32_t 
 // GameCore::Map::StartPosInfo
 // XP2 pending 0x2d14250
 c6::initialization::StartPositions::StartPositions() {
+    /* XP2 assembly
+    0x2d14250: movabs rax,0xffffffff00000000
+    0x2d1425a: mov    QWORD PTR [rdi],rax
+    0x2d1425d: ret
+    */
     throw "TODO: reconstruct 0x2d14250";
 }
 // XP2 pending 0x2d134e0
 GameCore::Map::StartPosInfo c6::initialization::StartPositions::None() {
+    /* XP2 assembly
+    0x2d134e0: push   rax
+    0x2d134e1: mov    rdi,rsp
+    0x2d134e4: xor    esi,esi
+    0x2d134e6: call   1f83aa0 <GameCore::Map::StartPosInfo::StartPosInfo(GameCore::Map::StartPosType)@plt>
+    0x2d134eb: mov    rax,QWORD PTR [rsp]
+    0x2d134ef: pop    rcx
+    0x2d134f0: ret
+    */
     throw "TODO: reconstruct 0x2d134e0";
 }
 #endif // XP2 scaffold

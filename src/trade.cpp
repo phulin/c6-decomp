@@ -2687,18 +2687,293 @@ void Manager::Bind(CityYields& yields) {
 // GameCore::City::Trade
 // XP2 pending 0x20e0370
 c6::trade::CityTrade::CityTrade(const GameCore::City::Trade &) {
+    /* XP2 assembly
+    0x20e0370: push   rbp
+    0x20e0371: push   r15
+    0x20e0373: push   r14
+    0x20e0375: push   r13
+    0x20e0377: push   r12
+    0x20e0379: push   rbx
+    0x20e037a: sub    rsp,0x58
+    0x20e037e: mov    r12,rsi
+    0x20e0381: mov    rbx,rdi
+    0x20e0384: call   1e82dd0 <GameCore::ParentPtr<GameCore::City::Instance>::ParentPtr(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x20e0389: lea    r15,[rbx+0x8]
+    0x20e038d: lea    rsi,[r12+0x8]
+    0x20e0392: mov    rdi,r15
+    0x20e0395: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e039a: lea    rbp,[rbx+0x28]
+    0x20e039e: lea    rsi,[r12+0x28]
+    0x20e03a3: mov    rdi,rbp
+    0x20e03a6: mov    QWORD PTR [rsp+0x50],r15
+    0x20e03ab: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e03b0: lea    r13,[rbx+0x48]
+    0x20e03b4: lea    rsi,[r12+0x48]
+    0x20e03b9: mov    rdi,r13
+    0x20e03bc: mov    QWORD PTR [rsp+0x48],rbp
+    0x20e03c1: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e03c6: lea    r14,[rbx+0x68]
+    0x20e03ca: lea    rsi,[r12+0x68]
+    0x20e03cf: mov    rdi,r14
+    0x20e03d2: mov    QWORD PTR [rsp+0x40],r13
+    0x20e03d7: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e03dc: lea    rdi,[rbx+0x88]
+    0x20e03e3: lea    rsi,[r12+0x88]
+    0x20e03eb: mov    QWORD PTR [rsp+0x30],rdi
+    0x20e03f0: mov    QWORD PTR [rsp+0x38],r14
+    0x20e03f5: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e03fa: lea    rdi,[rbx+0xa8]
+    0x20e0401: lea    rsi,[r12+0xa8]
+    0x20e0409: mov    QWORD PTR [rsp+0x28],rdi
+    0x20e040e: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e0413: lea    rdi,[rbx+0xc8]
+    0x20e041a: lea    rsi,[r12+0xc8]
+    0x20e0422: mov    QWORD PTR [rsp+0x20],rdi
+    0x20e0427: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e042c: lea    rdi,[rbx+0xe8]
+    0x20e0433: lea    rsi,[r12+0xe8]
+    0x20e043b: mov    QWORD PTR [rsp+0x18],rdi
+    0x20e0440: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e0445: lea    rdi,[rbx+0x108]
+    0x20e044c: lea    rsi,[r12+0x108]
+    0x20e0454: mov    QWORD PTR [rsp+0x10],rdi
+    0x20e0459: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e045e: lea    rbp,[rbx+0x128]
+    0x20e0465: lea    rsi,[r12+0x128]
+    0x20e046d: mov    rdi,rbp
+    0x20e0470: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e0475: mov    QWORD PTR [rsp+0x8],rbp
+    0x20e047a: lea    rbp,[rbx+0x148]
+    0x20e0481: lea    rsi,[r12+0x148]
+    0x20e0489: mov    rdi,rbp
+    0x20e048c: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e0491: lea    r13,[rbx+0x168]
+    0x20e0498: lea    rsi,[r12+0x168]
+    0x20e04a0: mov    rdi,r13
+    0x20e04a3: mov    QWORD PTR [rsp],rbp
+    0x20e04a7: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e04ac: lea    rbp,[rbx+0x188]
+    0x20e04b3: lea    rsi,[r12+0x188]
+    0x20e04bb: mov    rdi,rbp
+    0x20e04be: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e04c3: lea    r14,[rbx+0x1a8]
+    0x20e04ca: lea    rsi,[r12+0x1a8]
+    0x20e04d2: mov    rdi,r14
+    0x20e04d5: call   1f07c90 <eastl::vector<FixedPointT<8u>, eastl::allocator>::vector(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x20e04da: lea    rdi,[rbx+0x1c8]
+    0x20e04e1: lea    rsi,[r12+0x1c8]
+    0x20e04e9: call   1e83490 <Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >::Vector(Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > const&)@plt>
+    0x20e04ee: mov    eax,DWORD PTR [r12+0x230]
+    0x20e04f6: mov    DWORD PTR [rbx+0x230],eax
+    0x20e04fc: add    rsp,0x58
+    0x20e0500: pop    rbx
+    0x20e0501: pop    r12
+    0x20e0503: pop    r13
+    0x20e0505: pop    r14
+    0x20e0507: pop    r15
+    0x20e0509: pop    rbp
+    0x20e050a: ret
+    0x20e050b: mov    r12,rax
+    0x20e050e: mov    rdi,r14
+    0x20e0511: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0516: jmp    20e051b
+    0x20e0518: mov    r12,rax
+    0x20e051b: mov    rdi,rbp
+    0x20e051e: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0523: jmp    20e0528
+    0x20e0525: mov    r12,rax
+    0x20e0528: mov    rdi,r13
+    0x20e052b: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0530: jmp    20e0535
+    0x20e0532: mov    r12,rax
+    0x20e0535: mov    rdi,QWORD PTR [rsp]
+    0x20e0539: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e053e: jmp    20e0543
+    0x20e0540: mov    r12,rax
+    0x20e0543: mov    rdi,QWORD PTR [rsp+0x8]
+    0x20e0548: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e054d: mov    rdi,QWORD PTR [rsp+0x10]
+    0x20e0552: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0557: mov    rdi,QWORD PTR [rsp+0x18]
+    0x20e055c: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0561: mov    rdi,QWORD PTR [rsp+0x20]
+    0x20e0566: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e056b: mov    rdi,QWORD PTR [rsp+0x28]
+    0x20e0570: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0575: mov    rdi,QWORD PTR [rsp+0x30]
+    0x20e057a: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e057f: mov    rdi,QWORD PTR [rsp+0x38]
+    0x20e0584: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0589: mov    rdi,QWORD PTR [rsp+0x40]
+    0x20e058e: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e0593: mov    rdi,QWORD PTR [rsp+0x48]
+    0x20e0598: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e059d: mov    rdi,QWORD PTR [rsp+0x50]
+    0x20e05a2: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x20e05a7: mov    rdi,rbx
+    0x20e05aa: call   1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    0x20e05af: mov    rdi,r12
+    0x20e05b2: call   1f76d40 <_Unwind_Resume@plt>
+    0x20e05b7: mov    r12,rax
+    0x20e05ba: jmp    20e054d
+    0x20e05bc: mov    r12,rax
+    0x20e05bf: jmp    20e0557
+    0x20e05c1: mov    r12,rax
+    0x20e05c4: jmp    20e0561
+    0x20e05c6: mov    r12,rax
+    0x20e05c9: jmp    20e056b
+    0x20e05cb: mov    r12,rax
+    0x20e05ce: jmp    20e0575
+    0x20e05d0: mov    r12,rax
+    0x20e05d3: jmp    20e057f
+    0x20e05d5: mov    r12,rax
+    0x20e05d8: jmp    20e0589
+    0x20e05da: mov    r12,rax
+    0x20e05dd: jmp    20e0593
+    0x20e05df: mov    r12,rax
+    0x20e05e2: jmp    20e059d
+    0x20e05e4: mov    r12,rax
+    0x20e05e7: jmp    20e05a7
+    */
     throw "TODO: reconstruct 0x20e0370";
 }
 // XP2 pending 0x28b3840
 GameCore::City::Trade & c6::trade::CityTrade::operator=(const GameCore::City::Trade &) {
+    /* XP2 assembly
+    0x28b3840: push   r14
+    0x28b3842: push   rbx
+    0x28b3843: push   rax
+    0x28b3844: mov    r14,rsi
+    0x28b3847: mov    rbx,rdi
+    0x28b384a: call   1fb69a0 <GameCore::ParentPtr<GameCore::City::Instance>::operator=(GameCore::ParentPtr<GameCore::City::Instance> const&)@plt>
+    0x28b384f: lea    rdi,[rbx+0x8]
+    0x28b3853: lea    rsi,[r14+0x8]
+    0x28b3857: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b385c: lea    rdi,[rbx+0x28]
+    0x28b3860: lea    rsi,[r14+0x28]
+    0x28b3864: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3869: lea    rdi,[rbx+0x48]
+    0x28b386d: lea    rsi,[r14+0x48]
+    0x28b3871: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3876: lea    rdi,[rbx+0x68]
+    0x28b387a: lea    rsi,[r14+0x68]
+    0x28b387e: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3883: lea    rdi,[rbx+0x88]
+    0x28b388a: lea    rsi,[r14+0x88]
+    0x28b3891: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3896: lea    rdi,[rbx+0xa8]
+    0x28b389d: lea    rsi,[r14+0xa8]
+    0x28b38a4: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b38a9: lea    rdi,[rbx+0xc8]
+    0x28b38b0: lea    rsi,[r14+0xc8]
+    0x28b38b7: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b38bc: lea    rdi,[rbx+0xe8]
+    0x28b38c3: lea    rsi,[r14+0xe8]
+    0x28b38ca: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b38cf: lea    rdi,[rbx+0x108]
+    0x28b38d6: lea    rsi,[r14+0x108]
+    0x28b38dd: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b38e2: lea    rdi,[rbx+0x128]
+    0x28b38e9: lea    rsi,[r14+0x128]
+    0x28b38f0: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b38f5: lea    rdi,[rbx+0x148]
+    0x28b38fc: lea    rsi,[r14+0x148]
+    0x28b3903: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3908: lea    rdi,[rbx+0x168]
+    0x28b390f: lea    rsi,[r14+0x168]
+    0x28b3916: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b391b: lea    rdi,[rbx+0x188]
+    0x28b3922: lea    rsi,[r14+0x188]
+    0x28b3929: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b392e: lea    rdi,[rbx+0x1a8]
+    0x28b3935: lea    rsi,[r14+0x1a8]
+    0x28b393c: call   1f1c820 <eastl::vector<FixedPointT<8u>, eastl::allocator>::operator=(eastl::vector<FixedPointT<8u>, eastl::allocator> const&)@plt>
+    0x28b3941: lea    rdi,[rbx+0x1c8]
+    0x28b3948: lea    rsi,[r14+0x1c8]
+    0x28b394f: call   1f223e0 <Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >::operator=(Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > const&)@plt>
+    0x28b3954: mov    eax,DWORD PTR [r14+0x230]
+    0x28b395b: mov    DWORD PTR [rbx+0x230],eax
+    0x28b3961: mov    rax,rbx
+    0x28b3964: add    rsp,0x8
+    0x28b3968: pop    rbx
+    0x28b3969: pop    r14
+    0x28b396b: ret
+    */
     throw "TODO: reconstruct 0x28b3840";
 }
 // XP2 pending 0x28c7c20
 c6::trade::CityTrade::~CityTrade() {
+    /* XP2 assembly
+    0x28c7c20: push   rbx
+    0x28c7c21: mov    rbx,rdi
+    0x28c7c24: lea    rdi,[rbx+0x1c8]
+    0x28c7c2b: call   1f38830 <Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> >::~Vector()@plt>
+    0x28c7c30: lea    rdi,[rbx+0x1a8]
+    0x28c7c37: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c3c: lea    rdi,[rbx+0x188]
+    0x28c7c43: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c48: lea    rdi,[rbx+0x168]
+    0x28c7c4f: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c54: lea    rdi,[rbx+0x148]
+    0x28c7c5b: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c60: lea    rdi,[rbx+0x128]
+    0x28c7c67: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c6c: lea    rdi,[rbx+0x108]
+    0x28c7c73: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c78: lea    rdi,[rbx+0xe8]
+    0x28c7c7f: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c84: lea    rdi,[rbx+0xc8]
+    0x28c7c8b: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c90: lea    rdi,[rbx+0xa8]
+    0x28c7c97: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7c9c: lea    rdi,[rbx+0x88]
+    0x28c7ca3: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7ca8: lea    rdi,[rbx+0x68]
+    0x28c7cac: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7cb1: lea    rdi,[rbx+0x48]
+    0x28c7cb5: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7cba: lea    rdi,[rbx+0x28]
+    0x28c7cbe: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7cc3: lea    rdi,[rbx+0x8]
+    0x28c7cc7: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x28c7ccc: mov    rdi,rbx
+    0x28c7ccf: pop    rbx
+    0x28c7cd0: jmp    1f07330 <GameCore::ParentPtr<GameCore::City::Instance>::~ParentPtr()@plt>
+    */
     throw "TODO: reconstruct 0x28c7c20";
 }
 // XP2 pending 0x28c8850
 AutoVariableString c6::trade::CityTrade::toString() const {
+    /* XP2 assembly
+    0x28c8850: push   r14
+    0x28c8852: push   rbx
+    0x28c8853: push   rax
+    0x28c8854: mov    r14,rsi
+    0x28c8857: mov    rbx,rdi
+    0x28c885a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28c885f: mov    esi,0x200
+    0x28c8864: mov    rdi,rbx
+    0x28c8867: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28c886c: mov    edx,DWORD PTR [r14+0x230]
+    0x28c8873: lea    rsi,[rip+0x65c152]        # 2f249cc <Serialization::CurrentVersion+0x4>
+    0x28c887a: xor    eax,eax
+    0x28c887c: mov    rdi,rbx
+    0x28c887f: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28c8884: add    r14,0x1c8
+    0x28c888b: mov    rdi,rbx
+    0x28c888e: mov    rsi,r14
+    0x28c8891: call   1f4b440 <AutoVariableString& AutoVariable::toStringVec<Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > >(AutoVariableString&, Types::Vector<bool, Types::LinearAlloc::DefaultInline<bool, 64u, 51u, 0u> > const&)@plt>
+    0x28c8896: mov    rax,rbx
+    0x28c8899: add    rsp,0x8
+    0x28c889d: pop    rbx
+    0x28c889e: pop    r14
+    0x28c88a0: ret
+    0x28c88a1: mov    r14,rax
+    0x28c88a4: mov    rdi,rbx
+    0x28c88a7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x28c88ac: mov    rdi,r14
+    0x28c88af: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x28c8850";
 }
 #endif // XP2 scaffold
@@ -2707,6 +2982,117 @@ AutoVariableString c6::trade::CityTrade::toString() const {
 // GameCore::Player::Trade
 // XP2 pending 0x2b33cd0
 c6::trade::Player::~Player() {
+    /* XP2 assembly
+    0x2b33cd0: push   rbx
+    0x2b33cd1: mov    rbx,rdi
+    0x2b33cd4: lea    rdi,[rbx+0x860]
+    0x2b33cdb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b33ce0: lea    rdi,[rbx+0x848]
+    0x2b33ce7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33cec: lea    rdi,[rbx+0x830]
+    0x2b33cf3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33cf8: lea    rdi,[rbx+0x818]
+    0x2b33cff: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d04: lea    rdi,[rbx+0x800]
+    0x2b33d0b: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d10: lea    rdi,[rbx+0x7e8]
+    0x2b33d17: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d1c: lea    rdi,[rbx+0x7d0]
+    0x2b33d23: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d28: lea    rdi,[rbx+0x7a0]
+    0x2b33d2f: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d34: lea    rdi,[rbx+0x770]
+    0x2b33d3b: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d40: lea    rdi,[rbx+0x740]
+    0x2b33d47: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d4c: lea    rdi,[rbx+0x710]
+    0x2b33d53: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d58: lea    rdi,[rbx+0x6e0]
+    0x2b33d5f: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d64: lea    rdi,[rbx+0x6b0]
+    0x2b33d6b: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d70: lea    rdi,[rbx+0x680]
+    0x2b33d77: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d7c: lea    rdi,[rbx+0x650]
+    0x2b33d83: call   1f7f340 <FAutoVariable<eastl::vector<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d88: lea    rdi,[rbx+0x620]
+    0x2b33d8f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33d94: lea    rdi,[rbx+0x5f0]
+    0x2b33d9b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33da0: lea    rdi,[rbx+0x5c0]
+    0x2b33da7: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33dac: lea    rdi,[rbx+0x590]
+    0x2b33db3: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33db8: lea    rdi,[rbx+0x560]
+    0x2b33dbf: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33dc4: lea    rdi,[rbx+0x530]
+    0x2b33dcb: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33dd0: lea    rdi,[rbx+0x500]
+    0x2b33dd7: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ddc: lea    rdi,[rbx+0x4e8]
+    0x2b33de3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33de8: lea    rdi,[rbx+0x4b8]
+    0x2b33def: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33df4: lea    rdi,[rbx+0x488]
+    0x2b33dfb: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e00: lea    rdi,[rbx+0x458]
+    0x2b33e07: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e0c: lea    rdi,[rbx+0x428]
+    0x2b33e13: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e18: lea    rdi,[rbx+0x3f8]
+    0x2b33e1f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e24: lea    rdi,[rbx+0x3c8]
+    0x2b33e2b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e30: lea    rdi,[rbx+0x398]
+    0x2b33e37: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e3c: lea    rdi,[rbx+0x368]
+    0x2b33e43: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e48: lea    rdi,[rbx+0x338]
+    0x2b33e4f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e54: lea    rdi,[rbx+0x308]
+    0x2b33e5b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e60: lea    rdi,[rbx+0x2d8]
+    0x2b33e67: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e6c: lea    rdi,[rbx+0x2a8]
+    0x2b33e73: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e78: lea    rdi,[rbx+0x278]
+    0x2b33e7f: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e84: lea    rdi,[rbx+0x248]
+    0x2b33e8b: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e90: lea    rdi,[rbx+0x218]
+    0x2b33e97: call   1f2da30 <FAutoVariable<eastl::vector<FixedPointT<8u>, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33e9c: lea    rdi,[rbx+0x1e8]
+    0x2b33ea3: call   1e7d380 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ea8: lea    rdi,[rbx+0x1b8]
+    0x2b33eaf: call   1e7d380 <FAutoVariable<eastl::vector<bool, eastl::allocator>, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33eb4: lea    rdi,[rbx+0x1a0]
+    0x2b33ebb: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ec0: lea    rdi,[rbx+0x188]
+    0x2b33ec7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ecc: lea    rdi,[rbx+0x170]
+    0x2b33ed3: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ed8: lea    rdi,[rbx+0x158]
+    0x2b33edf: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ee4: lea    rdi,[rbx+0x140]
+    0x2b33eeb: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33ef0: lea    rdi,[rbx+0x128]
+    0x2b33ef7: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33efc: lea    rdi,[rbx+0x110]
+    0x2b33f03: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f08: lea    rdi,[rbx+0xf8]
+    0x2b33f0f: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f14: lea    rdi,[rbx+0xe0]
+    0x2b33f1b: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f20: lea    rdi,[rbx+0xc8]
+    0x2b33f27: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f2c: lea    rdi,[rbx+0xb0]
+    0x2b33f33: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f38: lea    rdi,[rbx+0x98]
+    0x2b33f3f: call   1f73d80 <FAutoVariable<int, GameCore::Player::Trade>::~FAutoVariable()@plt>
+    0x2b33f44: mov    rdi,rbx
+    0x2b33f47: pop    rbx
+    0x2b33f48: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
     throw "TODO: reconstruct 0x2b33cd0";
 }
 #endif // XP2 scaffold
@@ -2715,14 +3101,152 @@ c6::trade::Player::~Player() {
 // GameCore::Trade::Edge
 // XP2 pending 0x2bf8c30
 c6::trade::Edge::~Edge() {
+    /* XP2 assembly
+    0x2bf8c30: push   rbx
+    0x2bf8c31: mov    rbx,rdi
+    0x2bf8c34: lea    rdi,[rbx+0x1f8]
+    0x2bf8c3b: call   1f7c4d0 <FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c40: lea    rdi,[rbx+0x1d8]
+    0x2bf8c47: call   1f7c4d0 <FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c4c: lea    rdi,[rbx+0x1c0]
+    0x2bf8c53: call   1f670e0 <FAutoVariable<bool, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c58: lea    rdi,[rbx+0x1a8]
+    0x2bf8c5f: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c64: lea    rdi,[rbx+0x178]
+    0x2bf8c6b: call   1e3c650 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c70: lea    rdi,[rbx+0x160]
+    0x2bf8c77: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c7c: lea    rdi,[rbx+0x148]
+    0x2bf8c83: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c88: lea    rdi,[rbx+0x130]
+    0x2bf8c8f: call   1f670e0 <FAutoVariable<bool, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8c94: lea    rdi,[rbx+0xb0]
+    0x2bf8c9b: call   1e79f90 <FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8ca0: lea    rdi,[rbx+0x98]
+    0x2bf8ca7: call   1e48d50 <FAutoVariable<int, GameCore::Trade::Edge>::~FAutoVariable()@plt>
+    0x2bf8cac: mov    rdi,rbx
+    0x2bf8caf: pop    rbx
+    0x2bf8cb0: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
     throw "TODO: reconstruct 0x2bf8c30";
 }
 // XP2 pending 0x2bf8150
 void c6::trade::Edge::Write(Serialization::OStream & saveTo) const {
+    /* XP2 assembly
+    0x2bf8150: push   r14
+    0x2bf8152: push   rbx
+    0x2bf8153: push   rax
+    0x2bf8154: mov    rbx,rsi
+    0x2bf8157: mov    r14,rdi
+    0x2bf815a: mov    DWORD PTR [rsp+0x4],0x3
+    0x2bf8162: lea    rsi,[rsp+0x4]
+    0x2bf8167: mov    rdi,rbx
+    0x2bf816a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
+    0x2bf816f: lea    rsi,[r14+0x98]
+    0x2bf8176: mov    rdi,rbx
+    0x2bf8179: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
+    0x2bf817e: lea    rsi,[r14+0xb0]
+    0x2bf8185: mov    rdi,rbx
+    0x2bf8188: call   1f8bef0 <Serialization::OStream& operator<< <GameCore::Trade::Route, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge> const&)@plt>
+    0x2bf818d: lea    rsi,[r14+0x130]
+    0x2bf8194: mov    rdi,rbx
+    0x2bf8197: call   1e559a0 <Serialization::OStream& operator<< <bool, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<bool, GameCore::Trade::Edge> const&)@plt>
+    0x2bf819c: lea    rsi,[r14+0x148]
+    0x2bf81a3: mov    rdi,rbx
+    0x2bf81a6: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81ab: lea    rsi,[r14+0x160]
+    0x2bf81b2: mov    rdi,rbx
+    0x2bf81b5: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81ba: lea    rsi,[r14+0x178]
+    0x2bf81c1: mov    rdi,rbx
+    0x2bf81c4: call   1ec5a90 <Serialization::OStream& operator<< <eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81c9: lea    rsi,[r14+0x1a8]
+    0x2bf81d0: mov    rdi,rbx
+    0x2bf81d3: call   1e1c9c0 <Serialization::OStream& operator<< <int, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<int, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81d8: lea    rsi,[r14+0x1c0]
+    0x2bf81df: mov    rdi,rbx
+    0x2bf81e2: call   1e559a0 <Serialization::OStream& operator<< <bool, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<bool, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81e7: lea    rsi,[r14+0x1d8]
+    0x2bf81ee: mov    rdi,rbx
+    0x2bf81f1: call   1f22eb0 <Serialization::OStream& operator<< <GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge> const&)@plt>
+    0x2bf81f6: lea    rsi,[r14+0x1f8]
+    0x2bf81fd: mov    rdi,rbx
+    0x2bf8200: call   1f22eb0 <Serialization::OStream& operator<< <GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::OStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge> const&)@plt>
+    0x2bf8205: add    rsp,0x8
+    0x2bf8209: pop    rbx
+    0x2bf820a: pop    r14
+    0x2bf820c: ret
+    */
     throw "TODO: reconstruct 0x2bf8150";
 }
 // XP2 pending 0x2bf83c0
 void c6::trade::Edge::Read(Serialization::IStream & loadFrom) {
+    /* XP2 assembly
+    0x2bf83c0: push   r15
+    0x2bf83c2: push   r14
+    0x2bf83c4: push   rbx
+    0x2bf83c5: sub    rsp,0x230
+    0x2bf83cc: mov    r14,rsi
+    0x2bf83cf: mov    rbx,rdi
+    0x2bf83d2: mov    rsi,rsp
+    0x2bf83d5: mov    rdi,r14
+    0x2bf83d8: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
+    0x2bf83dd: lea    rsi,[rbx+0x98]
+    0x2bf83e4: mov    rdi,r14
+    0x2bf83e7: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
+    0x2bf83ec: lea    rsi,[rbx+0xb0]
+    0x2bf83f3: mov    rdi,r14
+    0x2bf83f6: call   1f31430 <Serialization::IStream& operator>><GameCore::Trade::Route, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Route, GameCore::Trade::Edge>&)@plt>
+    0x2bf83fb: lea    rsi,[rbx+0x130]
+    0x2bf8402: mov    rdi,r14
+    0x2bf8405: call   1e9a240 <Serialization::IStream& operator>><bool, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<bool, GameCore::Trade::Edge>&)@plt>
+    0x2bf840a: lea    rsi,[rbx+0x148]
+    0x2bf8411: mov    rdi,r14
+    0x2bf8414: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
+    0x2bf8419: lea    rsi,[rbx+0x160]
+    0x2bf8420: mov    rdi,r14
+    0x2bf8423: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
+    0x2bf8428: lea    rsi,[rbx+0x178]
+    0x2bf842f: mov    rdi,r14
+    0x2bf8432: call   1e2d300 <Serialization::IStream& operator>><eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Trade::Edge>&)@plt>
+    0x2bf8437: cmp    DWORD PTR [rsp],0x2
+    0x2bf843b: jne    2bf8472
+    0x2bf843d: lea    r15,[rsp+0x8]
+    0x2bf8442: mov    rdi,r15
+    0x2bf8445: call   1ec33b0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::Vector()@plt>
+    0x2bf844a: mov    edx,DWORD PTR [rsp]
+    0x2bf844d: mov    DWORD PTR [rsp+0x4],0x2
+    0x2bf8455: lea    rcx,[rsp+0x4]
+    0x2bf845a: mov    rdi,r14
+    0x2bf845d: mov    rsi,r15
+    0x2bf8460: mov    r8,r15
+    0x2bf8463: call   1f4d5a0 <Serialization::IStream& Serialization::ReadVersioned<Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&>(Serialization::IStream&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&, int, int&&, Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >&)@plt>
+    0x2bf8468: lea    rdi,[rsp+0x8]
+    0x2bf846d: call   1e157c0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::~Vector()@plt>
+    0x2bf8472: lea    rsi,[rbx+0x1a8]
+    0x2bf8479: mov    rdi,r14
+    0x2bf847c: call   1f73c30 <Serialization::IStream& operator>><int, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<int, GameCore::Trade::Edge>&)@plt>
+    0x2bf8481: lea    rsi,[rbx+0x1c0]
+    0x2bf8488: mov    rdi,r14
+    0x2bf848b: call   1e9a240 <Serialization::IStream& operator>><bool, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<bool, GameCore::Trade::Edge>&)@plt>
+    0x2bf8490: lea    rsi,[rbx+0x1d8]
+    0x2bf8497: mov    rdi,r14
+    0x2bf849a: call   1fa7fc0 <Serialization::IStream& operator>><GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>&)@plt>
+    0x2bf849f: add    rbx,0x1f8
+    0x2bf84a6: mov    rdi,r14
+    0x2bf84a9: mov    rsi,rbx
+    0x2bf84ac: call   1fa7fc0 <Serialization::IStream& operator>><GameCore::Trade::Vertex, GameCore::Trade::Edge>(Serialization::IStream&, FAutoVariable<GameCore::Trade::Vertex, GameCore::Trade::Edge>&)@plt>
+    0x2bf84b1: add    rsp,0x230
+    0x2bf84b8: pop    rbx
+    0x2bf84b9: pop    r14
+    0x2bf84bb: pop    r15
+    0x2bf84bd: ret
+    0x2bf84be: mov    rbx,rax
+    0x2bf84c1: lea    rdi,[rsp+0x8]
+    0x2bf84c6: call   1e157c0 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 128u, 51u, 0u> >::~Vector()@plt>
+    0x2bf84cb: mov    rdi,rbx
+    0x2bf84ce: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2bf83c0";
 }
 #endif // XP2 scaffold
@@ -2731,18 +3255,331 @@ void c6::trade::Edge::Read(Serialization::IStream & loadFrom) {
 // GameCore::Trade::Graph
 // XP2 pending 0x2bf9940
 c6::trade::Graph::~Graph() {
+    /* XP2 assembly
+    0x2bf9940: push   rbx
+    0x2bf9941: mov    rbx,rdi
+    0x2bf9944: lea    rdi,[rbx+0x148]
+    0x2bf994b: call   1e11760 <Platform::JobSet::~JobSet()@plt>
+    0x2bf9950: lea    rdi,[rbx+0x120]
+    0x2bf9957: call   1f6b760 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
+    0x2bf995c: lea    rdi,[rbx+0xf8]
+    0x2bf9963: call   1f6b760 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
+    0x2bf9968: lea    rdi,[rbx+0xd0]
+    0x2bf996f: call   1e88860 <Types::HashTable<GameCore::Trade::Edge*, 51u, 0u>::~HashTable()@plt>
+    0x2bf9974: lea    rdi,[rbx+0xb0]
+    0x2bf997b: call   1e73770 <Types::CustomBlockAllocator<Types::DefaultBlockAllocatorElement<GameCore::Trade::Edge>, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::~CustomBlockAllocator()@plt>
+    0x2bf9980: lea    rdi,[rbx+0x98]
+    0x2bf9987: call   1e6c7d0 <FAutoVariable<int, GameCore::Trade::Graph>::~FAutoVariable()@plt>
+    0x2bf998c: mov    rdi,rbx
+    0x2bf998f: pop    rbx
+    0x2bf9990: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
     throw "TODO: reconstruct 0x2bf9940";
 }
 // XP2 pending 0x2bfbc80
 FAutoArchive * c6::trade::Graph::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    /* XP2 assembly
+    0x2bfbc80: push   r15
+    0x2bfbc82: push   r14
+    0x2bfbc84: push   r12
+    0x2bfbc86: push   rbx
+    0x2bfbc87: sub    rsp,0x238
+    0x2bfbc8e: mov    rbx,rdx
+    0x2bfbc91: mov    r12,rdi
+    0x2bfbc94: lea    r14,[rsp+0x20]
+    0x2bfbc99: mov    rdi,r14
+    0x2bfbc9c: call   1ed3320 <GameCore::Trade::Edge::Edge()@plt>
+    0x2bfbca1: mov    rdi,r14
+    0x2bfbca4: call   1f814d0 <GameCore::Trade::Edge::GetAutoArchive()@plt>
+    0x2bfbca9: mov    rdi,rax
+    0x2bfbcac: mov    rsi,rbx
+    0x2bfbcaf: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
+    0x2bfbcb4: mov    eax,DWORD PTR [rsp+0x210]
+    0x2bfbcbb: mov    DWORD PTR [rsp+0x18],eax
+    0x2bfbcbf: mov    rax,QWORD PTR [rsp+0x208]
+    0x2bfbcc7: mov    QWORD PTR [rsp+0x10],rax
+    0x2bfbccc: mov    eax,DWORD PTR [rsp+0x230]
+    0x2bfbcd3: mov    DWORD PTR [rsp+0x8],eax
+    0x2bfbcd7: mov    rax,QWORD PTR [rsp+0x228]
+    0x2bfbcdf: mov    QWORD PTR [rsp],rax
+    0x2bfbce3: lea    rdi,[r12+0xf8]
+    0x2bfbceb: lea    rsi,[rsp+0x10]
+    0x2bfbcf0: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
+    0x2bfbcf5: mov    r14,rax
+    0x2bfbcf8: lea    rdi,[r12+0x120]
+    0x2bfbd00: mov    rsi,rsp
+    0x2bfbd03: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
+    0x2bfbd08: mov    r15,rax
+    0x2bfbd0b: mov    rsi,rsp
+    0x2bfbd0e: mov    rdi,r14
+    0x2bfbd11: call   1ef11b0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Find(GameCore::Trade::Vertex const&) const@plt>
+    0x2bfbd16: lea    rsi,[rsp+0x10]
+    0x2bfbd1b: mov    rdi,r15
+    0x2bfbd1e: call   1ef11b0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Find(GameCore::Trade::Vertex const&) const@plt>
+    0x2bfbd23: lea    rdi,[r12+0xb0]
+    0x2bfbd2b: call   1eda740 <Types::BlockAllocator<GameCore::Trade::Edge, 4096, Platform::StaticHeapAllocator<51, 0>, 8>::Alloc()@plt>
+    0x2bfbd30: mov    rbx,rax
+    0x2bfbd33: lea    rsi,[rsp+0x20]
+    0x2bfbd38: mov    rdi,rbx
+    0x2bfbd3b: call   1e6e9b0 <GameCore::Trade::Edge::Assign(GameCore::Trade::Edge const&)@plt>
+    0x2bfbd40: mov    rsi,rsp
+    0x2bfbd43: mov    rdi,r14
+    0x2bfbd46: mov    rdx,rbx
+    0x2bfbd49: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
+    0x2bfbd4e: lea    rsi,[rsp+0x10]
+    0x2bfbd53: mov    rdi,r15
+    0x2bfbd56: mov    rdx,rbx
+    0x2bfbd59: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
+    0x2bfbd5e: mov    rdi,rbx
+    0x2bfbd61: call   1e9a600 <GameCore::Trade::Edge::GetID()@plt>
+    0x2bfbd66: add    r12,0xd0
+    0x2bfbd6d: mov    rdi,r12
+    0x2bfbd70: mov    esi,eax
+    0x2bfbd72: mov    rdx,rbx
+    0x2bfbd75: call   1e85660 <Types::HashTable<GameCore::Trade::Edge*, 51u, 0u>::Set(unsigned int, GameCore::Trade::Edge*)@plt>
+    0x2bfbd7a: mov    rdi,rbx
+    0x2bfbd7d: call   1f814d0 <GameCore::Trade::Edge::GetAutoArchive()@plt>
+    0x2bfbd82: mov    rbx,rax
+    0x2bfbd85: lea    rdi,[rsp+0x20]
+    0x2bfbd8a: call   1f8e820 <GameCore::Trade::Edge::~Edge()@plt>
+    0x2bfbd8f: mov    rax,rbx
+    0x2bfbd92: add    rsp,0x238
+    0x2bfbd99: pop    rbx
+    0x2bfbd9a: pop    r12
+    0x2bfbd9c: pop    r14
+    0x2bfbd9e: pop    r15
+    0x2bfbda0: ret
+    0x2bfbda1: jmp    2bfbda7
+    0x2bfbda3: jmp    2bfbda7
+    0x2bfbda5: jmp    2bfbda7
+    0x2bfbda7: mov    rbx,rax
+    0x2bfbdaa: lea    rdi,[rsp+0x20]
+    0x2bfbdaf: call   1f8e820 <GameCore::Trade::Edge::~Edge()@plt>
+    0x2bfbdb4: mov    rdi,rbx
+    0x2bfbdb7: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2bfbc80";
 }
 // XP2 pending 0x2bfbdc0
 bool c6::trade::Graph::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
+    /* XP2 assembly
+    0x2bfbdc0: push   r14
+    0x2bfbdc2: push   rbx
+    0x2bfbdc3: push   rax
+    0x2bfbdc4: mov    r14,rdi
+    0x2bfbdc7: mov    rdi,rsi
+    0x2bfbdca: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
+    0x2bfbdcf: mov    rbx,rsp
+    0x2bfbdd2: mov    rdi,rbx
+    0x2bfbdd5: mov    rsi,rax
+    0x2bfbdd8: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
+    0x2bfbddd: mov    rdi,rbx
+    0x2bfbde0: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2bfbde5: mov    rdi,r14
+    0x2bfbde8: mov    esi,eax
+    0x2bfbdea: call   1e91300 <GameCore::Trade::Graph::RemoveEdgeByID(int)@plt>
+    0x2bfbdef: add    rsp,0x8
+    0x2bfbdf3: pop    rbx
+    0x2bfbdf4: pop    r14
+    0x2bfbdf6: ret
+    */
     throw "TODO: reconstruct 0x2bfbdc0";
 }
 // XP2 pending 0x2bfbec0
 void c6::trade::Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
+    /* XP2 assembly
+    0x2bfbec0: push   rbp
+    0x2bfbec1: push   r15
+    0x2bfbec3: push   r14
+    0x2bfbec5: push   r13
+    0x2bfbec7: push   r12
+    0x2bfbec9: push   rbx
+    0x2bfbeca: sub    rsp,0x258
+    0x2bfbed1: mov    rbx,rdi
+    0x2bfbed4: mov    rax,QWORD PTR [rsi]
+    0x2bfbed7: mov    rdi,rsi
+    0x2bfbeda: call   QWORD PTR [rax+0x58]
+    0x2bfbedd: mov    rdi,rsp
+    0x2bfbee0: mov    rsi,rax
+    0x2bfbee3: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
+    0x2bfbee8: lea    r14,[rbx+0xf8]
+    0x2bfbeef: mov    rdi,r14
+    0x2bfbef2: call   1ebdc80 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
+    0x2bfbef7: lea    r15,[rbx+0x120]
+    0x2bfbefe: mov    rdi,r15
+    0x2bfbf01: call   1ebdc80 <eastl::hashtable<GameCore::Trade::Vertex, eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> >, eastl::allocator, eastl::use_first<eastl::pair<GameCore::Trade::Vertex const, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u> > >, eastl::equal_to<GameCore::Trade::Vertex>, eastl::hash<GameCore::Trade::Vertex>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::clear()@plt>
+    0x2bfbf06: add    rbx,0xd0
+    0x2bfbf0d: lea    r12,[rsp+0x30]
+    0x2bfbf12: mov    rdi,r12
+    0x2bfbf15: mov    rsi,rbx
+    0x2bfbf18: call   1f5bc80 <Types::HashTable_Base<GameCore::Trade::Edge*>::begin()@plt>
+    0x2bfbf1d: lea    r13,[rsp+0x150]
+    0x2bfbf25: mov    rdi,r13
+    0x2bfbf28: mov    rsi,rbx
+    0x2bfbf2b: call   1e0ada0 <Types::HashTable_Base<GameCore::Trade::Edge*>::end()@plt>
+    0x2bfbf30: mov    rdi,r12
+    0x2bfbf33: mov    rsi,r13
+    0x2bfbf36: call   1ed47f0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator!=(Types::HashTableForwardIterator<GameCore::Trade::Edge*> const&) const@plt>
+    0x2bfbf3b: test   al,al
+    0x2bfbf3d: je     2bfbfb7
+    0x2bfbf3f: lea    r13,[rsp+0x30]
+    0x2bfbf44: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2bfbf50: mov    rdi,r13
+    0x2bfbf53: call   1effba0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator*() const@plt>
+    0x2bfbf58: mov    rbx,QWORD PTR [rax]
+    0x2bfbf5b: lea    rbp,[rbx+0x1e8]
+    0x2bfbf62: mov    rdi,r14
+    0x2bfbf65: mov    rsi,rbp
+    0x2bfbf68: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
+    0x2bfbf6d: lea    r12,[rbx+0x208]
+    0x2bfbf74: mov    rdi,rax
+    0x2bfbf77: mov    rsi,r12
+    0x2bfbf7a: mov    rdx,rbx
+    0x2bfbf7d: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
+    0x2bfbf82: mov    rdi,r15
+    0x2bfbf85: mov    rsi,r12
+    0x2bfbf88: call   1e27e70 <eastl::hash_map<GameCore::Trade::Vertex, Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>, eastl::hash<GameCore::Trade::Vertex>, eastl::equal_to<GameCore::Trade::Vertex>, eastl::allocator, false>::operator[](GameCore::Trade::Vertex const&)@plt>
+    0x2bfbf8d: mov    rdi,rax
+    0x2bfbf90: mov    rsi,rbp
+    0x2bfbf93: mov    rdx,rbx
+    0x2bfbf96: call   1f4f6f0 <Types::HashMap<GameCore::Trade::Vertex, GameCore::Trade::Edge*, VertexToIndex, 51, 0u>::Set(GameCore::Trade::Vertex const&, GameCore::Trade::Edge*)@plt>
+    0x2bfbf9b: mov    rdi,r13
+    0x2bfbf9e: call   1fa99e0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator++()@plt>
+    0x2bfbfa3: mov    rdi,r13
+    0x2bfbfa6: lea    rsi,[rsp+0x150]
+    0x2bfbfae: call   1ed47f0 <Types::HashTableForwardIterator<GameCore::Trade::Edge*>::operator!=(Types::HashTableForwardIterator<GameCore::Trade::Edge*> const&) const@plt>
+    0x2bfbfb3: test   al,al
+    0x2bfbfb5: jne    2bfbf50
+    0x2bfbfb7: mov    QWORD PTR [rsp+0x8],0x1
+    0x2bfbfc0: mov    QWORD PTR [rsp+0x28],0x1
+    0x2bfbfc9: lea    rdi,[rsp+0x8]
+    0x2bfbfce: lea    rsi,[rsp+0x28]
+    0x2bfbfd3: call   1e786c0 <Platform::GetLoggingOptions(unsigned long&, unsigned long&)@plt>
+    0x2bfbfd8: cmp    QWORD PTR [rsp+0x8],0x0
+    0x2bfbfde: je     2bfc12b
+    0x2bfbfe4: call   1f3f790 <Platform::GetSecondsSinceEpoch()@plt>
+    0x2bfbfe9: lea    rdi,[rsp+0x10]
+    0x2bfbfee: mov    rsi,rax
+    0x2bfbff1: call   1e78190 <Platform::LocalTimeFromEpoch(Platform::DateTime*, long)@plt>
+    0x2bfbff6: mov    rdi,rsp
+    0x2bfbff9: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
+    0x2bfbffe: mov    rcx,rax
+    0x2bfc001: lea    rdi,[rip+0x372fab]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
+    0x2bfc008: xor    eax,eax
+    0x2bfc00a: mov    rsi,rcx
+    0x2bfc00d: call   1e4df20 <Platform::vscprintf_dargs(char const*, ...)@plt>
+    0x2bfc012: mov    r15d,eax
+    0x2bfc015: mov    ecx,DWORD PTR [rsp+0x10]
+    0x2bfc019: mov    r8d,DWORD PTR [rsp+0x14]
+    0x2bfc01e: mov    r9d,DWORD PTR [rsp+0x18]
+    0x2bfc023: mov    r10d,DWORD PTR [rsp+0x1c]
+    0x2bfc028: mov    ebx,DWORD PTR [rsp+0x20]
+    0x2bfc02c: mov    ebp,DWORD PTR [rsp+0x24]
+    0x2bfc030: sub    rsp,0x8
+    0x2bfc034: lea    rdx,[rip+0x200cf7]        # 2dfcd32 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x562>
+    0x2bfc03b: lea    rdi,[rsp+0x38]
+    0x2bfc040: mov    esi,0x17
+    0x2bfc045: mov    eax,0x0
+    0x2bfc04a: push   rbp
+    0x2bfc04b: push   rbx
+    0x2bfc04c: push   r10
+    0x2bfc04e: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2bfc053: add    rsp,0x20
+    0x2bfc057: mov    ebx,eax
+    0x2bfc059: add    r15d,ebx
+    0x2bfc05c: cmp    r15d,0x118
+    0x2bfc063: jb     2bfc15f
+    0x2bfc069: lea    ebx,[r15+0x1]
+    0x2bfc06d: lea    rbp,[rip+0x372f6f]        # 2f6efe3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x153>
+    0x2bfc074: mov    edx,0x3e3
+    0x2bfc079: mov    ecx,0x3
+    0x2bfc07e: xor    r8d,r8d
+    0x2bfc081: mov    rdi,rbx
+    0x2bfc084: mov    rsi,rbp
+    0x2bfc087: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
+    0x2bfc08c: mov    r14,rax
+    0x2bfc08f: mov    edx,0x3e3
+    0x2bfc094: mov    ecx,0x3
+    0x2bfc099: xor    r8d,r8d
+    0x2bfc09c: mov    rdi,rbx
+    0x2bfc09f: mov    rsi,rbp
+    0x2bfc0a2: call   1e125d0 <Platform::Malloc(unsigned long, char const*, int, int, int)@plt>
+    0x2bfc0a7: mov    r12,rax
+    0x2bfc0aa: xor    esi,esi
+    0x2bfc0ac: mov    rdi,r14
+    0x2bfc0af: mov    rdx,rbx
+    0x2bfc0b2: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
+    0x2bfc0b7: xor    esi,esi
+    0x2bfc0b9: mov    rdi,r12
+    0x2bfc0bc: mov    rdx,rbx
+    0x2bfc0bf: call   1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
+    0x2bfc0c4: mov    ebx,r15d
+    0x2bfc0c7: mov    rdi,rsp
+    0x2bfc0ca: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
+    0x2bfc0cf: mov    rcx,rax
+    0x2bfc0d2: lea    rdx,[rip+0x372eda]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
+    0x2bfc0d9: xor    eax,eax
+    0x2bfc0db: mov    rdi,r14
+    0x2bfc0de: mov    rsi,rbx
+    0x2bfc0e1: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2bfc0e6: lea    rsi,[rsp+0x30]
+    0x2bfc0eb: mov    rdi,r12
+    0x2bfc0ee: mov    rdx,rbx
+    0x2bfc0f1: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
+    0x2bfc0f6: mov    rdi,r12
+    0x2bfc0f9: mov    rsi,r14
+    0x2bfc0fc: mov    rdx,rbx
+    0x2bfc0ff: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
+    0x2bfc104: lea    rdi,[rip+0x200ce1]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
+    0x2bfc10b: mov    rsi,r12
+    0x2bfc10e: mov    edx,r15d
+    0x2bfc111: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
+    0x2bfc116: mov    rdi,r14
+    0x2bfc119: call   1ecaec0 <Platform::Free(void*)@plt>
+    0x2bfc11e: mov    rdi,r12
+    0x2bfc121: call   1ecaec0 <Platform::Free(void*)@plt>
+    0x2bfc126: jmp    2bfc1b1
+    0x2bfc12b: mov    rdi,rsp
+    0x2bfc12e: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
+    0x2bfc133: mov    rcx,rax
+    0x2bfc136: lea    rdx,[rip+0x372e76]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
+    0x2bfc13d: lea    rbx,[rsp+0x30]
+    0x2bfc142: mov    esi,0x117
+    0x2bfc147: xor    eax,eax
+    0x2bfc149: mov    rdi,rbx
+    0x2bfc14c: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2bfc151: lea    rdi,[rip+0x200c94]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
+    0x2bfc158: mov    rsi,rbx
+    0x2bfc15b: mov    edx,eax
+    0x2bfc15d: jmp    2bfc1ac
+    0x2bfc15f: mov    rdi,rsp
+    0x2bfc162: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
+    0x2bfc167: mov    rcx,rax
+    0x2bfc16a: lea    rdx,[rip+0x372e42]        # 2f6efb3 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x123>
+    0x2bfc171: lea    rbp,[rsp+0x150]
+    0x2bfc179: mov    esi,0x100
+    0x2bfc17e: xor    eax,eax
+    0x2bfc180: mov    rdi,rbp
+    0x2bfc183: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2bfc188: mov    edx,0x117
+    0x2bfc18d: sub    edx,ebx
+    0x2bfc18f: lea    rbx,[rsp+0x30]
+    0x2bfc194: mov    rdi,rbx
+    0x2bfc197: mov    rsi,rbp
+    0x2bfc19a: call   1fab100 <Platform::strncat(char*, char const*, unsigned long)@plt>
+    0x2bfc19f: lea    rdi,[rip+0x200c46]        # 2dfcdec <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x61c>
+    0x2bfc1a6: mov    rsi,rbx
+    0x2bfc1a9: mov    edx,r15d
+    0x2bfc1ac: call   1f33250 <Platform::LogEvent(wchar_t const*, char const*, unsigned int)@plt>
+    0x2bfc1b1: add    rsp,0x258
+    0x2bfc1b8: pop    rbx
+    0x2bfc1b9: pop    r12
+    0x2bfc1bb: pop    r13
+    0x2bfc1bd: pop    r14
+    0x2bfc1bf: pop    r15
+    0x2bfc1c1: pop    rbp
+    0x2bfc1c2: ret
+    */
     throw "TODO: reconstruct 0x2bfbec0";
 }
 #endif // XP2 scaffold
@@ -2751,38 +3588,397 @@ void c6::trade::Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableB
 // GameCore::Trade::Manager
 // XP2 pending 0x2c05290
 GameCore::Trade::Manager * c6::trade::Manager::CreateComponent() {
+    /* XP2 assembly
+    0x2c05290: push   rbp
+    0x2c05291: push   r14
+    0x2c05293: push   rbx
+    0x2c05294: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2c05299: mov    ebp,eax
+    0x2c0529b: lea    rdx,[rip+0x36abb7]        # 2f6fe59 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0xa9>
+    0x2c052a2: mov    edi,0x280
+    0x2c052a7: mov    ecx,0x61
+    0x2c052ac: mov    r8d,0x33
+    0x2c052b2: xor    r9d,r9d
+    0x2c052b5: mov    esi,ebp
+    0x2c052b7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2c052bc: mov    rbx,rax
+    0x2c052bf: mov    rdi,rbx
+    0x2c052c2: call   1e97b00 <GameCore::Trade::Manager::Manager()@plt>
+    0x2c052c7: mov    rax,rbx
+    0x2c052ca: pop    rbx
+    0x2c052cb: pop    r14
+    0x2c052cd: pop    rbp
+    0x2c052ce: ret
+    0x2c052cf: mov    r14,rax
+    0x2c052d2: lea    rdx,[rip+0x36ab80]        # 2f6fe59 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0xa9>
+    0x2c052d9: mov    ecx,0x61
+    0x2c052de: mov    r8d,0x33
+    0x2c052e4: xor    r9d,r9d
+    0x2c052e7: mov    rdi,rbx
+    0x2c052ea: mov    esi,ebp
+    0x2c052ec: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x2c052f1: mov    rdi,r14
+    0x2c052f4: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c05290";
 }
 // XP2 pending 0x2c05570
 c6::trade::Manager::~Manager() {
+    /* XP2 assembly
+    0x2c05570: push   rbx
+    0x2c05571: mov    rbx,rdi
+    0x2c05574: call   1f36250 <GameCore::Trade::Manager::~Manager()@plt>
+    0x2c05579: mov    rdi,rbx
+    0x2c0557c: pop    rbx
+    0x2c0557d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c05570";
 }
 // XP2 pending 0x2c0bf20
 FAutoArchive * c6::trade::Manager::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    /* XP2 assembly
+    0x2c0bf20: push   r14
+    0x2c0bf22: push   rbx
+    0x2c0bf23: push   rax
+    0x2c0bf24: mov    r14,rsi
+    0x2c0bf27: mov    rbx,rdi
+    0x2c0bf2a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2c0bf2f: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
+    0x2c0bf34: lea    rdi,[rax+0xc8]
+    0x2c0bf3b: mov    rsi,rbx
+    0x2c0bf3e: mov    rdx,r14
+    0x2c0bf41: add    rsp,0x8
+    0x2c0bf45: pop    rbx
+    0x2c0bf46: pop    r14
+    0x2c0bf48: jmp    1e620f0 <GameCore::Trade::Graph::CreateEdge(FAutoArchiveHeader&, Serialization::IStream&)@plt>
+    */
     throw "TODO: reconstruct 0x2c0bf20";
 }
 // XP2 pending 0x2c0bf50
 bool c6::trade::Manager::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
+    /* XP2 assembly
+    0x2c0bf50: push   rbx
+    0x2c0bf51: mov    rbx,rdi
+    0x2c0bf54: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2c0bf59: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
+    0x2c0bf5e: lea    rdi,[rax+0xc8]
+    0x2c0bf65: mov    rsi,rbx
+    0x2c0bf68: pop    rbx
+    0x2c0bf69: jmp    1ec27a0 <GameCore::Trade::Graph::DestroyEdge(FAutoArchiveHeader&)@plt>
+    */
     throw "TODO: reconstruct 0x2c0bf50";
 }
 // XP2 pending 0x2c0bf70
 void c6::trade::Manager::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
+    /* XP2 assembly
+    0x2c0bf70: push   rbx
+    0x2c0bf71: mov    rbx,rdi
+    0x2c0bf74: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2c0bf79: call   1fa2840 <GameCore::Trade::Manager::Edit()@plt>
+    0x2c0bf7e: lea    rdi,[rax+0xc8]
+    0x2c0bf85: mov    rsi,rbx
+    0x2c0bf88: pop    rbx
+    0x2c0bf89: jmp    1e3cf30 <GameCore::Trade::Graph::EdgeVertexesChanged(FAutoVariableBase*)@plt>
+    */
     throw "TODO: reconstruct 0x2c0bf70";
 }
 // XP2 pending 0x2c055e0
 void c6::trade::Manager::InitializeLogging() const {
+    /* XP2 assembly
+    0x2c055e0: push   r15
+    0x2c055e2: push   r14
+    0x2c055e4: push   rbx
+    0x2c055e5: sub    rsp,0x10
+    0x2c055e9: lea    rsi,[rip+0x36aa10]        # 2f70000 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x250>
+    0x2c055f0: lea    r14,[rsp+0x8]
+    0x2c055f5: mov    rdi,r14
+    0x2c055f8: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c055fd: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c05602: mov    rbx,rax
+    0x2c05605: mov    rax,QWORD PTR [rbx]
+    0x2c05608: mov    r15,QWORD PTR [rax+0x40]
+    0x2c0560c: mov    rdi,r14
+    0x2c0560f: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c05614: lea    rdx,[rip+0x36aac1]        # 2f700dc <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x32c>
+    0x2c0561b: mov    esi,0x8fb4f0c7
+    0x2c05620: xor    ecx,ecx
+    0x2c05622: mov    rdi,rbx
+    0x2c05625: mov    r8,rax
+    0x2c05628: call   r15
+    0x2c0562b: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c05630: mov    rcx,QWORD PTR [rax]
+    0x2c05633: mov    esi,0x8fb4f0c7
+    0x2c05638: mov    edx,0x1
+    0x2c0563d: mov    rdi,rax
+    0x2c05640: call   QWORD PTR [rcx+0x28]
+    0x2c05643: lea    rdi,[rsp+0x8]
+    0x2c05648: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0564d: add    rsp,0x10
+    0x2c05651: pop    rbx
+    0x2c05652: pop    r14
+    0x2c05654: pop    r15
+    0x2c05656: ret
+    0x2c05657: mov    rbx,rax
+    0x2c0565a: lea    rdi,[rsp+0x8]
+    0x2c0565f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c05664: mov    rdi,rbx
+    0x2c05667: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c055e0";
 }
 // XP2 pending 0x2c06420
 void c6::trade::Manager::LogRouteStarted(GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const {
+    /* XP2 assembly
+    0x2c06420: push   r14
+    0x2c06422: push   rbx
+    0x2c06423: sub    rsp,0x18
+    0x2c06427: mov    r14,rcx
+    0x2c0642a: mov    rbx,rdx
+    0x2c0642d: lea    rdi,[rsp+0x10]
+    0x2c06432: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
+    0x2c06437: lea    rdi,[rsp+0x8]
+    0x2c0643c: mov    rsi,rbx
+    0x2c0643f: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
+    0x2c06444: mov    rbx,rsp
+    0x2c06447: mov    rdi,rbx
+    0x2c0644a: mov    rsi,r14
+    0x2c0644d: call   1f9acf0 <GameCore::Trade::Route::toLogString() const@plt>
+    0x2c06452: mov    rdi,rbx
+    0x2c06455: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c0645a: lea    rsi,[rip+0x369bec]        # 2f7004d <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x29d>
+    0x2c06461: lea    rdx,[rsp+0x10]
+    0x2c06466: lea    rcx,[rsp+0x8]
+    0x2c0646b: mov    r8,rax
+    0x2c0646e: call   1e54b80 <GameCore::Trade::Manager::LogEvent(char const*, GameCore::Player::CityID, GameCore::Player::CityID, char const*) const@plt>
+    0x2c06473: mov    rdi,rsp
+    0x2c06476: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0647b: add    rsp,0x18
+    0x2c0647f: pop    rbx
+    0x2c06480: pop    r14
+    0x2c06482: ret
+    0x2c06483: mov    rbx,rax
+    0x2c06486: mov    rdi,rsp
+    0x2c06489: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0648e: mov    rdi,rbx
+    0x2c06491: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c06420";
 }
 // XP2 pending 0x2c0bf90
 void c6::trade::Manager::LogRouteEnded(GameCore::Trade::RouteEndedReason reason, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const GameCore::Trade::Route & route) const {
+    /* XP2 assembly
+    0x2c0bf90: push   r15
+    0x2c0bf92: push   r14
+    0x2c0bf94: push   r12
+    0x2c0bf96: push   rbx
+    0x2c0bf97: sub    rsp,0x28
+    0x2c0bf9b: mov    r14,r8
+    0x2c0bf9e: mov    r15,rcx
+    0x2c0bfa1: mov    r12,rdx
+    0x2c0bfa4: mov    ebx,esi
+    0x2c0bfa6: lea    rsi,[rip+0x1f0da5]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2c0bfad: mov    rdi,rsp
+    0x2c0bfb0: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c0bfb5: cmp    ebx,0x7
+    0x2c0bfb8: ja     2c0bfe0
+    0x2c0bfba: mov    eax,ebx
+    0x2c0bfbc: lea    rcx,[rip+0x36335d]        # 2f6f320 <typeinfo name for FAutoVariable<int, GameCore::Trade::Graph>+0x30>
+    0x2c0bfc3: movsxd rax,DWORD PTR [rcx+rax*4]
+    0x2c0bfc7: add    rax,rcx
+    0x2c0bfca: jmp    rax
+    0x2c0bfcc: lea    rsi,[rip+0x36fbab]        # 2f7bb7e <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x30e>
+    0x2c0bfd3: mov    rdi,rsp
+    0x2c0bfd6: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0bfdb: jmp    2c0c066
+    0x2c0bfe0: lea    rsi,[rip+0x302b9a]        # 2f0eb81 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x291>
+    0x2c0bfe7: mov    rdi,rsp
+    0x2c0bfea: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0bfef: jmp    2c0c066
+    0x2c0bff1: lea    rsi,[rip+0x364063]        # 2f7005b <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2ab>
+    0x2c0bff8: mov    rdi,rsp
+    0x2c0bffb: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c000: jmp    2c0c066
+    0x2c0c002: lea    rsi,[rip+0x36d4b9]        # 2f794c2 <Serialization::CurrentVersion+0x2b2>
+    0x2c0c009: mov    rdi,rsp
+    0x2c0c00c: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c011: jmp    2c0c066
+    0x2c0c013: lea    rsi,[rip+0x36404a]        # 2f70064 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2b4>
+    0x2c0c01a: mov    rdi,rsp
+    0x2c0c01d: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c022: jmp    2c0c066
+    0x2c0c024: lea    rsi,[rip+0x364048]        # 2f70073 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2c3>
+    0x2c0c02b: mov    rdi,rsp
+    0x2c0c02e: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c033: jmp    2c0c066
+    0x2c0c035: lea    rsi,[rip+0x20abe0]        # 2e16c1c <typeinfo name for GameCore::AI::UnitTypeRequirement::UnitTypeData+0x1ac>
+    0x2c0c03c: mov    rdi,rsp
+    0x2c0c03f: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c044: jmp    2c0c066
+    0x2c0c046: lea    rsi,[rip+0x364035]        # 2f70082 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2d2>
+    0x2c0c04d: mov    rdi,rsp
+    0x2c0c050: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c055: jmp    2c0c066
+    0x2c0c057: lea    rsi,[rip+0x364031]        # 2f7008f <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2df>
+    0x2c0c05e: mov    rdi,rsp
+    0x2c0c061: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2c0c066: lea    rsi,[rip+0x1f0ce5]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2c0c06d: lea    rdi,[rsp+0x8]
+    0x2c0c072: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c0c077: mov    rdi,rsp
+    0x2c0c07a: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c0c07f: mov    rcx,rax
+    0x2c0c082: lea    rsi,[rip+0x364019]        # 2f700a2 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x2f2>
+    0x2c0c089: lea    rdi,[rsp+0x8]
+    0x2c0c08e: xor    eax,eax
+    0x2c0c090: mov    rdx,rcx
+    0x2c0c093: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c0c098: lea    rdi,[rsp+0x8]
+    0x2c0c09d: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c0c0a2: mov    rbx,rax
+    0x2c0c0a5: lea    rdi,[rsp+0x20]
+    0x2c0c0aa: mov    rsi,r12
+    0x2c0c0ad: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
+    0x2c0c0b2: lea    rdi,[rsp+0x18]
+    0x2c0c0b7: mov    rsi,r15
+    0x2c0c0ba: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
+    0x2c0c0bf: lea    rdi,[rsp+0x10]
+    0x2c0c0c4: mov    rsi,r14
+    0x2c0c0c7: call   1f9acf0 <GameCore::Trade::Route::toLogString() const@plt>
+    0x2c0c0cc: lea    rdi,[rsp+0x10]
+    0x2c0c0d1: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c0c0d6: lea    rdx,[rsp+0x20]
+    0x2c0c0db: lea    rcx,[rsp+0x18]
+    0x2c0c0e0: mov    rsi,rbx
+    0x2c0c0e3: mov    r8,rax
+    0x2c0c0e6: call   1e54b80 <GameCore::Trade::Manager::LogEvent(char const*, GameCore::Player::CityID, GameCore::Player::CityID, char const*) const@plt>
+    0x2c0c0eb: lea    rdi,[rsp+0x10]
+    0x2c0c0f0: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c0f5: lea    rdi,[rsp+0x8]
+    0x2c0c0fa: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c0ff: mov    rdi,rsp
+    0x2c0c102: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c107: add    rsp,0x28
+    0x2c0c10b: pop    rbx
+    0x2c0c10c: pop    r12
+    0x2c0c10e: pop    r14
+    0x2c0c110: pop    r15
+    0x2c0c112: ret
+    0x2c0c113: jmp    2c0c12e
+    0x2c0c115: mov    rbx,rax
+    0x2c0c118: jmp    2c0c13b
+    0x2c0c11a: mov    rbx,rax
+    0x2c0c11d: jmp    2c0c13b
+    0x2c0c11f: mov    rbx,rax
+    0x2c0c122: lea    rdi,[rsp+0x10]
+    0x2c0c127: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c12c: jmp    2c0c131
+    0x2c0c12e: mov    rbx,rax
+    0x2c0c131: lea    rdi,[rsp+0x8]
+    0x2c0c136: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c13b: mov    rdi,rsp
+    0x2c0c13e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c143: mov    rdi,rbx
+    0x2c0c146: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c0bf90";
 }
 // XP2 pending 0x2c0c740
 void c6::trade::Manager::LogEvent(const char * sEvent, GameCore::Player::CityID originCity, GameCore::Player::CityID destinationCity, const char * sOtherInfo) const {
+    /* XP2 assembly
+    0x2c0c740: push   rbp
+    0x2c0c741: push   r15
+    0x2c0c743: push   r14
+    0x2c0c745: push   r13
+    0x2c0c747: push   r12
+    0x2c0c749: push   rbx
+    0x2c0c74a: sub    rsp,0x18
+    0x2c0c74e: mov    r14,r8
+    0x2c0c751: mov    r13,rcx
+    0x2c0c754: mov    rbp,rdx
+    0x2c0c757: mov    r15,rsi
+    0x2c0c75a: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c0c75f: mov    rcx,QWORD PTR [rax]
+    0x2c0c762: mov    esi,0x8fb4f0c7
+    0x2c0c767: mov    rdi,rax
+    0x2c0c76a: call   QWORD PTR [rcx+0x48]
+    0x2c0c76d: mov    rbx,rax
+    0x2c0c770: test   rbx,rbx
+    0x2c0c773: je     2c0c863
+    0x2c0c779: mov    rax,QWORD PTR [rbx]
+    0x2c0c77c: mov    rdi,rbx
+    0x2c0c77f: call   QWORD PTR [rax+0x38]
+    0x2c0c782: test   al,al
+    0x2c0c784: je     2c0c863
+    0x2c0c78a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x2c0c78f: mov    rdi,rax
+    0x2c0c792: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x2c0c797: mov    DWORD PTR [rsp+0x14],eax
+    0x2c0c79b: mov    rdi,rbp
+    0x2c0c79e: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
+    0x2c0c7a3: mov    r12,rax
+    0x2c0c7a6: mov    rdi,r13
+    0x2c0c7a9: call   1f11e70 <GameCore::City::CManager::GetCity(GameCore::Player::ComponentID const&)@plt>
+    0x2c0c7ae: mov    rbp,rax
+    0x2c0c7b1: lea    rsi,[rip+0x1f059a]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2c0c7b8: lea    rdi,[rsp+0x8]
+    0x2c0c7bd: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c0c7c2: test   r12,r12
+    0x2c0c7c5: je     2c0c7e8
+    0x2c0c7c7: mov    rax,QWORD PTR [r12]
+    0x2c0c7cb: mov    rdi,r12
+    0x2c0c7ce: call   QWORD PTR [rax+0x30]
+    0x2c0c7d1: mov    r13,rax
+    0x2c0c7d4: test   rbp,rbp
+    0x2c0c7d7: je     2c0c7f4
+    0x2c0c7d9: mov    rax,QWORD PTR [rbp+0x0]
+    0x2c0c7dd: mov    rdi,rbp
+    0x2c0c7e0: call   QWORD PTR [rax+0x30]
+    0x2c0c7e3: mov    r9,rax
+    0x2c0c7e6: jmp    2c0c7fb
+    0x2c0c7e8: lea    r13,[rip+0x3638c4]        # 2f700b3 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x303>
+    0x2c0c7ef: test   rbp,rbp
+    0x2c0c7f2: jne    2c0c7d9
+    0x2c0c7f4: lea    r9,[rip+0x3638cc]        # 2f700c7 <typeinfo name for GameCore::Trade::Manager::CalculateOriginYieldsFromModifiers(GameCore::Player::CityID, GameCore::Player::CityID, Types::BufferVector<FixedPointT<8u> >*, GameCore::ResourceTypes, bool, GameCore::YieldTypes)::$_6+0x317>
+    0x2c0c7fb: lea    rsi,[rip+0x22304d]        # 2e2f84f <typeinfo name for GameCore::Message::Slot<GameCore::AI::Research, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Research*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Research::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0x1bf>
+    0x2c0c802: lea    rdi,[rsp+0x8]
+    0x2c0c807: xor    eax,eax
+    0x2c0c809: mov    edx,DWORD PTR [rsp+0x14]
+    0x2c0c80d: mov    rcx,r15
+    0x2c0c810: mov    r8,r13
+    0x2c0c813: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c0c818: test   r14,r14
+    0x2c0c81b: je     2c0c83b
+    0x2c0c81d: lea    rsi,[rip+0x1f7929]        # 2e0414d <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x5ad>
+    0x2c0c824: lea    rdi,[rsp+0x8]
+    0x2c0c829: call   1e9bda0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append(char const*)@plt>
+    0x2c0c82e: lea    rdi,[rsp+0x8]
+    0x2c0c833: mov    rsi,r14
+    0x2c0c836: call   1e9bda0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append(char const*)@plt>
+    0x2c0c83b: mov    rax,QWORD PTR [rbx]
+    0x2c0c83e: mov    rbp,QWORD PTR [rax+0x10]
+    0x2c0c842: lea    rdi,[rsp+0x8]
+    0x2c0c847: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c0c84c: mov    rcx,rax
+    0x2c0c84f: xor    eax,eax
+    0x2c0c851: mov    rdi,rbx
+    0x2c0c854: mov    rsi,rcx
+    0x2c0c857: call   rbp
+    0x2c0c859: lea    rdi,[rsp+0x8]
+    0x2c0c85e: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c863: add    rsp,0x18
+    0x2c0c867: pop    rbx
+    0x2c0c868: pop    r12
+    0x2c0c86a: pop    r13
+    0x2c0c86c: pop    r14
+    0x2c0c86e: pop    r15
+    0x2c0c870: pop    rbp
+    0x2c0c871: ret
+    0x2c0c872: mov    rbx,rax
+    0x2c0c875: lea    rdi,[rsp+0x8]
+    0x2c0c87a: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c0c87f: mov    rdi,rbx
+    0x2c0c882: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c0c740";
 }
 #endif // XP2 scaffold
@@ -2791,6 +3987,12 @@ void c6::trade::Manager::LogEvent(const char * sEvent, GameCore::Player::CityID 
 // GameCore::Trade::PathTransportationFeatures
 // XP2 pending 0x2c0d710
 c6::trade::Features::Features() {
+    /* XP2 assembly
+    0x2c0d710: xorps  xmm0,xmm0
+    0x2c0d713: movups XMMWORD PTR [rdi],xmm0
+    0x2c0d716: mov    QWORD PTR [rdi+0x10],0x0
+    0x2c0d71e: ret
+    */
     throw "TODO: reconstruct 0x2c0d710";
 }
 #endif // XP2 scaffold
@@ -2799,14 +4001,201 @@ c6::trade::Features::Features() {
 // GameCore::Trade::Route
 // XP2 pending 0x2c117a0
 c6::trade::Route::~Route() {
+    /* XP2 assembly
+    0x2c117a0: push   rbx
+    0x2c117a1: mov    rbx,rdi
+    0x2c117a4: lea    rdi,[rbx+0x48]
+    0x2c117a8: call   1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    0x2c117ad: add    rbx,0x28
+    0x2c117b1: mov    rdi,rbx
+    0x2c117b4: pop    rbx
+    0x2c117b5: jmp    1f625b0 <eastl::vector<FixedPointT<8u>, eastl::allocator>::~vector()@plt>
+    */
     throw "TODO: reconstruct 0x2c117a0";
 }
 // XP2 pending 0x2c11a50
 AutoVariableString c6::trade::Route::toString() const {
+    /* XP2 assembly
+    0x2c11a50: push   rbp
+    0x2c11a51: push   r15
+    0x2c11a53: push   r14
+    0x2c11a55: push   r13
+    0x2c11a57: push   r12
+    0x2c11a59: push   rbx
+    0x2c11a5a: sub    rsp,0x28
+    0x2c11a5e: mov    rbp,rsi
+    0x2c11a61: mov    r15,rdi
+    0x2c11a64: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2c11a69: mov    esi,0x100
+    0x2c11a6e: mov    rdi,r15
+    0x2c11a71: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2c11a76: mov    eax,DWORD PTR [rbp+0x0]
+    0x2c11a79: mov    DWORD PTR [rsp+0x14],eax
+    0x2c11a7d: mov    eax,DWORD PTR [rbp+0x4]
+    0x2c11a80: mov    DWORD PTR [rsp+0x10],eax
+    0x2c11a84: lea    rbx,[rbp+0x8]
+    0x2c11a88: mov    rdi,rbx
+    0x2c11a8b: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
+    0x2c11a90: mov    DWORD PTR [rsp+0xc],eax
+    0x2c11a94: mov    rdi,rbx
+    0x2c11a97: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2c11a9c: mov    r14d,eax
+    0x2c11a9f: mov    eax,DWORD PTR [rbp+0x20]
+    0x2c11aa2: mov    QWORD PTR [rsp+0x20],rax
+    0x2c11aa7: mov    eax,DWORD PTR [rbp+0x24]
+    0x2c11aaa: mov    QWORD PTR [rsp+0x18],rax
+    0x2c11aaf: lea    rbx,[rbp+0x10]
+    0x2c11ab3: mov    rdi,rbx
+    0x2c11ab6: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
+    0x2c11abb: mov    r13d,eax
+    0x2c11abe: mov    rdi,rbx
+    0x2c11ac1: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2c11ac6: mov    ebx,eax
+    0x2c11ac8: add    rbp,0x18
+    0x2c11acc: mov    rdi,rbp
+    0x2c11acf: call   1f37400 <GameCore::Player::ComponentID::GetOwner() const@plt>
+    0x2c11ad4: mov    r12d,eax
+    0x2c11ad7: mov    rdi,rbp
+    0x2c11ada: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
+    0x2c11adf: mov    ebp,eax
+    0x2c11ae1: lea    rsi,[rip+0x35ec48]        # 2f70730 <Serialization::CurrentVersion+0x4>
+    0x2c11ae8: mov    eax,0x0
+    0x2c11aed: mov    rdi,r15
+    0x2c11af0: mov    edx,DWORD PTR [rsp+0x14]
+    0x2c11af4: mov    ecx,DWORD PTR [rsp+0x10]
+    0x2c11af8: mov    r8d,DWORD PTR [rsp+0xc]
+    0x2c11afd: mov    r9d,r14d
+    0x2c11b00: push   rbp
+    0x2c11b01: push   r12
+    0x2c11b03: push   rbx
+    0x2c11b04: push   r13
+    0x2c11b06: push   QWORD PTR [rsp+0x38]
+    0x2c11b0a: push   QWORD PTR [rsp+0x48]
+    0x2c11b0e: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2c11b13: add    rsp,0x30
+    0x2c11b17: mov    rax,r15
+    0x2c11b1a: add    rsp,0x28
+    0x2c11b1e: pop    rbx
+    0x2c11b1f: pop    r12
+    0x2c11b21: pop    r13
+    0x2c11b23: pop    r14
+    0x2c11b25: pop    r15
+    0x2c11b27: pop    rbp
+    0x2c11b28: ret
+    0x2c11b29: mov    rbx,rax
+    0x2c11b2c: mov    rdi,r15
+    0x2c11b2f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2c11b34: mov    rdi,rbx
+    0x2c11b37: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c11a50";
 }
 // XP2 pending 0x2c11b40
 String::Basic c6::trade::Route::toLogString() const {
+    /* XP2 assembly
+    0x2c11b40: push   rbp
+    0x2c11b41: push   r15
+    0x2c11b43: push   r14
+    0x2c11b45: push   r13
+    0x2c11b47: push   r12
+    0x2c11b49: push   rbx
+    0x2c11b4a: sub    rsp,0x18
+    0x2c11b4e: mov    r15,rsi
+    0x2c11b51: mov    r14,rdi
+    0x2c11b54: lea    rbx,[rip+0x1eb1f7]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2c11b5b: mov    rsi,rbx
+    0x2c11b5e: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c11b63: lea    rdi,[rsp+0x8]
+    0x2c11b68: mov    rsi,rbx
+    0x2c11b6b: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2c11b70: mov    edx,DWORD PTR [r15+0x20]
+    0x2c11b74: mov    ecx,DWORD PTR [r15+0x24]
+    0x2c11b78: lea    rsi,[rip+0x35eca6]        # 2f70825 <Serialization::CurrentVersion+0xf9>
+    0x2c11b7f: xor    eax,eax
+    0x2c11b81: mov    rdi,r14
+    0x2c11b84: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c11b89: lea    rsi,[rip+0x35eca7]        # 2f70837 <Serialization::CurrentVersion+0x10b>
+    0x2c11b90: mov    rdi,r14
+    0x2c11b93: call   1e9bda0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append(char const*)@plt>
+    0x2c11b98: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
+    0x2c11b9d: mov    rdi,rax
+    0x2c11ba0: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
+    0x2c11ba5: mov    r12d,eax
+    0x2c11ba8: test   r12d,r12d
+    0x2c11bab: je     2c11bfd
+    0x2c11bad: xor    ebx,ebx
+    0x2c11baf: lea    rbp,[rsp+0x10]
+    0x2c11bb4: lea    r13,[rsp+0x8]
+    0x2c11bb9: nop    DWORD PTR [rax+0x0]
+    0x2c11bc0: mov    rdi,rbp
+    0x2c11bc3: mov    rsi,r15
+    0x2c11bc6: mov    edx,ebx
+    0x2c11bc8: call   1f6c3b0 <GameCore::Trade::Route::GetOriginYieldAmount(GameCore::YieldTypes) const@plt>
+    0x2c11bcd: mov    rdi,rbp
+    0x2c11bd0: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2c11bd5: cvtss2sd xmm0,xmm0
+    0x2c11bd9: mov    al,0x1
+    0x2c11bdb: mov    rdi,r13
+    0x2c11bde: lea    rsi,[rip+0x223608]        # 2e351ed <typeinfo name for GameCore::Message::Slot<GameCore::AI::VictorySupportFunctions, bool, GameCore::Player::Instance const&, int, char const*>(GameCore::AI::VictorySupportFunctions*, bool (GameCore::AI::VictorySupportFunctions::*)(GameCore::Player::Instance const&, int, char const*))::{lambda(GameCore::Player::Instance const&, int, char const*)#1}+0x1cd>
+    0x2c11be5: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c11bea: mov    rdi,r14
+    0x2c11bed: mov    rsi,r13
+    0x2c11bf0: call   1eb3bd0 <void String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2c11bf5: add    ebx,0x1
+    0x2c11bf8: cmp    ebx,r12d
+    0x2c11bfb: jb     2c11bc0
+    0x2c11bfd: lea    rsi,[rip+0x35ec42]        # 2f70846 <Serialization::CurrentVersion+0x11a>
+    0x2c11c04: mov    rdi,r14
+    0x2c11c07: call   1e9bda0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append(char const*)@plt>
+    0x2c11c0c: test   r12d,r12d
+    0x2c11c0f: je     2c11c5d
+    0x2c11c11: xor    ebx,ebx
+    0x2c11c13: lea    rbp,[rsp+0x10]
+    0x2c11c18: lea    r13,[rsp+0x8]
+    0x2c11c1d: nop    DWORD PTR [rax]
+    0x2c11c20: mov    rdi,rbp
+    0x2c11c23: mov    rsi,r15
+    0x2c11c26: mov    edx,ebx
+    0x2c11c28: call   1e61cd0 <GameCore::Trade::Route::GetDestinationYieldAmount(GameCore::YieldTypes) const@plt>
+    0x2c11c2d: mov    rdi,rbp
+    0x2c11c30: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2c11c35: cvtss2sd xmm0,xmm0
+    0x2c11c39: mov    al,0x1
+    0x2c11c3b: mov    rdi,r13
+    0x2c11c3e: lea    rsi,[rip+0x2235a8]        # 2e351ed <typeinfo name for GameCore::Message::Slot<GameCore::AI::VictorySupportFunctions, bool, GameCore::Player::Instance const&, int, char const*>(GameCore::AI::VictorySupportFunctions*, bool (GameCore::AI::VictorySupportFunctions::*)(GameCore::Player::Instance const&, int, char const*))::{lambda(GameCore::Player::Instance const&, int, char const*)#1}+0x1cd>
+    0x2c11c45: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c11c4a: mov    rdi,r14
+    0x2c11c4d: mov    rsi,r13
+    0x2c11c50: call   1eb3bd0 <void String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Append<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2c11c55: add    ebx,0x1
+    0x2c11c58: cmp    ebx,r12d
+    0x2c11c5b: jb     2c11c20
+    0x2c11c5d: lea    rdi,[rsp+0x8]
+    0x2c11c62: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c11c67: mov    rax,r14
+    0x2c11c6a: add    rsp,0x18
+    0x2c11c6e: pop    rbx
+    0x2c11c6f: pop    r12
+    0x2c11c71: pop    r13
+    0x2c11c73: pop    r14
+    0x2c11c75: pop    r15
+    0x2c11c77: pop    rbp
+    0x2c11c78: ret
+    0x2c11c79: mov    rbx,rax
+    0x2c11c7c: jmp    2c11c95
+    0x2c11c7e: jmp    2c11c88
+    0x2c11c80: jmp    2c11c88
+    0x2c11c82: jmp    2c11c88
+    0x2c11c84: jmp    2c11c88
+    0x2c11c86: jmp    2c11c88
+    0x2c11c88: mov    rbx,rax
+    0x2c11c8b: lea    rdi,[rsp+0x8]
+    0x2c11c90: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c11c95: mov    rdi,r14
+    0x2c11c98: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2c11c9d: mov    rdi,rbx
+    0x2c11ca0: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c11b40";
 }
 #endif // XP2 scaffold
@@ -2815,14 +4204,93 @@ String::Basic c6::trade::Route::toLogString() const {
 // GameCore::Trade::Vertex
 // XP2 pending 0x2bf7f10
 void c6::trade::Vertex::Write(Serialization::OStream & saveTo) const {
+    /* XP2 assembly
+    0x2bf7f10: push   r14
+    0x2bf7f12: push   rbx
+    0x2bf7f13: push   rax
+    0x2bf7f14: mov    rbx,rsi
+    0x2bf7f17: mov    r14,rdi
+    0x2bf7f1a: mov    DWORD PTR [rsp+0x4],0x1
+    0x2bf7f22: lea    rsi,[rsp+0x4]
+    0x2bf7f27: mov    rdi,rbx
+    0x2bf7f2a: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
+    0x2bf7f2f: movsx  eax,WORD PTR [r14]
+    0x2bf7f33: mov    DWORD PTR [rsp],eax
+    0x2bf7f36: mov    rsi,rsp
+    0x2bf7f39: mov    rdi,rbx
+    0x2bf7f3c: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
+    0x2bf7f41: lea    rsi,[r14+0x4]
+    0x2bf7f45: mov    rdi,rbx
+    0x2bf7f48: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
+    0x2bf7f4d: lea    rsi,[r14+0x8]
+    0x2bf7f51: mov    rdi,rbx
+    0x2bf7f54: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
+    0x2bf7f59: add    rsp,0x8
+    0x2bf7f5d: pop    rbx
+    0x2bf7f5e: pop    r14
+    0x2bf7f60: ret
+    */
     throw "TODO: reconstruct 0x2bf7f10";
 }
 // XP2 pending 0x2bf7f90
 void c6::trade::Vertex::Read(Serialization::IStream & loadFrom) {
+    /* XP2 assembly
+    0x2bf7f90: push   r14
+    0x2bf7f92: push   rbx
+    0x2bf7f93: push   rax
+    0x2bf7f94: mov    rbx,rsi
+    0x2bf7f97: mov    r14,rdi
+    0x2bf7f9a: lea    rsi,[rsp+0x4]
+    0x2bf7f9f: mov    rdi,rbx
+    0x2bf7fa2: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
+    0x2bf7fa7: mov    rsi,rsp
+    0x2bf7faa: mov    rdi,rbx
+    0x2bf7fad: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
+    0x2bf7fb2: movzx  eax,WORD PTR [rsp]
+    0x2bf7fb6: mov    WORD PTR [r14],ax
+    0x2bf7fba: lea    rsi,[r14+0x4]
+    0x2bf7fbe: mov    rdi,rbx
+    0x2bf7fc1: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
+    0x2bf7fc6: lea    rsi,[r14+0x8]
+    0x2bf7fca: mov    rdi,rbx
+    0x2bf7fcd: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
+    0x2bf7fd2: add    rsp,0x8
+    0x2bf7fd6: pop    rbx
+    0x2bf7fd7: pop    r14
+    0x2bf7fd9: ret
+    */
     throw "TODO: reconstruct 0x2bf7f90";
 }
 // XP2 pending 0x2bf8580
 AutoVariableString c6::trade::Vertex::toString() const {
+    /* XP2 assembly
+    0x2bf8580: push   r14
+    0x2bf8582: push   rbx
+    0x2bf8583: push   rax
+    0x2bf8584: mov    rbx,rsi
+    0x2bf8587: mov    r14,rdi
+    0x2bf858a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2bf858f: mov    esi,0x100
+    0x2bf8594: mov    rdi,r14
+    0x2bf8597: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2bf859c: movsx  edx,WORD PTR [rbx]
+    0x2bf859f: mov    ecx,DWORD PTR [rbx+0x4]
+    0x2bf85a2: mov    r8d,DWORD PTR [rbx+0x8]
+    0x2bf85a6: lea    rsi,[rip+0x37690b]        # 2f6eeb8 <typeinfo name for GameCore::Trade::PathfinderCachingJob+0x28>
+    0x2bf85ad: xor    eax,eax
+    0x2bf85af: mov    rdi,r14
+    0x2bf85b2: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2bf85b7: mov    rax,r14
+    0x2bf85ba: add    rsp,0x8
+    0x2bf85be: pop    rbx
+    0x2bf85bf: pop    r14
+    0x2bf85c1: ret
+    0x2bf85c2: mov    rbx,rax
+    0x2bf85c5: mov    rdi,r14
+    0x2bf85c8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2bf85cd: mov    rdi,rbx
+    0x2bf85d0: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2bf8580";
 }
 #endif // XP2 scaffold

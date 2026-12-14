@@ -299,6 +299,14 @@ void FoundReligion::Start(ops::Manager& manager, const ops::Node&, ops::StartDat
 // GameCore::Unit::Operations::FoundReligion
 // XP2 pending 0x2d9f010
 c6::religious_units::FoundReligion::~FoundReligion() {
+    /* XP2 assembly
+    0x2d9f010: push   rbx
+    0x2d9f011: mov    rbx,rdi
+    0x2d9f014: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9f019: mov    rdi,rbx
+    0x2d9f01c: pop    rbx
+    0x2d9f01d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d9f010";
 }
 #endif // XP2 scaffold

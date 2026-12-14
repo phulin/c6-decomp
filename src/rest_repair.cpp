@@ -337,6 +337,14 @@ void QueueHealth::ClearOperations(combat::MeleeUnit& unit) {
 // GameCore::Unit::Operations::Alert
 // XP2 pending 0x2d95cf0
 c6::rest_repair::Alert::~Alert() {
+    /* XP2 assembly
+    0x2d95cf0: push   rbx
+    0x2d95cf1: mov    rbx,rdi
+    0x2d95cf4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d95cf9: mov    rdi,rbx
+    0x2d95cfc: pop    rbx
+    0x2d95cfd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d95cf0";
 }
 #endif // XP2 scaffold
@@ -345,6 +353,14 @@ c6::rest_repair::Alert::~Alert() {
 // GameCore::Unit::Operations::Fortify
 // XP2 pending 0x2d9e0b0
 c6::rest_repair::Fortify::~Fortify() {
+    /* XP2 assembly
+    0x2d9e0b0: push   rbx
+    0x2d9e0b1: mov    rbx,rdi
+    0x2d9e0b4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9e0b9: mov    rdi,rbx
+    0x2d9e0bc: pop    rbx
+    0x2d9e0bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d9e0b0";
 }
 #endif // XP2 scaffold
@@ -353,6 +369,14 @@ c6::rest_repair::Fortify::~Fortify() {
 // GameCore::Unit::Operations::Heal
 // XP2 pending 0x2d9ff80
 c6::rest_repair::Heal::~Heal() {
+    /* XP2 assembly
+    0x2d9ff80: push   rbx
+    0x2d9ff81: mov    rbx,rdi
+    0x2d9ff84: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9ff89: mov    rdi,rbx
+    0x2d9ff8c: pop    rbx
+    0x2d9ff8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d9ff80";
 }
 #endif // XP2 scaffold
@@ -361,6 +385,14 @@ c6::rest_repair::Heal::~Heal() {
 // GameCore::Unit::Operations::RestRepair
 // XP2 pending 0x2dab1d0
 c6::rest_repair::RestRepair::~RestRepair() {
+    /* XP2 assembly
+    0x2dab1d0: push   rbx
+    0x2dab1d1: mov    rbx,rdi
+    0x2dab1d4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dab1d9: mov    rdi,rbx
+    0x2dab1dc: pop    rbx
+    0x2dab1dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dab1d0";
 }
 #endif // XP2 scaffold
@@ -369,6 +401,14 @@ c6::rest_repair::RestRepair::~RestRepair() {
 // GameCore::Unit::Operations::Sleep
 // XP2 pending 0x2daccd0
 c6::rest_repair::Sleep::~Sleep() {
+    /* XP2 assembly
+    0x2daccd0: push   rbx
+    0x2daccd1: mov    rbx,rdi
+    0x2daccd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2daccd9: mov    rdi,rbx
+    0x2daccdc: pop    rbx
+    0x2daccdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2daccd0";
 }
 #endif // XP2 scaffold

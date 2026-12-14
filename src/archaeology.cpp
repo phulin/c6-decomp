@@ -709,42 +709,181 @@ void ExtractArtifact::Start(ops::Manager& manager, const ops::Node&, ops::StartD
 // GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>
 // XP2 pending 0x2246c90
 c6::archaeology::World::DefinitionCollectionWithTypeIndex() {
+    /* XP2 assembly
+    0x2246c90: xorps  xmm0,xmm0
+    0x2246c93: movups XMMWORD PTR [rdi+0x20],xmm0
+    0x2246c97: movups XMMWORD PTR [rdi+0x10],xmm0
+    0x2246c9b: movups XMMWORD PTR [rdi],xmm0
+    0x2246c9e: ret
+    */
     throw "TODO: reconstruct 0x2246c90";
 }
 // XP2 pending 0x2248ef0
 c6::archaeology::World::~DefinitionCollectionWithTypeIndex() {
+    /* XP2 assembly
+    0x2248ef0: push   rbx
+    0x2248ef1: mov    rbx,rdi
+    0x2248ef4: call   1e56730 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::clear()@plt>
+    0x2248ef9: lea    rdi,[rbx+0x18]
+    0x2248efd: call   1f37fd0 <std::__1::__vector_base<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::~__vector_base()@plt>
+    0x2248f02: mov    rdi,rbx
+    0x2248f05: pop    rbx
+    0x2248f06: jmp    1f37fd0 <std::__1::__vector_base<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::~__vector_base()@plt>
+    */
     throw "TODO: reconstruct 0x2248ef0";
 }
 // XP2 pending 0x22a1780
 void c6::archaeology::World::clear() {
+    /* XP2 assembly
+    0x22a1780: push   r15
+    0x22a1782: push   r14
+    0x22a1784: push   rbx
+    0x22a1785: mov    r14,rdi
+    0x22a1788: mov    rbx,QWORD PTR [r14]
+    0x22a178b: mov    r15,QWORD PTR [r14+0x8]
+    0x22a178f: cmp    rbx,r15
+    0x22a1792: je     22a17b7
+    0x22a1794: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x22a17a0: mov    rdi,QWORD PTR [rbx]
+    0x22a17a3: test   rdi,rdi
+    0x22a17a6: je     22a17ae
+    0x22a17a8: mov    rax,QWORD PTR [rdi]
+    0x22a17ab: call   QWORD PTR [rax+0x8]
+    0x22a17ae: add    rbx,0x8
+    0x22a17b2: cmp    r15,rbx
+    0x22a17b5: jne    22a17a0
+    0x22a17b7: mov    rax,QWORD PTR [r14]
+    0x22a17ba: mov    rcx,QWORD PTR [r14+0x18]
+    0x22a17be: mov    QWORD PTR [r14+0x8],rax
+    0x22a17c2: mov    QWORD PTR [r14+0x20],rcx
+    0x22a17c6: pop    rbx
+    0x22a17c7: pop    r14
+    0x22a17c9: pop    r15
+    0x22a17cb: ret
+    */
     throw "TODO: reconstruct 0x22a1780";
 }
 // XP2 pending 0x22d8810
 void c6::archaeology::World::reserve(uint32_t count) {
+    /* XP2 assembly
+    0x22d8810: push   r14
+    0x22d8812: push   rbx
+    0x22d8813: push   rax
+    0x22d8814: mov    rbx,rdi
+    0x22d8817: mov    r14d,esi
+    0x22d881a: mov    rsi,r14
+    0x22d881d: call   1f7c300 <std::__1::vector<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::reserve(unsigned long)@plt>
+    0x22d8822: add    rbx,0x18
+    0x22d8826: mov    rdi,rbx
+    0x22d8829: mov    rsi,r14
+    0x22d882c: add    rsp,0x8
+    0x22d8830: pop    rbx
+    0x22d8831: pop    r14
+    0x22d8833: jmp    1f7c300 <std::__1::vector<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::reserve(unsigned long)@plt>
+    */
     throw "TODO: reconstruct 0x22d8810";
 }
 // XP2 pending 0x22d8860
 void c6::archaeology::World::push_back(GameCore::Definition::GreatWork * value) {
+    /* XP2 assembly
+    0x22d8860: push   r14
+    0x22d8862: push   rbx
+    0x22d8863: push   rax
+    0x22d8864: mov    rbx,rdi
+    0x22d8867: mov    QWORD PTR [rsp],rsi
+    0x22d886b: test   rsi,rsi
+    0x22d886e: je     22d88b8
+    0x22d8870: mov    rax,QWORD PTR [rbx+0x8]
+    0x22d8874: cmp    rax,QWORD PTR [rbx+0x10]
+    0x22d8878: jae    22d8888
+    0x22d887a: mov    rcx,QWORD PTR [rsp]
+    0x22d887e: mov    QWORD PTR [rax],rcx
+    0x22d8881: add    QWORD PTR [rbx+0x8],0x8
+    0x22d8886: jmp    22d8893
+    0x22d8888: mov    rsi,rsp
+    0x22d888b: mov    rdi,rbx
+    0x22d888e: call   1f7ced0 <void std::__1::vector<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::__emplace_back_slow_path<GameCore::Definition::GreatWork*&>(GameCore::Definition::GreatWork*&)@plt>
+    0x22d8893: mov    rdi,QWORD PTR [rbx+0x18]
+    0x22d8897: mov    rsi,QWORD PTR [rbx+0x20]
+    0x22d889b: lea    rbx,[rbx+0x18]
+    0x22d889f: mov    r14,rsp
+    0x22d88a2: mov    rdx,r14
+    0x22d88a5: call   1f342a0 <std::__1::__wrap_iter<GameCore::Definition::GreatWork**> ASL::StdLib::Lower_bound::lower_bound<std::__1::__wrap_iter<GameCore::Definition::GreatWork**>, GameCore::Definition::GreatWork*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::push_back(GameCore::Definition::GreatWork*)::{lambda(GameCore::Definition::GreatWork const*, GameCore::Definition::GreatWork const*)#1}>(std::__1::__wrap_iter<GameCore::Definition::GreatWork**>, std::__1::__wrap_iter<GameCore::Definition::GreatWork**>, GameCore::Definition::GreatWork* const&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::push_back(GameCore::Definition::GreatWork*)::{lambda(GameCore::Definition::GreatWork const*, GameCore::Definition::GreatWork const*)#1})@plt>
+    0x22d88aa: mov    rdi,rbx
+    0x22d88ad: mov    rsi,rax
+    0x22d88b0: mov    rdx,r14
+    0x22d88b3: call   1f42d20 <std::__1::__wrap_iter<GameCore::Definition::GreatWork**> std::__1::vector<GameCore::Definition::GreatWork*, std::__1::allocator<GameCore::Definition::GreatWork*> >::emplace<GameCore::Definition::GreatWork*&>(std::__1::__wrap_iter<GameCore::Definition::GreatWork* const*>, GameCore::Definition::GreatWork*&)@plt>
+    0x22d88b8: add    rsp,0x8
+    0x22d88bc: pop    rbx
+    0x22d88bd: pop    r14
+    0x22d88bf: ret
+    */
     throw "TODO: reconstruct 0x22d8860";
 }
 // XP2 pending 0x2296430
 c6::archaeology::World::iterator c6::archaeology::World::begin() {
+    /* XP2 assembly
+    0x2296430: mov    rax,QWORD PTR [rdi]
+    0x2296433: ret
+    */
     throw "TODO: reconstruct 0x2296430";
 }
 // XP2 pending 0x264cce0
 c6::archaeology::World::const_iterator c6::archaeology::World::begin() const {
+    /* XP2 assembly
+    0x264cce0: mov    rax,QWORD PTR [rdi]
+    0x264cce3: ret
+    */
     throw "TODO: reconstruct 0x264cce0";
 }
 // XP2 pending 0x2296440
 c6::archaeology::World::iterator c6::archaeology::World::end() {
+    /* XP2 assembly
+    0x2296440: mov    rax,QWORD PTR [rdi+0x8]
+    0x2296444: ret
+    */
     throw "TODO: reconstruct 0x2296440";
 }
 // XP2 pending 0x264ccf0
 c6::archaeology::World::const_iterator c6::archaeology::World::end() const {
+    /* XP2 assembly
+    0x264ccf0: mov    rax,QWORD PTR [rdi+0x8]
+    0x264ccf4: ret
+    */
     throw "TODO: reconstruct 0x264ccf0";
 }
 // XP2 pending 0x22960b0
 const GameCore::Definition::GreatWork * c6::archaeology::World::AtRow(int32_t rowid) const {
+    /* XP2 assembly
+    0x22960b0: push   rbp
+    0x22960b1: push   r15
+    0x22960b3: push   r14
+    0x22960b5: push   rbx
+    0x22960b6: push   rax
+    0x22960b7: mov    r15d,esi
+    0x22960ba: mov    rbx,QWORD PTR [rdi]
+    0x22960bd: mov    rbp,QWORD PTR [rdi+0x8]
+    0x22960c1: xor    r14d,r14d
+    0x22960c4: cmp    rbx,rbp
+    0x22960c7: je     22960eb
+    0x22960c9: nop    DWORD PTR [rax+0x0]
+    0x22960d0: mov    rdi,QWORD PTR [rbx]
+    0x22960d3: call   1eff7f0 <GameCore::Definition::GreatWork::GetDatabaseRowId() const@plt>
+    0x22960d8: cmp    eax,r15d
+    0x22960db: je     22960e8
+    0x22960dd: add    rbx,0x8
+    0x22960e1: cmp    rbp,rbx
+    0x22960e4: jne    22960d0
+    0x22960e6: jmp    22960eb
+    0x22960e8: mov    r14,QWORD PTR [rbx]
+    0x22960eb: mov    rax,r14
+    0x22960ee: add    rsp,0x8
+    0x22960f2: pop    rbx
+    0x22960f3: pop    r14
+    0x22960f5: pop    r15
+    0x22960f7: pop    rbp
+    0x22960f8: ret
+    */
     throw "TODO: reconstruct 0x22960b0";
 }
 #endif // XP2 scaffold
@@ -753,6 +892,43 @@ const GameCore::Definition::GreatWork * c6::archaeology::World::AtRow(int32_t ro
 // GameCore::Game::ArchaeologicalRecord
 // XP2 pending 0x295ec30
 AutoVariableString c6::archaeology::Record::toString() const {
+    /* XP2 assembly
+    0x295ec30: push   r14
+    0x295ec32: push   rbx
+    0x295ec33: push   rax
+    0x295ec34: mov    rbx,rsi
+    0x295ec37: mov    r14,rdi
+    0x295ec3a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x295ec3f: mov    esi,0x100
+    0x295ec44: mov    rdi,r14
+    0x295ec47: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x295ec4c: mov    edx,DWORD PTR [rbx]
+    0x295ec4e: mov    ecx,DWORD PTR [rbx+0x4]
+    0x295ec51: mov    r8d,DWORD PTR [rbx+0x8]
+    0x295ec55: mov    r9d,DWORD PTR [rbx+0xc]
+    0x295ec59: mov    r10d,DWORD PTR [rbx+0x10]
+    0x295ec5d: mov    r11d,DWORD PTR [rbx+0x14]
+    0x295ec61: mov    ebx,DWORD PTR [rbx+0x18]
+    0x295ec64: sub    rsp,0x8
+    0x295ec68: lea    rsi,[rip+0x5d6f7f]        # 2f35bee <typeinfo name for GameCore::Game::Archaeology+0x1e>
+    0x295ec6f: mov    eax,0x0
+    0x295ec74: mov    rdi,r14
+    0x295ec77: push   rbx
+    0x295ec78: push   r11
+    0x295ec7a: push   r10
+    0x295ec7c: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x295ec81: add    rsp,0x20
+    0x295ec85: mov    rax,r14
+    0x295ec88: add    rsp,0x8
+    0x295ec8c: pop    rbx
+    0x295ec8d: pop    r14
+    0x295ec8f: ret
+    0x295ec90: mov    rbx,rax
+    0x295ec93: mov    rdi,r14
+    0x295ec96: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x295ec9b: mov    rdi,rbx
+    0x295ec9e: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x295ec30";
 }
 #endif // XP2 scaffold
@@ -761,10 +937,40 @@ AutoVariableString c6::archaeology::Record::toString() const {
 // GameCore::Game::Archaeology
 // XP2 pending 0x29614c0
 c6::archaeology::World::~World() {
+    /* XP2 assembly
+    0x29614c0: push   rbx
+    0x29614c1: mov    rbx,rdi
+    0x29614c4: mov    rax,QWORD PTR [rip+0x11ba955]        # 3b1be20 <vtable for GameCore::Game::Archaeology+0x53fc0>
+    0x29614cb: add    rax,0x10
+    0x29614cf: mov    QWORD PTR [rbx],rax
+    0x29614d2: lea    rdi,[rbx+0x140]
+    0x29614d9: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    0x29614de: lea    rdi,[rbx+0x110]
+    0x29614e5: call   1f61ee0 <eastl::rbtree<int, eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord>, eastl::less<int>, eastl::allocator, eastl::use_first<eastl::pair<int const, GameCore::Game::TempArchaeologicalRecord> >, true, true>::~rbtree()@plt>
+    0x29614ea: lea    rdi,[rbx+0xf8]
+    0x29614f1: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x29614f6: lea    rdi,[rbx+0xe0]
+    0x29614fd: call   1f256d0 <FAutoVariable<bool, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x2961502: lea    rdi,[rbx+0xb0]
+    0x2961509: call   1fab070 <FAutoVariable<eastl::vector<GameCore::Game::ArchaeologicalRecord, eastl::allocator>, GameCore::Game::Archaeology>::~FAutoVariable()@plt>
+    0x296150e: lea    rdi,[rbx+0x18]
+    0x2961512: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2961517: mov    rdi,rbx
+    0x296151a: pop    rbx
+    0x296151b: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    */
     throw "TODO: reconstruct 0x29614c0";
 }
 // XP2 pending 0x2961520
 c6::archaeology::World::~World() {
+    /* XP2 assembly
+    0x2961520: push   rbx
+    0x2961521: mov    rbx,rdi
+    0x2961524: call   1e51580 <GameCore::Game::Archaeology::~Archaeology()@plt>
+    0x2961529: mov    rdi,rbx
+    0x296152c: pop    rbx
+    0x296152d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2961520";
 }
 #endif // XP2 scaffold
@@ -773,6 +979,14 @@ c6::archaeology::World::~World() {
 // GameCore::Unit::Operations::ExtractArtifact
 // XP2 pending 0x2d9dd40
 c6::archaeology::ExtractArtifact::~ExtractArtifact() {
+    /* XP2 assembly
+    0x2d9dd40: push   rbx
+    0x2d9dd41: mov    rbx,rdi
+    0x2d9dd44: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9dd49: mov    rdi,rbx
+    0x2d9dd4c: pop    rbx
+    0x2d9dd4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d9dd40";
 }
 #endif // XP2 scaffold
@@ -781,18 +995,43 @@ c6::archaeology::ExtractArtifact::~ExtractArtifact() {
 // GameEffects::Effects::AdjustUnitExtractSeaArtifacts
 // XP2 pending 0x2432f70
 c6::archaeology::AdjustUnitExtractSeaArtifacts::~AdjustUnitExtractSeaArtifacts() {
+    /* XP2 assembly
+    0x2432f70: push   rbx
+    0x2432f71: mov    rbx,rdi
+    0x2432f74: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432f79: mov    rdi,rbx
+    0x2432f7c: pop    rbx
+    0x2432f7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2432f70";
 }
 // XP2 pending 0x24b8d10
 c6::archaeology::AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts() {
+    /* XP2 assembly
+    0x24b8d10: push   rbx
+    0x24b8d11: mov    rbx,rdi
+    0x24b8d14: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24b8d19: mov    rax,QWORD PTR [rip+0x1667240]        # 3b1ff60 <vtable for GameEffects::Effects::AdjustUnitExtractSeaArtifacts+0xdd388>
+    0x24b8d20: add    rax,0x10
+    0x24b8d24: mov    QWORD PTR [rbx],rax
+    0x24b8d27: pop    rbx
+    0x24b8d28: ret
+    */
     throw "TODO: reconstruct 0x24b8d10";
 }
 // XP2 pending 0x2357680
 const char * c6::archaeology::AdjustUnitExtractSeaArtifacts::GetTypeName() {
+    /* XP2 assembly
+    0x2357680: lea    rax,[rip+0xb41723]        # 2e98daa <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x367a>
+    0x2357687: ret
+    */
     throw "TODO: reconstruct 0x2357680";
 }
 // XP2 pending 0x2357690
 void c6::archaeology::AdjustUnitExtractSeaArtifacts::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2357690: ret
+    */
     throw "TODO: reconstruct 0x2357690";
 }
 #endif // XP2 scaffold

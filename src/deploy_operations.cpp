@@ -264,18 +264,54 @@ const Patrol::Unit* Patrol::GetBestInterceptor(PlotCoord dest, const Unit* exclu
 // GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement>
 // XP2 pending 0x227bcc0
 c6::deploy_operations::UnitMovements::DefinitionReferenceCollection() {
+    /* XP2 assembly
+    0x227bcc0: xorps  xmm0,xmm0
+    0x227bcc3: movups XMMWORD PTR [rdi],xmm0
+    0x227bcc6: mov    QWORD PTR [rdi+0x10],0x0
+    0x227bcce: ret
+    */
     throw "TODO: reconstruct 0x227bcc0";
 }
 // XP2 pending 0x227be00
 c6::deploy_operations::UnitMovements::~DefinitionReferenceCollection() {
+    /* XP2 assembly
+    0x227be00: jmp    1f158f0 <std::__1::__vector_base<GameCore::Definition::Feature_UnitMovement const*, std::__1::allocator<GameCore::Definition::Feature_UnitMovement const*> >::~__vector_base()@plt>
+    */
     throw "TODO: reconstruct 0x227be00";
 }
 // XP2 pending 0x22934f0
 GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement> & c6::deploy_operations::UnitMovements::operator=(GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::Feature_UnitMovement> && rhs) {
+    /* XP2 assembly
+    0x22934f0: push   rbx
+    0x22934f1: mov    rbx,rdi
+    0x22934f4: cmp    rbx,rsi
+    0x22934f7: je     2293501
+    0x22934f9: mov    rdi,rbx
+    0x22934fc: call   1e0e0d0 <std::__1::vector<GameCore::Definition::Feature_UnitMovement const*, std::__1::allocator<GameCore::Definition::Feature_UnitMovement const*> >::__move_assign(std::__1::vector<GameCore::Definition::Feature_UnitMovement const*, std::__1::allocator<GameCore::Definition::Feature_UnitMovement const*> >&, std::__1::integral_constant<bool, true>)@plt>
+    0x2293501: mov    rax,rbx
+    0x2293504: pop    rbx
+    0x2293505: ret
+    */
     throw "TODO: reconstruct 0x22934f0";
 }
 // XP2 pending 0x2293260
 void c6::deploy_operations::UnitMovements::push_back(const GameCore::Definition::Feature_UnitMovement * ref) {
+    /* XP2 assembly
+    0x2293260: push   rax
+    0x2293261: mov    QWORD PTR [rsp],rsi
+    0x2293265: mov    rax,QWORD PTR [rdi+0x8]
+    0x2293269: cmp    rax,QWORD PTR [rdi+0x10]
+    0x229326d: jae    229327d
+    0x229326f: mov    rcx,QWORD PTR [rsp]
+    0x2293273: mov    QWORD PTR [rax],rcx
+    0x2293276: add    QWORD PTR [rdi+0x8],0x8
+    0x229327b: pop    rax
+    0x229327c: ret
+    0x229327d: mov    rsi,rsp
+    0x2293280: call   1e902f0 <void std::__1::vector<GameCore::Definition::Feature_UnitMovement const*, std::__1::allocator<GameCore::Definition::Feature_UnitMovement const*> >::__emplace_back_slow_path<GameCore::Definition::Feature_UnitMovement const*>(GameCore::Definition::Feature_UnitMovement const*&&)@plt>
+    0x2293285: pop    rax
+    0x2293286: ret
+    */
     throw "TODO: reconstruct 0x2293260";
 }
 #endif // XP2 scaffold
@@ -284,6 +320,14 @@ void c6::deploy_operations::UnitMovements::push_back(const GameCore::Definition:
 // GameCore::Unit::Operations::Deploy
 // XP2 pending 0x2d9c440
 c6::deploy_operations::Deploy::~Deploy() {
+    /* XP2 assembly
+    0x2d9c440: push   rbx
+    0x2d9c441: mov    rbx,rdi
+    0x2d9c444: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d9c449: mov    rdi,rbx
+    0x2d9c44c: pop    rbx
+    0x2d9c44d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d9c440";
 }
 #endif // XP2 scaffold

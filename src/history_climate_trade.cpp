@@ -188,10 +188,28 @@ void RouteChangedDispatched::OnSignal(PlotCoord location, Id route, Id player) c
 // GameCore::Game::History::CityPowerGeneratedFromResource
 // XP2 pending 0x29f0450
 c6::history::CityPowerGeneratedFromResource::CityPowerGeneratedFromResource() {
+    /* XP2 assembly
+    0x29f0450: push   rbx
+    0x29f0451: mov    rbx,rdi
+    0x29f0454: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f0459: mov    rax,QWORD PTR [rip+0x111ea30]        # 3b0ee90 <vtable for GameCore::Game::History::CityPowerGeneratedFromResource+0x3e858>
+    0x29f0460: add    rax,0x10
+    0x29f0464: mov    QWORD PTR [rbx],rax
+    0x29f0467: pop    rbx
+    0x29f0468: ret
+    */
     throw "TODO: reconstruct 0x29f0450";
 }
 // XP2 pending 0x29ed630
 c6::history::CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource() {
+    /* XP2 assembly
+    0x29ed630: push   rbx
+    0x29ed631: mov    rbx,rdi
+    0x29ed634: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed639: mov    rdi,rbx
+    0x29ed63c: pop    rbx
+    0x29ed63d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed630";
 }
 #endif // XP2 scaffold
@@ -200,10 +218,28 @@ c6::history::CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource() {
 // GameCore::Game::History::CoastalFloodMitigated
 // XP2 pending 0x29f0c90
 c6::history::CoastalFloodMitigated::CoastalFloodMitigated() {
+    /* XP2 assembly
+    0x29f0c90: push   rbx
+    0x29f0c91: mov    rbx,rdi
+    0x29f0c94: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f0c99: mov    rax,QWORD PTR [rip+0x1129108]        # 3b19da8 <vtable for GameCore::Game::History::CoastalFloodMitigated+0x49680>
+    0x29f0ca0: add    rax,0x10
+    0x29f0ca4: mov    QWORD PTR [rbx],rax
+    0x29f0ca7: pop    rbx
+    0x29f0ca8: ret
+    */
     throw "TODO: reconstruct 0x29f0c90";
 }
 // XP2 pending 0x29ed690
 c6::history::CoastalFloodMitigated::~CoastalFloodMitigated() {
+    /* XP2 assembly
+    0x29ed690: push   rbx
+    0x29ed691: mov    rbx,rdi
+    0x29ed694: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed699: mov    rdi,rbx
+    0x29ed69c: pop    rbx
+    0x29ed69d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed690";
 }
 #endif // XP2 scaffold
@@ -212,10 +248,28 @@ c6::history::CoastalFloodMitigated::~CoastalFloodMitigated() {
 // GameCore::Game::History::RandomEventSeaLevelDispatcher
 // XP2 pending 0x29f2bf0
 c6::history::RandomEventSeaLevelDispatcher::RandomEventSeaLevelDispatcher() {
+    /* XP2 assembly
+    0x29f2bf0: push   rbx
+    0x29f2bf1: mov    rbx,rdi
+    0x29f2bf4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f2bf9: mov    rax,QWORD PTR [rip+0x11235a0]        # 3b161a0 <vtable for GameCore::Game::History::RandomEventSeaLevelDispatcher+0x45618>
+    0x29f2c00: add    rax,0x10
+    0x29f2c04: mov    QWORD PTR [rbx],rax
+    0x29f2c07: pop    rbx
+    0x29f2c08: ret
+    */
     throw "TODO: reconstruct 0x29f2bf0";
 }
 // XP2 pending 0x29ed870
 c6::history::RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() {
+    /* XP2 assembly
+    0x29ed870: push   rbx
+    0x29ed871: mov    rbx,rdi
+    0x29ed874: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed879: mov    rdi,rbx
+    0x29ed87c: pop    rbx
+    0x29ed87d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed870";
 }
 #endif // XP2 scaffold
@@ -224,10 +278,28 @@ c6::history::RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() {
 // GameCore::Game::History::RiverFloodMitigated
 // XP2 pending 0x29f31c0
 c6::history::RiverFloodMitigated::RiverFloodMitigated() {
+    /* XP2 assembly
+    0x29f31c0: push   rbx
+    0x29f31c1: mov    rbx,rdi
+    0x29f31c4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f31c9: mov    rax,QWORD PTR [rip+0x1129840]        # 3b1ca10 <vtable for GameCore::Game::History::RiverFloodMitigated+0x4bde8>
+    0x29f31d0: add    rax,0x10
+    0x29f31d4: mov    QWORD PTR [rbx],rax
+    0x29f31d7: pop    rbx
+    0x29f31d8: ret
+    */
     throw "TODO: reconstruct 0x29f31c0";
 }
 // XP2 pending 0x29ed8b0
 c6::history::RiverFloodMitigated::~RiverFloodMitigated() {
+    /* XP2 assembly
+    0x29ed8b0: push   rbx
+    0x29ed8b1: mov    rbx,rdi
+    0x29ed8b4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed8b9: mov    rdi,rbx
+    0x29ed8bc: pop    rbx
+    0x29ed8bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed8b0";
 }
 #endif // XP2 scaffold
@@ -236,10 +308,28 @@ c6::history::RiverFloodMitigated::~RiverFloodMitigated() {
 // GameCore::Game::History::RouteChangedDispatched
 // XP2 pending 0x29f3520
 c6::history::RouteChangedDispatched::RouteChangedDispatched() {
+    /* XP2 assembly
+    0x29f3520: push   rbx
+    0x29f3521: mov    rbx,rdi
+    0x29f3524: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f3529: mov    rax,QWORD PTR [rip+0x111d3a0]        # 3b108d0 <vtable for GameCore::Game::History::RouteChangedDispatched+0x3fc58>
+    0x29f3530: add    rax,0x10
+    0x29f3534: mov    QWORD PTR [rbx],rax
+    0x29f3537: pop    rbx
+    0x29f3538: ret
+    */
     throw "TODO: reconstruct 0x29f3520";
 }
 // XP2 pending 0x29ed8d0
 c6::history::RouteChangedDispatched::~RouteChangedDispatched() {
+    /* XP2 assembly
+    0x29ed8d0: push   rbx
+    0x29ed8d1: mov    rbx,rdi
+    0x29ed8d4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed8d9: mov    rdi,rbx
+    0x29ed8dc: pop    rbx
+    0x29ed8dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed8d0";
 }
 #endif // XP2 scaffold
@@ -248,10 +338,28 @@ c6::history::RouteChangedDispatched::~RouteChangedDispatched() {
 // GameCore::Game::History::TradingPostChangedDispatcher
 // XP2 pending 0x29f39f0
 c6::history::TradingPostChangedDispatcher::TradingPostChangedDispatcher() {
+    /* XP2 assembly
+    0x29f39f0: push   rbx
+    0x29f39f1: mov    rbx,rdi
+    0x29f39f4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f39f9: mov    rax,QWORD PTR [rip+0x1113498]        # 3b06e98 <vtable for GameCore::Game::History::TradingPostChangedDispatcher+0x36180>
+    0x29f3a00: add    rax,0x10
+    0x29f3a04: mov    QWORD PTR [rbx],rax
+    0x29f3a07: pop    rbx
+    0x29f3a08: ret
+    */
     throw "TODO: reconstruct 0x29f39f0";
 }
 // XP2 pending 0x29ed910
 c6::history::TradingPostChangedDispatcher::~TradingPostChangedDispatcher() {
+    /* XP2 assembly
+    0x29ed910: push   rbx
+    0x29ed911: mov    rbx,rdi
+    0x29ed914: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed919: mov    rdi,rbx
+    0x29ed91c: pop    rbx
+    0x29ed91d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed910";
 }
 #endif // XP2 scaffold

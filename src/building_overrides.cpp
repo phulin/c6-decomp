@@ -205,10 +205,21 @@ bool AdjustPlayerValidBuilding::Remove(BuildingOverrides& player) const {
 // GameEffects::Effects::AdjustPlayerValidBuilding
 // XP2 pending 0x2432610
 c6::city_transfer::AdjustPlayerValidBuilding::~AdjustPlayerValidBuilding() {
+    /* XP2 assembly
+    0x2432610: push   rbx
+    0x2432611: mov    rbx,rdi
+    0x2432614: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432619: mov    rdi,rbx
+    0x243261c: pop    rbx
+    0x243261d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2432610";
 }
 // XP2 pending 0x2352050
 void c6::city_transfer::AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2352050: ret
+    */
     throw "TODO: reconstruct 0x2352050";
 }
 #endif // XP2 scaffold

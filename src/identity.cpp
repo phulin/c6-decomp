@@ -1051,14 +1051,81 @@ void CulturalIdentity::DoGovernorChanged(const Context& w) {
 // GameCore::City::CityIdentityPressure
 // XP2 pending 0x287ec60
 c6::identity::CityIdentityPressure::CityIdentityPressure() {
+    /* XP2 assembly
+    0x287ec60: push   rbx
+    0x287ec61: mov    rbx,rdi
+    0x287ec64: call   1e63ec0 <GameCore::Player::CityID::CityID()@plt>
+    0x287ec69: lea    rdi,[rbx+0x8]
+    0x287ec6d: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    0x287ec72: lea    rdi,[rbx+0xc]
+    0x287ec76: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    0x287ec7b: lea    rdi,[rbx+0x10]
+    0x287ec7f: call   1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    0x287ec84: add    rbx,0x14
+    0x287ec88: mov    rdi,rbx
+    0x287ec8b: pop    rbx
+    0x287ec8c: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    */
     throw "TODO: reconstruct 0x287ec60";
 }
 // XP2 pending 0x287eec0
 GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::operator=(const GameCore::City::CityIdentityPressure &) {
+    /* XP2 assembly
+    0x287eec0: push   r14
+    0x287eec2: push   rbx
+    0x287eec3: push   rax
+    0x287eec4: mov    rbx,rsi
+    0x287eec7: mov    r14,rdi
+    0x287eeca: call   1f62e60 <GameCore::Player::CityID::operator=(GameCore::Player::CityID const&)@plt>
+    0x287eecf: lea    rdi,[r14+0x8]
+    0x287eed3: lea    rsi,[rbx+0x8]
+    0x287eed7: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287eedc: lea    rdi,[r14+0xc]
+    0x287eee0: lea    rsi,[rbx+0xc]
+    0x287eee4: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287eee9: lea    rdi,[r14+0x10]
+    0x287eeed: lea    rsi,[rbx+0x10]
+    0x287eef1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287eef6: lea    rdi,[r14+0x14]
+    0x287eefa: add    rbx,0x14
+    0x287eefe: mov    rsi,rbx
+    0x287ef01: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287ef06: mov    rax,r14
+    0x287ef09: add    rsp,0x8
+    0x287ef0d: pop    rbx
+    0x287ef0e: pop    r14
+    0x287ef10: ret
+    */
     throw "TODO: reconstruct 0x287eec0";
 }
 // XP2 pending 0x287f070
 GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::operator=(GameCore::City::CityIdentityPressure &&) {
+    /* XP2 assembly
+    0x287f070: push   r14
+    0x287f072: push   rbx
+    0x287f073: push   rax
+    0x287f074: mov    rbx,rsi
+    0x287f077: mov    r14,rdi
+    0x287f07a: call   1fb0d70 <GameCore::Player::CityID::operator=(GameCore::Player::CityID&&)@plt>
+    0x287f07f: lea    rdi,[r14+0x8]
+    0x287f083: lea    rsi,[rbx+0x8]
+    0x287f087: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287f08c: lea    rdi,[r14+0xc]
+    0x287f090: lea    rsi,[rbx+0xc]
+    0x287f094: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287f099: lea    rdi,[r14+0x10]
+    0x287f09d: lea    rsi,[rbx+0x10]
+    0x287f0a1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287f0a6: lea    rdi,[r14+0x14]
+    0x287f0aa: add    rbx,0x14
+    0x287f0ae: mov    rsi,rbx
+    0x287f0b1: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x287f0b6: mov    rax,r14
+    0x287f0b9: add    rsp,0x8
+    0x287f0bd: pop    rbx
+    0x287f0be: pop    r14
+    0x287f0c0: ret
+    */
     throw "TODO: reconstruct 0x287f070";
 }
 #endif // XP2 scaffold
@@ -1067,26 +1134,322 @@ GameCore::City::CityIdentityPressure & c6::identity::CityIdentityPressure::opera
 // GameCore::City::CulturalIdentity
 // XP2 pending 0x28777d0
 GameCore::FixedPoint c6::identity::CulturalIdentity::GetAccumulatedIdentityPercent(GameCore::PlayerTypes ePlayer) const {
+    /* XP2 assembly
+    0x28777d0: push   rbp
+    0x28777d1: push   r15
+    0x28777d3: push   r14
+    0x28777d5: push   r13
+    0x28777d7: push   r12
+    0x28777d9: push   rbx
+    0x28777da: sub    rsp,0x38
+    0x28777de: mov    r15d,edx
+    0x28777e1: mov    rbp,rsi
+    0x28777e4: mov    QWORD PTR [rsp+0x20],rdi
+    0x28777e9: lea    rdi,[rsp+0x10]
+    0x28777ee: xor    esi,esi
+    0x28777f0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28777f5: lea    rdi,[rsp+0x8]
+    0x28777fa: xor    esi,esi
+    0x28777fc: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x2877801: add    rbp,0xe0
+    0x2877808: mov    rdi,rbp
+    0x287780b: call   1f0ee70 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::begin() const@plt>
+    0x2877810: mov    rbx,rax
+    0x2877813: mov    rdi,rbp
+    0x2877816: call   1f00140 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::end() const@plt>
+    0x287781b: mov    rbp,rax
+    0x287781e: cmp    rbx,rbp
+    0x2877821: je     287786e
+    0x2877823: add    rbx,0x4
+    0x2877827: lea    r12,[rsp+0x10]
+    0x287782c: lea    r13,[rsp+0x8]
+    0x2877831: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2877840: lea    r14,[rbx-0x4]
+    0x2877844: cmp    DWORD PTR [rbx-0x4],r15d
+    0x2877848: jne    2877855
+    0x287784a: mov    rdi,r12
+    0x287784d: mov    rsi,rbx
+    0x2877850: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
+    0x2877855: lea    rsi,[r14+0x4]
+    0x2877859: mov    rdi,r13
+    0x287785c: call   1e95d70 <FixedPointT<8u>::operator+=(FixedPointT<8u> const&)@plt>
+    0x2877861: add    rbx,0xc
+    0x2877865: add    r14,0xc
+    0x2877869: cmp    r14,rbp
+    0x287786c: jne    2877840
+    0x287786e: xor    esi,esi
+    0x2877870: mov    rbp,QWORD PTR [rsp+0x20]
+    0x2877875: mov    rdi,rbp
+    0x2877878: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x287787d: lea    rbx,[rsp+0x18]
+    0x2877882: xor    esi,esi
+    0x2877884: mov    rdi,rbx
+    0x2877887: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x287788c: lea    rdi,[rsp+0x8]
+    0x2877891: mov    rsi,rbx
+    0x2877894: call   1e6bce0 <FixedPointT<8u>::operator>(FixedPointT<8u> const&) const@plt>
+    0x2877899: test   al,al
+    0x287789b: je     28778e4
+    0x287789d: lea    r15,[rsp+0x30]
+    0x28778a2: lea    rsi,[rsp+0x10]
+    0x28778a7: lea    rdx,[rsp+0x8]
+    0x28778ac: mov    rdi,r15
+    0x28778af: call   1dff260 <FixedPointT<8u>::operator/(FixedPointT<8u> const&) const@plt>
+    0x28778b4: lea    r14,[rsp+0x28]
+    0x28778b9: mov    esi,0x64
+    0x28778be: mov    rdi,r14
+    0x28778c1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x28778c6: lea    rbx,[rsp+0x18]
+    0x28778cb: mov    rdi,rbx
+    0x28778ce: mov    rsi,r15
+    0x28778d1: mov    rdx,r14
+    0x28778d4: call   1e67fc0 <FixedPointT<8u>::operator*(FixedPointT<8u> const&) const@plt>
+    0x28778d9: mov    rdi,rbp
+    0x28778dc: mov    rsi,rbx
+    0x28778df: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x28778e4: mov    rax,rbp
+    0x28778e7: add    rsp,0x38
+    0x28778eb: pop    rbx
+    0x28778ec: pop    r12
+    0x28778ee: pop    r13
+    0x28778f0: pop    r14
+    0x28778f2: pop    r15
+    0x28778f4: pop    rbp
+    0x28778f5: ret
+    */
     throw "TODO: reconstruct 0x28777d0";
 }
 // XP2 pending 0x20a12f0
 const GameCore::IdentityConversionOutcome c6::identity::CulturalIdentity::GetConversionOutcome() const {
+    /* XP2 assembly
+    0x20a12f0: mov    eax,DWORD PTR [rdi+0x208]
+    0x20a12f6: ret
+    */
     throw "TODO: reconstruct 0x20a12f0";
 }
 // XP2 pending 0x27132a0
 const int c6::identity::CulturalIdentity::GetTurnsToConversion() const {
+    /* XP2 assembly
+    0x27132a0: mov    eax,DWORD PTR [rdi+0x20c]
+    0x27132a6: ret
+    */
     throw "TODO: reconstruct 0x27132a0";
 }
 // XP2 pending 0x2873560
 void c6::identity::CulturalIdentity::HandleLogging(String::Basic sEventType) {
+    /* XP2 assembly
+    0x2873560: push   rbp
+    0x2873561: push   r15
+    0x2873563: push   r14
+    0x2873565: push   r13
+    0x2873567: push   r12
+    0x2873569: push   rbx
+    0x287356a: sub    rsp,0x68
+    0x287356e: mov    rbp,rsi
+    0x2873571: mov    rbx,rdi
+    0x2873574: mov    rdi,QWORD PTR [rbx+0x98]
+    0x287357b: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x2873580: mov    edi,eax
+    0x2873582: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x2873587: mov    r15,rax
+    0x287358a: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x287358f: mov    rcx,QWORD PTR [rax]
+    0x2873592: mov    esi,0xa7b17ba7
+    0x2873597: mov    rdi,rax
+    0x287359a: call   QWORD PTR [rcx+0x48]
+    0x287359d: mov    r14,rax
+    0x28735a0: test   r14,r14
+    0x28735a3: je     287373c
+    0x28735a9: mov    rax,QWORD PTR [r14]
+    0x28735ac: mov    rdi,r14
+    0x28735af: call   QWORD PTR [rax+0x38]
+    0x28735b2: test   al,al
+    0x28735b4: je     287373c
+    0x28735ba: mov    rax,QWORD PTR [r14]
+    0x28735bd: mov    r12,QWORD PTR [rax+0x10]
+    0x28735c1: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x28735c6: mov    rdi,rax
+    0x28735c9: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x28735ce: mov    r13d,eax
+    0x28735d1: mov    rdi,rbp
+    0x28735d4: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x28735d9: mov    QWORD PTR [rsp+0x60],rax
+    0x28735de: mov    rdi,QWORD PTR [rbx+0x98]
+    0x28735e5: mov    rax,QWORD PTR [rdi]
+    0x28735e8: call   QWORD PTR [rax+0x30]
+    0x28735eb: mov    QWORD PTR [rsp+0x58],rax
+    0x28735f0: mov    rdi,QWORD PTR [rbx+0x98]
+    0x28735f7: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x28735fc: mov    DWORD PTR [rsp+0x2c],eax
+    0x2873600: mov    rdi,r15
+    0x2873603: call   1e93b50 <GameCore::Player::Instance::GetName() const@plt>
+    0x2873608: mov    r15,rax
+    0x287360b: mov    rdi,QWORD PTR [rbx+0x98]
+    0x2873612: call   1fb9540 <GameCore::City::Instance::GetPopulation() const@plt>
+    0x2873617: mov    QWORD PTR [rsp+0x50],rax
+    0x287361c: lea    rbp,[rsp+0x30]
+    0x2873621: xor    edx,edx
+    0x2873623: mov    rdi,rbp
+    0x2873626: mov    rsi,rbx
+    0x2873629: call   1e071d0 <GameCore::City::CulturalIdentity::GetLogIdentity(unsigned int)@plt>
+    0x287362e: mov    rdi,rbp
+    0x2873631: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2873636: mov    rbp,rax
+    0x2873639: lea    rdi,[rsp+0x20]
+    0x287363e: mov    edx,0x1
+    0x2873643: mov    rsi,rbx
+    0x2873646: call   1e071d0 <GameCore::City::CulturalIdentity::GetLogIdentity(unsigned int)@plt>
+    0x287364b: lea    rdi,[rsp+0x20]
+    0x2873650: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2873655: mov    QWORD PTR [rsp+0x48],rax
+    0x287365a: mov    QWORD PTR [rsp+0x38],rbp
+    0x287365f: mov    QWORD PTR [rsp+0x40],r15
+    0x2873664: lea    rdi,[rsp+0x18]
+    0x2873669: mov    edx,0x2
+    0x287366e: mov    rsi,rbx
+    0x2873671: call   1e071d0 <GameCore::City::CulturalIdentity::GetLogIdentity(unsigned int)@plt>
+    0x2873676: mov    ebp,r13d
+    0x2873679: lea    rdi,[rsp+0x18]
+    0x287367e: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2873683: mov    r15,rax
+    0x2873686: mov    r13,r12
+    0x2873689: lea    rdi,[rsp+0x10]
+    0x287368e: mov    edx,0x3
+    0x2873693: mov    rsi,rbx
+    0x2873696: call   1e071d0 <GameCore::City::CulturalIdentity::GetLogIdentity(unsigned int)@plt>
+    0x287369b: lea    rdi,[rsp+0x10]
+    0x28736a0: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x28736a5: mov    r12,rax
+    0x28736a8: lea    rdi,[rsp+0x8]
+    0x28736ad: mov    edx,0x4
+    0x28736b2: mov    rsi,rbx
+    0x28736b5: call   1e071d0 <GameCore::City::CulturalIdentity::GetLogIdentity(unsigned int)@plt>
+    0x28736ba: lea    rdi,[rsp+0x8]
+    0x28736bf: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x28736c4: mov    rbx,rax
+    0x28736c7: sub    rsp,0x8
+    0x28736cb: lea    rsi,[rip+0x6ae48b]        # 2f21b5d <typeinfo name for GameCore::City::CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const::$_1+0x2ed>
+    0x28736d2: mov    eax,0x0
+    0x28736d7: mov    rdi,r14
+    0x28736da: mov    edx,ebp
+    0x28736dc: mov    rcx,QWORD PTR [rsp+0x68]
+    0x28736e1: mov    r8,QWORD PTR [rsp+0x60]
+    0x28736e6: mov    r9d,DWORD PTR [rsp+0x34]
+    0x28736eb: push   rbx
+    0x28736ec: push   r12
+    0x28736ee: push   r15
+    0x28736f0: push   QWORD PTR [rsp+0x68]
+    0x28736f4: push   QWORD PTR [rsp+0x60]
+    0x28736f8: push   QWORD PTR [rsp+0x80]
+    0x28736ff: push   QWORD PTR [rsp+0x78]
+    0x2873703: call   r13
+    0x2873706: add    rsp,0x40
+    0x287370a: lea    rdi,[rsp+0x8]
+    0x287370f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2873714: lea    rdi,[rsp+0x10]
+    0x2873719: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x287371e: lea    rdi,[rsp+0x18]
+    0x2873723: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2873728: lea    rdi,[rsp+0x20]
+    0x287372d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2873732: lea    rdi,[rsp+0x30]
+    0x2873737: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x287373c: add    rsp,0x68
+    0x2873740: pop    rbx
+    0x2873741: pop    r12
+    0x2873743: pop    r13
+    0x2873745: pop    r14
+    0x2873747: pop    r15
+    0x2873749: pop    rbp
+    0x287374a: ret
+    0x287374b: mov    rbx,rax
+    0x287374e: jmp    2873780
+    0x2873750: mov    rbx,rax
+    0x2873753: jmp    2873780
+    0x2873755: mov    rbx,rax
+    0x2873758: jmp    287378a
+    0x287375a: mov    rbx,rax
+    0x287375d: jmp    287378a
+    0x287375f: mov    rbx,rax
+    0x2873762: jmp    2873794
+    0x2873764: mov    rbx,rax
+    0x2873767: jmp    2873794
+    0x2873769: mov    rbx,rax
+    0x287376c: jmp    287379e
+    0x287376e: mov    rbx,rax
+    0x2873771: jmp    287379e
+    0x2873773: mov    rbx,rax
+    0x2873776: lea    rdi,[rsp+0x8]
+    0x287377b: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2873780: lea    rdi,[rsp+0x10]
+    0x2873785: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x287378a: lea    rdi,[rsp+0x18]
+    0x287378f: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2873794: lea    rdi,[rsp+0x20]
+    0x2873799: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x287379e: lea    rdi,[rsp+0x30]
+    0x28737a3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x28737a8: mov    rdi,rbx
+    0x28737ab: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2873560";
 }
 // XP2 pending 0x2877ee0
 String::Basic c6::identity::CulturalIdentity::GetLogIdentity(uint iIndex) {
+    /* XP2 assembly
+    0x2877ee0: push   rbp
+    0x2877ee1: push   r14
+    0x2877ee3: push   rbx
+    0x2877ee4: mov    ebp,edx
+    0x2877ee6: mov    rbx,rsi
+    0x2877ee9: mov    r14,rdi
+    0x2877eec: lea    rsi,[rip+0x584e5f]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2877ef3: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x2877ef8: add    rbx,0xe0
+    0x2877eff: mov    rdi,rbx
+    0x2877f02: call   1ed1240 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::size() const@plt>
+    0x2877f07: cmp    eax,ebp
+    0x2877f09: jbe    2877f37
+    0x2877f0b: mov    rdi,rbx
+    0x2877f0e: mov    esi,ebp
+    0x2877f10: call   1e960a0 <eastl::vector<GameCore::City::PlayerIdentityPresence, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x2877f15: mov    ebx,DWORD PTR [rax]
+    0x2877f17: lea    rdi,[rax+0x4]
+    0x2877f1b: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x2877f20: mov    ecx,eax
+    0x2877f22: lea    rsi,[rip+0x6a9c5f]        # 2f21b88 <typeinfo name for GameCore::City::CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const::$_1+0x318>
+    0x2877f29: xor    eax,eax
+    0x2877f2b: mov    rdi,r14
+    0x2877f2e: mov    edx,ebx
+    0x2877f30: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2877f35: jmp    2877f46
+    0x2877f37: lea    rsi,[rip+0x61e820]        # 2e9675e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x102e>
+    0x2877f3e: mov    rdi,r14
+    0x2877f41: call   1e75a60 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator=(char const*)@plt>
+    0x2877f46: mov    rax,r14
+    0x2877f49: pop    rbx
+    0x2877f4a: pop    r14
+    0x2877f4c: pop    rbp
+    0x2877f4d: ret
+    0x2877f4e: jmp    2877f50
+    0x2877f50: mov    rbx,rax
+    0x2877f53: mov    rdi,r14
+    0x2877f56: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2877f5b: mov    rdi,rbx
+    0x2877f5e: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2877ee0";
 }
 // XP2 pending 0x2877f70
 AutoVariableString c6::identity::CulturalIdentity::toString() const {
+    /* XP2 assembly
+    0x2877f70: push   rbx
+    0x2877f71: mov    rbx,rdi
+    0x2877f74: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2877f79: mov    rax,rbx
+    0x2877f7c: pop    rbx
+    0x2877f7d: ret
+    */
     throw "TODO: reconstruct 0x2877f70";
 }
 #endif // XP2 scaffold
@@ -1095,10 +1458,127 @@ AutoVariableString c6::identity::CulturalIdentity::toString() const {
 // GameCore::Player::CulturalIdentity
 // XP2 pending 0x2b341e0
 c6::identity::Player::~Player() {
+    /* XP2 assembly
+    0x2b341e0: push   rbx
+    0x2b341e1: mov    rbx,rdi
+    0x2b341e4: lea    rdi,[rbx+0x1e8]
+    0x2b341eb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b341f0: lea    rdi,[rbx+0x1d0]
+    0x2b341f7: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b341fc: lea    rdi,[rbx+0x1b8]
+    0x2b34203: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34208: lea    rdi,[rbx+0x1a0]
+    0x2b3420f: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34214: lea    rdi,[rbx+0x188]
+    0x2b3421b: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34220: lea    rdi,[rbx+0x170]
+    0x2b34227: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b3422c: lea    rdi,[rbx+0x158]
+    0x2b34233: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34238: lea    rdi,[rbx+0x140]
+    0x2b3423f: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34244: lea    rdi,[rbx+0x128]
+    0x2b3424b: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34250: lea    rdi,[rbx+0x110]
+    0x2b34257: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b3425c: lea    rdi,[rbx+0xf8]
+    0x2b34263: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34268: lea    rdi,[rbx+0xe0]
+    0x2b3426f: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34274: lea    rdi,[rbx+0xc8]
+    0x2b3427b: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34280: lea    rdi,[rbx+0xb0]
+    0x2b34287: call   1e0f300 <FAutoVariable<FixedPointT<8u>, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b3428c: lea    rdi,[rbx+0x98]
+    0x2b34293: call   1e5a370 <FAutoVariable<int, GameCore::Player::CulturalIdentity>::~FAutoVariable()@plt>
+    0x2b34298: mov    rdi,rbx
+    0x2b3429b: pop    rbx
+    0x2b3429c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
     throw "TODO: reconstruct 0x2b341e0";
 }
 // XP2 pending 0x2a6c060
 AutoVariableString c6::identity::Player::toString() const {
+    /* XP2 assembly
+    0x2a6c060: push   rbp
+    0x2a6c061: push   r15
+    0x2a6c063: push   r14
+    0x2a6c065: push   r13
+    0x2a6c067: push   r12
+    0x2a6c069: push   rbx
+    0x2a6c06a: sub    rsp,0x48
+    0x2a6c06e: mov    rbp,rsi
+    0x2a6c071: mov    rbx,rdi
+    0x2a6c074: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2a6c079: mov    esi,0x40
+    0x2a6c07e: mov    rdi,rbx
+    0x2a6c081: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2a6c086: mov    eax,DWORD PTR [rbp+0xa8]
+    0x2a6c08c: mov    DWORD PTR [rsp+0xc],eax
+    0x2a6c090: lea    rdi,[rbp+0xc0]
+    0x2a6c097: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2a6c09c: cvtss2sd xmm0,xmm0
+    0x2a6c0a0: movsd  QWORD PTR [rsp+0x28],xmm0
+    0x2a6c0a6: mov    r15d,DWORD PTR [rbp+0xd8]
+    0x2a6c0ad: mov    r12d,DWORD PTR [rbp+0xf0]
+    0x2a6c0b4: mov    r13d,DWORD PTR [rbp+0x108]
+    0x2a6c0bb: mov    eax,DWORD PTR [rbp+0x120]
+    0x2a6c0c1: mov    QWORD PTR [rsp+0x40],rax
+    0x2a6c0c6: mov    eax,DWORD PTR [rbp+0x138]
+    0x2a6c0cc: mov    QWORD PTR [rsp+0x38],rax
+    0x2a6c0d1: mov    eax,DWORD PTR [rbp+0x150]
+    0x2a6c0d7: mov    QWORD PTR [rsp+0x30],rax
+    0x2a6c0dc: mov    r14d,DWORD PTR [rbp+0x168]
+    0x2a6c0e3: lea    rdi,[rbp+0x180]
+    0x2a6c0ea: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2a6c0ef: cvtss2sd xmm0,xmm0
+    0x2a6c0f3: movsd  QWORD PTR [rsp+0x20],xmm0
+    0x2a6c0f9: lea    rdi,[rbp+0x198]
+    0x2a6c100: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2a6c105: cvtss2sd xmm0,xmm0
+    0x2a6c109: movsd  QWORD PTR [rsp+0x18],xmm0
+    0x2a6c10f: lea    rdi,[rbp+0x1b0]
+    0x2a6c116: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2a6c11b: cvtss2sd xmm0,xmm0
+    0x2a6c11f: movsd  QWORD PTR [rsp+0x10],xmm0
+    0x2a6c125: lea    rdi,[rbp+0x1c8]
+    0x2a6c12c: call   1f44d60 <FixedPointT<8u>::AsFloat() const@plt>
+    0x2a6c131: cvtss2sd xmm4,xmm0
+    0x2a6c135: mov    ebp,DWORD PTR [rbp+0x1e0]
+    0x2a6c13b: sub    rsp,0x8
+    0x2a6c13f: lea    rsi,[rip+0x4ebaba]        # 2f57c00 <Serialization::CurrentVersion+0x208>
+    0x2a6c146: mov    al,0x5
+    0x2a6c148: mov    rdi,rbx
+    0x2a6c14b: mov    edx,DWORD PTR [rsp+0x14]
+    0x2a6c14f: movsd  xmm0,QWORD PTR [rsp+0x30]
+    0x2a6c155: mov    ecx,r15d
+    0x2a6c158: mov    r8d,r12d
+    0x2a6c15b: mov    r9d,r13d
+    0x2a6c15e: movsd  xmm1,QWORD PTR [rsp+0x28]
+    0x2a6c164: movsd  xmm2,QWORD PTR [rsp+0x20]
+    0x2a6c16a: movsd  xmm3,QWORD PTR [rsp+0x18]
+    0x2a6c170: push   rbp
+    0x2a6c171: push   r14
+    0x2a6c173: push   QWORD PTR [rsp+0x48]
+    0x2a6c177: push   QWORD PTR [rsp+0x58]
+    0x2a6c17b: push   QWORD PTR [rsp+0x68]
+    0x2a6c17f: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2a6c184: add    rsp,0x30
+    0x2a6c188: mov    rax,rbx
+    0x2a6c18b: add    rsp,0x48
+    0x2a6c18f: pop    rbx
+    0x2a6c190: pop    r12
+    0x2a6c192: pop    r13
+    0x2a6c194: pop    r14
+    0x2a6c196: pop    r15
+    0x2a6c198: pop    rbp
+    0x2a6c199: ret
+    0x2a6c19a: mov    rbp,rax
+    0x2a6c19d: mov    rdi,rbx
+    0x2a6c1a0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2a6c1a5: mov    rdi,rbp
+    0x2a6c1a8: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2a6c060";
 }
 #endif // XP2 scaffold

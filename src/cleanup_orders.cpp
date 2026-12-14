@@ -226,6 +226,14 @@ void Retrain::Start(ops::Manager& manager, const ops::Node&, ops::StartData& dat
 // GameCore::Unit::Operations::ClearContamination
 // XP2 pending 0x2d99fd0
 c6::cleanup_orders::ClearContamination::~ClearContamination() {
+    /* XP2 assembly
+    0x2d99fd0: push   rbx
+    0x2d99fd1: mov    rbx,rdi
+    0x2d99fd4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2d99fd9: mov    rdi,rbx
+    0x2d99fdc: pop    rbx
+    0x2d99fdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d99fd0";
 }
 #endif // XP2 scaffold
@@ -234,6 +242,14 @@ c6::cleanup_orders::ClearContamination::~ClearContamination() {
 // GameCore::Unit::Operations::Retrain
 // XP2 pending 0x2dab340
 c6::cleanup_orders::Retrain::~Retrain() {
+    /* XP2 assembly
+    0x2dab340: push   rbx
+    0x2dab341: mov    rbx,rdi
+    0x2dab344: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dab349: mov    rdi,rbx
+    0x2dab34c: pop    rbx
+    0x2dab34d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dab340";
 }
 #endif // XP2 scaffold
@@ -242,14 +258,29 @@ c6::cleanup_orders::Retrain::~Retrain() {
 // GameEffects::Requirements::PlotHasFallout
 // XP2 pending 0x238d830
 c6::cleanup_orders::PlotHasFallout::~PlotHasFallout() {
+    /* XP2 assembly
+    0x238d830: push   rbx
+    0x238d831: mov    rbx,rdi
+    0x238d834: call   1f41440 <GameEffects::Requirements::PlotHasFallout::~PlotHasFallout()@plt>
+    0x238d839: mov    rdi,rbx
+    0x238d83c: pop    rbx
+    0x238d83d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238d830";
 }
 // XP2 pending 0x238d650
 const char * c6::cleanup_orders::PlotHasFallout::GetTypeName() {
+    /* XP2 assembly
+    0x238d650: lea    rax,[rip+0xb0fa4e]        # 2e9d0a5 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7975>
+    0x238d657: ret
+    */
     throw "TODO: reconstruct 0x238d650";
 }
 // XP2 pending 0x238d660
 void c6::cleanup_orders::PlotHasFallout::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238d660: ret
+    */
     throw "TODO: reconstruct 0x238d660";
 }
 #endif // XP2 scaffold

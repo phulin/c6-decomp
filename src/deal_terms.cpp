@@ -669,22 +669,111 @@ void Cities::SetPossibleTableItems(PossibleTable& row, Int viewer) const {
 // GameCore::Diplomacy::Deal::Item::Captive
 // XP2 pending 0x2c6dc50
 c6::deals::Captive::~Captive() {
+    /* XP2 assembly
+    0x2c6dc50: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
+    */
     throw "TODO: reconstruct 0x2c6dc50";
 }
 // XP2 pending 0x2c6dc60
 c6::deals::Captive::~Captive() {
+    /* XP2 assembly
+    0x2c6dc60: push   rbx
+    0x2c6dc61: mov    rbx,rdi
+    0x2c6dc64: call   1ebc2b0 <GameCore::Diplomacy::Deal::Item::Captive::~Captive()@plt>
+    0x2c6dc69: mov    rdi,rbx
+    0x2c6dc6c: pop    rbx
+    0x2c6dc6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c6dc60";
 }
 // XP2 pending 0x2c6e460
 const char * c6::deals::Captive::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c6e460: push   rbx
+    0x2c6e461: mov    rbx,rsi
+    0x2c6e464: test   rbx,rbx
+    0x2c6e467: je     2c6e481
+    0x2c6e469: mov    BYTE PTR [rbx],0x0
+    0x2c6e46c: lea    rax,[rip+0x30729c]        # 2f7570f <typeinfo name for GameCore::Diplomacy::Deal::Item::Agreements+0x9f>
+    0x2c6e473: mov    rdi,rbx
+    0x2c6e476: mov    rsi,rdx
+    0x2c6e479: mov    rdx,rax
+    0x2c6e47c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6e481: mov    rax,rbx
+    0x2c6e484: pop    rbx
+    0x2c6e485: ret
+    */
     throw "TODO: reconstruct 0x2c6e460";
 }
 // XP2 pending 0x2c6e390
 const char * c6::deals::Captive::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c6e390: push   rbp
+    0x2c6e391: push   r15
+    0x2c6e393: push   r14
+    0x2c6e395: push   r12
+    0x2c6e397: push   rbx
+    0x2c6e398: mov    r14,rdx
+    0x2c6e39b: mov    rbx,rsi
+    0x2c6e39e: mov    r15,rdi
+    0x2c6e3a1: test   rbx,rbx
+    0x2c6e3a4: je     2c6e435
+    0x2c6e3aa: mov    BYTE PTR [rbx],0x0
+    0x2c6e3ad: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2c6e3b2: mov    esi,DWORD PTR [r15+0x28]
+    0x2c6e3b6: mov    rdi,rax
+    0x2c6e3b9: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
+    0x2c6e3be: test   al,al
+    0x2c6e3c0: je     2c6e435
+    0x2c6e3c2: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2c6e3c7: mov    esi,DWORD PTR [r15+0x28]
+    0x2c6e3cb: mov    rdi,rax
+    0x2c6e3ce: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x2c6e3d3: mov    rdi,rax
+    0x2c6e3d6: call   1f9f390 <GameCore::Player::Instance::GetEspionage() const@plt>
+    0x2c6e3db: mov    rbp,rax
+    0x2c6e3de: mov    r12d,DWORD PTR [r15+0x2c]
+    0x2c6e3e2: mov    rdi,r15
+    0x2c6e3e5: call   1f28e20 <GameCore::Diplomacy::Deal::Item::Captive::GetCapturedSpyIndex() const@plt>
+    0x2c6e3ea: mov    rdi,rbp
+    0x2c6e3ed: mov    esi,r12d
+    0x2c6e3f0: mov    edx,eax
+    0x2c6e3f2: call   1e0aef0 <GameCore::Player::Espionage::GetCapturedSpy(GameCore::PlayerTypes, int) const@plt>
+    0x2c6e3f7: test   rax,rax
+    0x2c6e3fa: je     2c6e435
+    0x2c6e3fc: mov    ebp,DWORD PTR [rax+0x8]
+    0x2c6e3ff: cmp    ebp,0xffffffff
+    0x2c6e402: je     2c6e435
+    0x2c6e404: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2c6e409: mov    esi,DWORD PTR [r15+0x2c]
+    0x2c6e40d: mov    rdi,rax
+    0x2c6e410: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
+    0x2c6e415: mov    rdi,rax
+    0x2c6e418: call   1e82410 <GameCore::Player::Instance::GetNameManager() const@plt>
+    0x2c6e41d: mov    rdi,rax
+    0x2c6e420: mov    esi,ebp
+    0x2c6e422: call   1eb6920 <GameCore::Player::NameManager::GetCitizenNameFromIndex(int) const@plt>
+    0x2c6e427: mov    rdi,rbx
+    0x2c6e42a: mov    rsi,r14
+    0x2c6e42d: mov    rdx,rax
+    0x2c6e430: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6e435: mov    rax,rbx
+    0x2c6e438: pop    rbx
+    0x2c6e439: pop    r12
+    0x2c6e43b: pop    r14
+    0x2c6e43d: pop    r15
+    0x2c6e43f: pop    rbp
+    0x2c6e440: ret
+    */
     throw "TODO: reconstruct 0x2c6e390";
 }
 // XP2 pending 0x2c6e450
 const char * c6::deals::Captive::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c6e450: mov    rax,QWORD PTR [rdi]
+    0x2c6e453: mov    rax,QWORD PTR [rax+0x68]
+    0x2c6e457: jmp    rax
+    */
     throw "TODO: reconstruct 0x2c6e450";
 }
 #endif // XP2 scaffold
@@ -693,22 +782,222 @@ const char * c6::deals::Captive::GetValueTypeNameID(char * pszBuffer, size_t uiB
 // GameCore::Diplomacy::Deal::Item::Cities
 // XP2 pending 0x2c6e5c0
 c6::deals::Cities::~Cities() {
+    /* XP2 assembly
+    0x2c6e5c0: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
+    */
     throw "TODO: reconstruct 0x2c6e5c0";
 }
 // XP2 pending 0x2c6e5d0
 c6::deals::Cities::~Cities() {
+    /* XP2 assembly
+    0x2c6e5d0: push   rbx
+    0x2c6e5d1: mov    rbx,rdi
+    0x2c6e5d4: call   1f6bf40 <GameCore::Diplomacy::Deal::Item::Cities::~Cities()@plt>
+    0x2c6e5d9: mov    rdi,rbx
+    0x2c6e5dc: pop    rbx
+    0x2c6e5dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c6e5d0";
 }
 // XP2 pending 0x2c6e970
 const char * c6::deals::Cities::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c6e970: push   r15
+    0x2c6e972: push   r14
+    0x2c6e974: push   r12
+    0x2c6e976: push   rbx
+    0x2c6e977: push   rax
+    0x2c6e978: mov    r14,rdx
+    0x2c6e97b: mov    rbx,rsi
+    0x2c6e97e: mov    r15,rdi
+    0x2c6e981: test   rbx,rbx
+    0x2c6e984: je     2c6e9eb
+    0x2c6e986: mov    BYTE PTR [rbx],0x0
+    0x2c6e989: mov    rdi,r15
+    0x2c6e98c: call   1f52a80 <GameCore::Diplomacy::Deal::Item::Cities::GetCity() const@plt>
+    0x2c6e991: test   rax,rax
+    0x2c6e994: je     2c6e9d9
+    0x2c6e996: mov    rcx,QWORD PTR [rax]
+    0x2c6e999: mov    rdi,rax
+    0x2c6e99c: call   QWORD PTR [rcx+0x30]
+    0x2c6e99f: mov    r12,rax
+    0x2c6e9a2: mov    rax,QWORD PTR [r15]
+    0x2c6e9a5: mov    rdi,r15
+    0x2c6e9a8: call   QWORD PTR [rax+0x18]
+    0x2c6e9ab: cmp    eax,0x1
+    0x2c6e9ae: lea    rax,[rip+0x306da3]        # 2f75758 <typeinfo name for GameCore::Diplomacy::Deal::Item::Captive+0x28>
+    0x2c6e9b5: lea    r8,[rip+0x306da2]        # 2f7575e <typeinfo name for GameCore::Diplomacy::Deal::Item::Captive+0x2e>
+    0x2c6e9bc: cmove  r8,rax
+    0x2c6e9c0: lea    rdx,[rip+0x18c3a2]        # 2dfad69 <_fini+0xd95>
+    0x2c6e9c7: xor    eax,eax
+    0x2c6e9c9: mov    rdi,rbx
+    0x2c6e9cc: mov    rsi,r14
+    0x2c6e9cf: mov    rcx,r12
+    0x2c6e9d2: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2c6e9d7: jmp    2c6e9eb
+    0x2c6e9d9: lea    rdx,[rip+0x2e44a1]        # 2f52e81 <typeinfo name for GameCore::Game::Religion+0x1d1>
+    0x2c6e9e0: mov    rdi,rbx
+    0x2c6e9e3: mov    rsi,r14
+    0x2c6e9e6: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6e9eb: mov    rax,rbx
+    0x2c6e9ee: add    rsp,0x8
+    0x2c6e9f2: pop    rbx
+    0x2c6e9f3: pop    r12
+    0x2c6e9f5: pop    r14
+    0x2c6e9f7: pop    r15
+    0x2c6e9f9: ret
+    */
     throw "TODO: reconstruct 0x2c6e970";
 }
 // XP2 pending 0x2c6f800
 const char * c6::deals::Cities::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c6f800: push   rbx
+    0x2c6f801: mov    rbx,rsi
+    0x2c6f804: test   rbx,rbx
+    0x2c6f807: je     2c6f821
+    0x2c6f809: mov    BYTE PTR [rbx],0x0
+    0x2c6f80c: lea    rax,[rip+0x1bbd24]        # 2e2b537 <typeinfo name for GameCore::AI::InfluenceMap::UpdateInfluenceMap()::$_2+0x377>
+    0x2c6f813: mov    rdi,rbx
+    0x2c6f816: mov    rsi,rdx
+    0x2c6f819: mov    rdx,rax
+    0x2c6f81c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6f821: mov    rax,rbx
+    0x2c6f824: pop    rbx
+    0x2c6f825: ret
+    */
     throw "TODO: reconstruct 0x2c6f800";
 }
 // XP2 pending 0x2c6f830
 const char * c6::deals::Cities::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c6f830: push   r15
+    0x2c6f832: push   r14
+    0x2c6f834: push   rbx
+    0x2c6f835: sub    rsp,0x100
+    0x2c6f83c: mov    r14,rdx
+    0x2c6f83f: mov    r15,rsi
+    0x2c6f842: mov    rbx,rdi
+    0x2c6f845: test   r15,r15
+    0x2c6f848: je     2c6f9dc
+    0x2c6f84e: mov    BYTE PTR [r15],0x0
+    0x2c6f852: mov    rax,QWORD PTR [rbx]
+    0x2c6f855: mov    rdi,rbx
+    0x2c6f858: call   QWORD PTR [rax+0x18]
+    0x2c6f85b: test   eax,eax
+    0x2c6f85d: je     2c6f871
+    0x2c6f85f: mov    rax,QWORD PTR [rbx]
+    0x2c6f862: mov    rdi,rbx
+    0x2c6f865: call   QWORD PTR [rax+0x18]
+    0x2c6f868: cmp    eax,0x2
+    0x2c6f86b: jne    2c6f91a
+    0x2c6f871: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2c6f876: mov    esi,DWORD PTR [rbx+0x28]
+    0x2c6f879: mov    rdi,rax
+    0x2c6f87c: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
+    0x2c6f881: test   al,al
+    0x2c6f883: je     2c6f91a
+    0x2c6f889: mov    rdi,rbx
+    0x2c6f88c: call   1f52a80 <GameCore::Diplomacy::Deal::Item::Cities::GetCity() const@plt>
+    0x2c6f891: mov    rbx,rax
+    0x2c6f894: test   rbx,rbx
+    0x2c6f897: je     2c6f9dc
+    0x2c6f89d: mov    esi,0x1
+    0x2c6f8a2: mov    rdi,rbx
+    0x2c6f8a5: call   1e0fb90 <GameCore::City::Instance::IsOccupied(bool) const@plt>
+    0x2c6f8aa: test   al,al
+    0x2c6f8ac: je     2c6f9c5
+    0x2c6f8b2: mov    rdi,rsp
+    0x2c6f8b5: call   1eeb740 <Localization::String::String()@plt>
+    0x2c6f8ba: lea    rsi,[rip+0x305f2f]        # 2f757f0 <typeinfo name for GameCore::Diplomacy::Deal::Item::Captive+0xc0>
+    0x2c6f8c1: lea    rdi,[rsp+0x80]
+    0x2c6f8c9: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x2c6f8ce: mov    rdi,rsp
+    0x2c6f8d1: lea    rsi,[rsp+0x80]
+    0x2c6f8d9: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x2c6f8de: lea    rdi,[rsp+0x80]
+    0x2c6f8e6: call   1e2f960 <Localization::String::~String()@plt>
+    0x2c6f8eb: mov    rax,QWORD PTR [rbx]
+    0x2c6f8ee: mov    rdi,rbx
+    0x2c6f8f1: call   QWORD PTR [rax+0x30]
+    0x2c6f8f4: mov    rdi,rsp
+    0x2c6f8f7: mov    rsi,rax
+    0x2c6f8fa: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x2c6f8ff: mov    rdi,rsp
+    0x2c6f902: call   1e68110 <Localization::String::toUTF8()@plt>
+    0x2c6f907: mov    rdi,r15
+    0x2c6f90a: mov    rsi,r14
+    0x2c6f90d: mov    rdx,rax
+    0x2c6f910: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6f915: jmp    2c6f9bb
+    0x2c6f91a: mov    rax,QWORD PTR [rbx]
+    0x2c6f91d: mov    rdi,rbx
+    0x2c6f920: call   QWORD PTR [rax+0x18]
+    0x2c6f923: cmp    eax,0x1
+    0x2c6f926: jne    2c6f9dc
+    0x2c6f92c: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2c6f931: mov    esi,DWORD PTR [rbx+0x2c]
+    0x2c6f934: mov    rdi,rax
+    0x2c6f937: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
+    0x2c6f93c: test   al,al
+    0x2c6f93e: je     2c6f9dc
+    0x2c6f944: mov    rdi,rbx
+    0x2c6f947: call   1f52a80 <GameCore::Diplomacy::Deal::Item::Cities::GetCity() const@plt>
+    0x2c6f94c: mov    rbx,rax
+    0x2c6f94f: test   rbx,rbx
+    0x2c6f952: je     2c6f9dc
+    0x2c6f958: mov    rdi,rsp
+    0x2c6f95b: call   1eeb740 <Localization::String::String()@plt>
+    0x2c6f960: lea    rsi,[rip+0x305ecf]        # 2f75836 <typeinfo name for GameCore::Diplomacy::Deal::Item::Captive+0x106>
+    0x2c6f967: lea    rdi,[rsp+0x80]
+    0x2c6f96f: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x2c6f974: mov    rdi,rsp
+    0x2c6f977: lea    rsi,[rsp+0x80]
+    0x2c6f97f: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x2c6f984: lea    rdi,[rsp+0x80]
+    0x2c6f98c: call   1e2f960 <Localization::String::~String()@plt>
+    0x2c6f991: mov    rax,QWORD PTR [rbx]
+    0x2c6f994: mov    rdi,rbx
+    0x2c6f997: call   QWORD PTR [rax+0x30]
+    0x2c6f99a: mov    rdi,rsp
+    0x2c6f99d: mov    rsi,rax
+    0x2c6f9a0: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x2c6f9a5: mov    rdi,rsp
+    0x2c6f9a8: call   1e68110 <Localization::String::toUTF8()@plt>
+    0x2c6f9ad: mov    rdi,r15
+    0x2c6f9b0: mov    rsi,r14
+    0x2c6f9b3: mov    rdx,rax
+    0x2c6f9b6: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6f9bb: mov    rdi,rsp
+    0x2c6f9be: call   1e2f960 <Localization::String::~String()@plt>
+    0x2c6f9c3: jmp    2c6f9dc
+    0x2c6f9c5: mov    rax,QWORD PTR [rbx]
+    0x2c6f9c8: mov    rdi,rbx
+    0x2c6f9cb: call   QWORD PTR [rax+0x30]
+    0x2c6f9ce: mov    rdi,r15
+    0x2c6f9d1: mov    rsi,r14
+    0x2c6f9d4: mov    rdx,rax
+    0x2c6f9d7: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c6f9dc: mov    rax,r15
+    0x2c6f9df: add    rsp,0x100
+    0x2c6f9e6: pop    rbx
+    0x2c6f9e7: pop    r14
+    0x2c6f9e9: pop    r15
+    0x2c6f9eb: ret
+    0x2c6f9ec: jmp    2c6f9f0
+    0x2c6f9ee: jmp    2c6fa06
+    0x2c6f9f0: mov    rbx,rax
+    0x2c6f9f3: lea    rdi,[rsp+0x80]
+    0x2c6f9fb: call   1e2f960 <Localization::String::~String()@plt>
+    0x2c6fa00: jmp    2c6fa09
+    0x2c6fa02: jmp    2c6fa06
+    0x2c6fa04: jmp    2c6fa06
+    0x2c6fa06: mov    rbx,rax
+    0x2c6fa09: mov    rdi,rsp
+    0x2c6fa0c: call   1e2f960 <Localization::String::~String()@plt>
+    0x2c6fa11: mov    rdi,rbx
+    0x2c6fa14: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c6f830";
 }
 #endif // XP2 scaffold
@@ -717,18 +1006,69 @@ const char * c6::deals::Cities::GetValueTypeNameID(char * pszBuffer, size_t uiBu
 // GameCore::Diplomacy::Deal::Item::Favor
 // XP2 pending 0x2c70450
 c6::deals::Favor::~Favor() {
+    /* XP2 assembly
+    0x2c70450: push   rbx
+    0x2c70451: mov    rbx,rdi
+    0x2c70454: call   1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
+    0x2c70459: mov    rdi,rbx
+    0x2c7045c: pop    rbx
+    0x2c7045d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c70450";
 }
 // XP2 pending 0x2c70400
 const char * c6::deals::Favor::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c70400: push   rbx
+    0x2c70401: mov    rbx,rsi
+    0x2c70404: test   rbx,rbx
+    0x2c70407: je     2c70421
+    0x2c70409: mov    BYTE PTR [rbx],0x0
+    0x2c7040c: lea    rax,[rip+0x2f100f]        # 2f61422 <RecycledIDContainerVersion_Current+0xc2>
+    0x2c70413: mov    rdi,rbx
+    0x2c70416: mov    rsi,rdx
+    0x2c70419: mov    rdx,rax
+    0x2c7041c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c70421: mov    rax,rbx
+    0x2c70424: pop    rbx
+    0x2c70425: ret
+    */
     throw "TODO: reconstruct 0x2c70400";
 }
 // XP2 pending 0x2c702b0
 const char * c6::deals::Favor::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c702b0: push   rbx
+    0x2c702b1: mov    rbx,rsi
+    0x2c702b4: test   rbx,rbx
+    0x2c702b7: je     2c702ce
+    0x2c702b9: lea    rax,[rip+0x189df5]        # 2dfa0b5 <_fini+0xe1>
+    0x2c702c0: mov    rdi,rbx
+    0x2c702c3: mov    rsi,rdx
+    0x2c702c6: mov    rdx,rax
+    0x2c702c9: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c702ce: mov    rax,rbx
+    0x2c702d1: pop    rbx
+    0x2c702d2: ret
+    */
     throw "TODO: reconstruct 0x2c702b0";
 }
 // XP2 pending 0x2c702e0
 const char * c6::deals::Favor::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c702e0: push   rbx
+    0x2c702e1: mov    rbx,rsi
+    0x2c702e4: test   rbx,rbx
+    0x2c702e7: je     2c702fe
+    0x2c702e9: lea    rax,[rip+0x305656]        # 2f75946 <typeinfo name for GameCore::Diplomacy::Deal::Item::Cities+0xa6>
+    0x2c702f0: mov    rdi,rbx
+    0x2c702f3: mov    rsi,rdx
+    0x2c702f6: mov    rdx,rax
+    0x2c702f9: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c702fe: mov    rax,rbx
+    0x2c70301: pop    rbx
+    0x2c70302: ret
+    */
     throw "TODO: reconstruct 0x2c702e0";
 }
 #endif // XP2 scaffold
@@ -737,22 +1077,126 @@ const char * c6::deals::Favor::GetValueTypeNameID(char * pszBuffer, size_t uiBuf
 // GameCore::Diplomacy::Deal::Item::GreatWork
 // XP2 pending 0x2c71110
 c6::deals::GreatWork::~GreatWork() {
+    /* XP2 assembly
+    0x2c71110: jmp    1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
+    */
     throw "TODO: reconstruct 0x2c71110";
 }
 // XP2 pending 0x2c71120
 c6::deals::GreatWork::~GreatWork() {
+    /* XP2 assembly
+    0x2c71120: push   rbx
+    0x2c71121: mov    rbx,rdi
+    0x2c71124: call   1f37910 <GameCore::Diplomacy::Deal::Item::GreatWork::~GreatWork()@plt>
+    0x2c71129: mov    rdi,rbx
+    0x2c7112c: pop    rbx
+    0x2c7112d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c71120";
 }
 // XP2 pending 0x2c71c30
 const char * c6::deals::GreatWork::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c71c30: push   rbx
+    0x2c71c31: mov    rbx,rsi
+    0x2c71c34: test   rbx,rbx
+    0x2c71c37: je     2c71c51
+    0x2c71c39: mov    BYTE PTR [rbx],0x0
+    0x2c71c3c: lea    rax,[rip+0x303ed4]        # 2f75b17 <typeinfo name for GameCore::Diplomacy::Deal::Item::Gold+0xd7>
+    0x2c71c43: mov    rdi,rbx
+    0x2c71c46: mov    rsi,rdx
+    0x2c71c49: mov    rdx,rax
+    0x2c71c4c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c71c51: mov    rax,rbx
+    0x2c71c54: pop    rbx
+    0x2c71c55: ret
+    */
     throw "TODO: reconstruct 0x2c71c30";
 }
 // XP2 pending 0x2c71b40
 const char * c6::deals::GreatWork::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c71b40: push   r15
+    0x2c71b42: push   r14
+    0x2c71b44: push   r12
+    0x2c71b46: push   rbx
+    0x2c71b47: push   rax
+    0x2c71b48: mov    r14,rdx
+    0x2c71b4b: mov    rbx,rsi
+    0x2c71b4e: mov    r15,rdi
+    0x2c71b51: test   rbx,rbx
+    0x2c71b54: je     2c71ba2
+    0x2c71b56: mov    BYTE PTR [rbx],0x0
+    0x2c71b59: mov    rdi,r15
+    0x2c71b5c: call   1f083e0 <GameCore::Diplomacy::Deal::Item::GreatWork::GetGreatWorkIndex() const@plt>
+    0x2c71b61: cmp    eax,0xffffffff
+    0x2c71b64: je     2c71ba2
+    0x2c71b66: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
+    0x2c71b6b: mov    rdi,rax
+    0x2c71b6e: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
+    0x2c71b73: mov    r12,rax
+    0x2c71b76: mov    rdi,r15
+    0x2c71b79: call   1f083e0 <GameCore::Diplomacy::Deal::Item::GreatWork::GetGreatWorkIndex() const@plt>
+    0x2c71b7e: mov    rdi,r12
+    0x2c71b81: mov    esi,eax
+    0x2c71b83: call   1f3e2e0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x2c71b88: mov    edi,DWORD PTR [rax]
+    0x2c71b8a: call   1f872c0 <GameCore::Types::GetName(GameCore::GreatWorkTypes)@plt>
+    0x2c71b8f: test   rax,rax
+    0x2c71b92: je     2c71ba2
+    0x2c71b94: mov    rdi,rbx
+    0x2c71b97: mov    rsi,r14
+    0x2c71b9a: mov    rdx,rax
+    0x2c71b9d: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c71ba2: mov    rax,rbx
+    0x2c71ba5: add    rsp,0x8
+    0x2c71ba9: pop    rbx
+    0x2c71baa: pop    r12
+    0x2c71bac: pop    r14
+    0x2c71bae: pop    r15
+    0x2c71bb0: ret
+    */
     throw "TODO: reconstruct 0x2c71b40";
 }
 // XP2 pending 0x2c71bc0
 const char * c6::deals::GreatWork::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c71bc0: push   r15
+    0x2c71bc2: push   r14
+    0x2c71bc4: push   r12
+    0x2c71bc6: push   rbx
+    0x2c71bc7: push   rax
+    0x2c71bc8: mov    r14,rdx
+    0x2c71bcb: mov    rbx,rsi
+    0x2c71bce: mov    r15,rdi
+    0x2c71bd1: test   rbx,rbx
+    0x2c71bd4: je     2c71c15
+    0x2c71bd6: mov    BYTE PTR [rbx],0x0
+    0x2c71bd9: call   1f532a0 <GameCore::Game::Culture::Get()@plt>
+    0x2c71bde: mov    rdi,rax
+    0x2c71be1: call   1f70f10 <GameCore::Game::Culture::GetGreatWorks() const@plt>
+    0x2c71be6: mov    r12,rax
+    0x2c71be9: mov    rdi,r15
+    0x2c71bec: call   1f083e0 <GameCore::Diplomacy::Deal::Item::GreatWork::GetGreatWorkIndex() const@plt>
+    0x2c71bf1: mov    rdi,r12
+    0x2c71bf4: mov    esi,eax
+    0x2c71bf6: call   1f3e2e0 <eastl::vector<GameCore::Game::GreatWork, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x2c71bfb: mov    edi,DWORD PTR [rax]
+    0x2c71bfd: call   1ed9320 <GameCore::Types::GetDisplayName(GameCore::GreatWorkTypes)@plt>
+    0x2c71c02: test   rax,rax
+    0x2c71c05: je     2c71c15
+    0x2c71c07: mov    rdi,rbx
+    0x2c71c0a: mov    rsi,r14
+    0x2c71c0d: mov    rdx,rax
+    0x2c71c10: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c71c15: mov    rax,rbx
+    0x2c71c18: add    rsp,0x8
+    0x2c71c1c: pop    rbx
+    0x2c71c1d: pop    r12
+    0x2c71c1f: pop    r14
+    0x2c71c21: pop    r15
+    0x2c71c23: ret
+    */
     throw "TODO: reconstruct 0x2c71bc0";
 }
 #endif // XP2 scaffold

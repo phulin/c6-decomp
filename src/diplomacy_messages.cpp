@@ -2153,22 +2153,113 @@ void BindDiplomacy(Manager& queue, diplomacy::Manager& game, Processor& processo
 // GameCore::Diplomacy::Action::RenewAlliance
 // XP2 pending 0x290e8e0
 c6::diplomacy::RenewAlliance::~RenewAlliance() {
+    /* XP2 assembly
+    0x290e8e0: push   rbx
+    0x290e8e1: mov    rbx,rdi
+    0x290e8e4: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290e8e9: mov    rdi,rbx
+    0x290e8ec: pop    rbx
+    0x290e8ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290e8e0";
 }
 // XP2 pending 0x290e470
 void c6::diplomacy::RenewAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
+    /* XP2 assembly
+    0x290e470: push   r14
+    0x290e472: push   rbx
+    0x290e473: push   rax
+    0x290e474: mov    rbx,rsi
+    0x290e477: mov    r14,rdi
+    0x290e47a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
+    0x290e47f: mov    rax,QWORD PTR [rbx]
+    0x290e482: mov    rax,QWORD PTR [rax+0x88]
+    0x290e489: movzx  edx,BYTE PTR [r14+0x28]
+    0x290e48e: mov    esi,0xa653b30
+    0x290e493: mov    rdi,rbx
+    0x290e496: add    rsp,0x8
+    0x290e49a: pop    rbx
+    0x290e49b: pop    r14
+    0x290e49d: jmp    rax
+    */
     throw "TODO: reconstruct 0x290e470";
 }
 // XP2 pending 0x290e4a0
 void c6::diplomacy::RenewAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
+    /* XP2 assembly
+    0x290e4a0: push   r14
+    0x290e4a2: push   rbx
+    0x290e4a3: push   rax
+    0x290e4a4: mov    rbx,rsi
+    0x290e4a7: mov    r14,rdi
+    0x290e4aa: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
+    0x290e4af: mov    rax,QWORD PTR [rbx]
+    0x290e4b2: mov    esi,0xa653b30
+    0x290e4b7: mov    rdi,rbx
+    0x290e4ba: call   QWORD PTR [rax+0x60]
+    0x290e4bd: test   rax,rax
+    0x290e4c0: je     290e4ce
+    0x290e4c2: mov    rdi,rax
+    0x290e4c5: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    0x290e4ca: mov    BYTE PTR [r14+0x28],al
+    0x290e4ce: add    rsp,0x8
+    0x290e4d2: pop    rbx
+    0x290e4d3: pop    r14
+    0x290e4d5: ret
+    */
     throw "TODO: reconstruct 0x290e4a0";
 }
 // XP2 pending 0x290e770
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::RenewAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x290e770: push   rbp
+    0x290e771: push   r14
+    0x290e773: push   rbx
+    0x290e774: mov    ebp,edi
+    0x290e776: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x290e77b: mov    r14d,eax
+    0x290e77e: lea    rdx,[rip+0x620ab1]        # 2f2f236 <typeinfo name for GameCore::Diplomacy::Action::Instance+0x26>
+    0x290e785: mov    edi,0x30
+    0x290e78a: mov    ecx,0x80
+    0x290e78f: mov    r8d,0x33
+    0x290e795: xor    r9d,r9d
+    0x290e798: mov    esi,r14d
+    0x290e79b: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x290e7a0: mov    rbx,rax
+    0x290e7a3: mov    rdi,rbx
+    0x290e7a6: mov    esi,ebp
+    0x290e7a8: call   1f766c0 <GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290e7ad: mov    rax,rbx
+    0x290e7b0: pop    rbx
+    0x290e7b1: pop    r14
+    0x290e7b3: pop    rbp
+    0x290e7b4: ret
+    0x290e7b5: mov    rbp,rax
+    0x290e7b8: lea    rdx,[rip+0x620a77]        # 2f2f236 <typeinfo name for GameCore::Diplomacy::Action::Instance+0x26>
+    0x290e7bf: mov    ecx,0x80
+    0x290e7c4: mov    r8d,0x33
+    0x290e7ca: xor    r9d,r9d
+    0x290e7cd: mov    rdi,rbx
+    0x290e7d0: mov    esi,r14d
+    0x290e7d3: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x290e7d8: mov    rdi,rbp
+    0x290e7db: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x290e770";
 }
 // XP2 pending 0x290e450
 c6::diplomacy::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290e450: push   rbx
+    0x290e451: mov    rbx,rdi
+    0x290e454: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290e459: mov    rax,QWORD PTR [rip+0x12109c8]        # 3b1ee28 <vtable for GameCore::Diplomacy::Action::RenewAlliance+0x5b078>
+    0x290e460: add    rax,0x10
+    0x290e464: mov    QWORD PTR [rbx],rax
+    0x290e467: mov    BYTE PTR [rbx+0x28],0x0
+    0x290e46b: pop    rbx
+    0x290e46c: ret
+    */
     throw "TODO: reconstruct 0x290e450";
 }
 #endif // XP2 scaffold
@@ -2177,22 +2268,113 @@ c6::diplomacy::RenewAlliance::RenewAlliance(GameCore::Diplomacy::Action::Types::
 // GameCore::Diplomacy::Action::SetAllied
 // XP2 pending 0x290eae0
 c6::diplomacy::MakeAlliance::~MakeAlliance() {
+    /* XP2 assembly
+    0x290eae0: push   rbx
+    0x290eae1: mov    rbx,rdi
+    0x290eae4: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290eae9: mov    rdi,rbx
+    0x290eaec: pop    rbx
+    0x290eaed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290eae0";
 }
 // XP2 pending 0x290e920
 void c6::diplomacy::MakeAlliance::ToVariants(Data::TypedVariantMap & kMap) const {
+    /* XP2 assembly
+    0x290e920: push   r14
+    0x290e922: push   rbx
+    0x290e923: push   rax
+    0x290e924: mov    rbx,rsi
+    0x290e927: mov    r14,rdi
+    0x290e92a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
+    0x290e92f: mov    rax,QWORD PTR [rbx]
+    0x290e932: mov    rax,QWORD PTR [rax+0x88]
+    0x290e939: movzx  edx,BYTE PTR [r14+0x28]
+    0x290e93e: mov    esi,0xa653b30
+    0x290e943: mov    rdi,rbx
+    0x290e946: add    rsp,0x8
+    0x290e94a: pop    rbx
+    0x290e94b: pop    r14
+    0x290e94d: jmp    rax
+    */
     throw "TODO: reconstruct 0x290e920";
 }
 // XP2 pending 0x290e950
 void c6::diplomacy::MakeAlliance::FromVariants(const Data::TypedVariantMap & kMap) {
+    /* XP2 assembly
+    0x290e950: push   r14
+    0x290e952: push   rbx
+    0x290e953: push   rax
+    0x290e954: mov    rbx,rsi
+    0x290e957: mov    r14,rdi
+    0x290e95a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
+    0x290e95f: mov    rax,QWORD PTR [rbx]
+    0x290e962: mov    esi,0xa653b30
+    0x290e967: mov    rdi,rbx
+    0x290e96a: call   QWORD PTR [rax+0x60]
+    0x290e96d: test   rax,rax
+    0x290e970: je     290e97e
+    0x290e972: mov    rdi,rax
+    0x290e975: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    0x290e97a: mov    BYTE PTR [r14+0x28],al
+    0x290e97e: add    rsp,0x8
+    0x290e982: pop    rbx
+    0x290e983: pop    r14
+    0x290e985: ret
+    */
     throw "TODO: reconstruct 0x290e950";
 }
 // XP2 pending 0x290e9b0
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::MakeAlliance::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x290e9b0: push   rbp
+    0x290e9b1: push   r14
+    0x290e9b3: push   rbx
+    0x290e9b4: mov    ebp,edi
+    0x290e9b6: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x290e9bb: mov    r14d,eax
+    0x290e9be: lea    rdx,[rip+0x6208f7]        # 2f2f2bc <typeinfo name for GameCore::Diplomacy::Action::RenewAlliance+0x2c>
+    0x290e9c5: mov    edi,0x30
+    0x290e9ca: mov    ecx,0x63
+    0x290e9cf: mov    r8d,0x33
+    0x290e9d5: xor    r9d,r9d
+    0x290e9d8: mov    esi,r14d
+    0x290e9db: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x290e9e0: mov    rbx,rax
+    0x290e9e3: mov    rdi,rbx
+    0x290e9e6: mov    esi,ebp
+    0x290e9e8: call   1f3ba90 <GameCore::Diplomacy::Action::SetAllied::SetAllied(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290e9ed: mov    rax,rbx
+    0x290e9f0: pop    rbx
+    0x290e9f1: pop    r14
+    0x290e9f3: pop    rbp
+    0x290e9f4: ret
+    0x290e9f5: mov    rbp,rax
+    0x290e9f8: lea    rdx,[rip+0x6208bd]        # 2f2f2bc <typeinfo name for GameCore::Diplomacy::Action::RenewAlliance+0x2c>
+    0x290e9ff: mov    ecx,0x63
+    0x290ea04: mov    r8d,0x33
+    0x290ea0a: xor    r9d,r9d
+    0x290ea0d: mov    rdi,rbx
+    0x290ea10: mov    esi,r14d
+    0x290ea13: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x290ea18: mov    rdi,rbp
+    0x290ea1b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x290e9b0";
 }
 // XP2 pending 0x290e900
 c6::diplomacy::MakeAlliance::MakeAlliance(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290e900: push   rbx
+    0x290e901: mov    rbx,rdi
+    0x290e904: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290e909: mov    rax,QWORD PTR [rip+0x11ffde8]        # 3b0e6f8 <vtable for GameCore::Diplomacy::Action::SetAllied+0x4a8d8>
+    0x290e910: add    rax,0x10
+    0x290e914: mov    QWORD PTR [rbx],rax
+    0x290e917: mov    BYTE PTR [rbx+0x28],0x0
+    0x290e91b: pop    rbx
+    0x290e91c: ret
+    */
     throw "TODO: reconstruct 0x290e900";
 }
 #endif // XP2 scaffold
@@ -2201,14 +2383,67 @@ c6::diplomacy::MakeAlliance::MakeAlliance(GameCore::Diplomacy::Action::Types::Ty
 // GameCore::Diplomacy::Action::SetDelegation
 // XP2 pending 0x290efd0
 c6::diplomacy::Delegation::~Delegation() {
+    /* XP2 assembly
+    0x290efd0: push   rbx
+    0x290efd1: mov    rbx,rdi
+    0x290efd4: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290efd9: mov    rdi,rbx
+    0x290efdc: pop    rbx
+    0x290efdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290efd0";
 }
 // XP2 pending 0x290eea0
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::Delegation::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x290eea0: push   rbp
+    0x290eea1: push   r14
+    0x290eea3: push   rbx
+    0x290eea4: mov    ebp,edi
+    0x290eea6: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x290eeab: mov    r14d,eax
+    0x290eeae: lea    rdx,[rip+0x620492]        # 2f2f347 <typeinfo name for GameCore::Diplomacy::Action::SetAllied+0x27>
+    0x290eeb5: mov    edi,0x30
+    0x290eeba: mov    ecx,0x7c
+    0x290eebf: mov    r8d,0x33
+    0x290eec5: xor    r9d,r9d
+    0x290eec8: mov    esi,r14d
+    0x290eecb: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x290eed0: mov    rbx,rax
+    0x290eed3: mov    rdi,rbx
+    0x290eed6: mov    esi,ebp
+    0x290eed8: call   1e04610 <GameCore::Diplomacy::Action::SetDelegation::SetDelegation(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290eedd: mov    rax,rbx
+    0x290eee0: pop    rbx
+    0x290eee1: pop    r14
+    0x290eee3: pop    rbp
+    0x290eee4: ret
+    0x290eee5: mov    rbp,rax
+    0x290eee8: lea    rdx,[rip+0x620458]        # 2f2f347 <typeinfo name for GameCore::Diplomacy::Action::SetAllied+0x27>
+    0x290eeef: mov    ecx,0x7c
+    0x290eef4: mov    r8d,0x33
+    0x290eefa: xor    r9d,r9d
+    0x290eefd: mov    rdi,rbx
+    0x290ef00: mov    esi,r14d
+    0x290ef03: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x290ef08: mov    rdi,rbp
+    0x290ef0b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x290eea0";
 }
 // XP2 pending 0x290eb00
 c6::diplomacy::Delegation::Delegation(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290eb00: push   rbx
+    0x290eb01: mov    rbx,rdi
+    0x290eb04: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290eb09: mov    rax,QWORD PTR [rip+0x120ec88]        # 3b1d798 <vtable for GameCore::Diplomacy::Action::SetDelegation+0x59908>
+    0x290eb10: add    rax,0x10
+    0x290eb14: mov    QWORD PTR [rbx],rax
+    0x290eb17: mov    BYTE PTR [rbx+0x28],0x0
+    0x290eb1b: pop    rbx
+    0x290eb1c: ret
+    */
     throw "TODO: reconstruct 0x290eb00";
 }
 #endif // XP2 scaffold
@@ -2217,14 +2452,60 @@ c6::diplomacy::Delegation::Delegation(GameCore::Diplomacy::Action::Types::Type e
 // GameCore::Diplomacy::Action::SetDenounced
 // XP2 pending 0x290f390
 c6::diplomacy::SetDenounced::~SetDenounced() {
+    /* XP2 assembly
+    0x290f390: push   rbx
+    0x290f391: mov    rbx,rdi
+    0x290f394: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290f399: mov    rdi,rbx
+    0x290f39c: pop    rbx
+    0x290f39d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290f390";
 }
 // XP2 pending 0x290f010
 void c6::diplomacy::SetDenounced::ToVariants(Data::TypedVariantMap & kMap) const {
+    /* XP2 assembly
+    0x290f010: push   r14
+    0x290f012: push   rbx
+    0x290f013: push   rax
+    0x290f014: mov    rbx,rsi
+    0x290f017: mov    r14,rdi
+    0x290f01a: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
+    0x290f01f: mov    rax,QWORD PTR [rbx]
+    0x290f022: mov    rax,QWORD PTR [rax+0x88]
+    0x290f029: movzx  edx,BYTE PTR [r14+0x28]
+    0x290f02e: mov    esi,0xa653b30
+    0x290f033: mov    rdi,rbx
+    0x290f036: add    rsp,0x8
+    0x290f03a: pop    rbx
+    0x290f03b: pop    r14
+    0x290f03d: jmp    rax
+    */
     throw "TODO: reconstruct 0x290f010";
 }
 // XP2 pending 0x290f040
 void c6::diplomacy::SetDenounced::FromVariants(const Data::TypedVariantMap & kMap) {
+    /* XP2 assembly
+    0x290f040: push   r14
+    0x290f042: push   rbx
+    0x290f043: push   rax
+    0x290f044: mov    rbx,rsi
+    0x290f047: mov    r14,rdi
+    0x290f04a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
+    0x290f04f: mov    rax,QWORD PTR [rbx]
+    0x290f052: mov    esi,0xa653b30
+    0x290f057: mov    rdi,rbx
+    0x290f05a: call   QWORD PTR [rax+0x60]
+    0x290f05d: test   rax,rax
+    0x290f060: je     290f06e
+    0x290f062: mov    rdi,rax
+    0x290f065: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    0x290f06a: mov    BYTE PTR [r14+0x28],al
+    0x290f06e: add    rsp,0x8
+    0x290f072: pop    rbx
+    0x290f073: pop    r14
+    0x290f075: ret
+    */
     throw "TODO: reconstruct 0x290f040";
 }
 #endif // XP2 scaffold
@@ -2233,22 +2514,113 @@ void c6::diplomacy::SetDenounced::FromVariants(const Data::TypedVariantMap & kMa
 // GameCore::Diplomacy::Action::SetEmbassy
 // XP2 pending 0x290f7e0
 c6::diplomacy::Embassy::~Embassy() {
+    /* XP2 assembly
+    0x290f7e0: push   rbx
+    0x290f7e1: mov    rbx,rdi
+    0x290f7e4: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290f7e9: mov    rdi,rbx
+    0x290f7ec: pop    rbx
+    0x290f7ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290f7e0";
 }
 // XP2 pending 0x290f3d0
 void c6::diplomacy::Embassy::ToVariants(Data::TypedVariantMap & kMap) const {
+    /* XP2 assembly
+    0x290f3d0: push   r14
+    0x290f3d2: push   rbx
+    0x290f3d3: push   rax
+    0x290f3d4: mov    rbx,rsi
+    0x290f3d7: mov    r14,rdi
+    0x290f3da: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
+    0x290f3df: mov    rax,QWORD PTR [rbx]
+    0x290f3e2: mov    rax,QWORD PTR [rax+0x88]
+    0x290f3e9: movzx  edx,BYTE PTR [r14+0x28]
+    0x290f3ee: mov    esi,0xa653b30
+    0x290f3f3: mov    rdi,rbx
+    0x290f3f6: add    rsp,0x8
+    0x290f3fa: pop    rbx
+    0x290f3fb: pop    r14
+    0x290f3fd: jmp    rax
+    */
     throw "TODO: reconstruct 0x290f3d0";
 }
 // XP2 pending 0x290f400
 void c6::diplomacy::Embassy::FromVariants(const Data::TypedVariantMap & kMap) {
+    /* XP2 assembly
+    0x290f400: push   r14
+    0x290f402: push   rbx
+    0x290f403: push   rax
+    0x290f404: mov    rbx,rsi
+    0x290f407: mov    r14,rdi
+    0x290f40a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
+    0x290f40f: mov    rax,QWORD PTR [rbx]
+    0x290f412: mov    esi,0xa653b30
+    0x290f417: mov    rdi,rbx
+    0x290f41a: call   QWORD PTR [rax+0x60]
+    0x290f41d: test   rax,rax
+    0x290f420: je     290f42e
+    0x290f422: mov    rdi,rax
+    0x290f425: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    0x290f42a: mov    BYTE PTR [r14+0x28],al
+    0x290f42e: add    rsp,0x8
+    0x290f432: pop    rbx
+    0x290f433: pop    r14
+    0x290f435: ret
+    */
     throw "TODO: reconstruct 0x290f400";
 }
 // XP2 pending 0x290f6b0
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::Embassy::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x290f6b0: push   rbp
+    0x290f6b1: push   r14
+    0x290f6b3: push   rbx
+    0x290f6b4: mov    ebp,edi
+    0x290f6b6: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x290f6bb: mov    r14d,eax
+    0x290f6be: lea    rdx,[rip+0x61fda6]        # 2f2f46b <typeinfo name for GameCore::Diplomacy::Action::SetDenounced+0x2b>
+    0x290f6c5: mov    edi,0x30
+    0x290f6ca: mov    ecx,0x6f
+    0x290f6cf: mov    r8d,0x33
+    0x290f6d5: xor    r9d,r9d
+    0x290f6d8: mov    esi,r14d
+    0x290f6db: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x290f6e0: mov    rbx,rax
+    0x290f6e3: mov    rdi,rbx
+    0x290f6e6: mov    esi,ebp
+    0x290f6e8: call   1e3bcb0 <GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290f6ed: mov    rax,rbx
+    0x290f6f0: pop    rbx
+    0x290f6f1: pop    r14
+    0x290f6f3: pop    rbp
+    0x290f6f4: ret
+    0x290f6f5: mov    rbp,rax
+    0x290f6f8: lea    rdx,[rip+0x61fd6c]        # 2f2f46b <typeinfo name for GameCore::Diplomacy::Action::SetDenounced+0x2b>
+    0x290f6ff: mov    ecx,0x6f
+    0x290f704: mov    r8d,0x33
+    0x290f70a: xor    r9d,r9d
+    0x290f70d: mov    rdi,rbx
+    0x290f710: mov    esi,r14d
+    0x290f713: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x290f718: mov    rdi,rbp
+    0x290f71b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x290f6b0";
 }
 // XP2 pending 0x290f3b0
 c6::diplomacy::Embassy::Embassy(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290f3b0: push   rbx
+    0x290f3b1: mov    rbx,rdi
+    0x290f3b4: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290f3b9: mov    rax,QWORD PTR [rip+0x1209208]        # 3b185c8 <vtable for GameCore::Diplomacy::Action::SetEmbassy+0x54658>
+    0x290f3c0: add    rax,0x10
+    0x290f3c4: mov    QWORD PTR [rbx],rax
+    0x290f3c7: mov    BYTE PTR [rbx+0x28],0x0
+    0x290f3cb: pop    rbx
+    0x290f3cc: ret
+    */
     throw "TODO: reconstruct 0x290f3b0";
 }
 #endif // XP2 scaffold
@@ -2257,14 +2629,67 @@ c6::diplomacy::Embassy::Embassy(GameCore::Diplomacy::Action::Types::Type eType) 
 // GameCore::Diplomacy::Action::SetFriend
 // XP2 pending 0x290fc90
 c6::diplomacy::DeclareFriend::~DeclareFriend() {
+    /* XP2 assembly
+    0x290fc90: push   rbx
+    0x290fc91: mov    rbx,rdi
+    0x290fc94: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x290fc99: mov    rdi,rbx
+    0x290fc9c: pop    rbx
+    0x290fc9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x290fc90";
 }
 // XP2 pending 0x290fb30
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::DeclareFriend::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x290fb30: push   rbp
+    0x290fb31: push   r14
+    0x290fb33: push   rbx
+    0x290fb34: mov    ebp,edi
+    0x290fb36: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x290fb3b: mov    r14d,eax
+    0x290fb3e: lea    rdx,[rip+0x61f9b4]        # 2f2f4f9 <typeinfo name for GameCore::Diplomacy::Action::SetEmbassy+0x29>
+    0x290fb45: mov    edi,0x30
+    0x290fb4a: mov    ecx,0x76
+    0x290fb4f: mov    r8d,0x33
+    0x290fb55: xor    r9d,r9d
+    0x290fb58: mov    esi,r14d
+    0x290fb5b: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x290fb60: mov    rbx,rax
+    0x290fb63: mov    rdi,rbx
+    0x290fb66: mov    esi,ebp
+    0x290fb68: call   1f1d180 <GameCore::Diplomacy::Action::SetFriend::SetFriend(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290fb6d: mov    rax,rbx
+    0x290fb70: pop    rbx
+    0x290fb71: pop    r14
+    0x290fb73: pop    rbp
+    0x290fb74: ret
+    0x290fb75: mov    rbp,rax
+    0x290fb78: lea    rdx,[rip+0x61f97a]        # 2f2f4f9 <typeinfo name for GameCore::Diplomacy::Action::SetEmbassy+0x29>
+    0x290fb7f: mov    ecx,0x76
+    0x290fb84: mov    r8d,0x33
+    0x290fb8a: xor    r9d,r9d
+    0x290fb8d: mov    rdi,rbx
+    0x290fb90: mov    esi,r14d
+    0x290fb93: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x290fb98: mov    rdi,rbp
+    0x290fb9b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x290fb30";
 }
 // XP2 pending 0x290f800
 c6::diplomacy::DeclareFriend::DeclareFriend(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290f800: push   rbx
+    0x290f801: mov    rbx,rdi
+    0x290f804: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290f809: mov    rax,QWORD PTR [rip+0x11facb0]        # 3b0a4c0 <vtable for GameCore::Diplomacy::Action::SetFriend+0x464e0>
+    0x290f810: add    rax,0x10
+    0x290f814: mov    QWORD PTR [rbx],rax
+    0x290f817: mov    WORD PTR [rbx+0x28],0x0
+    0x290f81d: pop    rbx
+    0x290f81e: ret
+    */
     throw "TODO: reconstruct 0x290f800";
 }
 #endif // XP2 scaffold
@@ -2273,22 +2698,113 @@ c6::diplomacy::DeclareFriend::DeclareFriend(GameCore::Diplomacy::Action::Types::
 // GameCore::Diplomacy::Action::SetOpenBorders
 // XP2 pending 0x2910130
 c6::diplomacy::OpenBorders::~OpenBorders() {
+    /* XP2 assembly
+    0x2910130: push   rbx
+    0x2910131: mov    rbx,rdi
+    0x2910134: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x2910139: mov    rdi,rbx
+    0x291013c: pop    rbx
+    0x291013d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2910130";
 }
 // XP2 pending 0x290fcd0
 void c6::diplomacy::OpenBorders::ToVariants(Data::TypedVariantMap & kMap) const {
+    /* XP2 assembly
+    0x290fcd0: push   r14
+    0x290fcd2: push   rbx
+    0x290fcd3: push   rax
+    0x290fcd4: mov    rbx,rsi
+    0x290fcd7: mov    r14,rdi
+    0x290fcda: call   1e718b0 <GameCore::Diplomacy::Action::Instance::ToVariants(Data::TypedVariantMap&) const@plt>
+    0x290fcdf: mov    rax,QWORD PTR [rbx]
+    0x290fce2: mov    rax,QWORD PTR [rax+0x88]
+    0x290fce9: movzx  edx,BYTE PTR [r14+0x28]
+    0x290fcee: mov    esi,0xa653b30
+    0x290fcf3: mov    rdi,rbx
+    0x290fcf6: add    rsp,0x8
+    0x290fcfa: pop    rbx
+    0x290fcfb: pop    r14
+    0x290fcfd: jmp    rax
+    */
     throw "TODO: reconstruct 0x290fcd0";
 }
 // XP2 pending 0x290fd00
 void c6::diplomacy::OpenBorders::FromVariants(const Data::TypedVariantMap & kMap) {
+    /* XP2 assembly
+    0x290fd00: push   r14
+    0x290fd02: push   rbx
+    0x290fd03: push   rax
+    0x290fd04: mov    rbx,rsi
+    0x290fd07: mov    r14,rdi
+    0x290fd0a: call   1e02290 <GameCore::Diplomacy::Action::Instance::FromVariants(Data::TypedVariantMap const&)@plt>
+    0x290fd0f: mov    rax,QWORD PTR [rbx]
+    0x290fd12: mov    esi,0xa653b30
+    0x290fd17: mov    rdi,rbx
+    0x290fd1a: call   QWORD PTR [rax+0x60]
+    0x290fd1d: test   rax,rax
+    0x290fd20: je     290fd2e
+    0x290fd22: mov    rdi,rax
+    0x290fd25: call   1ed1610 <Data::TypedVariant::operator bool() const@plt>
+    0x290fd2a: mov    BYTE PTR [r14+0x28],al
+    0x290fd2e: add    rsp,0x8
+    0x290fd32: pop    rbx
+    0x290fd33: pop    r14
+    0x290fd35: ret
+    */
     throw "TODO: reconstruct 0x290fd00";
 }
 // XP2 pending 0x2910000
 GameCore::Diplomacy::Action::Instance * c6::diplomacy::OpenBorders::Create(GameCore::Diplomacy::Action::Types::Type eStatementTypeID) {
+    /* XP2 assembly
+    0x2910000: push   rbp
+    0x2910001: push   r14
+    0x2910003: push   rbx
+    0x2910004: mov    ebp,edi
+    0x2910006: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x291000b: mov    r14d,eax
+    0x291000e: lea    rdx,[rip+0x61f582]        # 2f2f597 <typeinfo name for GameCore::Diplomacy::Action::SetFriend+0x27>
+    0x2910015: mov    edi,0x30
+    0x291001a: mov    ecx,0x79
+    0x291001f: mov    r8d,0x33
+    0x2910025: xor    r9d,r9d
+    0x2910028: mov    esi,r14d
+    0x291002b: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2910030: mov    rbx,rax
+    0x2910033: mov    rdi,rbx
+    0x2910036: mov    esi,ebp
+    0x2910038: call   1ee2940 <GameCore::Diplomacy::Action::SetOpenBorders::SetOpenBorders(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x291003d: mov    rax,rbx
+    0x2910040: pop    rbx
+    0x2910041: pop    r14
+    0x2910043: pop    rbp
+    0x2910044: ret
+    0x2910045: mov    rbp,rax
+    0x2910048: lea    rdx,[rip+0x61f548]        # 2f2f597 <typeinfo name for GameCore::Diplomacy::Action::SetFriend+0x27>
+    0x291004f: mov    ecx,0x79
+    0x2910054: mov    r8d,0x33
+    0x291005a: xor    r9d,r9d
+    0x291005d: mov    rdi,rbx
+    0x2910060: mov    esi,r14d
+    0x2910063: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x2910068: mov    rdi,rbp
+    0x291006b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2910000";
 }
 // XP2 pending 0x290fcb0
 c6::diplomacy::OpenBorders::OpenBorders(GameCore::Diplomacy::Action::Types::Type eType) {
+    /* XP2 assembly
+    0x290fcb0: push   rbx
+    0x290fcb1: mov    rbx,rdi
+    0x290fcb4: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
+    0x290fcb9: mov    rax,QWORD PTR [rip+0x1211fc8]        # 3b21c88 <vtable for GameCore::Diplomacy::Action::SetOpenBorders+0x5dc38>
+    0x290fcc0: add    rax,0x10
+    0x290fcc4: mov    QWORD PTR [rbx],rax
+    0x290fcc7: mov    BYTE PTR [rbx+0x28],0x0
+    0x290fccb: pop    rbx
+    0x290fccc: ret
+    */
     throw "TODO: reconstruct 0x290fcb0";
 }
 #endif // XP2 scaffold
@@ -2297,6 +2813,14 @@ c6::diplomacy::OpenBorders::OpenBorders(GameCore::Diplomacy::Action::Types::Type
 // GameCore::Diplomacy::Action::SetPromise
 // XP2 pending 0x2910580
 c6::diplomacy::SetPromise::~SetPromise() {
+    /* XP2 assembly
+    0x2910580: push   rbx
+    0x2910581: mov    rbx,rdi
+    0x2910584: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    0x2910589: mov    rdi,rbx
+    0x291058c: pop    rbx
+    0x291058d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2910580";
 }
 #endif // XP2 scaffold
@@ -2305,10 +2829,30 @@ c6::diplomacy::SetPromise::~SetPromise() {
 // GameCore::Diplomacy::Action::StatementResult
 // XP2 pending 0x29110c0
 c6::diplomacy::StatementResult::~StatementResult() {
+    /* XP2 assembly
+    0x29110c0: push   rbx
+    0x29110c1: mov    rbx,rdi
+    0x29110c4: mov    rax,QWORD PTR [rip+0x1203fed]        # 3b150b8 <vtable for GameCore::Diplomacy::Action::StatementResult+0x50f18>
+    0x29110cb: add    rax,0x10
+    0x29110cf: mov    QWORD PTR [rbx],rax
+    0x29110d2: lea    rdi,[rbx+0x28]
+    0x29110d6: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
+    0x29110db: mov    rdi,rbx
+    0x29110de: pop    rbx
+    0x29110df: jmp    1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
+    */
     throw "TODO: reconstruct 0x29110c0";
 }
 // XP2 pending 0x29110f0
 c6::diplomacy::StatementResult::~StatementResult() {
+    /* XP2 assembly
+    0x29110f0: push   rbx
+    0x29110f1: mov    rbx,rdi
+    0x29110f4: call   1e2d000 <GameCore::Diplomacy::Action::StatementResult::~StatementResult()@plt>
+    0x29110f9: mov    rdi,rbx
+    0x29110fc: pop    rbx
+    0x29110fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29110f0";
 }
 #endif // XP2 scaffold
@@ -2317,10 +2861,28 @@ c6::diplomacy::StatementResult::~StatementResult() {
 // GameCore::Diplomacy::Statement::DeclareFriend
 // XP2 pending 0x2918e60
 c6::diplomacy::DeclareFriend::~DeclareFriend() {
+    /* XP2 assembly
+    0x2918e60: push   rbx
+    0x2918e61: mov    rbx,rdi
+    0x2918e64: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x2918e69: mov    rdi,rbx
+    0x2918e6c: pop    rbx
+    0x2918e6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2918e60";
 }
 // XP2 pending 0x2918ca0
 bool c6::diplomacy::DeclareFriend::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x2918ca0: mov    r8,rdx
+    0x2918ca3: mov    rcx,rsi
+    0x2918ca6: mov    rdx,QWORD PTR [rdi]
+    0x2918ca9: mov    rax,QWORD PTR [rdx+0x68]
+    0x2918cad: lea    rsi,[rip+0x61689b]        # 2f2f54f <typeinfo name for GameCore::Diplomacy::Action::SetEmbassy+0x7f>
+    0x2918cb4: mov    rdx,rcx
+    0x2918cb7: mov    rcx,r8
+    0x2918cba: jmp    rax
+    */
     throw "TODO: reconstruct 0x2918ca0";
 }
 #endif // XP2 scaffold
@@ -2329,10 +2891,28 @@ bool c6::diplomacy::DeclareFriend::GetNotificationText(Localization::String & kM
 // GameCore::Diplomacy::Statement::Defeat
 // XP2 pending 0x29194c0
 c6::diplomacy::Defeat::~Defeat() {
+    /* XP2 assembly
+    0x29194c0: push   rbx
+    0x29194c1: mov    rbx,rdi
+    0x29194c4: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x29194c9: mov    rdi,rbx
+    0x29194cc: pop    rbx
+    0x29194cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29194c0";
 }
 // XP2 pending 0x2919330
 bool c6::diplomacy::Defeat::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x2919330: mov    r8,rdx
+    0x2919333: mov    rcx,rsi
+    0x2919336: mov    rdx,QWORD PTR [rdi]
+    0x2919339: mov    rax,QWORD PTR [rdx+0x68]
+    0x291933d: lea    rsi,[rip+0x582ea8]        # 2e9c1ec <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x6abc>
+    0x2919344: mov    rdx,rcx
+    0x2919347: mov    rcx,r8
+    0x291934a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2919330";
 }
 #endif // XP2 scaffold
@@ -2341,10 +2921,28 @@ bool c6::diplomacy::Defeat::GetNotificationText(Localization::String & kMessage,
 // GameCore::Diplomacy::Statement::Delegation
 // XP2 pending 0x2919700
 c6::diplomacy::Delegation::~Delegation() {
+    /* XP2 assembly
+    0x2919700: push   rbx
+    0x2919701: mov    rbx,rdi
+    0x2919704: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x2919709: mov    rdi,rbx
+    0x291970c: pop    rbx
+    0x291970d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2919700";
 }
 // XP2 pending 0x2919570
 bool c6::diplomacy::Delegation::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x2919570: mov    r8,rdx
+    0x2919573: mov    rcx,rsi
+    0x2919576: mov    rdx,QWORD PTR [rdi]
+    0x2919579: mov    rax,QWORD PTR [rdx+0x68]
+    0x291957d: lea    rsi,[rip+0x616c33]        # 2f301b7 <typeinfo name for GameCore::Diplomacy::Statement::Defeat+0x27>
+    0x2919584: mov    rdx,rcx
+    0x2919587: mov    rcx,r8
+    0x291958a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2919570";
 }
 #endif // XP2 scaffold
@@ -2353,10 +2951,28 @@ bool c6::diplomacy::Delegation::GetNotificationText(Localization::String & kMess
 // GameCore::Diplomacy::Statement::Denounce
 // XP2 pending 0x29199c0
 c6::diplomacy::Denounce::~Denounce() {
+    /* XP2 assembly
+    0x29199c0: push   rbx
+    0x29199c1: mov    rbx,rdi
+    0x29199c4: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x29199c9: mov    rdi,rbx
+    0x29199cc: pop    rbx
+    0x29199cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29199c0";
 }
 // XP2 pending 0x2919820
 bool c6::diplomacy::Denounce::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x2919820: mov    r8,rdx
+    0x2919823: mov    rcx,rsi
+    0x2919826: mov    rdx,QWORD PTR [rdi]
+    0x2919829: mov    rax,QWORD PTR [rdx+0x68]
+    0x291982d: lea    rsi,[rip+0x616c94]        # 2f304c8 <typeinfo name for GameCore::Diplomacy::Statement::FirstMeeting+0x98>
+    0x2919834: mov    rdx,rcx
+    0x2919837: mov    rcx,r8
+    0x291983a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2919820";
 }
 #endif // XP2 scaffold
@@ -2365,10 +2981,28 @@ bool c6::diplomacy::Denounce::GetNotificationText(Localization::String & kMessag
 // GameCore::Diplomacy::Statement::Embassy
 // XP2 pending 0x2919c00
 c6::diplomacy::Embassy::~Embassy() {
+    /* XP2 assembly
+    0x2919c00: push   rbx
+    0x2919c01: mov    rbx,rdi
+    0x2919c04: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x2919c09: mov    rdi,rbx
+    0x2919c0c: pop    rbx
+    0x2919c0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2919c00";
 }
 // XP2 pending 0x2919a70
 bool c6::diplomacy::Embassy::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x2919a70: mov    r8,rdx
+    0x2919a73: mov    rcx,rsi
+    0x2919a76: mov    rdx,QWORD PTR [rdi]
+    0x2919a79: mov    rax,QWORD PTR [rdx+0x68]
+    0x2919a7d: lea    rsi,[rip+0x625edb]        # 2f3f95f <typeinfo name for GameCore::Game::Gossip::Occurrence+0x2df>
+    0x2919a84: mov    rdx,rcx
+    0x2919a87: mov    rcx,r8
+    0x2919a8a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2919a70";
 }
 #endif // XP2 scaffold
@@ -2377,10 +3011,71 @@ bool c6::diplomacy::Embassy::GetNotificationText(Localization::String & kMessage
 // GameCore::Diplomacy::Statement::FirstMeeting
 // XP2 pending 0x291a3a0
 c6::diplomacy::MeetingStatement::~MeetingStatement() {
+    /* XP2 assembly
+    0x291a3a0: push   rbx
+    0x291a3a1: mov    rbx,rdi
+    0x291a3a4: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x291a3a9: mov    rdi,rbx
+    0x291a3ac: pop    rbx
+    0x291a3ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291a3a0";
 }
 // XP2 pending 0x291a180
 bool c6::diplomacy::MeetingStatement::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291a180: push   r15
+    0x291a182: push   r14
+    0x291a184: push   r12
+    0x291a186: push   rbx
+    0x291a187: sub    rsp,0x88
+    0x291a18e: mov    r15,rdx
+    0x291a191: mov    rbx,rsi
+    0x291a194: mov    r14,rdi
+    0x291a197: lea    rsi,[rip+0x6161ca]        # 2f30368 <typeinfo name for GameCore::Diplomacy::Statement::Embassy+0x28>
+    0x291a19e: lea    r12,[rsp+0x8]
+    0x291a1a3: mov    rdi,r12
+    0x291a1a6: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x291a1ab: mov    rdi,rbx
+    0x291a1ae: mov    rsi,r12
+    0x291a1b1: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x291a1b6: lea    rdi,[rsp+0x8]
+    0x291a1bb: call   1e2f960 <Localization::String::~String()@plt>
+    0x291a1c0: lea    rsi,[rip+0x6161d7]        # 2f3039e <typeinfo name for GameCore::Diplomacy::Statement::Embassy+0x5e>
+    0x291a1c7: lea    rbx,[rsp+0x8]
+    0x291a1cc: mov    rdi,rbx
+    0x291a1cf: call   1efe2d0 <Localization::Lookup(char const*)@plt>
+    0x291a1d4: mov    rdi,r15
+    0x291a1d7: mov    rsi,rbx
+    0x291a1da: call   1fb7c20 <Localization::String::operator=(Localization::String const&)@plt>
+    0x291a1df: lea    rdi,[rsp+0x8]
+    0x291a1e4: call   1e2f960 <Localization::String::~String()@plt>
+    0x291a1e9: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
+    0x291a1ee: mov    rbx,rax
+    0x291a1f1: mov    rdi,r14
+    0x291a1f4: call   1f70bb0 <GameCore::Diplomacy::Statement::Instance::GetFromPlayer() const@plt>
+    0x291a1f9: mov    rdi,rbx
+    0x291a1fc: mov    esi,eax
+    0x291a1fe: call   1f72ff0 <GameCore::Configuration::Game::Instance::GetPlayerConfiguration(unsigned int) const@plt>
+    0x291a203: mov    rdi,rax
+    0x291a206: call   1fb9280 <GameCore::Configuration::Player::Instance::GetCivilizationDescription() const@plt>
+    0x291a20b: mov    rdi,r15
+    0x291a20e: mov    rsi,rax
+    0x291a211: call   1f2b3e0 <Localization::String& operator<< <char const*>(Localization::String&, char const*)@plt>
+    0x291a216: mov    al,0x1
+    0x291a218: add    rsp,0x88
+    0x291a21f: pop    rbx
+    0x291a220: pop    r12
+    0x291a222: pop    r14
+    0x291a224: pop    r15
+    0x291a226: ret
+    0x291a227: jmp    291a229
+    0x291a229: mov    rbx,rax
+    0x291a22c: lea    rdi,[rsp+0x8]
+    0x291a231: call   1e2f960 <Localization::String::~String()@plt>
+    0x291a236: mov    rdi,rbx
+    0x291a239: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x291a180";
 }
 #endif // XP2 scaffold
@@ -2389,10 +3084,22 @@ bool c6::diplomacy::MeetingStatement::GetNotificationText(Localization::String &
 // GameCore::Diplomacy::Statement::Greeting
 // XP2 pending 0x291a6d0
 c6::diplomacy::Greeting::~Greeting() {
+    /* XP2 assembly
+    0x291a6d0: push   rbx
+    0x291a6d1: mov    rbx,rdi
+    0x291a6d4: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x291a6d9: mov    rdi,rbx
+    0x291a6dc: pop    rbx
+    0x291a6dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291a6d0";
 }
 // XP2 pending 0x291a5c0
 bool c6::diplomacy::Greeting::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291a5c0: xor    eax,eax
+    0x291a5c2: ret
+    */
     throw "TODO: reconstruct 0x291a5c0";
 }
 #endif // XP2 scaffold
@@ -2401,10 +3108,28 @@ bool c6::diplomacy::Greeting::GetNotificationText(Localization::String & kMessag
 // GameCore::Diplomacy::Statement::MakeAlliance
 // XP2 pending 0x291a910
 c6::diplomacy::MakeAlliance::~MakeAlliance() {
+    /* XP2 assembly
+    0x291a910: push   rbx
+    0x291a911: mov    rbx,rdi
+    0x291a914: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x291a919: mov    rdi,rbx
+    0x291a91c: pop    rbx
+    0x291a91d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291a910";
 }
 // XP2 pending 0x291a780
 bool c6::diplomacy::MakeAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291a780: mov    r8,rdx
+    0x291a783: mov    rcx,rsi
+    0x291a786: mov    rdx,QWORD PTR [rdi]
+    0x291a789: mov    rax,QWORD PTR [rdx+0x68]
+    0x291a78d: lea    rsi,[rip+0x615dd5]        # 2f30569 <typeinfo name for GameCore::Diplomacy::Statement::Greeting+0x29>
+    0x291a794: mov    rdx,rcx
+    0x291a797: mov    rcx,r8
+    0x291a79a: jmp    rax
+    */
     throw "TODO: reconstruct 0x291a780";
 }
 #endif // XP2 scaffold
@@ -2413,10 +3138,28 @@ bool c6::diplomacy::MakeAlliance::GetNotificationText(Localization::String & kMe
 // GameCore::Diplomacy::Statement::OpenBorders
 // XP2 pending 0x291b8e0
 c6::diplomacy::OpenBorders::~OpenBorders() {
+    /* XP2 assembly
+    0x291b8e0: push   rbx
+    0x291b8e1: mov    rbx,rdi
+    0x291b8e4: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x291b8e9: mov    rdi,rbx
+    0x291b8ec: pop    rbx
+    0x291b8ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291b8e0";
 }
 // XP2 pending 0x291b750
 bool c6::diplomacy::OpenBorders::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291b750: mov    r8,rdx
+    0x291b753: mov    rcx,rsi
+    0x291b756: mov    rdx,QWORD PTR [rdi]
+    0x291b759: mov    rax,QWORD PTR [rdx+0x68]
+    0x291b75d: lea    rsi,[rip+0x614d50]        # 2f304b4 <typeinfo name for GameCore::Diplomacy::Statement::FirstMeeting+0x84>
+    0x291b764: mov    rdx,rcx
+    0x291b767: mov    rcx,r8
+    0x291b76a: jmp    rax
+    */
     throw "TODO: reconstruct 0x291b750";
 }
 #endif // XP2 scaffold
@@ -2425,10 +3168,28 @@ bool c6::diplomacy::OpenBorders::GetNotificationText(Localization::String & kMes
 // GameCore::Diplomacy::Statement::RenewAlliance
 // XP2 pending 0x291c020
 c6::diplomacy::RenewAlliance::~RenewAlliance() {
+    /* XP2 assembly
+    0x291c020: push   rbx
+    0x291c021: mov    rbx,rdi
+    0x291c024: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
+    0x291c029: mov    rdi,rbx
+    0x291c02c: pop    rbx
+    0x291c02d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291c020";
 }
 // XP2 pending 0x291be90
 bool c6::diplomacy::RenewAlliance::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291be90: mov    r8,rdx
+    0x291be93: mov    rcx,rsi
+    0x291be96: mov    rdx,QWORD PTR [rdi]
+    0x291be99: mov    rax,QWORD PTR [rdx+0x68]
+    0x291be9d: lea    rsi,[rip+0x614634]        # 2f304d8 <typeinfo name for GameCore::Diplomacy::Statement::FirstMeeting+0xa8>
+    0x291bea4: mov    rdx,rcx
+    0x291bea7: mov    rcx,r8
+    0x291beaa: jmp    rax
+    */
     throw "TODO: reconstruct 0x291be90";
 }
 #endif // XP2 scaffold
@@ -2437,10 +3198,22 @@ bool c6::diplomacy::RenewAlliance::GetNotificationText(Localization::String & kM
 // GameCore::Diplomacy::Statement::Response
 // XP2 pending 0x291c1e0
 c6::diplomacy::GenericResponse::~GenericResponse() {
+    /* XP2 assembly
+    0x291c1e0: push   rbx
+    0x291c1e1: mov    rbx,rdi
+    0x291c1e4: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x291c1e9: mov    rdi,rbx
+    0x291c1ec: pop    rbx
+    0x291c1ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291c1e0";
 }
 // XP2 pending 0x291c0a0
 bool c6::diplomacy::GenericResponse::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291c0a0: xor    eax,eax
+    0x291c0a2: ret
+    */
     throw "TODO: reconstruct 0x291c0a0";
 }
 #endif // XP2 scaffold
@@ -2449,10 +3222,83 @@ bool c6::diplomacy::GenericResponse::GetNotificationText(Localization::String & 
 // GameCore::Diplomacy::Statement::Warning
 // XP2 pending 0x291cb10
 c6::diplomacy::Warning::~Warning() {
+    /* XP2 assembly
+    0x291cb10: push   rbx
+    0x291cb11: mov    rbx,rdi
+    0x291cb14: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
+    0x291cb19: mov    rdi,rbx
+    0x291cb1c: pop    rbx
+    0x291cb1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x291cb10";
 }
 // XP2 pending 0x291c7d0
 bool c6::diplomacy::Warning::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
+    /* XP2 assembly
+    0x291c7d0: push   r15
+    0x291c7d2: push   r14
+    0x291c7d4: push   rbx
+    0x291c7d5: mov    r14,rdx
+    0x291c7d8: mov    r15,rsi
+    0x291c7db: mov    rbx,rdi
+    0x291c7de: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c7e3: cmp    eax,0xbdc2fdab
+    0x291c7e8: je     291c853
+    0x291c7ea: mov    rdi,rbx
+    0x291c7ed: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c7f2: cmp    eax,0xfd477c47
+    0x291c7f7: je     291c853
+    0x291c7f9: mov    rdi,rbx
+    0x291c7fc: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c801: cmp    eax,0x20592d83
+    0x291c806: je     291c853
+    0x291c808: mov    rdi,rbx
+    0x291c80b: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c810: cmp    eax,0x9ba93cc2
+    0x291c815: je     291c853
+    0x291c817: mov    rdi,rbx
+    0x291c81a: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c81f: cmp    eax,0x7e1dc89c
+    0x291c824: je     291c853
+    0x291c826: mov    rdi,rbx
+    0x291c829: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c82e: cmp    eax,0x379ac48b
+    0x291c833: je     291c853
+    0x291c835: mov    rdi,rbx
+    0x291c838: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c83d: cmp    eax,0x8e012493
+    0x291c842: je     291c853
+    0x291c844: mov    rdi,rbx
+    0x291c847: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c84c: cmp    eax,0x7e1dc89c
+    0x291c851: jne    291c871
+    0x291c853: mov    rax,QWORD PTR [rbx]
+    0x291c856: mov    rax,QWORD PTR [rax+0x68]
+    0x291c85a: lea    rsi,[rip+0x622e6d]        # 2f3f6ce <typeinfo name for GameCore::Game::Gossip::Occurrence+0x4e>
+    0x291c861: mov    rdi,rbx
+    0x291c864: mov    rdx,r15
+    0x291c867: mov    rcx,r14
+    0x291c86a: pop    rbx
+    0x291c86b: pop    r14
+    0x291c86d: pop    r15
+    0x291c86f: jmp    rax
+    0x291c871: mov    rdi,rbx
+    0x291c874: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c879: cmp    eax,0x601660d6
+    0x291c87e: je     291c88f
+    0x291c880: mov    rdi,rbx
+    0x291c883: call   1f9d830 <GameCore::Diplomacy::Statement::Instance::GetType() const@plt>
+    0x291c888: cmp    eax,0x3bde59e3
+    0x291c88d: jne    291c89f
+    0x291c88f: mov    rax,QWORD PTR [rbx]
+    0x291c892: mov    rax,QWORD PTR [rax+0x68]
+    0x291c896: lea    rsi,[rip+0x6141dc]        # 2f30a79 <typeinfo name for GameCore::Diplomacy::Statement::Response+0x29>
+    0x291c89d: jmp    291c861
+    0x291c89f: mov    rax,QWORD PTR [rbx]
+    0x291c8a2: mov    rax,QWORD PTR [rax+0x68]
+    0x291c8a6: lea    rsi,[rip+0x621a90]        # 2f3e33d <typeinfo name for GameCore::Message::Slot<GameCore::Game::Fallout::Manager, void, GameCore::Map::Instance*>(GameCore::Game::Fallout::Manager*, void (GameCore::Game::Fallout::Manager::*)(GameCore::Map::Instance*))::{lambda(GameCore::Map::Instance*)#1}+0x327d>
+    0x291c8ad: jmp    291c861
+    */
     throw "TODO: reconstruct 0x291c7d0";
 }
 #endif // XP2 scaffold
@@ -2461,14 +3307,69 @@ bool c6::diplomacy::Warning::GetNotificationText(Localization::String & kMessage
 // GameCore::Messages::DiplomacyAction
 // XP2 pending 0x29155b0
 c6::messages::DiplomacyAction::~DiplomacyAction() {
+    /* XP2 assembly
+    0x29155b0: push   rbx
+    0x29155b1: mov    rbx,rdi
+    0x29155b4: mov    rax,QWORD PTR [rip+0x11f726d]        # 3b0c828 <vtable for GameCore::Messages::DiplomacyAction+0x18838>
+    0x29155bb: add    rax,0x10
+    0x29155bf: mov    QWORD PTR [rbx],rax
+    0x29155c2: lea    rdi,[rbx+0x20]
+    0x29155c6: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
+    0x29155cb: mov    rdi,rbx
+    0x29155ce: pop    rbx
+    0x29155cf: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
+    */
     throw "TODO: reconstruct 0x29155b0";
 }
 // XP2 pending 0x2d224c0
 c6::messages::DiplomacyAction::~DiplomacyAction() {
+    /* XP2 assembly
+    0x2d224c0: push   rbx
+    0x2d224c1: mov    rbx,rdi
+    0x2d224c4: call   1e4db90 <GameCore::Messages::DiplomacyAction::~DiplomacyAction()@plt>
+    0x2d224c9: mov    rdi,rbx
+    0x2d224cc: pop    rbx
+    0x2d224cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d224c0";
 }
 // XP2 pending 0x2d22440
 void c6::messages::DiplomacyAction::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    /* XP2 assembly
+    0x2d22440: push   rbp
+    0x2d22441: push   r15
+    0x2d22443: push   r14
+    0x2d22445: push   rbx
+    0x2d22446: push   rax
+    0x2d22447: mov    r14,rdx
+    0x2d2244a: mov    r15,rsi
+    0x2d2244d: mov    rbx,rdi
+    0x2d22450: lea    rdi,[rbx+0x20]
+    0x2d22454: mov    esi,0xecdf8382
+    0x2d22459: call   1e81e60 <Data::TypedVariantMap::GetVariant(unsigned int) const@plt>
+    0x2d2245e: mov    rdi,rax
+    0x2d22461: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
+    0x2d22466: mov    ebp,eax
+    0x2d22468: mov    edi,ebp
+    0x2d2246a: call   1f0d8a0 <GameCore::Diplomacy::Manager::GetKeyName(unsigned int)@plt>
+    0x2d2246f: mov    ecx,DWORD PTR [rbx+0x18]
+    0x2d22472: mov    r8d,DWORD PTR [rbx+0x1c]
+    0x2d22476: test   rax,rax
+    0x2d22479: lea    r9,[rip+0xdbaf1]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
+    0x2d22480: cmovne r9,rax
+    0x2d22484: mov    DWORD PTR [rsp],ebp
+    0x2d22487: lea    rdx,[rip+0x26244d]        # 2f848db <typeinfo name for GameCore::Messages::CivicsCommand+0x10b>
+    0x2d2248e: xor    eax,eax
+    0x2d22490: mov    rdi,r15
+    0x2d22493: mov    rsi,r14
+    0x2d22496: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2d2249b: add    rsp,0x8
+    0x2d2249f: pop    rbx
+    0x2d224a0: pop    r14
+    0x2d224a2: pop    r15
+    0x2d224a4: pop    rbp
+    0x2d224a5: ret
+    */
     throw "TODO: reconstruct 0x2d22440";
 }
 #endif // XP2 scaffold
@@ -2477,14 +3378,59 @@ void c6::messages::DiplomacyAction::DebugPrintBody(char * szAddendum, size_t len
 // GameCore::Messages::DiplomacySession
 // XP2 pending 0x2917d60
 c6::messages::DiplomacySession::~DiplomacySession() {
+    /* XP2 assembly
+    0x2917d60: push   rbx
+    0x2917d61: mov    rbx,rdi
+    0x2917d64: mov    rax,QWORD PTR [rip+0x11ef3b5]        # 3b07120 <vtable for GameCore::Messages::DiplomacySession+0x13050>
+    0x2917d6b: add    rax,0x10
+    0x2917d6f: mov    QWORD PTR [rbx],rax
+    0x2917d72: lea    rdi,[rbx+0x70]
+    0x2917d76: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
+    0x2917d7b: lea    rdi,[rbx+0x28]
+    0x2917d7f: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
+    0x2917d84: mov    rdi,rbx
+    0x2917d87: pop    rbx
+    0x2917d88: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
+    */
     throw "TODO: reconstruct 0x2917d60";
 }
 // XP2 pending 0x2d22cd0
 c6::messages::DiplomacySession::~DiplomacySession() {
+    /* XP2 assembly
+    0x2d22cd0: push   rbx
+    0x2d22cd1: mov    rbx,rdi
+    0x2d22cd4: call   1e47880 <GameCore::Messages::DiplomacySession::~DiplomacySession()@plt>
+    0x2d22cd9: mov    rdi,rbx
+    0x2d22cdc: pop    rbx
+    0x2d22cdd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d22cd0";
 }
 // XP2 pending 0x2d22c30
 void c6::messages::DiplomacySession::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    /* XP2 assembly
+    0x2d22c30: push   r15
+    0x2d22c32: push   r14
+    0x2d22c34: push   rbx
+    0x2d22c35: mov    r14,rdx
+    0x2d22c38: mov    r15,rsi
+    0x2d22c3b: mov    rbx,rdi
+    0x2d22c3e: mov    edi,DWORD PTR [rbx+0x1c]
+    0x2d22c41: call   1f0d8a0 <GameCore::Diplomacy::Manager::GetKeyName(unsigned int)@plt>
+    0x2d22c46: test   rax,rax
+    0x2d22c49: lea    rcx,[rip+0xdb321]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
+    0x2d22c50: cmovne rcx,rax
+    0x2d22c54: mov    r8d,DWORD PTR [rbx+0x1c]
+    0x2d22c58: mov    r9d,DWORD PTR [rbx+0x20]
+    0x2d22c5c: lea    rdx,[rip+0x261df2]        # 2f84a55 <typeinfo name for GameCore::Messages::DiplomacyDeal+0x35>
+    0x2d22c63: xor    eax,eax
+    0x2d22c65: mov    rdi,r15
+    0x2d22c68: mov    rsi,r14
+    0x2d22c6b: pop    rbx
+    0x2d22c6c: pop    r14
+    0x2d22c6e: pop    r15
+    0x2d22c70: jmp    1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    */
     throw "TODO: reconstruct 0x2d22c30";
 }
 #endif // XP2 scaffold
@@ -2493,14 +3439,69 @@ void c6::messages::DiplomacySession::DebugPrintBody(char * szAddendum, size_t le
 // GameCore::Messages::DiplomacyStatement
 // XP2 pending 0x2917d30
 c6::messages::DiplomacyStatement::~DiplomacyStatement() {
+    /* XP2 assembly
+    0x2917d30: push   rbx
+    0x2917d31: mov    rbx,rdi
+    0x2917d34: mov    rax,QWORD PTR [rip+0x12080ad]        # 3b1fde8 <vtable for GameCore::Messages::DiplomacyStatement+0x2bca8>
+    0x2917d3b: add    rax,0x10
+    0x2917d3f: mov    QWORD PTR [rbx],rax
+    0x2917d42: lea    rdi,[rbx+0x20]
+    0x2917d46: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
+    0x2917d4b: mov    rdi,rbx
+    0x2917d4e: pop    rbx
+    0x2917d4f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
+    */
     throw "TODO: reconstruct 0x2917d30";
 }
 // XP2 pending 0x2d23030
 c6::messages::DiplomacyStatement::~DiplomacyStatement() {
+    /* XP2 assembly
+    0x2d23030: push   rbx
+    0x2d23031: mov    rbx,rdi
+    0x2d23034: call   1e2a700 <GameCore::Messages::DiplomacyStatement::~DiplomacyStatement()@plt>
+    0x2d23039: mov    rdi,rbx
+    0x2d2303c: pop    rbx
+    0x2d2303d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d23030";
 }
 // XP2 pending 0x2d22fb0
 void c6::messages::DiplomacyStatement::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
+    /* XP2 assembly
+    0x2d22fb0: push   rbp
+    0x2d22fb1: push   r15
+    0x2d22fb3: push   r14
+    0x2d22fb5: push   rbx
+    0x2d22fb6: push   rax
+    0x2d22fb7: mov    r14,rdx
+    0x2d22fba: mov    r15,rsi
+    0x2d22fbd: mov    rbx,rdi
+    0x2d22fc0: lea    rdi,[rbx+0x20]
+    0x2d22fc4: mov    esi,0xbaef29be
+    0x2d22fc9: call   1f69040 <Data::TypedVariantVectorMap::GetVariant(unsigned int) const@plt>
+    0x2d22fce: mov    rdi,rax
+    0x2d22fd1: call   1ed79b0 <Data::TypedVariant::operator unsigned int() const@plt>
+    0x2d22fd6: mov    ebp,eax
+    0x2d22fd8: mov    edi,ebp
+    0x2d22fda: call   1f0d8a0 <GameCore::Diplomacy::Manager::GetKeyName(unsigned int)@plt>
+    0x2d22fdf: mov    ecx,DWORD PTR [rbx+0x18]
+    0x2d22fe2: mov    r8d,DWORD PTR [rbx+0x1c]
+    0x2d22fe6: test   rax,rax
+    0x2d22fe9: lea    r9,[rip+0xdaf81]        # 2dfdf71 <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x441>
+    0x2d22ff0: cmovne r9,rax
+    0x2d22ff4: mov    DWORD PTR [rsp],ebp
+    0x2d22ff7: lea    rdx,[rip+0x2618dd]        # 2f848db <typeinfo name for GameCore::Messages::CivicsCommand+0x10b>
+    0x2d22ffe: xor    eax,eax
+    0x2d23000: mov    rdi,r15
+    0x2d23003: mov    rsi,r14
+    0x2d23006: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2d2300b: add    rsp,0x8
+    0x2d2300f: pop    rbx
+    0x2d23010: pop    r14
+    0x2d23012: pop    r15
+    0x2d23014: pop    rbp
+    0x2d23015: ret
+    */
     throw "TODO: reconstruct 0x2d22fb0";
 }
 #endif // XP2 scaffold

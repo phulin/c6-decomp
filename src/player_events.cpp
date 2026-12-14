@@ -583,14 +583,53 @@ void EventManager::OnGreatPersonCreated(StartingUnit* unit, Id person, Id yield,
 // GameCore::Game::Instance::ComponentEntry
 // XP2 pending 0x2662420
 GameCore::Game::Instance::ComponentEntry::ComponentEntry() {
+    /* XP2 assembly
+    0x2662420: push   rbx
+    0x2662421: mov    rbx,rdi
+    0x2662424: lea    rdi,[rbx+0x8]
+    0x2662428: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x266242d: mov    QWORD PTR [rbx+0x30],0x0
+    0x2662435: pop    rbx
+    0x2662436: ret
+    */
     throw "TODO: reconstruct 0x2662420";
 }
 // XP2 pending 0x2662440
 GameCore::Game::Instance::ComponentEntry::~ComponentEntry() {
+    /* XP2 assembly
+    0x2662440: push   rbx
+    0x2662441: mov    rbx,rdi
+    0x2662444: lea    rdi,[rbx+0x10]
+    0x2662448: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
+    0x266244d: add    rbx,0x8
+    0x2662451: mov    rdi,rbx
+    0x2662454: pop    rbx
+    0x2662455: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    */
     throw "TODO: reconstruct 0x2662440";
 }
 // XP2 pending 0x2694ec0
 GameCore::Game::Instance::ComponentEntry::ComponentEntry(GameCore::Game::Instance::ComponentEntry &&) {
+    /* XP2 assembly
+    0x2694ec0: push   r14
+    0x2694ec2: push   rbx
+    0x2694ec3: push   rax
+    0x2694ec4: mov    r14,rsi
+    0x2694ec7: mov    rbx,rdi
+    0x2694eca: mov    eax,DWORD PTR [r14]
+    0x2694ecd: mov    DWORD PTR [rbx],eax
+    0x2694ecf: lea    rdi,[rbx+0x8]
+    0x2694ed3: lea    rsi,[r14+0x8]
+    0x2694ed7: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
+    0x2694edc: add    rbx,0x10
+    0x2694ee0: add    r14,0x10
+    0x2694ee4: mov    rdi,rbx
+    0x2694ee7: mov    rsi,r14
+    0x2694eea: add    rsp,0x8
+    0x2694eee: pop    rbx
+    0x2694eef: pop    r14
+    0x2694ef1: jmp    1f88990 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()>&&)@plt>
+    */
     throw "TODO: reconstruct 0x2694ec0";
 }
 #endif // XP2 scaffold

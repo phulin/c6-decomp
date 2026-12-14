@@ -760,6 +760,10 @@ Int Builder::BuildContinents(Int count, Int minimum, std::span<const Int> types)
 // GameCore::Map::Region::Builder
 // XP2 pending 0x2d04570
 c6::regions::Builder::~Builder() {
+    /* XP2 assembly
+    0x2d04570: add    rdi,0x20
+    0x2d04574: jmp    1f1cbc0 <GameCore::Map::MapAnalysis::~MapAnalysis()@plt>
+    */
     throw "TODO: reconstruct 0x2d04570";
 }
 #endif // XP2 scaffold
@@ -768,6 +772,18 @@ c6::regions::Builder::~Builder() {
 // GameCore::Map::Region::Chokepoint
 // XP2 pending 0x2d02bd0
 c6::regions::Chokepoint::~Chokepoint() {
+    /* XP2 assembly
+    0x2d02bd0: push   rbx
+    0x2d02bd1: mov    rbx,rdi
+    0x2d02bd4: lea    rdi,[rbx+0x58]
+    0x2d02bd8: call   1ee0510 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >::~Vector()@plt>
+    0x2d02bdd: lea    rdi,[rbx+0x40]
+    0x2d02be1: call   1f47f30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2d02be6: add    rbx,0x8
+    0x2d02bea: mov    rdi,rbx
+    0x2d02bed: pop    rbx
+    0x2d02bee: jmp    1eab7f0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> >::~Vector()@plt>
+    */
     throw "TODO: reconstruct 0x2d02bd0";
 }
 #endif // XP2 scaffold
@@ -776,22 +792,48 @@ c6::regions::Chokepoint::~Chokepoint() {
 // GameCore::Map::Region::Container
 // XP2 pending 0x2d09920
 c6::regions::Container::~Container() {
+    /* XP2 assembly
+    0x2d09920: push   rbx
+    0x2d09921: mov    rbx,rdi
+    0x2d09924: lea    rdi,[rbx+0x50]
+    0x2d09928: call   1e56ae0 <RecycledIDContainer<GameCore::Map::Region::Chokepoint, 8u, 16u>::~RecycledIDContainer()@plt>
+    0x2d0992d: add    rbx,0x8
+    0x2d09931: mov    rdi,rbx
+    0x2d09934: pop    rbx
+    0x2d09935: jmp    1eafe30 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
+    */
     throw "TODO: reconstruct 0x2d09920";
 }
 // XP2 pending 0x2d06470
 c6::regions::Container::iterator c6::regions::Container::begin() {
+    /* XP2 assembly
+    0x2d06470: add    rdi,0x8
+    0x2d06474: jmp    1ee0cd0 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin()@plt>
+    */
     throw "TODO: reconstruct 0x2d06470";
 }
 // XP2 pending 0x2127a30
 c6::regions::Container::const_iterator c6::regions::Container::begin() const {
+    /* XP2 assembly
+    0x2127a30: add    rdi,0x8
+    0x2127a34: jmp    1f8d100 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::Begin() const@plt>
+    */
     throw "TODO: reconstruct 0x2127a30";
 }
 // XP2 pending 0x2d06480
 c6::regions::Container::iterator c6::regions::Container::end() {
+    /* XP2 assembly
+    0x2d06480: add    rdi,0x8
+    0x2d06484: jmp    1f5db30 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End()@plt>
+    */
     throw "TODO: reconstruct 0x2d06480";
 }
 // XP2 pending 0x2127a40
 c6::regions::Container::const_iterator c6::regions::Container::end() const {
+    /* XP2 assembly
+    0x2127a40: add    rdi,0x8
+    0x2127a44: jmp    1ebee50 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::End() const@plt>
+    */
     throw "TODO: reconstruct 0x2127a40";
 }
 #endif // XP2 scaffold
@@ -800,22 +842,55 @@ c6::regions::Container::const_iterator c6::regions::Container::end() const {
 // GameCore::Map::Region::Instance
 // XP2 pending 0x2d0a2f0
 c6::regions::Instance::Instance(const GameCore::Map::Region::Instance &) {
+    /* XP2 assembly
+    0x2d0a2f0: push   r14
+    0x2d0a2f2: push   rbx
+    0x2d0a2f3: push   rax
+    0x2d0a2f4: mov    rbx,rsi
+    0x2d0a2f7: mov    r14,rdi
+    0x2d0a2fa: movups xmm0,XMMWORD PTR [rbx]
+    0x2d0a2fd: movups XMMWORD PTR [r14],xmm0
+    0x2d0a301: lea    rdi,[r14+0x10]
+    0x2d0a305: lea    rsi,[rbx+0x10]
+    0x2d0a309: call   1e357a0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x2d0a30e: mov    eax,DWORD PTR [rbx+0x28]
+    0x2d0a311: mov    DWORD PTR [r14+0x28],eax
+    0x2d0a315: add    rsp,0x8
+    0x2d0a319: pop    rbx
+    0x2d0a31a: pop    r14
+    0x2d0a31c: ret
+    */
     throw "TODO: reconstruct 0x2d0a2f0";
 }
 // XP2 pending 0x2d029e0
 c6::regions::Instance::~Instance() {
+    /* XP2 assembly
+    0x2d029e0: add    rdi,0x10
+    0x2d029e4: jmp    1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    */
     throw "TODO: reconstruct 0x2d029e0";
 }
 // XP2 pending 0x2d02890
 void c6::regions::Instance::Reset() {
+    /* XP2 assembly
+    0x2d02890: ret
+    */
     throw "TODO: reconstruct 0x2d02890";
 }
 // XP2 pending 0x2127e90
 c6::regions::Instance::const_iterator c6::regions::Instance::begin() const {
+    /* XP2 assembly
+    0x2127e90: add    rdi,0x10
+    0x2127e94: jmp    1e683b0 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
+    */
     throw "TODO: reconstruct 0x2127e90";
 }
 // XP2 pending 0x2127ea0
 c6::regions::Instance::const_iterator c6::regions::Instance::end() const {
+    /* XP2 assembly
+    0x2127ea0: add    rdi,0x10
+    0x2127ea4: jmp    1e07690 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
+    */
     throw "TODO: reconstruct 0x2127ea0";
 }
 #endif // XP2 scaffold
@@ -824,6 +899,20 @@ c6::regions::Instance::const_iterator c6::regions::Instance::end() const {
 // GameCore::Map::Region::RegionSplitter
 // XP2 pending 0x2d07140
 c6::regions::RegionSplitter::~RegionSplitter() {
+    /* XP2 assembly
+    0x2d07140: push   rbx
+    0x2d07141: mov    rbx,rdi
+    0x2d07144: sub    rdi,0xffffffffffffff80
+    0x2d07148: call   1f3d500 <Types::DynamicArray<HEXVec_i, Platform::HeapAllocator<0, 0>, false>::~DynamicArray()@plt>
+    0x2d0714d: lea    rdi,[rbx+0x58]
+    0x2d07151: call   1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
+    0x2d07156: lea    rdi,[rbx+0x30]
+    0x2d0715a: call   1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
+    0x2d0715f: add    rbx,0x8
+    0x2d07163: mov    rdi,rbx
+    0x2d07166: pop    rbx
+    0x2d07167: jmp    1fa0a90 <Hex::DynamicHexGrid<Hex::HexGridData<GameCore::Map::Region::RegionSplitter::MarkData, Hex::SquareGridPolicyX_OptionalWrapX>, Platform::HeapAllocator<0, 0> >::~DynamicHexGrid()@plt>
+    */
     throw "TODO: reconstruct 0x2d07140";
 }
 #endif // XP2 scaffold
@@ -832,14 +921,32 @@ c6::regions::RegionSplitter::~RegionSplitter() {
 // GameCore::Map::Region::RegionSplitter::ContinentData
 // XP2 pending 0x2d07cd0
 GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData() {
+    /* XP2 assembly
+    0x2d07cd0: add    rdi,0x4
+    0x2d07cd4: jmp    1ea41d0 <HEXVec_i::HEXVec_i()@plt>
+    */
     throw "TODO: reconstruct 0x2d07cd0";
 }
 // XP2 pending 0x2d08ab0
 GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData(const GameCore::Map::Region::RegionSplitter::ContinentData &) {
+    /* XP2 assembly
+    0x2d08ab0: mov    eax,DWORD PTR [rsi]
+    0x2d08ab2: mov    DWORD PTR [rdi],eax
+    0x2d08ab4: add    rdi,0x4
+    0x2d08ab8: add    rsi,0x4
+    0x2d08abc: jmp    1e6fd40 <HEXVec_i::HEXVec_i(HEXVec_i const&)@plt>
+    */
     throw "TODO: reconstruct 0x2d08ab0";
 }
 // XP2 pending 0x2d08b30
 GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData(GameCore::Map::Region::RegionSplitter::ContinentData &&) {
+    /* XP2 assembly
+    0x2d08b30: mov    eax,DWORD PTR [rsi]
+    0x2d08b32: mov    DWORD PTR [rdi],eax
+    0x2d08b34: add    rdi,0x4
+    0x2d08b38: add    rsi,0x4
+    0x2d08b3c: jmp    1e6fd40 <HEXVec_i::HEXVec_i(HEXVec_i const&)@plt>
+    */
     throw "TODO: reconstruct 0x2d08b30";
 }
 #endif // XP2 scaffold
@@ -848,10 +955,18 @@ GameCore::Map::Region::RegionSplitter::ContinentData::ContinentData(GameCore::Ma
 // GameCore::Map::Region::RegionSplitter::MarkData
 // XP2 pending 0x2d075e0
 GameCore::Map::Region::RegionSplitter::MarkData::MarkData() {
+    /* XP2 assembly
+    0x2d075e0: mov    BYTE PTR [rdi],0xfe
+    0x2d075e3: ret
+    */
     throw "TODO: reconstruct 0x2d075e0";
 }
 // XP2 pending 0x2d090a0
 GameCore::Map::Region::RegionSplitter::MarkData::MarkData(uint8 m) {
+    /* XP2 assembly
+    0x2d090a0: mov    BYTE PTR [rdi],sil
+    0x2d090a3: ret
+    */
     throw "TODO: reconstruct 0x2d090a0";
 }
 #endif // XP2 scaffold

@@ -995,38 +995,246 @@ const city_command_requests::Purchase* CityPurchase::GetParameters(const city_co
 // GameCore::City::Commands::Purchase
 // XP2 pending 0x281dc80
 GameCore::City::Commands::Purchase::~Purchase() {
+    /* XP2 assembly
+    0x281dc80: push   rbx
+    0x281dc81: mov    rbx,rdi
+    0x281dc84: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x281dc89: mov    rdi,rbx
+    0x281dc8c: pop    rbx
+    0x281dc8d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x281dc80";
 }
 // XP2 pending 0x281c900
 void GameCore::City::Commands::Purchase::Register() {
+    /* XP2 assembly
+    0x281c900: push   r14
+    0x281c902: push   rbx
+    0x281c903: push   rax
+    0x281c904: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
+    0x281c909: mov    rbx,rax
+    0x281c90c: mov    rax,QWORD PTR [rbx]
+    0x281c90f: mov    r14,QWORD PTR [rax+0xb0]
+    0x281c916: call   1f71160 <GameCore::City::Commands::Purchase::Create()@plt>
+    0x281c91b: mov    rdi,rbx
+    0x281c91e: mov    rsi,rax
+    0x281c921: mov    rax,r14
+    0x281c924: add    rsp,0x8
+    0x281c928: pop    rbx
+    0x281c929: pop    r14
+    0x281c92b: jmp    rax
+    */
     throw "TODO: reconstruct 0x281c900";
 }
 // XP2 pending 0x281c930
 GameCore::City::Commands::Purchase * GameCore::City::Commands::Purchase::Create() {
+    /* XP2 assembly
+    0x281c930: push   rbx
+    0x281c931: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x281c936: lea    rdx,[rip+0x6fb673]        # 2f17fb0 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x60>
+    0x281c93d: mov    edi,0x10
+    0x281c942: mov    ecx,0x27
+    0x281c947: mov    r8d,0x33
+    0x281c94d: xor    r9d,r9d
+    0x281c950: mov    esi,eax
+    0x281c952: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x281c957: mov    rbx,rax
+    0x281c95a: mov    rdi,rbx
+    0x281c95d: call   1e10340 <GameCore::City::Commands::Purchase::Purchase()@plt>
+    0x281c962: mov    rax,rbx
+    0x281c965: pop    rbx
+    0x281c966: ret
+    */
     throw "TODO: reconstruct 0x281c930";
 }
 // XP2 pending 0x281c970
 GameCore::City::Commands::Purchase::Purchase() {
+    /* XP2 assembly
+    0x281c970: push   rbx
+    0x281c971: mov    rbx,rdi
+    0x281c974: call   1e4d7a0 <GameCore::City::Commands::BaseHandler::BaseHandler()@plt>
+    0x281c979: mov    rax,QWORD PTR [rip+0x12f6a60]        # 3b133e0 <vtable for GameCore::City::Commands::Purchase+0x596f0>
+    0x281c980: add    rax,0x10
+    0x281c984: mov    QWORD PTR [rbx],rax
+    0x281c987: mov    DWORD PTR [rbx+0xc],0x58dbb288
+    0x281c98e: pop    rbx
+    0x281c98f: ret
+    */
     throw "TODO: reconstruct 0x281c970";
 }
 // XP2 pending 0x281d580
 GameCore::SharedParameters::InstanceRef GameCore::City::Commands::Purchase::MakeParameters() const {
+    /* XP2 assembly
+    0x281d580: push   rbp
+    0x281d581: push   r14
+    0x281d583: push   rbx
+    0x281d584: mov    rbx,rdi
+    0x281d587: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x281d58c: mov    r14d,eax
+    0x281d58f: lea    rdx,[rip+0x6faa1a]        # 2f17fb0 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x60>
+    0x281d596: mov    edi,0x28
+    0x281d59b: mov    ecx,0x19b
+    0x281d5a0: mov    r8d,0x33
+    0x281d5a6: xor    r9d,r9d
+    0x281d5a9: mov    esi,r14d
+    0x281d5ac: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x281d5b1: mov    rbp,rax
+    0x281d5b4: mov    rdi,rbp
+    0x281d5b7: call   1e0fe30 <GameCore::City::Commands::Purchase::ClassParameters::ClassParameters()@plt>
+    0x281d5bc: xor    edx,edx
+    0x281d5be: mov    rdi,rbx
+    0x281d5c1: mov    rsi,rbp
+    0x281d5c4: call   1dfee40 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::shared_ptr<GameCore::City::Commands::Purchase::ClassParameters>(GameCore::City::Commands::Purchase::ClassParameters*, std::__1::enable_if<is_convertible<GameCore::City::Commands::Purchase::ClassParameters*, GameCore::SharedParameters::Instance*>::value, std::__1::shared_ptr<GameCore::SharedParameters::Instance>::__nat>::type)@plt>
+    0x281d5c9: mov    rax,rbx
+    0x281d5cc: pop    rbx
+    0x281d5cd: pop    r14
+    0x281d5cf: pop    rbp
+    0x281d5d0: ret
+    0x281d5d1: mov    rbx,rax
+    0x281d5d4: lea    rdx,[rip+0x6fa9d5]        # 2f17fb0 <typeinfo name for std::__1::default_delete<GameCore::City::Commands::NameCity::ClassParameters>+0x60>
+    0x281d5db: mov    ecx,0x19b
+    0x281d5e0: mov    r8d,0x33
+    0x281d5e6: xor    r9d,r9d
+    0x281d5e9: mov    rdi,rbp
+    0x281d5ec: mov    esi,r14d
+    0x281d5ef: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x281d5f4: mov    rdi,rbx
+    0x281d5f7: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x281d580";
 }
 // XP2 pending 0x281dca0
 GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::Purchase::EditParameters(GameCore::SharedParameters::Instance * pkParameters) const {
+    /* XP2 assembly
+    0x281dca0: mov    rax,rsi
+    0x281dca3: ret
+    */
     throw "TODO: reconstruct 0x281dca0";
 }
 // XP2 pending 0x281dcb0
 const GameCore::City::Commands::Purchase::ClassParameters * GameCore::City::Commands::Purchase::GetParameters(const GameCore::SharedParameters::Instance * pkParameters) const {
+    /* XP2 assembly
+    0x281dcb0: mov    rax,rsi
+    0x281dcb3: ret
+    */
     throw "TODO: reconstruct 0x281dcb0";
 }
 // XP2 pending 0x281d710
 bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::BuildingTypes eBuildingType, GameCore::City::Commands::Request * pkRequest) {
+    /* XP2 assembly
+    0x281d710: push   rbp
+    0x281d711: push   r15
+    0x281d713: push   r14
+    0x281d715: push   rbx
+    0x281d716: sub    rsp,0x28
+    0x281d71a: mov    rbx,rsi
+    0x281d71d: mov    r14d,edi
+    0x281d720: call   1f5aa90 <GameCore::City::Commands::Manager::Get()@plt>
+    0x281d725: mov    rcx,QWORD PTR [rax]
+    0x281d728: mov    esi,0x58dbb288
+    0x281d72d: mov    rdi,rax
+    0x281d730: call   QWORD PTR [rcx+0x78]
+    0x281d733: mov    rbp,rax
+    0x281d736: test   rbp,rbp
+    0x281d739: je     281d7a6
+    0x281d73b: mov    rdi,rbp
+    0x281d73e: call   1e59aa0 <GameCore::City::Commands::BaseHandler::GetType() const@plt>
+    0x281d743: mov    DWORD PTR [rbx],eax
+    0x281d745: mov    rax,QWORD PTR [rbp+0x0]
+    0x281d749: mov    r15,rsp
+    0x281d74c: mov    rdi,r15
+    0x281d74f: mov    rsi,rbp
+    0x281d752: call   QWORD PTR [rax+0x30]
+    0x281d755: mov    rax,QWORD PTR [rsp]
+    0x281d759: mov    rcx,QWORD PTR [rsp+0x8]
+    0x281d75e: xorps  xmm0,xmm0
+    0x281d761: movaps XMMWORD PTR [rsp],xmm0
+    0x281d765: mov    rdx,QWORD PTR [rbx+0x8]
+    0x281d769: mov    QWORD PTR [rsp+0x18],rdx
+    0x281d76e: mov    QWORD PTR [rbx+0x8],rax
+    0x281d772: mov    rax,QWORD PTR [rbx+0x10]
+    0x281d776: mov    QWORD PTR [rsp+0x20],rax
+    0x281d77b: mov    QWORD PTR [rbx+0x10],rcx
+    0x281d77f: lea    rdi,[rsp+0x18]
+    0x281d784: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x281d789: mov    rdi,r15
+    0x281d78c: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x281d791: mov    rax,QWORD PTR [rbp+0x0]
+    0x281d795: mov    rdx,QWORD PTR [rbx+0x8]
+    0x281d799: mov    rdi,rbp
+    0x281d79c: mov    esi,r14d
+    0x281d79f: call   QWORD PTR [rax+0x58]
+    0x281d7a2: mov    al,0x1
+    0x281d7a4: jmp    281d7a8
+    0x281d7a6: xor    eax,eax
+    0x281d7a8: add    rsp,0x28
+    0x281d7ac: pop    rbx
+    0x281d7ad: pop    r14
+    0x281d7af: pop    r15
+    0x281d7b1: pop    rbp
+    0x281d7b2: ret
+    */
     throw "TODO: reconstruct 0x281d710";
 }
 // XP2 pending 0x281d880
 bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::UnitTypes eUnitType, GameCore::MilitaryFormationTypes eMilitaryFormation, GameCore::City::Commands::Request * pkRequest) {
+    /* XP2 assembly
+    0x281d880: push   rbp
+    0x281d881: push   r15
+    0x281d883: push   r14
+    0x281d885: push   r12
+    0x281d887: push   rbx
+    0x281d888: sub    rsp,0x20
+    0x281d88c: mov    rbx,rdx
+    0x281d88f: mov    r14d,esi
+    0x281d892: mov    r15d,edi
+    0x281d895: call   1f5aa90 <GameCore::City::Commands::Manager::Get()@plt>
+    0x281d89a: mov    rcx,QWORD PTR [rax]
+    0x281d89d: mov    esi,0x58dbb288
+    0x281d8a2: mov    rdi,rax
+    0x281d8a5: call   QWORD PTR [rcx+0x78]
+    0x281d8a8: mov    rbp,rax
+    0x281d8ab: test   rbp,rbp
+    0x281d8ae: je     281d91e
+    0x281d8b0: mov    rdi,rbp
+    0x281d8b3: call   1e59aa0 <GameCore::City::Commands::BaseHandler::GetType() const@plt>
+    0x281d8b8: mov    DWORD PTR [rbx],eax
+    0x281d8ba: mov    rax,QWORD PTR [rbp+0x0]
+    0x281d8be: mov    r12,rsp
+    0x281d8c1: mov    rdi,r12
+    0x281d8c4: mov    rsi,rbp
+    0x281d8c7: call   QWORD PTR [rax+0x30]
+    0x281d8ca: mov    rax,QWORD PTR [rsp]
+    0x281d8ce: mov    rcx,QWORD PTR [rsp+0x8]
+    0x281d8d3: xorps  xmm0,xmm0
+    0x281d8d6: movaps XMMWORD PTR [rsp],xmm0
+    0x281d8da: mov    rdx,QWORD PTR [rbx+0x8]
+    0x281d8de: mov    QWORD PTR [rsp+0x10],rdx
+    0x281d8e3: mov    QWORD PTR [rbx+0x8],rax
+    0x281d8e7: mov    rax,QWORD PTR [rbx+0x10]
+    0x281d8eb: mov    QWORD PTR [rsp+0x18],rax
+    0x281d8f0: mov    QWORD PTR [rbx+0x10],rcx
+    0x281d8f4: lea    rdi,[rsp+0x10]
+    0x281d8f9: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x281d8fe: mov    rdi,r12
+    0x281d901: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x281d906: mov    rax,QWORD PTR [rbp+0x0]
+    0x281d90a: mov    rcx,QWORD PTR [rbx+0x8]
+    0x281d90e: mov    rdi,rbp
+    0x281d911: mov    esi,r15d
+    0x281d914: mov    edx,r14d
+    0x281d917: call   QWORD PTR [rax+0x68]
+    0x281d91a: mov    al,0x1
+    0x281d91c: jmp    281d920
+    0x281d91e: xor    eax,eax
+    0x281d920: add    rsp,0x20
+    0x281d924: pop    rbx
+    0x281d925: pop    r12
+    0x281d927: pop    r14
+    0x281d929: pop    r15
+    0x281d92b: pop    rbp
+    0x281d92c: ret
+    */
     throw "TODO: reconstruct 0x281d880";
 }
 #endif // XP2 scaffold
@@ -1035,26 +1243,199 @@ bool GameCore::City::Commands::Purchase::MakeRequest(GameCore::UnitTypes eUnitTy
 // GameCore::City::Commands::XP1::Purchase
 // XP2 pending 0x2821540
 GameCore::City::Commands::XP1::Purchase::~Purchase() {
+    /* XP2 assembly
+    0x2821540: push   rbx
+    0x2821541: mov    rbx,rdi
+    0x2821544: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2821549: mov    rdi,rbx
+    0x282154c: pop    rbx
+    0x282154d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2821540";
 }
 // XP2 pending 0x2820660
 void GameCore::City::Commands::XP1::Purchase::Register() {
+    /* XP2 assembly
+    0x2820660: push   r14
+    0x2820662: push   rbx
+    0x2820663: push   rax
+    0x2820664: call   1e3ccb0 <GameCore::City::Commands::Manager::Edit()@plt>
+    0x2820669: mov    rbx,rax
+    0x282066c: mov    rax,QWORD PTR [rbx]
+    0x282066f: mov    r14,QWORD PTR [rax+0xb0]
+    0x2820676: call   1e39cc0 <GameCore::City::Commands::XP1::Purchase::Create()@plt>
+    0x282067b: mov    rdi,rbx
+    0x282067e: mov    rsi,rax
+    0x2820681: mov    rax,r14
+    0x2820684: add    rsp,0x8
+    0x2820688: pop    rbx
+    0x2820689: pop    r14
+    0x282068b: jmp    rax
+    */
     throw "TODO: reconstruct 0x2820660";
 }
 // XP2 pending 0x2820690
 GameCore::City::Commands::XP1::Purchase * GameCore::City::Commands::XP1::Purchase::Create() {
+    /* XP2 assembly
+    0x2820690: push   rbp
+    0x2820691: push   r14
+    0x2820693: push   rbx
+    0x2820694: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2820699: mov    ebp,eax
+    0x282069b: lea    rdx,[rip+0x6f8536]        # 2f18bd8 <typeinfo name for GameCore::City::Commands::XP1::Purchase::ClassParameters+0x38>
+    0x28206a2: mov    edi,0x10
+    0x28206a7: mov    ecx,0x26
+    0x28206ac: mov    r8d,0x33
+    0x28206b2: xor    r9d,r9d
+    0x28206b5: mov    esi,ebp
+    0x28206b7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x28206bc: mov    rbx,rax
+    0x28206bf: mov    rdi,rbx
+    0x28206c2: call   1f07e10 <GameCore::City::Commands::XP1::Purchase::Purchase()@plt>
+    0x28206c7: mov    rax,rbx
+    0x28206ca: pop    rbx
+    0x28206cb: pop    r14
+    0x28206cd: pop    rbp
+    0x28206ce: ret
+    0x28206cf: mov    r14,rax
+    0x28206d2: lea    rdx,[rip+0x6f84ff]        # 2f18bd8 <typeinfo name for GameCore::City::Commands::XP1::Purchase::ClassParameters+0x38>
+    0x28206d9: mov    ecx,0x26
+    0x28206de: mov    r8d,0x33
+    0x28206e4: xor    r9d,r9d
+    0x28206e7: mov    rdi,rbx
+    0x28206ea: mov    esi,ebp
+    0x28206ec: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x28206f1: mov    rdi,r14
+    0x28206f4: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2820690";
 }
 // XP2 pending 0x2820700
 GameCore::City::Commands::XP1::Purchase::Purchase() {
+    /* XP2 assembly
+    0x2820700: push   rbx
+    0x2820701: mov    rbx,rdi
+    0x2820704: call   1e10340 <GameCore::City::Commands::Purchase::Purchase()@plt>
+    0x2820709: mov    rax,QWORD PTR [rip+0x12f7ed0]        # 3b185e0 <vtable for GameCore::City::Commands::XP1::Purchase+0x5e1e0>
+    0x2820710: add    rax,0x10
+    0x2820714: mov    QWORD PTR [rbx],rax
+    0x2820717: pop    rbx
+    0x2820718: ret
+    */
     throw "TODO: reconstruct 0x2820700";
 }
 // XP2 pending 0x2821300
 bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, GameCore::City::Commands::Request * pkRequest) {
+    /* XP2 assembly
+    0x2821300: push   rbp
+    0x2821301: push   r15
+    0x2821303: push   r14
+    0x2821305: push   rbx
+    0x2821306: sub    rsp,0x28
+    0x282130a: mov    rbx,rsi
+    0x282130d: mov    r14d,edi
+    0x2821310: call   1f5aa90 <GameCore::City::Commands::Manager::Get()@plt>
+    0x2821315: mov    rcx,QWORD PTR [rax]
+    0x2821318: mov    esi,0x58dbb288
+    0x282131d: mov    rdi,rax
+    0x2821320: call   QWORD PTR [rcx+0x78]
+    0x2821323: mov    rbp,rax
+    0x2821326: test   rbp,rbp
+    0x2821329: je     2821399
+    0x282132b: mov    rdi,rbp
+    0x282132e: call   1e59aa0 <GameCore::City::Commands::BaseHandler::GetType() const@plt>
+    0x2821333: mov    DWORD PTR [rbx],eax
+    0x2821335: mov    rax,QWORD PTR [rbp+0x0]
+    0x2821339: mov    r15,rsp
+    0x282133c: mov    rdi,r15
+    0x282133f: mov    rsi,rbp
+    0x2821342: call   QWORD PTR [rax+0x30]
+    0x2821345: mov    rax,QWORD PTR [rsp]
+    0x2821349: mov    rcx,QWORD PTR [rsp+0x8]
+    0x282134e: xorps  xmm0,xmm0
+    0x2821351: movaps XMMWORD PTR [rsp],xmm0
+    0x2821355: mov    rdx,QWORD PTR [rbx+0x8]
+    0x2821359: mov    QWORD PTR [rsp+0x18],rdx
+    0x282135e: mov    QWORD PTR [rbx+0x8],rax
+    0x2821362: mov    rax,QWORD PTR [rbx+0x10]
+    0x2821366: mov    QWORD PTR [rsp+0x20],rax
+    0x282136b: mov    QWORD PTR [rbx+0x10],rcx
+    0x282136f: lea    rdi,[rsp+0x18]
+    0x2821374: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2821379: mov    rdi,r15
+    0x282137c: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2821381: mov    rax,QWORD PTR [rbp+0x0]
+    0x2821385: mov    rdx,QWORD PTR [rbx+0x8]
+    0x2821389: mov    rdi,rbp
+    0x282138c: mov    esi,r14d
+    0x282138f: call   QWORD PTR [rax+0x80]
+    0x2821395: mov    al,0x1
+    0x2821397: jmp    282139b
+    0x2821399: xor    eax,eax
+    0x282139b: add    rsp,0x28
+    0x282139f: pop    rbx
+    0x28213a0: pop    r14
+    0x28213a2: pop    r15
+    0x28213a4: pop    rbp
+    0x28213a5: ret
+    */
     throw "TODO: reconstruct 0x2821300";
 }
 // XP2 pending 0x28213b0
 bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation, GameCore::City::Commands::Request * pkRequest) {
+    /* XP2 assembly
+    0x28213b0: push   rbp
+    0x28213b1: push   r15
+    0x28213b3: push   r14
+    0x28213b5: push   rbx
+    0x28213b6: sub    rsp,0x28
+    0x28213ba: mov    rbx,rdx
+    0x28213bd: mov    r14d,edi
+    0x28213c0: call   1f5aa90 <GameCore::City::Commands::Manager::Get()@plt>
+    0x28213c5: mov    rcx,QWORD PTR [rax]
+    0x28213c8: mov    esi,0x58dbb288
+    0x28213cd: mov    rdi,rax
+    0x28213d0: call   QWORD PTR [rcx+0x78]
+    0x28213d3: mov    rbp,rax
+    0x28213d6: test   rbp,rbp
+    0x28213d9: je     2821449
+    0x28213db: mov    rdi,rbp
+    0x28213de: call   1e59aa0 <GameCore::City::Commands::BaseHandler::GetType() const@plt>
+    0x28213e3: mov    DWORD PTR [rbx],eax
+    0x28213e5: mov    rax,QWORD PTR [rbp+0x0]
+    0x28213e9: mov    r15,rsp
+    0x28213ec: mov    rdi,r15
+    0x28213ef: mov    rsi,rbp
+    0x28213f2: call   QWORD PTR [rax+0x30]
+    0x28213f5: mov    rax,QWORD PTR [rsp]
+    0x28213f9: mov    rcx,QWORD PTR [rsp+0x8]
+    0x28213fe: xorps  xmm0,xmm0
+    0x2821401: movaps XMMWORD PTR [rsp],xmm0
+    0x2821405: mov    rdx,QWORD PTR [rbx+0x8]
+    0x2821409: mov    QWORD PTR [rsp+0x18],rdx
+    0x282140e: mov    QWORD PTR [rbx+0x8],rax
+    0x2821412: mov    rax,QWORD PTR [rbx+0x10]
+    0x2821416: mov    QWORD PTR [rsp+0x20],rax
+    0x282141b: mov    QWORD PTR [rbx+0x10],rcx
+    0x282141f: lea    rdi,[rsp+0x18]
+    0x2821424: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2821429: mov    rdi,r15
+    0x282142c: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2821431: mov    rax,QWORD PTR [rbp+0x0]
+    0x2821435: mov    rdx,QWORD PTR [rbx+0x8]
+    0x2821439: mov    rdi,rbp
+    0x282143c: mov    esi,r14d
+    0x282143f: call   QWORD PTR [rax+0x80]
+    0x2821445: mov    al,0x1
+    0x2821447: jmp    282144b
+    0x2821449: xor    eax,eax
+    0x282144b: add    rsp,0x28
+    0x282144f: pop    rbx
+    0x2821450: pop    r14
+    0x2821452: pop    r15
+    0x2821454: pop    rbp
+    0x2821455: ret
+    */
     throw "TODO: reconstruct 0x28213b0";
 }
 #endif // XP2 scaffold
@@ -1063,14 +1444,64 @@ bool GameCore::City::Commands::XP1::Purchase::MakeRequest(GameCore::DistrictType
 // GameCore::City::Commands::XP2::Purchase
 // XP2 pending 0x2705d10
 GameCore::City::Commands::XP2::Purchase::~Purchase() {
+    /* XP2 assembly
+    0x2705d10: push   rbx
+    0x2705d11: mov    rbx,rdi
+    0x2705d14: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2705d19: mov    rdi,rbx
+    0x2705d1c: pop    rbx
+    0x2705d1d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2705d10";
 }
 // XP2 pending 0x2704f60
 GameCore::City::Commands::XP2::Purchase * GameCore::City::Commands::XP2::Purchase::Create() {
+    /* XP2 assembly
+    0x2704f60: push   rbp
+    0x2704f61: push   r14
+    0x2704f63: push   rbx
+    0x2704f64: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2704f69: mov    ebp,eax
+    0x2704f6b: lea    rdx,[rip+0x802755]        # 2f076c7 <typeinfo name for GameCore::City::Commands::XP2::Purchase+0x27>
+    0x2704f72: mov    edi,0x10
+    0x2704f77: mov    ecx,0x2f
+    0x2704f7c: mov    r8d,0x33
+    0x2704f82: xor    r9d,r9d
+    0x2704f85: mov    esi,ebp
+    0x2704f87: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2704f8c: mov    rbx,rax
+    0x2704f8f: mov    rdi,rbx
+    0x2704f92: call   1e864b0 <GameCore::City::Commands::XP2::Purchase::Purchase()@plt>
+    0x2704f97: mov    rax,rbx
+    0x2704f9a: pop    rbx
+    0x2704f9b: pop    r14
+    0x2704f9d: pop    rbp
+    0x2704f9e: ret
+    0x2704f9f: mov    r14,rax
+    0x2704fa2: lea    rdx,[rip+0x80271e]        # 2f076c7 <typeinfo name for GameCore::City::Commands::XP2::Purchase+0x27>
+    0x2704fa9: mov    ecx,0x2f
+    0x2704fae: mov    r8d,0x33
+    0x2704fb4: xor    r9d,r9d
+    0x2704fb7: mov    rdi,rbx
+    0x2704fba: mov    esi,ebp
+    0x2704fbc: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x2704fc1: mov    rdi,r14
+    0x2704fc4: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2704f60";
 }
 // XP2 pending 0x2704fd0
 GameCore::City::Commands::XP2::Purchase::Purchase() {
+    /* XP2 assembly
+    0x2704fd0: push   rbx
+    0x2704fd1: mov    rbx,rdi
+    0x2704fd4: call   1f07e10 <GameCore::City::Commands::XP1::Purchase::Purchase()@plt>
+    0x2704fd9: mov    rax,QWORD PTR [rip+0x1418d38]        # 3b1dd18 <vtable for GameCore::City::Commands::XP2::Purchase+0x69558>
+    0x2704fe0: add    rax,0x10
+    0x2704fe4: mov    QWORD PTR [rbx],rax
+    0x2704fe7: pop    rbx
+    0x2704fe8: ret
+    */
     throw "TODO: reconstruct 0x2704fd0";
 }
 #endif // XP2 scaffold

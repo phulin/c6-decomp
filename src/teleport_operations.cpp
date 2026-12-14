@@ -525,6 +525,14 @@ const unit_operations::SingleLocation* teleport_operations::TeleportToCity::GetP
 // GameCore::Unit::Operations::ReBase
 // XP2 pending 0x2da8260
 c6::teleport_operations::ReBase::~ReBase() {
+    /* XP2 assembly
+    0x2da8260: push   rbx
+    0x2da8261: mov    rbx,rdi
+    0x2da8264: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da8269: mov    rdi,rbx
+    0x2da826c: pop    rbx
+    0x2da826d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2da8260";
 }
 #endif // XP2 scaffold
@@ -533,6 +541,14 @@ c6::teleport_operations::ReBase::~ReBase() {
 // GameCore::Unit::Operations::TeleportTo
 // XP2 pending 0x2db85f0
 c6::teleport_operations::TeleportTo::~TeleportTo() {
+    /* XP2 assembly
+    0x2db85f0: push   rbx
+    0x2db85f1: mov    rbx,rdi
+    0x2db85f4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2db85f9: mov    rdi,rbx
+    0x2db85fc: pop    rbx
+    0x2db85fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2db85f0";
 }
 #endif // XP2 scaffold
@@ -541,6 +557,14 @@ c6::teleport_operations::TeleportTo::~TeleportTo() {
 // GameCore::Unit::Operations::TeleportToCity
 // XP2 pending 0x2db8d70
 c6::teleport_operations::TeleportToCity::~TeleportToCity() {
+    /* XP2 assembly
+    0x2db8d70: push   rbx
+    0x2db8d71: mov    rbx,rdi
+    0x2db8d74: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2db8d79: mov    rdi,rbx
+    0x2db8d7c: pop    rbx
+    0x2db8d7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2db8d70";
 }
 #endif // XP2 scaffold
@@ -549,6 +573,14 @@ c6::teleport_operations::TeleportToCity::~TeleportToCity() {
 // GameCore::Unit::Operations::XP1::TeleportToCity
 // XP2 pending 0x2dc2000
 c6::teleport_operations::xp1::TeleportToCity::~TeleportToCity() {
+    /* XP2 assembly
+    0x2dc2000: push   rbx
+    0x2dc2001: mov    rbx,rdi
+    0x2dc2004: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc2009: mov    rdi,rbx
+    0x2dc200c: pop    rbx
+    0x2dc200d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dc2000";
 }
 #endif // XP2 scaffold

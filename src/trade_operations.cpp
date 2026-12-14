@@ -444,6 +444,9 @@ void XP2PlunderTradeRoute::Start(Actor& actor, const Command& cmd) {
 // GameCore::SharedParameters::Location1
 // XP2 pending 0x281fe00
 c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters() {
+    /* XP2 assembly
+    0x281fe00: jmp    1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
+    */
     throw "TODO: reconstruct 0x281fe00";
 }
 #endif // XP2 scaffold
@@ -452,6 +455,14 @@ c6::trade_operations::MakeTradeRoute::ClassParameters::ClassParameters() {
 // GameCore::Unit::Commands::PlunderTradeRoute
 // XP2 pending 0x2d8e9f0
 c6::trade_operations::PlunderTradeRoute::~PlunderTradeRoute() {
+    /* XP2 assembly
+    0x2d8e9f0: push   rbx
+    0x2d8e9f1: mov    rbx,rdi
+    0x2d8e9f4: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d8e9f9: mov    rdi,rbx
+    0x2d8e9fc: pop    rbx
+    0x2d8e9fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d8e9f0";
 }
 #endif // XP2 scaffold
@@ -460,6 +471,14 @@ c6::trade_operations::PlunderTradeRoute::~PlunderTradeRoute() {
 // GameCore::Unit::Commands::XP2::PlunderTradeRoute
 // XP2 pending 0x2d94100
 c6::trade_operations::XP2PlunderTradeRoute::~XP2PlunderTradeRoute() {
+    /* XP2 assembly
+    0x2d94100: push   rbx
+    0x2d94101: mov    rbx,rdi
+    0x2d94104: call   1f0bb30 <GameCore::Unit::Commands::BaseHandler::~BaseHandler()@plt>
+    0x2d94109: mov    rdi,rbx
+    0x2d9410c: pop    rbx
+    0x2d9410d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2d94100";
 }
 #endif // XP2 scaffold
@@ -468,6 +487,14 @@ c6::trade_operations::XP2PlunderTradeRoute::~XP2PlunderTradeRoute() {
 // GameCore::Unit::Operations::MakeTradeRoute
 // XP2 pending 0x2da11a0
 c6::trade_operations::MakeTradeRoute::~MakeTradeRoute() {
+    /* XP2 assembly
+    0x2da11a0: push   rbx
+    0x2da11a1: mov    rbx,rdi
+    0x2da11a4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da11a9: mov    rdi,rbx
+    0x2da11ac: pop    rbx
+    0x2da11ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2da11a0";
 }
 #endif // XP2 scaffold
@@ -476,10 +503,58 @@ c6::trade_operations::MakeTradeRoute::~MakeTradeRoute() {
 // GameCore::Unit::Operations::MakeTradeRoute::ClassParameters
 // XP2 pending 0x2da1180
 c6::trade_operations::MakeTradeRoute::ClassParameters::~ClassParameters() {
+    /* XP2 assembly
+    0x2da1180: push   rbx
+    0x2da1181: mov    rbx,rdi
+    0x2da1184: call   1f17660 <GameCore::SharedParameters::Instance::~Instance()@plt>
+    0x2da1189: mov    rdi,rbx
+    0x2da118c: pop    rbx
+    0x2da118d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2da1180";
 }
 // XP2 pending 0x2da05f0
 AutoVariableString c6::trade_operations::MakeTradeRoute::ClassParameters::toString() const {
+    /* XP2 assembly
+    0x2da05f0: push   rbp
+    0x2da05f1: push   r14
+    0x2da05f3: push   rbx
+    0x2da05f4: mov    rbx,rsi
+    0x2da05f7: mov    r14,rdi
+    0x2da05fa: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x2da05ff: mov    esi,0x80
+    0x2da0604: mov    rdi,r14
+    0x2da0607: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x2da060c: mov    ebp,DWORD PTR [rbx+0x1c]
+    0x2da060f: mov    edi,ebp
+    0x2da0611: call   1e3bf90 <GameCore::Types::GetName(GameCore::ResourceTypes)@plt>
+    0x2da0616: mov    rcx,rax
+    0x2da0619: mov    r10d,DWORD PTR [rbx+0x8]
+    0x2da061d: mov    r8d,DWORD PTR [rbx+0xc]
+    0x2da0621: mov    r9d,DWORD PTR [rbx+0x10]
+    0x2da0625: mov    r11d,DWORD PTR [rbx+0x14]
+    0x2da0629: mov    ebx,DWORD PTR [rbx+0x18]
+    0x2da062c: sub    rsp,0x8
+    0x2da0630: lea    rsi,[rip+0x1f5e13]        # 2f9644a <typeinfo name for GameCore::Unit::Operations::LaunchInquisition+0x9a>
+    0x2da0637: mov    eax,0x0
+    0x2da063c: mov    rdi,r14
+    0x2da063f: mov    edx,ebp
+    0x2da0641: push   r10
+    0x2da0643: push   rbx
+    0x2da0644: push   r11
+    0x2da0646: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x2da064b: add    rsp,0x20
+    0x2da064f: mov    rax,r14
+    0x2da0652: pop    rbx
+    0x2da0653: pop    r14
+    0x2da0655: pop    rbp
+    0x2da0656: ret
+    0x2da0657: mov    rbx,rax
+    0x2da065a: mov    rdi,r14
+    0x2da065d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2da0662: mov    rdi,rbx
+    0x2da0665: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2da05f0";
 }
 #endif // XP2 scaffold
@@ -488,6 +563,14 @@ AutoVariableString c6::trade_operations::MakeTradeRoute::ClassParameters::toStri
 // GameCore::Unit::Operations::XP2::MakeTradeRoute
 // XP2 pending 0x2dc6cb0
 c6::trade_operations::XP2MakeTradeRoute::~XP2MakeTradeRoute() {
+    /* XP2 assembly
+    0x2dc6cb0: push   rbx
+    0x2dc6cb1: mov    rbx,rdi
+    0x2dc6cb4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc6cb9: mov    rdi,rbx
+    0x2dc6cbc: pop    rbx
+    0x2dc6cbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dc6cb0";
 }
 #endif // XP2 scaffold

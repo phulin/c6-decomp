@@ -164,10 +164,21 @@ void UnitPlotHasNationalPark::OnUnitMoved(const PlotUnit& unit, PlotCoord, PlotC
 // GameEffects::Requirements::UnitPlotHasNationalPark
 // XP2 pending 0x23f48a0
 c6::requirements::UnitPlotHasNationalPark::~UnitPlotHasNationalPark() {
+    /* XP2 assembly
+    0x23f48a0: push   rbx
+    0x23f48a1: mov    rbx,rdi
+    0x23f48a4: call   1f7a110 <GameEffects::Requirements::UnitPlotHasNationalPark::~UnitPlotHasNationalPark()@plt>
+    0x23f48a9: mov    rdi,rbx
+    0x23f48ac: pop    rbx
+    0x23f48ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23f48a0";
 }
 // XP2 pending 0x23f4530
 void c6::requirements::UnitPlotHasNationalPark::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23f4530: ret
+    */
     throw "TODO: reconstruct 0x23f4530";
 }
 #endif // XP2 scaffold

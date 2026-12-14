@@ -12,6 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import stitch_headers
+from inline_assembly import Listings
 import stitch_methods
 import stitch_owners
 from class_assembly import OUT, GRAPH, read_tsv
@@ -159,6 +160,7 @@ def stage(dest):
                     text = block(owner, [adapt(item[idx], owner, logical).rstrip() for item in methods])
                     edits[f"{folder}/{module}.cpp"][None].append(text)
     require(not grouped, "class missing in type database")
+    listings = Listings(OUT)
     for rel, changes in edits.items():
         target = dest / rel
         existed = target.exists()
@@ -176,6 +178,8 @@ def stage(dest):
         if not existed and rel.endswith(".hpp"):
             text = "#pragma once\n"
         text += "".join(tail)
+        if rel.startswith("src/") and not any("Signature review required" in part for part in tail):
+            text = listings.render(text, rel)
         # Removing every marked addition must recover the existing file exactly.
         if existed:
             recovered = re.sub(r"\n" + re.escape(BEGIN) + r"\n.*?\n" + re.escape(END) + r"\n", "", text, flags=re.S)

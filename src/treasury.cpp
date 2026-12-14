@@ -756,6 +756,39 @@ bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove(Treasury& treasury) co
 // GameCore::Player::Treasury
 // XP2 pending 0x2b99a40
 c6::Treasury::~Treasury() {
+    /* XP2 assembly
+    0x2b99a40: push   rbx
+    0x2b99a41: mov    rbx,rdi
+    0x2b99a44: lea    rdi,[rbx+0x1b8]
+    0x2b99a4b: call   1f6f7e0 <FAutoVariable<Types::Vector<std::__1::pair<unsigned int, unsigned int>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a50: lea    rdi,[rbx+0x190]
+    0x2b99a57: call   1e9d180 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a5c: lea    rdi,[rbx+0x178]
+    0x2b99a63: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a68: lea    rdi,[rbx+0x160]
+    0x2b99a6f: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a74: lea    rdi,[rbx+0x148]
+    0x2b99a7b: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a80: lea    rdi,[rbx+0x130]
+    0x2b99a87: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a8c: lea    rdi,[rbx+0x118]
+    0x2b99a93: call   1f7bd90 <FAutoVariable<int, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99a98: lea    rdi,[rbx+0x100]
+    0x2b99a9f: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99aa4: lea    rdi,[rbx+0xe8]
+    0x2b99aab: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99ab0: lea    rdi,[rbx+0xd0]
+    0x2b99ab7: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99abc: lea    rdi,[rbx+0xb8]
+    0x2b99ac3: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99ac8: lea    rdi,[rbx+0xa0]
+    0x2b99acf: call   1ea49f0 <FAutoVariable<FixedPointT<8u>, GameCore::Player::Treasury>::~FAutoVariable()@plt>
+    0x2b99ad4: lea    rdi,[rbx+0x98]
+    0x2b99adb: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b99ae0: mov    rdi,rbx
+    0x2b99ae3: pop    rbx
+    0x2b99ae4: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    */
     throw "TODO: reconstruct 0x2b99a40";
 }
 #endif // XP2 scaffold
@@ -764,18 +797,43 @@ c6::Treasury::~Treasury() {
 // GameEffects::Effects::AdjustGoldDispersal
 // XP2 pending 0x2431da0
 c6::AdjustGoldDispersal::~AdjustGoldDispersal() {
+    /* XP2 assembly
+    0x2431da0: push   rbx
+    0x2431da1: mov    rbx,rdi
+    0x2431da4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431da9: mov    rdi,rbx
+    0x2431dac: pop    rbx
+    0x2431dad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2431da0";
 }
 // XP2 pending 0x248d580
 c6::AdjustGoldDispersal::AdjustGoldDispersal() {
+    /* XP2 assembly
+    0x248d580: push   rbx
+    0x248d581: mov    rbx,rdi
+    0x248d584: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x248d589: mov    rax,QWORD PTR [rip+0x1687e88]        # 3b15418 <vtable for GameEffects::Effects::AdjustGoldDispersal+0xd7750>
+    0x248d590: add    rax,0x10
+    0x248d594: mov    QWORD PTR [rbx],rax
+    0x248d597: pop    rbx
+    0x248d598: ret
+    */
     throw "TODO: reconstruct 0x248d580";
 }
 // XP2 pending 0x234cd20
 const char * c6::AdjustGoldDispersal::GetTypeName() {
+    /* XP2 assembly
+    0x234cd20: lea    rax,[rip+0xb4affa]        # 2e97d21 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x25f1>
+    0x234cd27: ret
+    */
     throw "TODO: reconstruct 0x234cd20";
 }
 // XP2 pending 0x234cd30
 void c6::AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234cd30: ret
+    */
     throw "TODO: reconstruct 0x234cd30";
 }
 #endif // XP2 scaffold
@@ -784,18 +842,45 @@ void c6::AdjustGoldDispersal::GetTypeInfo(GameEffects::TypeInfo & info) {
 // GameEffects::Effects::AdjustMultiplyTreasury
 // XP2 pending 0x2431f20
 c6::AdjustMultiplyTreasury::~AdjustMultiplyTreasury() {
+    /* XP2 assembly
+    0x2431f20: push   rbx
+    0x2431f21: mov    rbx,rdi
+    0x2431f24: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431f29: mov    rdi,rbx
+    0x2431f2c: pop    rbx
+    0x2431f2d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2431f20";
 }
 // XP2 pending 0x2491670
 c6::AdjustMultiplyTreasury::AdjustMultiplyTreasury() {
+    /* XP2 assembly
+    0x2491670: push   rbx
+    0x2491671: mov    rbx,rdi
+    0x2491674: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2491679: mov    rax,QWORD PTR [rip+0x168cde8]        # 3b1e468 <vtable for GameEffects::Effects::AdjustMultiplyTreasury+0xe0030>
+    0x2491680: add    rax,0x10
+    0x2491684: mov    QWORD PTR [rbx],rax
+    0x2491687: add    rbx,0x8
+    0x249168b: mov    rdi,rbx
+    0x249168e: pop    rbx
+    0x249168f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    */
     throw "TODO: reconstruct 0x2491670";
 }
 // XP2 pending 0x234dc20
 const char * c6::AdjustMultiplyTreasury::GetTypeName() {
+    /* XP2 assembly
+    0x234dc20: lea    rax,[rip+0xb4a1c4]        # 2e97deb <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x26bb>
+    0x234dc27: ret
+    */
     throw "TODO: reconstruct 0x234dc20";
 }
 // XP2 pending 0x234dc30
 void c6::AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234dc30: ret
+    */
     throw "TODO: reconstruct 0x234dc30";
 }
 #endif // XP2 scaffold
@@ -804,18 +889,45 @@ void c6::AdjustMultiplyTreasury::GetTypeInfo(GameEffects::TypeInfo & info) {
 // GameEffects::Effects::AdjustPlayerGoldInterestPercent
 // XP2 pending 0x24320e0
 c6::AdjustPlayerGoldInterestPercent::~AdjustPlayerGoldInterestPercent() {
+    /* XP2 assembly
+    0x24320e0: push   rbx
+    0x24320e1: mov    rbx,rdi
+    0x24320e4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24320e9: mov    rdi,rbx
+    0x24320ec: pop    rbx
+    0x24320ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24320e0";
 }
 // XP2 pending 0x24961f0
 c6::AdjustPlayerGoldInterestPercent::AdjustPlayerGoldInterestPercent() {
+    /* XP2 assembly
+    0x24961f0: push   rbx
+    0x24961f1: mov    rbx,rdi
+    0x24961f4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24961f9: mov    rax,QWORD PTR [rip+0x16719e0]        # 3b07be0 <vtable for GameEffects::Effects::AdjustPlayerGoldInterestPercent+0xc8ee8>
+    0x2496200: add    rax,0x10
+    0x2496204: mov    QWORD PTR [rbx],rax
+    0x2496207: add    rbx,0x8
+    0x249620b: mov    rdi,rbx
+    0x249620e: pop    rbx
+    0x249620f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
+    */
     throw "TODO: reconstruct 0x24961f0";
 }
 // XP2 pending 0x234ea80
 const char * c6::AdjustPlayerGoldInterestPercent::GetTypeName() {
+    /* XP2 assembly
+    0x234ea80: lea    rax,[rip+0xb49561]        # 2e97fe8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b8>
+    0x234ea87: ret
+    */
     throw "TODO: reconstruct 0x234ea80";
 }
 // XP2 pending 0x234ea90
 void c6::AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234ea90: ret
+    */
     throw "TODO: reconstruct 0x234ea90";
 }
 #endif // XP2 scaffold
@@ -824,18 +936,43 @@ void c6::AdjustPlayerGoldInterestPercent::GetTypeInfo(GameEffects::TypeInfo & in
 // GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent
 // XP2 pending 0x2437ea0
 c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::~AdjustPlayerLeviedUnitUpgradeDiscountPercent() {
+    /* XP2 assembly
+    0x2437ea0: push   rbx
+    0x2437ea1: mov    rbx,rdi
+    0x2437ea4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437ea9: mov    rdi,rbx
+    0x2437eac: pop    rbx
+    0x2437ead: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2437ea0";
 }
 // XP2 pending 0x2600af0
 c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::AdjustPlayerLeviedUnitUpgradeDiscountPercent() {
+    /* XP2 assembly
+    0x2600af0: push   rbx
+    0x2600af1: mov    rbx,rdi
+    0x2600af4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2600af9: mov    rax,QWORD PTR [rip+0x150ced8]        # 3b0d9d8 <vtable for GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent+0xb2610>
+    0x2600b00: add    rax,0x10
+    0x2600b04: mov    QWORD PTR [rbx],rax
+    0x2600b07: pop    rbx
+    0x2600b08: ret
+    */
     throw "TODO: reconstruct 0x2600af0";
 }
 // XP2 pending 0x23d3d40
 const char * c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName() {
+    /* XP2 assembly
+    0x23d3d40: lea    rax,[rip+0xacf492]        # 2ea31d9 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdaa9>
+    0x23d3d47: ret
+    */
     throw "TODO: reconstruct 0x23d3d40";
 }
 // XP2 pending 0x23d3d50
 void c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d3d50: ret
+    */
     throw "TODO: reconstruct 0x23d3d50";
 }
 #endif // XP2 scaffold
@@ -844,18 +981,43 @@ void c6::AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::
 // GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent
 // XP2 pending 0x24325d0
 c6::AdjustPlayerUnitUpgradeDiscountPercent::~AdjustPlayerUnitUpgradeDiscountPercent() {
+    /* XP2 assembly
+    0x24325d0: push   rbx
+    0x24325d1: mov    rbx,rdi
+    0x24325d4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24325d9: mov    rdi,rbx
+    0x24325dc: pop    rbx
+    0x24325dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24325d0";
 }
 // XP2 pending 0x24a2780
 c6::AdjustPlayerUnitUpgradeDiscountPercent::AdjustPlayerUnitUpgradeDiscountPercent() {
+    /* XP2 assembly
+    0x24a2780: push   rbx
+    0x24a2781: mov    rbx,rdi
+    0x24a2784: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24a2789: mov    rax,QWORD PTR [rip+0x1675bb8]        # 3b18348 <vtable for GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent+0xd7fe0>
+    0x24a2790: add    rax,0x10
+    0x24a2794: mov    QWORD PTR [rbx],rax
+    0x24a2797: pop    rbx
+    0x24a2798: ret
+    */
     throw "TODO: reconstruct 0x24a2780";
 }
 // XP2 pending 0x2351e80
 const char * c6::AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() {
+    /* XP2 assembly
+    0x2351e80: lea    rax,[rip+0xac144b]        # 2e132d2 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1822>
+    0x2351e87: ret
+    */
     throw "TODO: reconstruct 0x2351e80";
 }
 // XP2 pending 0x2351e90
 void c6::AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2351e90: ret
+    */
     throw "TODO: reconstruct 0x2351e90";
 }
 #endif // XP2 scaffold
@@ -864,18 +1026,43 @@ void c6::AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeIn
 // GameEffects::Effects::AdjustUnitMaintenanceDiscount
 // XP2 pending 0x24332b0
 c6::AdjustUnitMaintenanceDiscount::~AdjustUnitMaintenanceDiscount() {
+    /* XP2 assembly
+    0x24332b0: push   rbx
+    0x24332b1: mov    rbx,rdi
+    0x24332b4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24332b9: mov    rdi,rbx
+    0x24332bc: pop    rbx
+    0x24332bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24332b0";
 }
 // XP2 pending 0x24c08c0
 c6::AdjustUnitMaintenanceDiscount::AdjustUnitMaintenanceDiscount() {
+    /* XP2 assembly
+    0x24c08c0: push   rbx
+    0x24c08c1: mov    rbx,rdi
+    0x24c08c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x24c08c9: mov    rax,QWORD PTR [rip+0x164b560]        # 3b0be30 <vtable for GameEffects::Effects::AdjustUnitMaintenanceDiscount+0xc83f8>
+    0x24c08d0: add    rax,0x10
+    0x24c08d4: mov    QWORD PTR [rbx],rax
+    0x24c08d7: pop    rbx
+    0x24c08d8: ret
+    */
     throw "TODO: reconstruct 0x24c08c0";
 }
 // XP2 pending 0x2359520
 const char * c6::AdjustUnitMaintenanceDiscount::GetTypeName() {
+    /* XP2 assembly
+    0x2359520: lea    rax,[rip+0xab9eda]        # 2e13401 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1951>
+    0x2359527: ret
+    */
     throw "TODO: reconstruct 0x2359520";
 }
 // XP2 pending 0x2359530
 void c6::AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2359530: ret
+    */
     throw "TODO: reconstruct 0x2359530";
 }
 #endif // XP2 scaffold
@@ -884,18 +1071,43 @@ void c6::AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo & info
 // GameEffects::Effects::AdjustWMDMaintenanceModifier
 // XP2 pending 0x2436680
 c6::AdjustWMDMaintenanceModifier::~AdjustWMDMaintenanceModifier() {
+    /* XP2 assembly
+    0x2436680: push   rbx
+    0x2436681: mov    rbx,rdi
+    0x2436684: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2436689: mov    rdi,rbx
+    0x243668c: pop    rbx
+    0x243668d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2436680";
 }
 // XP2 pending 0x25973b0
 c6::AdjustWMDMaintenanceModifier::AdjustWMDMaintenanceModifier() {
+    /* XP2 assembly
+    0x25973b0: push   rbx
+    0x25973b1: mov    rbx,rdi
+    0x25973b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x25973b9: mov    rax,QWORD PTR [rip+0x1574000]        # 3b0b3c0 <vtable for GameEffects::Effects::AdjustWMDMaintenanceModifier+0xb73c8>
+    0x25973c0: add    rax,0x10
+    0x25973c4: mov    QWORD PTR [rbx],rax
+    0x25973c7: pop    rbx
+    0x25973c8: ret
+    */
     throw "TODO: reconstruct 0x25973b0";
 }
 // XP2 pending 0x23a9e70
 const char * c6::AdjustWMDMaintenanceModifier::GetTypeName() {
+    /* XP2 assembly
+    0x23a9e70: lea    rax,[rip+0xaf5131]        # 2e9efa8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x9878>
+    0x23a9e77: ret
+    */
     throw "TODO: reconstruct 0x23a9e70";
 }
 // XP2 pending 0x23a9e80
 void c6::AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23a9e80: ret
+    */
     throw "TODO: reconstruct 0x23a9e80";
 }
 #endif // XP2 scaffold
@@ -904,22 +1116,323 @@ void c6::AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo & info)
 // GameCore::City::Gold
 // XP2 pending 0x28887b0
 int c6::CityGold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield, GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    /* XP2 assembly
+    0x28887b0: push   rbp
+    0x28887b1: push   r15
+    0x28887b3: push   r14
+    0x28887b5: push   r13
+    0x28887b7: push   r12
+    0x28887b9: push   rbx
+    0x28887ba: sub    rsp,0x18
+    0x28887be: mov    DWORD PTR [rsp+0x14],ecx
+    0x28887c2: mov    DWORD PTR [rsp+0x4],esi
+    0x28887c6: mov    r12,rdi
+    0x28887c9: mov    DWORD PTR [rsp+0x10],edx
+    0x28887cd: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
+    0x28887d2: mov    r13,rax
+    0x28887d5: mov    rdi,r13
+    0x28887d8: call   1eceb00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::begin() const@plt>
+    0x28887dd: mov    rbp,rax
+    0x28887e0: mov    rdi,r13
+    0x28887e3: call   1e09660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::end() const@plt>
+    0x28887e8: mov    rbx,rax
+    0x28887eb: lea    r15,[rsp+0x10]
+    0x28887f0: mov    QWORD PTR [rsp+0x8],r15
+    0x28887f5: cmp    rbp,rbx
+    0x28887f8: je     2888819
+    0x28887fa: lea    r14,[rsp+0x8]
+    0x28887ff: nop
+    0x2888800: mov    rsi,QWORD PTR [rbp+0x0]
+    0x2888804: mov    rdi,r14
+    0x2888807: call   28891d0 <GameCore::City::Gold::GetPurchaseCostByHash(GameCore::YieldTypes, GameCore::HashID, GameCore::MilitaryFormationTypes) const::$_2::operator()(GameCore::Definition::Building const*) const>
+    0x288880c: test   al,al
+    0x288880e: jne    2888819
+    0x2888810: add    rbp,0x8
+    0x2888814: cmp    rbx,rbp
+    0x2888817: jne    2888800
+    0x2888819: mov    rdi,r13
+    0x288881c: call   1e09660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::end() const@plt>
+    0x2888821: cmp    rbp,rax
+    0x2888824: je     2888842
+    0x2888826: mov    rdi,QWORD PTR [rbp+0x0]
+    0x288882a: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
+    0x288882f: mov    rdi,r12
+    0x2888832: mov    esi,DWORD PTR [rsp+0x4]
+    0x2888836: mov    edx,eax
+    0x2888838: call   1ebc680 <GameCore::City::Gold::GetBuildingPurchaseCost(GameCore::YieldTypes, GameCore::BuildingTypes) const@plt>
+    0x288883d: jmp    288891f
+    0x2888842: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
+    0x2888847: mov    r13,rax
+    0x288884a: mov    rdi,r13
+    0x288884d: call   1f2fb40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::begin() const@plt>
+    0x2888852: mov    rbp,rax
+    0x2888855: mov    rdi,r13
+    0x2888858: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x288885d: mov    rbx,rax
+    0x2888860: mov    QWORD PTR [rsp+0x8],r15
+    0x2888865: cmp    rbp,rbx
+    0x2888868: je     2888889
+    0x288886a: lea    r14,[rsp+0x8]
+    0x288886f: nop
+    0x2888870: mov    rsi,QWORD PTR [rbp+0x0]
+    0x2888874: mov    rdi,r14
+    0x2888877: call   2889200 <GameCore::City::Gold::GetPurchaseCostByHash(GameCore::YieldTypes, GameCore::HashID, GameCore::MilitaryFormationTypes) const::$_3::operator()(GameCore::Definition::Unit const*) const>
+    0x288887c: test   al,al
+    0x288887e: jne    2888889
+    0x2888880: add    rbp,0x8
+    0x2888884: cmp    rbx,rbp
+    0x2888887: jne    2888870
+    0x2888889: mov    rdi,r13
+    0x288888c: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x2888891: cmp    rbp,rax
+    0x2888894: je     28888b3
+    0x2888896: mov    rdi,QWORD PTR [rbp+0x0]
+    0x288889a: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
+    0x288889f: mov    rdi,r12
+    0x28888a2: mov    esi,DWORD PTR [rsp+0x4]
+    0x28888a6: mov    edx,eax
+    0x28888a8: mov    ecx,DWORD PTR [rsp+0x14]
+    0x28888ac: call   1ea3550 <GameCore::City::Gold::GetUnitPurchaseCost(GameCore::YieldTypes, GameCore::UnitTypes, GameCore::MilitaryFormationTypes) const@plt>
+    0x28888b1: jmp    288891f
+    0x28888b3: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
+    0x28888b8: mov    r14,rax
+    0x28888bb: mov    rdi,r14
+    0x28888be: call   1f93850 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::begin() const@plt>
+    0x28888c3: mov    rbx,rax
+    0x28888c6: mov    rdi,r14
+    0x28888c9: call   1ea9e00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::end() const@plt>
+    0x28888ce: mov    rbp,rax
+    0x28888d1: mov    QWORD PTR [rsp+0x8],r15
+    0x28888d6: cmp    rbx,rbp
+    0x28888d9: je     28888f8
+    0x28888db: lea    r13,[rsp+0x8]
+    0x28888e0: mov    rsi,QWORD PTR [rbx]
+    0x28888e3: mov    rdi,r13
+    0x28888e6: call   2889230 <GameCore::City::Gold::GetPurchaseCostByHash(GameCore::YieldTypes, GameCore::HashID, GameCore::MilitaryFormationTypes) const::$_4::operator()(GameCore::Definition::District const*) const>
+    0x28888eb: test   al,al
+    0x28888ed: jne    28888f8
+    0x28888ef: add    rbx,0x8
+    0x28888f3: cmp    rbp,rbx
+    0x28888f6: jne    28888e0
+    0x28888f8: mov    rdi,r14
+    0x28888fb: call   1ea9e00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::end() const@plt>
+    0x2888900: cmp    rbx,rax
+    0x2888903: je     288891d
+    0x2888905: mov    rdi,QWORD PTR [rbx]
+    0x2888908: call   1f3df00 <GameCore::Definition::District::GetCollectionIndex() const@plt>
+    0x288890d: mov    rdi,r12
+    0x2888910: mov    esi,DWORD PTR [rsp+0x4]
+    0x2888914: mov    edx,eax
+    0x2888916: call   1ed9af0 <GameCore::City::Gold::GetDistrictPurchaseCost(GameCore::YieldTypes, GameCore::DistrictTypes) const@plt>
+    0x288891b: jmp    288891f
+    0x288891d: xor    eax,eax
+    0x288891f: add    rsp,0x18
+    0x2888923: pop    rbx
+    0x2888924: pop    r12
+    0x2888926: pop    r13
+    0x2888928: pop    r14
+    0x288892a: pop    r15
+    0x288892c: pop    rbp
+    0x288892d: ret
+    */
     throw "TODO: reconstruct 0x28887b0";
 }
 // XP2 pending 0x2888360
 bool c6::CityGold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    /* XP2 assembly
+    0x2888360: push   r15
+    0x2888362: push   r14
+    0x2888364: push   r13
+    0x2888366: push   r12
+    0x2888368: push   rbx
+    0x2888369: sub    rsp,0x10
+    0x288836d: mov    r14,rdi
+    0x2888370: mov    DWORD PTR [rsp],esi
+    0x2888373: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
+    0x2888378: mov    r15,rax
+    0x288837b: mov    rdi,r15
+    0x288837e: call   1f2fb40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::begin() const@plt>
+    0x2888383: mov    rbx,rax
+    0x2888386: mov    rdi,r15
+    0x2888389: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x288838e: mov    r12,rax
+    0x2888391: mov    rax,rsp
+    0x2888394: mov    QWORD PTR [rsp+0x8],rax
+    0x2888399: cmp    rbx,r12
+    0x288839c: je     28883c8
+    0x288839e: lea    r13,[rsp+0x8]
+    0x28883a3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x28883b0: mov    rsi,QWORD PTR [rbx]
+    0x28883b3: mov    rdi,r13
+    0x28883b6: call   28891a0 <GameCore::City::Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID) const::$_1::operator()(GameCore::Definition::Unit const*) const>
+    0x28883bb: test   al,al
+    0x28883bd: jne    28883c8
+    0x28883bf: add    rbx,0x8
+    0x28883c3: cmp    r12,rbx
+    0x28883c6: jne    28883b0
+    0x28883c8: mov    rdi,r15
+    0x28883cb: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x28883d0: cmp    rbx,rax
+    0x28883d3: je     28883f3
+    0x28883d5: add    r14,0x38
+    0x28883d9: mov    rdi,QWORD PTR [rbx]
+    0x28883dc: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
+    0x28883e1: mov    esi,eax
+    0x28883e3: mov    rdi,r14
+    0x28883e6: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x28883eb: cmp    DWORD PTR [rax],0x0
+    0x28883ee: setg   al
+    0x28883f1: jmp    28883f5
+    0x28883f3: xor    eax,eax
+    0x28883f5: add    rsp,0x10
+    0x28883f9: pop    rbx
+    0x28883fa: pop    r12
+    0x28883fc: pop    r13
+    0x28883fe: pop    r14
+    0x2888400: pop    r15
+    0x2888402: ret
+    */
     throw "TODO: reconstruct 0x2888360";
 }
 // XP2 pending 0x28882b0
 bool c6::CityGold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    /* XP2 assembly
+    0x28882b0: push   r15
+    0x28882b2: push   r14
+    0x28882b4: push   r13
+    0x28882b6: push   r12
+    0x28882b8: push   rbx
+    0x28882b9: sub    rsp,0x10
+    0x28882bd: mov    r14,rdi
+    0x28882c0: mov    DWORD PTR [rsp],esi
+    0x28882c3: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
+    0x28882c8: mov    r15,rax
+    0x28882cb: mov    rdi,r15
+    0x28882ce: call   1eceb00 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::begin() const@plt>
+    0x28882d3: mov    rbx,rax
+    0x28882d6: mov    rdi,r15
+    0x28882d9: call   1e09660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::end() const@plt>
+    0x28882de: mov    r12,rax
+    0x28882e1: mov    rax,rsp
+    0x28882e4: mov    QWORD PTR [rsp+0x8],rax
+    0x28882e9: cmp    rbx,r12
+    0x28882ec: je     2888318
+    0x28882ee: lea    r13,[rsp+0x8]
+    0x28882f3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2888300: mov    rsi,QWORD PTR [rbx]
+    0x2888303: mov    rdi,r13
+    0x2888306: call   2889170 <GameCore::City::Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID) const::$_0::operator()(GameCore::Definition::Building const*) const>
+    0x288830b: test   al,al
+    0x288830d: jne    2888318
+    0x288830f: add    rbx,0x8
+    0x2888313: cmp    r12,rbx
+    0x2888316: jne    2888300
+    0x2888318: mov    rdi,r15
+    0x288831b: call   1e09660 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::end() const@plt>
+    0x2888320: cmp    rbx,rax
+    0x2888323: je     2888343
+    0x2888325: add    r14,0x50
+    0x2888329: mov    rdi,QWORD PTR [rbx]
+    0x288832c: call   1e58e50 <GameCore::Definition::Building::GetCollectionIndex() const@plt>
+    0x2888331: mov    esi,eax
+    0x2888333: mov    rdi,r14
+    0x2888336: call   1e75420 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
+    0x288833b: cmp    DWORD PTR [rax],0x0
+    0x288833e: setg   al
+    0x2888341: jmp    2888345
+    0x2888343: xor    eax,eax
+    0x2888345: add    rsp,0x10
+    0x2888349: pop    rbx
+    0x288834a: pop    r12
+    0x288834c: pop    r13
+    0x288834e: pop    r14
+    0x2888350: pop    r15
+    0x2888352: ret
+    */
     throw "TODO: reconstruct 0x28882b0";
 }
 // XP2 pending 0x2888fc0
 bool c6::CityGold::CanPlaceUnitByHash(GameCore::HashID hID) const {
+    /* XP2 assembly
+    0x2888fc0: push   r15
+    0x2888fc2: push   r14
+    0x2888fc4: push   r13
+    0x2888fc6: push   r12
+    0x2888fc8: push   rbx
+    0x2888fc9: sub    rsp,0x10
+    0x2888fcd: mov    r14,rdi
+    0x2888fd0: mov    DWORD PTR [rsp],esi
+    0x2888fd3: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
+    0x2888fd8: mov    r15,rax
+    0x2888fdb: mov    rdi,r15
+    0x2888fde: call   1f2fb40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::begin() const@plt>
+    0x2888fe3: mov    rbx,rax
+    0x2888fe6: mov    rdi,r15
+    0x2888fe9: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x2888fee: mov    r12,rax
+    0x2888ff1: mov    rax,rsp
+    0x2888ff4: mov    QWORD PTR [rsp+0x8],rax
+    0x2888ff9: cmp    rbx,r12
+    0x2888ffc: je     2889028
+    0x2888ffe: lea    r13,[rsp+0x8]
+    0x2889003: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2889010: mov    rsi,QWORD PTR [rbx]
+    0x2889013: mov    rdi,r13
+    0x2889016: call   2889380 <GameCore::City::Gold::CanPlaceUnitByHash(GameCore::HashID) const::$_6::operator()(GameCore::Definition::Unit const*) const>
+    0x288901b: test   al,al
+    0x288901d: jne    2889028
+    0x288901f: add    rbx,0x8
+    0x2889023: cmp    r12,rbx
+    0x2889026: jne    2889010
+    0x2889028: mov    rdi,r15
+    0x288902b: call   1fb51e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::end() const@plt>
+    0x2889030: cmp    rbx,rax
+    0x2889033: je     2889049
+    0x2889035: mov    rdi,QWORD PTR [rbx]
+    0x2889038: call   1f94000 <GameCore::Definition::Unit::GetCollectionIndex() const@plt>
+    0x288903d: mov    rdi,r14
+    0x2889040: mov    esi,eax
+    0x2889042: call   1e16760 <GameCore::City::Gold::CanPlaceUnit(GameCore::UnitTypes) const@plt>
+    0x2889047: jmp    288904b
+    0x2889049: xor    eax,eax
+    0x288904b: add    rsp,0x10
+    0x288904f: pop    rbx
+    0x2889050: pop    r12
+    0x2889052: pop    r13
+    0x2889054: pop    r14
+    0x2889056: pop    r15
+    0x2889058: ret
+    */
     throw "TODO: reconstruct 0x2888fc0";
 }
 // XP2 pending 0x28890c0
 AutoVariableString c6::CityGold::toString() const {
+    /* XP2 assembly
+    0x28890c0: push   r14
+    0x28890c2: push   rbx
+    0x28890c3: push   rax
+    0x28890c4: mov    r14,rsi
+    0x28890c7: mov    rbx,rdi
+    0x28890ca: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x28890cf: mov    esi,0x20
+    0x28890d4: mov    rdi,rbx
+    0x28890d7: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x28890dc: mov    edx,DWORD PTR [r14+0x98]
+    0x28890e3: lea    rsi,[rip+0x699689]        # 2f22773 <typeinfo name for GameCore::City::Gold::GetPurchasablePlots() const::$_5+0x33>
+    0x28890ea: xor    eax,eax
+    0x28890ec: mov    rdi,rbx
+    0x28890ef: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x28890f4: mov    rax,rbx
+    0x28890f7: add    rsp,0x8
+    0x28890fb: pop    rbx
+    0x28890fc: pop    r14
+    0x28890fe: ret
+    0x28890ff: mov    r14,rax
+    0x2889102: mov    rdi,rbx
+    0x2889105: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x288910a: mov    rdi,r14
+    0x288910d: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x28890c0";
 }
 #endif // XP2 scaffold

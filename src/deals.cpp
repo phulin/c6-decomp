@@ -1562,18 +1562,69 @@ bool Agreements::HasPossibleAmounts() const { return false; }
 // GameCore::Diplomacy::Deal::Item::Gold
 // XP2 pending 0x2c70ec0
 c6::deals::Gold::~Gold() {
+    /* XP2 assembly
+    0x2c70ec0: push   rbx
+    0x2c70ec1: mov    rbx,rdi
+    0x2c70ec4: call   1faca80 <GameCore::Diplomacy::Deal::Item::Instance::~Instance()@plt>
+    0x2c70ec9: mov    rdi,rbx
+    0x2c70ecc: pop    rbx
+    0x2c70ecd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c70ec0";
 }
 // XP2 pending 0x2c70e10
 const char * c6::deals::Gold::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c70e10: push   rbx
+    0x2c70e11: mov    rbx,rsi
+    0x2c70e14: test   rbx,rbx
+    0x2c70e17: je     2c70e31
+    0x2c70e19: mov    BYTE PTR [rbx],0x0
+    0x2c70e1c: lea    rax,[rip+0x31b708]        # 2f8c52b <rapidjson::internal::Pow10(int)::e+0xa1b>
+    0x2c70e23: mov    rdi,rbx
+    0x2c70e26: mov    rsi,rdx
+    0x2c70e29: mov    rdx,rax
+    0x2c70e2c: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c70e31: mov    rax,rbx
+    0x2c70e34: pop    rbx
+    0x2c70e35: ret
+    */
     throw "TODO: reconstruct 0x2c70e10";
 }
 // XP2 pending 0x2c70bf0
 const char * c6::deals::Gold::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c70bf0: push   rbx
+    0x2c70bf1: mov    rbx,rsi
+    0x2c70bf4: test   rbx,rbx
+    0x2c70bf7: je     2c70c0e
+    0x2c70bf9: lea    rax,[rip+0x304e0e]        # 2f75a0e <typeinfo name for GameCore::Diplomacy::Deal::Item::Favor+0x9e>
+    0x2c70c00: mov    rdi,rbx
+    0x2c70c03: mov    rsi,rdx
+    0x2c70c06: mov    rdx,rax
+    0x2c70c09: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c70c0e: mov    rax,rbx
+    0x2c70c11: pop    rbx
+    0x2c70c12: ret
+    */
     throw "TODO: reconstruct 0x2c70bf0";
 }
 // XP2 pending 0x2c70c20
 const char * c6::deals::Gold::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c70c20: push   rbx
+    0x2c70c21: mov    rbx,rsi
+    0x2c70c24: test   rbx,rbx
+    0x2c70c27: je     2c70c3e
+    0x2c70c29: lea    rax,[rip+0x304de9]        # 2f75a19 <typeinfo name for GameCore::Diplomacy::Deal::Item::Favor+0xa9>
+    0x2c70c30: mov    rdi,rbx
+    0x2c70c33: mov    rsi,rdx
+    0x2c70c36: mov    rdx,rax
+    0x2c70c39: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c70c3e: mov    rax,rbx
+    0x2c70c41: pop    rbx
+    0x2c70c42: ret
+    */
     throw "TODO: reconstruct 0x2c70c20";
 }
 #endif // XP2 scaffold
@@ -1582,30 +1633,246 @@ const char * c6::deals::Gold::GetValueTypeNameID(char * pszBuffer, size_t uiBuff
 // GameCore::Diplomacy::Deal::Item::Instance
 // XP2 pending 0x2c71d80
 c6::deals::Item::~Item() {
+    /* XP2 assembly
+    0x2c71d80: mov    rax,QWORD PTR [rip+0xeacad9]        # 3b1e860 <vtable for GameCore::Diplomacy::Deal::Item::Instance+0x34018>
+    0x2c71d87: add    rax,0x10
+    0x2c71d8b: mov    QWORD PTR [rdi],rax
+    0x2c71d8e: add    rdi,0x30
+    0x2c71d92: jmp    1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
+    */
     throw "TODO: reconstruct 0x2c71d80";
 }
 // XP2 pending 0x2c71da0
 c6::deals::Item::~Item() {
+    /* XP2 assembly
+    0x2c71da0: ud2
+    */
     throw "TODO: reconstruct 0x2c71da0";
 }
 // XP2 pending 0x2c72520
 const char * c6::deals::Item::GetSubTypeID(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c72520: test   rsi,rsi
+    0x2c72523: je     2c72528
+    0x2c72525: mov    BYTE PTR [rsi],0x0
+    0x2c72528: mov    rax,rsi
+    0x2c7252b: ret
+    */
     throw "TODO: reconstruct 0x2c72520";
 }
 // XP2 pending 0x2c72530
 const char * c6::deals::Item::GetSubTypeNameID(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c72530: test   rsi,rsi
+    0x2c72533: je     2c72538
+    0x2c72535: mov    BYTE PTR [rsi],0x0
+    0x2c72538: mov    rax,rsi
+    0x2c7253b: ret
+    */
     throw "TODO: reconstruct 0x2c72530";
 }
 // XP2 pending 0x2c72540
 const char * c6::deals::Item::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c72540: test   rsi,rsi
+    0x2c72543: je     2c72548
+    0x2c72545: mov    BYTE PTR [rsi],0x0
+    0x2c72548: mov    rax,rsi
+    0x2c7254b: ret
+    */
     throw "TODO: reconstruct 0x2c72540";
 }
 // XP2 pending 0x2c72550
 const char * c6::deals::Item::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c72550: test   rsi,rsi
+    0x2c72553: je     2c72558
+    0x2c72555: mov    BYTE PTR [rsi],0x0
+    0x2c72558: mov    rax,rsi
+    0x2c7255b: ret
+    */
     throw "TODO: reconstruct 0x2c72550";
 }
 // XP2 pending 0x2c726a0
 void c6::deals::Item::MakeLoggingDescription(char * pszBuffer, uint uiBufferSize) {
+    /* XP2 assembly
+    0x2c726a0: push   rbp
+    0x2c726a1: push   r15
+    0x2c726a3: push   r14
+    0x2c726a5: push   r13
+    0x2c726a7: push   r12
+    0x2c726a9: push   rbx
+    0x2c726aa: sub    rsp,0x478
+    0x2c726b1: mov    r15d,edx
+    0x2c726b4: mov    r12,rsi
+    0x2c726b7: mov    rbx,rdi
+    0x2c726ba: test   r12,r12
+    0x2c726bd: je     2c728de
+    0x2c726c3: test   r15d,r15d
+    0x2c726c6: je     2c728de
+    0x2c726cc: lea    rbp,[rsp+0xc8]
+    0x2c726d4: mov    rdi,rbp
+    0x2c726d7: call   1e194c0 <String::Buffer<128u, (String::Encoding)0>::Buffer()@plt>
+    0x2c726dc: mov    rax,QWORD PTR [rbx]
+    0x2c726df: mov    r14,QWORD PTR [rax+0x28]
+    0x2c726e3: lea    rdi,[rsp+0x10]
+    0x2c726e8: mov    rsi,rbp
+    0x2c726eb: call   1f62550 <String::Buffer<128u, (String::Encoding)0>::GetBufferWriter()@plt>
+    0x2c726f0: lea    rdi,[rsp+0x10]
+    0x2c726f5: call   1e6eff0 <String::Buffer<128u, (String::Encoding)0>::Writer::operator char*()@plt>
+    0x2c726fa: mov    rbp,rax
+    0x2c726fd: lea    rdi,[rsp+0xc8]
+    0x2c72705: call   1f070c0 <String::Buffer<128u, (String::Encoding)0>::GetBufferSize() const@plt>
+    0x2c7270a: mov    rdi,rbx
+    0x2c7270d: mov    rsi,rbp
+    0x2c72710: mov    rdx,rax
+    0x2c72713: call   r14
+    0x2c72716: lea    rdi,[rsp+0x10]
+    0x2c7271b: call   1f819b0 <String::Buffer<128u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c72720: lea    rdi,[rsp+0x38]
+    0x2c72725: call   1e194c0 <String::Buffer<128u, (String::Encoding)0>::Buffer()@plt>
+    0x2c7272a: mov    rax,QWORD PTR [rbx]
+    0x2c7272d: mov    r14,QWORD PTR [rax+0x68]
+    0x2c72731: lea    rdi,[rsp+0x8]
+    0x2c72736: lea    rsi,[rsp+0x38]
+    0x2c7273b: call   1f62550 <String::Buffer<128u, (String::Encoding)0>::GetBufferWriter()@plt>
+    0x2c72740: lea    rdi,[rsp+0x8]
+    0x2c72745: call   1e6eff0 <String::Buffer<128u, (String::Encoding)0>::Writer::operator char*()@plt>
+    0x2c7274a: mov    rbp,rax
+    0x2c7274d: lea    rdi,[rsp+0x38]
+    0x2c72752: call   1f070c0 <String::Buffer<128u, (String::Encoding)0>::GetBufferSize() const@plt>
+    0x2c72757: mov    rdi,rbx
+    0x2c7275a: mov    rsi,rbp
+    0x2c7275d: mov    rdx,rax
+    0x2c72760: call   r14
+    0x2c72763: lea    rdi,[rsp+0x8]
+    0x2c72768: call   1f819b0 <String::Buffer<128u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c7276d: lea    rdi,[rsp+0x158]
+    0x2c72775: call   1f22c30 <String::Buffer<256u, (String::Encoding)0>::Buffer()@plt>
+    0x2c7277a: mov    rax,QWORD PTR [rbx]
+    0x2c7277d: mov    r14,QWORD PTR [rax+0xb0]
+    0x2c72784: mov    rdi,rsp
+    0x2c72787: lea    rsi,[rsp+0x158]
+    0x2c7278f: call   1f7adf0 <String::Buffer<256u, (String::Encoding)0>::GetBufferWriter()@plt>
+    0x2c72794: mov    QWORD PTR [rsp+0x28],r12
+    0x2c72799: mov    rdi,rsp
+    0x2c7279c: call   1eafae0 <String::Buffer<256u, (String::Encoding)0>::Writer::operator char*()@plt>
+    0x2c727a1: mov    rbp,rax
+    0x2c727a4: lea    rdi,[rsp+0x158]
+    0x2c727ac: call   1e54630 <String::Buffer<256u, (String::Encoding)0>::GetBufferSize() const@plt>
+    0x2c727b1: mov    rdi,rbx
+    0x2c727b4: mov    rsi,rbp
+    0x2c727b7: mov    rdx,rax
+    0x2c727ba: call   r14
+    0x2c727bd: mov    rdi,rsp
+    0x2c727c0: call   1f5d420 <String::Buffer<256u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c727c5: lea    rdi,[rsp+0x268]
+    0x2c727cd: call   1f31aa0 <String::Buffer<512u, (String::Encoding)0>::Buffer()@plt>
+    0x2c727d2: mov    rdi,rbx
+    0x2c727d5: call   1fb9520 <GameCore::Diplomacy::Deal::Item::Instance::GetID() const@plt>
+    0x2c727da: mov    DWORD PTR [rsp+0x24],eax
+    0x2c727de: mov    rdi,rbx
+    0x2c727e1: call   1ea6a30 <GameCore::Diplomacy::Deal::Item::Instance::GetFromPlayer() const@plt>
+    0x2c727e6: mov    DWORD PTR [rsp+0x20],eax
+    0x2c727ea: mov    rdi,rbx
+    0x2c727ed: call   1eee650 <GameCore::Diplomacy::Deal::Item::Instance::GetToPlayer() const@plt>
+    0x2c727f2: mov    DWORD PTR [rsp+0x1c],eax
+    0x2c727f6: lea    rdi,[rsp+0x158]
+    0x2c727fe: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c72803: mov    QWORD PTR [rsp+0x30],rax
+    0x2c72808: mov    rax,QWORD PTR [rbx]
+    0x2c7280b: mov    rdi,rbx
+    0x2c7280e: call   QWORD PTR [rax+0x18]
+    0x2c72811: mov    r13d,eax
+    0x2c72814: lea    rdi,[rsp+0xc8]
+    0x2c7281c: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c72821: mov    r14,rax
+    0x2c72824: lea    rdi,[rsp+0x38]
+    0x2c72829: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c7282e: mov    rbp,rax
+    0x2c72831: mov    rax,QWORD PTR [rbx]
+    0x2c72834: mov    rdi,rbx
+    0x2c72837: call   QWORD PTR [rax+0x38]
+    0x2c7283a: mov    r12d,eax
+    0x2c7283d: mov    rdi,rbx
+    0x2c72840: call   1fb87f0 <GameCore::Diplomacy::Deal::Item::Instance::GetDuration() const@plt>
+    0x2c72845: mov    ebx,eax
+    0x2c72847: sub    rsp,0x8
+    0x2c7284b: lea    rsi,[rip+0x30334e]        # 2f75ba0 <typeinfo name for GameCore::Diplomacy::Deal::Item::GreatWork+0x60>
+    0x2c72852: lea    rdi,[rsp+0x270]
+    0x2c7285a: mov    eax,0x0
+    0x2c7285f: mov    edx,DWORD PTR [rsp+0x2c]
+    0x2c72863: mov    ecx,DWORD PTR [rsp+0x28]
+    0x2c72867: mov    r8d,DWORD PTR [rsp+0x24]
+    0x2c7286c: mov    r9,QWORD PTR [rsp+0x38]
+    0x2c72871: push   rbx
+    0x2c72872: push   r12
+    0x2c72874: push   rbp
+    0x2c72875: push   r14
+    0x2c72877: push   r13
+    0x2c72879: call   1f80140 <String::Buffer<512u, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2c7287e: add    rsp,0x30
+    0x2c72882: lea    rdi,[rsp+0x268]
+    0x2c7288a: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2c7288f: mov    edx,r15d
+    0x2c72892: mov    rdi,QWORD PTR [rsp+0x28]
+    0x2c72897: mov    rsi,rax
+    0x2c7289a: call   1fa44e0 <Platform::strncpy(char*, char const*, unsigned long)@plt>
+    0x2c7289f: add    r15d,0xffffffff
+    0x2c728a3: mov    rax,QWORD PTR [rsp+0x28]
+    0x2c728a8: mov    BYTE PTR [rax+r15*1],0x0
+    0x2c728ad: lea    rdi,[rsp+0x268]
+    0x2c728b5: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c728ba: lea    rdi,[rsp+0x158]
+    0x2c728c2: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c728c7: lea    rdi,[rsp+0x38]
+    0x2c728cc: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c728d1: lea    rdi,[rsp+0xc8]
+    0x2c728d9: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c728de: add    rsp,0x478
+    0x2c728e5: pop    rbx
+    0x2c728e6: pop    r12
+    0x2c728e8: pop    r13
+    0x2c728ea: pop    r14
+    0x2c728ec: pop    r15
+    0x2c728ee: pop    rbp
+    0x2c728ef: ret
+    0x2c728f0: mov    rbx,rax
+    0x2c728f3: jmp    2c72949
+    0x2c728f5: mov    rbx,rax
+    0x2c728f8: mov    rdi,rsp
+    0x2c728fb: call   1f5d420 <String::Buffer<256u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c72900: jmp    2c72949
+    0x2c72902: mov    rbx,rax
+    0x2c72905: jmp    2c72949
+    0x2c72907: mov    rbx,rax
+    0x2c7290a: jmp    2c72956
+    0x2c7290c: mov    rbx,rax
+    0x2c7290f: lea    rdi,[rsp+0x8]
+    0x2c72914: call   1f819b0 <String::Buffer<128u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c72919: jmp    2c72956
+    0x2c7291b: mov    rbx,rax
+    0x2c7291e: jmp    2c72956
+    0x2c72920: mov    rbx,rax
+    0x2c72923: jmp    2c72960
+    0x2c72925: mov    rbx,rax
+    0x2c72928: lea    rdi,[rsp+0x10]
+    0x2c7292d: call   1f819b0 <String::Buffer<128u, (String::Encoding)0>::Writer::~Writer()@plt>
+    0x2c72932: jmp    2c72960
+    0x2c72934: mov    rbx,rax
+    0x2c72937: jmp    2c72960
+    0x2c72939: mov    rbx,rax
+    0x2c7293c: lea    rdi,[rsp+0x268]
+    0x2c72944: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c72949: lea    rdi,[rsp+0x158]
+    0x2c72951: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c72956: lea    rdi,[rsp+0x38]
+    0x2c7295b: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c72960: lea    rdi,[rsp+0xc8]
+    0x2c72968: call   1e2abb0 <String::Base<(String::Encoding)0>::~Base()@plt>
+    0x2c7296d: mov    rdi,rbx
+    0x2c72970: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c726a0";
 }
 #endif // XP2 scaffold
@@ -1614,18 +1881,116 @@ void c6::deals::Item::MakeLoggingDescription(char * pszBuffer, uint uiBufferSize
 // GameCore::Diplomacy::Deal::Item::Resources
 // XP2 pending 0x2c72d70
 c6::deals::Resources::~Resources() {
+    /* XP2 assembly
+    0x2c72d70: push   rbx
+    0x2c72d71: mov    rbx,rdi
+    0x2c72d74: call   1e8f270 <GameCore::Diplomacy::Deal::Item::Resources::~Resources()@plt>
+    0x2c72d79: mov    rdi,rbx
+    0x2c72d7c: pop    rbx
+    0x2c72d7d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c72d70";
 }
 // XP2 pending 0x2c72f50
 const char * c6::deals::Resources::ItemDescription(char * pszBuffer, size_t uiBufferSize) const {
+    /* XP2 assembly
+    0x2c72f50: push   rbp
+    0x2c72f51: push   r14
+    0x2c72f53: push   rbx
+    0x2c72f54: mov    r14,rdx
+    0x2c72f57: mov    rbx,rsi
+    0x2c72f5a: test   rbx,rbx
+    0x2c72f5d: je     2c72fb0
+    0x2c72f5f: mov    BYTE PTR [rbx],0x0
+    0x2c72f62: call   1e57f20 <GameCore::Diplomacy::Deal::Item::Resources::GetResource() const@plt>
+    0x2c72f67: mov    ebp,eax
+    0x2c72f69: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
+    0x2c72f6e: mov    rdi,rax
+    0x2c72f71: mov    esi,ebp
+    0x2c72f73: call   1f88380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::Find(unsigned int) const@plt>
+    0x2c72f78: test   rax,rax
+    0x2c72f7b: je     2c72f95
+    0x2c72f7d: mov    rdi,rax
+    0x2c72f80: call   1f7d910 <GameCore::Definition::Resource::GetResourceType() const@plt>
+    0x2c72f85: mov    rdi,rbx
+    0x2c72f88: mov    rsi,r14
+    0x2c72f8b: mov    rdx,rax
+    0x2c72f8e: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c72f93: jmp    2c72fb0
+    0x2c72f95: cmp    ebp,0xffffffff
+    0x2c72f98: je     2c72fb8
+    0x2c72f9a: lea    rdx,[rip+0x302cb4]        # 2f75c55 <typeinfo name for GameCore::Diplomacy::Deal::Item::Instance+0x35>
+    0x2c72fa1: xor    eax,eax
+    0x2c72fa3: mov    rdi,rbx
+    0x2c72fa6: mov    rsi,r14
+    0x2c72fa9: mov    ecx,ebp
+    0x2c72fab: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
+    0x2c72fb0: mov    rax,rbx
+    0x2c72fb3: pop    rbx
+    0x2c72fb4: pop    r14
+    0x2c72fb6: pop    rbp
+    0x2c72fb7: ret
+    0x2c72fb8: lea    rdx,[rip+0x302c8a]        # 2f75c49 <typeinfo name for GameCore::Diplomacy::Deal::Item::Instance+0x29>
+    0x2c72fbf: mov    rdi,rbx
+    0x2c72fc2: mov    rsi,r14
+    0x2c72fc5: jmp    2c72f8e
+    */
     throw "TODO: reconstruct 0x2c72f50";
 }
 // XP2 pending 0x2c73780
 const char * c6::deals::Resources::GetValueTypeID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c73780: push   r14
+    0x2c73782: push   rbx
+    0x2c73783: push   rax
+    0x2c73784: mov    r14,rdx
+    0x2c73787: mov    rbx,rsi
+    0x2c7378a: test   rbx,rbx
+    0x2c7378d: je     2c737b1
+    0x2c7378f: mov    BYTE PTR [rbx],0x0
+    0x2c73792: call   1e57f20 <GameCore::Diplomacy::Deal::Item::Resources::GetResource() const@plt>
+    0x2c73797: mov    edi,eax
+    0x2c73799: call   1e3bf90 <GameCore::Types::GetName(GameCore::ResourceTypes)@plt>
+    0x2c7379e: test   rax,rax
+    0x2c737a1: je     2c737b1
+    0x2c737a3: mov    rdi,rbx
+    0x2c737a6: mov    rsi,r14
+    0x2c737a9: mov    rdx,rax
+    0x2c737ac: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c737b1: mov    rax,rbx
+    0x2c737b4: add    rsp,0x8
+    0x2c737b8: pop    rbx
+    0x2c737b9: pop    r14
+    0x2c737bb: ret
+    */
     throw "TODO: reconstruct 0x2c73780";
 }
 // XP2 pending 0x2c737c0
 const char * c6::deals::Resources::GetValueTypeNameID(char * pszBuffer, size_t uiBufferSize) {
+    /* XP2 assembly
+    0x2c737c0: push   r14
+    0x2c737c2: push   rbx
+    0x2c737c3: push   rax
+    0x2c737c4: mov    r14,rdx
+    0x2c737c7: mov    rbx,rsi
+    0x2c737ca: test   rbx,rbx
+    0x2c737cd: je     2c737f1
+    0x2c737cf: mov    BYTE PTR [rbx],0x0
+    0x2c737d2: call   1e57f20 <GameCore::Diplomacy::Deal::Item::Resources::GetResource() const@plt>
+    0x2c737d7: mov    edi,eax
+    0x2c737d9: call   1f2a070 <GameCore::Types::GetDisplayName(GameCore::ResourceTypes)@plt>
+    0x2c737de: test   rax,rax
+    0x2c737e1: je     2c737f1
+    0x2c737e3: mov    rdi,rbx
+    0x2c737e6: mov    rsi,r14
+    0x2c737e9: mov    rdx,rax
+    0x2c737ec: call   1f6f3f0 <Platform::strcpy_s(char*, unsigned long, char const*)@plt>
+    0x2c737f1: mov    rax,rbx
+    0x2c737f4: add    rsp,0x8
+    0x2c737f8: pop    rbx
+    0x2c737f9: pop    r14
+    0x2c737fb: ret
+    */
     throw "TODO: reconstruct 0x2c737c0";
 }
 #endif // XP2 scaffold
@@ -1634,14 +1999,82 @@ const char * c6::deals::Resources::GetValueTypeNameID(char * pszBuffer, size_t u
 // GameCore::Diplomacy::Deal::Manager
 // XP2 pending 0x2c75ae0
 void c6::deals::Manager::Log(const char * pszMessage) {
+    /* XP2 assembly
+    0x2c75ae0: push   r14
+    0x2c75ae2: push   rbx
+    0x2c75ae3: push   rax
+    0x2c75ae4: mov    r14,rdi
+    0x2c75ae7: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c75aec: mov    rcx,QWORD PTR [rax]
+    0x2c75aef: mov    esi,0x76893986
+    0x2c75af4: mov    rdi,rax
+    0x2c75af7: call   QWORD PTR [rcx+0x48]
+    0x2c75afa: mov    rbx,rax
+    0x2c75afd: test   rbx,rbx
+    0x2c75b00: je     2c75b28
+    0x2c75b02: mov    rax,QWORD PTR [rbx]
+    0x2c75b05: mov    rdi,rbx
+    0x2c75b08: call   QWORD PTR [rax+0x38]
+    0x2c75b0b: test   al,al
+    0x2c75b0d: je     2c75b28
+    0x2c75b0f: mov    rax,QWORD PTR [rbx]
+    0x2c75b12: mov    rax,QWORD PTR [rax+0x90]
+    0x2c75b19: mov    rdi,rbx
+    0x2c75b1c: mov    rsi,r14
+    0x2c75b1f: add    rsp,0x8
+    0x2c75b23: pop    rbx
+    0x2c75b24: pop    r14
+    0x2c75b26: jmp    rax
+    0x2c75b28: add    rsp,0x8
+    0x2c75b2c: pop    rbx
+    0x2c75b2d: pop    r14
+    0x2c75b2f: ret
+    */
     throw "TODO: reconstruct 0x2c75ae0";
 }
 // XP2 pending 0x2c75b30
 bool c6::deals::Manager::IsLoggingEnabledA() {
+    /* XP2 assembly
+    0x2c75b30: push   rax
+    0x2c75b31: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c75b36: mov    rcx,QWORD PTR [rax]
+    0x2c75b39: mov    esi,0x76893986
+    0x2c75b3e: mov    rdi,rax
+    0x2c75b41: call   QWORD PTR [rcx+0x48]
+    0x2c75b44: test   rax,rax
+    0x2c75b47: je     2c75b53
+    0x2c75b49: mov    rcx,QWORD PTR [rax]
+    0x2c75b4c: mov    rdi,rax
+    0x2c75b4f: pop    rax
+    0x2c75b50: jmp    QWORD PTR [rcx+0x38]
+    0x2c75b53: xor    eax,eax
+    0x2c75b55: pop    rcx
+    0x2c75b56: ret
+    */
     throw "TODO: reconstruct 0x2c75b30";
 }
 // XP2 pending 0x2c75b60
 c6::deals::Manager::ILogFile * c6::deals::Manager::GetLogFile() {
+    /* XP2 assembly
+    0x2c75b60: push   rbx
+    0x2c75b61: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x2c75b66: mov    rcx,QWORD PTR [rax]
+    0x2c75b69: mov    esi,0x76893986
+    0x2c75b6e: mov    rdi,rax
+    0x2c75b71: call   QWORD PTR [rcx+0x48]
+    0x2c75b74: mov    rbx,rax
+    0x2c75b77: test   rbx,rbx
+    0x2c75b7a: je     2c75b89
+    0x2c75b7c: mov    rax,QWORD PTR [rbx]
+    0x2c75b7f: mov    rdi,rbx
+    0x2c75b82: call   QWORD PTR [rax+0x38]
+    0x2c75b85: test   al,al
+    0x2c75b87: jne    2c75b8b
+    0x2c75b89: xor    ebx,ebx
+    0x2c75b8b: mov    rax,rbx
+    0x2c75b8e: pop    rbx
+    0x2c75b8f: ret
+    */
     throw "TODO: reconstruct 0x2c75b60";
 }
 #endif // XP2 scaffold

@@ -470,10 +470,29 @@ void Operation::Start(skip_turn::Manager& actor, const skip_turn::Node&, skip_tu
 // GameCore::Unit::Operations::Upgrade
 // XP2 pending 0x2db9390
 c6::unit_upgrade::Operation::~Operation() {
+    /* XP2 assembly
+    0x2db9390: push   rbx
+    0x2db9391: mov    rbx,rdi
+    0x2db9394: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2db9399: mov    rdi,rbx
+    0x2db939c: pop    rbx
+    0x2db939d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2db9390";
 }
 // XP2 pending 0x2db9360
 GameCore::Unit::Operations::Request c6::unit_upgrade::Operation::MakeRequest() {
+    /* XP2 assembly
+    0x2db9360: push   rbx
+    0x2db9361: mov    rbx,rdi
+    0x2db9364: call   1e40820 <GameCore::Unit::Operations::Upgrade::GetOperationType()@plt>
+    0x2db9369: mov    rdi,rbx
+    0x2db936c: mov    esi,eax
+    0x2db936e: call   1f80d90 <GameCore::Unit::Operations::Request::Request(GameCore::UnitOperationTypes)@plt>
+    0x2db9373: mov    rax,rbx
+    0x2db9376: pop    rbx
+    0x2db9377: ret
+    */
     throw "TODO: reconstruct 0x2db9360";
 }
 #endif // XP2 scaffold
@@ -482,26 +501,125 @@ GameCore::Unit::Operations::Request c6::unit_upgrade::Operation::MakeRequest() {
 // GameCore::Unit::Upgrade::Manager
 // XP2 pending 0x2c49660
 c6::unit_upgrade::Manager::Manager() {
+    /* XP2 assembly
+    0x2c49660: push   rbx
+    0x2c49661: mov    rbx,rdi
+    0x2c49664: call   1f9d0c0 <GameCore::Game::Component::IInstance::IInstance()@plt>
+    0x2c49669: mov    rax,QWORD PTR [rip+0xecce08]        # 3b16478 <vtable for GameCore::Unit::Upgrade::Manager+0x2ef08>
+    0x2c49670: add    rax,0x10
+    0x2c49674: mov    QWORD PTR [rbx],rax
+    0x2c49677: pop    rbx
+    0x2c49678: ret
+    */
     throw "TODO: reconstruct 0x2c49660";
 }
 // XP2 pending 0x2c496c0
 c6::unit_upgrade::Manager::~Manager() {
+    /* XP2 assembly
+    0x2c496c0: push   rbx
+    0x2c496c1: mov    rbx,rdi
+    0x2c496c4: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
+    0x2c496c9: mov    rdi,rbx
+    0x2c496cc: pop    rbx
+    0x2c496cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2c496c0";
 }
 // XP2 pending 0x2c48a60
 void c6::unit_upgrade::Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    /* XP2 assembly
+    0x2c48a60: push   r15
+    0x2c48a62: push   r14
+    0x2c48a64: push   r12
+    0x2c48a66: push   rbx
+    0x2c48a67: sub    rsp,0x38
+    0x2c48a6b: mov    rbx,rsi
+    0x2c48a6e: mov    r14,rdi
+    0x2c48a71: call   1dfea70 <GameCore::Game::GetInstance()@plt>
+    0x2c48a76: mov    r15,rax
+    0x2c48a79: mov    r12,rsp
+    0x2c48a7c: mov    rdi,r12
+    0x2c48a7f: mov    rsi,rbx
+    0x2c48a82: call   1efb520 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()> const&)@plt>
+    0x2c48a87: mov    rdi,r15
+    0x2c48a8a: mov    rsi,r14
+    0x2c48a8d: mov    rdx,r12
+    0x2c48a90: call   1eac6d0 <GameCore::Game::Instance::RegisterComponent(char const*, std::__1::function<GameCore::Game::Component::IInstance* ()>)@plt>
+    0x2c48a95: mov    rcx,QWORD PTR [rip+0xecd354]        # 3b15df0 <GameCore::Unit::Upgrade::Manager::ms_uiComponentIndex-0xea724>
+    0x2c48a9c: mov    DWORD PTR [rcx],eax
+    0x2c48a9e: mov    rdi,rsp
+    0x2c48aa1: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
+    0x2c48aa6: mov    rdi,r14
+    0x2c48aa9: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2c48aae: mov    rcx,QWORD PTR [rip+0xed4a8b]        # 3b1d540 <GameCore::Unit::Upgrade::Manager::ms_uiComponentID-0xe9368>
+    0x2c48ab5: mov    DWORD PTR [rcx],eax
+    0x2c48ab7: add    rsp,0x38
+    0x2c48abb: pop    rbx
+    0x2c48abc: pop    r12
+    0x2c48abe: pop    r14
+    0x2c48ac0: pop    r15
+    0x2c48ac2: ret
+    0x2c48ac3: mov    rbx,rax
+    0x2c48ac6: mov    rdi,rsp
+    0x2c48ac9: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
+    0x2c48ace: mov    rdi,rbx
+    0x2c48ad1: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c48a60";
 }
 // XP2 pending 0x2c48ae0
 GameCore::Unit::Upgrade::Manager * c6::unit_upgrade::Manager::CreateComponent() {
+    /* XP2 assembly
+    0x2c48ae0: push   rbp
+    0x2c48ae1: push   r14
+    0x2c48ae3: push   rbx
+    0x2c48ae4: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2c48ae9: mov    ebp,eax
+    0x2c48aeb: lea    rdx,[rip+0x32ac41]        # 2f73733 <Serialization::CurrentVersion+0x93>
+    0x2c48af2: mov    edi,0x18
+    0x2c48af7: mov    ecx,0x2a
+    0x2c48afc: mov    r8d,0x33
+    0x2c48b02: xor    r9d,r9d
+    0x2c48b05: mov    esi,ebp
+    0x2c48b07: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2c48b0c: mov    rbx,rax
+    0x2c48b0f: xorps  xmm0,xmm0
+    0x2c48b12: movups XMMWORD PTR [rbx],xmm0
+    0x2c48b15: mov    QWORD PTR [rbx+0x10],0x0
+    0x2c48b1d: mov    rdi,rbx
+    0x2c48b20: call   1dff7d0 <GameCore::Unit::Upgrade::Manager::Manager()@plt>
+    0x2c48b25: mov    rax,rbx
+    0x2c48b28: pop    rbx
+    0x2c48b29: pop    r14
+    0x2c48b2b: pop    rbp
+    0x2c48b2c: ret
+    0x2c48b2d: mov    r14,rax
+    0x2c48b30: lea    rdx,[rip+0x32abfc]        # 2f73733 <Serialization::CurrentVersion+0x93>
+    0x2c48b37: mov    ecx,0x2a
+    0x2c48b3c: mov    r8d,0x33
+    0x2c48b42: xor    r9d,r9d
+    0x2c48b45: mov    rdi,rbx
+    0x2c48b48: mov    esi,ebp
+    0x2c48b4a: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x2c48b4f: mov    rdi,r14
+    0x2c48b52: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2c48ae0";
 }
 // XP2 pending 0x2c48b60
 const GameCore::Game::Instance & c6::unit_upgrade::Manager::GetParent() const {
+    /* XP2 assembly
+    0x2c48b60: mov    rax,QWORD PTR [rdi+0x8]
+    0x2c48b64: ret
+    */
     throw "TODO: reconstruct 0x2c48b60";
 }
 // XP2 pending 0x2c48b70
 GameCore::Game::Instance & c6::unit_upgrade::Manager::EditParent() {
+    /* XP2 assembly
+    0x2c48b70: mov    rax,QWORD PTR [rdi+0x8]
+    0x2c48b74: ret
+    */
     throw "TODO: reconstruct 0x2c48b70";
 }
 #endif // XP2 scaffold
@@ -510,18 +628,64 @@ GameCore::Game::Instance & c6::unit_upgrade::Manager::EditParent() {
 // GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount
 // XP2 pending 0x2438180
 c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::~AdjustPlayerUnitUpgradeResourceCostDiscount() {
+    /* XP2 assembly
+    0x2438180: push   rbx
+    0x2438181: mov    rbx,rdi
+    0x2438184: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438189: mov    rdi,rbx
+    0x243818c: pop    rbx
+    0x243818d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2438180";
 }
 // XP2 pending 0x2608740
 c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::AdjustPlayerUnitUpgradeResourceCostDiscount() {
+    /* XP2 assembly
+    0x2608740: push   rbx
+    0x2608741: mov    rbx,rdi
+    0x2608744: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2608749: mov    rax,QWORD PTR [rip+0x14ff0c8]        # 3b07818 <vtable for GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount+0xab5f0>
+    0x2608750: add    rax,0x10
+    0x2608754: mov    QWORD PTR [rbx],rax
+    0x2608757: pop    rbx
+    0x2608758: ret
+    */
     throw "TODO: reconstruct 0x2608740";
 }
 // XP2 pending 0x23d5ea0
 const char * c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeName() {
+    /* XP2 assembly
+    0x23d5ea0: lea    rax,[rip+0xacd804]        # 2ea36ab <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdf7b>
+    0x23d5ea7: ret
+    */
     throw "TODO: reconstruct 0x23d5ea0";
 }
 // XP2 pending 0x23d5eb0
 void c6::unit_upgrade::AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d5eb0: push   rbx
+    0x23d5eb1: mov    rbx,rdi
+    0x23d5eb4: lea    rsi,[rip+0xacd829]        # 2ea36e4 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdfb4>
+    0x23d5ebb: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x23d5ec0: mov    rdi,rbx
+    0x23d5ec3: call   1e7c640 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IUnitInterface>()@plt>
+    0x23d5ec8: lea    rsi,[rip+0xacd841]        # 2ea3710 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdfe0>
+    0x23d5ecf: mov    rdi,rbx
+    0x23d5ed2: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23d5ed7: lea    rsi,[rip+0xac2cd8]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
+    0x23d5ede: mov    rdi,rbx
+    0x23d5ee1: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23d5ee6: lea    rsi,[rip+0xacd86b]        # 2ea3758 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe028>
+    0x23d5eed: mov    rdi,rax
+    0x23d5ef0: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23d5ef5: lea    rsi,[rip+0xbaa5f0]        # 2f804ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x14c>
+    0x23d5efc: mov    rdi,rax
+    0x23d5eff: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23d5f04: xor    esi,esi
+    0x23d5f06: mov    rdi,rax
+    0x23d5f09: pop    rbx
+    0x23d5f0a: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    */
     throw "TODO: reconstruct 0x23d5eb0";
 }
 #endif // XP2 scaffold

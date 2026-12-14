@@ -858,10 +858,85 @@ Int Manager::GetTourismFromMonopolies(Int player) const {
 // GameCore::Game::Economic::Manager
 // XP2 pending 0x2646990
 c6::monopolies::Manager::~Manager() {
+    /* XP2 assembly
+    0x2646990: push   rbx
+    0x2646991: mov    rbx,rdi
+    0x2646994: call   1f594d0 <GameCore::Game::Economic::Manager::~Manager()@plt>
+    0x2646999: mov    rdi,rbx
+    0x264699c: pop    rbx
+    0x264699d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2646990";
 }
 // XP2 pending 0x26471e0
 void c6::monopolies::Manager::HandleLogging(String::Basic sEventType, GameCore::ResourceTypes eResource, int iAmount, GameCore::PlayerTypes ePlayer) {
+    /* XP2 assembly
+    0x26471e0: push   rbp
+    0x26471e1: push   r15
+    0x26471e3: push   r14
+    0x26471e5: push   r13
+    0x26471e7: push   r12
+    0x26471e9: push   rbx
+    0x26471ea: sub    rsp,0x18
+    0x26471ee: mov    r15d,r8d
+    0x26471f1: mov    r14d,ecx
+    0x26471f4: mov    ebp,edx
+    0x26471f6: mov    r12,rsi
+    0x26471f9: call   1f2a370 <GameCore::Context::Globals::GetLogging()@plt>
+    0x26471fe: mov    rcx,QWORD PTR [rax]
+    0x2647201: mov    esi,0x3a65e180
+    0x2647206: mov    rdi,rax
+    0x2647209: call   QWORD PTR [rcx+0x48]
+    0x264720c: mov    rbx,rax
+    0x264720f: test   rbx,rbx
+    0x2647212: je     264729e
+    0x2647218: mov    rax,QWORD PTR [rbx]
+    0x264721b: mov    rdi,rbx
+    0x264721e: call   QWORD PTR [rax+0x38]
+    0x2647221: cmp    ebp,0xffffffff
+    0x2647224: je     264729e
+    0x2647226: test   al,al
+    0x2647228: je     264729e
+    0x264722a: call   1e4bf70 <GameCore::Definitions::GetResourceDefinitions()@plt>
+    0x264722f: mov    rdi,rax
+    0x2647232: mov    esi,ebp
+    0x2647234: call   1e52a10 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>::At(unsigned int) const@plt>
+    0x2647239: mov    rbp,rax
+    0x264723c: mov    rax,QWORD PTR [rbx]
+    0x264723f: mov    rax,QWORD PTR [rax+0x10]
+    0x2647243: mov    QWORD PTR [rsp+0x10],rax
+    0x2647248: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x264724d: mov    rdi,rax
+    0x2647250: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x2647255: mov    r13d,eax
+    0x2647258: mov    rdi,r12
+    0x264725b: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
+    0x2647260: mov    r12,rax
+    0x2647263: mov    rdi,rbp
+    0x2647266: call   1ec56e0 <GameCore::Definition::Resource::GetName() const@plt>
+    0x264726b: mov    rbp,rax
+    0x264726e: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
+    0x2647273: mov    rdi,rax
+    0x2647276: mov    esi,r15d
+    0x2647279: call   1ee6e10 <GameCore::Player::Manager::GetCivilizationName(GameCore::PlayerTypes) const@plt>
+    0x264727e: mov    QWORD PTR [rsp],rax
+    0x2647282: lea    rsi,[rip+0x8a8e87]        # 2ef0110 <typeinfo name for GameCore::Game::Economic::Manager+0x5f0>
+    0x2647289: xor    eax,eax
+    0x264728b: mov    rdi,rbx
+    0x264728e: mov    edx,r13d
+    0x2647291: mov    rcx,r12
+    0x2647294: mov    r8,rbp
+    0x2647297: mov    r9d,r14d
+    0x264729a: call   QWORD PTR [rsp+0x10]
+    0x264729e: add    rsp,0x18
+    0x26472a2: pop    rbx
+    0x26472a3: pop    r12
+    0x26472a5: pop    r13
+    0x26472a7: pop    r14
+    0x26472a9: pop    r15
+    0x26472ab: pop    rbp
+    0x26472ac: ret
+    */
     throw "TODO: reconstruct 0x26471e0";
 }
 #endif // XP2 scaffold
@@ -870,22 +945,129 @@ void c6::monopolies::Manager::HandleLogging(String::Basic sEventType, GameCore::
 // GameCore::Game::Economic::PlayerCorporation
 // XP2 pending 0x264cc80
 c6::monopolies::PlayerCorporation::~PlayerCorporation() {
+    /* XP2 assembly
+    0x264cc80: add    rdi,0x18
+    0x264cc84: jmp    1e07520 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::~BasicT()@plt>
+    */
     throw "TODO: reconstruct 0x264cc80";
 }
 // XP2 pending 0x2651ea0
 c6::monopolies::PlayerCorporation::PlayerCorporation(GameCore::Game::Economic::PlayerCorporation &&) {
+    /* XP2 assembly
+    0x2651ea0: push   r14
+    0x2651ea2: push   rbx
+    0x2651ea3: push   rax
+    0x2651ea4: mov    r14,rsi
+    0x2651ea7: mov    rbx,rdi
+    0x2651eaa: mov    al,BYTE PTR [r14+0x8]
+    0x2651eae: mov    BYTE PTR [rbx+0x8],al
+    0x2651eb1: mov    rax,QWORD PTR [r14]
+    0x2651eb4: mov    QWORD PTR [rbx],rax
+    0x2651eb7: lea    rdi,[rbx+0xc]
+    0x2651ebb: lea    rsi,[r14+0xc]
+    0x2651ebf: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
+    0x2651ec4: add    rbx,0x18
+    0x2651ec8: add    r14,0x18
+    0x2651ecc: mov    rdi,rbx
+    0x2651ecf: mov    rsi,r14
+    0x2651ed2: add    rsp,0x8
+    0x2651ed6: pop    rbx
+    0x2651ed7: pop    r14
+    0x2651ed9: jmp    1e3a4d0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>&&)@plt>
+    */
     throw "TODO: reconstruct 0x2651ea0";
 }
 // XP2 pending 0x2652010
 GameCore::Game::Economic::PlayerCorporation & c6::monopolies::PlayerCorporation::operator=(GameCore::Game::Economic::PlayerCorporation &&) {
+    /* XP2 assembly
+    0x2652010: push   rbx
+    0x2652011: mov    rbx,rdi
+    0x2652014: mov    al,BYTE PTR [rsi+0x8]
+    0x2652017: mov    BYTE PTR [rbx+0x8],al
+    0x265201a: mov    rax,QWORD PTR [rsi]
+    0x265201d: mov    QWORD PTR [rbx],rax
+    0x2652020: mov    rax,QWORD PTR [rsi+0xc]
+    0x2652024: mov    QWORD PTR [rbx+0xc],rax
+    0x2652028: lea    rdi,[rbx+0x18]
+    0x265202c: add    rsi,0x18
+    0x2652030: call   1e800b0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>&&)@plt>
+    0x2652035: mov    rax,rbx
+    0x2652038: pop    rbx
+    0x2652039: ret
+    */
     throw "TODO: reconstruct 0x2652010";
 }
 // XP2 pending 0x2654610
 GameCore::Game::Economic::PlayerCorporation & c6::monopolies::PlayerCorporation::operator=(const GameCore::Game::Economic::PlayerCorporation &) {
+    /* XP2 assembly
+    0x2654610: push   rbx
+    0x2654611: mov    rbx,rdi
+    0x2654614: mov    eax,DWORD PTR [rsi+0x10]
+    0x2654617: mov    DWORD PTR [rbx+0x10],eax
+    0x265461a: movups xmm0,XMMWORD PTR [rsi]
+    0x265461d: movups XMMWORD PTR [rbx],xmm0
+    0x2654620: lea    rdi,[rbx+0x18]
+    0x2654624: add    rsi,0x18
+    0x2654628: call   1e67f40 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1>::operator=(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)1> const&)@plt>
+    0x265462d: mov    rax,rbx
+    0x2654630: pop    rbx
+    0x2654631: ret
+    */
     throw "TODO: reconstruct 0x2654610";
 }
 // XP2 pending 0x264d140
 AutoVariableString c6::monopolies::PlayerCorporation::toString() const {
+    /* XP2 assembly
+    0x264d140: push   r14
+    0x264d142: push   rbx
+    0x264d143: push   rax
+    0x264d144: mov    r14,rsi
+    0x264d147: mov    rbx,rdi
+    0x264d14a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x264d14f: lea    rsi,[rip+0x8a2ff0]        # 2ef0146 <typeinfo name for GameCore::Game::Economic::Manager+0x626>
+    0x264d156: mov    rdi,rbx
+    0x264d159: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d15e: mov    rdi,rbx
+    0x264d161: mov    rsi,r14
+    0x264d164: call   1ee4e20 <operator<<(AutoVariableString&, GameCore::PlayerTypes const&)@plt>
+    0x264d169: lea    rsi,[rip+0x8a2fe2]        # 2ef0152 <typeinfo name for GameCore::Game::Economic::Manager+0x632>
+    0x264d170: mov    rdi,rbx
+    0x264d173: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d178: lea    rsi,[r14+0x4]
+    0x264d17c: mov    rdi,rbx
+    0x264d17f: call   1f2ef60 <operator<<(AutoVariableString&, GameCore::ResourceTypes const&)@plt>
+    0x264d184: lea    rsi,[rip+0x8a2fd5]        # 2ef0160 <typeinfo name for GameCore::Game::Economic::Manager+0x640>
+    0x264d18b: mov    rdi,rbx
+    0x264d18e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d193: lea    rsi,[r14+0x8]
+    0x264d197: mov    rdi,rbx
+    0x264d19a: call   1f8c1b0 <operator<<(AutoVariableString&, bool const&)@plt>
+    0x264d19f: lea    rsi,[rip+0x8a2fc8]        # 2ef016e <typeinfo name for GameCore::Game::Economic::Manager+0x64e>
+    0x264d1a6: mov    rdi,rbx
+    0x264d1a9: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d1ae: lea    rsi,[r14+0xc]
+    0x264d1b2: mov    rdi,rbx
+    0x264d1b5: call   1e65e20 <operator<<(AutoVariableString&, GameCore::PlotCoord const&)@plt>
+    0x264d1ba: lea    rsi,[rip+0x8a2fbb]        # 2ef017c <typeinfo name for GameCore::Game::Economic::Manager+0x65c>
+    0x264d1c1: mov    rdi,rbx
+    0x264d1c4: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d1c9: add    r14,0x18
+    0x264d1cd: mov    rdi,r14
+    0x264d1d0: call   1f3d700 <String::Base<(String::Encoding)1>::c_str() const@plt>
+    0x264d1d5: mov    rdi,rbx
+    0x264d1d8: mov    rsi,rax
+    0x264d1db: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d1e0: mov    rax,rbx
+    0x264d1e3: add    rsp,0x8
+    0x264d1e7: pop    rbx
+    0x264d1e8: pop    r14
+    0x264d1ea: ret
+    0x264d1eb: mov    r14,rax
+    0x264d1ee: mov    rdi,rbx
+    0x264d1f1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x264d1f6: mov    rdi,r14
+    0x264d1f9: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x264d140";
 }
 #endif // XP2 scaffold
@@ -894,6 +1076,43 @@ AutoVariableString c6::monopolies::PlayerCorporation::toString() const {
 // GameCore::Game::Economic::PlayerIndustry
 // XP2 pending 0x264d0c0
 AutoVariableString c6::monopolies::Business::toString() const {
+    /* XP2 assembly
+    0x264d0c0: push   r14
+    0x264d0c2: push   rbx
+    0x264d0c3: push   rax
+    0x264d0c4: mov    r14,rsi
+    0x264d0c7: mov    rbx,rdi
+    0x264d0ca: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x264d0cf: lea    rsi,[rip+0x8a3070]        # 2ef0146 <typeinfo name for GameCore::Game::Economic::Manager+0x626>
+    0x264d0d6: mov    rdi,rbx
+    0x264d0d9: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d0de: mov    rdi,rbx
+    0x264d0e1: mov    rsi,r14
+    0x264d0e4: call   1ee4e20 <operator<<(AutoVariableString&, GameCore::PlayerTypes const&)@plt>
+    0x264d0e9: lea    rsi,[rip+0x8a3062]        # 2ef0152 <typeinfo name for GameCore::Game::Economic::Manager+0x632>
+    0x264d0f0: mov    rdi,rbx
+    0x264d0f3: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d0f8: lea    rsi,[r14+0x4]
+    0x264d0fc: mov    rdi,rbx
+    0x264d0ff: call   1f2ef60 <operator<<(AutoVariableString&, GameCore::ResourceTypes const&)@plt>
+    0x264d104: lea    rsi,[rip+0x8a3055]        # 2ef0160 <typeinfo name for GameCore::Game::Economic::Manager+0x640>
+    0x264d10b: mov    rdi,rbx
+    0x264d10e: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x264d113: add    r14,0x8
+    0x264d117: mov    rdi,rbx
+    0x264d11a: mov    rsi,r14
+    0x264d11d: call   1f8c1b0 <operator<<(AutoVariableString&, bool const&)@plt>
+    0x264d122: mov    rax,rbx
+    0x264d125: add    rsp,0x8
+    0x264d129: pop    rbx
+    0x264d12a: pop    r14
+    0x264d12c: ret
+    0x264d12d: mov    r14,rax
+    0x264d130: mov    rdi,rbx
+    0x264d133: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x264d138: mov    rdi,r14
+    0x264d13b: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x264d0c0";
 }
 #endif // XP2 scaffold
@@ -902,6 +1121,33 @@ AutoVariableString c6::monopolies::Business::toString() const {
 // GameCore::Game::Economic::ResourceMonopolySummary
 // XP2 pending 0x264d060
 AutoVariableString c6::monopolies::ResourceMonopolySummary::toString() const {
+    /* XP2 assembly
+    0x264d060: push   r14
+    0x264d062: push   rbx
+    0x264d063: push   rax
+    0x264d064: mov    r14,rsi
+    0x264d067: mov    rbx,rdi
+    0x264d06a: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x264d06f: mov    esi,0x100
+    0x264d074: mov    rdi,rbx
+    0x264d077: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x264d07c: mov    edx,DWORD PTR [r14]
+    0x264d07f: mov    ecx,DWORD PTR [r14+0x4]
+    0x264d083: lea    rsi,[rip+0x8a3099]        # 2ef0123 <typeinfo name for GameCore::Game::Economic::Manager+0x603>
+    0x264d08a: xor    eax,eax
+    0x264d08c: mov    rdi,rbx
+    0x264d08f: call   1ef8e20 <eastl::basic_string<char, eastl::allocator>::sprintf(char const*, ...)@plt>
+    0x264d094: mov    rax,rbx
+    0x264d097: add    rsp,0x8
+    0x264d09b: pop    rbx
+    0x264d09c: pop    r14
+    0x264d09e: ret
+    0x264d09f: mov    r14,rax
+    0x264d0a2: mov    rdi,rbx
+    0x264d0a5: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x264d0aa: mov    rdi,r14
+    0x264d0ad: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x264d060";
 }
 #endif // XP2 scaffold
@@ -910,14 +1156,46 @@ AutoVariableString c6::monopolies::ResourceMonopolySummary::toString() const {
 // GameEffects::Effects::CityGrantRandomResourceProduct
 // XP2 pending 0x2433bc0
 c6::monopolies::CityGrantRandomResourceProduct::~CityGrantRandomResourceProduct() {
+    /* XP2 assembly
+    0x2433bc0: push   rbx
+    0x2433bc1: mov    rbx,rdi
+    0x2433bc4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2433bc9: mov    rdi,rbx
+    0x2433bcc: pop    rbx
+    0x2433bcd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2433bc0";
 }
 // XP2 pending 0x24d2510
 c6::monopolies::CityGrantRandomResourceProduct::CityGrantRandomResourceProduct() {
+    /* XP2 assembly
+    0x24d2510: push   rbx
+    0x24d2511: mov    rbx,rdi
+    0x24d2514: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x24d2519: mov    rax,QWORD PTR [rip+0x1635850]        # 3b07d70 <vtable for GameEffects::Effects::CityGrantRandomResourceProduct+0xc21b8>
+    0x24d2520: add    rax,0x10
+    0x24d2524: mov    QWORD PTR [rbx],rax
+    0x24d2527: pop    rbx
+    0x24d2528: ret
+    */
     throw "TODO: reconstruct 0x24d2510";
 }
 // XP2 pending 0x235edb0
 void c6::monopolies::CityGrantRandomResourceProduct::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x235edb0: push   rax
+    0x235edb1: lea    rsi,[rip+0xc21f3b]        # 2f80cf3 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x533>
+    0x235edb8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x235edbd: lea    rsi,[rip+0xb3aaf4]        # 2e998b8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4188>
+    0x235edc4: mov    rdi,rax
+    0x235edc7: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x235edcc: lea    rsi,[rip+0xc20c8a]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
+    0x235edd3: mov    rdi,rax
+    0x235edd6: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x235eddb: mov    rdi,rax
+    0x235edde: pop    rax
+    0x235eddf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
     throw "TODO: reconstruct 0x235edb0";
 }
 #endif // XP2 scaffold

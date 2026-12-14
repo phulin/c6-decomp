@@ -708,14 +708,50 @@ const city_command_requests::RangeAttack* RangeAttack::GetParameters(const city_
 // GameCore::City::Commands::RangeAttack
 // XP2 pending 0x281e7e0
 c6::RangeAttack::~RangeAttack() {
+    /* XP2 assembly
+    0x281e7e0: push   rbx
+    0x281e7e1: mov    rbx,rdi
+    0x281e7e4: call   1f764e0 <GameCore::City::Commands::BaseHandler::~BaseHandler()@plt>
+    0x281e7e9: mov    rdi,rbx
+    0x281e7ec: pop    rbx
+    0x281e7ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x281e7e0";
 }
 // XP2 pending 0x281ddd0
 GameCore::City::Commands::RangeAttack * c6::RangeAttack::Create() {
+    /* XP2 assembly
+    0x281ddd0: push   rbx
+    0x281ddd1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x281ddd6: lea    rdx,[rip+0x6fa531]        # 2f1830e <typeinfo name for std::__1::default_delete<GameCore::City::Commands::Purchase::ClassParameters>+0x4e>
+    0x281dddd: mov    edi,0x10
+    0x281dde2: mov    ecx,0x19
+    0x281dde7: mov    r8d,0x33
+    0x281dded: xor    r9d,r9d
+    0x281ddf0: mov    esi,eax
+    0x281ddf2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x281ddf7: mov    rbx,rax
+    0x281ddfa: mov    rdi,rbx
+    0x281ddfd: call   1e9dc70 <GameCore::City::Commands::RangeAttack::RangeAttack()@plt>
+    0x281de02: mov    rax,rbx
+    0x281de05: pop    rbx
+    0x281de06: ret
+    */
     throw "TODO: reconstruct 0x281ddd0";
 }
 // XP2 pending 0x281de10
 c6::RangeAttack::RangeAttack() {
+    /* XP2 assembly
+    0x281de10: push   rbx
+    0x281de11: mov    rbx,rdi
+    0x281de14: call   1e4d7a0 <GameCore::City::Commands::BaseHandler::BaseHandler()@plt>
+    0x281de19: mov    rax,QWORD PTR [rip+0x1301738]        # 3b1f558 <vtable for GameCore::City::Commands::RangeAttack+0x656d8>
+    0x281de20: add    rax,0x10
+    0x281de24: mov    QWORD PTR [rbx],rax
+    0x281de27: mov    DWORD PTR [rbx+0xc],0x8abcccc1
+    0x281de2e: pop    rbx
+    0x281de2f: ret
+    */
     throw "TODO: reconstruct 0x281de10";
 }
 #endif // XP2 scaffold

@@ -587,34 +587,132 @@ const unit_operations::RepairParameters* unit_pillage::Repair::GetParameters(con
 // GameCore::Unit::Operations::Pillage
 // XP2 pending 0x2da5d90
 c6::unit_pillage::Pillage::~Pillage() {
+    /* XP2 assembly
+    0x2da5d90: push   rbx
+    0x2da5d91: mov    rbx,rdi
+    0x2da5d94: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da5d99: mov    rdi,rbx
+    0x2da5d9c: pop    rbx
+    0x2da5d9d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2da5d90";
 }
 // XP2 pending 0x2da51e0
 void c6::unit_pillage::Pillage::Register() {
+    /* XP2 assembly
+    0x2da51e0: push   r14
+    0x2da51e2: push   rbx
+    0x2da51e3: push   rax
+    0x2da51e4: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
+    0x2da51e9: mov    rbx,rax
+    0x2da51ec: mov    rax,QWORD PTR [rbx]
+    0x2da51ef: mov    r14,QWORD PTR [rax+0xb8]
+    0x2da51f6: call   1e94090 <GameCore::Unit::Operations::Pillage::Create()@plt>
+    0x2da51fb: mov    rdi,rbx
+    0x2da51fe: mov    rsi,rax
+    0x2da5201: mov    rax,r14
+    0x2da5204: add    rsp,0x8
+    0x2da5208: pop    rbx
+    0x2da5209: pop    r14
+    0x2da520b: jmp    rax
+    */
     throw "TODO: reconstruct 0x2da51e0";
 }
 // XP2 pending 0x2da5210
 GameCore::Unit::Operations::Pillage * c6::unit_pillage::Pillage::Create() {
+    /* XP2 assembly
+    0x2da5210: push   rbx
+    0x2da5211: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2da5216: lea    rdx,[rip+0x1f1708]        # 2f96925 <typeinfo name for GameCore::Unit::Operations::Pillage+0x25>
+    0x2da521d: mov    edi,0x10
+    0x2da5222: mov    ecx,0x2d
+    0x2da5227: mov    r8d,0x33
+    0x2da522d: xor    r9d,r9d
+    0x2da5230: mov    esi,eax
+    0x2da5232: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2da5237: mov    rbx,rax
+    0x2da523a: mov    rdi,rbx
+    0x2da523d: call   1e41330 <GameCore::Unit::Operations::Pillage::Pillage()@plt>
+    0x2da5242: mov    rax,rbx
+    0x2da5245: pop    rbx
+    0x2da5246: ret
+    */
     throw "TODO: reconstruct 0x2da5210";
 }
 // XP2 pending 0x2da5250
 GameCore::UnitOperationTypes c6::unit_pillage::Pillage::GetOperationType() {
+    /* XP2 assembly
+    0x2da5250: push   r14
+    0x2da5252: push   rbx
+    0x2da5253: push   rax
+    0x2da5254: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2da5259: mov    rbx,rax
+    0x2da525c: mov    rax,QWORD PTR [rbx]
+    0x2da525f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2da5266: call   1fb1a80 <GameCore::Unit::Operations::Pillage::GetOperationHash()@plt>
+    0x2da526b: mov    rdi,rbx
+    0x2da526e: mov    esi,eax
+    0x2da5270: mov    rax,r14
+    0x2da5273: add    rsp,0x8
+    0x2da5277: pop    rbx
+    0x2da5278: pop    r14
+    0x2da527a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2da5250";
 }
 // XP2 pending 0x2da53c0
 c6::unit_pillage::Pillage::Pillage() {
+    /* XP2 assembly
+    0x2da53c0: push   rbx
+    0x2da53c1: mov    rbx,rdi
+    0x2da53c4: call   1e27e20 <GameCore::Unit::Operations::BaseHandler::BaseHandler()@plt>
+    0x2da53c9: mov    rax,QWORD PTR [rip+0xd658b8]        # 3b0ac88 <vtable for GameCore::Unit::Operations::Pillage+0xb058>
+    0x2da53d0: add    rax,0x10
+    0x2da53d4: mov    QWORD PTR [rbx],rax
+    0x2da53d7: call   1fb1a80 <GameCore::Unit::Operations::Pillage::GetOperationHash()@plt>
+    0x2da53dc: mov    DWORD PTR [rbx+0xc],eax
+    0x2da53df: pop    rbx
+    0x2da53e0: ret
+    */
     throw "TODO: reconstruct 0x2da53c0";
 }
 // XP2 pending 0x2da5bb0
 GameCore::ImprovementTypes c6::unit_pillage::Pillage::GetRequestImprovementType(const GameCore::SharedParameters::InstanceRef pkOperationRequest) {
+    /* XP2 assembly
+    0x2da5bb0: mov    rax,QWORD PTR [rdi]
+    0x2da5bb3: test   rax,rax
+    0x2da5bb6: je     2da5bbc
+    0x2da5bb8: mov    eax,DWORD PTR [rax+0xc]
+    0x2da5bbb: ret
+    0x2da5bbc: mov    eax,0xffffffff
+    0x2da5bc1: ret
+    */
     throw "TODO: reconstruct 0x2da5bb0";
 }
 // XP2 pending 0x2da5bd0
 void c6::unit_pillage::Pillage::SetAsRequestImprovementType(GameCore::SharedParameters::InstanceRef pkOperationRequest, GameCore::ImprovementTypes improvement) {
+    /* XP2 assembly
+    0x2da5bd0: mov    rax,QWORD PTR [rdi]
+    0x2da5bd3: test   rax,rax
+    0x2da5bd6: je     2da5bdb
+    0x2da5bd8: mov    DWORD PTR [rax+0xc],esi
+    0x2da5bdb: ret
+    */
     throw "TODO: reconstruct 0x2da5bd0";
 }
 // XP2 pending 0x2da5c70
 GameCore::Unit::Operations::Request c6::unit_pillage::Pillage::MakeRequest() {
+    /* XP2 assembly
+    0x2da5c70: push   rbx
+    0x2da5c71: mov    rbx,rdi
+    0x2da5c74: call   1e0b6c0 <GameCore::Unit::Operations::Pillage::GetOperationType()@plt>
+    0x2da5c79: mov    rdi,rbx
+    0x2da5c7c: mov    esi,eax
+    0x2da5c7e: call   1f80d90 <GameCore::Unit::Operations::Request::Request(GameCore::UnitOperationTypes)@plt>
+    0x2da5c83: mov    rax,rbx
+    0x2da5c86: pop    rbx
+    0x2da5c87: ret
+    */
     throw "TODO: reconstruct 0x2da5c70";
 }
 #endif // XP2 scaffold
@@ -623,10 +721,35 @@ GameCore::Unit::Operations::Request c6::unit_pillage::Pillage::MakeRequest() {
 // GameCore::Unit::Operations::PillageRoute
 // XP2 pending 0x2da6200
 c6::unit_pillage::PillageRoute::~PillageRoute() {
+    /* XP2 assembly
+    0x2da6200: push   rbx
+    0x2da6201: mov    rbx,rdi
+    0x2da6204: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2da6209: mov    rdi,rbx
+    0x2da620c: pop    rbx
+    0x2da620d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2da6200";
 }
 // XP2 pending 0x2da5ea0
 GameCore::UnitOperationTypes c6::unit_pillage::PillageRoute::GetOperationType() {
+    /* XP2 assembly
+    0x2da5ea0: push   r14
+    0x2da5ea2: push   rbx
+    0x2da5ea3: push   rax
+    0x2da5ea4: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2da5ea9: mov    rbx,rax
+    0x2da5eac: mov    rax,QWORD PTR [rbx]
+    0x2da5eaf: mov    r14,QWORD PTR [rax+0xa0]
+    0x2da5eb6: call   1efefd0 <GameCore::Unit::Operations::PillageRoute::GetOperationHash()@plt>
+    0x2da5ebb: mov    rdi,rbx
+    0x2da5ebe: mov    esi,eax
+    0x2da5ec0: mov    rax,r14
+    0x2da5ec3: add    rsp,0x8
+    0x2da5ec7: pop    rbx
+    0x2da5ec8: pop    r14
+    0x2da5eca: jmp    rax
+    */
     throw "TODO: reconstruct 0x2da5ea0";
 }
 #endif // XP2 scaffold
@@ -635,26 +758,155 @@ GameCore::UnitOperationTypes c6::unit_pillage::PillageRoute::GetOperationType() 
 // GameCore::Unit::Operations::Repair
 // XP2 pending 0x2daa7c0
 c6::unit_pillage::Repair::~Repair() {
+    /* XP2 assembly
+    0x2daa7c0: push   rbx
+    0x2daa7c1: mov    rbx,rdi
+    0x2daa7c4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2daa7c9: mov    rdi,rbx
+    0x2daa7cc: pop    rbx
+    0x2daa7cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2daa7c0";
 }
 // XP2 pending 0x2daa0c0
 void c6::unit_pillage::Repair::Register() {
+    /* XP2 assembly
+    0x2daa0c0: push   r14
+    0x2daa0c2: push   rbx
+    0x2daa0c3: push   rax
+    0x2daa0c4: call   1fb5340 <GameCore::Unit::Operations::Manager::Edit()@plt>
+    0x2daa0c9: mov    rbx,rax
+    0x2daa0cc: mov    rax,QWORD PTR [rbx]
+    0x2daa0cf: mov    r14,QWORD PTR [rax+0xb8]
+    0x2daa0d6: call   1f694f0 <GameCore::Unit::Operations::Repair::Create()@plt>
+    0x2daa0db: mov    rdi,rbx
+    0x2daa0de: mov    rsi,rax
+    0x2daa0e1: mov    rax,r14
+    0x2daa0e4: add    rsp,0x8
+    0x2daa0e8: pop    rbx
+    0x2daa0e9: pop    r14
+    0x2daa0eb: jmp    rax
+    */
     throw "TODO: reconstruct 0x2daa0c0";
 }
 // XP2 pending 0x2daa0f0
 GameCore::Unit::Operations::Repair * c6::unit_pillage::Repair::Create() {
+    /* XP2 assembly
+    0x2daa0f0: push   rbx
+    0x2daa0f1: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2daa0f6: lea    rdx,[rip+0x1ed0c3]        # 2f971c0 <typeinfo name for GameCore::Unit::Operations::RemoveImprovement+0x30>
+    0x2daa0fd: mov    edi,0x10
+    0x2daa102: mov    ecx,0x21
+    0x2daa107: mov    r8d,0x33
+    0x2daa10d: xor    r9d,r9d
+    0x2daa110: mov    esi,eax
+    0x2daa112: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2daa117: mov    rbx,rax
+    0x2daa11a: mov    rdi,rbx
+    0x2daa11d: call   1f08610 <GameCore::Unit::Operations::Repair::Repair()@plt>
+    0x2daa122: mov    rax,rbx
+    0x2daa125: pop    rbx
+    0x2daa126: ret
+    */
     throw "TODO: reconstruct 0x2daa0f0";
 }
 // XP2 pending 0x2daa130
 GameCore::UnitOperationTypes c6::unit_pillage::Repair::GetOperationType() {
+    /* XP2 assembly
+    0x2daa130: push   r14
+    0x2daa132: push   rbx
+    0x2daa133: push   rax
+    0x2daa134: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2daa139: mov    rbx,rax
+    0x2daa13c: mov    rax,QWORD PTR [rbx]
+    0x2daa13f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2daa146: call   1efdec0 <GameCore::Unit::Operations::Repair::GetOperationHash()@plt>
+    0x2daa14b: mov    rdi,rbx
+    0x2daa14e: mov    esi,eax
+    0x2daa150: mov    rax,r14
+    0x2daa153: add    rsp,0x8
+    0x2daa157: pop    rbx
+    0x2daa158: pop    r14
+    0x2daa15a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2daa130";
 }
 // XP2 pending 0x2daa280
 c6::unit_pillage::Repair::Repair() {
+    /* XP2 assembly
+    0x2daa280: push   rbx
+    0x2daa281: mov    rbx,rdi
+    0x2daa284: call   1e27e20 <GameCore::Unit::Operations::BaseHandler::BaseHandler()@plt>
+    0x2daa289: mov    rax,QWORD PTR [rip+0xd662f8]        # 3b10588 <vtable for GameCore::Unit::Operations::Repair+0xff18>
+    0x2daa290: add    rax,0x10
+    0x2daa294: mov    QWORD PTR [rbx],rax
+    0x2daa297: call   1efdec0 <GameCore::Unit::Operations::Repair::GetOperationHash()@plt>
+    0x2daa29c: mov    DWORD PTR [rbx+0xc],eax
+    0x2daa29f: pop    rbx
+    0x2daa2a0: ret
+    */
     throw "TODO: reconstruct 0x2daa280";
 }
 // XP2 pending 0x2daa590
 bool c6::unit_pillage::Repair::MakeRequest(GameCore::ImprovementTypes improvement, GameCore::Unit::Operations::Request * pkRequest) {
+    /* XP2 assembly
+    0x2daa590: push   rbp
+    0x2daa591: push   r15
+    0x2daa593: push   r14
+    0x2daa595: push   r12
+    0x2daa597: push   rbx
+    0x2daa598: sub    rsp,0x20
+    0x2daa59c: mov    r12,rsi
+    0x2daa59f: mov    r14d,edi
+    0x2daa5a2: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2daa5a7: mov    rbp,rax
+    0x2daa5aa: mov    rax,QWORD PTR [rbp+0x0]
+    0x2daa5ae: mov    rbx,QWORD PTR [rax+0x98]
+    0x2daa5b5: call   1efdec0 <GameCore::Unit::Operations::Repair::GetOperationHash()@plt>
+    0x2daa5ba: mov    rdi,rbp
+    0x2daa5bd: mov    esi,eax
+    0x2daa5bf: call   rbx
+    0x2daa5c1: mov    rbp,rax
+    0x2daa5c4: test   rbp,rbp
+    0x2daa5c7: je     2daa642
+    0x2daa5c9: mov    rdi,rbp
+    0x2daa5cc: call   1e4b880 <GameCore::Unit::Operations::BaseHandler::GetType() const@plt>
+    0x2daa5d1: mov    DWORD PTR [r12],eax
+    0x2daa5d5: mov    rax,QWORD PTR [rbp+0x0]
+    0x2daa5d9: mov    r15,rsp
+    0x2daa5dc: mov    rdi,r15
+    0x2daa5df: mov    rsi,rbp
+    0x2daa5e2: call   QWORD PTR [rax+0x80]
+    0x2daa5e8: mov    rax,QWORD PTR [rsp]
+    0x2daa5ec: mov    rcx,QWORD PTR [rsp+0x8]
+    0x2daa5f1: xorps  xmm0,xmm0
+    0x2daa5f4: movaps XMMWORD PTR [rsp],xmm0
+    0x2daa5f8: mov    rdx,QWORD PTR [r12+0x8]
+    0x2daa5fd: mov    QWORD PTR [rsp+0x10],rdx
+    0x2daa602: mov    QWORD PTR [r12+0x8],rax
+    0x2daa607: mov    rax,QWORD PTR [r12+0x10]
+    0x2daa60c: mov    QWORD PTR [rsp+0x18],rax
+    0x2daa611: mov    QWORD PTR [r12+0x10],rcx
+    0x2daa616: lea    rdi,[rsp+0x10]
+    0x2daa61b: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2daa620: mov    rdi,r15
+    0x2daa623: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
+    0x2daa628: mov    rax,QWORD PTR [rbp+0x0]
+    0x2daa62c: mov    rsi,QWORD PTR [r12+0x8]
+    0x2daa631: mov    rdi,rbp
+    0x2daa634: call   QWORD PTR [rax+0x88]
+    0x2daa63a: mov    DWORD PTR [rax+0xc],r14d
+    0x2daa63e: mov    al,0x1
+    0x2daa640: jmp    2daa644
+    0x2daa642: xor    eax,eax
+    0x2daa644: add    rsp,0x20
+    0x2daa648: pop    rbx
+    0x2daa649: pop    r12
+    0x2daa64b: pop    r14
+    0x2daa64d: pop    r15
+    0x2daa64f: pop    rbp
+    0x2daa650: ret
+    */
     throw "TODO: reconstruct 0x2daa590";
 }
 #endif // XP2 scaffold
@@ -663,10 +915,35 @@ bool c6::unit_pillage::Repair::MakeRequest(GameCore::ImprovementTypes improvemen
 // GameCore::Unit::Operations::RepairRoute
 // XP2 pending 0x2daaa60
 c6::unit_pillage::RepairRoute::~RepairRoute() {
+    /* XP2 assembly
+    0x2daaa60: push   rbx
+    0x2daaa61: mov    rbx,rdi
+    0x2daaa64: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2daaa69: mov    rdi,rbx
+    0x2daaa6c: pop    rbx
+    0x2daaa6d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2daaa60";
 }
 // XP2 pending 0x2daa8d0
 GameCore::UnitOperationTypes c6::unit_pillage::RepairRoute::GetOperationType() {
+    /* XP2 assembly
+    0x2daa8d0: push   r14
+    0x2daa8d2: push   rbx
+    0x2daa8d3: push   rax
+    0x2daa8d4: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2daa8d9: mov    rbx,rax
+    0x2daa8dc: mov    rax,QWORD PTR [rbx]
+    0x2daa8df: mov    r14,QWORD PTR [rax+0xa0]
+    0x2daa8e6: call   1f54ca0 <GameCore::Unit::Operations::RepairRoute::GetOperationHash()@plt>
+    0x2daa8eb: mov    rdi,rbx
+    0x2daa8ee: mov    esi,eax
+    0x2daa8f0: mov    rax,r14
+    0x2daa8f3: add    rsp,0x8
+    0x2daa8f7: pop    rbx
+    0x2daa8f8: pop    r14
+    0x2daa8fa: jmp    rax
+    */
     throw "TODO: reconstruct 0x2daa8d0";
 }
 #endif // XP2 scaffold
@@ -675,10 +952,35 @@ GameCore::UnitOperationTypes c6::unit_pillage::RepairRoute::GetOperationType() {
 // GameCore::Unit::Operations::XP2::Pillage
 // XP2 pending 0x2dc7290
 GameCore::Unit::Operations::XP2::Pillage::~Pillage() {
+    /* XP2 assembly
+    0x2dc7290: push   rbx
+    0x2dc7291: mov    rbx,rdi
+    0x2dc7294: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc7299: mov    rdi,rbx
+    0x2dc729c: pop    rbx
+    0x2dc729d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dc7290";
 }
 // XP2 pending 0x2dc6d70
 GameCore::UnitOperationTypes GameCore::Unit::Operations::XP2::Pillage::GetOperationType() {
+    /* XP2 assembly
+    0x2dc6d70: push   r14
+    0x2dc6d72: push   rbx
+    0x2dc6d73: push   rax
+    0x2dc6d74: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2dc6d79: mov    rbx,rax
+    0x2dc6d7c: mov    rax,QWORD PTR [rbx]
+    0x2dc6d7f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2dc6d86: call   1ed8040 <GameCore::Unit::Operations::XP2::Pillage::GetOperationHash()@plt>
+    0x2dc6d8b: mov    rdi,rbx
+    0x2dc6d8e: mov    esi,eax
+    0x2dc6d90: mov    rax,r14
+    0x2dc6d93: add    rsp,0x8
+    0x2dc6d97: pop    rbx
+    0x2dc6d98: pop    r14
+    0x2dc6d9a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2dc6d70";
 }
 #endif // XP2 scaffold
@@ -687,10 +989,35 @@ GameCore::UnitOperationTypes GameCore::Unit::Operations::XP2::Pillage::GetOperat
 // GameCore::Unit::Operations::XP2::Repair
 // XP2 pending 0x2dc7ee0
 GameCore::Unit::Operations::XP2::Repair::~Repair() {
+    /* XP2 assembly
+    0x2dc7ee0: push   rbx
+    0x2dc7ee1: mov    rbx,rdi
+    0x2dc7ee4: call   1ee23e0 <GameCore::Unit::Operations::BaseHandler::~BaseHandler()@plt>
+    0x2dc7ee9: mov    rdi,rbx
+    0x2dc7eec: pop    rbx
+    0x2dc7eed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2dc7ee0";
 }
 // XP2 pending 0x2dc7c00
 GameCore::UnitOperationTypes GameCore::Unit::Operations::XP2::Repair::GetOperationType() {
+    /* XP2 assembly
+    0x2dc7c00: push   r14
+    0x2dc7c02: push   rbx
+    0x2dc7c03: push   rax
+    0x2dc7c04: call   1f37a00 <GameCore::Unit::Operations::Manager::Get()@plt>
+    0x2dc7c09: mov    rbx,rax
+    0x2dc7c0c: mov    rax,QWORD PTR [rbx]
+    0x2dc7c0f: mov    r14,QWORD PTR [rax+0xa0]
+    0x2dc7c16: call   1efebe0 <GameCore::Unit::Operations::XP2::Repair::GetOperationHash()@plt>
+    0x2dc7c1b: mov    rdi,rbx
+    0x2dc7c1e: mov    esi,eax
+    0x2dc7c20: mov    rax,r14
+    0x2dc7c23: add    rsp,0x8
+    0x2dc7c27: pop    rbx
+    0x2dc7c28: pop    r14
+    0x2dc7c2a: jmp    rax
+    */
     throw "TODO: reconstruct 0x2dc7c00";
 }
 #endif // XP2 scaffold

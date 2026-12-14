@@ -343,18 +343,43 @@ bool AdjustCO2GenerationReduction::Remove(Player& player) const {
 // GameEffects::Effects::AdjustCO2GenerationReduction
 // XP2 pending 0x2437530
 c6::player_effects::AdjustCO2GenerationReduction::~AdjustCO2GenerationReduction() {
+    /* XP2 assembly
+    0x2437530: push   rbx
+    0x2437531: mov    rbx,rdi
+    0x2437534: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437539: mov    rdi,rbx
+    0x243753c: pop    rbx
+    0x243753d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2437530";
 }
 // XP2 pending 0x25e7f40
 c6::player_effects::AdjustCO2GenerationReduction::AdjustCO2GenerationReduction() {
+    /* XP2 assembly
+    0x25e7f40: push   rbx
+    0x25e7f41: mov    rbx,rdi
+    0x25e7f44: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x25e7f49: mov    rax,QWORD PTR [rip+0x15246f8]        # 3b0c648 <vtable for GameEffects::Effects::AdjustCO2GenerationReduction+0xb4020>
+    0x25e7f50: add    rax,0x10
+    0x25e7f54: mov    QWORD PTR [rbx],rax
+    0x25e7f57: pop    rbx
+    0x25e7f58: ret
+    */
     throw "TODO: reconstruct 0x25e7f40";
 }
 // XP2 pending 0x23ce2f0
 const char * c6::player_effects::AdjustCO2GenerationReduction::GetTypeName() {
+    /* XP2 assembly
+    0x23ce2f0: lea    rax,[rip+0xad3ed3]        # 2ea21ca <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xca9a>
+    0x23ce2f7: ret
+    */
     throw "TODO: reconstruct 0x23ce2f0";
 }
 // XP2 pending 0x23ce300
 void c6::player_effects::AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23ce300: ret
+    */
     throw "TODO: reconstruct 0x23ce300";
 }
 #endif // XP2 scaffold
@@ -363,18 +388,43 @@ void c6::player_effects::AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::
 // GameEffects::Effects::AdjustDistrictAirSlots
 // XP2 pending 0x2431860
 c6::player_effects::AdjustDistrictAirSlots::~AdjustDistrictAirSlots() {
+    /* XP2 assembly
+    0x2431860: push   rbx
+    0x2431861: mov    rbx,rdi
+    0x2431864: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2431869: mov    rdi,rbx
+    0x243186c: pop    rbx
+    0x243186d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2431860";
 }
 // XP2 pending 0x2480e30
 c6::player_effects::AdjustDistrictAirSlots::AdjustDistrictAirSlots() {
+    /* XP2 assembly
+    0x2480e30: push   rbx
+    0x2480e31: mov    rbx,rdi
+    0x2480e34: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
+    0x2480e39: mov    rax,QWORD PTR [rip+0x16929b0]        # 3b137f0 <vtable for GameEffects::Effects::AdjustDistrictAirSlots+0xd7268>
+    0x2480e40: add    rax,0x10
+    0x2480e44: mov    QWORD PTR [rbx],rax
+    0x2480e47: pop    rbx
+    0x2480e48: ret
+    */
     throw "TODO: reconstruct 0x2480e30";
 }
 // XP2 pending 0x234a0c0
 const char * c6::player_effects::AdjustDistrictAirSlots::GetTypeName() {
+    /* XP2 assembly
+    0x234a0c0: lea    rax,[rip+0xb4d7db]        # 2e978a2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2172>
+    0x234a0c7: ret
+    */
     throw "TODO: reconstruct 0x234a0c0";
 }
 // XP2 pending 0x234a0d0
 void c6::player_effects::AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234a0d0: ret
+    */
     throw "TODO: reconstruct 0x234a0d0";
 }
 #endif // XP2 scaffold
@@ -383,18 +433,43 @@ void c6::player_effects::AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeIn
 // GameEffects::Effects::AdjustPlayerRandomEventsAvoided
 // XP2 pending 0x2437f40
 c6::player_effects::AdjustPlayerRandomEventsAvoided::~AdjustPlayerRandomEventsAvoided() {
+    /* XP2 assembly
+    0x2437f40: push   rbx
+    0x2437f41: mov    rbx,rdi
+    0x2437f44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2437f49: mov    rdi,rbx
+    0x2437f4c: pop    rbx
+    0x2437f4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2437f40";
 }
 // XP2 pending 0x26025d0
 c6::player_effects::AdjustPlayerRandomEventsAvoided::AdjustPlayerRandomEventsAvoided() {
+    /* XP2 assembly
+    0x26025d0: push   rbx
+    0x26025d1: mov    rbx,rdi
+    0x26025d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x26025d9: mov    rax,QWORD PTR [rip+0x1515248]        # 3b17828 <vtable for GameEffects::Effects::AdjustPlayerRandomEventsAvoided+0xbc140>
+    0x26025e0: add    rax,0x10
+    0x26025e4: mov    QWORD PTR [rbx],rax
+    0x26025e7: pop    rbx
+    0x26025e8: ret
+    */
     throw "TODO: reconstruct 0x26025d0";
 }
 // XP2 pending 0x23d4220
 const char * c6::player_effects::AdjustPlayerRandomEventsAvoided::GetTypeName() {
+    /* XP2 assembly
+    0x23d4220: lea    rax,[rip+0xacf06b]        # 2ea3292 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xdb62>
+    0x23d4227: ret
+    */
     throw "TODO: reconstruct 0x23d4220";
 }
 // XP2 pending 0x23d4230
 void c6::player_effects::AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d4230: ret
+    */
     throw "TODO: reconstruct 0x23d4230";
 }
 #endif // XP2 scaffold
@@ -403,18 +478,43 @@ void c6::player_effects::AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffect
 // GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier
 // XP2 pending 0x24380c0
 c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::~AdjustPlayerTerrainWorkImpassableModifier() {
+    /* XP2 assembly
+    0x24380c0: push   rbx
+    0x24380c1: mov    rbx,rdi
+    0x24380c4: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x24380c9: mov    rdi,rbx
+    0x24380cc: pop    rbx
+    0x24380cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24380c0";
 }
 // XP2 pending 0x2606700
 c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier() {
+    /* XP2 assembly
+    0x2606700: push   rbx
+    0x2606701: mov    rbx,rdi
+    0x2606704: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2606709: mov    rax,QWORD PTR [rip+0x1507fe0]        # 3b0e6f0 <vtable for GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier+0xb2888>
+    0x2606710: add    rax,0x10
+    0x2606714: mov    QWORD PTR [rbx],rax
+    0x2606717: pop    rbx
+    0x2606718: ret
+    */
     throw "TODO: reconstruct 0x2606700";
 }
 // XP2 pending 0x23d53f0
 const char * c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() {
+    /* XP2 assembly
+    0x23d53f0: lea    rax,[rip+0xace15f]        # 2ea3556 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xde26>
+    0x23d53f7: ret
+    */
     throw "TODO: reconstruct 0x23d53f0";
 }
 // XP2 pending 0x23d5400
 void c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d5400: ret
+    */
     throw "TODO: reconstruct 0x23d5400";
 }
 #endif // XP2 scaffold
@@ -423,18 +523,43 @@ void c6::player_effects::AdjustPlayerTerrainWorkImpassableModifier::GetTypeInfo(
 // GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer
 // XP2 pending 0x2438200
 c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::~AdjustRandomEventModifiedDamageOpposingPlayer() {
+    /* XP2 assembly
+    0x2438200: push   rbx
+    0x2438201: mov    rbx,rdi
+    0x2438204: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438209: mov    rdi,rbx
+    0x243820c: pop    rbx
+    0x243820d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2438200";
 }
 // XP2 pending 0x2609cc0
 c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer() {
+    /* XP2 assembly
+    0x2609cc0: push   rbx
+    0x2609cc1: mov    rbx,rdi
+    0x2609cc4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2609cc9: mov    rax,QWORD PTR [rip+0x1517d18]        # 3b219e8 <vtable for GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer+0xc5540>
+    0x2609cd0: add    rax,0x10
+    0x2609cd4: mov    QWORD PTR [rbx],rax
+    0x2609cd7: pop    rbx
+    0x2609cd8: ret
+    */
     throw "TODO: reconstruct 0x2609cc0";
 }
 // XP2 pending 0x23d62b0
 const char * c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeName() {
+    /* XP2 assembly
+    0x23d62b0: lea    rax,[rip+0xacd57a]        # 2ea3831 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe101>
+    0x23d62b7: ret
+    */
     throw "TODO: reconstruct 0x23d62b0";
 }
 // XP2 pending 0x23d62c0
 void c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d62c0: ret
+    */
     throw "TODO: reconstruct 0x23d62c0";
 }
 #endif // XP2 scaffold
@@ -443,18 +568,43 @@ void c6::player_effects::AdjustRandomEventModifiedDamageOpposingPlayer::GetTypeI
 // GameEffects::Effects::AdjustRandomEventNoUnitDamage
 // XP2 pending 0x2438220
 c6::player_effects::AdjustRandomEventNoUnitDamage::~AdjustRandomEventNoUnitDamage() {
+    /* XP2 assembly
+    0x2438220: push   rbx
+    0x2438221: mov    rbx,rdi
+    0x2438224: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438229: mov    rdi,rbx
+    0x243822c: pop    rbx
+    0x243822d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2438220";
 }
 // XP2 pending 0x260a220
 c6::player_effects::AdjustRandomEventNoUnitDamage::AdjustRandomEventNoUnitDamage() {
+    /* XP2 assembly
+    0x260a220: push   rbx
+    0x260a221: mov    rbx,rdi
+    0x260a224: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x260a229: mov    rax,QWORD PTR [rip+0x1504fb8]        # 3b0f1e8 <vtable for GameEffects::Effects::AdjustRandomEventNoUnitDamage+0xb2ca0>
+    0x260a230: add    rax,0x10
+    0x260a234: mov    QWORD PTR [rbx],rax
+    0x260a237: pop    rbx
+    0x260a238: ret
+    */
     throw "TODO: reconstruct 0x260a220";
 }
 // XP2 pending 0x23d63d0
 const char * c6::player_effects::AdjustRandomEventNoUnitDamage::GetTypeName() {
+    /* XP2 assembly
+    0x23d63d0: lea    rax,[rip+0xacd495]        # 2ea386c <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xe13c>
+    0x23d63d7: ret
+    */
     throw "TODO: reconstruct 0x23d63d0";
 }
 // XP2 pending 0x23d63e0
 void c6::player_effects::AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d63e0: ret
+    */
     throw "TODO: reconstruct 0x23d63e0";
 }
 #endif // XP2 scaffold
@@ -463,18 +613,43 @@ void c6::player_effects::AdjustRandomEventNoUnitDamage::GetTypeInfo(GameEffects:
 // GameEffects::Effects::CityRecommissionReactor
 // XP2 pending 0x2438850
 c6::player_effects::CityRecommissionReactor::~CityRecommissionReactor() {
+    /* XP2 assembly
+    0x2438850: push   rbx
+    0x2438851: mov    rbx,rdi
+    0x2438854: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2438859: mov    rdi,rbx
+    0x243885c: pop    rbx
+    0x243885d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2438850";
 }
 // XP2 pending 0x2618430
 c6::player_effects::CityRecommissionReactor::CityRecommissionReactor() {
+    /* XP2 assembly
+    0x2618430: push   rbx
+    0x2618431: mov    rbx,rdi
+    0x2618434: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
+    0x2618439: mov    rax,QWORD PTR [rip+0x1503a80]        # 3b1bec0 <vtable for GameEffects::Effects::CityRecommissionReactor+0xbdf68>
+    0x2618440: add    rax,0x10
+    0x2618444: mov    QWORD PTR [rbx],rax
+    0x2618447: pop    rbx
+    0x2618448: ret
+    */
     throw "TODO: reconstruct 0x2618430";
 }
 // XP2 pending 0x23d98e0
 const char * c6::player_effects::CityRecommissionReactor::GetTypeName() {
+    /* XP2 assembly
+    0x23d98e0: lea    rax,[rip+0xa39e7e]        # 2e13765 <typeinfo name for std::__1::__function::__base<void (GameCore::Trade::Route const&)>+0x1cb5>
+    0x23d98e7: ret
+    */
     throw "TODO: reconstruct 0x23d98e0";
 }
 // XP2 pending 0x23d98f0
 void c6::player_effects::CityRecommissionReactor::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23d98f0: ret
+    */
     throw "TODO: reconstruct 0x23d98f0";
 }
 #endif // XP2 scaffold
@@ -483,18 +658,43 @@ void c6::player_effects::CityRecommissionReactor::GetTypeInfo(GameEffects::TypeI
 // GameEffects::Effects::GrantAirSlots
 // XP2 pending 0x2434350
 c6::player_effects::GrantAirSlots::~GrantAirSlots() {
+    /* XP2 assembly
+    0x2434350: push   rbx
+    0x2434351: mov    rbx,rdi
+    0x2434354: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434359: mov    rdi,rbx
+    0x243435c: pop    rbx
+    0x243435d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2434350";
 }
 // XP2 pending 0x24e1f00
 c6::player_effects::GrantAirSlots::GrantAirSlots() {
+    /* XP2 assembly
+    0x24e1f00: push   rbx
+    0x24e1f01: mov    rbx,rdi
+    0x24e1f04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
+    0x24e1f09: mov    rax,QWORD PTR [rip+0x1632650]        # 3b14560 <vtable for GameEffects::Effects::GrantAirSlots+0xcc9c8>
+    0x24e1f10: add    rax,0x10
+    0x24e1f14: mov    QWORD PTR [rbx],rax
+    0x24e1f17: pop    rbx
+    0x24e1f18: ret
+    */
     throw "TODO: reconstruct 0x24e1f00";
 }
 // XP2 pending 0x23699e0
 const char * c6::player_effects::GrantAirSlots::GetTypeName() {
+    /* XP2 assembly
+    0x23699e0: lea    rax,[rip+0xb313ea]        # 2e9add1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x56a1>
+    0x23699e7: ret
+    */
     throw "TODO: reconstruct 0x23699e0";
 }
 // XP2 pending 0x23699f0
 void c6::player_effects::GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23699f0: ret
+    */
     throw "TODO: reconstruct 0x23699f0";
 }
 #endif // XP2 scaffold
@@ -503,18 +703,43 @@ void c6::player_effects::GrantAirSlots::GetTypeInfo(GameEffects::TypeInfo & info
 // GameEffects::Effects::AdjustPlayerEmbarkUnitPass
 // XP2 pending 0x2432020
 c6::player_effects::AdjustPlayerEmbarkUnitPass::~AdjustPlayerEmbarkUnitPass() {
+    /* XP2 assembly
+    0x2432020: push   rbx
+    0x2432021: mov    rbx,rdi
+    0x2432024: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2432029: mov    rdi,rbx
+    0x243202c: pop    rbx
+    0x243202d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2432020";
 }
 // XP2 pending 0x2494180
 c6::player_effects::AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass() {
+    /* XP2 assembly
+    0x2494180: push   rbx
+    0x2494181: mov    rbx,rdi
+    0x2494184: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
+    0x2494189: mov    rax,QWORD PTR [rip+0x1675110]        # 3b092a0 <vtable for GameEffects::Effects::AdjustPlayerEmbarkUnitPass+0xca968>
+    0x2494190: add    rax,0x10
+    0x2494194: mov    QWORD PTR [rbx],rax
+    0x2494197: pop    rbx
+    0x2494198: ret
+    */
     throw "TODO: reconstruct 0x2494180";
 }
 // XP2 pending 0x234e4e0
 const char * c6::player_effects::AdjustPlayerEmbarkUnitPass::GetTypeName() {
+    /* XP2 assembly
+    0x234e4e0: lea    rax,[rip+0xb49a2a]        # 2e97f11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x27e1>
+    0x234e4e7: ret
+    */
     throw "TODO: reconstruct 0x234e4e0";
 }
 // XP2 pending 0x234e4f0
 void c6::player_effects::AdjustPlayerEmbarkUnitPass::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x234e4f0: ret
+    */
     throw "TODO: reconstruct 0x234e4f0";
 }
 #endif // XP2 scaffold

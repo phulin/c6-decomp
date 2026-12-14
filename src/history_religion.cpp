@@ -209,10 +209,28 @@ void ReligionDispatchers::OnGovernorPromoted(const governors::Instance* governor
 // GameCore::Game::History::BeliefAddedToReligionMomentDispatcher
 // XP2 pending 0x29ef420
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ef420: push   rbx
+    0x29ef421: mov    rbx,rdi
+    0x29ef424: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29ef429: mov    rax,QWORD PTR [rip+0x112d690]        # 3b1cac0 <vtable for GameCore::Game::History::BeliefAddedToReligionMomentDispatcher+0x4c618>
+    0x29ef430: add    rax,0x10
+    0x29ef434: mov    QWORD PTR [rbx],rax
+    0x29ef437: pop    rbx
+    0x29ef438: ret
+    */
     throw "TODO: reconstruct 0x29ef420";
 }
 // XP2 pending 0x29ed590
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed590: push   rbx
+    0x29ed591: mov    rbx,rdi
+    0x29ed594: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed599: mov    rdi,rbx
+    0x29ed59c: pop    rbx
+    0x29ed59d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed590";
 }
 #endif // XP2 scaffold
@@ -221,10 +239,28 @@ c6::history::ReligionDispatchers::~ReligionDispatchers() {
 // GameCore::Game::History::CityChangesReligionMomentDispatcher
 // XP2 pending 0x29efc90
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29efc90: push   rbx
+    0x29efc91: mov    rbx,rdi
+    0x29efc94: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29efc99: mov    rax,QWORD PTR [rip+0x112e568]        # 3b1e208 <vtable for GameCore::Game::History::CityChangesReligionMomentDispatcher+0x4dc70>
+    0x29efca0: add    rax,0x10
+    0x29efca4: mov    QWORD PTR [rbx],rax
+    0x29efca7: pop    rbx
+    0x29efca8: ret
+    */
     throw "TODO: reconstruct 0x29efc90";
 }
 // XP2 pending 0x29ed5f0
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed5f0: push   rbx
+    0x29ed5f1: mov    rbx,rdi
+    0x29ed5f4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed5f9: mov    rdi,rbx
+    0x29ed5fc: pop    rbx
+    0x29ed5fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed5f0";
 }
 #endif // XP2 scaffold
@@ -233,10 +269,28 @@ c6::history::ReligionDispatchers::~ReligionDispatchers() {
 // GameCore::Game::History::GovernorAppointedMomentDispatcher
 // XP2 pending 0x29f2170
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29f2170: push   rbx
+    0x29f2171: mov    rbx,rdi
+    0x29f2174: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f2179: mov    rax,QWORD PTR [rip+0x11203f8]        # 3b12578 <vtable for GameCore::Game::History::GovernorAppointedMomentDispatcher+0x41b80>
+    0x29f2180: add    rax,0x10
+    0x29f2184: mov    QWORD PTR [rbx],rax
+    0x29f2187: pop    rbx
+    0x29f2188: ret
+    */
     throw "TODO: reconstruct 0x29f2170";
 }
 // XP2 pending 0x29ed7d0
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed7d0: push   rbx
+    0x29ed7d1: mov    rbx,rdi
+    0x29ed7d4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed7d9: mov    rdi,rbx
+    0x29ed7dc: pop    rbx
+    0x29ed7dd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed7d0";
 }
 #endif // XP2 scaffold
@@ -245,10 +299,28 @@ c6::history::ReligionDispatchers::~ReligionDispatchers() {
 // GameCore::Game::History::GovernorPromotedMomentDispatcher
 // XP2 pending 0x29f1f00
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29f1f00: push   rbx
+    0x29f1f01: mov    rbx,rdi
+    0x29f1f04: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f1f09: mov    rax,QWORD PTR [rip+0x112e870]        # 3b20780 <vtable for GameCore::Game::History::GovernorPromotedMomentDispatcher+0x4fdd8>
+    0x29f1f10: add    rax,0x10
+    0x29f1f14: mov    QWORD PTR [rbx],rax
+    0x29f1f17: pop    rbx
+    0x29f1f18: ret
+    */
     throw "TODO: reconstruct 0x29f1f00";
 }
 // XP2 pending 0x29ed7b0
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed7b0: push   rbx
+    0x29ed7b1: mov    rbx,rdi
+    0x29ed7b4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed7b9: mov    rdi,rbx
+    0x29ed7bc: pop    rbx
+    0x29ed7bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed7b0";
 }
 #endif // XP2 scaffold
@@ -257,10 +329,28 @@ c6::history::ReligionDispatchers::~ReligionDispatchers() {
 // GameCore::Game::History::InquisitionLaunchedMomentDispatcher
 // XP2 pending 0x29f2540
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29f2540: push   rbx
+    0x29f2541: mov    rbx,rdi
+    0x29f2544: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f2549: mov    rax,QWORD PTR [rip+0x1120de0]        # 3b13330 <vtable for GameCore::Game::History::InquisitionLaunchedMomentDispatcher+0x42898>
+    0x29f2550: add    rax,0x10
+    0x29f2554: mov    QWORD PTR [rbx],rax
+    0x29f2557: pop    rbx
+    0x29f2558: ret
+    */
     throw "TODO: reconstruct 0x29f2540";
 }
 // XP2 pending 0x29ed810
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed810: push   rbx
+    0x29ed811: mov    rbx,rdi
+    0x29ed814: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed819: mov    rdi,rbx
+    0x29ed81c: pop    rbx
+    0x29ed81d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed810";
 }
 #endif // XP2 scaffold
@@ -269,10 +359,28 @@ c6::history::ReligionDispatchers::~ReligionDispatchers() {
 // GameCore::Game::History::ReligionFoundedMomentDispatcher
 // XP2 pending 0x29f2f50
 c6::history::ReligionDispatchers::ReligionDispatchers() {
+    /* XP2 assembly
+    0x29f2f50: push   rbx
+    0x29f2f51: mov    rbx,rdi
+    0x29f2f54: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f2f59: mov    rax,QWORD PTR [rip+0x112d298]        # 3b201f8 <vtable for GameCore::Game::History::ReligionFoundedMomentDispatcher+0x4f620>
+    0x29f2f60: add    rax,0x10
+    0x29f2f64: mov    QWORD PTR [rbx],rax
+    0x29f2f67: pop    rbx
+    0x29f2f68: ret
+    */
     throw "TODO: reconstruct 0x29f2f50";
 }
 // XP2 pending 0x29ed890
 c6::history::ReligionDispatchers::~ReligionDispatchers() {
+    /* XP2 assembly
+    0x29ed890: push   rbx
+    0x29ed891: mov    rbx,rdi
+    0x29ed894: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed899: mov    rdi,rbx
+    0x29ed89c: pop    rbx
+    0x29ed89d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed890";
 }
 #endif // XP2 scaffold

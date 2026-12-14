@@ -170,26 +170,126 @@ Game::~Game() {
 // GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink
 // XP2 pending 0x268eb20
 GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::SignalLink(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & cbf) {
+    /* XP2 assembly
+    0x268eb20: push   rbx
+    0x268eb21: mov    rbx,rdi
+    0x268eb24: lea    rdi,[rbx+0x10]
+    0x268eb28: xorps  xmm0,xmm0
+    0x268eb2b: movaps XMMWORD PTR [rbx],xmm0
+    0x268eb2e: call   1e22b70 <std::__1::function<void (GameCore::Map::Instance*)>::function(std::__1::function<void (GameCore::Map::Instance*)> const&)@plt>
+    0x268eb33: mov    DWORD PTR [rbx+0x40],0x1
+    0x268eb3a: pop    rbx
+    0x268eb3b: ret
+    */
     throw "TODO: reconstruct 0x268eb20";
 }
 // XP2 pending 0x268ed70
 GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::~SignalLink() {
+    /* XP2 assembly
+    0x268ed70: add    rdi,0x10
+    0x268ed74: jmp    1ea5240 <std::__1::function<void (GameCore::Map::Instance*)>::~function()@plt>
+    */
     throw "TODO: reconstruct 0x268ed70";
 }
 // XP2 pending 0x268eb40
 void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Inc_Ref() {
+    /* XP2 assembly
+    0x268eb40: add    DWORD PTR [rdi+0x40],0x1
+    0x268eb44: ret
+    */
     throw "TODO: reconstruct 0x268eb40";
 }
 // XP2 pending 0x268ed00
 void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Dec_Ref() {
+    /* XP2 assembly
+    0x268ed00: push   rbx
+    0x268ed01: mov    rbx,rdi
+    0x268ed04: add    DWORD PTR [rbx+0x40],0xffffffff
+    0x268ed08: je     268ed0c
+    0x268ed0a: pop    rbx
+    0x268ed0b: ret
+    0x268ed0c: mov    rdi,rbx
+    0x268ed0f: call   1f14c40 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Unlink()@plt>
+    0x268ed14: mov    rdi,rbx
+    0x268ed17: call   1e92010 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::~SignalLink()@plt>
+    0x268ed1c: mov    rdi,rbx
+    0x268ed1f: pop    rbx
+    0x268ed20: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x268ed00";
 }
 // XP2 pending 0x268ed30
 void GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::Unlink() {
+    /* XP2 assembly
+    0x268ed30: push   rbx
+    0x268ed31: mov    rbx,rdi
+    0x268ed34: lea    rdi,[rbx+0x10]
+    0x268ed38: xor    esi,esi
+    0x268ed3a: call   1e400b0 <std::__1::function<void (GameCore::Map::Instance*)>::operator=(decltype(nullptr))@plt>
+    0x268ed3f: mov    rax,QWORD PTR [rbx]
+    0x268ed42: test   rax,rax
+    0x268ed45: je     268ed4f
+    0x268ed47: mov    rcx,QWORD PTR [rbx+0x8]
+    0x268ed4b: mov    QWORD PTR [rax+0x8],rcx
+    0x268ed4f: mov    rax,QWORD PTR [rbx+0x8]
+    0x268ed53: test   rax,rax
+    0x268ed56: je     268ed5e
+    0x268ed58: mov    rcx,QWORD PTR [rbx]
+    0x268ed5b: mov    QWORD PTR [rax],rcx
+    0x268ed5e: xorps  xmm0,xmm0
+    0x268ed61: movaps XMMWORD PTR [rbx],xmm0
+    0x268ed64: pop    rbx
+    0x268ed65: ret
+    */
     throw "TODO: reconstruct 0x268ed30";
 }
 // XP2 pending 0x2695e80
 size_t GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::AddBefore(const GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance *), GameCore::Message::SignalBase::CollectorDefault<void> >::CallbackFunction & callback) {
+    /* XP2 assembly
+    0x2695e80: push   rbp
+    0x2695e81: push   r15
+    0x2695e83: push   r14
+    0x2695e85: push   rbx
+    0x2695e86: push   rax
+    0x2695e87: mov    r15,rsi
+    0x2695e8a: mov    rbx,rdi
+    0x2695e8d: call   1e316e0 <Platform::GetMemBlockType()@plt>
+    0x2695e92: mov    r14d,eax
+    0x2695e95: lea    rdx,[rip+0x765d99]        # 2dfbc35 <RecycledIDContainerVersion_Current+0x11>
+    0x2695e9c: mov    edi,0x50
+    0x2695ea1: mov    ecx,0x75
+    0x2695ea6: mov    r8d,0x33
+    0x2695eac: xor    r9d,r9d
+    0x2695eaf: mov    esi,r14d
+    0x2695eb2: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
+    0x2695eb7: mov    rbp,rax
+    0x2695eba: mov    rdi,rbp
+    0x2695ebd: mov    rsi,r15
+    0x2695ec0: call   1fa3290 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Map::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::SignalLink::SignalLink(std::__1::function<void (GameCore::Map::Instance*)> const&)@plt>
+    0x2695ec5: mov    rax,QWORD PTR [rbx+0x8]
+    0x2695ec9: mov    QWORD PTR [rbp+0x8],rax
+    0x2695ecd: mov    QWORD PTR [rbp+0x0],rbx
+    0x2695ed1: mov    rax,QWORD PTR [rbx+0x8]
+    0x2695ed5: mov    QWORD PTR [rax],rbp
+    0x2695ed8: mov    QWORD PTR [rbx+0x8],rbp
+    0x2695edc: mov    rax,rbp
+    0x2695edf: add    rsp,0x8
+    0x2695ee3: pop    rbx
+    0x2695ee4: pop    r14
+    0x2695ee6: pop    r15
+    0x2695ee8: pop    rbp
+    0x2695ee9: ret
+    0x2695eea: mov    rbx,rax
+    0x2695eed: lea    rdx,[rip+0x765d41]        # 2dfbc35 <RecycledIDContainerVersion_Current+0x11>
+    0x2695ef4: mov    ecx,0x75
+    0x2695ef9: mov    r8d,0x33
+    0x2695eff: xor    r9d,r9d
+    0x2695f02: mov    rdi,rbp
+    0x2695f05: mov    esi,r14d
+    0x2695f08: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
+    0x2695f0d: mov    rdi,rbx
+    0x2695f10: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2695e80";
 }
 #endif // XP2 scaffold

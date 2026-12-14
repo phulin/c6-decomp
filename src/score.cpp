@@ -431,14 +431,201 @@ Int Eras::GetMinScoreForExtraEraScore(Int player) const {
 // GameCore::Game::Eras::PlayerScores
 // XP2 pending 0x299e170
 c6::score::PlayerScores::~PlayerScores() {
+    /* XP2 assembly
+    0x299e170: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
+    */
     throw "TODO: reconstruct 0x299e170";
 }
 // XP2 pending 0x2994290
 String::Basic c6::score::PlayerScores::GetLogString() const {
+    /* XP2 assembly
+    0x2994290: push   rbp
+    0x2994291: push   r15
+    0x2994293: push   r14
+    0x2994295: push   r13
+    0x2994297: push   r12
+    0x2994299: push   rbx
+    0x299429a: sub    rsp,0x18
+    0x299429e: mov    r12,rsi
+    0x29942a1: mov    r14,rdi
+    0x29942a4: mov    rdi,r12
+    0x29942a7: call   1ed8bc0 <eastl::vector<int, eastl::allocator>::size() const@plt>
+    0x29942ac: cmp    eax,0x16
+    0x29942af: jne    299436d
+    0x29942b5: lea    rbx,[rip+0x468a96]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x29942bc: lea    rdi,[rsp+0x10]
+    0x29942c1: mov    rsi,rbx
+    0x29942c4: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x29942c9: lea    rdi,[rsp+0x8]
+    0x29942ce: mov    rsi,rbx
+    0x29942d1: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x29942d6: lea    r15,[rip+0x5a2916]        # 2f36bf3 <typeinfo name for GameCore::Game::Climate::Manager::FindRequiredTilesAroundPlot(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<bool (GameCore::Map::Plot::Instance const*)>, eastl::vector<int, eastl::allocator>&) const::$_7+0x3b3>
+    0x29942dd: lea    rbx,[rsp+0x8]
+    0x29942e2: lea    r13,[rsp+0x10]
+    0x29942e7: xor    ebp,ebp
+    0x29942e9: nop    DWORD PTR [rax+0x0]
+    0x29942f0: mov    rdi,r12
+    0x29942f3: mov    esi,ebp
+    0x29942f5: call   1ec5cc0 <eastl::vector<int, eastl::allocator>::operator[](unsigned int) const@plt>
+    0x29942fa: mov    edx,DWORD PTR [rax]
+    0x29942fc: xor    eax,eax
+    0x29942fe: mov    rdi,rbx
+    0x2994301: mov    rsi,r15
+    0x2994304: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x2994309: mov    rdi,r13
+    0x299430c: mov    rsi,rbx
+    0x299430f: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x2994314: add    ebp,0x1
+    0x2994317: cmp    ebp,0x16
+    0x299431a: jb     29942f0
+    0x299431c: mov    rdi,r12
+    0x299431f: call   1ee2fc0 <GameCore::Game::Eras::PlayerScores::GetTotalScore() const@plt>
+    0x2994324: mov    ecx,eax
+    0x2994326: lea    rsi,[rip+0x5a026f]        # 2f3459c <typeinfo name for GameCore::Emergency::Manager::CheckNewReligiousGoal(GameCore::Definition::EmergencyAlliance const* const&, unsigned int)::$_48+0x2dc>
+    0x299432d: lea    rdi,[rsp+0x8]
+    0x2994332: xor    eax,eax
+    0x2994334: mov    edx,ecx
+    0x2994336: call   1e7f590 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::Format(char const*, ...)@plt>
+    0x299433b: lea    rdi,[rsp+0x10]
+    0x2994340: lea    rsi,[rsp+0x8]
+    0x2994345: call   1eae310 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const& String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::operator+=<Platform::StaticHeapAllocator<5, 0> >(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&)@plt>
+    0x299434a: lea    rsi,[rsp+0x10]
+    0x299434f: mov    rdi,r14
+    0x2994352: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
+    0x2994357: lea    rdi,[rsp+0x8]
+    0x299435c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x2994361: lea    rdi,[rsp+0x10]
+    0x2994366: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x299436b: jmp    299437c
+    0x299436d: lea    rsi,[rip+0x4689de]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x2994374: mov    rdi,r14
+    0x2994377: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x299437c: mov    rax,r14
+    0x299437f: add    rsp,0x18
+    0x2994383: pop    rbx
+    0x2994384: pop    r12
+    0x2994386: pop    r13
+    0x2994388: pop    r14
+    0x299438a: pop    r15
+    0x299438c: pop    rbp
+    0x299438d: ret
+    0x299438e: jmp    2994395
+    0x2994390: mov    rbx,rax
+    0x2994393: jmp    29943a2
+    0x2994395: mov    rbx,rax
+    0x2994398: lea    rdi,[rsp+0x8]
+    0x299439d: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x29943a2: lea    rdi,[rsp+0x10]
+    0x29943a7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x29943ac: mov    rdi,rbx
+    0x29943af: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2994290";
 }
 // XP2 pending 0x29943c0
 AutoVariableString c6::score::PlayerScores::toString() const {
+    /* XP2 assembly
+    0x29943c0: push   rbp
+    0x29943c1: push   r15
+    0x29943c3: push   r14
+    0x29943c5: push   r13
+    0x29943c7: push   r12
+    0x29943c9: push   rbx
+    0x29943ca: sub    rsp,0x78
+    0x29943ce: mov    rbx,rsi
+    0x29943d1: mov    r14,rdi
+    0x29943d4: call   1e9e2c0 <AutoVariableString::AutoVariableString()@plt>
+    0x29943d9: mov    esi,0x200
+    0x29943de: mov    rdi,r14
+    0x29943e1: call   1ea50e0 <eastl::basic_string<char, eastl::allocator>::reserve(unsigned int)@plt>
+    0x29943e6: lea    rsi,[rip+0x468965]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
+    0x29943ed: lea    rdi,[rsp+0x58]
+    0x29943f2: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
+    0x29943f7: lea    rsi,[rsp+0x58]
+    0x29943fc: mov    rdi,r14
+    0x29943ff: call   1f1c8b0 <AutoVariableString::operator=(AutoVariableString const&)@plt>
+    0x2994404: lea    rdi,[rsp+0x58]
+    0x2994409: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x299440e: lea    rsi,[rip+0x5a57fc]        # 2f39c11 <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x31>
+    0x2994415: mov    rdi,r14
+    0x2994418: call   1e81790 <eastl::basic_string<char, eastl::allocator>::operator+=(char const*)@plt>
+    0x299441d: mov    rdi,r14
+    0x2994420: mov    rsi,rbx
+    0x2994423: call   1f35ba0 <AutoVariableString& AutoVariable::toStringVec<eastl::vector<int, eastl::allocator> >(AutoVariableString&, eastl::vector<int, eastl::allocator> const&)@plt>
+    0x2994428: mov    edx,DWORD PTR [rbx+0x30]
+    0x299442b: mov    ecx,DWORD PTR [rbx+0x20]
+    0x299442e: mov    r8d,DWORD PTR [rbx+0x24]
+    0x2994432: mov    r9d,DWORD PTR [rbx+0x28]
+    0x2994436: mov    eax,DWORD PTR [rbx+0x2c]
+    0x2994439: mov    QWORD PTR [rsp+0x50],rax
+    0x299443e: mov    eax,DWORD PTR [rbx+0x34]
+    0x2994441: mov    QWORD PTR [rsp+0x48],rax
+    0x2994446: mov    eax,DWORD PTR [rbx+0x38]
+    0x2994449: mov    QWORD PTR [rsp+0x40],rax
+    0x299444e: mov    eax,DWORD PTR [rbx+0x3c]
+    0x2994451: mov    QWORD PTR [rsp+0x38],rax
+    0x2994456: mov    eax,DWORD PTR [rbx+0x40]
+    0x2994459: mov    QWORD PTR [rsp+0x30],rax
+    0x299445e: mov    eax,DWORD PTR [rbx+0x44]
+    0x2994461: mov    QWORD PTR [rsp+0x28],rax
+    0x2994466: mov    eax,DWORD PTR [rbx+0x48]
+    0x2994469: mov    QWORD PTR [rsp+0x20],rax
+    0x299446e: mov    eax,DWORD PTR [rbx+0x4c]
+    0x2994471: mov    QWORD PTR [rsp+0x18],rax
+    0x2994476: mov    eax,DWORD PTR [rbx+0x50]
+    0x2994479: mov    QWORD PTR [rsp+0x10],rax
+    0x299447e: mov    eax,DWORD PTR [rbx+0x54]
+    0x2994481: mov    QWORD PTR [rsp+0x8],rax
+    0x2994486: mov    r13d,DWORD PTR [rbx+0x58]
+    0x299448a: mov    ebp,DWORD PTR [rbx+0x5c]
+    0x299448d: mov    r10d,DWORD PTR [rbx+0x60]
+    0x2994491: mov    r11d,DWORD PTR [rbx+0x64]
+    0x2994495: mov    r15d,DWORD PTR [rbx+0x68]
+    0x2994499: mov    r12d,DWORD PTR [rbx+0x6c]
+    0x299449d: mov    ebx,DWORD PTR [rbx+0x70]
+    0x29944a0: sub    rsp,0x8
+    0x29944a4: lea    rsi,[rip+0x5a5774]        # 2f39c1f <typeinfo name for GameCore::Game::Eras::SubscribeToSignals()::$_0+0x3f>
+    0x29944ab: mov    eax,0x0
+    0x29944b0: mov    rdi,r14
+    0x29944b3: push   rbx
+    0x29944b4: push   r12
+    0x29944b6: push   r15
+    0x29944b8: push   r11
+    0x29944ba: push   r10
+    0x29944bc: push   rbp
+    0x29944bd: push   r13
+    0x29944bf: push   QWORD PTR [rsp+0x48]
+    0x29944c3: push   QWORD PTR [rsp+0x58]
+    0x29944c7: push   QWORD PTR [rsp+0x68]
+    0x29944cb: push   QWORD PTR [rsp+0x78]
+    0x29944cf: push   QWORD PTR [rsp+0x88]
+    0x29944d6: push   QWORD PTR [rsp+0x98]
+    0x29944dd: push   QWORD PTR [rsp+0xa8]
+    0x29944e4: push   QWORD PTR [rsp+0xb8]
+    0x29944eb: push   QWORD PTR [rsp+0xc8]
+    0x29944f2: push   QWORD PTR [rsp+0xd8]
+    0x29944f9: call   1e7f530 <eastl::basic_string<char, eastl::allocator>::append_sprintf(char const*, ...)@plt>
+    0x29944fe: add    rsp,0x90
+    0x2994505: mov    rax,r14
+    0x2994508: add    rsp,0x78
+    0x299450c: pop    rbx
+    0x299450d: pop    r12
+    0x299450f: pop    r13
+    0x2994511: pop    r14
+    0x2994513: pop    r15
+    0x2994515: pop    rbp
+    0x2994516: ret
+    0x2994517: mov    rbx,rax
+    0x299451a: lea    rdi,[rsp+0x58]
+    0x299451f: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2994524: jmp    299452b
+    0x2994526: jmp    2994528
+    0x2994528: mov    rbx,rax
+    0x299452b: mov    rdi,r14
+    0x299452e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
+    0x2994533: mov    rdi,rbx
+    0x2994536: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x29943c0";
 }
 #endif // XP2 scaffold
@@ -447,6 +634,9 @@ AutoVariableString c6::score::PlayerScores::toString() const {
 // GameCore::Player::Scoring
 // XP2 pending 0x2b7bf00
 c6::score::Scoring::~Scoring() {
+    /* XP2 assembly
+    0x2b7bf00: ret
+    */
     throw "TODO: reconstruct 0x2b7bf00";
 }
 #endif // XP2 scaffold

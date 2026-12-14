@@ -303,6 +303,27 @@ void PlayerResources::DoTurnResourceMaintenance(std::span<const BuildingResource
 // GameCore::Player::Resources::ConvertResourceResults
 // XP2 pending 0x2b74c30
 GameCore::Player::Resources::ConvertResourceResults & c6::ConvertResourceResults::operator=(GameCore::Player::Resources::ConvertResourceResults &&) {
+    /* XP2 assembly
+    0x2b74c30: push   r14
+    0x2b74c32: push   rbx
+    0x2b74c33: push   rax
+    0x2b74c34: mov    rbx,rsi
+    0x2b74c37: mov    r14,rdi
+    0x2b74c3a: mov    eax,DWORD PTR [rbx]
+    0x2b74c3c: mov    DWORD PTR [r14],eax
+    0x2b74c3f: lea    rdi,[r14+0x4]
+    0x2b74c43: lea    rsi,[rbx+0x4]
+    0x2b74c47: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x2b74c4c: lea    rdi,[r14+0x8]
+    0x2b74c50: add    rbx,0x8
+    0x2b74c54: mov    rsi,rbx
+    0x2b74c57: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
+    0x2b74c5c: mov    rax,r14
+    0x2b74c5f: add    rsp,0x8
+    0x2b74c63: pop    rbx
+    0x2b74c64: pop    r14
+    0x2b74c66: ret
+    */
     throw "TODO: reconstruct 0x2b74c30";
 }
 #endif // XP2 scaffold

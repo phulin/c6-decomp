@@ -610,18 +610,83 @@ void PlayerResources::DoTurnDeactivate(const ResourceEffects& effects) {
 // GameCore::Definition::Resource_Consumption
 // XP2 pending 0x226c610
 c6::ResourceConsumption::ResourceConsumption() {
+    /* XP2 assembly
+    0x226c610: push   r15
+    0x226c612: push   r14
+    0x226c614: push   rbx
+    0x226c615: mov    rbx,rdi
+    0x226c618: call   1f00ce0 <GameCore::Definition::IProperties::IProperties()@plt>
+    0x226c61d: mov    rax,QWORD PTR [rip+0x18ae814]        # 3b1ae38 <vtable for GameCore::Definition::Resource_Consumption+0xf3c90>
+    0x226c624: add    rax,0x10
+    0x226c628: mov    QWORD PTR [rbx],rax
+    0x226c62b: lea    r14,[rbx+0x30]
+    0x226c62f: mov    rdi,r14
+    0x226c632: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
+    0x226c637: lea    rdi,[rbx+0x38]
+    0x226c63b: call   1f511a0 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::Optional()@plt>
+    0x226c640: pop    rbx
+    0x226c641: pop    r14
+    0x226c643: pop    r15
+    0x226c645: ret
+    0x226c646: mov    r15,rax
+    0x226c649: mov    rdi,r14
+    0x226c64c: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x226c651: jmp    226c656
+    0x226c653: mov    r15,rax
+    0x226c656: mov    rdi,rbx
+    0x226c659: call   1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    0x226c65e: mov    rdi,r15
+    0x226c661: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x226c610";
 }
 // XP2 pending 0x227fdd0
 c6::ResourceConsumption::~ResourceConsumption() {
+    /* XP2 assembly
+    0x227fdd0: push   rbx
+    0x227fdd1: mov    rbx,rdi
+    0x227fdd4: mov    rax,QWORD PTR [rip+0x189b05d]        # 3b1ae38 <vtable for GameCore::Definition::Resource_Consumption+0xf3c90>
+    0x227fddb: add    rax,0x10
+    0x227fddf: mov    QWORD PTR [rbx],rax
+    0x227fde2: lea    rdi,[rbx+0x38]
+    0x227fde6: call   1effb90 <GameCore::Optional<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> >::~Optional()@plt>
+    0x227fdeb: lea    rdi,[rbx+0x30]
+    0x227fdef: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x227fdf4: mov    rdi,rbx
+    0x227fdf7: pop    rbx
+    0x227fdf8: jmp    1e50d80 <GameCore::Definition::IProperties::~IProperties()@plt>
+    */
     throw "TODO: reconstruct 0x227fdd0";
 }
 // XP2 pending 0x227fe00
 c6::ResourceConsumption::~ResourceConsumption() {
+    /* XP2 assembly
+    0x227fe00: push   rbx
+    0x227fe01: mov    rbx,rdi
+    0x227fe04: call   1f24470 <GameCore::Definition::Resource_Consumption::~Resource_Consumption()@plt>
+    0x227fe09: mov    rdi,rbx
+    0x227fe0c: pop    rbx
+    0x227fe0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x227fe00";
 }
 // XP2 pending 0x231de30
 void c6::ResourceConsumption::ResolveProperties(Database::IDatabaseQuery1 * pQuery) {
+    /* XP2 assembly
+    0x231de30: push   r14
+    0x231de32: push   rbx
+    0x231de33: push   rax
+    0x231de34: mov    r14,rsi
+    0x231de37: mov    rbx,rdi
+    0x231de3a: call   1f6e080 <GameCore::Definition::Resource_Consumption::GetTypeName() const@plt>
+    0x231de3f: mov    rdi,rbx
+    0x231de42: mov    rsi,r14
+    0x231de45: mov    rdx,rax
+    0x231de48: add    rsp,0x8
+    0x231de4c: pop    rbx
+    0x231de4d: pop    r14
+    0x231de4f: jmp    1ebf150 <GameCore::Definition::IProperties::_ResolveProperties(Database::IDatabaseQuery1*, char const*)@plt>
+    */
     throw "TODO: reconstruct 0x231de30";
 }
 #endif // XP2 scaffold
@@ -630,6 +695,99 @@ void c6::ResourceConsumption::ResolveProperties(Database::IDatabaseQuery1 * pQue
 // GameCore::Player::Resources
 // XP2 pending 0x2b6c440
 c6::PlayerResources::~PlayerResources() {
+    /* XP2 assembly
+    0x2b6c440: push   r14
+    0x2b6c442: push   rbx
+    0x2b6c443: push   rax
+    0x2b6c444: mov    rbx,rdi
+    0x2b6c447: call   1ee0d70 <GameCore::Player::Resources::Uninitialize()@plt>
+    0x2b6c44c: lea    rdi,[rbx+0x368]
+    0x2b6c453: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b6c458: lea    rdi,[rbx+0x338]
+    0x2b6c45f: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c464: lea    rdi,[rbx+0x308]
+    0x2b6c46b: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c470: lea    rdi,[rbx+0x2d8]
+    0x2b6c477: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c47c: lea    rdi,[rbx+0x2a8]
+    0x2b6c483: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c488: lea    rdi,[rbx+0x278]
+    0x2b6c48f: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c494: lea    rdi,[rbx+0x250]
+    0x2b6c49b: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4a0: lea    rdi,[rbx+0x228]
+    0x2b6c4a7: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4ac: lea    rdi,[rbx+0x200]
+    0x2b6c4b3: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4b8: lea    rdi,[rbx+0x1d8]
+    0x2b6c4bf: call   1e83910 <FAutoVariable<Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4c4: lea    rdi,[rbx+0x1a8]
+    0x2b6c4cb: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4d0: lea    rdi,[rbx+0x178]
+    0x2b6c4d7: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4dc: lea    rdi,[rbx+0x148]
+    0x2b6c4e3: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4e8: lea    rdi,[rbx+0x120]
+    0x2b6c4ef: call   1f50e90 <FAutoVariable<Types::Vector<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c4f4: lea    rdi,[rbx+0x108]
+    0x2b6c4fb: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c500: lea    rdi,[rbx+0xf0]
+    0x2b6c507: call   1e42630 <FAutoVariable<bool, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c50c: lea    rdi,[rbx+0xd8]
+    0x2b6c513: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c518: lea    rdi,[rbx+0xc0]
+    0x2b6c51f: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c524: lea    rdi,[rbx+0x98]
+    0x2b6c52b: call   1f9c9e0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c530: mov    rdi,rbx
+    0x2b6c533: add    rsp,0x8
+    0x2b6c537: pop    rbx
+    0x2b6c538: pop    r14
+    0x2b6c53a: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2b6c53f: mov    r14,rax
+    0x2b6c542: lea    rdi,[rbx+0x368]
+    0x2b6c549: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
+    0x2b6c54e: lea    rdi,[rbx+0x338]
+    0x2b6c555: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c55a: lea    rdi,[rbx+0x308]
+    0x2b6c561: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c566: lea    rdi,[rbx+0x2d8]
+    0x2b6c56d: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c572: lea    rdi,[rbx+0x2a8]
+    0x2b6c579: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c57e: lea    rdi,[rbx+0x278]
+    0x2b6c585: call   1e48410 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c58a: lea    rdi,[rbx+0x250]
+    0x2b6c591: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c596: lea    rdi,[rbx+0x228]
+    0x2b6c59d: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5a2: lea    rdi,[rbx+0x200]
+    0x2b6c5a9: call   1ec50a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5ae: lea    rdi,[rbx+0x1d8]
+    0x2b6c5b5: call   1e83910 <FAutoVariable<Types::Vector<GameCore::Player::CityResource, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5ba: lea    rdi,[rbx+0x1a8]
+    0x2b6c5c1: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5c6: lea    rdi,[rbx+0x178]
+    0x2b6c5cd: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5d2: lea    rdi,[rbx+0x148]
+    0x2b6c5d9: call   1e34c50 <FAutoVariable<GameCore::IndexList<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Resource>, &GameCore::Definitions::GetResourceDefinitions, void>, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5de: lea    rdi,[rbx+0x120]
+    0x2b6c5e5: call   1f50e90 <FAutoVariable<Types::Vector<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5ea: lea    rdi,[rbx+0x108]
+    0x2b6c5f1: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c5f6: lea    rdi,[rbx+0xf0]
+    0x2b6c5fd: call   1e42630 <FAutoVariable<bool, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c602: lea    rdi,[rbx+0xd8]
+    0x2b6c609: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c60e: lea    rdi,[rbx+0xc0]
+    0x2b6c615: call   1f56f10 <FAutoVariable<int, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c61a: lea    rdi,[rbx+0x98]
+    0x2b6c621: call   1f9c9e0 <FAutoVariable<Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Player::Resources>::~FAutoVariable()@plt>
+    0x2b6c626: mov    rdi,rbx
+    0x2b6c629: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
+    0x2b6c62e: mov    rdi,r14
+    0x2b6c631: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x2b6c440";
 }
 #endif // XP2 scaffold

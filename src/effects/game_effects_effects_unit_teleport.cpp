@@ -82,6 +82,14 @@ bool UnitTeleport::Remove(const Unit&) {
 // GameEffects::Effects::UnitTeleport
 // XP2 pending 0x2434e40
 GameEffects::Effects::UnitTeleport::~UnitTeleport() {
+    /* XP2 assembly
+    0x2434e40: push   rbx
+    0x2434e41: mov    rbx,rdi
+    0x2434e44: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
+    0x2434e49: mov    rdi,rbx
+    0x2434e4c: pop    rbx
+    0x2434e4d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2434e40";
 }
 #endif // XP2 scaffold

@@ -194,14 +194,40 @@ Index Rules::GetDistrictYieldFrom(Index district, Index yield, PlotCoord locatio
 // GameCore::Map::Improvement::Yields::YieldContributions
 // XP2 pending 0x2a412e0
 GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions() {
+    /* XP2 assembly
+    0x2a412e0: xorps  xmm0,xmm0
+    0x2a412e3: movups XMMWORD PTR [rdi+0x8],xmm0
+    0x2a412e7: mov    QWORD PTR [rdi+0x18],0x0
+    0x2a412ef: ret
+    */
     throw "TODO: reconstruct 0x2a412e0";
 }
 // XP2 pending 0x2a412f0
 GameCore::Map::Improvement::Yields::YieldContributions::~YieldContributions() {
+    /* XP2 assembly
+    0x2a412f0: add    rdi,0x8
+    0x2a412f4: jmp    1f5db40 <std::__1::__vector_base<int, std::__1::allocator<int> >::~__vector_base()@plt>
+    */
     throw "TODO: reconstruct 0x2a412f0";
 }
 // XP2 pending 0x2a41530
 GameCore::Map::Improvement::Yields::YieldContributions::YieldContributions(GameCore::Map::Improvement::Yields::YieldContributions &&) {
+    /* XP2 assembly
+    0x2a41530: mov    eax,DWORD PTR [rsi]
+    0x2a41532: mov    DWORD PTR [rdi],eax
+    0x2a41534: xorps  xmm0,xmm0
+    0x2a41537: movups XMMWORD PTR [rdi+0x8],xmm0
+    0x2a4153b: mov    QWORD PTR [rdi+0x18],0x0
+    0x2a41543: mov    rax,QWORD PTR [rsi+0x8]
+    0x2a41547: mov    QWORD PTR [rdi+0x8],rax
+    0x2a4154b: mov    rax,QWORD PTR [rsi+0x10]
+    0x2a4154f: mov    QWORD PTR [rdi+0x10],rax
+    0x2a41553: mov    rax,QWORD PTR [rsi+0x18]
+    0x2a41557: mov    QWORD PTR [rdi+0x18],rax
+    0x2a4155b: movups XMMWORD PTR [rsi+0x8],xmm0
+    0x2a4155f: mov    QWORD PTR [rsi+0x18],0x0
+    0x2a41567: ret
+    */
     throw "TODO: reconstruct 0x2a41530";
 }
 #endif // XP2 scaffold

@@ -1,0 +1,56 @@
+"""Populate or verify GNU objdump block comments in pending XP2 bodies."""
+import argparse
+import json
+import re
+
+from inventory import MODULE, ROOT, require
+from xp2 import evidence
+
+BODY = re.compile(
+    r'^(?P<head>// XP2 pending (?P<addr>0x[0-9a-f]+)\n[^\n]+ \{\n)'
+    r'(?:    /\* XP2 assembly\n.*?^    \*/\n)?'
+    r'(?P<tail>    throw "TODO: reconstruct (?P=addr)";\n\})', re.M | re.S)
+
+
+class Listings:
+    def __init__(self, folder):
+        meta = json.loads((folder / "assembly.json").read_text())
+        require(meta["sha256"] == MODULE, "wrong XP2 assembly cache")
+        self.index = meta["index"]
+        self.data = (folder / "assembly.txt").read_bytes()
+
+    def render(self, text, path):
+        def insert(m):
+            a = m["addr"]
+            start, size = self.index[a]
+            body = self.data[start:start + size].decode()
+            require(body.startswith(f"    {a}:") and body.endswith("\n"), f"invalid listing for {a}")
+            body = body.replace("*/", "* /").replace("/*", "/ *")
+            return m["head"] + "    /* XP2 assembly\n" + body + "    */\n" + m["tail"]
+
+        result, count = BODY.subn(insert, text)
+        require(count == text.count("// XP2 pending ") == result.count("/* XP2 assembly\n"),
+                f"unmatched pending body or extra listing in {path}")
+        return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="insert missing listings or refresh stale ones")
+    args = parser.parse_args()
+    listings = Listings(evidence())
+    total = files = changed = 0
+    for path in sorted((ROOT / "src").rglob("*.cpp")):
+        before = path.read_text()
+        after = listings.render(before, path)
+        if after != before:
+            require(args.write, f"missing or stale assembly in {path}")
+            path.write_text(after)
+            changed += 1
+        files += int("// XP2 pending " in after)
+        total += after.count("// XP2 pending ")
+    print(f"{total:,} listings in {files:,} files, {changed:,} changed")
+
+
+if __name__ == "__main__":
+    main()

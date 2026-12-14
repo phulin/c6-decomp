@@ -235,10 +235,28 @@ void ImprovementConstructedMomentDispatcher::OnImprovementConstructed(
 // GameCore::Game::History::DistrictConstructedMomentDispatcher
 // XP2 pending 0x29f1780
 c6::history::DistrictConstructedMomentDispatcher::DistrictConstructedMomentDispatcher() {
+    /* XP2 assembly
+    0x29f1780: push   rbx
+    0x29f1781: mov    rbx,rdi
+    0x29f1784: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f1789: mov    rax,QWORD PTR [rip+0x1126d90]        # 3b18520 <vtable for GameCore::Game::History::DistrictConstructedMomentDispatcher+0x47cb8>
+    0x29f1790: add    rax,0x10
+    0x29f1794: mov    QWORD PTR [rbx],rax
+    0x29f1797: pop    rbx
+    0x29f1798: ret
+    */
     throw "TODO: reconstruct 0x29f1780";
 }
 // XP2 pending 0x29ed710
 c6::history::DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDispatcher() {
+    /* XP2 assembly
+    0x29ed710: push   rbx
+    0x29ed711: mov    rbx,rdi
+    0x29ed714: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed719: mov    rdi,rbx
+    0x29ed71c: pop    rbx
+    0x29ed71d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed710";
 }
 #endif // XP2 scaffold
@@ -247,10 +265,28 @@ c6::history::DistrictConstructedMomentDispatcher::~DistrictConstructedMomentDisp
 // GameCore::Game::History::ImprovementConstructedMomentDispatcher
 // XP2 pending 0x29f23e0
 c6::history::ImprovementConstructedMomentDispatcher::ImprovementConstructedMomentDispatcher() {
+    /* XP2 assembly
+    0x29f23e0: push   rbx
+    0x29f23e1: mov    rbx,rdi
+    0x29f23e4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f23e9: mov    rax,QWORD PTR [rip+0x111fb40]        # 3b11f30 <vtable for GameCore::Game::History::ImprovementConstructedMomentDispatcher+0x414e8>
+    0x29f23f0: add    rax,0x10
+    0x29f23f4: mov    QWORD PTR [rbx],rax
+    0x29f23f7: pop    rbx
+    0x29f23f8: ret
+    */
     throw "TODO: reconstruct 0x29f23e0";
 }
 // XP2 pending 0x29ed7f0
 c6::history::ImprovementConstructedMomentDispatcher::~ImprovementConstructedMomentDispatcher() {
+    /* XP2 assembly
+    0x29ed7f0: push   rbx
+    0x29ed7f1: mov    rbx,rdi
+    0x29ed7f4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed7f9: mov    rdi,rbx
+    0x29ed7fc: pop    rbx
+    0x29ed7fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed7f0";
 }
 #endif // XP2 scaffold
@@ -259,10 +295,28 @@ c6::history::ImprovementConstructedMomentDispatcher::~ImprovementConstructedMome
 // GameCore::Game::History::NationalParkCreatedDispatcher
 // XP2 pending 0x29f27b0
 c6::history::NationalParkCreatedDispatcher::NationalParkCreatedDispatcher() {
+    /* XP2 assembly
+    0x29f27b0: push   rbx
+    0x29f27b1: mov    rbx,rdi
+    0x29f27b4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f27b9: mov    rax,QWORD PTR [rip+0x111f0f0]        # 3b118b0 <vtable for GameCore::Game::History::NationalParkCreatedDispatcher+0x40dc8>
+    0x29f27c0: add    rax,0x10
+    0x29f27c4: mov    QWORD PTR [rbx],rax
+    0x29f27c7: pop    rbx
+    0x29f27c8: ret
+    */
     throw "TODO: reconstruct 0x29f27b0";
 }
 // XP2 pending 0x29ed830
 c6::history::NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() {
+    /* XP2 assembly
+    0x29ed830: push   rbx
+    0x29ed831: mov    rbx,rdi
+    0x29ed834: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed839: mov    rdi,rbx
+    0x29ed83c: pop    rbx
+    0x29ed83d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed830";
 }
 #endif // XP2 scaffold
@@ -271,10 +325,28 @@ c6::history::NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() {
 // GameCore::Game::History::ProjectCompletedMomentDispatcher
 // XP2 pending 0x29f2a80
 c6::history::ProjectCompletedMomentDispatcher::ProjectCompletedMomentDispatcher() {
+    /* XP2 assembly
+    0x29f2a80: push   rbx
+    0x29f2a81: mov    rbx,rdi
+    0x29f2a84: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29f2a89: mov    rax,QWORD PTR [rip+0x11240b0]        # 3b16b40 <vtable for GameCore::Game::History::ProjectCompletedMomentDispatcher+0x46008>
+    0x29f2a90: add    rax,0x10
+    0x29f2a94: mov    QWORD PTR [rbx],rax
+    0x29f2a97: pop    rbx
+    0x29f2a98: ret
+    */
     throw "TODO: reconstruct 0x29f2a80";
 }
 // XP2 pending 0x29ed850
 c6::history::ProjectCompletedMomentDispatcher::~ProjectCompletedMomentDispatcher() {
+    /* XP2 assembly
+    0x29ed850: push   rbx
+    0x29ed851: mov    rbx,rdi
+    0x29ed854: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed859: mov    rdi,rbx
+    0x29ed85c: pop    rbx
+    0x29ed85d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed850";
 }
 #endif // XP2 scaffold
@@ -283,10 +355,28 @@ c6::history::ProjectCompletedMomentDispatcher::~ProjectCompletedMomentDispatcher
 // GameCore::Game::History::ResourceMonopolyGained
 // XP2 pending 0x29eeb70
 c6::history::ResourceMonopolyGained::ResourceMonopolyGained() {
+    /* XP2 assembly
+    0x29eeb70: push   rbx
+    0x29eeb71: mov    rbx,rdi
+    0x29eeb74: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
+    0x29eeb79: mov    rax,QWORD PTR [rip+0x1132130]        # 3b20cb0 <vtable for GameCore::Game::History::ResourceMonopolyGained+0x508a8>
+    0x29eeb80: add    rax,0x10
+    0x29eeb84: mov    QWORD PTR [rbx],rax
+    0x29eeb87: pop    rbx
+    0x29eeb88: ret
+    */
     throw "TODO: reconstruct 0x29eeb70";
 }
 // XP2 pending 0x29ed550
 c6::history::ResourceMonopolyGained::~ResourceMonopolyGained() {
+    /* XP2 assembly
+    0x29ed550: push   rbx
+    0x29ed551: mov    rbx,rdi
+    0x29ed554: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
+    0x29ed559: mov    rdi,rbx
+    0x29ed55c: pop    rbx
+    0x29ed55d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x29ed550";
 }
 #endif // XP2 scaffold

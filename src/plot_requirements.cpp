@@ -1256,10 +1256,23 @@ void PlotWonderEra::OnBuildingPillageChanged(Int owner, Int building) {
 // GameEffects::Requirements::AdjacentPlotRequirement
 // XP2 pending 0x2434f90
 c6::requirements::AdjacentPlotRequirement::~AdjacentPlotRequirement() {
+    /* XP2 assembly
+    0x2434f90: ud2
+    */
     throw "TODO: reconstruct 0x2434f90";
 }
 // XP2 pending 0x2539b20
 c6::requirements::AdjacentPlotRequirement::AdjacentPlotRequirement() {
+    /* XP2 assembly
+    0x2539b20: push   rbx
+    0x2539b21: mov    rbx,rdi
+    0x2539b24: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2539b29: mov    rax,QWORD PTR [rip+0x15d6dd8]        # 3b10908 <vtable for GameEffects::Requirements::AdjacentPlotRequirement+0xc5c20>
+    0x2539b30: add    rax,0x10
+    0x2539b34: mov    QWORD PTR [rbx],rax
+    0x2539b37: pop    rbx
+    0x2539b38: ret
+    */
     throw "TODO: reconstruct 0x2539b20";
 }
 #endif // XP2 scaffold
@@ -1268,14 +1281,84 @@ c6::requirements::AdjacentPlotRequirement::AdjacentPlotRequirement() {
 // GameEffects::Requirements::PlotAdjacentBuildingTypeMatches
 // XP2 pending 0x238a0d0
 c6::requirements::PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
+    /* XP2 assembly
+    0x238a0d0: push   r15
+    0x238a0d2: push   r14
+    0x238a0d4: push   r12
+    0x238a0d6: push   rbx
+    0x238a0d7: push   rax
+    0x238a0d8: mov    r12,rdi
+    0x238a0db: mov    rax,QWORD PTR [rip+0x178a0ee]        # 3b141d0 <vtable for GameEffects::Requirements::PlotAdjacentBuildingTypeMatches+0xe6160>
+    0x238a0e2: add    rax,0x10
+    0x238a0e6: mov    QWORD PTR [r12],rax
+    0x238a0ea: lea    r14,[r12+0xa8]
+    0x238a0f2: mov    rdi,r14
+    0x238a0f5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238a0fa: lea    r15,[r12+0xb8]
+    0x238a102: mov    rdi,r15
+    0x238a105: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238a10a: lea    rbx,[r12+0xc8]
+    0x238a112: mov    rdi,rbx
+    0x238a115: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238a11a: mov    rdi,rbx
+    0x238a11d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a122: mov    rdi,r15
+    0x238a125: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a12a: mov    rdi,r14
+    0x238a12d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a132: mov    rdi,r12
+    0x238a135: add    rsp,0x8
+    0x238a139: pop    rbx
+    0x238a13a: pop    r12
+    0x238a13c: pop    r14
+    0x238a13e: pop    r15
+    0x238a140: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238a145: mov    rbx,rax
+    0x238a148: lea    rdi,[r12+0xc8]
+    0x238a150: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a155: lea    rdi,[r12+0xb8]
+    0x238a15d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a162: mov    rdi,r14
+    0x238a165: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a16a: mov    rdi,r12
+    0x238a16d: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238a172: mov    rdi,rbx
+    0x238a175: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238a0d0";
 }
 // XP2 pending 0x238a180
 c6::requirements::PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches() {
+    /* XP2 assembly
+    0x238a180: push   rbx
+    0x238a181: mov    rbx,rdi
+    0x238a184: call   1f8e6c0 <GameEffects::Requirements::PlotAdjacentBuildingTypeMatches::~PlotAdjacentBuildingTypeMatches()@plt>
+    0x238a189: mov    rdi,rbx
+    0x238a18c: pop    rbx
+    0x238a18d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238a180";
 }
 // XP2 pending 0x2389e70
 void c6::requirements::PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2389e70: push   rbx
+    0x2389e71: mov    rbx,rdi
+    0x2389e74: lea    rsi,[rip+0xb12f96]        # 2e9ce11 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x76e1>
+    0x2389e7b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x2389e80: lea    rsi,[rip+0xb849a1]        # 2f0e828 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x118>
+    0x2389e87: mov    rdi,rbx
+    0x2389e8a: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x2389e8f: lea    rsi,[rip+0xb0e847]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x2389e96: mov    rdi,rax
+    0x2389e99: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x2389e9e: lea    rsi,[rip+0xb0f9db]        # 2e99880 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x4150>
+    0x2389ea5: mov    rdi,rax
+    0x2389ea8: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x2389ead: mov    rdi,rax
+    0x2389eb0: pop    rbx
+    0x2389eb1: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
     throw "TODO: reconstruct 0x2389e70";
 }
 #endif // XP2 scaffold
@@ -1284,14 +1367,58 @@ void c6::requirements::PlotAdjacentBuildingTypeMatches::GetTypeInfo(GameEffects:
 // GameEffects::Requirements::PlotAdjacentDistrictTypeMatches
 // XP2 pending 0x23c4910
 c6::requirements::PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
+    /* XP2 assembly
+    0x23c4910: push   r15
+    0x23c4912: push   r14
+    0x23c4914: push   rbx
+    0x23c4915: mov    r15,rdi
+    0x23c4918: mov    rax,QWORD PTR [rip+0x1755e01]        # 3b1a720 <vtable for GameEffects::Requirements::PlotAdjacentDistrictTypeMatches+0xe5630>
+    0x23c491f: add    rax,0x10
+    0x23c4923: mov    QWORD PTR [r15],rax
+    0x23c4926: lea    r14,[r15+0xa8]
+    0x23c492d: mov    rdi,r14
+    0x23c4930: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c4935: lea    rbx,[r15+0xb8]
+    0x23c493c: mov    rdi,rbx
+    0x23c493f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c4944: mov    rdi,rbx
+    0x23c4947: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c494c: mov    rdi,r14
+    0x23c494f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4954: mov    rdi,r15
+    0x23c4957: pop    rbx
+    0x23c4958: pop    r14
+    0x23c495a: pop    r15
+    0x23c495c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c4961: mov    rbx,rax
+    0x23c4964: lea    rdi,[r15+0xb8]
+    0x23c496b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4970: mov    rdi,r14
+    0x23c4973: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c4978: mov    rdi,r15
+    0x23c497b: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c4980: mov    rdi,rbx
+    0x23c4983: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c4910";
 }
 // XP2 pending 0x23c4990
 c6::requirements::PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches() {
+    /* XP2 assembly
+    0x23c4990: push   rbx
+    0x23c4991: mov    rbx,rdi
+    0x23c4994: call   1eb65a0 <GameEffects::Requirements::PlotAdjacentDistrictTypeMatches::~PlotAdjacentDistrictTypeMatches()@plt>
+    0x23c4999: mov    rdi,rbx
+    0x23c499c: pop    rbx
+    0x23c499d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c4990";
 }
 // XP2 pending 0x23c4770
 void c6::requirements::PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c4770: ret
+    */
     throw "TODO: reconstruct 0x23c4770";
 }
 #endif // XP2 scaffold
@@ -1300,14 +1427,58 @@ void c6::requirements::PlotAdjacentDistrictTypeMatches::GetTypeInfo(GameEffects:
 // GameEffects::Requirements::PlotAdjacentFeatureTypeMatches
 // XP2 pending 0x238a440
 c6::requirements::PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
+    /* XP2 assembly
+    0x238a440: push   r15
+    0x238a442: push   r14
+    0x238a444: push   rbx
+    0x238a445: mov    r15,rdi
+    0x238a448: mov    rax,QWORD PTR [rip+0x1783859]        # 3b0dca8 <vtable for GameEffects::Requirements::PlotAdjacentFeatureTypeMatches+0xdfb48>
+    0x238a44f: add    rax,0x10
+    0x238a453: mov    QWORD PTR [r15],rax
+    0x238a456: lea    r14,[r15+0xb0]
+    0x238a45d: mov    rdi,r14
+    0x238a460: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238a465: lea    rbx,[r15+0xc0]
+    0x238a46c: mov    rdi,rbx
+    0x238a46f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238a474: mov    rdi,rbx
+    0x238a477: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a47c: mov    rdi,r14
+    0x238a47f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a484: mov    rdi,r15
+    0x238a487: pop    rbx
+    0x238a488: pop    r14
+    0x238a48a: pop    r15
+    0x238a48c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238a491: mov    rbx,rax
+    0x238a494: lea    rdi,[r15+0xc0]
+    0x238a49b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a4a0: mov    rdi,r14
+    0x238a4a3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238a4a8: mov    rdi,r15
+    0x238a4ab: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238a4b0: mov    rdi,rbx
+    0x238a4b3: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238a440";
 }
 // XP2 pending 0x238a4c0
 c6::requirements::PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches() {
+    /* XP2 assembly
+    0x238a4c0: push   rbx
+    0x238a4c1: mov    rbx,rdi
+    0x238a4c4: call   1e5d590 <GameEffects::Requirements::PlotAdjacentFeatureTypeMatches::~PlotAdjacentFeatureTypeMatches()@plt>
+    0x238a4c9: mov    rdi,rbx
+    0x238a4cc: pop    rbx
+    0x238a4cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238a4c0";
 }
 // XP2 pending 0x238a280
 void c6::requirements::PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238a280: ret
+    */
     throw "TODO: reconstruct 0x238a280";
 }
 #endif // XP2 scaffold
@@ -1316,14 +1487,76 @@ void c6::requirements::PlotAdjacentFeatureTypeMatches::GetTypeInfo(GameEffects::
 // GameEffects::Requirements::PlotAdjacentImprovementTypeMatches
 // XP2 pending 0x238b830
 c6::requirements::PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
+    /* XP2 assembly
+    0x238b830: push   r15
+    0x238b832: push   r14
+    0x238b834: push   r13
+    0x238b836: push   r12
+    0x238b838: push   rbx
+    0x238b839: mov    r13,rdi
+    0x238b83c: mov    rax,QWORD PTR [rip+0x1786605]        # 3b11e48 <vtable for GameEffects::Requirements::PlotAdjacentImprovementTypeMatches+0xe3a58>
+    0x238b843: add    rax,0x10
+    0x238b847: mov    QWORD PTR [r13+0x0],rax
+    0x238b84b: lea    r14,[r13+0xa8]
+    0x238b852: mov    rdi,r14
+    0x238b855: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238b85a: lea    r15,[r13+0xb8]
+    0x238b861: mov    rdi,r15
+    0x238b864: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238b869: lea    r12,[r13+0xc8]
+    0x238b870: mov    rdi,r12
+    0x238b873: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238b878: lea    rbx,[r13+0xd8]
+    0x238b87f: mov    rdi,rbx
+    0x238b882: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238b887: mov    rdi,rbx
+    0x238b88a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b88f: mov    rdi,r12
+    0x238b892: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b897: mov    rdi,r15
+    0x238b89a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b89f: mov    rdi,r14
+    0x238b8a2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b8a7: mov    rdi,r13
+    0x238b8aa: pop    rbx
+    0x238b8ab: pop    r12
+    0x238b8ad: pop    r13
+    0x238b8af: pop    r14
+    0x238b8b1: pop    r15
+    0x238b8b3: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238b8b8: mov    rbx,rax
+    0x238b8bb: lea    rdi,[r13+0xd8]
+    0x238b8c2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b8c7: lea    rdi,[r13+0xc8]
+    0x238b8ce: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b8d3: lea    rdi,[r13+0xb8]
+    0x238b8da: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b8df: mov    rdi,r14
+    0x238b8e2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238b8e7: mov    rdi,r13
+    0x238b8ea: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238b8ef: mov    rdi,rbx
+    0x238b8f2: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238b830";
 }
 // XP2 pending 0x238b900
 c6::requirements::PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
+    /* XP2 assembly
+    0x238b900: push   rbx
+    0x238b901: mov    rbx,rdi
+    0x238b904: call   1e3df50 <GameEffects::Requirements::PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches()@plt>
+    0x238b909: mov    rdi,rbx
+    0x238b90c: pop    rbx
+    0x238b90d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238b900";
 }
 // XP2 pending 0x238b5a0
 void c6::requirements::PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238b5a0: ret
+    */
     throw "TODO: reconstruct 0x238b5a0";
 }
 #endif // XP2 scaffold
@@ -1332,14 +1565,55 @@ void c6::requirements::PlotAdjacentImprovementTypeMatches::GetTypeInfo(GameEffec
 // GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches
 // XP2 pending 0x238bb40
 c6::requirements::PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x238bb40: push   r15
+    0x238bb42: push   r14
+    0x238bb44: push   rbx
+    0x238bb45: mov    rbx,rdi
+    0x238bb48: mov    rax,QWORD PTR [rip+0x1789d31]        # 3b15880 <vtable for GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches+0xe73a0>
+    0x238bb4f: add    rax,0x10
+    0x238bb53: mov    QWORD PTR [rbx],rax
+    0x238bb56: lea    r14,[rbx+0xa8]
+    0x238bb5d: mov    rdi,r14
+    0x238bb60: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238bb65: lea    rdi,[rbx+0xb8]
+    0x238bb6c: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238bb71: mov    rdi,r14
+    0x238bb74: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238bb79: mov    rdi,rbx
+    0x238bb7c: pop    rbx
+    0x238bb7d: pop    r14
+    0x238bb7f: pop    r15
+    0x238bb81: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238bb86: mov    r15,rax
+    0x238bb89: lea    rdi,[rbx+0xb8]
+    0x238bb90: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238bb95: mov    rdi,r14
+    0x238bb98: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238bb9d: mov    rdi,rbx
+    0x238bba0: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238bba5: mov    rdi,r15
+    0x238bba8: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238bb40";
 }
 // XP2 pending 0x238bbb0
 c6::requirements::PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x238bbb0: push   rbx
+    0x238bbb1: mov    rbx,rdi
+    0x238bbb4: call   1f1f020 <GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches::~PlotAdjacentResourceClassTypeMatches()@plt>
+    0x238bbb9: mov    rdi,rbx
+    0x238bbbc: pop    rbx
+    0x238bbbd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238bbb0";
 }
 // XP2 pending 0x238b990
 void c6::requirements::PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238b990: ret
+    */
     throw "TODO: reconstruct 0x238b990";
 }
 #endif // XP2 scaffold
@@ -1348,14 +1622,35 @@ void c6::requirements::PlotAdjacentResourceClassTypeMatches::GetTypeInfo(GameEff
 // GameEffects::Requirements::PlotAdjacentToCoast
 // XP2 pending 0x2435380
 c6::requirements::PlotAdjacentToCoast::~PlotAdjacentToCoast() {
+    /* XP2 assembly
+    0x2435380: push   rbx
+    0x2435381: mov    rbx,rdi
+    0x2435384: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435389: mov    rdi,rbx
+    0x243538c: pop    rbx
+    0x243538d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435380";
 }
 // XP2 pending 0x253d4e0
 c6::requirements::PlotAdjacentToCoast::PlotAdjacentToCoast() {
+    /* XP2 assembly
+    0x253d4e0: push   rbx
+    0x253d4e1: mov    rbx,rdi
+    0x253d4e4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
+    0x253d4e9: mov    rax,QWORD PTR [rip+0x15cf3f8]        # 3b0c8e8 <vtable for GameEffects::Requirements::PlotAdjacentToCoast+0xbf230>
+    0x253d4f0: add    rax,0x10
+    0x253d4f4: mov    QWORD PTR [rbx],rax
+    0x253d4f7: pop    rbx
+    0x253d4f8: ret
+    */
     throw "TODO: reconstruct 0x253d4e0";
 }
 // XP2 pending 0x238bc60
 void c6::requirements::PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238bc60: ret
+    */
     throw "TODO: reconstruct 0x238bc60";
 }
 #endif // XP2 scaffold
@@ -1364,14 +1659,35 @@ void c6::requirements::PlotAdjacentToCoast::GetTypeInfo(GameEffects::TypeInfo & 
 // GameEffects::Requirements::PlotAdjacentToLake
 // XP2 pending 0x24353a0
 c6::requirements::PlotAdjacentToLake::~PlotAdjacentToLake() {
+    /* XP2 assembly
+    0x24353a0: push   rbx
+    0x24353a1: mov    rbx,rdi
+    0x24353a4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24353a9: mov    rdi,rbx
+    0x24353ac: pop    rbx
+    0x24353ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24353a0";
 }
 // XP2 pending 0x253dcd0
 c6::requirements::PlotAdjacentToLake::PlotAdjacentToLake() {
+    /* XP2 assembly
+    0x253dcd0: push   rbx
+    0x253dcd1: mov    rbx,rdi
+    0x253dcd4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
+    0x253dcd9: mov    rax,QWORD PTR [rip+0x15dcd70]        # 3b1aa50 <vtable for GameEffects::Requirements::PlotAdjacentToLake+0xcd288>
+    0x253dce0: add    rax,0x10
+    0x253dce4: mov    QWORD PTR [rbx],rax
+    0x253dce7: pop    rbx
+    0x253dce8: ret
+    */
     throw "TODO: reconstruct 0x253dcd0";
 }
 // XP2 pending 0x238bcc0
 void c6::requirements::PlotAdjacentToLake::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238bcc0: ret
+    */
     throw "TODO: reconstruct 0x238bcc0";
 }
 #endif // XP2 scaffold
@@ -1380,14 +1696,35 @@ void c6::requirements::PlotAdjacentToLake::GetTypeInfo(GameEffects::TypeInfo & i
 // GameEffects::Requirements::PlotAdjacentToMountain
 // XP2 pending 0x24353c0
 c6::requirements::PlotAdjacentToMountain::~PlotAdjacentToMountain() {
+    /* XP2 assembly
+    0x24353c0: push   rbx
+    0x24353c1: mov    rbx,rdi
+    0x24353c4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24353c9: mov    rdi,rbx
+    0x24353cc: pop    rbx
+    0x24353cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24353c0";
 }
 // XP2 pending 0x253e4c0
 c6::requirements::PlotAdjacentToMountain::PlotAdjacentToMountain() {
+    /* XP2 assembly
+    0x253e4c0: push   rbx
+    0x253e4c1: mov    rbx,rdi
+    0x253e4c4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
+    0x253e4c9: mov    rax,QWORD PTR [rip+0x15d8dc8]        # 3b17298 <vtable for GameEffects::Requirements::PlotAdjacentToMountain+0xc99c0>
+    0x253e4d0: add    rax,0x10
+    0x253e4d4: mov    QWORD PTR [rbx],rax
+    0x253e4d7: pop    rbx
+    0x253e4d8: ret
+    */
     throw "TODO: reconstruct 0x253e4c0";
 }
 // XP2 pending 0x238bd20
 void c6::requirements::PlotAdjacentToMountain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238bd20: ret
+    */
     throw "TODO: reconstruct 0x238bd20";
 }
 #endif // XP2 scaffold
@@ -1396,14 +1733,35 @@ void c6::requirements::PlotAdjacentToMountain::GetTypeInfo(GameEffects::TypeInfo
 // GameEffects::Requirements::PlotAdjacentToNaturalWonder
 // XP2 pending 0x24353e0
 c6::requirements::PlotAdjacentToNaturalWonder::~PlotAdjacentToNaturalWonder() {
+    /* XP2 assembly
+    0x24353e0: push   rbx
+    0x24353e1: mov    rbx,rdi
+    0x24353e4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24353e9: mov    rdi,rbx
+    0x24353ec: pop    rbx
+    0x24353ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24353e0";
 }
 // XP2 pending 0x253ecb0
 c6::requirements::PlotAdjacentToNaturalWonder::PlotAdjacentToNaturalWonder() {
+    /* XP2 assembly
+    0x253ecb0: push   rbx
+    0x253ecb1: mov    rbx,rdi
+    0x253ecb4: call   1e55470 <GameEffects::Requirements::AdjacentPlotRequirement::AdjacentPlotRequirement()@plt>
+    0x253ecb9: mov    rax,QWORD PTR [rip+0x15d2900]        # 3b115c0 <vtable for GameEffects::Requirements::PlotAdjacentToNaturalWonder+0xc3bd8>
+    0x253ecc0: add    rax,0x10
+    0x253ecc4: mov    QWORD PTR [rbx],rax
+    0x253ecc7: pop    rbx
+    0x253ecc8: ret
+    */
     throw "TODO: reconstruct 0x253ecb0";
 }
 // XP2 pending 0x238bd80
 void c6::requirements::PlotAdjacentToNaturalWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238bd80: ret
+    */
     throw "TODO: reconstruct 0x238bd80";
 }
 #endif // XP2 scaffold
@@ -1412,14 +1770,35 @@ void c6::requirements::PlotAdjacentToNaturalWonder::GetTypeInfo(GameEffects::Typ
 // GameEffects::Requirements::PlotAdjacentToRiver
 // XP2 pending 0x2435400
 c6::requirements::PlotAdjacentToRiver::~PlotAdjacentToRiver() {
+    /* XP2 assembly
+    0x2435400: push   rbx
+    0x2435401: mov    rbx,rdi
+    0x2435404: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435409: mov    rdi,rbx
+    0x243540c: pop    rbx
+    0x243540d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435400";
 }
 // XP2 pending 0x253fcb0
 c6::requirements::PlotAdjacentToRiver::PlotAdjacentToRiver() {
+    /* XP2 assembly
+    0x253fcb0: push   rbx
+    0x253fcb1: mov    rbx,rdi
+    0x253fcb4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x253fcb9: mov    rax,QWORD PTR [rip+0x15d7e08]        # 3b17ac8 <vtable for GameEffects::Requirements::PlotAdjacentToRiver+0xc9fb0>
+    0x253fcc0: add    rax,0x10
+    0x253fcc4: mov    QWORD PTR [rbx],rax
+    0x253fcc7: pop    rbx
+    0x253fcc8: ret
+    */
     throw "TODO: reconstruct 0x253fcb0";
 }
 // XP2 pending 0x238c300
 void c6::requirements::PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238c300: ret
+    */
     throw "TODO: reconstruct 0x238c300";
 }
 #endif // XP2 scaffold
@@ -1428,14 +1807,69 @@ void c6::requirements::PlotAdjacentToRiver::GetTypeInfo(GameEffects::TypeInfo & 
 // GameEffects::Requirements::PlotAdjacentToWonder
 // XP2 pending 0x238c540
 c6::requirements::PlotAdjacentToWonder::~PlotAdjacentToWonder() {
+    /* XP2 assembly
+    0x238c540: push   r15
+    0x238c542: push   r14
+    0x238c544: push   r12
+    0x238c546: push   rbx
+    0x238c547: push   rax
+    0x238c548: mov    r12,rdi
+    0x238c54b: mov    rax,QWORD PTR [rip+0x17955c6]        # 3b21b18 <vtable for GameEffects::Requirements::PlotAdjacentToWonder+0xf3478>
+    0x238c552: add    rax,0x10
+    0x238c556: mov    QWORD PTR [r12],rax
+    0x238c55a: lea    r14,[r12+0xa8]
+    0x238c562: mov    rdi,r14
+    0x238c565: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238c56a: lea    r15,[r12+0xb8]
+    0x238c572: mov    rdi,r15
+    0x238c575: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238c57a: lea    rbx,[r12+0xc8]
+    0x238c582: mov    rdi,rbx
+    0x238c585: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238c58a: mov    rdi,rbx
+    0x238c58d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c592: mov    rdi,r15
+    0x238c595: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c59a: mov    rdi,r14
+    0x238c59d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c5a2: mov    rdi,r12
+    0x238c5a5: add    rsp,0x8
+    0x238c5a9: pop    rbx
+    0x238c5aa: pop    r12
+    0x238c5ac: pop    r14
+    0x238c5ae: pop    r15
+    0x238c5b0: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238c5b5: mov    rbx,rax
+    0x238c5b8: lea    rdi,[r12+0xc8]
+    0x238c5c0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c5c5: lea    rdi,[r12+0xb8]
+    0x238c5cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c5d2: mov    rdi,r14
+    0x238c5d5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238c5da: mov    rdi,r12
+    0x238c5dd: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238c5e2: mov    rdi,rbx
+    0x238c5e5: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238c540";
 }
 // XP2 pending 0x238c5f0
 c6::requirements::PlotAdjacentToWonder::~PlotAdjacentToWonder() {
+    /* XP2 assembly
+    0x238c5f0: push   rbx
+    0x238c5f1: mov    rbx,rdi
+    0x238c5f4: call   1f2ccd0 <GameEffects::Requirements::PlotAdjacentToWonder::~PlotAdjacentToWonder()@plt>
+    0x238c5f9: mov    rdi,rbx
+    0x238c5fc: pop    rbx
+    0x238c5fd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238c5f0";
 }
 // XP2 pending 0x238c360
 void c6::requirements::PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238c360: ret
+    */
     throw "TODO: reconstruct 0x238c360";
 }
 #endif // XP2 scaffold
@@ -1444,14 +1878,35 @@ void c6::requirements::PlotAdjacentToWonder::GetTypeInfo(GameEffects::TypeInfo &
 // GameEffects::Requirements::PlotDistrictIsDefended
 // XP2 pending 0x2435420
 c6::requirements::PlotDistrictIsDefended::~PlotDistrictIsDefended() {
+    /* XP2 assembly
+    0x2435420: push   rbx
+    0x2435421: mov    rbx,rdi
+    0x2435424: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435429: mov    rdi,rbx
+    0x243542c: pop    rbx
+    0x243542d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435420";
 }
 // XP2 pending 0x2541510
 c6::requirements::PlotDistrictIsDefended::PlotDistrictIsDefended() {
+    /* XP2 assembly
+    0x2541510: push   rbx
+    0x2541511: mov    rbx,rdi
+    0x2541514: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2541519: mov    rax,QWORD PTR [rip+0x15cbec8]        # 3b0d3e8 <vtable for GameEffects::Requirements::PlotDistrictIsDefended+0xbf790>
+    0x2541520: add    rax,0x10
+    0x2541524: mov    QWORD PTR [rbx],rax
+    0x2541527: pop    rbx
+    0x2541528: ret
+    */
     throw "TODO: reconstruct 0x2541510";
 }
 // XP2 pending 0x238cbf0
 void c6::requirements::PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238cbf0: ret
+    */
     throw "TODO: reconstruct 0x238cbf0";
 }
 #endif // XP2 scaffold
@@ -1460,14 +1915,82 @@ void c6::requirements::PlotDistrictIsDefended::GetTypeInfo(GameEffects::TypeInfo
 // GameEffects::Requirements::PlotDistrictIsFunctioning
 // XP2 pending 0x23c5ed0
 c6::requirements::PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning() {
+    /* XP2 assembly
+    0x23c5ed0: push   r15
+    0x23c5ed2: push   r14
+    0x23c5ed4: push   r13
+    0x23c5ed6: push   r12
+    0x23c5ed8: push   rbx
+    0x23c5ed9: mov    r13,rdi
+    0x23c5edc: mov    rax,QWORD PTR [rip+0x1758c05]        # 3b1eae8 <vtable for GameEffects::Requirements::PlotDistrictIsFunctioning+0xe9568>
+    0x23c5ee3: add    rax,0x10
+    0x23c5ee7: mov    QWORD PTR [r13+0x0],rax
+    0x23c5eeb: lea    r14,[r13+0xa0]
+    0x23c5ef2: mov    rdi,r14
+    0x23c5ef5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c5efa: lea    r15,[r13+0xb0]
+    0x23c5f01: mov    rdi,r15
+    0x23c5f04: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c5f09: lea    r12,[r13+0xc0]
+    0x23c5f10: mov    rdi,r12
+    0x23c5f13: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c5f18: lea    rbx,[r13+0xd0]
+    0x23c5f1f: mov    rdi,rbx
+    0x23c5f22: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c5f27: mov    rdi,rbx
+    0x23c5f2a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f2f: mov    rdi,r12
+    0x23c5f32: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f37: mov    rdi,r15
+    0x23c5f3a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f3f: mov    rdi,r14
+    0x23c5f42: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f47: mov    rdi,r13
+    0x23c5f4a: pop    rbx
+    0x23c5f4b: pop    r12
+    0x23c5f4d: pop    r13
+    0x23c5f4f: pop    r14
+    0x23c5f51: pop    r15
+    0x23c5f53: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c5f58: mov    rbx,rax
+    0x23c5f5b: lea    rdi,[r13+0xd0]
+    0x23c5f62: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f67: lea    rdi,[r13+0xc0]
+    0x23c5f6e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f73: lea    rdi,[r13+0xb0]
+    0x23c5f7a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f7f: mov    rdi,r14
+    0x23c5f82: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c5f87: mov    rdi,r13
+    0x23c5f8a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c5f8f: mov    rdi,rbx
+    0x23c5f92: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c5ed0";
 }
 // XP2 pending 0x23c5fa0
 c6::requirements::PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning() {
+    /* XP2 assembly
+    0x23c5fa0: push   rbx
+    0x23c5fa1: mov    rbx,rdi
+    0x23c5fa4: call   1f36320 <GameEffects::Requirements::PlotDistrictIsFunctioning::~PlotDistrictIsFunctioning()@plt>
+    0x23c5fa9: mov    rdi,rbx
+    0x23c5fac: pop    rbx
+    0x23c5fad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c5fa0";
 }
 // XP2 pending 0x23c5ca0
 void c6::requirements::PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c5ca0: push   rbx
+    0x23c5ca1: mov    rbx,rdi
+    0x23c5ca4: lea    rsi,[rip+0xadaadd]        # 2ea0788 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb058>
+    0x23c5cab: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23c5cb0: mov    rdi,rbx
+    0x23c5cb3: pop    rbx
+    0x23c5cb4: jmp    1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
+    */
     throw "TODO: reconstruct 0x23c5ca0";
 }
 #endif // XP2 scaffold
@@ -1476,14 +1999,109 @@ void c6::requirements::PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeI
 // GameEffects::Requirements::PlotDistrictTagMatches
 // XP2 pending 0x23c6480
 c6::requirements::PlotDistrictTagMatches::~PlotDistrictTagMatches() {
+    /* XP2 assembly
+    0x23c6480: push   r15
+    0x23c6482: push   r14
+    0x23c6484: push   r13
+    0x23c6486: push   r12
+    0x23c6488: push   rbx
+    0x23c6489: mov    r13,rdi
+    0x23c648c: mov    rax,QWORD PTR [rip+0x174e8ed]        # 3b14d80 <vtable for GameEffects::Requirements::PlotDistrictTagMatches+0xdf720>
+    0x23c6493: add    rax,0x10
+    0x23c6497: mov    QWORD PTR [r13+0x0],rax
+    0x23c649b: lea    r14,[r13+0xc0]
+    0x23c64a2: mov    rdi,r14
+    0x23c64a5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c64aa: lea    r15,[r13+0xd0]
+    0x23c64b1: mov    rdi,r15
+    0x23c64b4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c64b9: lea    r12,[r13+0xe0]
+    0x23c64c0: mov    rdi,r12
+    0x23c64c3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c64c8: lea    rbx,[r13+0xf0]
+    0x23c64cf: mov    rdi,rbx
+    0x23c64d2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c64d7: mov    rdi,rbx
+    0x23c64da: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c64df: mov    rdi,r12
+    0x23c64e2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c64e7: mov    rdi,r15
+    0x23c64ea: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c64ef: mov    rdi,r14
+    0x23c64f2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c64f7: lea    rdi,[r13+0xa0]
+    0x23c64fe: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x23c6503: mov    rdi,r13
+    0x23c6506: pop    rbx
+    0x23c6507: pop    r12
+    0x23c6509: pop    r13
+    0x23c650b: pop    r14
+    0x23c650d: pop    r15
+    0x23c650f: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6514: mov    rbx,rax
+    0x23c6517: lea    rdi,[r13+0xf0]
+    0x23c651e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6523: lea    rdi,[r13+0xe0]
+    0x23c652a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c652f: lea    rdi,[r13+0xd0]
+    0x23c6536: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c653b: mov    rdi,r14
+    0x23c653e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6543: lea    rdi,[r13+0xa0]
+    0x23c654a: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x23c654f: mov    rdi,r13
+    0x23c6552: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6557: mov    rdi,rbx
+    0x23c655a: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c6480";
 }
 // XP2 pending 0x23c6560
 c6::requirements::PlotDistrictTagMatches::~PlotDistrictTagMatches() {
+    /* XP2 assembly
+    0x23c6560: push   rbx
+    0x23c6561: mov    rbx,rdi
+    0x23c6564: call   1f7a0a0 <GameEffects::Requirements::PlotDistrictTagMatches::~PlotDistrictTagMatches()@plt>
+    0x23c6569: mov    rdi,rbx
+    0x23c656c: pop    rbx
+    0x23c656d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c6560";
 }
 // XP2 pending 0x23c60a0
 void c6::requirements::PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c60a0: push   rbx
+    0x23c60a1: mov    rbx,rdi
+    0x23c60a4: lea    rsi,[rip+0xada70d]        # 2ea07b8 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb088>
+    0x23c60ab: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23c60b0: mov    rdi,rbx
+    0x23c60b3: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
+    0x23c60b8: lea    rsi,[rip+0xbc30d2]        # 2f89191 <GameCore::Stopwatch::Log(char const*, double)::ms_nestingOffset+0x171>
+    0x23c60bf: mov    rdi,rbx
+    0x23c60c2: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c60c7: lea    rsi,[rip+0xada724]        # 2ea07f2 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0c2>
+    0x23c60ce: mov    rdi,rax
+    0x23c60d1: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c60d6: lea    rsi,[rip+0xbb9980]        # 2f7fa5d <typeinfo name for GameCore::Lua::IGameEffects+0x37d>
+    0x23c60dd: mov    rdi,rax
+    0x23c60e0: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c60e5: mov    rdi,rax
+    0x23c60e8: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    0x23c60ed: lea    rsi,[rip+0xad96cb]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
+    0x23c60f4: mov    rdi,rbx
+    0x23c60f7: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c60fc: lea    rsi,[rip+0xada71c]        # 2ea081f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0ef>
+    0x23c6103: mov    rdi,rax
+    0x23c6106: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c610b: lea    rsi,[rip+0xad1ed1]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x23c6112: mov    rdi,rax
+    0x23c6115: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c611a: lea    rsi,[rip+0xad2fcf]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
+    0x23c6121: mov    rdi,rax
+    0x23c6124: pop    rbx
+    0x23c6125: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    */
     throw "TODO: reconstruct 0x23c60a0";
 }
 #endif // XP2 scaffold
@@ -1492,14 +2110,125 @@ void c6::requirements::PlotDistrictTagMatches::GetTypeInfo(GameEffects::TypeInfo
 // GameEffects::Requirements::PlotDistrictTypeMatches
 // XP2 pending 0x23c6a60
 c6::requirements::PlotDistrictTypeMatches::~PlotDistrictTypeMatches() {
+    /* XP2 assembly
+    0x23c6a60: push   r15
+    0x23c6a62: push   r14
+    0x23c6a64: push   r13
+    0x23c6a66: push   r12
+    0x23c6a68: push   rbx
+    0x23c6a69: mov    r13,rdi
+    0x23c6a6c: mov    rax,QWORD PTR [rip+0x1748165]        # 3b0ebd8 <vtable for GameEffects::Requirements::PlotDistrictTypeMatches+0xd9498>
+    0x23c6a73: add    rax,0x10
+    0x23c6a77: mov    QWORD PTR [r13+0x0],rax
+    0x23c6a7b: lea    r14,[r13+0xa8]
+    0x23c6a82: mov    rdi,r14
+    0x23c6a85: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6a8a: lea    r15,[r13+0xb8]
+    0x23c6a91: mov    rdi,r15
+    0x23c6a94: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6a99: lea    r12,[r13+0xc8]
+    0x23c6aa0: mov    rdi,r12
+    0x23c6aa3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6aa8: lea    rbx,[r13+0xd8]
+    0x23c6aaf: mov    rdi,rbx
+    0x23c6ab2: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6ab7: mov    rdi,rbx
+    0x23c6aba: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6abf: mov    rdi,r12
+    0x23c6ac2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6ac7: mov    rdi,r15
+    0x23c6aca: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6acf: mov    rdi,r14
+    0x23c6ad2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6ad7: mov    rdi,r13
+    0x23c6ada: pop    rbx
+    0x23c6adb: pop    r12
+    0x23c6add: pop    r13
+    0x23c6adf: pop    r14
+    0x23c6ae1: pop    r15
+    0x23c6ae3: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6ae8: mov    rbx,rax
+    0x23c6aeb: lea    rdi,[r13+0xd8]
+    0x23c6af2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6af7: lea    rdi,[r13+0xc8]
+    0x23c6afe: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6b03: lea    rdi,[r13+0xb8]
+    0x23c6b0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6b0f: mov    rdi,r14
+    0x23c6b12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6b17: mov    rdi,r13
+    0x23c6b1a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6b1f: mov    rdi,rbx
+    0x23c6b22: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c6a60";
 }
 // XP2 pending 0x23c6b30
 c6::requirements::PlotDistrictTypeMatches::~PlotDistrictTypeMatches() {
+    /* XP2 assembly
+    0x23c6b30: push   rbx
+    0x23c6b31: mov    rbx,rdi
+    0x23c6b34: call   1f172d0 <GameEffects::Requirements::PlotDistrictTypeMatches::~PlotDistrictTypeMatches()@plt>
+    0x23c6b39: mov    rdi,rbx
+    0x23c6b3c: pop    rbx
+    0x23c6b3d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c6b30";
 }
 // XP2 pending 0x23c6690
 void c6::requirements::PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c6690: push   r14
+    0x23c6692: push   rbx
+    0x23c6693: push   rax
+    0x23c6694: mov    rbx,rdi
+    0x23c6697: lea    rsi,[rip+0xada1b5]        # 2ea0853 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb123>
+    0x23c669e: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23c66a3: mov    rdi,rbx
+    0x23c66a6: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
+    0x23c66ab: lea    rsi,[rip+0xb6a4d6]        # 2f30b88 <Serialization::CurrentVersion+0x80>
+    0x23c66b2: mov    rdi,rbx
+    0x23c66b5: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c66ba: lea    rsi,[rip+0xad9071]        # 2e9f732 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa002>
+    0x23c66c1: mov    rdi,rax
+    0x23c66c4: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c66c9: lea    rsi,[rip+0xad200d]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x23c66d0: mov    rdi,rax
+    0x23c66d3: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c66d8: lea    rsi,[rip+0xad510b]        # 2e9b7ea <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x60ba>
+    0x23c66df: mov    rdi,rax
+    0x23c66e2: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x23c66e7: mov    rdi,rax
+    0x23c66ea: call   1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    0x23c66ef: lea    rsi,[rip+0xad9063]        # 2e9f759 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa029>
+    0x23c66f6: mov    rdi,rbx
+    0x23c66f9: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c66fe: lea    rsi,[rip+0xad905f]        # 2e9f764 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa034>
+    0x23c6705: mov    rdi,rax
+    0x23c6708: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c670d: lea    r14,[rip+0xad18cf]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x23c6714: mov    rdi,rax
+    0x23c6717: mov    rsi,r14
+    0x23c671a: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c671f: lea    rsi,[rip+0xad29ca]        # 2e990f0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x39c0>
+    0x23c6726: mov    rdi,rax
+    0x23c6729: call   1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    0x23c672e: lea    rsi,[rip+0xad908a]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
+    0x23c6735: mov    rdi,rbx
+    0x23c6738: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c673d: lea    rsi,[rip+0xada0db]        # 2ea081f <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb0ef>
+    0x23c6744: mov    rdi,rax
+    0x23c6747: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c674c: mov    rdi,rax
+    0x23c674f: mov    rsi,r14
+    0x23c6752: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c6757: lea    rsi,[rip+0xad67dc]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
+    0x23c675e: mov    rdi,rax
+    0x23c6761: add    rsp,0x8
+    0x23c6765: pop    rbx
+    0x23c6766: pop    r14
+    0x23c6768: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    */
     throw "TODO: reconstruct 0x23c6690";
 }
 #endif // XP2 scaffold
@@ -1508,14 +2237,62 @@ void c6::requirements::PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInf
 // GameEffects::Requirements::PlotFeatureTagMatches
 // XP2 pending 0x238ce70
 c6::requirements::PlotFeatureTagMatches::~PlotFeatureTagMatches() {
+    /* XP2 assembly
+    0x238ce70: push   r15
+    0x238ce72: push   r14
+    0x238ce74: push   rbx
+    0x238ce75: mov    rbx,rdi
+    0x238ce78: mov    rax,QWORD PTR [rip+0x177b2c9]        # 3b08148 <vtable for GameEffects::Requirements::PlotFeatureTagMatches+0xd98e8>
+    0x238ce7f: add    rax,0x10
+    0x238ce83: mov    QWORD PTR [rbx],rax
+    0x238ce86: lea    r14,[rbx+0xa0]
+    0x238ce8d: mov    rdi,r14
+    0x238ce90: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238ce95: lea    r15,[rbx+0xb0]
+    0x238ce9c: mov    rdi,r15
+    0x238ce9f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238cea4: lea    rdi,[rbx+0xc0]
+    0x238ceab: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238ceb0: mov    rdi,r15
+    0x238ceb3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238ceb8: mov    rdi,r14
+    0x238cebb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238cec0: mov    rdi,rbx
+    0x238cec3: pop    rbx
+    0x238cec4: pop    r14
+    0x238cec6: pop    r15
+    0x238cec8: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238cecd: mov    r15,rax
+    0x238ced0: lea    rdi,[rbx+0xc0]
+    0x238ced7: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238cedc: lea    rdi,[rbx+0xb0]
+    0x238cee3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238cee8: mov    rdi,r14
+    0x238ceeb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238cef0: mov    rdi,rbx
+    0x238cef3: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238cef8: mov    rdi,r15
+    0x238cefb: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238ce70";
 }
 // XP2 pending 0x238cf00
 c6::requirements::PlotFeatureTagMatches::~PlotFeatureTagMatches() {
+    /* XP2 assembly
+    0x238cf00: push   rbx
+    0x238cf01: mov    rbx,rdi
+    0x238cf04: call   1e516b0 <GameEffects::Requirements::PlotFeatureTagMatches::~PlotFeatureTagMatches()@plt>
+    0x238cf09: mov    rdi,rbx
+    0x238cf0c: pop    rbx
+    0x238cf0d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238cf00";
 }
 // XP2 pending 0x238cc60
 void c6::requirements::PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238cc60: ret
+    */
     throw "TODO: reconstruct 0x238cc60";
 }
 #endif // XP2 scaffold
@@ -1524,14 +2301,69 @@ void c6::requirements::PlotFeatureTagMatches::GetTypeInfo(GameEffects::TypeInfo 
 // GameEffects::Requirements::PlotFeatureTypeMatches
 // XP2 pending 0x238d190
 c6::requirements::PlotFeatureTypeMatches::~PlotFeatureTypeMatches() {
+    /* XP2 assembly
+    0x238d190: push   r15
+    0x238d192: push   r14
+    0x238d194: push   rbx
+    0x238d195: mov    r15,rdi
+    0x238d198: mov    rax,QWORD PTR [rip+0x17857f9]        # 3b12998 <vtable for GameEffects::Requirements::PlotFeatureTypeMatches+0xe4058>
+    0x238d19f: add    rax,0x10
+    0x238d1a3: mov    QWORD PTR [r15],rax
+    0x238d1a6: lea    r14,[r15+0xa0]
+    0x238d1ad: mov    rdi,r14
+    0x238d1b0: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d1b5: lea    rbx,[r15+0xb0]
+    0x238d1bc: mov    rdi,rbx
+    0x238d1bf: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d1c4: mov    rdi,rbx
+    0x238d1c7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d1cc: mov    rdi,r14
+    0x238d1cf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d1d4: mov    rdi,r15
+    0x238d1d7: pop    rbx
+    0x238d1d8: pop    r14
+    0x238d1da: pop    r15
+    0x238d1dc: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238d1e1: mov    rbx,rax
+    0x238d1e4: lea    rdi,[r15+0xb0]
+    0x238d1eb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d1f0: mov    rdi,r14
+    0x238d1f3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d1f8: mov    rdi,r15
+    0x238d1fb: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238d200: mov    rdi,rbx
+    0x238d203: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238d190";
 }
 // XP2 pending 0x238d210
 c6::requirements::PlotFeatureTypeMatches::~PlotFeatureTypeMatches() {
+    /* XP2 assembly
+    0x238d210: push   rbx
+    0x238d211: mov    rbx,rdi
+    0x238d214: call   1f08660 <GameEffects::Requirements::PlotFeatureTypeMatches::~PlotFeatureTypeMatches()@plt>
+    0x238d219: mov    rdi,rbx
+    0x238d21c: pop    rbx
+    0x238d21d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238d210";
 }
 // XP2 pending 0x238cfa0
 void c6::requirements::PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238cfa0: push   rax
+    0x238cfa1: lea    rsi,[rip+0xbf3d99]        # 2f80d41 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x581>
+    0x238cfa8: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x238cfad: lea    rsi,[rip+0xb0b729]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x238cfb4: mov    rdi,rax
+    0x238cfb7: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x238cfbc: lea    rsi,[rip+0xb0c83f]        # 2e99802 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x40d2>
+    0x238cfc3: mov    rdi,rax
+    0x238cfc6: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x238cfcb: mov    rdi,rax
+    0x238cfce: pop    rax
+    0x238cfcf: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
     throw "TODO: reconstruct 0x238cfa0";
 }
 #endif // XP2 scaffold
@@ -1540,14 +2372,94 @@ void c6::requirements::PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo
 // GameEffects::Requirements::PlotHasAnyDistrict
 // XP2 pending 0x23c6f10
 c6::requirements::PlotHasAnyDistrict::~PlotHasAnyDistrict() {
+    /* XP2 assembly
+    0x23c6f10: push   r15
+    0x23c6f12: push   r14
+    0x23c6f14: push   r13
+    0x23c6f16: push   r12
+    0x23c6f18: push   rbx
+    0x23c6f19: mov    r13,rdi
+    0x23c6f1c: mov    rax,QWORD PTR [rip+0x173f11d]        # 3b06040 <vtable for GameEffects::Requirements::PlotHasAnyDistrict+0xd0820>
+    0x23c6f23: add    rax,0x10
+    0x23c6f27: mov    QWORD PTR [r13+0x0],rax
+    0x23c6f2b: lea    r14,[r13+0xa8]
+    0x23c6f32: mov    rdi,r14
+    0x23c6f35: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6f3a: lea    r15,[r13+0xb8]
+    0x23c6f41: mov    rdi,r15
+    0x23c6f44: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6f49: lea    r12,[r13+0xc8]
+    0x23c6f50: mov    rdi,r12
+    0x23c6f53: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6f58: lea    rbx,[r13+0xd8]
+    0x23c6f5f: mov    rdi,rbx
+    0x23c6f62: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c6f67: mov    rdi,rbx
+    0x23c6f6a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6f6f: mov    rdi,r12
+    0x23c6f72: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6f77: mov    rdi,r15
+    0x23c6f7a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6f7f: mov    rdi,r14
+    0x23c6f82: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6f87: mov    rdi,r13
+    0x23c6f8a: pop    rbx
+    0x23c6f8b: pop    r12
+    0x23c6f8d: pop    r13
+    0x23c6f8f: pop    r14
+    0x23c6f91: pop    r15
+    0x23c6f93: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6f98: mov    rbx,rax
+    0x23c6f9b: lea    rdi,[r13+0xd8]
+    0x23c6fa2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6fa7: lea    rdi,[r13+0xc8]
+    0x23c6fae: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6fb3: lea    rdi,[r13+0xb8]
+    0x23c6fba: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6fbf: mov    rdi,r14
+    0x23c6fc2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c6fc7: mov    rdi,r13
+    0x23c6fca: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c6fcf: mov    rdi,rbx
+    0x23c6fd2: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c6f10";
 }
 // XP2 pending 0x23c6fe0
 c6::requirements::PlotHasAnyDistrict::~PlotHasAnyDistrict() {
+    /* XP2 assembly
+    0x23c6fe0: push   rbx
+    0x23c6fe1: mov    rbx,rdi
+    0x23c6fe4: call   1e4f680 <GameEffects::Requirements::PlotHasAnyDistrict::~PlotHasAnyDistrict()@plt>
+    0x23c6fe9: mov    rdi,rbx
+    0x23c6fec: pop    rbx
+    0x23c6fed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c6fe0";
 }
 // XP2 pending 0x23c6c50
 void c6::requirements::PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c6c50: push   rbx
+    0x23c6c51: mov    rbx,rdi
+    0x23c6c54: lea    rsi,[rip+0xad9c3e]        # 2ea0899 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb169>
+    0x23c6c5b: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x23c6c60: mov    rdi,rbx
+    0x23c6c63: call   1f7e4e0 <GameEffects::TypeInfo& GameEffects::TypeInfo::SubjectInterface<GameEffects::IPlotInterface>()@plt>
+    0x23c6c68: lea    rsi,[rip+0xad8b50]        # 2e9f7bf <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xa08f>
+    0x23c6c6f: mov    rdi,rbx
+    0x23c6c72: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x23c6c77: lea    rsi,[rip+0xad9c43]        # 2ea08c1 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0xb191>
+    0x23c6c7e: mov    rdi,rax
+    0x23c6c81: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x23c6c86: lea    rsi,[rip+0xad1356]        # 2e97fe3 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x28b3>
+    0x23c6c8d: mov    rdi,rax
+    0x23c6c90: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x23c6c95: lea    rsi,[rip+0xad629e]        # 2e9cf3a <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x780a>
+    0x23c6c9c: mov    rdi,rax
+    0x23c6c9f: pop    rbx
+    0x23c6ca0: jmp    1f90d50 <GameEffects::TypeInfoArgument::DefaultValue(char const*)@plt>
+    */
     throw "TODO: reconstruct 0x23c6c50";
 }
 #endif // XP2 scaffold
@@ -1556,14 +2468,58 @@ void c6::requirements::PlotHasAnyDistrict::GetTypeInfo(GameEffects::TypeInfo & i
 // GameEffects::Requirements::PlotHasAnyFeature
 // XP2 pending 0x23c7410
 c6::requirements::PlotHasAnyFeature::~PlotHasAnyFeature() {
+    /* XP2 assembly
+    0x23c7410: push   r15
+    0x23c7412: push   r14
+    0x23c7414: push   rbx
+    0x23c7415: mov    r15,rdi
+    0x23c7418: mov    rax,QWORD PTR [rip+0x1753219]        # 3b1a638 <vtable for GameEffects::Requirements::PlotHasAnyFeature+0xe4d38>
+    0x23c741f: add    rax,0x10
+    0x23c7423: mov    QWORD PTR [r15],rax
+    0x23c7426: lea    r14,[r15+0xa0]
+    0x23c742d: mov    rdi,r14
+    0x23c7430: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c7435: lea    rbx,[r15+0xb0]
+    0x23c743c: mov    rdi,rbx
+    0x23c743f: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c7444: mov    rdi,rbx
+    0x23c7447: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c744c: mov    rdi,r14
+    0x23c744f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c7454: mov    rdi,r15
+    0x23c7457: pop    rbx
+    0x23c7458: pop    r14
+    0x23c745a: pop    r15
+    0x23c745c: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c7461: mov    rbx,rax
+    0x23c7464: lea    rdi,[r15+0xb0]
+    0x23c746b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c7470: mov    rdi,r14
+    0x23c7473: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c7478: mov    rdi,r15
+    0x23c747b: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c7480: mov    rdi,rbx
+    0x23c7483: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c7410";
 }
 // XP2 pending 0x23c7490
 c6::requirements::PlotHasAnyFeature::~PlotHasAnyFeature() {
+    /* XP2 assembly
+    0x23c7490: push   rbx
+    0x23c7491: mov    rbx,rdi
+    0x23c7494: call   1f1f4e0 <GameEffects::Requirements::PlotHasAnyFeature::~PlotHasAnyFeature()@plt>
+    0x23c7499: mov    rdi,rbx
+    0x23c749c: pop    rbx
+    0x23c749d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c7490";
 }
 // XP2 pending 0x23c7100
 void c6::requirements::PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c7100: ret
+    */
     throw "TODO: reconstruct 0x23c7100";
 }
 #endif // XP2 scaffold
@@ -1572,14 +2528,76 @@ void c6::requirements::PlotHasAnyFeature::GetTypeInfo(GameEffects::TypeInfo & in
 // GameEffects::Requirements::PlotHasAnyImprovement
 // XP2 pending 0x238d4e0
 c6::requirements::PlotHasAnyImprovement::~PlotHasAnyImprovement() {
+    /* XP2 assembly
+    0x238d4e0: push   r15
+    0x238d4e2: push   r14
+    0x238d4e4: push   r13
+    0x238d4e6: push   r12
+    0x238d4e8: push   rbx
+    0x238d4e9: mov    r13,rdi
+    0x238d4ec: mov    rax,QWORD PTR [rip+0x178200d]        # 3b0f500 <vtable for GameEffects::Requirements::PlotHasAnyImprovement+0xe0ae0>
+    0x238d4f3: add    rax,0x10
+    0x238d4f7: mov    QWORD PTR [r13+0x0],rax
+    0x238d4fb: lea    r14,[r13+0xa0]
+    0x238d502: mov    rdi,r14
+    0x238d505: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d50a: lea    r15,[r13+0xb0]
+    0x238d511: mov    rdi,r15
+    0x238d514: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d519: lea    r12,[r13+0xc0]
+    0x238d520: mov    rdi,r12
+    0x238d523: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d528: lea    rbx,[r13+0xd0]
+    0x238d52f: mov    rdi,rbx
+    0x238d532: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238d537: mov    rdi,rbx
+    0x238d53a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d53f: mov    rdi,r12
+    0x238d542: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d547: mov    rdi,r15
+    0x238d54a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d54f: mov    rdi,r14
+    0x238d552: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d557: mov    rdi,r13
+    0x238d55a: pop    rbx
+    0x238d55b: pop    r12
+    0x238d55d: pop    r13
+    0x238d55f: pop    r14
+    0x238d561: pop    r15
+    0x238d563: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238d568: mov    rbx,rax
+    0x238d56b: lea    rdi,[r13+0xd0]
+    0x238d572: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d577: lea    rdi,[r13+0xc0]
+    0x238d57e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d583: lea    rdi,[r13+0xb0]
+    0x238d58a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d58f: mov    rdi,r14
+    0x238d592: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238d597: mov    rdi,r13
+    0x238d59a: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238d59f: mov    rdi,rbx
+    0x238d5a2: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238d4e0";
 }
 // XP2 pending 0x238d5b0
 c6::requirements::PlotHasAnyImprovement::~PlotHasAnyImprovement() {
+    /* XP2 assembly
+    0x238d5b0: push   rbx
+    0x238d5b1: mov    rbx,rdi
+    0x238d5b4: call   1e93450 <GameEffects::Requirements::PlotHasAnyImprovement::~PlotHasAnyImprovement()@plt>
+    0x238d5b9: mov    rdi,rbx
+    0x238d5bc: pop    rbx
+    0x238d5bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238d5b0";
 }
 // XP2 pending 0x238d280
 void c6::requirements::PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238d280: ret
+    */
     throw "TODO: reconstruct 0x238d280";
 }
 #endif // XP2 scaffold
@@ -1588,14 +2606,69 @@ void c6::requirements::PlotHasAnyImprovement::GetTypeInfo(GameEffects::TypeInfo 
 // GameEffects::Requirements::PlotHasAnyResource
 // XP2 pending 0x23c7970
 c6::requirements::PlotHasAnyResource::~PlotHasAnyResource() {
+    /* XP2 assembly
+    0x23c7970: push   r15
+    0x23c7972: push   r14
+    0x23c7974: push   r12
+    0x23c7976: push   rbx
+    0x23c7977: push   rax
+    0x23c7978: mov    r12,rdi
+    0x23c797b: mov    rax,QWORD PTR [rip+0x1748a56]        # 3b103d8 <vtable for GameEffects::Requirements::PlotHasAnyResource+0xda9f8>
+    0x23c7982: add    rax,0x10
+    0x23c7986: mov    QWORD PTR [r12],rax
+    0x23c798a: lea    r14,[r12+0xa0]
+    0x23c7992: mov    rdi,r14
+    0x23c7995: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c799a: lea    r15,[r12+0xb0]
+    0x23c79a2: mov    rdi,r15
+    0x23c79a5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c79aa: lea    rbx,[r12+0xc0]
+    0x23c79b2: mov    rdi,rbx
+    0x23c79b5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x23c79ba: mov    rdi,rbx
+    0x23c79bd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c79c2: mov    rdi,r15
+    0x23c79c5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c79ca: mov    rdi,r14
+    0x23c79cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c79d2: mov    rdi,r12
+    0x23c79d5: add    rsp,0x8
+    0x23c79d9: pop    rbx
+    0x23c79da: pop    r12
+    0x23c79dc: pop    r14
+    0x23c79de: pop    r15
+    0x23c79e0: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c79e5: mov    rbx,rax
+    0x23c79e8: lea    rdi,[r12+0xc0]
+    0x23c79f0: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c79f5: lea    rdi,[r12+0xb0]
+    0x23c79fd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c7a02: mov    rdi,r14
+    0x23c7a05: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x23c7a0a: mov    rdi,r12
+    0x23c7a0d: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x23c7a12: mov    rdi,rbx
+    0x23c7a15: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x23c7970";
 }
 // XP2 pending 0x23c7a20
 c6::requirements::PlotHasAnyResource::~PlotHasAnyResource() {
+    /* XP2 assembly
+    0x23c7a20: push   rbx
+    0x23c7a21: mov    rbx,rdi
+    0x23c7a24: call   1ea84a0 <GameEffects::Requirements::PlotHasAnyResource::~PlotHasAnyResource()@plt>
+    0x23c7a29: mov    rdi,rbx
+    0x23c7a2c: pop    rbx
+    0x23c7a2d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x23c7a20";
 }
 // XP2 pending 0x23c7540
 void c6::requirements::PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c7540: ret
+    */
     throw "TODO: reconstruct 0x23c7540";
 }
 #endif // XP2 scaffold
@@ -1604,14 +2677,98 @@ void c6::requirements::PlotHasAnyResource::GetTypeInfo(GameEffects::TypeInfo & i
 // GameEffects::Requirements::PlotImprovedResourceClassTypeMatches
 // XP2 pending 0x2641a90
 c6::requirements::PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x2641a90: push   rbp
+    0x2641a91: push   r15
+    0x2641a93: push   r14
+    0x2641a95: push   r13
+    0x2641a97: push   r12
+    0x2641a99: push   rbx
+    0x2641a9a: push   rax
+    0x2641a9b: mov    rbx,rdi
+    0x2641a9e: mov    rax,QWORD PTR [rip+0x14c9dbb]        # 3b0b860 <vtable for GameEffects::Requirements::PlotImprovedResourceClassTypeMatches+0x624c0>
+    0x2641aa5: add    rax,0x10
+    0x2641aa9: mov    QWORD PTR [rbx],rax
+    0x2641aac: lea    rdi,[rbx+0xb8]
+    0x2641ab3: mov    QWORD PTR [rsp],rdi
+    0x2641ab7: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641abc: lea    r15,[rbx+0xc8]
+    0x2641ac3: mov    rdi,r15
+    0x2641ac6: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641acb: lea    r12,[rbx+0xd8]
+    0x2641ad2: mov    rdi,r12
+    0x2641ad5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641ada: lea    r13,[rbx+0xe8]
+    0x2641ae1: mov    rdi,r13
+    0x2641ae4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641ae9: lea    rbp,[rbx+0xf8]
+    0x2641af0: mov    rdi,rbp
+    0x2641af3: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641af8: lea    r14,[rbx+0x108]
+    0x2641aff: mov    rdi,r14
+    0x2641b02: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x2641b07: mov    rdi,r14
+    0x2641b0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b0f: mov    rdi,rbp
+    0x2641b12: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b17: mov    rdi,r13
+    0x2641b1a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b1f: mov    rdi,r12
+    0x2641b22: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b27: mov    rdi,r15
+    0x2641b2a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b2f: mov    rdi,QWORD PTR [rsp]
+    0x2641b33: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b38: lea    rdi,[rbx+0xa0]
+    0x2641b3f: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x2641b44: mov    rdi,rbx
+    0x2641b47: add    rsp,0x8
+    0x2641b4b: pop    rbx
+    0x2641b4c: pop    r12
+    0x2641b4e: pop    r13
+    0x2641b50: pop    r14
+    0x2641b52: pop    r15
+    0x2641b54: pop    rbp
+    0x2641b55: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2641b5a: mov    r15,rax
+    0x2641b5d: lea    rdi,[rbx+0x108]
+    0x2641b64: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b69: lea    rdi,[rbx+0xf8]
+    0x2641b70: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b75: lea    rdi,[rbx+0xe8]
+    0x2641b7c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b81: lea    rdi,[rbx+0xd8]
+    0x2641b88: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b8d: lea    rdi,[rbx+0xc8]
+    0x2641b94: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641b99: mov    rdi,QWORD PTR [rsp]
+    0x2641b9d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x2641ba2: lea    rdi,[rbx+0xa0]
+    0x2641ba9: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x2641bae: mov    rdi,rbx
+    0x2641bb1: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2641bb6: mov    rdi,r15
+    0x2641bb9: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x2641a90";
 }
 // XP2 pending 0x2641bc0
 c6::requirements::PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x2641bc0: push   rbx
+    0x2641bc1: mov    rbx,rdi
+    0x2641bc4: call   1f64da0 <GameEffects::Requirements::PlotImprovedResourceClassTypeMatches::~PlotImprovedResourceClassTypeMatches()@plt>
+    0x2641bc9: mov    rdi,rbx
+    0x2641bcc: pop    rbx
+    0x2641bcd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2641bc0";
 }
 // XP2 pending 0x2641530
 void c6::requirements::PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x2641530: ret
+    */
     throw "TODO: reconstruct 0x2641530";
 }
 #endif // XP2 scaffold
@@ -1620,14 +2777,87 @@ void c6::requirements::PlotImprovedResourceClassTypeMatches::GetTypeInfo(GameEff
 // GameEffects::Requirements::PlotImprovementTypeMatches
 // XP2 pending 0x238e1c0
 c6::requirements::PlotImprovementTypeMatches::~PlotImprovementTypeMatches() {
+    /* XP2 assembly
+    0x238e1c0: push   rbp
+    0x238e1c1: push   r15
+    0x238e1c3: push   r14
+    0x238e1c5: push   r13
+    0x238e1c7: push   r12
+    0x238e1c9: push   rbx
+    0x238e1ca: push   rax
+    0x238e1cb: mov    rbx,rdi
+    0x238e1ce: mov    rax,QWORD PTR [rip+0x17850d3]        # 3b132a8 <vtable for GameEffects::Requirements::PlotImprovementTypeMatches+0xe45f8>
+    0x238e1d5: add    rax,0x10
+    0x238e1d9: mov    QWORD PTR [rbx],rax
+    0x238e1dc: lea    r14,[rbx+0xa0]
+    0x238e1e3: mov    rdi,r14
+    0x238e1e6: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238e1eb: lea    r15,[rbx+0xb0]
+    0x238e1f2: mov    rdi,r15
+    0x238e1f5: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238e1fa: lea    r12,[rbx+0xc0]
+    0x238e201: mov    rdi,r12
+    0x238e204: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238e209: lea    rbp,[rbx+0xd0]
+    0x238e210: mov    rdi,rbp
+    0x238e213: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238e218: lea    r13,[rbx+0x90]
+    0x238e21f: mov    rdi,r13
+    0x238e222: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238e227: mov    rdi,rbp
+    0x238e22a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e22f: mov    rdi,r12
+    0x238e232: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e237: mov    rdi,r15
+    0x238e23a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e23f: mov    rdi,r14
+    0x238e242: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e247: mov    rdi,r13
+    0x238e24a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e24f: mov    rdi,rbx
+    0x238e252: add    rsp,0x8
+    0x238e256: pop    rbx
+    0x238e257: pop    r12
+    0x238e259: pop    r13
+    0x238e25b: pop    r14
+    0x238e25d: pop    r15
+    0x238e25f: pop    rbp
+    0x238e260: jmp    1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x238e265: mov    rbp,rax
+    0x238e268: lea    rdi,[rbx+0xd0]
+    0x238e26f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e274: lea    rdi,[rbx+0xc0]
+    0x238e27b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e280: lea    rdi,[rbx+0xb0]
+    0x238e287: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e28c: mov    rdi,r14
+    0x238e28f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e294: lea    rdi,[rbx+0x90]
+    0x238e29b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238e2a0: mov    rdi,rbx
+    0x238e2a3: call   1efe340 <GameEffects::Requirements::SimpleRequirement::~SimpleRequirement()@plt>
+    0x238e2a8: mov    rdi,rbp
+    0x238e2ab: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238e1c0";
 }
 // XP2 pending 0x238e2b0
 c6::requirements::PlotImprovementTypeMatches::~PlotImprovementTypeMatches() {
+    /* XP2 assembly
+    0x238e2b0: push   rbx
+    0x238e2b1: mov    rbx,rdi
+    0x238e2b4: call   1f7be30 <GameEffects::Requirements::PlotImprovementTypeMatches::~PlotImprovementTypeMatches()@plt>
+    0x238e2b9: mov    rdi,rbx
+    0x238e2bc: pop    rbx
+    0x238e2bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238e2b0";
 }
 // XP2 pending 0x238ddd0
 void c6::requirements::PlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238ddd0: ret
+    */
     throw "TODO: reconstruct 0x238ddd0";
 }
 #endif // XP2 scaffold
@@ -1636,14 +2866,35 @@ void c6::requirements::PlotImprovementTypeMatches::GetTypeInfo(GameEffects::Type
 // GameEffects::Requirements::PlotIsCoast
 // XP2 pending 0x2435440
 c6::requirements::PlotIsCoast::~PlotIsCoast() {
+    /* XP2 assembly
+    0x2435440: push   rbx
+    0x2435441: mov    rbx,rdi
+    0x2435444: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435449: mov    rdi,rbx
+    0x243544c: pop    rbx
+    0x243544d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435440";
 }
 // XP2 pending 0x2545b80
 c6::requirements::PlotIsCoast::PlotIsCoast() {
+    /* XP2 assembly
+    0x2545b80: push   rbx
+    0x2545b81: mov    rbx,rdi
+    0x2545b84: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2545b89: mov    rax,QWORD PTR [rip+0x15c0880]        # 3b06410 <vtable for GameEffects::Requirements::PlotIsCoast+0xb85d8>
+    0x2545b90: add    rax,0x10
+    0x2545b94: mov    QWORD PTR [rbx],rax
+    0x2545b97: pop    rbx
+    0x2545b98: ret
+    */
     throw "TODO: reconstruct 0x2545b80";
 }
 // XP2 pending 0x238e6c0
 void c6::requirements::PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e6c0: ret
+    */
     throw "TODO: reconstruct 0x238e6c0";
 }
 #endif // XP2 scaffold
@@ -1652,14 +2903,35 @@ void c6::requirements::PlotIsCoast::GetTypeInfo(GameEffects::TypeInfo & info) {
 // GameEffects::Requirements::PlotIsCoastalLand
 // XP2 pending 0x2435460
 c6::requirements::PlotIsCoastalLand::~PlotIsCoastalLand() {
+    /* XP2 assembly
+    0x2435460: push   rbx
+    0x2435461: mov    rbx,rdi
+    0x2435464: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435469: mov    rdi,rbx
+    0x243546c: pop    rbx
+    0x243546d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435460";
 }
 // XP2 pending 0x2546360
 c6::requirements::PlotIsCoastalLand::PlotIsCoastalLand() {
+    /* XP2 assembly
+    0x2546360: push   rbx
+    0x2546361: mov    rbx,rdi
+    0x2546364: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2546369: mov    rax,QWORD PTR [rip+0x15d9538]        # 3b1f8a8 <vtable for GameEffects::Requirements::PlotIsCoastalLand+0xd1970>
+    0x2546370: add    rax,0x10
+    0x2546374: mov    QWORD PTR [rbx],rax
+    0x2546377: pop    rbx
+    0x2546378: ret
+    */
     throw "TODO: reconstruct 0x2546360";
 }
 // XP2 pending 0x238e700
 void c6::requirements::PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e700: ret
+    */
     throw "TODO: reconstruct 0x238e700";
 }
 #endif // XP2 scaffold
@@ -1668,14 +2940,35 @@ void c6::requirements::PlotIsCoastalLand::GetTypeInfo(GameEffects::TypeInfo & in
 // GameEffects::Requirements::PlotIsFreshWater
 // XP2 pending 0x2435480
 c6::requirements::PlotIsFreshWater::~PlotIsFreshWater() {
+    /* XP2 assembly
+    0x2435480: push   rbx
+    0x2435481: mov    rbx,rdi
+    0x2435484: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435489: mov    rdi,rbx
+    0x243548c: pop    rbx
+    0x243548d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435480";
 }
 // XP2 pending 0x2546b40
 c6::requirements::PlotIsFreshWater::PlotIsFreshWater() {
+    /* XP2 assembly
+    0x2546b40: push   rbx
+    0x2546b41: mov    rbx,rdi
+    0x2546b44: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2546b49: mov    rax,QWORD PTR [rip+0x15c3fa8]        # 3b0aaf8 <vtable for GameEffects::Requirements::PlotIsFreshWater+0xbcac0>
+    0x2546b50: add    rax,0x10
+    0x2546b54: mov    QWORD PTR [rbx],rax
+    0x2546b57: pop    rbx
+    0x2546b58: ret
+    */
     throw "TODO: reconstruct 0x2546b40";
 }
 // XP2 pending 0x238e740
 void c6::requirements::PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e740: ret
+    */
     throw "TODO: reconstruct 0x238e740";
 }
 #endif // XP2 scaffold
@@ -1684,14 +2977,35 @@ void c6::requirements::PlotIsFreshWater::GetTypeInfo(GameEffects::TypeInfo & inf
 // GameEffects::Requirements::PlotIsHills
 // XP2 pending 0x24354a0
 c6::requirements::PlotIsHills::~PlotIsHills() {
+    /* XP2 assembly
+    0x24354a0: push   rbx
+    0x24354a1: mov    rbx,rdi
+    0x24354a4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24354a9: mov    rdi,rbx
+    0x24354ac: pop    rbx
+    0x24354ad: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24354a0";
 }
 // XP2 pending 0x2547320
 c6::requirements::PlotIsHills::PlotIsHills() {
+    /* XP2 assembly
+    0x2547320: push   rbx
+    0x2547321: mov    rbx,rdi
+    0x2547324: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2547329: mov    rax,QWORD PTR [rip+0x15d6b70]        # 3b1dea0 <vtable for GameEffects::Requirements::PlotIsHills+0xcfd68>
+    0x2547330: add    rax,0x10
+    0x2547334: mov    QWORD PTR [rbx],rax
+    0x2547337: pop    rbx
+    0x2547338: ret
+    */
     throw "TODO: reconstruct 0x2547320";
 }
 // XP2 pending 0x238e780
 void c6::requirements::PlotIsHills::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e780: ret
+    */
     throw "TODO: reconstruct 0x238e780";
 }
 #endif // XP2 scaffold
@@ -1700,14 +3014,35 @@ void c6::requirements::PlotIsHills::GetTypeInfo(GameEffects::TypeInfo & info) {
 // GameEffects::Requirements::PlotIsImpassable
 // XP2 pending 0x2437190
 c6::requirements::PlotIsImpassable::~PlotIsImpassable() {
+    /* XP2 assembly
+    0x2437190: push   rbx
+    0x2437191: mov    rbx,rdi
+    0x2437194: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2437199: mov    rdi,rbx
+    0x243719c: pop    rbx
+    0x243719d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2437190";
 }
 // XP2 pending 0x25d88f0
 c6::requirements::PlotIsImpassable::PlotIsImpassable() {
+    /* XP2 assembly
+    0x25d88f0: push   rbx
+    0x25d88f1: mov    rbx,rdi
+    0x25d88f4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x25d88f9: mov    rax,QWORD PTR [rip+0x153fe70]        # 3b18770 <vtable for GameEffects::Requirements::PlotIsImpassable+0xc1408>
+    0x25d8900: add    rax,0x10
+    0x25d8904: mov    QWORD PTR [rbx],rax
+    0x25d8907: pop    rbx
+    0x25d8908: ret
+    */
     throw "TODO: reconstruct 0x25d88f0";
 }
 // XP2 pending 0x23c7b60
 void c6::requirements::PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c7b60: ret
+    */
     throw "TODO: reconstruct 0x23c7b60";
 }
 #endif // XP2 scaffold
@@ -1716,14 +3051,35 @@ void c6::requirements::PlotIsImpassable::GetTypeInfo(GameEffects::TypeInfo & inf
 // GameEffects::Requirements::PlotIsLake
 // XP2 pending 0x24354c0
 c6::requirements::PlotIsLake::~PlotIsLake() {
+    /* XP2 assembly
+    0x24354c0: push   rbx
+    0x24354c1: mov    rbx,rdi
+    0x24354c4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24354c9: mov    rdi,rbx
+    0x24354cc: pop    rbx
+    0x24354cd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24354c0";
 }
 // XP2 pending 0x2547b00
 c6::requirements::PlotIsLake::PlotIsLake() {
+    /* XP2 assembly
+    0x2547b00: push   rbx
+    0x2547b01: mov    rbx,rdi
+    0x2547b04: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x2547b09: mov    rax,QWORD PTR [rip+0x15c7f78]        # 3b0fa88 <vtable for GameEffects::Requirements::PlotIsLake+0xc1850>
+    0x2547b10: add    rax,0x10
+    0x2547b14: mov    QWORD PTR [rbx],rax
+    0x2547b17: pop    rbx
+    0x2547b18: ret
+    */
     throw "TODO: reconstruct 0x2547b00";
 }
 // XP2 pending 0x238e7c0
 void c6::requirements::PlotIsLake::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e7c0: ret
+    */
     throw "TODO: reconstruct 0x238e7c0";
 }
 #endif // XP2 scaffold
@@ -1732,14 +3088,35 @@ void c6::requirements::PlotIsLake::GetTypeInfo(GameEffects::TypeInfo & info) {
 // GameEffects::Requirements::PlotIsMountain
 // XP2 pending 0x24371b0
 c6::requirements::PlotIsMountain::~PlotIsMountain() {
+    /* XP2 assembly
+    0x24371b0: push   rbx
+    0x24371b1: mov    rbx,rdi
+    0x24371b4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24371b9: mov    rdi,rbx
+    0x24371bc: pop    rbx
+    0x24371bd: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24371b0";
 }
 // XP2 pending 0x25d90d0
 c6::requirements::PlotIsMountain::PlotIsMountain() {
+    /* XP2 assembly
+    0x25d90d0: push   rbx
+    0x25d90d1: mov    rbx,rdi
+    0x25d90d4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x25d90d9: mov    rax,QWORD PTR [rip+0x1531a70]        # 3b0ab50 <vtable for GameEffects::Requirements::PlotIsMountain+0xb36e8>
+    0x25d90e0: add    rax,0x10
+    0x25d90e4: mov    QWORD PTR [rbx],rax
+    0x25d90e7: pop    rbx
+    0x25d90e8: ret
+    */
     throw "TODO: reconstruct 0x25d90d0";
 }
 // XP2 pending 0x23c7bb0
 void c6::requirements::PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x23c7bb0: ret
+    */
     throw "TODO: reconstruct 0x23c7bb0";
 }
 #endif // XP2 scaffold
@@ -1748,14 +3125,35 @@ void c6::requirements::PlotIsMountain::GetTypeInfo(GameEffects::TypeInfo & info)
 // GameEffects::Requirements::PlotIsOwnerCapitalContinent
 // XP2 pending 0x24354e0
 c6::requirements::PlotIsOwnerCapitalContinent::~PlotIsOwnerCapitalContinent() {
+    /* XP2 assembly
+    0x24354e0: push   rbx
+    0x24354e1: mov    rbx,rdi
+    0x24354e4: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x24354e9: mov    rdi,rbx
+    0x24354ec: pop    rbx
+    0x24354ed: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x24354e0";
 }
 // XP2 pending 0x25482e0
 c6::requirements::PlotIsOwnerCapitalContinent::PlotIsOwnerCapitalContinent() {
+    /* XP2 assembly
+    0x25482e0: push   rbx
+    0x25482e1: mov    rbx,rdi
+    0x25482e4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x25482e9: mov    rax,QWORD PTR [rip+0x15ce698]        # 3b16988 <vtable for GameEffects::Requirements::PlotIsOwnerCapitalContinent+0xc8650>
+    0x25482f0: add    rax,0x10
+    0x25482f4: mov    QWORD PTR [rbx],rax
+    0x25482f7: pop    rbx
+    0x25482f8: ret
+    */
     throw "TODO: reconstruct 0x25482e0";
 }
 // XP2 pending 0x238e800
 void c6::requirements::PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238e800: ret
+    */
     throw "TODO: reconstruct 0x238e800";
 }
 #endif // XP2 scaffold
@@ -1764,14 +3162,55 @@ void c6::requirements::PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::Typ
 // GameEffects::Requirements::PlotResourceClassTypeMatches
 // XP2 pending 0x238f520
 c6::requirements::PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x238f520: push   r15
+    0x238f522: push   r14
+    0x238f524: push   rbx
+    0x238f525: mov    rbx,rdi
+    0x238f528: mov    rax,QWORD PTR [rip+0x178cee9]        # 3b1c418 <vtable for GameEffects::Requirements::PlotResourceClassTypeMatches+0xed328>
+    0x238f52f: add    rax,0x10
+    0x238f533: mov    QWORD PTR [rbx],rax
+    0x238f536: lea    r14,[rbx+0xb8]
+    0x238f53d: mov    rdi,r14
+    0x238f540: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238f545: mov    rdi,r14
+    0x238f548: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238f54d: lea    rdi,[rbx+0xa0]
+    0x238f554: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238f559: mov    rdi,rbx
+    0x238f55c: pop    rbx
+    0x238f55d: pop    r14
+    0x238f55f: pop    r15
+    0x238f561: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238f566: mov    r15,rax
+    0x238f569: mov    rdi,r14
+    0x238f56c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238f571: lea    rdi,[rbx+0xa0]
+    0x238f578: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x238f57d: mov    rdi,rbx
+    0x238f580: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238f585: mov    rdi,r15
+    0x238f588: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238f520";
 }
 // XP2 pending 0x238f590
 c6::requirements::PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches() {
+    /* XP2 assembly
+    0x238f590: push   rbx
+    0x238f591: mov    rbx,rdi
+    0x238f594: call   1f6b980 <GameEffects::Requirements::PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches()@plt>
+    0x238f599: mov    rdi,rbx
+    0x238f59c: pop    rbx
+    0x238f59d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238f590";
 }
 // XP2 pending 0x238f250
 void c6::requirements::PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238f250: ret
+    */
     throw "TODO: reconstruct 0x238f250";
 }
 #endif // XP2 scaffold
@@ -1780,18 +3219,54 @@ void c6::requirements::PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::Ty
 // GameEffects::Requirements::PlotResourceTagMatches
 // XP2 pending 0x2435500
 c6::requirements::PlotResourceTagMatches::~PlotResourceTagMatches() {
+    /* XP2 assembly
+    0x2435500: push   rbx
+    0x2435501: mov    rbx,rdi
+    0x2435504: mov    rax,QWORD PTR [rip+0x16e7cad]        # 3b1d1b8 <vtable for GameEffects::Requirements::PlotResourceTagMatches+0xced20>
+    0x243550b: add    rax,0x10
+    0x243550f: mov    QWORD PTR [rbx],rax
+    0x2435512: lea    rdi,[rbx+0xa0]
+    0x2435519: call   1f26280 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::~basic_string()@plt>
+    0x243551e: mov    rdi,rbx
+    0x2435521: pop    rbx
+    0x2435522: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    */
     throw "TODO: reconstruct 0x2435500";
 }
 // XP2 pending 0x2435530
 c6::requirements::PlotResourceTagMatches::~PlotResourceTagMatches() {
+    /* XP2 assembly
+    0x2435530: push   rbx
+    0x2435531: mov    rbx,rdi
+    0x2435534: call   1e63d30 <GameEffects::Requirements::PlotResourceTagMatches::~PlotResourceTagMatches()@plt>
+    0x2435539: mov    rdi,rbx
+    0x243553c: pop    rbx
+    0x243553d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435530";
 }
 // XP2 pending 0x254a590
 c6::requirements::PlotResourceTagMatches::PlotResourceTagMatches() {
+    /* XP2 assembly
+    0x254a590: push   rbx
+    0x254a591: mov    rbx,rdi
+    0x254a594: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x254a599: mov    rax,QWORD PTR [rip+0x15d2c18]        # 3b1d1b8 <vtable for GameEffects::Requirements::PlotResourceTagMatches+0xced20>
+    0x254a5a0: add    rax,0x10
+    0x254a5a4: mov    QWORD PTR [rbx],rax
+    0x254a5a7: xorps  xmm0,xmm0
+    0x254a5aa: movups XMMWORD PTR [rbx+0xa0],xmm0
+    0x254a5b1: mov    QWORD PTR [rbx+0xb0],0x0
+    0x254a5bc: pop    rbx
+    0x254a5bd: ret
+    */
     throw "TODO: reconstruct 0x254a590";
 }
 // XP2 pending 0x238f690
 void c6::requirements::PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238f690: ret
+    */
     throw "TODO: reconstruct 0x238f690";
 }
 #endif // XP2 scaffold
@@ -1800,14 +3275,55 @@ void c6::requirements::PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo
 // GameEffects::Requirements::PlotResourceTypeMatches
 // XP2 pending 0x238f820
 c6::requirements::PlotResourceTypeMatches::~PlotResourceTypeMatches() {
+    /* XP2 assembly
+    0x238f820: push   r15
+    0x238f822: push   r14
+    0x238f824: push   rbx
+    0x238f825: mov    rbx,rdi
+    0x238f828: mov    rax,QWORD PTR [rip+0x1785651]        # 3b14e80 <vtable for GameEffects::Requirements::PlotResourceTypeMatches+0xe5cb0>
+    0x238f82f: add    rax,0x10
+    0x238f833: mov    QWORD PTR [rbx],rax
+    0x238f836: lea    r14,[rbx+0xb8]
+    0x238f83d: mov    rdi,r14
+    0x238f840: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238f845: mov    rdi,r14
+    0x238f848: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238f84d: lea    rdi,[rbx+0xa0]
+    0x238f854: call   1fb89d0 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x238f859: mov    rdi,rbx
+    0x238f85c: pop    rbx
+    0x238f85d: pop    r14
+    0x238f85f: pop    r15
+    0x238f861: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238f866: mov    r15,rax
+    0x238f869: mov    rdi,r14
+    0x238f86c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238f871: lea    rdi,[rbx+0xa0]
+    0x238f878: call   1fb89d0 <Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x238f87d: mov    rdi,rbx
+    0x238f880: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238f885: mov    rdi,r15
+    0x238f888: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238f820";
 }
 // XP2 pending 0x238f890
 c6::requirements::PlotResourceTypeMatches::~PlotResourceTypeMatches() {
+    /* XP2 assembly
+    0x238f890: push   rbx
+    0x238f891: mov    rbx,rdi
+    0x238f894: call   1f26300 <GameEffects::Requirements::PlotResourceTypeMatches::~PlotResourceTypeMatches()@plt>
+    0x238f899: mov    rdi,rbx
+    0x238f89c: pop    rbx
+    0x238f89d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238f890";
 }
 // XP2 pending 0x238f810
 void c6::requirements::PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238f810: ret
+    */
     throw "TODO: reconstruct 0x238f810";
 }
 #endif // XP2 scaffold
@@ -1816,14 +3332,51 @@ void c6::requirements::PlotResourceTypeMatches::GetTypeInfo(GameEffects::TypeInf
 // GameEffects::Requirements::PlotResourceVisible
 // XP2 pending 0x238fbf0
 c6::requirements::PlotResourceVisible::~PlotResourceVisible() {
+    /* XP2 assembly
+    0x238fbf0: push   r15
+    0x238fbf2: push   r14
+    0x238fbf4: push   rbx
+    0x238fbf5: mov    rbx,rdi
+    0x238fbf8: mov    rax,QWORD PTR [rip+0x17811e1]        # 3b10de0 <vtable for GameEffects::Requirements::PlotResourceVisible+0xe1b30>
+    0x238fbff: add    rax,0x10
+    0x238fc03: mov    QWORD PTR [rbx],rax
+    0x238fc06: lea    r14,[rbx+0xa0]
+    0x238fc0d: mov    rdi,r14
+    0x238fc10: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
+    0x238fc15: mov    rdi,r14
+    0x238fc18: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238fc1d: mov    rdi,rbx
+    0x238fc20: pop    rbx
+    0x238fc21: pop    r14
+    0x238fc23: pop    r15
+    0x238fc25: jmp    1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238fc2a: mov    r15,rax
+    0x238fc2d: mov    rdi,r14
+    0x238fc30: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
+    0x238fc35: mov    rdi,rbx
+    0x238fc38: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x238fc3d: mov    rdi,r15
+    0x238fc40: call   1fcd1f0 <__clang_call_terminate>
+    */
     throw "TODO: reconstruct 0x238fbf0";
 }
 // XP2 pending 0x238fc50
 c6::requirements::PlotResourceVisible::~PlotResourceVisible() {
+    /* XP2 assembly
+    0x238fc50: push   rbx
+    0x238fc51: mov    rbx,rdi
+    0x238fc54: call   1e2bc10 <GameEffects::Requirements::PlotResourceVisible::~PlotResourceVisible()@plt>
+    0x238fc59: mov    rdi,rbx
+    0x238fc5c: pop    rbx
+    0x238fc5d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x238fc50";
 }
 // XP2 pending 0x238fc80
 void c6::requirements::PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238fc80: ret
+    */
     throw "TODO: reconstruct 0x238fc80";
 }
 #endif // XP2 scaffold
@@ -1832,14 +3385,56 @@ void c6::requirements::PlotResourceVisible::GetTypeInfo(GameEffects::TypeInfo & 
 // GameEffects::Requirements::PlotTerrainClassMatches
 // XP2 pending 0x2435550
 c6::requirements::PlotTerrainClassMatches::~PlotTerrainClassMatches() {
+    /* XP2 assembly
+    0x2435550: push   rbx
+    0x2435551: mov    rbx,rdi
+    0x2435554: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435559: mov    rdi,rbx
+    0x243555c: pop    rbx
+    0x243555d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435550";
 }
 // XP2 pending 0x254bdf0
 c6::requirements::PlotTerrainClassMatches::PlotTerrainClassMatches() {
+    /* XP2 assembly
+    0x254bdf0: push   rbx
+    0x254bdf1: mov    rbx,rdi
+    0x254bdf4: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x254bdf9: mov    rax,QWORD PTR [rip+0x15d09f0]        # 3b1c7f0 <vtable for GameEffects::Requirements::PlotTerrainClassMatches+0xce218>
+    0x254be00: add    rax,0x10
+    0x254be04: mov    QWORD PTR [rbx],rax
+    0x254be07: pop    rbx
+    0x254be08: ret
+    */
     throw "TODO: reconstruct 0x254bdf0";
 }
 // XP2 pending 0x238fe20
 void c6::requirements::PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238fe20: push   rbx
+    0x238fe21: mov    rbx,rdi
+    0x238fe24: lea    rsi,[rip+0xb0d3f3]        # 2e9d21e <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7aee>
+    0x238fe2b: call   1e9b9a0 <GameEffects::TypeInfo::CommonName(char const*)@plt>
+    0x238fe30: lea    rsi,[rip+0xb0d3ff]        # 2e9d236 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b06>
+    0x238fe37: mov    rdi,rbx
+    0x238fe3a: call   1e12a20 <GameEffects::TypeInfo::Description(char const*)@plt>
+    0x238fe3f: lea    rsi,[rip+0xbf16f6]        # 2f8153c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd7c>
+    0x238fe46: mov    rdi,rbx
+    0x238fe49: call   1ee16c0 <GameEffects::TypeInfo::Argument(char const*)@plt>
+    0x238fe4e: lea    rsi,[rip+0xb0d43f]        # 2e9d294 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b64>
+    0x238fe55: mov    rdi,rax
+    0x238fe58: call   1e0be80 <GameEffects::TypeInfoArgument::Description(char const*)@plt>
+    0x238fe5d: lea    rsi,[rip+0xb08879]        # 2e986dd <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x2fad>
+    0x238fe64: mov    rdi,rax
+    0x238fe67: call   1f9bcc0 <GameEffects::TypeInfoArgument::ArgumentType(char const*)@plt>
+    0x238fe6c: lea    rsi,[rip+0xb0d43d]        # 2e9d2b0 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x7b80>
+    0x238fe73: mov    rdi,rax
+    0x238fe76: call   1f41a90 <GameEffects::TypeInfoArgument::DatabaseKind(char const*)@plt>
+    0x238fe7b: mov    rdi,rax
+    0x238fe7e: pop    rbx
+    0x238fe7f: jmp    1ea4c90 <GameEffects::TypeInfoArgument::IsRequired()@plt>
+    */
     throw "TODO: reconstruct 0x238fe20";
 }
 #endif // XP2 scaffold
@@ -1848,14 +3443,35 @@ void c6::requirements::PlotTerrainClassMatches::GetTypeInfo(GameEffects::TypeInf
 // GameEffects::Requirements::PlotTerrainTypeMatches
 // XP2 pending 0x2435570
 c6::requirements::PlotTerrainTypeMatches::~PlotTerrainTypeMatches() {
+    /* XP2 assembly
+    0x2435570: push   rbx
+    0x2435571: mov    rbx,rdi
+    0x2435574: call   1fa4eb0 <GameEffects::Requirements::PlotRequirement::~PlotRequirement()@plt>
+    0x2435579: mov    rdi,rbx
+    0x243557c: pop    rbx
+    0x243557d: jmp    1e79f60 <operator delete(void*)@plt>
+    */
     throw "TODO: reconstruct 0x2435570";
 }
 // XP2 pending 0x254c600
 c6::requirements::PlotTerrainTypeMatches::PlotTerrainTypeMatches() {
+    /* XP2 assembly
+    0x254c600: push   rbx
+    0x254c601: mov    rbx,rdi
+    0x254c604: call   1e05bb0 <GameEffects::Requirements::PlotRequirement::PlotRequirement()@plt>
+    0x254c609: mov    rax,QWORD PTR [rip+0x15c8650]        # 3b14c60 <vtable for GameEffects::Requirements::PlotTerrainTypeMatches+0xc6588>
+    0x254c610: add    rax,0x10
+    0x254c614: mov    QWORD PTR [rbx],rax
+    0x254c617: pop    rbx
+    0x254c618: ret
+    */
     throw "TODO: reconstruct 0x254c600";
 }
 // XP2 pending 0x238ffc0
 void c6::requirements::PlotTerrainTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
+    /* XP2 assembly
+    0x238ffc0: ret
+    */
     throw "TODO: reconstruct 0x238ffc0";
 }
 #endif // XP2 scaffold

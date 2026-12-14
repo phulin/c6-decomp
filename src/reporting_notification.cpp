@@ -190,6 +190,11 @@ NotificationTarget Send(const Recipient& to, Type type, const std::string& messa
 // GameCore::Reporting::Notification::Type
 // XP2 pending 0x242b880
 GameCore::Reporting::Notification::Type::Type(uint hType) {
+    /* XP2 assembly
+    0x242b880: mov    DWORD PTR [rdi],esi
+    0x242b882: mov    DWORD PTR [rdi+0x4],0x0
+    0x242b889: ret
+    */
     throw "TODO: reconstruct 0x242b880";
 }
 #endif // XP2 scaffold

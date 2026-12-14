@@ -879,62 +879,202 @@ void CityYields::ClearProjectYields() {
 // GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>
 // XP2 pending 0x2129a60
 c6::YieldIndexList::~IndexList() {
+    /* XP2 assembly
+    0x2129a60: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    */
     throw "TODO: reconstruct 0x2129a60";
 }
 // XP2 pending 0x212cfc0
 c6::YieldIndexList::IndexList(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&) {
+    /* XP2 assembly
+    0x212cfc0: push   r14
+    0x212cfc2: push   rbx
+    0x212cfc3: push   rax
+    0x212cfc4: mov    rbx,rsi
+    0x212cfc7: mov    r14,rdi
+    0x212cfca: call   1e8b000 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
+    0x212cfcf: mov    eax,DWORD PTR [rbx+0x18]
+    0x212cfd2: mov    DWORD PTR [r14+0x18],eax
+    0x212cfd6: add    rsp,0x8
+    0x212cfda: pop    rbx
+    0x212cfdb: pop    r14
+    0x212cfdd: ret
+    */
     throw "TODO: reconstruct 0x212cfc0";
 }
 // XP2 pending 0x2134160
 c6::YieldIndexList::IndexList(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &) {
+    /* XP2 assembly
+    0x2134160: push   r14
+    0x2134162: push   rbx
+    0x2134163: push   rax
+    0x2134164: mov    rbx,rsi
+    0x2134167: mov    r14,rdi
+    0x213416a: call   1eaacc0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x213416f: mov    eax,DWORD PTR [rbx+0x18]
+    0x2134172: mov    DWORD PTR [r14+0x18],eax
+    0x2134176: add    rsp,0x8
+    0x213417a: pop    rbx
+    0x213417b: pop    r14
+    0x213417d: ret
+    */
     throw "TODO: reconstruct 0x2134160";
 }
 // XP2 pending 0x2195310
 GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & c6::YieldIndexList::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &&) {
+    /* XP2 assembly
+    0x2195310: push   r14
+    0x2195312: push   rbx
+    0x2195313: push   rax
+    0x2195314: mov    r14,rsi
+    0x2195317: mov    rbx,rdi
+    0x219531a: call   1e66b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
+    0x219531f: mov    eax,DWORD PTR [r14+0x18]
+    0x2195323: mov    DWORD PTR [rbx+0x18],eax
+    0x2195326: mov    rax,rbx
+    0x2195329: add    rsp,0x8
+    0x219532d: pop    rbx
+    0x219532e: pop    r14
+    0x2195330: ret
+    */
     throw "TODO: reconstruct 0x2195310";
 }
 // XP2 pending 0x28b2d70
 GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> & c6::YieldIndexList::operator=(const GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> &) {
+    /* XP2 assembly
+    0x28b2d70: push   r14
+    0x28b2d72: push   rbx
+    0x28b2d73: push   rax
+    0x28b2d74: mov    r14,rsi
+    0x28b2d77: mov    rbx,rdi
+    0x28b2d7a: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
+    0x28b2d7f: mov    eax,DWORD PTR [r14+0x18]
+    0x28b2d83: mov    DWORD PTR [rbx+0x18],eax
+    0x28b2d86: mov    rax,rbx
+    0x28b2d89: add    rsp,0x8
+    0x28b2d8d: pop    rbx
+    0x28b2d8e: pop    r14
+    0x28b2d90: ret
+    */
     throw "TODO: reconstruct 0x28b2d70";
 }
 // XP2 pending 0x2129a30
 c6::YieldIndexList::IndexList() {
+    /* XP2 assembly
+    0x2129a30: jmp    1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
+    */
     throw "TODO: reconstruct 0x2129a30";
 }
 // XP2 pending 0x2920e40
 c6::YieldIndexList::IndexList(const int & init) {
+    /* XP2 assembly
+    0x2920e40: push   r14
+    0x2920e42: push   rbx
+    0x2920e43: push   rax
+    0x2920e44: mov    r14,rsi
+    0x2920e47: mov    rbx,rdi
+    0x2920e4a: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
+    0x2920e4f: mov    rdi,rbx
+    0x2920e52: mov    rsi,r14
+    0x2920e55: call   1e72790 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Reset(int const&)@plt>
+    0x2920e5a: add    rsp,0x8
+    0x2920e5e: pop    rbx
+    0x2920e5f: pop    r14
+    0x2920e61: ret
+    0x2920e62: mov    r14,rax
+    0x2920e65: mov    rdi,rbx
+    0x2920e68: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
+    0x2920e6d: mov    rdi,r14
+    0x2920e70: call   1f76d40 <_Unwind_Resume@plt>
+    */
     throw "TODO: reconstruct 0x2920e40";
 }
 // XP2 pending 0x2dd8c80
 void c6::YieldIndexList::Initialize(const int & init) {
+    /* XP2 assembly
+    0x2dd8c80: jmp    1e72790 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::Reset(int const&)@plt>
+    */
     throw "TODO: reconstruct 0x2dd8c80";
 }
 // XP2 pending 0x2194fa0
 void c6::YieldIndexList::Reset() {
+    /* XP2 assembly
+    0x2194fa0: jmp    1efe8e0 <std::__1::enable_if<std::is_arithmetic<int>::value||std::is_same<int, FixedPointT<8u> >::value, void>::type GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void>::DoReset<int>()@plt>
+    */
     throw "TODO: reconstruct 0x2194fa0";
 }
 // XP2 pending 0x2194a20
 void c6::YieldIndexList::Reset(const int & value) {
+    /* XP2 assembly
+    0x2194a20: push   r14
+    0x2194a22: push   rbx
+    0x2194a23: push   rax
+    0x2194a24: mov    r14,rsi
+    0x2194a27: mov    rbx,rdi
+    0x2194a2a: mov    eax,DWORD PTR [r14]
+    0x2194a2d: mov    DWORD PTR [rbx+0x18],eax
+    0x2194a30: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
+    0x2194a35: mov    rdi,rax
+    0x2194a38: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
+    0x2194a3d: mov    rdi,rbx
+    0x2194a40: mov    esi,eax
+    0x2194a42: mov    rdx,r14
+    0x2194a45: add    rsp,0x8
+    0x2194a49: pop    rbx
+    0x2194a4a: pop    r14
+    0x2194a4c: jmp    1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
+    */
     throw "TODO: reconstruct 0x2194a20";
 }
 // XP2 pending 0x2194ee0
 const Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & c6::YieldIndexList::get() const {
+    /* XP2 assembly
+    0x2194ee0: mov    rax,rdi
+    0x2194ee3: ret
+    */
     throw "TODO: reconstruct 0x2194ee0";
 }
 // XP2 pending 0x2195040
 Types::Vector<int, Types::LinearAlloc::Default<1, 0> > & c6::YieldIndexList::edit() {
+    /* XP2 assembly
+    0x2195040: mov    rax,rdi
+    0x2195043: ret
+    */
     throw "TODO: reconstruct 0x2195040";
 }
 // XP2 pending 0x289a1a0
 Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator c6::YieldIndexList::begin() {
+    /* XP2 assembly
+    0x289a1a0: jmp    1ee5b30 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
+    */
     throw "TODO: reconstruct 0x289a1a0";
 }
 // XP2 pending 0x289a1b0
 Types::Vector<int, Types::LinearAlloc::Default<1, 0> >::iterator c6::YieldIndexList::end() {
+    /* XP2 assembly
+    0x289a1b0: jmp    1f0e410 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
+    */
     throw "TODO: reconstruct 0x289a1b0";
 }
 // XP2 pending 0x2195000
 std::__1::enable_if_t<std::is_arithmetic<int>::value || std::is_same<int, FixedPoint>::value, void> c6::YieldIndexList::DoReset<int>() {
+    /* XP2 assembly
+    0x2195000: push   rbx
+    0x2195001: sub    rsp,0x10
+    0x2195005: mov    rbx,rdi
+    0x2195008: mov    DWORD PTR [rbx+0x18],0x0
+    0x219500f: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
+    0x2195014: mov    rdi,rax
+    0x2195017: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
+    0x219501c: mov    DWORD PTR [rsp+0xc],0x0
+    0x2195024: lea    rdx,[rsp+0xc]
+    0x2195029: mov    rdi,rbx
+    0x219502c: mov    esi,eax
+    0x219502e: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
+    0x2195033: add    rsp,0x10
+    0x2195037: pop    rbx
+    0x2195038: ret
+    */
     throw "TODO: reconstruct 0x2195000";
 }
 #endif // XP2 scaffold
