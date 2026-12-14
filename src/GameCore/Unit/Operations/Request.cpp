@@ -1,110 +1,37 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 
+#include "GameCore/Unit/Operations/SkipTurn.hpp"
+
 namespace GameCore::Unit::Operations {
 
-// XP2 pending 0x213c5b0
-Request::Request(GameCore::UnitOperationTypes eOperation) {
-    /* XP2 assembly
-    0x213c5b0: push   rbx
-    0x213c5b1: mov    rbx,rdi
-    0x213c5b4: call   1ef2aa0 <GameCore::Unit::Operations::Operation::Operation(GameCore::UnitOperationTypes)@plt>
-    0x213c5b9: mov    WORD PTR [rbx+0x1c],0x0
-    0x213c5bf: pop    rbx
-    0x213c5c0: ret
-    */
-    xp2::unimplemented(0x213c5b0);
+Request::Request(const Simulation::SkipTurn::Request& order)
+    : Operation(UnitOperationTypes{order.runtime_id}), bAppend(order.append), bFromUser(order.from_user) {
+    eDirective = UnitOperationDirective{order.directive};
+    pkParameters = order.parameters;
+    iFlags = order.flags;
 }
 
-// XP2 pending 0x213cad0
-Request::Request() {
-    /* XP2 assembly
-    0x213cad0: push   rbx
-    0x213cad1: mov    rbx,rdi
-    0x213cad4: call   1e99980 <GameCore::Unit::Operations::Operation::Operation()@plt>
-    0x213cad9: mov    WORD PTR [rbx+0x1c],0x0
-    0x213cadf: pop    rbx
-    0x213cae0: ret
-    */
-    xp2::unimplemented(0x213cad0);
+Simulation::SkipTurn::Request Request::queueRequest() const {
+    return {{int(eOperation), int(eDirective), pkParameters, iFlags}, bAppend, bFromUser};
 }
 
-// XP2 pending 0x213d620
-GameCore::Unit::Operations::Request & Request::operator=(const GameCore::Unit::Operations::Request &) {
-    /* XP2 assembly
-    0x213d620: push   r14
-    0x213d622: push   rbx
-    0x213d623: push   rax
-    0x213d624: mov    r14,rsi
-    0x213d627: mov    rbx,rdi
-    0x213d62a: call   1f153d0 <GameCore::Unit::Operations::Operation::operator=(GameCore::Unit::Operations::Operation const&)@plt>
-    0x213d62f: movzx  eax,WORD PTR [r14+0x1c]
-    0x213d634: mov    WORD PTR [rbx+0x1c],ax
-    0x213d638: mov    rax,rbx
-    0x213d63b: add    rsp,0x8
-    0x213d63f: pop    rbx
-    0x213d640: pop    r14
-    0x213d642: ret
-    */
-    xp2::unimplemented(0x213d620);
-}
+// Linux XP2 RVA 0x213c5b0
+Request::Request(GameCore::UnitOperationTypes eOperation) : Operation(eOperation) {}
 
-// XP2 pending 0x2140330
-Request::Request(GameCore::Unit::Operations::Request &&) {
-    /* XP2 assembly
-    0x2140330: push   r14
-    0x2140332: push   rbx
-    0x2140333: push   rax
-    0x2140334: mov    rbx,rsi
-    0x2140337: mov    r14,rdi
-    0x214033a: call   1e5a990 <GameCore::Unit::Operations::Operation::Operation(GameCore::Unit::Operations::Operation&&)@plt>
-    0x214033f: movzx  eax,WORD PTR [rbx+0x1c]
-    0x2140343: mov    WORD PTR [r14+0x1c],ax
-    0x2140348: add    rsp,0x8
-    0x214034c: pop    rbx
-    0x214034d: pop    r14
-    0x214034f: ret
-    */
-    xp2::unimplemented(0x2140330);
-}
+// Linux XP2 RVA 0x213cad0
+Request::Request() = default;
 
-// XP2 pending 0x21403d0
-Request::Request(const GameCore::Unit::Operations::Request &) {
-    /* XP2 assembly
-    0x21403d0: push   r14
-    0x21403d2: push   rbx
-    0x21403d3: push   rax
-    0x21403d4: mov    rbx,rsi
-    0x21403d7: mov    r14,rdi
-    0x21403da: call   1eb11e0 <GameCore::Unit::Operations::Operation::Operation(GameCore::Unit::Operations::Operation const&)@plt>
-    0x21403df: movzx  eax,WORD PTR [rbx+0x1c]
-    0x21403e3: mov    WORD PTR [r14+0x1c],ax
-    0x21403e8: add    rsp,0x8
-    0x21403ec: pop    rbx
-    0x21403ed: pop    r14
-    0x21403ef: ret
-    */
-    xp2::unimplemented(0x21403d0);
-}
+// Linux XP2 RVA 0x213d620
+GameCore::Unit::Operations::Request & Request::operator=(const GameCore::Unit::Operations::Request &) = default;
 
-// XP2 pending 0x21a3a30
-GameCore::Unit::Operations::Request & Request::operator=(GameCore::Unit::Operations::Request &&) {
-    /* XP2 assembly
-    0x21a3a30: push   r14
-    0x21a3a32: push   rbx
-    0x21a3a33: push   rax
-    0x21a3a34: mov    r14,rsi
-    0x21a3a37: mov    rbx,rdi
-    0x21a3a3a: call   1e5a040 <GameCore::Unit::Operations::Operation::operator=(GameCore::Unit::Operations::Operation&&)@plt>
-    0x21a3a3f: movzx  eax,WORD PTR [r14+0x1c]
-    0x21a3a44: mov    WORD PTR [rbx+0x1c],ax
-    0x21a3a48: mov    rax,rbx
-    0x21a3a4b: add    rsp,0x8
-    0x21a3a4f: pop    rbx
-    0x21a3a50: pop    r14
-    0x21a3a52: ret
-    */
-    xp2::unimplemented(0x21a3a30);
-}
+// Linux XP2 RVA 0x2140330
+Request::Request(GameCore::Unit::Operations::Request &&) = default;
+
+// Linux XP2 RVA 0x21403d0
+Request::Request(const GameCore::Unit::Operations::Request &) = default;
+
+// Linux XP2 RVA 0x21a3a30
+GameCore::Unit::Operations::Request & Request::operator=(GameCore::Unit::Operations::Request &&) = default;
 
 // XP2 pending 0x2d28d10
 AutoVariableString Request::toString() const {

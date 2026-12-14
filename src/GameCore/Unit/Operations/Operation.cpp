@@ -2,146 +2,26 @@
 
 namespace GameCore::Unit::Operations {
 
-// XP2 pending 0x213cac0
-Operation::~Operation() {
-    /* XP2 assembly
-    0x213cac0: add    rdi,0x8
-    0x213cac4: jmp    1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    */
-    xp2::unimplemented(0x213cac0);
-}
+// Linux XP2 RVA 0x213cac0
+Operation::~Operation() = default;
 
-// XP2 pending 0x213d4a0
-Operation::Operation(GameCore::UnitOperationTypes eOperation) {
-    /* XP2 assembly
-    0x213d4a0: mov    DWORD PTR [rdi],esi
-    0x213d4a2: mov    DWORD PTR [rdi+0x4],0xffffffff
-    0x213d4a9: xorps  xmm0,xmm0
-    0x213d4ac: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x213d4b0: mov    DWORD PTR [rdi+0x18],0x0
-    0x213d4b7: ret
-    */
-    xp2::unimplemented(0x213d4a0);
-}
+// Linux XP2 RVA 0x213d4a0
+Operation::Operation(GameCore::UnitOperationTypes eOperation) : eOperation(eOperation) {}
 
-// XP2 pending 0x213d650
-GameCore::Unit::Operations::Operation & Operation::operator=(const GameCore::Unit::Operations::Operation &) {
-    /* XP2 assembly
-    0x213d650: push   r14
-    0x213d652: push   rbx
-    0x213d653: sub    rsp,0x18
-    0x213d657: mov    r14,rsi
-    0x213d65a: mov    rbx,rdi
-    0x213d65d: mov    rax,QWORD PTR [r14]
-    0x213d660: mov    QWORD PTR [rbx],rax
-    0x213d663: mov    rax,QWORD PTR [r14+0x8]
-    0x213d667: mov    QWORD PTR [rsp+0x8],rax
-    0x213d66c: mov    rcx,QWORD PTR [r14+0x10]
-    0x213d670: mov    QWORD PTR [rsp+0x10],rcx
-    0x213d675: test   rcx,rcx
-    0x213d678: je     213d683
-    0x213d67a: lock add QWORD PTR [rcx+0x8],0x1
-    0x213d683: mov    rcx,QWORD PTR [rbx+0x8]
-    0x213d687: mov    QWORD PTR [rsp+0x8],rcx
-    0x213d68c: mov    QWORD PTR [rbx+0x8],rax
-    0x213d690: mov    rax,QWORD PTR [rsp+0x10]
-    0x213d695: mov    rcx,QWORD PTR [rbx+0x10]
-    0x213d699: mov    QWORD PTR [rsp+0x10],rcx
-    0x213d69e: mov    QWORD PTR [rbx+0x10],rax
-    0x213d6a2: lea    rdi,[rsp+0x8]
-    0x213d6a7: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    0x213d6ac: mov    eax,DWORD PTR [r14+0x18]
-    0x213d6b0: mov    DWORD PTR [rbx+0x18],eax
-    0x213d6b3: mov    rax,rbx
-    0x213d6b6: add    rsp,0x18
-    0x213d6ba: pop    rbx
-    0x213d6bb: pop    r14
-    0x213d6bd: ret
-    */
-    xp2::unimplemented(0x213d650);
-}
+// Linux XP2 RVA 0x213d650
+GameCore::Unit::Operations::Operation & Operation::operator=(const GameCore::Unit::Operations::Operation &) = default;
 
-// XP2 pending 0x213d6c0
-Operation::Operation() {
-    /* XP2 assembly
-    0x213d6c0: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x213d6c7: xorps  xmm0,xmm0
-    0x213d6ca: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x213d6ce: mov    DWORD PTR [rdi+0x18],0x0
-    0x213d6d5: ret
-    */
-    xp2::unimplemented(0x213d6c0);
-}
+// Linux XP2 RVA 0x213d6c0
+Operation::Operation() = default;
 
-// XP2 pending 0x2140380
-Operation::Operation(GameCore::Unit::Operations::Operation &&) {
-    /* XP2 assembly
-    0x2140380: mov    rax,QWORD PTR [rsi]
-    0x2140383: mov    QWORD PTR [rdi],rax
-    0x2140386: mov    rax,QWORD PTR [rsi+0x8]
-    0x214038a: mov    QWORD PTR [rdi+0x8],rax
-    0x214038e: mov    rax,QWORD PTR [rsi+0x10]
-    0x2140392: mov    QWORD PTR [rdi+0x10],rax
-    0x2140396: xorps  xmm0,xmm0
-    0x2140399: movups XMMWORD PTR [rsi+0x8],xmm0
-    0x214039d: mov    eax,DWORD PTR [rsi+0x18]
-    0x21403a0: mov    DWORD PTR [rdi+0x18],eax
-    0x21403a3: ret
-    */
-    xp2::unimplemented(0x2140380);
-}
+// Linux XP2 RVA 0x2140380
+Operation::Operation(GameCore::Unit::Operations::Operation &&) = default;
 
-// XP2 pending 0x2140420
-Operation::Operation(const GameCore::Unit::Operations::Operation &) {
-    /* XP2 assembly
-    0x2140420: mov    rax,QWORD PTR [rsi]
-    0x2140423: mov    QWORD PTR [rdi],rax
-    0x2140426: mov    rax,QWORD PTR [rsi+0x8]
-    0x214042a: mov    QWORD PTR [rdi+0x8],rax
-    0x214042e: mov    rax,QWORD PTR [rsi+0x10]
-    0x2140432: mov    QWORD PTR [rdi+0x10],rax
-    0x2140436: test   rax,rax
-    0x2140439: je     2140444
-    0x214043b: lock add QWORD PTR [rax+0x8],0x1
-    0x2140444: mov    eax,DWORD PTR [rsi+0x18]
-    0x2140447: mov    DWORD PTR [rdi+0x18],eax
-    0x214044a: ret
-    */
-    xp2::unimplemented(0x2140420);
-}
+// Linux XP2 RVA 0x2140420
+Operation::Operation(const GameCore::Unit::Operations::Operation &) = default;
 
-// XP2 pending 0x21a3f30
-GameCore::Unit::Operations::Operation & Operation::operator=(GameCore::Unit::Operations::Operation &&) {
-    /* XP2 assembly
-    0x21a3f30: push   r14
-    0x21a3f32: push   rbx
-    0x21a3f33: sub    rsp,0x18
-    0x21a3f37: mov    r14,rsi
-    0x21a3f3a: mov    rbx,rdi
-    0x21a3f3d: mov    rax,QWORD PTR [r14]
-    0x21a3f40: mov    QWORD PTR [rbx],rax
-    0x21a3f43: mov    rax,QWORD PTR [r14+0x8]
-    0x21a3f47: mov    rcx,QWORD PTR [r14+0x10]
-    0x21a3f4b: xorps  xmm0,xmm0
-    0x21a3f4e: movups XMMWORD PTR [r14+0x8],xmm0
-    0x21a3f53: mov    rdx,QWORD PTR [rbx+0x8]
-    0x21a3f57: mov    QWORD PTR [rsp+0x8],rdx
-    0x21a3f5c: mov    QWORD PTR [rbx+0x8],rax
-    0x21a3f60: mov    rax,QWORD PTR [rbx+0x10]
-    0x21a3f64: mov    QWORD PTR [rsp+0x10],rax
-    0x21a3f69: mov    QWORD PTR [rbx+0x10],rcx
-    0x21a3f6d: lea    rdi,[rsp+0x8]
-    0x21a3f72: call   1f424d0 <std::__1::shared_ptr<GameCore::SharedParameters::Instance>::~shared_ptr()@plt>
-    0x21a3f77: mov    eax,DWORD PTR [r14+0x18]
-    0x21a3f7b: mov    DWORD PTR [rbx+0x18],eax
-    0x21a3f7e: mov    rax,rbx
-    0x21a3f81: add    rsp,0x18
-    0x21a3f85: pop    rbx
-    0x21a3f86: pop    r14
-    0x21a3f88: ret
-    */
-    xp2::unimplemented(0x21a3f30);
-}
+// Linux XP2 RVA 0x21a3f30
+GameCore::Unit::Operations::Operation & Operation::operator=(GameCore::Unit::Operations::Operation &&) = default;
 
 // XP2 pending 0x2da6890
 AutoVariableString Operation::toString() const {

@@ -4,6 +4,9 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -128,7 +131,7 @@ struct MovementOrders {
     TurnUnit turn;
     UnitStart start;
     RestRepair::Rules rest{start, {}};
-    UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}}};
+    UnitOperations::Definitions rows{{{0x7fa205d1}, {ops::move_to_hash}, {Fortify::fortify_hash}, {ops::skip_hash}}};
     UnitOperations::Registry registry{rows};
 
     MovementOrders(Fixture& f, Actor& a, GameCore::Rules::Players::Shared::Instance& rules,
@@ -537,6 +540,189 @@ void decodeUnits() {
     check(update() == BT_SUCCESS && b.unit.GetAiController() == 19 && control.findUnit(b.unit.id) &&
           control.findUnit(b.unit.id)->controller == 19,
           "newly controlled singleton visible to subsequent decisions");
+}
+
+void homelandMoves() {
+    namespace AI = GameCore::AI;
+    namespace Orders = GameCore::Unit::Operations;
+    using Priority = AI::Control::ControlPriority;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.processor.players[0].valid = true;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0};
+    CityTransfer::Roster roster{owner};
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Control::Manager control;
+    player.ai_control = &control;
+    AI::Targets targets;
+    player.external_targets = &targets;
+    AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    auto& cells = influence.bindMap(f.map);
+    cells.resize(f.map.GetPlotCount());
+    auto a = f.add(0);
+    auto& unit = a.unit;
+    const auto id = unit.GetID();
+    const auto origin = unit.GetLocation();
+    const auto destination = f.neighbor(0)->location;
+    auto& group = a.operations.formation->formation;
+    GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    MovementOrders orders{f, a, rules, influence};
+    control.trackUpgrade(unit);
+    auto& slot = f.config.slots[0];
+
+    GameCore::Definition::AllowedMoveCollection moves;
+    for (auto name : {"Heal", "Move to Safety", "End Turn", "Explore Land"}) {
+        auto row = std::make_unique<GameCore::Definition::AllowedMove>();
+        row->SetAllowedMoveType(name);
+        row->SetCollectionIndex(moves.GetCount());
+        moves.push_back(std::move(row));
+    }
+    AI::Homeland homeland;
+    auto bind = [&](int safety, int end) {
+        homeland.bindTurn(player, 27, moves, std::array{5, safety, end, -1});
+    };
+    bind(5, 1);
+    const auto& list = homeland.priorities();
+    check(list.end() - list.begin() == 4 && list.begin()[0].GetType() == AI::MoveType{2} &&
+          list.begin()[1].GetType() == AI::MoveType{0} && list.begin()[2].GetType() == AI::MoveType{1} &&
+          list.begin()[3].GetType() == AI::MoveType{-1}, "stable priorities followed by disabled moves");
+    const auto run = [&] { return homeland.DoTurn(Priority{0}); };
+    slot.level = Religion::minor_level;
+    check(run() && unit.GetAiController() == UINT32_MAX, "human control left alone");
+    slot.status = 1;
+    slot.level = Initialization::major;
+    check(run() && unit.GetAiController() == UINT32_MAX, "major orders remain external");
+    slot.level = Religion::minor_level;
+    homeland.DoTurnActivate(Priority{0}, true);
+    check(homeland.DoTurn(Priority{3}) && unit.GetAiController() == UINT32_MAX, "unmatched priority");
+    f.grants.types[0].trader = true;
+    check(run() && homeland.remainingUnits().empty(), "trader not recruited");
+    f.grants.types[0].trader = false;
+    f.grants.types[0].spy = true;
+    check(run() && homeland.remainingUnits().empty(), "spy not recruited");
+    f.grants.types[0].spy = false;
+    unit.operations.delayed_death = true;
+    check(run() && homeland.remainingUnits().empty(), "delayed death not recruited");
+    unit.operations.delayed_death = false;
+
+    bind(0, -1);
+    auto& danger = cells.at(f.p->index);
+    danger = 100;
+    unit.health.damage = 25;
+    check(run() && !unit.HasProcessedTurn() && unit.GetAiController() == 27 &&
+          homeland.remainingUnits() == GameCore::IdList{id}, "city-state without a safe plot leaves unit available");
+    auto inserted = [&] {
+        std::vector<int> result;
+        for (const auto& [key, event] : f.events)
+            if (key == id && event.type == ops::EventType::inserted) result.push_back(*event.first);
+        return result;
+    };
+    slot.level = Initialization::barbarian;
+    unit.health.damage = 0;
+    check(run() && !unit.HasProcessedTurn(), "healthy barbarian ignores danger");
+    unit.health.damage = 24;
+    check(run() && !unit.HasProcessedTurn(), "damaged land unit below quarter threshold");
+    unit.health.damage = 25;
+    danger = 0;
+    check(run() && !unit.HasProcessedTurn(), "zero influence prevents retreat");
+    danger = 1;
+    check(run() && unit.HasProcessedTurn() && homeland.remainingUnits().empty() &&
+          inserted() == std::vector<int>{2}, "quarter damage triggers barbarian fortification");
+    homeland.DoTurnEnd(Priority{0});
+    check(unit.GetAiController() == UINT32_MAX && control.findUnit(id)->controller == UINT32_MAX,
+          "end turn releases both controller views");
+
+    slot.level = Religion::minor_level;
+    roster.manager.SetProcessedTurn(id, false);
+    bind(2, 1);
+    f.contexts.at(id).disabled = true;
+    check(run() && unit.HasProcessedTurn() && homeland.remainingUnits().empty() &&
+          inserted() == std::vector<int>{2, 3} && a.operations.unit.activity != ops::hold,
+          "rejected skip still marks complete and removes the ID before safety");
+    f.contexts.at(id).disabled = false;
+    check(run() && inserted().size() == 2, "already processed unit not issued a second order");
+    roster.manager.SetProcessedTurn(id, false);
+    check(run() && unit.HasProcessedTurn() && a.operations.unit.activity == ops::hold &&
+          inserted() == std::vector<int>{2, 3, 3}, "end turn submits the live skip request");
+
+    roster.manager.SetProcessedTurn(id, false);
+    a.operations.unit.activity = ops::awake;
+    unit.health.damage = 0;
+    bind(0, -1);
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    std::vector<GameCore::Map::Plot::Instance> views;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    views.reserve(plots.size());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        views.emplace_back(terrain, *f.map.GetPlot(i));
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::Game::Fallout::Manager fallout{f.map};
+    fallout.plots.resize(plots.size());
+    influence.bindMovement(views, fallout);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 1);
+    unit.SetAiPlanner(&planner);
+    planner.AddReachablePosition(destination, origin, 1, {256}, false);
+    danger = 35;
+    check(run() && !unit.HasProcessedTurn(), "danger equal to combat plus fifteen leaves the unit available");
+    danger = 36;
+    bind(0, 1);
+    unit.operations.timer = 1;
+    check(run() && unit.HasProcessedTurn() && unit.GetLocation() == origin &&
+          inserted() == std::vector<int>{2, 3, 3, 1} && unit.operations.queue.size() == 1 &&
+          unit.operations.queue.front().parameters && unit.operations.queue.front().parameters->target == destination,
+          "busy queue owns movement after the order batch is cleared, suppressing later skip");
+    std::weak_ptr<ops::Parameters> pending = unit.operations.queue.front().parameters;
+    unit.operations.timer = 0;
+    a.operations.Activate();
+    check(unit.GetLocation() == destination && group.location == destination && pending.expired() &&
+          f.grants.occupants.GetUnitCount(origin, 0) == 0 && f.grants.occupants.GetUnitCount(destination, 0) == 1 &&
+          !f.gameplay.calls, "resumed move updates placement and releases its target without RNG");
+    unit.SetAiPlanner(nullptr);
+
+    // Copy and relocate both requests before their original owners go away.
+    std::weak_ptr<ops::Parameters> movement;
+    std::weak_ptr<UnitCommands::Parameters> command;
+    {
+        AI::HomelandUnit saved;
+        {
+            AI::HomelandUnit initial;
+            auto move = Orders::MoveTo::MakeRequest(a.operations.context, destination.x, destination.y, 7);
+            move.append = move.from_user = true;
+            movement = move.parameters;
+            Orders::Request retained;
+            retained = Orders::Request{move};
+            initial.SetUnitOrder(retained);
+            GameCore::Unit::Commands::Request join;
+            GameCore::Unit::Commands::EnterFormation::MakeRequests(f.commands, 0, id, join);
+            command = join.parameters;
+            initial.SetUnitCommand(join);
+            auto copy = initial;
+            auto moved = std::move(copy);
+            saved.SetUnitCommand(moved.GetUnitCommand());
+            saved.SetUnitOrder(moved.GetUnitOrder());
+        }
+        auto queue = saved.GetUnitOrder().queueRequest();
+        check(queue.parameters && queue.parameters == movement.lock() && queue.parameters->target == destination &&
+              queue.append && queue.from_user && queue.flags == 7 && !command.expired() &&
+              command.lock() == saved.GetUnitCommand().parameters, "orders own both deferred payloads");
+    }
+    check(movement.expired() && command.expired(), "last order releases both payloads");
 }
 
 void formationNode() {
@@ -966,6 +1152,7 @@ int main() {
     moveUnitNode();
     protectUnitNode();
     decodeUnits();
+    homelandMoves();
     formationNode();
     factories();
     requests();

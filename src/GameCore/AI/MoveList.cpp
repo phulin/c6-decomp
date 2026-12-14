@@ -2,23 +2,11 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x213c980
-MoveList::const_iterator MoveList::begin() const {
-    /* XP2 assembly
-    0x213c980: add    rdi,0x18
-    0x213c984: jmp    1ea7b40 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    */
-    xp2::unimplemented(0x213c980);
-}
+// Linux XP2 RVA 0x213c980
+MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
 
-// XP2 pending 0x213c990
-MoveList::const_iterator MoveList::end() const {
-    /* XP2 assembly
-    0x213c990: add    rdi,0x18
-    0x213c994: jmp    1edcb20 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    */
-    xp2::unimplemented(0x213c990);
-}
+// Linux XP2 RVA 0x213c990
+MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
 
 // XP2 pending 0x213f8f0
 GameCore::AI::MoveList & MoveList::operator=(const GameCore::AI::MoveList &) {
@@ -108,49 +96,11 @@ AutoVariableString MoveList::toString() const {
     xp2::unimplemented(0x215a530);
 }
 
-// XP2 pending 0x215a610
-MoveList::MoveList() {
-    /* XP2 assembly
-    0x215a610: push   r14
-    0x215a612: push   rbx
-    0x215a613: push   rax
-    0x215a614: mov    rbx,rdi
-    0x215a617: call   1eba1b0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x215a61c: lea    rdi,[rbx+0x18]
-    0x215a620: call   1ecd680 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x215a625: add    rsp,0x8
-    0x215a629: pop    rbx
-    0x215a62a: pop    r14
-    0x215a62c: ret
-    0x215a62d: mov    r14,rax
-    0x215a630: mov    rdi,rbx
-    0x215a633: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x215a638: mov    rdi,r14
-    0x215a63b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x215a610);
-}
+// Linux XP2 RVA 0x215a610
+MoveList::MoveList() = default;
 
-// XP2 pending 0x215a640
-MoveList::~MoveList() {
-    /* XP2 assembly
-    0x215a640: push   r14
-    0x215a642: push   rbx
-    0x215a643: push   rax
-    0x215a644: mov    r14,rdi
-    0x215a647: lea    rbx,[r14+0x18]
-    0x215a64b: mov    rdi,rbx
-    0x215a64e: call   1e0d350 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x215a653: mov    rdi,rbx
-    0x215a656: call   1eb7bf0 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x215a65b: mov    rdi,r14
-    0x215a65e: add    rsp,0x8
-    0x215a662: pop    rbx
-    0x215a663: pop    r14
-    0x215a665: jmp    1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x215a640);
-}
+// Linux XP2 RVA 0x215a640
+MoveList::~MoveList() { m_moves.clear(); }
 
 // XP2 pending 0x215a670
 void MoveList::Initialize(const char * leaderName, GameCore::CivilizationTypes civ, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty) {
@@ -240,96 +190,16 @@ void MoveList::Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType l
     xp2::unimplemented(0x215a6f0);
 }
 
-// XP2 pending 0x215a750
+// Linux XP2 RVA 0x215a750
 void MoveList::Update() {
-    /* XP2 assembly
-    0x215a750: push   rbp
-    0x215a751: push   r15
-    0x215a753: push   r14
-    0x215a755: push   r12
-    0x215a757: push   rbx
-    0x215a758: sub    rsp,0x10
-    0x215a75c: mov    r15,rdi
-    0x215a75f: lea    r14,[r15+0x18]
-    0x215a763: mov    rdi,r14
-    0x215a766: call   1e0d350 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x215a76b: mov    rdi,r15
-    0x215a76e: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x215a773: mov    esi,eax
-    0x215a775: mov    rdi,r14
-    0x215a778: call   1eeb7a0 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::resize(unsigned long)@plt>
-    0x215a77d: mov    rdi,r15
-    0x215a780: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x215a785: test   eax,eax
-    0x215a787: je     215a7db
-    0x215a789: xor    ebx,ebx
-    0x215a78b: nop    DWORD PTR [rax+rax*1+0x0]
-    0x215a790: mov    rdi,r15
-    0x215a793: mov    rsi,rbx
-    0x215a796: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x215a79b: cmp    DWORD PTR [rax],0x0
-    0x215a79e: js     215a7c8
-    0x215a7a0: mov    rdi,r15
-    0x215a7a3: mov    rsi,rbx
-    0x215a7a6: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x215a7ab: mov    ebp,DWORD PTR [rax]
-    0x215a7ad: mov    rdi,r14
-    0x215a7b0: mov    rsi,rbx
-    0x215a7b3: call   1f68510 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x215a7b8: mov    DWORD PTR [rax+0x4],ebp
-    0x215a7bb: mov    rdi,r14
-    0x215a7be: mov    rsi,rbx
-    0x215a7c1: call   1f68510 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x215a7c6: mov    DWORD PTR [rax],ebx
-    0x215a7c8: add    rbx,0x1
-    0x215a7cc: mov    rdi,r15
-    0x215a7cf: call   1e25c70 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x215a7d4: mov    eax,eax
-    0x215a7d6: cmp    rbx,rax
-    0x215a7d9: jb     215a790
-    0x215a7db: mov    rdi,r15
-    0x215a7de: call   1dff900 <GameCore::AI::MoveList::begin()@plt>
-    0x215a7e3: mov    r14,rax
-    0x215a7e6: mov    rdi,r15
-    0x215a7e9: call   1e49980 <GameCore::AI::MoveList::end()@plt>
-    0x215a7ee: mov    r15,rax
-    0x215a7f1: sub    rax,r14
-    0x215a7f4: mov    rbx,rax
-    0x215a7f7: sar    rbx,0x3
-    0x215a7fb: xor    r12d,r12d
-    0x215a7fe: mov    r9d,0x0
-    0x215a804: cmp    rax,0x401
-    0x215a80a: jl     215a81a
-    0x215a80c: mov    rdi,rbx
-    0x215a80f: call   1f9d6b0 <std::__1::pair<GameCore::AI::Move*, long> std::__1::get_temporary_buffer<GameCore::AI::Move>(long)@plt>
-    0x215a814: mov    r12,rax
-    0x215a817: mov    r9,rdx
-    0x215a81a: lea    rdx,[rsp+0x8]
-    0x215a81f: mov    rdi,r14
-    0x215a822: mov    rsi,r15
-    0x215a825: mov    rcx,rbx
-    0x215a828: mov    r8,r12
-    0x215a82b: call   1ea5bf0 <void std::__1::__stable_sort<std::__1::__less<GameCore::AI::Move, GameCore::AI::Move>&, GameCore::AI::Move*>(GameCore::AI::Move*, GameCore::AI::Move*, std::__1::__less<GameCore::AI::Move, GameCore::AI::Move>&, std::__1::iterator_traits<GameCore::AI::Move*>::difference_type, std::__1::iterator_traits<GameCore::AI::Move*>::value_type*, long)@plt>
-    0x215a830: test   r12,r12
-    0x215a833: je     215a83d
-    0x215a835: mov    rdi,r12
-    0x215a838: call   1e79f60 <operator delete(void*)@plt>
-    0x215a83d: add    rsp,0x10
-    0x215a841: pop    rbx
-    0x215a842: pop    r12
-    0x215a844: pop    r14
-    0x215a846: pop    r15
-    0x215a848: pop    rbp
-    0x215a849: ret
-    0x215a84a: mov    rbx,rax
-    0x215a84d: test   r12,r12
-    0x215a850: je     215a85a
-    0x215a852: mov    rdi,r12
-    0x215a855: call   1e79f60 <operator delete(void*)@plt>
-    0x215a85a: mov    rdi,rbx
-    0x215a85d: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x215a750);
+    m_moves.clear();
+    m_moves.resize(m_baseMoves.size());
+    for (unsigned i = 0; i < m_baseMoves.size(); ++i) {
+        if (m_baseMoves[i] < 0) continue;
+        m_moves[i].m_priority = m_baseMoves[i];
+        m_moves[i].m_move = static_cast<MoveType>(i);
+    }
+    if (m_moves.size() > 1) std::stable_sort(begin(), end());
 }
 
 // XP2 pending 0x215a870
@@ -340,22 +210,10 @@ void MoveList::Init(int numFlavors) {
     xp2::unimplemented(0x215a870);
 }
 
-// XP2 pending 0x215aab0
-MoveList::iterator MoveList::begin() {
-    /* XP2 assembly
-    0x215aab0: add    rdi,0x18
-    0x215aab4: jmp    1ed9000 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    */
-    xp2::unimplemented(0x215aab0);
-}
+// Linux XP2 RVA 0x215aab0
+MoveList::iterator MoveList::begin() { return m_moves.begin(); }
 
-// XP2 pending 0x215aac0
-MoveList::iterator MoveList::end() {
-    /* XP2 assembly
-    0x215aac0: add    rdi,0x18
-    0x215aac4: jmp    1e34540 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    */
-    xp2::unimplemented(0x215aac0);
-}
+// Linux XP2 RVA 0x215aac0
+MoveList::iterator MoveList::end() { return m_moves.end(); }
 
 } // namespace GameCore::AI

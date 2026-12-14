@@ -9,7 +9,32 @@
 #include "GameCore/AI/HomelandAiControlCallbacks.hpp"
 #include "GameCore/AI/HomelandUnit.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include <span>
 #include <vector>
+
+namespace Simulation {
+// The host may run several independent catalogs. Keep each set of resolved indices by value.
+struct HomelandMoves {
+    using MoveType = GameCore::AI::MoveType;
+    MoveType attackCivilians{-1};
+    MoveType explore{-1};
+    MoveType endTurn{-1};
+    MoveType firstTurnSettler{-1};
+    MoveType greatPerson{-1};
+    MoveType gatherGoodyHut{-1};
+    MoveType missionaries{-1};
+    MoveType plunderTrader{-1};
+    MoveType promoteUnit{-1};
+    MoveType religiousCombat{-1};
+    MoveType religiousHeal{-1};
+    MoveType rockband{-1};
+    MoveType toSafety{-1};
+    MoveType foundNationalPark{-1};
+    MoveType wander{-1};
+    MoveType attackSupportFormation{-1};
+    MoveType builderOutsideRing{-1};
+};
+} // namespace Simulation
 
 namespace GameCore::AI {
 
@@ -20,9 +45,12 @@ class Homeland {
     // XP2 declaration 0x2134910
     void Read(Serialization::IStream & stream);
 public:
-    // XP2 declaration 0x2134c00
     Homeland();
-    // XP2 declaration 0x2134ea0
+    // Bind the existing controller and the result of the leader move query.
+    void bindTurn(Player::Instance& player, unsigned controller, const Definition::AllowedMoveCollection& definitions,
+                  std::span<const int> priorities);
+    const MoveList& priorities() const { return m_prioritizedMoves.m_value; }
+    const IdList& remainingUnits() const { return m_CurrentTurnUnits; }
     ~Homeland();
     // XP2 declaration 0x2134f20
     bool Initialize(GameCore::Player::Instance * pPlayer);
@@ -30,11 +58,8 @@ private:
     // XP2 declaration 0x21351c0
     void InitArchive();
 public:
-    // XP2 declaration 0x2135230
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x2135330
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
-    // XP2 declaration 0x2135390
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
     // XP2 declaration 0x2135460
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -43,17 +68,13 @@ public:
     // XP2 declaration 0x21354d0
     void Uninitialize();
 private:
-    // XP2 declaration 0x21355a0
     void EstablishPriorities();
-    // XP2 declaration 0x21355c0
     void RecruitUnits();
-    // XP2 declaration 0x2135640
     void AssignMoves();
     // XP2 declaration 0x21358a0
     void PlotUnescortedCivilianAttackMoves();
     // XP2 declaration 0x2135c60
     void PlotExplorerMoves(bool hasBeenReleased);
-    // XP2 declaration 0x2135f40
     void PlotEndTurnMoves();
     // XP2 declaration 0x2136150
     void PlotFirstTurnSettlerMoves();
@@ -73,7 +94,6 @@ private:
     void PlotReligiousHealMoves();
     // XP2 declaration 0x2138af0
     void PlotRockbandMoves();
-    // XP2 declaration 0x2138f60
     void PlotMoveToSafety();
     // XP2 declaration 0x21391d0
     void PlotFoundNationalPark();
@@ -83,7 +103,6 @@ private:
     void PlotSupportFormationMoves();
     // XP2 declaration 0x2139dd0
     void PlotBuilderResourceGrab();
-    // XP2 declaration 0x213a3a0
     void ExecuteCurrentMoves();
 public:
     // XP2 declaration 0x213a5d0
@@ -100,9 +119,9 @@ private:
     static const GameCore::Map::Plot::Instance * GetClosestUnrevealedPlotInRegions(const GameCore::PlotCoord & origin, const GameCore::IdList & regionIds, const GameCore::Unit::Instance * unit);
     // XP2 declaration 0x213bc10
     static const GameCore::Map::Plot::Instance * GetClosestUnrevealedPlotInArea(const GameCore::PlotCoord & origin, GameCore::IDType areaId, const GameCore::Unit::Instance * unit);
-    // XP2 declaration 0x213be90
     // DWARF: void MoveToSafestPoint(GameCore::Unit::Instance * unit, Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & usedSafeyPoints);
-    void MoveToSafestPoint(GameCore::Unit::Instance * unit, std::vector<Simulation::PlotCoord> & usedSafeyPoints);
+    using Locations = ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
+    void MoveToSafestPoint(Unit::Instance* unit, Locations& usedSafetyPoints);
     ::FAutoArchiveClassContainer<GameCore::AI::Homeland> m_syncArchive{*this, "AI::Homeland"};  // 0x0
     bool m_Initialized;  // 0x98
     GameCore::Player::Instance * m_pPlayer;  // 0xa0
@@ -116,6 +135,7 @@ private:
     GameCore::IdList m_CurrentTurnUnits;  // 0x130
     OrderList m_currentMoves;  // 0x148
     FAutoVariable<MoveList, Homeland> m_prioritizedMoves;  // 0x160
+    Simulation::HomelandMoves moveTypes_;
     static const unsigned int AI_TACTICAL_LOGGING = 2776734332U;
 };
 
