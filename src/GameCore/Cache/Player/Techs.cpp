@@ -2,14 +2,9 @@
 
 namespace GameCore::Cache::Player {
 
-// XP2 pending 0x27a8b00
-const Techs::ResearchQueue & Techs::GetResearchQueue() const {
-    /* XP2 assembly
-    0x27a8b00: sub    rdi,0xffffffffffffff80
-    0x27a8b04: mov    rax,rdi
-    0x27a8b07: ret
-    */
-    xp2::unimplemented(0x27a8b00);
+// Linux XP2 RVA 0x27a8b00
+const Techs::ResearchQueue& Techs::GetResearchQueue() const {
+    return m_kValues.m_kResearchQueue;
 }
 
 // Linux XP2 RVA 0x27a8b30
@@ -181,37 +176,11 @@ bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
     xp2::unimplemented(0x27a8f20);
 }
 
-// XP2 pending 0x27ec5d0
-Techs::Techs(GameCore::Cache::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x27ec5d0: push   rbx
-    0x27ec5d1: mov    rbx,rdi
-    0x27ec5d4: mov    QWORD PTR [rbx],rsi
-    0x27ec5d7: lea    rdi,[rbx+0x8]
-    0x27ec5db: call   1e60e10 <GameCore::Cache::Player::Techs::Values::Values()@plt>
-    0x27ec5e0: xorps  xmm0,xmm0
-    0x27ec5e3: movups XMMWORD PTR [rbx+0x100],xmm0
-    0x27ec5ea: mov    QWORD PTR [rbx+0x110],0x0
-    0x27ec5f5: pop    rbx
-    0x27ec5f6: ret
-    */
-    xp2::unimplemented(0x27ec5d0);
-}
+// Linux XP2 RVA 0x27ec5d0
+Techs::Techs(Instance* player) : m_pkPlayer(player) {}
 
-// XP2 pending 0x27ec600
-Techs::~Techs() {
-    /* XP2 assembly
-    0x27ec600: push   rbx
-    0x27ec601: mov    rbx,rdi
-    0x27ec604: lea    rdi,[rbx+0x100]
-    0x27ec60b: call   1f5db40 <std::__1::__vector_base<int, std::__1::allocator<int> >::~__vector_base()@plt>
-    0x27ec610: add    rbx,0x8
-    0x27ec614: mov    rdi,rbx
-    0x27ec617: pop    rbx
-    0x27ec618: jmp    1f17be0 <GameCore::Cache::Player::Techs::Values::~Values()@plt>
-    */
-    xp2::unimplemented(0x27ec600);
-}
+// Linux XP2 RVA 0x27ec600
+Techs::~Techs() = default;
 
 // XP2 pending 0x27ec620
 void Techs::Initialize(const GameCore::Player::Techs * pkTechs, bool bInitailizeChildObjects) {
@@ -694,106 +663,10 @@ bool Techs::CanResearch(GameCore::TechTypes eTech) const {
     xp2::unimplemented(0x27ecb70);
 }
 
-// XP2 pending 0x27ecba0
-Techs::Values::Values() {
-    /* XP2 assembly
-    0x27ecba0: push   rbp
-    0x27ecba1: push   r15
-    0x27ecba3: push   r14
-    0x27ecba5: push   r13
-    0x27ecba7: push   r12
-    0x27ecba9: push   rbx
-    0x27ecbaa: sub    rsp,0x18
-    0x27ecbae: mov    rbx,rdi
-    0x27ecbb1: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbb6: lea    r14,[rbx+0x18]
-    0x27ecbba: mov    rdi,r14
-    0x27ecbbd: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbc2: lea    r15,[rbx+0x30]
-    0x27ecbc6: mov    rdi,r15
-    0x27ecbc9: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbce: lea    r12,[rbx+0x48]
-    0x27ecbd2: mov    rdi,r12
-    0x27ecbd5: call   1eb0050 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbda: lea    r13,[rbx+0x60]
-    0x27ecbde: mov    rdi,r13
-    0x27ecbe1: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbe6: lea    rbp,[rbx+0x78]
-    0x27ecbea: mov    rdi,rbp
-    0x27ecbed: call   1f402c0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x27ecbf2: lea    rdi,[rsp+0x10]
-    0x27ecbf7: xor    esi,esi
-    0x27ecbf9: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27ecbfe: lea    rdi,[rsp+0x8]
-    0x27ecc03: xor    esi,esi
-    0x27ecc05: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x27ecc0a: lea    rdi,[rbx+0x90]
-    0x27ecc11: lea    rdx,[rsp+0x10]
-    0x27ecc16: lea    rcx,[rsp+0x8]
-    0x27ecc1b: mov    esi,0x1
-    0x27ecc20: call   1fa8c80 <GameAttribute::GameAttribute(bool, FixedPointT<8u>, FixedPointT<8u>)@plt>
-    0x27ecc25: add    rbx,0xf0
-    0x27ecc2c: mov    rdi,rbx
-    0x27ecc2f: call   1f1e940 <GameCore::PlayerTechs::Reflection::Variants1::Variants1()@plt>
-    0x27ecc34: add    rsp,0x18
-    0x27ecc38: pop    rbx
-    0x27ecc39: pop    r12
-    0x27ecc3b: pop    r13
-    0x27ecc3d: pop    r14
-    0x27ecc3f: pop    r15
-    0x27ecc41: pop    rbp
-    0x27ecc42: ret
-    0x27ecc43: mov    QWORD PTR [rsp],rax
-    0x27ecc47: jmp    27ecc6d
-    0x27ecc49: mov    QWORD PTR [rsp],rax
-    0x27ecc4d: jmp    27ecc75
-    0x27ecc4f: mov    QWORD PTR [rsp],rax
-    0x27ecc53: jmp    27ecc7d
-    0x27ecc55: mov    QWORD PTR [rsp],rax
-    0x27ecc59: jmp    27ecc85
-    0x27ecc5b: mov    QWORD PTR [rsp],rax
-    0x27ecc5f: jmp    27ecc8d
-    0x27ecc61: mov    QWORD PTR [rsp],rax
-    0x27ecc65: mov    rdi,rbp
-    0x27ecc68: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc6d: mov    rdi,r13
-    0x27ecc70: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc75: mov    rdi,r12
-    0x27ecc78: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc7d: mov    rdi,r15
-    0x27ecc80: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc85: mov    rdi,r14
-    0x27ecc88: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc8d: mov    rdi,rbx
-    0x27ecc90: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecc95: mov    rdi,QWORD PTR [rsp]
-    0x27ecc99: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x27ecba0);
-}
+// Linux XP2 RVA 0x27ecba0
+Techs::Values::Values() : m_ScienceYield(true, {}, {}) {}
 
-// XP2 pending 0x27ecca0
-Techs::Values::~Values() {
-    /* XP2 assembly
-    0x27ecca0: push   rbx
-    0x27ecca1: mov    rbx,rdi
-    0x27ecca4: lea    rdi,[rbx+0x90]
-    0x27eccab: call   1e5eba0 <GameAttribute::~GameAttribute()@plt>
-    0x27eccb0: lea    rdi,[rbx+0x78]
-    0x27eccb4: call   1f3a1b0 <Types::Vector<GameCore::TechTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27eccb9: lea    rdi,[rbx+0x60]
-    0x27eccbd: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27eccc2: lea    rdi,[rbx+0x48]
-    0x27eccc6: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27ecccb: lea    rdi,[rbx+0x30]
-    0x27ecccf: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27eccd4: lea    rdi,[rbx+0x18]
-    0x27eccd8: call   1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x27eccdd: mov    rdi,rbx
-    0x27ecce0: pop    rbx
-    0x27ecce1: jmp    1f422f0 <Types::Vector<bool, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x27ecca0);
-}
+// Linux XP2 RVA 0x27ecca0
+Techs::Values::~Values() = default;
 
 } // namespace GameCore::Cache::Player

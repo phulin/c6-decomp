@@ -1,3 +1,7 @@
+#include "GameCore/Definition/building.hpp"
+#include "GameCore/Definition/district.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "definition_context.hpp"
 #include "c6/civics/civics.hpp"
 #include "c6/policies/policies.hpp"
 #include "c6/production.hpp"
@@ -253,6 +257,57 @@ void CheckCultureInitialization() {
     player.Initialize(observer, game, policies, rules);
     Check(player.owner == 14 && &player.EditPlayer() == &observer && player.archive_id == UINT32_MAX
         && player.queue.empty(), "nonparticipant gets a new parent and reset without an archive");
+}
+
+void CheckCatalogRequirements() {
+    c6::test::DefinitionContext fixture;
+    fixture.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    c6::components::Context context;
+    c6::components::Game components{context, {}};
+    GameCulture::RegisterComponent(components, "Culture", [] { return std::make_unique<GameCulture>(); });
+    components.AddComponent(std::make_unique<GameCulture>(), "Culture");
+    fixture.game.components = &components;
+    auto& game = *GameCulture::Edit(components);
+    game.nodes = {{0}, {1}, {2}};
+    PlayerCulture player(game);
+    player.acquired = {true, false, true};
+
+    using namespace GameCore;
+    auto& civics = const_cast<Definition::CivicCollection&>(Definitions::GetCivicDefinitions());
+    for (auto index : {0u, 1u, 2u}) {
+        auto civic = std::make_unique<Civic>();
+        civic->SetCivicType(index ? "CIVIC_FIRST" : "CIVIC_OTHER");
+        civic->SetCollectionIndex(index);
+        civics.push_back(std::move(civic));
+    }
+    auto check = [&]<class Type, class Row>(Type type, const Definition::DefinitionCollectionWithTypeIndex<Row>& rows) {
+        auto& catalog = const_cast<Definition::DefinitionCollectionWithTypeIndex<Row>&>(rows);
+        Check(!player.HasCivicsFor(type) && !player.HasCivicsFor(Type(-1)), "absent definition");
+        auto row = std::make_unique<Row>();
+        auto* item = row.get();
+        catalog.push_back(std::move(row));
+        Check(player.HasCivicsFor(type), "no prerequisite");
+        item->SetPrereqCivic("UNKNOWN");
+        Check(player.HasCivicsFor(type), "missing prerequisite row");
+        item->SetPrereqCivic("CIVIC_FIRST");
+        Check(!player.HasCivicsFor(type), "first duplicate hash controls ownership");
+        player.acquired[1] = true;
+        Check(player.HasCivicsFor(type), "owned prerequisite");
+        game.nodes[1].active = false;
+        Check(!player.HasCivicsFor(type), "inactive civic");
+        game.nodes[1].active = true;
+        player.acquired[1] = false;
+    };
+    check(BuildingTypes(0), Definitions::GetBuildingDefinitions());
+    check(DistrictTypes(0), Definitions::GetDistrictDefinitions());
+    Check(player.DoesLockExist(PolicyTypes(-1)) && player.DoesLockExist(GovernmentTypes(-1))
+        && player.DoesLockExist(PolicyTypes(1)) && player.DoesLockExist(GovernmentTypes(1)), "constant locks");
+    Check(player.FindFeatureModifiedUnlock(FeatureTypes(3)) == CivicTypes(-1), "empty feature list");
+    player.SetFeatureModifiedUnlock(1, 9);
+    player.SetFeatureModifiedUnlock(3, 4);
+    player.SetFeatureModifiedUnlock(3, 5);
+    Check(player.FindFeatureModifiedUnlock(FeatureTypes(3)) == CivicTypes(4)
+        && player.FindFeatureModifiedUnlock(FeatureTypes(2)) == CivicTypes(-1), "first matching unlock");
 }
 
 void CheckCivicRequirements() {
@@ -1333,6 +1388,7 @@ int main() {
         CheckCivicCollection();
         CheckPlayerReset();
         CheckCultureInitialization();
+        CheckCatalogRequirements();
         CheckCivicRequirements();
         CheckCultureBombTriggers();
         CheckCultureBombEffects();
@@ -1390,14 +1446,9 @@ int main() {
 
 // XP2 test 0x2a71590 Culture::~Culture
 // XP2 test 0x2a718a0 Culture::operator=
-// XP2 test 0x2a75ba0 Culture::DoesLockExist
-// XP2 test 0x2a75bb0 Culture::DoesLockExist
 // XP2 test 0x2a76420 Culture::GetTypeName
 // XP2 test 0x2a76450 Culture::GetTypeName
 // XP2 test 0x2a76480 Culture::GetTypeName
-// XP2 test 0x2a78050 Culture::HasCivicsFor
-// XP2 test 0x2a78250 Culture::HasCivicsFor
-// XP2 test 0x2a783c0 Culture::FindFeatureModifiedUnlock
 // XP2 test 0x2a79b40 Culture::IsEverAutoThemable
 // XP2 test 0x2a79ed0 Culture::GetTourismTooltipAt
 // XP2 test 0x2a79f20 Culture::GetTourismAt

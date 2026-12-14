@@ -5,6 +5,7 @@
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "GameCore/Cache/AI/InfluenceMap.hpp"
 #include "GameCore/Cache/Player/Cities.hpp"
+#include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/Player/Diplomacy.hpp"
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "GameCore/Cache/Player/Governors.hpp"
@@ -33,8 +34,7 @@ private:
     GameCore::Cache::Player::Districts m_kDistricts;  // 0x40
     GameCore::Cache::Player::Techs m_kTechs;  // 0x80
     GameCore::Cache::Player::Units m_kUnits;  // 0x198
-    // The simulator Culture alias requires a World reference and cannot take pkParent.
-    xp2::Type<"GameCore::Cache::Player::Culture"> m_kCulture;  // 0x1d8
+    Culture m_kCulture;  // 0x1d8
     GameCore::Cache::Player::Diplomacy m_kDiplomacy;  // 0x338
     GameCore::Cache::Player::Religion m_kReligion;  // 0x1090
     GameCore::Cache::Player::Resources m_kResources;  // 0x1128

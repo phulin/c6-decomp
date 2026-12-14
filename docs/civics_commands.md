@@ -94,3 +94,29 @@ Cache admission, batch ordering, reports, unlock prices and blocker updates
 have instruction-derived unit tests. No live engine ran. Network delivery,
 broadcast side effects and subscribers remain external. Negative slots are
 rejected safely. Default message scalars use −1 where XP2 leaves them unset.
+
+## Cache ownership
+
+The command adapter borrows a world and broadcasts messages. The separate
+`GameCore::Cache::Player::Culture` member of `InstanceValues` borrows the
+cached player, owns `Values` and keeps the turns vector last. The event entry
+owns the same two records after a player ID. Their destructors release the
+turns vector before `Values`. Uninitializing the cache clears the civic queue
+and preserves its allocation. The preceding Techs cache likewise owns its
+values and turns vector. Both yield records enable step tracking with zero
+initial base and modifier. The cache uses host allocations. Filling the
+arrays and synchronizing snapshots are still pending.
+
+With EASTL allocator names enabled, the layout probe matched XP2 offsets
+0x1d8 for Culture and 0x338 for Diplomacy within `InstanceValues`. It also
+matched 0x140 bytes for Culture values and 0x160 for both the cache and
+event entry. In the release build the EASTL queue is eight bytes smaller,
+so each of the latter three records is eight bytes smaller. The C++ objects
+are not interchangeable with raw XP2 memory.
+
+GNU disassembly and an unoptimized compiler probe agreed on the order of
+the 19 child constructors and 17 unwind calls in `InstanceValues`. A probe
+without its pending abort also emitted all 18 child destructor calls.
+The complete aggregate is still pending because several children cannot
+yet be constructed. The focused checks exercise Techs, Culture, the event
+entry and the registered gameplay component on synthetic inputs.

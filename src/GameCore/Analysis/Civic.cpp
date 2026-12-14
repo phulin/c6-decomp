@@ -216,7 +216,7 @@ void Civic::BuildCivicGraph() {
 }
 
 // XP2 pending 0x21df550
-void Civic::FindFullCulturePath(GameCore::CivicTypes target, xp2::Type<"GameCore::Analysis::Civic::CivicPath"> & civicPath) const {
+void Civic::FindFullCulturePath(GameCore::CivicTypes target, CivicPath & civicPath) const {
     /* XP2 assembly
     0x21df550: push   rbp
     0x21df551: push   r15
@@ -339,7 +339,7 @@ void Civic::FindFullCulturePath(GameCore::CivicTypes target, xp2::Type<"GameCore
 }
 
 // XP2 pending 0x21df6e0
-int Civic::ComputeCultureCost(const xp2::Type<"GameCore::Analysis::Civic::CivicPath"> & civicPath) const {
+int Civic::ComputeCultureCost(const CivicPath & civicPath) const {
     /* XP2 assembly
     0x21df6e0: push   rbp
     0x21df6e1: push   r15

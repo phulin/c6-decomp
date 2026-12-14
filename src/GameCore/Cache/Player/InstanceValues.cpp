@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Player {
 
 // XP2 pending 0x27e2060
-InstanceValues::InstanceValues(GameCore::Cache::Player::Instance * pkParent) : m_kCities(pkParent), m_kDistricts(pkParent), m_kTechs(pkParent), m_kUnits(pkParent), m_kDiplomacy(pkParent), m_kReligion(pkParent), m_kResources(pkParent), m_kTrade(pkParent), m_kTreasury(pkParent), m_kWMDs(pkParent), m_kImprovements(pkParent), m_kStats(pkParent), m_kGreatPeoplePoints(pkParent), m_kInfluence(pkParent), m_kDiplomaticAI(pkParent), m_kGrandStrategicAI(pkParent), m_kInfluenceMap(pkParent), m_kGovernors(pkParent) {
+InstanceValues::InstanceValues(GameCore::Cache::Player::Instance * pkParent) : m_kCities(pkParent), m_kDistricts(pkParent), m_kTechs(pkParent), m_kUnits(pkParent), m_kCulture(pkParent), m_kDiplomacy(pkParent), m_kReligion(pkParent), m_kResources(pkParent), m_kTrade(pkParent), m_kTreasury(pkParent), m_kWMDs(pkParent), m_kImprovements(pkParent), m_kStats(pkParent), m_kGreatPeoplePoints(pkParent), m_kInfluence(pkParent), m_kDiplomaticAI(pkParent), m_kGrandStrategicAI(pkParent), m_kInfluenceMap(pkParent), m_kGovernors(pkParent) {
     /* XP2 assembly
     0x27e2060: push   rbp
     0x27e2061: push   r15

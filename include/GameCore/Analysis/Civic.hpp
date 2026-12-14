@@ -8,6 +8,7 @@ namespace GameCore::Analysis {
 
 class Civic {
 public:
+    using CivicPath = eastl::vector<GameCore::CivicTypes>;
     class GraphSearchNode;
     // XP2 declaration 0x21df270
     Civic();
@@ -19,10 +20,10 @@ private:
 public:
     // XP2 declaration 0x21df550
     // DWARF: void FindFullCulturePath(GameCore::CivicTypes target, GameCore::Analysis::Civic::CivicPath & civicPath) const;
-    void FindFullCulturePath(GameCore::CivicTypes target, xp2::Type<"GameCore::Analysis::Civic::CivicPath"> & civicPath) const;
+    void FindFullCulturePath(GameCore::CivicTypes target, CivicPath & civicPath) const;
     // XP2 declaration 0x21df6e0
     // DWARF: int ComputeCultureCost(const GameCore::Analysis::Civic::CivicPath & civicPath) const;
-    int ComputeCultureCost(const xp2::Type<"GameCore::Analysis::Civic::CivicPath"> & civicPath) const;
+    int ComputeCultureCost(const CivicPath & civicPath) const;
     // XP2 declaration 0x21e39b0
     ~Civic();
 private:

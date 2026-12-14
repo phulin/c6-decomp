@@ -1,6 +1,7 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "GameAttribute.hpp"
 #include "Types/Vector.hpp"
 #include "c6/fixed_point.hpp"
 #include "GameCore/PlayerTechs/Reflection/Variants1.hpp"
@@ -18,9 +19,7 @@ public:
 
     class Values {
     public:
-        // XP2 declaration 0x27ecba0
         Values();
-        // XP2 declaration 0x27ecca0
         ~Values();
         BoolArray m_abHasTech;  // 0x0
         BoolArray m_abTechRevealed;  // 0x18
@@ -28,12 +27,10 @@ public:
         BoolArray m_abCanTriggerBoost;  // 0x48
         FixedPointArray m_axResearchProgress;  // 0x60
         ResearchQueue m_kResearchQueue;  // 0x78
-        xp2::Type<"GameAttribute"> m_ScienceYield;  // 0x90
+        ::GameAttribute m_ScienceYield;  // 0x90
         GameCore::PlayerTechs::Reflection::Variants1 m_kVariants;  // 0xf0
     };
 
-    // XP2 declaration 0x27a8b00
-    // DWARF: const GameCore::Cache::Player::Techs::ResearchQueue & GetResearchQueue() const;
     const ResearchQueue & GetResearchQueue() const;
     int GetTurnsLeft() const;
     // XP2 declaration 0x27a8b40
@@ -49,9 +46,7 @@ public:
     bool CanTriggerBoost(GameCore::TechTypes eTech) const;
     // XP2 declaration 0x27a8f20
     bool IsTechRevealed(GameCore::TechTypes eTech) const;
-    // XP2 declaration 0x27ec5d0
     Techs(GameCore::Cache::Player::Instance * pkPlayer);
-    // XP2 declaration 0x27ec600
     ~Techs();
     // XP2 declaration 0x27ec620
     void Initialize(const GameCore::Player::Techs * pkTechs, bool bInitailizeChildObjects);

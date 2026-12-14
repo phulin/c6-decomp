@@ -2,13 +2,8 @@
 
 namespace GameCore::PlayerCulture::Reflection {
 
-// XP2 pending 0x27cb620
-Variants1::Variants1() {
-    /* XP2 assembly
-    0x27cb620: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    xp2::unimplemented(0x27cb620);
-}
+// Linux XP2 RVA 0x27cb620
+Variants1::Variants1() = default;
 
 // XP2 pending 0x27cb700
 GameCore::PlayerCulture::Reflection::Variants1 & Variants1::operator=(const GameCore::PlayerCulture::Reflection::Variants1 &) {

@@ -6,7 +6,6 @@ namespace GameCore::PlayerTechs::Reflection {
 
 class Variants1 {
 public:
-    // XP2 declaration 0x27ecd80
     Variants1();
     GameCore::TechTypes m_eCurrentResearch;  // 0x0
     int m_iTurnsLeft;  // 0x4

@@ -124,6 +124,8 @@ rva	implementation	test	status	limits
 0x2a759d0	c6::policies::PlayerPolicies::IsPolicyUnlocked	tests/c6/policies/policies.cpp Eligibility	implemented	Resolved prerequisites and start era supplied.
 0x2a75b20	c6::policies::PlayerPolicies::HasPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
 0x2a75b60	c6::policies::PlayerPolicies::HasGovernment	tests/c6/policies/policies.cpp Eligibility	implemented	-
+0x2a75ba0	c6::civics::PlayerCulture::DoesLockExist	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	-
+0x2a75bb0	c6::civics::PlayerCulture::DoesLockExist	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	-
 0x2a75bc0	c6::policies::PlayerPolicies::UnlockPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
 0x2a75c10	c6::policies::PlayerPolicies::LockPolicy	tests/c6/policies/policies.cpp Eligibility	implemented	-
 0x2a75c60	c6::policies::PlayerPolicies::UnlockGovernment	tests/c6/policies/policies.cpp Eligibility	implemented	-
@@ -159,7 +161,10 @@ rva	implementation	test	status	limits
 0x2a77e50	c6::civics::PlayerCulture::SetNumFreeCivicBoostOnNewEra	tests/c6/civics/civics.cpp CheckDraws	implemented	Player era and gameplay RNG supplied.
 0x2a77ee0	c6::civics::PlayerCulture::MoreCivics	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
 0x2a77f50	c6::civics::PlayerCulture::HasCivicsForUnit	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	Supply unit prerequisite names and ordered civic hashes.
+0x2a78050	c6::civics::PlayerCulture::HasCivicsFor	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
 0x2a78150	c6::civics::PlayerCulture::HasCivicsForImprovement	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	Supply improvement prerequisite names and ordered civic hashes.
+0x2a78250	c6::civics::PlayerCulture::HasCivicsFor	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	Uses the current context’s definitions and registered Culture component. First hash match wins. An unresolved prerequisite passes.
+0x2a783c0	c6::civics::PlayerCulture::FindFeatureModifiedUnlock	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	-
 0x2a784d0	c6::policies::PlayerPolicies::PolicyChangeMade	tests/c6/policies/policies.cpp Assignments	implemented	Current turn supplied.
 0x2a784f0	c6::policies::PlayerPolicies::GovernmentChangeMade	tests/c6/policies/policies.cpp ArchivedChoices	implemented	Current turn supplied.
 0x2a78750	c6::civics::PlayerCulture::AddBuildingCultureBombTrigger	tests/c6/civics/civics.cpp CheckCultureBombTriggers	implemented	-
@@ -210,7 +215,9 @@ rva	implementation	test	status	limits
 0x2a7d460	c6::policies::detail::UninitializedMoveImpl	tests/c6/policies/policies.cpp FillStorage	implemented	C++ pointers replace iterator wrappers.
 0x2a7d540	c6::civics::PlayerCulture::IsRemainingCivic	tests/c6/civics/civics.cpp CheckOwnership	implemented	-
 0x2a7d590	c6::civics::detail::UnitCivicMatches	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	-
+0x2a7d5b0	c6::civics::BuildingCivicMatches	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	-
 0x2a7d5d0	c6::civics::detail::ImprovementCivicMatches	tests/c6/civics/civics.cpp CheckCivicRequirements	implemented	-
+0x2a7d5f0	c6::civics::DistrictCivicMatches	tests/c6/civics/civics.cpp CheckCatalogRequirements	implemented	-
 0x2a7d610	c6::civics::TourismLocation::MatchesPlot	tests/c6/civics/civics.cpp CheckCultureModifiers	implemented	-
 0x2a7d620	c6::civics::TourismLocation::Sort	tests/c6/civics/civics.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
 0x2a7dae0	c6::civics::TourismLocation::HigherTourism	tests/c6/civics/civics.cpp CheckLocationOrder	implemented	-

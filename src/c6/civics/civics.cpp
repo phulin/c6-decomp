@@ -1,3 +1,7 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/functions.hpp"
+#include "GameCore/Definition/collections.hpp"
+#include "c6/initialization/game_stream.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/building.hpp"
 #include "GameCore/Definition/district.hpp"
@@ -2513,22 +2517,14 @@ GameCore::Player::Culture & PlayerCulture::Assign(const GameCore::Player::Cultur
     ::xp2::unimplemented(0x2a718a0);
 }
 
-// XP2 pending 0x2a75ba0
-bool PlayerCulture::DoesLockExist(GameCore::PolicyTypes ePolicy) const {
-    /* XP2 assembly
-    0x2a75ba0: mov    al,0x1
-    0x2a75ba2: ret
-    */
-    ::xp2::unimplemented(0x2a75ba0);
+// Linux XP2 RVA 0x2a75ba0
+bool PlayerCulture::DoesLockExist(GameCore::PolicyTypes) const {
+    return true;
 }
 
-// XP2 pending 0x2a75bb0
-bool PlayerCulture::DoesLockExist(GameCore::GovernmentTypes eGovernment) const {
-    /* XP2 assembly
-    0x2a75bb0: mov    al,0x1
-    0x2a75bb2: ret
-    */
-    ::xp2::unimplemented(0x2a75bb0);
+// Linux XP2 RVA 0x2a75bb0
+bool PlayerCulture::DoesLockExist(GameCore::GovernmentTypes) const {
+    return true;
 }
 
 // XP2 pending 0x2a76420
@@ -2600,201 +2596,53 @@ const char * PlayerCulture::GetTypeName(GameCore::CivicTypes eCivic) {
     ::xp2::unimplemented(0x2a76480);
 }
 
-// XP2 pending 0x2a78050
-bool PlayerCulture::HasCivicsFor(GameCore::BuildingTypes building) const {
-    /* XP2 assembly
-    0x2a78050: push   rbp
-    0x2a78051: push   r15
-    0x2a78053: push   r14
-    0x2a78055: push   r13
-    0x2a78057: push   r12
-    0x2a78059: push   rbx
-    0x2a7805a: sub    rsp,0x28
-    0x2a7805e: mov    ebx,esi
-    0x2a78060: mov    r14,rdi
-    0x2a78063: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x2a78068: mov    r15,rax
-    0x2a7806b: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x2a78070: mov    rdi,rax
-    0x2a78073: mov    esi,ebx
-    0x2a78075: call   1e931b0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>::At(unsigned int) const@plt>
-    0x2a7807a: mov    rbx,rax
-    0x2a7807d: test   rbx,rbx
-    0x2a78080: setne  r12b
-    0x2a78084: je     2a78136
-    0x2a7808a: mov    rdi,rbx
-    0x2a7808d: call   1eba550 <GameCore::Definition::Building::GetPrereqCivic() const@plt>
-    0x2a78092: test   rax,rax
-    0x2a78095: je     2a7813b
-    0x2a7809b: mov    rdi,rbx
-    0x2a7809e: call   1eba550 <GameCore::Definition::Building::GetPrereqCivic() const@plt>
-    0x2a780a3: mov    rdi,rax
-    0x2a780a6: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2a780ab: mov    DWORD PTR [rsp+0xc],eax
-    0x2a780af: mov    rdi,r15
-    0x2a780b2: call   1f847e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::begin() const@plt>
-    0x2a780b7: mov    rbx,rax
-    0x2a780ba: mov    rdi,r15
-    0x2a780bd: call   1e6b380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::end() const@plt>
-    0x2a780c2: mov    rbp,rax
-    0x2a780c5: lea    rax,[rsp+0xc]
-    0x2a780ca: mov    QWORD PTR [rsp+0x20],rax
-    0x2a780cf: cmp    rbx,rbp
-    0x2a780d2: mov    QWORD PTR [rsp+0x10],r14
-    0x2a780d7: je     2a78110
-    0x2a780d9: lea    r13,[rsp+0x20]
-    0x2a780de: lea    r14,[rsp+0x18]
-    0x2a780e3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a780f0: mov    rax,QWORD PTR [rbx]
-    0x2a780f3: mov    QWORD PTR [rsp+0x18],rax
-    0x2a780f8: mov    rdi,r13
-    0x2a780fb: mov    rsi,r14
-    0x2a780fe: call   2a7d5b0 <GameCore::Player::Culture::HasCivicsFor(GameCore::BuildingTypes) const::$_4::operator()(GameCore::Definition::Civic const* const&) const>
-    0x2a78103: test   al,al
-    0x2a78105: jne    2a78110
-    0x2a78107: add    rbx,0x8
-    0x2a7810b: cmp    rbp,rbx
-    0x2a7810e: jne    2a780f0
-    0x2a78110: mov    rdi,r15
-    0x2a78113: call   1e6b380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::end() const@plt>
-    0x2a78118: cmp    rbx,rax
-    0x2a7811b: je     2a7813e
-    0x2a7811d: mov    rdi,QWORD PTR [rbx]
-    0x2a78120: call   1f80820 <GameCore::Definition::Civic::GetCollectionIndex() const@plt>
-    0x2a78125: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2a7812a: mov    esi,eax
-    0x2a7812c: call   1fb9018 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const@plt>
-    0x2a78131: mov    r12d,eax
-    0x2a78134: jmp    2a7813e
-    0x2a78136: xor    r12d,r12d
-    0x2a78139: jmp    2a7813e
-    0x2a7813b: mov    r12b,0x1
-    0x2a7813e: mov    eax,r12d
-    0x2a78141: add    rsp,0x28
-    0x2a78145: pop    rbx
-    0x2a78146: pop    r12
-    0x2a78148: pop    r13
-    0x2a7814a: pop    r14
-    0x2a7814c: pop    r15
-    0x2a7814e: pop    rbp
-    0x2a7814f: ret
-    */
-    ::xp2::unimplemented(0x2a78050);
+// Linux XP2 RVA 0x2a7d5b0
+static bool BuildingCivicMatches(const Civic& civic, std::uint32_t hash) {
+    return civic.GetTypeHash() == hash;
 }
 
-// XP2 pending 0x2a78250
-bool PlayerCulture::HasCivicsFor(GameCore::DistrictTypes district) const {
-    /* XP2 assembly
-    0x2a78250: push   rbp
-    0x2a78251: push   r15
-    0x2a78253: push   r14
-    0x2a78255: push   r13
-    0x2a78257: push   r12
-    0x2a78259: push   rbx
-    0x2a7825a: sub    rsp,0x28
-    0x2a7825e: mov    ebx,esi
-    0x2a78260: mov    r14,rdi
-    0x2a78263: call   1f22c90 <GameCore::Definitions::GetCivicDefinitions()@plt>
-    0x2a78268: mov    r15,rax
-    0x2a7826b: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x2a78270: mov    rdi,rax
-    0x2a78273: mov    esi,ebx
-    0x2a78275: call   1ecc450 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District>::At(unsigned int) const@plt>
-    0x2a7827a: mov    rbx,rax
-    0x2a7827d: test   rbx,rbx
-    0x2a78280: setne  r12b
-    0x2a78284: je     2a78336
-    0x2a7828a: mov    rdi,rbx
-    0x2a7828d: call   1ecc7a0 <GameCore::Definition::District::GetPrereqCivic() const@plt>
-    0x2a78292: test   rax,rax
-    0x2a78295: je     2a7833b
-    0x2a7829b: mov    rdi,rbx
-    0x2a7829e: call   1ecc7a0 <GameCore::Definition::District::GetPrereqCivic() const@plt>
-    0x2a782a3: mov    rdi,rax
-    0x2a782a6: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2a782ab: mov    DWORD PTR [rsp+0xc],eax
-    0x2a782af: mov    rdi,r15
-    0x2a782b2: call   1f847e0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::begin() const@plt>
-    0x2a782b7: mov    rbx,rax
-    0x2a782ba: mov    rdi,r15
-    0x2a782bd: call   1e6b380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::end() const@plt>
-    0x2a782c2: mov    rbp,rax
-    0x2a782c5: lea    rax,[rsp+0xc]
-    0x2a782ca: mov    QWORD PTR [rsp+0x20],rax
-    0x2a782cf: cmp    rbx,rbp
-    0x2a782d2: mov    QWORD PTR [rsp+0x10],r14
-    0x2a782d7: je     2a78310
-    0x2a782d9: lea    r13,[rsp+0x20]
-    0x2a782de: lea    r14,[rsp+0x18]
-    0x2a782e3: data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2a782f0: mov    rax,QWORD PTR [rbx]
-    0x2a782f3: mov    QWORD PTR [rsp+0x18],rax
-    0x2a782f8: mov    rdi,r13
-    0x2a782fb: mov    rsi,r14
-    0x2a782fe: call   2a7d5f0 <GameCore::Player::Culture::HasCivicsFor(GameCore::DistrictTypes) const::$_6::operator()(GameCore::Definition::Civic const* const&) const>
-    0x2a78303: test   al,al
-    0x2a78305: jne    2a78310
-    0x2a78307: add    rbx,0x8
-    0x2a7830b: cmp    rbp,rbx
-    0x2a7830e: jne    2a782f0
-    0x2a78310: mov    rdi,r15
-    0x2a78313: call   1e6b380 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Civic>::end() const@plt>
-    0x2a78318: cmp    rbx,rax
-    0x2a7831b: je     2a7833e
-    0x2a7831d: mov    rdi,QWORD PTR [rbx]
-    0x2a78320: call   1f80820 <GameCore::Definition::Civic::GetCollectionIndex() const@plt>
-    0x2a78325: mov    rdi,QWORD PTR [rsp+0x10]
-    0x2a7832a: mov    esi,eax
-    0x2a7832c: call   1fb9018 <GameCore::Player::Culture::HasCivic(GameCore::CivicTypes) const@plt>
-    0x2a78331: mov    r12d,eax
-    0x2a78334: jmp    2a7833e
-    0x2a78336: xor    r12d,r12d
-    0x2a78339: jmp    2a7833e
-    0x2a7833b: mov    r12b,0x1
-    0x2a7833e: mov    eax,r12d
-    0x2a78341: add    rsp,0x28
-    0x2a78345: pop    rbx
-    0x2a78346: pop    r12
-    0x2a78348: pop    r13
-    0x2a7834a: pop    r14
-    0x2a7834c: pop    r15
-    0x2a7834e: pop    rbp
-    0x2a7834f: ret
-    */
-    ::xp2::unimplemented(0x2a78250);
+// Linux XP2 RVA 0x2a78050
+bool PlayerCulture::HasCivicsFor(GameCore::BuildingTypes type) const {
+    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+    const auto* row = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(type));
+    if (!row) return false;
+    if (!row->GetPrereqCivic()) return true;
+    const auto hash = initialization::MakeHash(row->GetPrereqCivic());
+    for (const auto& civic : civics) {
+        if (BuildingCivicMatches(*civic, hash)) {
+            const auto& game = GameCore::Context::Globals::GetContext()->stream.game;
+            return HasCivic(*GameCulture::Get(*game.components), CivicId(civic->GetCollectionIndex()));
+        }
+    }
+    return true;
 }
 
-// XP2 pending 0x2a783c0
-GameCore::CivicTypes PlayerCulture::FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const {
-    /* XP2 assembly
-    0x2a783c0: push   rbp
-    0x2a783c1: push   r14
-    0x2a783c3: push   rbx
-    0x2a783c4: mov    ebp,esi
-    0x2a783c6: mov    r14,rdi
-    0x2a783c9: add    r14,0x708
-    0x2a783d0: mov    rdi,r14
-    0x2a783d3: call   1e288f0 <eastl::vector<GameCore::Player::FeatureUnlock, eastl::allocator>::begin() const@plt>
-    0x2a783d8: mov    rbx,rax
-    0x2a783db: mov    rdi,r14
-    0x2a783de: call   1f89fa0 <eastl::vector<GameCore::Player::FeatureUnlock, eastl::allocator>::end() const@plt>
-    0x2a783e3: mov    rcx,rax
-    0x2a783e6: mov    eax,0xffffffff
-    0x2a783eb: cmp    rbx,rcx
-    0x2a783ee: je     2a78402
-    0x2a783f0: cmp    DWORD PTR [rbx],ebp
-    0x2a783f2: je     2a783ff
-    0x2a783f4: add    rbx,0x8
-    0x2a783f8: cmp    rcx,rbx
-    0x2a783fb: jne    2a783f0
-    0x2a783fd: jmp    2a78402
-    0x2a783ff: mov    eax,DWORD PTR [rbx+0x4]
-    0x2a78402: pop    rbx
-    0x2a78403: pop    r14
-    0x2a78405: pop    rbp
-    0x2a78406: ret
-    */
-    ::xp2::unimplemented(0x2a783c0);
+// Linux XP2 RVA 0x2a7d5f0
+static bool DistrictCivicMatches(const Civic& civic, std::uint32_t hash) {
+    return civic.GetTypeHash() == hash;
+}
+
+// Linux XP2 RVA 0x2a78250
+bool PlayerCulture::HasCivicsFor(GameCore::DistrictTypes type) const {
+    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+    const auto* row = GameCore::Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(type));
+    if (!row) return false;
+    if (!row->GetPrereqCivic()) return true;
+    const auto hash = initialization::MakeHash(row->GetPrereqCivic());
+    for (const auto& civic : civics) {
+        if (DistrictCivicMatches(*civic, hash)) {
+            const auto& game = GameCore::Context::Globals::GetContext()->stream.game;
+            return HasCivic(*GameCulture::Get(*game.components), CivicId(civic->GetCollectionIndex()));
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a783c0
+GameCore::CivicTypes PlayerCulture::FindFeatureModifiedUnlock(GameCore::FeatureTypes feature) const {
+    for (const auto& [type, civic] : feature_unlocks)
+        if (type == static_cast<Int>(feature)) return GameCore::CivicTypes(civic);
+    return GameCore::CivicTypes(no_civic);
 }
 
 // XP2 pending 0x2a79b40

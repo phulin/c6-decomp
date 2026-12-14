@@ -74,6 +74,14 @@ type hash. At `0x2a77f50` and `0x2a78150` an absent unit or improvement
 fails. A null prerequisite or unmatched hash succeeds. The first matching
 civic is checked through `HasCivic`, including its graph activity.
 
+Building and district queries at `0x2a78050` and `0x2a78250` read the
+current context's definition repository and registered game Culture component.
+A missing target fails. A null prerequisite or unresolved name passes. The
+first matching civic hash in insertion order supplies its collection index
+to `HasCivic`. Feature unlocks at `0x2a783c0` also take the first match and
+return -1 when absent. Both government and policy lock checks return true,
+including for -1.
+
 The three culture bomb trigger types share one ordered list. Additions
 preserve duplicates. Removal erases the first entry with the given raw type
 and capture flag. District lookup at `0x2a78aa0` resolves each row through

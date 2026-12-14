@@ -3412,7 +3412,7 @@ enum class Type : int;
 
 namespace GameCore::Cache::Player {
 class Cities;
-using Culture = c6::civics_commands::Cache;
+class Culture;
 class Diplomacy;
 class Districts;
 class Governors;

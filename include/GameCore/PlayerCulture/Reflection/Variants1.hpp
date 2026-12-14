@@ -1,17 +1,17 @@
 #pragma once
 
 #include "xp2/types.hpp"
+#include "c6/fixed_point.hpp"
 
 namespace GameCore::PlayerCulture::Reflection {
 
 class Variants1 {
 public:
-    // XP2 declaration 0x27cb620
     Variants1();
     // XP2 declaration 0x27cb700
     GameCore::PlayerCulture::Reflection::Variants1 & operator=(const GameCore::PlayerCulture::Reflection::Variants1 &);
 private:
-    GameCore::FixedPoint m_xLifetimeCulture;  // 0x0
+    c6::FixedPointT<8> m_xLifetimeCulture;  // 0x0
     int m_iStaycationers;  // 0x4
     int m_iTouristsTo;  // 0x8
     int m_iCurrentGovernment;  // 0xc

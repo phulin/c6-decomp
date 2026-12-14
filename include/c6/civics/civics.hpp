@@ -694,9 +694,7 @@ public:
     void Destruct();
     // XP2 declaration 0x2a718a0
     GameCore::Player::Culture & Assign(const GameCore::Player::Culture & rhs);
-    // XP2 declaration 0x2a75ba0
     bool DoesLockExist(GameCore::PolicyTypes ePolicy) const;
-    // XP2 declaration 0x2a75bb0
     bool DoesLockExist(GameCore::GovernmentTypes eGovernment) const;
     // XP2 declaration 0x2a76420
     const char * GetTypeName(GameCore::PolicyTypes ePolicy);
@@ -704,11 +702,8 @@ public:
     const char * GetTypeName(GameCore::GovernmentTypes eGovernment);
     // XP2 declaration 0x2a76480
     const char * GetTypeName(GameCore::CivicTypes eCivic);
-    // XP2 declaration 0x2a78050
     bool HasCivicsFor(GameCore::BuildingTypes building) const;
-    // XP2 declaration 0x2a78250
     bool HasCivicsFor(GameCore::DistrictTypes district) const;
-    // XP2 declaration 0x2a783c0
     GameCore::CivicTypes FindFeatureModifiedUnlock(GameCore::FeatureTypes eFeature) const;
     // XP2 declaration 0x2a79b40
     bool IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const;
