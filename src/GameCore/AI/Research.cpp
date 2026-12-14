@@ -1,4 +1,11 @@
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -24,17 +31,9 @@ bool Research::HasAnalyzedTechTree() const {
     xp2::unimplemented(0x1fe50b0);
 }
 
-// XP2 pending 0x210ce40
-eastl::vector<bool> & Research::EditFavoredTechs() {
-    /* XP2 assembly
-    0x210ce40: push   rax
-    0x210ce41: add    rdi,0x260
-    0x210ce48: call   1e22b10 <FAutoVariable<GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>, GameCore::AI::Research>::edit()@plt>
-    0x210ce4d: mov    rdi,rax
-    0x210ce50: pop    rax
-    0x210ce51: jmp    1f76a40 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::edit()@plt>
-    */
-    xp2::unimplemented(0x210ce40);
+// Linux XP2 RVA 0x210ce40
+::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& Research::EditFavoredTechs() {
+    return m_favoredTechs.m_value.edit();
 }
 
 // XP2 pending 0x2183d20
@@ -551,38 +550,20 @@ Research::~Research() {
     */
 }
 
-// XP2 pending 0x2185090
+// Linux XP2 RVA 0x2185090
 bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
-    /* XP2 assembly
-    0x2185090: push   rbx
-    0x2185091: sub    rsp,0x10
-    0x2185095: mov    rbx,rdi
-    0x2185098: cmp    BYTE PTR [rbx+0x98],0x0
-    0x218509f: jne    21850f8
-    0x21850a1: mov    QWORD PTR [rbx+0xa0],rsi
-    0x21850a8: mov    rdi,rbx
-    0x21850ab: call   1f38750 <GameCore::AI::Research::InitArchive()@plt>
-    0x21850b0: mov    rsi,QWORD PTR [rbx+0xa0]
-    0x21850b7: mov    rdi,rbx
-    0x21850ba: call   1e3b9b0 <GameCore::AI::Research::InitializeLists(GameCore::Player::Instance const*)@plt>
-    0x21850bf: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x21850c7: lea    rdi,[rbx+0x248]
-    0x21850ce: lea    rsi,[rsp+0xc]
-    0x21850d3: call   1e651b0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Research>::operator=(GameCore::TechTypes&&)@plt>
-    0x21850d8: mov    DWORD PTR [rsp+0x8],0x0
-    0x21850e0: lea    rdi,[rbx+0x290]
-    0x21850e7: lea    rsi,[rsp+0x8]
-    0x21850ec: call   1eef510 <FAutoVariable<int, GameCore::AI::Research>::operator=(int&&)@plt>
-    0x21850f1: mov    BYTE PTR [rbx+0x98],0x1
-    0x21850f8: mov    al,0x1
-    0x21850fa: add    rsp,0x10
-    0x21850fe: pop    rbx
-    0x21850ff: ret
-    */
-    xp2::unimplemented(0x2185090);
+    if (!m_Initialized) {
+        m_pPlayer = pPlayer;
+        InitArchive();
+        InitializeLists(m_pPlayer);
+        m_researchTarget.m_value = TechTypes{-1};
+        m_turnsRemainingOnCurrentResearch.m_value = 0;
+        m_Initialized = true;
+    }
+    return true;
 }
 
-// XP2 pending 0x2185100
+// Linux XP2 RVA 0x2185100
 void Research::InitArchive() {
     /* XP2 assembly
     0x2185100: push   r14
@@ -635,10 +616,12 @@ void Research::InitArchive() {
     0x21851ac: pop    r14
     0x21851ae: ret
     */
-    xp2::unimplemented(0x2185100);
+    m_syncArchive.SetID(m_pPlayer->IsParticipant()
+        ? Player::ComponentID{static_cast<short>(m_pPlayer->GetID()), 0x3a, 0}.GetBits()
+        : UINT32_MAX);
 }
 
-// XP2 pending 0x21851b0
+// Linux XP2 RVA 0x21851b0
 void Research::InitializeLists(const GameCore::Player::Instance * player) {
     /* XP2 assembly
     0x21851b0: push   rbp
@@ -1074,7 +1057,30 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
     0x218590d: mov    rdi,rbx
     0x2185910: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x21851b0);
+    m_doneOffTurn.m_value = false;
+    const auto& technologies = Definitions::GetTechnologyDefinitions();
+    auto& rows = m_treeAnalysis.m_value;
+    rows.reserve(technologies.GetCount());
+    while (rows.size() < technologies.GetCount()) rows.emplace_back();
+    for (unsigned i = 0; i < technologies.GetCount(); ++i)
+        rows[i].Initialize(TechTypes{static_cast<int>(i)}, *player);
+    m_treeAnalyzer.Initialize(rows);
+    m_turnsToResearchUnit.m_value.assign(Definitions::GetUnitDefinitions().GetCount(), 0);
+    if (GlobalAi::HasAiPersonality(player)) {
+        const auto leader = GlobalAi::GetLeaderType(player);
+        auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
+        if (leader != LeaderTypes{-1}) {
+            const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leader))->GetLeaderType();
+            handler.ExecuteLeaderQuery(EditFavoredTechs(), name,
+                CivilizationTypes{player->GetCivilizationType(player->game->config)}, HandicapTypes{player->difficulty});
+        } else {
+            m_favoredTechs.m_value.Initialize(false);
+        }
+    }
+    m_techModifiers.reserve(technologies.GetCount());
+    const auto* query = GameEffects::DatabaseUtility::GetTechModifiersSql();
+    for (const auto& tech : technologies)
+        Simulation::AICities::AppendTreeModifiers(m_techModifiers, query, tech->GetTechnologyType());
 }
 
 // Linux XP2 RVA 0x2185920
@@ -2830,26 +2836,14 @@ void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
     xp2::unimplemented(0x2187200);
 }
 
-// XP2 pending 0x2189660
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & Research::GetTechModifierAnalyzers() const {
-    /* XP2 assembly
-    0x2189660: lea    rax,[rdi+0x2a8]
-    0x2189667: ret
-    */
-    xp2::unimplemented(0x2189660);
+// Linux XP2 RVA 0x2189660
+const TreeModifierLists& Research::GetTechModifierAnalyzers() const {
+    return m_techModifiers;
 }
 
-// XP2 pending 0x21d6250
+// Linux XP2 RVA 0x21d6250
 bool Research::IsFavoredTech(GameCore::TechTypes tech) const {
-    /* XP2 assembly
-    0x21d6250: push   rax
-    0x21d6251: add    rdi,0x270
-    0x21d6258: call   1f1c9e0 <GameCore::IndexList<bool, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology>, &GameCore::Definitions::GetTechnologyDefinitions, void>::operator[](int) const@plt>
-    0x21d625d: mov    al,BYTE PTR [rax]
-    0x21d625f: pop    rcx
-    0x21d6260: ret
-    */
-    xp2::unimplemented(0x21d6250);
+    return m_favoredTechs.m_value[static_cast<int>(tech)];
 }
 
 } // namespace GameCore::AI

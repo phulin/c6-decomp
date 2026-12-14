@@ -24,15 +24,14 @@
 namespace GameCore::AI {
 
 class CultureAi {
+    friend struct ImprovementTimingTest;
     friend struct CultureLifetimeTest;
 public:
     bool HasAnalyzedPolicyTree() const;
     // Policy stage for hosts that have already completed the civic and tech analyses.
     void SubmitPolicyAnalysis(GlobalAi& ai);
 private:
-    // XP2 declaration 0x20292f0
     void InitArchive();
-    // XP2 declaration 0x20293b0
     void InitializeLists();
 public:
     GameCore::FixedPoint CivicValue(GameCore::CivicTypes civic) const;
@@ -40,7 +39,6 @@ public:
     CultureAi_GreatWorks& greatWorkManager() { return m_greatWorkManager.m_value; }
     ~CultureAi();
     void Uninitialize();
-    // XP2 declaration 0x202ce70
     void Initialize(GameCore::Player::Instance * player);
     // XP2 declaration 0x202cf40
     GameCore::Player::Culture & GetCulture();
@@ -95,15 +93,9 @@ private:
     // XP2 declaration 0x2031500
     void QueueNextCivic(GameCore::CivicTypes completedCivic);
 public:
-    // XP2 declaration 0x2036750
-    // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetPolicyAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetPolicyAnalyzers() const;
-    // XP2 declaration 0x2036760
-    // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernmentAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetGovernmentAnalyzers() const;
-    // XP2 declaration 0x2036770
-    // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetCivicAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetCivicAnalyzers() const;
+    const TreeModifierLists & GetPolicyAnalyzers() const;
+    const TreeModifierLists & GetGovernmentAnalyzers() const;
+    const TreeModifierLists & GetCivicAnalyzers() const;
     // XP2 declaration 0x2036970
     bool IsResolutionFavored(GameCore::ResolutionTypes res) const;
     // XP2 declaration 0x2036990
@@ -123,7 +115,6 @@ public:
     // XP2 declaration 0x213d030
     // DWARF: const Types::Vector<GameCore::AI::RockBandAnalysis, Types::LinearAlloc::Default<1, 0> > & GetRockBandDestinations() const;
     const std::vector<GameCore::AI::RockBandAnalysis> & GetRockBandDestinations() const;
-    // XP2 declaration 0x21d5580
     GameCore::FixedPoint GetValueOfGovt(GameCore::GovernmentTypes govt) const;
     // XP2 declaration 0x21d5bc0
     GameCore::FixedPoint BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const;
@@ -168,10 +159,10 @@ private:
     FAutoVariable<std::vector<GameCore::AI::PolicyAnalysis>, GameCore::AI::CultureAi> m_policyAnalyzers;  // 0x510
     FAutoVariable<std::vector<GameCore::AI::ResolutionAnalysis>, GameCore::AI::CultureAi> m_resolutionAnalyzers;  // 0x538
     FAutoVariable<std::vector<GameCore::AI::RockBandAnalysis>, GameCore::AI::CultureAi> m_rockbandAnalyzers;  // 0x560
-    FAutoVariable<std::vector<FixedPointT<8>>, GameCore::AI::CultureAi> m_govtValues;  // 0x588
-    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_civicModifiers;  // 0x5b0
-    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_governmentModifiers;  // 0x5c8
-    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_policyModifiers;  // 0x5e0
+    FAutoVariable<::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0>>, CultureAi> m_govtValues;  // 0x588
+    TreeModifierLists m_civicModifiers;  // 0x5b0
+    TreeModifierLists m_governmentModifiers;  // 0x5c8
+    TreeModifierLists m_policyModifiers;  // 0x5e0
 };
 
 } // namespace GameCore::AI

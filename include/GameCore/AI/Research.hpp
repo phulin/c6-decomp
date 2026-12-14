@@ -11,18 +11,23 @@
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"
-#include <EASTL/vector.h>
 #include <vector>
+
+namespace GameCore {
+template<>
+struct IndexListStorage<bool, Definition::TechnologyCollection> {
+    using type = ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>;
+};
+}
 
 namespace GameCore::AI {
 
 class Research {
+    friend struct ImprovementTimingTest;
 public:
     // XP2 declaration 0x1fe50b0
     bool HasAnalyzedTechTree() const;
-    // XP2 declaration 0x210ce40
-    // DWARF: Types::Vector<bool, Types::LinearAlloc::Default<1, 0> > & EditFavoredTechs();
-    eastl::vector<bool> & EditFavoredTechs();
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& EditFavoredTechs();
 private:
     // XP2 declaration 0x2183d20
     void Write(Serialization::OStream & stream) const;
@@ -31,12 +36,9 @@ private:
 public:
     Research();
     ~Research();
-    // XP2 declaration 0x2185090
     bool Initialize(GameCore::Player::Instance * pPlayer);
 private:
-    // XP2 declaration 0x2185100
     void InitArchive();
-    // XP2 declaration 0x21851b0
     void InitializeLists(const GameCore::Player::Instance * player);
 public:
     bool IsInitialized() const;
@@ -101,10 +103,7 @@ public:
     void InitializePostLoad();
     // XP2 declaration 0x2187200
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x2189660
-    // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetTechModifierAnalyzers() const;
-    const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & GetTechModifierAnalyzers() const;
-    // XP2 declaration 0x21d6250
+    const TreeModifierLists & GetTechModifierAnalyzers() const;
     bool IsFavoredTech(GameCore::TechTypes tech) const;
 private:
     static const int NUM_TECH_CONTRACTS = 15;
@@ -129,7 +128,7 @@ private:
     ::FAutoVariable<GameCore::TechTypes, GameCore::AI::Research> m_researchTarget;  // 0x248
     FAutoVariable<IndexList<bool, Definition::TechnologyCollection, &Definitions::GetTechnologyDefinitions>, Research> m_favoredTechs;  // 0x260
     ::FAutoVariable<int, GameCore::AI::Research> m_turnsRemainingOnCurrentResearch;  // 0x290
-    std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> m_techModifiers;  // 0x2a8
+    TreeModifierLists m_techModifiers;  // 0x2a8
 };
 
 } // namespace GameCore::AI

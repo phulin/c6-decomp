@@ -11,14 +11,12 @@ class CivicAnalysis {
 public:
     using Rows = ::Types::Vector<CivicAnalysis, ::Types::LinearAlloc::Default<1, 0>>;
 
-    // XP2 declaration 0x20282c0
     void Initialize(GameCore::CivicTypes civic, const GameCore::Player::Instance * player);
     // XP2 declaration 0x202a400
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     CivicAnalysis();
     ~CivicAnalysis();
-    // XP2 declaration 0x202a870
     void Execute(const uint32_t nThreadID);
     void CalculateFullValue(const Rows& civicAnalysis, bool isFavored);
     bool IsOwned() const;

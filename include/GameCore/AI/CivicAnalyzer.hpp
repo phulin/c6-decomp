@@ -7,6 +7,7 @@
 namespace GameCore::AI {
 
 class CivicAnalyzer : public Platform::Job {
+    friend struct ImprovementTimingTest;
     friend struct CultureLifetimeTest;
 public:
     CivicAnalyzer();

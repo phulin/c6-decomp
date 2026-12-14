@@ -1,12 +1,8 @@
 #include "GameCore/AI/Research.hpp"
 
 // XP2 test 0x1fe50b0 Research::HasAnalyzedTechTree
-// XP2 test 0x210ce40 Research::EditFavoredTechs
 // XP2 test 0x2183d20 Research::Write
 // XP2 test 0x2183e40 Research::Read
-// XP2 test 0x2185090 Research::Initialize
-// XP2 test 0x2185100 Research::InitArchive
-// XP2 test 0x21851b0 Research::InitializeLists
 // XP2 test 0x2185930 Research::Uninitialize
 // XP2 test 0x2185a70 Research::DoTurnActivate
 // XP2 test 0x2186110 Research::QueueNextTech
@@ -27,5 +23,3 @@
 // XP2 test 0x2187100 Research::AddFavoredTech
 // XP2 test 0x21871b0 Research::InitializePostLoad
 // XP2 test 0x2187200 Research::AddPlayerAgenda
-// XP2 test 0x2189660 Research::GetTechModifierAnalyzers
-// XP2 test 0x21d6250 Research::IsFavoredTech

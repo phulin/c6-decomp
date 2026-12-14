@@ -1228,7 +1228,6 @@ int main() {
 }
 
 // XP2 test 0x21c2ee0 ValueManager::Value
-// XP2 test 0x21c9530 ValueManager::Value
 // XP2 test 0x21ca190 ValueManager::Value
 // XP2 test 0x21cd4b0 ValueManager::Value
 // XP2 test 0x21cf190 ValueManager::Value
@@ -1237,7 +1236,6 @@ int main() {
 // XP2 test 0x21d0010 ValueManager::Value
 // XP2 test 0x21d0b10 ValueManager::Value
 // XP2 test 0x21d0d00 ValueManager::Value
-// XP2 test 0x21d0ec0 ValueManager::Value
 // XP2 test 0x21d2640 ValueManager::AllianceValue
 // XP2 test 0x21d2860 ValueManager::AllianceBenefits
 // XP2 test 0x21d2950 ValueManager::WarValue

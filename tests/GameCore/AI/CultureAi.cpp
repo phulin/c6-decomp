@@ -1,8 +1,5 @@
 #include "GameCore/AI/CultureAi.hpp"
 
-// XP2 test 0x20292f0 CultureAi::InitArchive
-// XP2 test 0x20293b0 CultureAi::InitializeLists
-// XP2 test 0x202ce70 CultureAi::Initialize
 // XP2 test 0x202cf40 CultureAi::GetCulture
 // XP2 test 0x202cf60 CultureAi::GetCulture
 // XP2 test 0x202d070 CultureAi::IncreasePriority
@@ -22,9 +19,6 @@
 // XP2 test 0x2031100 CultureAi::AddPlayerAgenda
 // XP2 test 0x2031270 CultureAi::LogPolicyScores
 // XP2 test 0x2031500 CultureAi::QueueNextCivic
-// XP2 test 0x2036750 CultureAi::GetPolicyAnalyzers
-// XP2 test 0x2036760 CultureAi::GetGovernmentAnalyzers
-// XP2 test 0x2036770 CultureAi::GetCivicAnalyzers
 // XP2 test 0x2036970 CultureAi::IsResolutionFavored
 // XP2 test 0x2036990 CultureAi::IsResolutionDisfavored
 // XP2 test 0x2038e10 CultureAi::IsDiscussionFavored
@@ -33,6 +27,5 @@
 // XP2 test 0x210e430 CultureAi::EditFavoredResolutions
 // XP2 test 0x210e4c0 CultureAi::EditFavoredDiscussions
 // XP2 test 0x213d030 CultureAi::GetRockBandDestinations
-// XP2 test 0x21d5580 CultureAi::GetValueOfGovt
 // XP2 test 0x21d5bc0 CultureAi::BestPolicyValue
 // XP2 test 0x21d65a0 CultureAi::HasNaturalist

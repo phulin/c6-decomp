@@ -869,7 +869,6 @@ int main() {
 // XP2 test 0x2278cd0 Boost::~Boost
 // XP2 test 0x2278da0 Boost::~Boost
 
-// XP2 test 0x21d6230 Technology::GetEmbarkUnitReference
 // XP2 test 0x21d6270 Technology::GetUnitCollection
 // XP2 test 0x21d6280 Technology::GetImprovementTourismCollection
 // XP2 test 0x21d62a0 Technology::GetBuildingCollectionReference

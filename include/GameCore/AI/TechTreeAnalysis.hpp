@@ -16,10 +16,8 @@ public:
     AutoVariableString toString() const;
     TechTreeAnalysis();
     ~TechTreeAnalysis();
-    // XP2 declaration 0x2184190
     void Initialize(GameCore::TechTypes tech, const GameCore::Player::Instance & player);
     void Reset();
-    // XP2 declaration 0x21843d0
     void Evaluate();
     void CalculateFullValue(const Rows& techAnalysis, bool isFavored);
     GameCore::TechTypes GoalTech() const;

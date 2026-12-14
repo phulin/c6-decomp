@@ -1,4 +1,9 @@
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 
 #include <stdexcept>
 
@@ -44,3 +49,16 @@ ModifierAnalyzer::~ModifierAnalyzer() {
 }
 
 } // namespace GameCore::AI
+
+namespace Simulation::AICities {
+void AppendTreeModifiers(GameCore::AI::TreeModifierLists& lists, const char* query, const char* type) {
+    auto* game = GameCore::Context::Globals::GetGame();
+    auto& list = lists.emplace_back();
+    if (!game || !game->effects) return;
+    auto& analyzer = game->GetGlobalAi().GetEffectAnalyzer();
+    const auto definitions = game->effects->GetDatabaseUtility().GetModifierDefinitions(query, type);
+    list.reserve(definitions.size());
+    for (const auto& definition : definitions)
+        analyzer.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back());
+}
+} // namespace Simulation::AICities

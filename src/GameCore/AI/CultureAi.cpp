@@ -1,4 +1,9 @@
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -18,7 +23,7 @@ bool CultureAi::HasAnalyzedPolicyTree() const {
     return m_threadedPolicyAnalyzer.IsUpdated() && m_doneOffTurn.m_value;
 }
 
-// XP2 pending 0x20292f0
+// Linux XP2 RVA 0x20292f0
 void CultureAi::InitArchive() {
     /* XP2 assembly
     0x20292f0: push   r14
@@ -76,10 +81,12 @@ void CultureAi::InitArchive() {
     0x20293ab: pop    r14
     0x20293ad: ret
     */
-    xp2::unimplemented(0x20292f0);
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x2f, 0}.GetBits()
+        : UINT32_MAX);
 }
 
-// XP2 pending 0x20293b0
+// Linux XP2 RVA 0x20293b0
 void CultureAi::InitializeLists() {
     /* XP2 assembly
     0x20293b0: push   rbp
@@ -1048,7 +1055,29 @@ void CultureAi::InitializeLists() {
     0x202a3a1: mov    rdi,rbx
     0x202a3a4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20293b0);
+    const auto& civics = Definitions::GetCivicDefinitions();
+    auto& rows = m_civicAnalyzers.m_value;
+    rows.assign(civics.GetCount(), CivicAnalysis{});
+    const auto& governments = Definitions::GetGovernmentDefinitions();
+    m_govtValues.m_value.assign(governments.GetCount(), FixedPoint{0});
+    for (unsigned i = 0; i < civics.GetCount(); ++i)
+        rows[i].Initialize(CivicTypes{static_cast<int>(i)}, m_player.get());
+
+    using GameEffects::DatabaseUtility;
+    m_governmentModifiers.reserve(governments.GetCount());
+    const auto* govtQuery = DatabaseUtility::GetGovernmentModifiersSql();
+    for (const auto& govt : governments)
+        Simulation::AICities::AppendTreeModifiers(m_governmentModifiers, govtQuery, govt->GetGovernmentType());
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    m_policyModifiers.reserve(policies.GetCount());
+    const auto* policyQuery = DatabaseUtility::GetPolicyModifiersSql();
+    for (const auto& policy : policies)
+        Simulation::AICities::AppendTreeModifiers(m_policyModifiers, policyQuery, policy->GetPolicyType());
+    m_civicModifiers.reserve(civics.GetCount());
+    const auto* civicQuery = DatabaseUtility::GetCivicModifiersSql();
+    for (const auto& civic : civics)
+        Simulation::AICities::AppendTreeModifiers(m_civicModifiers, civicQuery, civic->GetCivicType());
+    m_threadedCivicAnalyzer.Initialize(rows);
 }
 
 // Linux XP2 RVA 0x202b230
@@ -1956,56 +1985,17 @@ void CultureAi::Uninitialize() {
     m_managedContracts.m_value.clear();
 }
 
-// XP2 pending 0x202ce70
+// Linux XP2 RVA 0x202ce70
 void CultureAi::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x202ce70: push   r15
-    0x202ce72: push   r14
-    0x202ce74: push   rbx
-    0x202ce75: sub    rsp,0x10
-    0x202ce79: mov    r14,rsi
-    0x202ce7c: mov    rbx,rdi
-    0x202ce7f: lea    r15,[rsp+0x8]
-    0x202ce84: mov    rdi,r15
-    0x202ce87: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x202ce8c: lea    rdi,[rbx+0x98]
-    0x202ce93: mov    rsi,r15
-    0x202ce96: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x202ce9b: mov    rdi,r15
-    0x202ce9e: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x202cea3: lea    rdi,[rbx+0x220]
-    0x202ceaa: call   1f5f3a0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CultureAi>::edit()@plt>
-    0x202ceaf: mov    rdi,rax
-    0x202ceb2: call   1f6e790 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x202ceb7: lea    rdi,[rbx+0x310]
-    0x202cebe: call   1e05f70 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cec3: mov    rdi,rax
-    0x202cec6: call   1e47a60 <eastl::vector<int, eastl::allocator>::clear()@plt>
-    0x202cecb: mov    DWORD PTR [rsp+0x4],0x0
-    0x202ced3: lea    rdi,[rbx+0x340]
-    0x202ceda: lea    rsi,[rsp+0x4]
-    0x202cedf: call   1ea6ed0 <FAutoVariable<int, GameCore::AI::CultureAi>::operator=(int&&)@plt>
-    0x202cee4: mov    BYTE PTR [rsp+0x3],0x0
-    0x202cee9: lea    rdi,[rbx+0x358]
-    0x202cef0: lea    rsi,[rsp+0x3]
-    0x202cef5: call   1f7ca80 <FAutoVariable<bool, GameCore::AI::CultureAi>::operator=(bool&&)@plt>
-    0x202cefa: mov    BYTE PTR [rbx+0x4e0],0x0
-    0x202cf01: lea    rdi,[rbx+0x370]
-    0x202cf08: call   1f00c10 <FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::edit()@plt>
-    0x202cf0d: mov    rdi,rax
-    0x202cf10: mov    rsi,r14
-    0x202cf13: call   1e881f0 <GameCore::AI::CultureAi_GreatWorks::Initialize(GameCore::Player::Instance*)@plt>
-    0x202cf18: mov    rdi,rbx
-    0x202cf1b: call   1ea8b10 <GameCore::AI::CultureAi::InitArchive()@plt>
-    0x202cf20: mov    rdi,rbx
-    0x202cf23: call   1ed25b0 <GameCore::AI::CultureAi::InitializeLists()@plt>
-    0x202cf28: add    rsp,0x10
-    0x202cf2c: pop    rbx
-    0x202cf2d: pop    r14
-    0x202cf2f: pop    r15
-    0x202cf31: ret
-    */
-    xp2::unimplemented(0x202ce70);
+    m_player = player;
+    m_managedContracts.m_value.clear();
+    m_nationalParkSpots.m_value.clear();
+    m_numNaturalists.m_value = 0;
+    m_mustChangePolicies.m_value = false;
+    m_changingGovernment = false;
+    m_greatWorkManager.m_value.Initialize(player);
+    InitArchive();
+    InitializeLists();
 }
 
 // XP2 pending 0x202cf40
@@ -6656,31 +6646,19 @@ void CultureAi::QueueNextCivic(GameCore::CivicTypes completedCivic) {
     xp2::unimplemented(0x2031500);
 }
 
-// XP2 pending 0x2036750
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetPolicyAnalyzers() const {
-    /* XP2 assembly
-    0x2036750: lea    rax,[rdi+0x5e0]
-    0x2036757: ret
-    */
-    xp2::unimplemented(0x2036750);
+// Linux XP2 RVA 0x2036750
+const TreeModifierLists& CultureAi::GetPolicyAnalyzers() const {
+    return m_policyModifiers;
 }
 
-// XP2 pending 0x2036760
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetGovernmentAnalyzers() const {
-    /* XP2 assembly
-    0x2036760: lea    rax,[rdi+0x5c8]
-    0x2036767: ret
-    */
-    xp2::unimplemented(0x2036760);
+// Linux XP2 RVA 0x2036760
+const TreeModifierLists& CultureAi::GetGovernmentAnalyzers() const {
+    return m_governmentModifiers;
 }
 
-// XP2 pending 0x2036770
-const std::vector<std::vector<GameCore::AI::ModifierAnalyzer>> & CultureAi::GetCivicAnalyzers() const {
-    /* XP2 assembly
-    0x2036770: lea    rax,[rdi+0x5b0]
-    0x2036777: ret
-    */
-    xp2::unimplemented(0x2036770);
+// Linux XP2 RVA 0x2036770
+const TreeModifierLists& CultureAi::GetCivicAnalyzers() const {
+    return m_civicModifiers;
 }
 
 // XP2 pending 0x2036970
@@ -6779,22 +6757,9 @@ const std::vector<GameCore::AI::RockBandAnalysis> & CultureAi::GetRockBandDestin
     xp2::unimplemented(0x213d030);
 }
 
-// XP2 pending 0x21d5580
+// Linux XP2 RVA 0x21d5580
 GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) const {
-    /* XP2 assembly
-    0x21d5580: push   rbx
-    0x21d5581: mov    rbx,rdi
-    0x21d5584: lea    rdi,[rsi+0x598]
-    0x21d558b: movsxd rsi,edx
-    0x21d558e: call   1f70790 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    0x21d5593: mov    rdi,rbx
-    0x21d5596: mov    rsi,rax
-    0x21d5599: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x21d559e: mov    rax,rbx
-    0x21d55a1: pop    rbx
-    0x21d55a2: ret
-    */
-    xp2::unimplemented(0x21d5580);
+    return m_govtValues.m_value[static_cast<int>(govt)];
 }
 
 // XP2 pending 0x21d5bc0

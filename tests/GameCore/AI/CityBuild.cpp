@@ -4,6 +4,7 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
 #include "GameCore/Definition/CityEvent.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -134,6 +135,94 @@ struct TargetsTest {
 };
 
 struct ImprovementTimingTest {
+    static void treeJobs(Player::Instance& player, Game::Techs& techRules, Game::Culture& civicRules,
+                         GlobalAi& global, Simulation::PlayerUpkeep& upkeep) {
+        Research science;
+        CultureAi culture;
+        player.research_ai = &science;
+        player.culture_ai = &culture;
+        check(science.Initialize(&player) && science.IsInitialized() && science.Initialize(&player),
+              "research initialization is idempotent");
+        culture.Initialize(&player);
+        auto& techs = *science.m_treeAnalyzer.m_analyzers;
+        auto& civics = *culture.m_threadedCivicAnalyzer.m_analyzers;
+        check(science.m_syncArchive.GetID() == UINT32_MAX && culture.m_syncArchive.GetID() == UINT32_MAX,
+              "nonparticipant tree archive IDs");
+        check(techs.size() == 6 && civics.size() == 6 &&
+              science.GetTechModifierAnalyzers().size() == 6 && culture.GetCivicAnalyzers().size() == 6 &&
+              culture.GetPolicyAnalyzers().size() == 1 && culture.GetGovernmentAnalyzers().size() == 1 &&
+              !science.IsFavoredTech(TechTypes{5}) && culture.GetValueOfGovt(GovernmentTypes{0}).raw == 0,
+              "research and culture initialize aligned catalog and modifier rows");
+        check(techs[0].IsLeaf() && !techs[4].IsLeaf() && techs[1].GetNumUnits() == 1 &&
+              techs[1].GetUnit(0) == UnitTypes{0} && techs[1].m_buildings.size() == 1 &&
+              techs[1].m_buildings[0] == BuildingTypes{1} && civics[0].m_unlockedGovts.size() == 1 &&
+              civics[0].m_unlockedGovts[0] == GovernmentTypes{0} && civics[3].m_unlockedPolicies.size() == 1 &&
+              civics[3].m_unlockedPolicies[0] == PolicyTypes{0}, "definition unlock order and building prerequisite index");
+
+        CivicAnalysis guard;
+        guard.m_player = &player;
+        guard.Increase(8);
+        guard.Execute(3);
+        check(guard.Value() == FixedPoint{8}, "no civic leaves score unchanged");
+        guard.Initialize(CivicTypes{3}, nullptr);
+        guard.Execute(4);
+        check(guard.Value() == FixedPoint{8} && guard.m_unlockedPolicies.size() == 1, "null owner leaves score unchanged");
+        guard.Initialize(CivicTypes{0}, &player);
+        check(guard.m_unlockedPolicies.empty() && guard.Value() == FixedPoint{8}, "civic rebind only replaces unlocks");
+
+        auto& techJob = science.m_treeAnalyzer;
+        auto& civicJob = culture.m_threadedCivicAnalyzer;
+        auto run = [&] {
+            techJob.ResetTurn();
+            civicJob.ResetTurn();
+            techJob.Execute(5);
+            civicJob.Execute(6);
+            check(techJob.IsUpdated() && civicJob.IsUpdated(), "both populated jobs finish");
+        };
+        run();
+        check(techs[3].HasTech() && techs[3].HasBoost() && civics[3].IsOwned() && !civics[3].HasBoost() &&
+              techs[3].GetNumTurns() == -1 && civics[3].TurnsNeeded() == -1 &&
+              techs[3].Value().raw == 0 && civics[3].Value().raw == 0,
+              "owned tech reads boost first, owned civic skips boost");
+        check(!techs[5].HasTech() && !civics[5].IsOwned() && techs[5].GetNumTurns() == 2 &&
+              civics[5].TurnsNeeded() == 4 && techs[5].HasBoost() && civics[5].HasBoost(),
+              "owned repeatable goals still score");
+        // Four distinct nodes at two science turns each. Zero culture uses whole costs.
+        check(techs[0].GetNumTurns() == 8 && civics[0].TurnsNeeded() == 16 &&
+              techs[0].NextTech() == TechTypes{2} && civics[0].NextCivicNeeded() == CivicTypes{2},
+              "per-level deduplication, owned pruning and queued prerequisite excluded only from next choice");
+        check(science.TechValue(TechTypes{0}) == FixedPoint{52} && culture.CivicValue(CivicTypes{0}) == FixedPoint{35} &&
+              techs[0].SoloValue() == techs[0].Value() && civics[0].SoloValue() == civics[0].Value(),
+              "old era tech doubles two for thirteen turns, civic earns three for five turns plus twenty");
+        check(techs[1].Value() == FixedPoint{576.5f} && civics[1].Value() == FixedPoint{119},
+              "tech caps a sixty point unit at fifty then multiplies by ten, civic takes the unscaled bid");
+        check(techs[5].Value() == FixedPoint{190} && civics[5].Value() == FixedPoint{77},
+              "current tech adds embark and era points before discount, civic adds era points after discount");
+
+        science.EditFavoredTechs().assign(6, false);
+        science.EditFavoredTechs()[5] = true;
+        global.m_valueHorizons[1] = 8;
+        upkeep.culture_turn.yield.beliefs_q8 = 2 * 256;
+        upkeep.techs.boost_triggered[5] = upkeep.culture.boost_triggered[5] = false;
+        run();
+        check(techs[0].Value() == FixedPoint{4} && civics[0].Value() == FixedPoint{-9999} &&
+              civics[0].TurnsNeeded() == 8 && techs[5].HasBoost() && civics[5].HasBoost(),
+              "equal horizon gives tech one payment and civic invalid, triggered boosts stay cached");
+        check(science.IsFavoredTech(TechTypes{5}) && techs[5].Value() == FixedPoint{90},
+              "favored embark-all tech earns five extra per turn");
+        techRules.nodes[4].prerequisites = civicRules.nodes[4].prerequisites = {5};
+        upkeep.techs.acquired[5] = upkeep.culture.acquired[5] = false;
+        techs[0].Increase(7);
+        civics[0].Increase(7);
+        run();
+        check(techs[0].GetNumTurns() == -1 && civics[0].TurnsNeeded() == -1 &&
+              techs[0].NextTech() == TechTypes{5} && civics[0].NextCivicNeeded() == CivicTypes{5} &&
+              techs[0].Value() == FixedPoint{4} && !civics[0].Value().raw,
+              "fourth level keeps tech solo value and clears civic score");
+        player.research_ai = nullptr;
+        player.culture_ai = nullptr;
+    }
+
     static void treeValues(Player::Treasury& treasury, Player::Influence& influence, Player::Resources& resources) {
         Game::Techs techRules;
         Game::Culture civicRules;
@@ -1185,6 +1274,101 @@ struct UnitDefinitions {
         return ref;
     }
 };
+
+void treeJobs() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions definitions;
+    definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
+    definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
+    definitions.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 1);
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    f.costs.build_units = {0};
+    scores(f.ai().unitValues(), {60 * 256});
+    PlayerBuildingProduction buildings;
+    buildings.build_buildings = {0};
+    owner.EditCities()->production = &buildings;
+    auto& unit = definitions.append(GetUnitDefinitions());
+    auto& building = definitions.append(GetBuildingDefinitions());
+    auto& govt = definitions.append(GetGovernmentDefinitions());
+    auto& policy = definitions.append(GetPolicyDefinitions());
+    for (int i = 0; i < 6; ++i) {
+        auto& tech = definitions.append(GetTechnologyDefinitions());
+        auto& civic = definitions.append(GetCivicDefinitions());
+        tech.SetCost(4);
+        civic.SetCost(4);
+        tech.SetEraReference(i == 5 ? 2 : 1);
+        civic.SetEraReference(i == 5 ? 2 : 1);
+        tech.SetIsRepeatable(i == 5);
+        civic.SetIsRepeatable(i == 5);
+        if (i == 0) {
+            GameCore::Definition::GovernmentReferenceCollection governments;
+            governments.push_back(&govt);
+            civic.SetGovernmentCollection(std::move(governments));
+        } else if (i == 1) {
+            unit.SetPrereqTechReference(&tech);
+            building.SetPrereqTechReference(&tech);
+            GameCore::Definition::UnitReferenceCollection unlocked;
+            unlocked.push_back(&unit);
+            tech.SetUnitCollection(GameCore::Definition::UnitReferenceCollection{unlocked});
+            civic.SetUnitCollection(std::move(unlocked));
+            GameCore::Definition::BuildingReferenceCollection unlockedBuildings;
+            unlockedBuildings.push_back(&building);
+            tech.SetBuildingCollectionReference(std::move(unlockedBuildings));
+        } else if (i == 3) {
+            GameCore::Definition::PolicyReferenceCollection policies;
+            policies.push_back(&policy);
+            civic.SetPolicyCollection(std::move(policies));
+        } else if (i == 5) {
+            tech.SetEmbarkUnitReference(&unit);
+            tech.SetIsEmbarkAll(true);
+        }
+        f.techs.definitions.push_back(tech);
+        f.culture.definitions.push_back(civic);
+        f.techs.iteration.push_back(i);
+        f.techs.nodes.emplace_back(i);
+        f.culture.nodes.push_back({i});
+    }
+    f.techs.nodes[0].prerequisites = f.culture.nodes[0].prerequisites = {1, 2, 1, 3};
+    for (int i : {1, 2}) f.techs.nodes[i].prerequisites = f.culture.nodes[i].prerequisites = {4};
+    GameCore::Player::Techs techs{f.techs};
+    GameCore::Player::Culture civics{f.culture};
+    for (int i : {3, 5}) {
+        techs.acquired[i] = civics.acquired[i] = true;
+        techs.boost_triggered[i] = civics.boost_triggered[i] = true;
+    }
+    techs.queue = civics.queue = {4};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, techs, units.treasury, f.culture, civics, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    upkeep.science.beliefs_q8 = 2 * 256;
+    owner.game = &f.game;
+    owner.game_era = 2;
+    owner.ever_alive = false;
+    GameCore::Game::GreatPeople people;
+    Score::Eras eraScores;
+    eraScores.current.resize(1);
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, eraScores};
+    eras.ChangePlayerEraScorePerCurrentTech(0, 2);
+    eras.ChangePlayerEraScorePerCurrentCivic(0, 6);
+    GameCore::Player::Eras personal{eras, 0};
+    f.roster.manager.player_eras = &personal;
+    definitions.catalog.global_ai.m_defaultAiDiscount = 0;
+    ImprovementTimingTest::treeJobs(owner, f.techs, f.culture, definitions.catalog.global_ai, upkeep);
+    check(techs.queue == std::vector<int>{4} && civics.queue == std::vector<int>{4} && !f.gameplay.calls,
+          "tree jobs leave external queues and gameplay RNG untouched");
+    f.roster.manager.upkeep = nullptr;
+    f.roster.manager.player_eras = nullptr;
+    owner.EditCities()->production = nullptr;
+    units.unit_manager = nullptr;
+}
 
 void harvestValues() {
     using namespace GameCore::AI;
@@ -5683,6 +5867,7 @@ int main() {
     plotEvaluations();
     traderValues();
     unitValues();
+    treeJobs();
     harvestValues();
     luxuryValues();
     buildingValues();

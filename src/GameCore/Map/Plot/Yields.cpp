@@ -1,6 +1,7 @@
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -7446,8 +7447,88 @@ GameCore::FixedPoint ValueManager::GainResourceValue(const GameCore::Player::Ins
     return FixedPointT<8>::FromRaw(std::min(q8(800), multiply_q8(discounted.raw, q8(addResource))));
 }
 
-// XP2 pending 0x21c9530
-GameCore::FixedPoint ValueManager::Value(GameCore::CivicTypes civic, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ::Types::Vector<GameCore::PolicyTypes, ::Types::LinearAlloc::Default<1, 0>> & policies, const ::Types::Vector<GameCore::GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>> & govts, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & policyMods, const ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>> & govtMods, const ModList * mods) {
+namespace {
+template<class Goal>
+bool addTreeUnlocks(FixedPoint& value, Goal goal, const Player::Instance& player,
+                    const auto& row, FixedPoint discount, int start, int end) {
+    constexpr bool technology = std::is_same_v<Goal, TechTypes>;
+    const auto* units = player.GetUnits();
+    const auto* cities = player.GetCities();
+    const auto* training = units && units->unit_manager ? &units->unit_manager->training : nullptr;
+    for (const int id : row.units) {
+        if (id == -1) continue;
+        if (!cities || !training) return false;
+        if (technology && !training->CanEverTrain(id)) continue;
+        FixedPoint sum{};
+        int count = 0;
+        for (const auto& [key, city] : cities->GetList()) {
+            if (!technology && !training->CanEverTrain(id)) continue;
+            if (!city.queue.IsValidDomainForUnit(id)) continue;
+            if (!city.HasCityBuildAI()) return false;
+            auto bid = FixedPoint::FromRaw(city.GetCityBuildAI().UnitValue(id));
+            if (technology) bid = std::min(bid, FixedPoint{50});
+            if (bid.raw > 0) {
+                sum += bid;
+                ++count;
+            }
+        }
+        if (count) {
+            auto average = FixedPoint::FromRaw(sum.raw / count);
+            if (technology) average *= FixedPoint{10};
+            value += average;
+        }
+        const auto* definition = Definitions::GetUnitDefinitions().At(id);
+        if (!definition || definition->GetBaseUnitCollection().GetCount()) return false;
+    }
+    if (training) {
+        for (int rank : {1, 2}) {
+            if (training->CanFormMilitaryFormation(2, rank, nullptr)) continue;
+            const int unlock = technology ? training->player.GetCorpsArmyUnlockTech(true, rank == 1)
+                                          : training->player.GetCorpsArmyUnlockCivic(true, rank == 1);
+            if (unlock == static_cast<int>(goal))
+                value += ValueManager::NormalizePseudoYields(100, ValueManager::PseudoYieldIndex("PSEUDOYIELD_UNIT_COMBAT"),
+                                                             &player, -1);
+        }
+    }
+    for (const int id : row.buildings) {
+        if (id == -1) continue;
+        if (!cities || !cities->production) return false;
+        if (!cities->production->CanEverConstruct(id)) continue;
+        const auto* building = Definitions::GetBuildingDefinitions().At(id);
+        if (!building) return false;
+        FixedPoint income{0.5f};
+        if (building->IsIsWonder())
+            income = ValueManager::NormalizePseudoYields(income, ValueManager::PseudoYieldIndex("PSEUDOYIELD_WONDER"),
+                                                        &player, -1);
+        value += ValueManager::DiscountTimedIncomeStream(income, discount, start, end);
+    }
+    for (const int id : row.districts) {
+        if (id == -1) continue;
+        const auto* districts = player.GetDistricts();
+        if (!districts) return false;
+        if (!districts->CanEverZone(id)) continue;
+        const auto income = ValueManager::NormalizePseudoYields(FixedPoint{0.5f},
+            ValueManager::PseudoYieldIndex("PSEUDOYIELD_DISTRICT"), &player, -1);
+        value += ValueManager::DiscountTimedIncomeStream(income, discount, start, end);
+    }
+    return true;
+}
+
+FixedPoint treeModifiers(const Player::Instance& player, FixedPoint discount, int start, int end,
+                         const ValueManager::ModList* mods) {
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = start;
+    analysis.TimeHorizon = end;
+    analysis.Player = &player;
+    analysis.DiscountRate = discount.raw / 256.0f;
+    if (!mods) return {};
+    AiMapChanges changes;
+    return ValueManager::ModifierValue(analysis, *mods, changes);
+}
+} // namespace
+
+// Linux XP2 RVA 0x21c9530
+FixedPoint ValueManager::Value(CivicTypes civic, FixedPoint discountRate, int startTurn, int endTurn, const Player::Instance& player, const ::Types::Vector<PolicyTypes, ::Types::LinearAlloc::Default<1, 0>>& policies, const ::Types::Vector<GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>>& govts, const TreeModifierLists&, const TreeModifierLists&, const ModList* mods) {
     /* XP2 assembly
     0x21c9530: push   rbp
     0x21c9531: push   r15
@@ -8157,7 +8238,43 @@ GameCore::FixedPoint ValueManager::Value(GameCore::CivicTypes civic, GameCore::F
     0x21ca0a1: mov    rdi,rbx
     0x21ca0a4: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21c9530);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (startTurn >= endTurn) return invalid;
+    const auto income = NormalizePseudoYields(1, PseudoYieldIndex("PSEUDOYIELD_CIVIC"), &player, -1);
+    auto value = DiscountTimedIncomeStream(income, discountRate, startTurn, endTurn);
+    const auto* upkeep = player.active_upkeep();
+    const auto* state = upkeep ? upkeep->culture_turn.policies : nullptr;
+    if (!state && player.GetUnits() && player.GetCulture() == &player.GetUnits()->culture)
+        state = &player.GetUnits()->policies;
+    if (!govts.empty()) {
+        const auto& ai = player.GetCultureAI();
+        const auto current = state && state->current != -1
+            ? ai.GetValueOfGovt(GovernmentTypes{state->current}) : FixedPoint{};
+        for (const auto govt : govts) {
+            const auto score = ai.GetValueOfGovt(govt);
+            auto half = score;
+            half *= FixedPoint{0.5f};
+            value += std::max(FixedPoint::FromRaw(add(score.raw, multiply(-1, current.raw))), half);
+        }
+    }
+    const auto* row = Definitions::GetCivicDefinitions().At(static_cast<unsigned>(civic));
+    if (!row) return invalid;
+    const auto* eras = player.GetEras();
+    const int era = eras ? eras->GetGameEra() : player.game_era;
+    const int difference = era - row->GetEraReference();
+    if (difference > 0) {
+        value *= FixedPoint{difference};
+    } else if (eras) {
+        const int points = eras->world.GetPlayerEraScorePerCurrentCivic(player.GetID());
+        value += NormalizePseudoYields(points, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), &player, -1);
+    } else return invalid;
+    if (!addTreeUnlocks(value, civic, player, *row, discountRate, startTurn, endTurn)) return invalid;
+    // Without any newly unlocked cards the improvement over the weakest
+    // nonnegative slotted card cannot exceed the native floor.
+    if (!policies.empty()) return invalid;
+    value += FixedPoint{20};
+    value += treeModifiers(player, discountRate, startTurn, endTurn, mods);
+    return value;
 }
 
 // Linux XP2 RVA 0x21ca0b0
@@ -14178,7 +14295,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::ResolutionTypes resolution, i
     ::xp2::unimplemented(0x21d0d00);
 }
 
-// XP2 pending 0x21d0ec0
+// Linux XP2 RVA 0x21d0ec0
 GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const ModList * mods) {
     /* XP2 assembly
     0x21d0ec0: push   rbp
@@ -15288,7 +15405,39 @@ GameCore::FixedPoint ValueManager::Value(GameCore::TechTypes tech, GameCore::Fix
     0x21d20fa: mov    rdi,rbx
     0x21d20fd: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x21d0ec0);
+    const auto invalid = FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+    if (startTurn > endTurn) return invalid;
+    auto value = NormalizePseudoYields(1, PseudoYieldIndex("PSEUDOYIELD_TECHNOLOGY"), &player, -1);
+    const auto* row = Definitions::GetTechnologyDefinitions().At(static_cast<unsigned>(tech));
+    if (!row) return invalid;
+    if (row->GetEmbarkUnitReference()) value += FixedPoint{1};
+    if (row->IsEmbarkAll()) {
+        value += FixedPoint{5};
+        if (player.GetResearchAI().IsFavoredTech(tech)) value += FixedPoint{5};
+    }
+    const auto* eras = player.GetEras();
+    const int era = eras ? eras->GetGameEra() : player.game_era;
+    if (row->GetEraReference() < era) {
+        value *= FixedPoint{1 + era - row->GetEraReference()};
+    } else if (eras) {
+        const int points = eras->world.GetPlayerEraScorePerCurrentTech(player.GetID());
+        value += NormalizePseudoYields(points, PseudoYieldIndex("PSEUDOYIELD_GOLDENAGE_POINT"), &player, -1);
+    } else return invalid;
+    value = DiscountTimedIncomeStream(value, discountRate, startTurn, endTurn);
+    if (!row->improvement_tourism.empty() || !row->projects.empty() || !row->improvements.empty() ||
+        !row->policies.empty() || !addTreeUnlocks(value, tech, player, *row, discountRate, startTurn, endTurn))
+        return invalid;
+    if (player.military_ai && player.GetMilitaryAI().GetDesiredTech() == tech) {
+        const auto& game = required(player.game);
+        const auto* diplomacy = game.player_lifecycle.diplomacy;
+        if (!diplomacy) return invalid;
+        const Simulation::Requirements::RelationQueries relations{diplomacy->contacts.relations,
+            game.GetCurrentGameTurn(), game.GetAliveMajorIDs(),
+            [&](int other) { return std::ranges::find(game.GetAliveIDs(), other) != game.GetAliveIDs().end(); }};
+        if (relations.IsAtWarWithAnyMajorCiv(player.GetID())) value *= FixedPoint{1.5f};
+    }
+    value += treeModifiers(player, discountRate, startTurn, endTurn, mods);
+    return value;
 }
 
 // Linux XP2 RVA 0x21d2130

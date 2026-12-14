@@ -7,6 +7,7 @@
 namespace GameCore::AI {
 
 class TechAnalyzer : public Platform::Job {
+    friend struct ImprovementTimingTest;
 public:
     bool IsUpdated() const;
     TechAnalyzer();

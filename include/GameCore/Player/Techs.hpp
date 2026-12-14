@@ -101,7 +101,6 @@ struct Technology {
     [[nodiscard]] std::uint32_t GetTechnologyTypeHash() const;
 
 public:
-    // XP2 declaration 0x21d6230
     const GameCore::Definition::Unit * GetEmbarkUnitReference() const;
     // XP2 declaration 0x21d6270
     const GameCore::Definition::UnitReferenceCollection & GetUnitCollection() const;

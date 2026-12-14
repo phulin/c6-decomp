@@ -1457,13 +1457,9 @@ const char* Boost::GetGovernmentSlotType() const {
     return government_slot_type ? government_slot_type->c_str() : nullptr;
 }
 
-// XP2 pending 0x21d6230
+// Linux XP2 RVA 0x21d6230
 const GameCore::Definition::Unit * Technology::GetEmbarkUnitReference() const {
-    /* XP2 assembly
-    0x21d6230: mov    rax,QWORD PTR [rdi+0xc0]
-    0x21d6237: ret
-    */
-    ::xp2::unimplemented(0x21d6230);
+    return embark_unit_reference;
 }
 
 // XP2 pending 0x21d6270
