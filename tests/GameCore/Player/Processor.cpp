@@ -17,6 +17,7 @@
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Stats.hpp"
 
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -4600,6 +4601,62 @@ void trace_boundary(std::ostream& trace, const GameCore::Phase::Processor& state
           << sender << ' ' << (pending ? state.players.at(sender).ai_updates : 0) << '\n';
 }
 
+void test_hotseat_contexts() {
+    using GameCore::Context::Globals;
+    using GameCore::AI::GlobalAi;
+    auto* game = Globals::GetGame();
+    auto* context = Globals::GetContext();
+    auto* config = Globals::GetConfiguration();
+    auto* parameters = Globals::GetParameters();
+    const auto restored = [&] {
+        check(Globals::GetGame() == game && Globals::GetContext() == context &&
+              Globals::GetConfiguration() == config && Globals::GetParameters() == parameters,
+              "game command leaked a hotseat context");
+    };
+    const auto command = [](Simulation::GameSession& session, const char* text) {
+        std::istringstream input(text);
+        std::ostringstream output;
+        Simulation::game_command(input, output, session);
+    };
+    {
+        Simulation::GameSession first, second;
+        for (auto text : {"setup 11 22 33", "city 9 1 3839", "city 6 1 0", "hotseat 9 6",
+                          "step", "step", "end 0", "step", "end 1"}) {
+            command(first, text);
+            command(second, text);
+            restored();
+        }
+        int visits = 0;
+        auto& control = first.units().game.players.at(62).GetAiControlManager();
+        control.update.emplace_back([&](Id priority) {
+            if (priority != 4) return true;
+            auto* bound = Globals::GetContext();
+            check(Globals::GetGame() == &first.game && bound && Globals::GetDefinitions() &&
+                  Globals::GetConfiguration() == &first.units().game.config &&
+                  Globals::GetParameters() == &first.game.parameters &&
+                  &GlobalAi::Get() == &first.game.GetGlobalAi() && GlobalAi::Get().IsInitialized() &&
+                  first.processing() && !second.processing(), "separate live NPC contexts");
+            try {
+                command(second, "force 62");
+                check(false, "forced an autonomous owner");
+            } catch (const std::invalid_argument&) {}
+            check(Globals::GetGame() == &first.game && Globals::GetContext() == bound,
+                  "failed nested command lost the active context");
+            command(second, "step");
+            check(Globals::GetGame() == &first.game && Globals::GetContext() == bound &&
+                  first.processing() && !second.processing(), "nested activation leaked work or definitions");
+            ++visits;
+            return true;
+        });
+        command(first, "step");
+        check(visits == 1 && !first.processing() && !second.processing() &&
+              first.turns().ActivePlayer() == 63 && second.turns().ActivePlayer() == 63,
+              "independent Free Cities updates");
+        restored();
+    }
+    restored();
+}
+
 void trace_driver(std::ostream& trace) {
     Simulation::GameSession session;
     const auto submit = [&](const std::string& line) {
@@ -4761,6 +4818,7 @@ int main(int argc, char** argv) {
         test_initialize_post_load();
         test_restored_handoff();
         test_external_work();
+        test_hotseat_contexts();
         test_busy_diplomacy();
         test_action_configuration();
         test_turn_order_queries();

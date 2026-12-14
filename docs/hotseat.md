@@ -7,6 +7,11 @@ their owners' rosters. Read those records through `capital`, player managers
 through `player` and scheduler state through `turns`. No session state is
 serialized.
 
+Each session owns a game context and an AI role cache. Commands temporarily
+bind that context and restore the caller's bindings on return or exception.
+Sessions can alternate on the same thread. The NPC unit catalog is empty
+in this scenario. Optional human Builders use the placement roster.
+
 ## XP2 research
 
 Use `hotseat-rules 9 6 "/path/to/gameplay.sqlite"` after setup and city

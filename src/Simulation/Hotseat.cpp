@@ -2,6 +2,9 @@
 #include "Simulation/Hotseat/Units.hpp"
 
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -173,6 +176,33 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::Configuration::Game::Instance config;
     init::Initializer game;
+    Messages::PauseState pause;
+    Deals::Context deal_context;
+    GameCore::Diplomacy::Deal::Manager deals{deal_context};
+    init::GameStream stream{game, *this, pause, deals};
+    GameCore::Context::Instance definitions{stream};
+
+    // Current game and definition accessors in XP2 are process-wide. Scope
+    // these bindings to one synchronous call, including nested sessions.
+    struct ActiveGame : private GameCore::Context::Globals {
+        GameCore::Context::Instance* previousContext = ms_pkCurrentContext;
+        GameCore::Game::Instance* previousGame = ms_pkCurrentGame;
+        GameCore::Configuration::Game::Instance* previousConfig = ms_pkConfiguration;
+        const GameCore::Game::GlobalParameters* previousParameters = ms_pkParameters;
+
+        ActiveGame(Hotseat& host, GameCore::Game::Instance& source) {
+            ms_pkCurrentContext = &host.definitions;
+            ms_pkCurrentGame = &source;
+            ms_pkConfiguration = &host.config;
+            ms_pkParameters = &source.parameters;
+        }
+        ~ActiveGame() {
+            ms_pkParameters = previousParameters;
+            ms_pkConfiguration = previousConfig;
+            ms_pkCurrentGame = previousGame;
+            ms_pkCurrentContext = previousContext;
+        }
+    };
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;
     Id pottery = 0, mining = 0;
@@ -470,6 +500,10 @@ CityTurnInputs GameSession::Hotseat::Capital::inputs(ActivationCity& activation)
 
 GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash second, const std::string& catalog)
     : round{source.EditSyncRandom(), *this}, game{config, turns, source.gameplay, source.map, *this, &map} {
+    // NPCs have no unit rows in this scenario. Research uses its own
+    // graphs, and optional human Builders use the placement roster.
+    definitions.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    ActiveGame active(*this, source);
     world = &round;
     game.grants = &grants;
     game.messages = &messages;
@@ -575,6 +609,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             if (auto it = capitals.find(order.owner); it != capitals.end()) order.Execute(it->second.cache);
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
+    global_ai.Initialize();
     source.global_ai = &global_ai;
     source.cities.clear();
 }
@@ -910,7 +945,12 @@ void GameSession::Hotseat::status(std::ostream& output) const {
 }
 
 GameSession::GameSession() = default;
-GameSession::~GameSession() = default;
+GameSession::~GameSession() {
+    if (!live) return;
+    Hotseat::ActiveGame active(*live, game);
+    live->global_ai.Uninitialize();
+    game.global_ai = nullptr;
+}
 const GameSession::Hotseat& GameSession::state() const {
     if (!live) throw std::logic_error("hotseat has not started");
     return *live;
@@ -950,6 +990,7 @@ void game_command(std::istream& input, std::ostream& output, GameSession& sessio
         return;
     }
     auto& live = *session.live;
+    GameSession::Hotseat::ActiveGame active(live, game);
     if (command == "builders") {
         finish(fields);
         require(!live.units && live.turns.new_game);
