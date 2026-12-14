@@ -12,7 +12,7 @@ existing implementations and 6,771 pending addresses. The eight external library
 families are outside this set. The forwarding Signal constructor adds 189 addresses,
 bringing the total to 7,535 across 19 families. Optional, ParentPtr, StaticRegistry and
 AutoRegister add 197 addresses, for 7,732 across 23 families. Q8 raw field access and integer
-assignment bring the total to 7,735.
+assignment bring the total to 7,735. The 246 indexed definition comparators bring it to 7,981.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -22,9 +22,9 @@ assignment bring the total to 7,735.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 238
+* `target/templates/assembly.txt` gives a parameterized example for each of the 241
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 494 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 497 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -39,7 +39,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | Owner | RVAs | Operations | Findings and limits |
 |---|---:|---:|---|
 | DefinitionCollection | 1426 | 11 | Forward clear destroys each non-null row and retains storage. At checks the primary index. AtRow scans database IDs. The C++ sequence owns rows via unique_ptr. |
-| DefinitionCollectionWithTypeIndex | 2011 | 15 | Append ignores null. The unsigned comparator at 0x22a7320 inserts before equal hashes. Find tries a primary index before an equal-range lookup. Name overloads hash first. FindIndex returns the row's own index or -1. |
+| DefinitionCollectionWithTypeIndex | 2257 | 18 | Append ignores null. The unsigned comparator at 0x22a7320 inserts before equal hashes. Find tries a primary index, then lower and upper bounds on the hash view. Name overloads hash first. FindIndex returns the row's own index or -1. |
 | DefinitionReferenceCollection | 763 | 9 | Append retains duplicates and null. Contains compares pointer identity. Move transfers storage without deleting rows. |
 | Signal | 189 | 1 | Each forwarding constructor copies a const callback into a temporary, constructs the typed ProtoSignal base, destroys the temporary and sets the derived vptr. The exception edge also destroys the temporary. C++ supplies this cleanup. |
 | ProtoSignal | 2255 | 13 | All 52 Dispatch variants pin the current link, call CollectorInvocation for a live callable, branch on its result, pin the successor before releasing the current link and return the collector result. The two Result sites at 0x21a3700 and 0x2021560 cover empty and populated rings with copied aggregate returns. The latter also destroys the collector on unwind. Arguments use different registers, stack slots and copy constructors. Collector policies supply the continuation condition and result. A live handle requires its signal to outlive it. |
@@ -68,6 +68,31 @@ collector policies remain caller dependencies. The focused checks exercise share
 behavior with selected types. They do not execute all native instantiations or compare
 host code generation byte for byte.
 
+
+## Indexed definition comparators
+
+[Comparator records](../../functions/definition_comparisons.tsv) identify each enclosing
+member, immediate bound caller and getter. The 198 lookup operators already folded
+into their enclosing functions remain there. The additional operators have these
+DWARF lines in `Definition_Infrastructure.h` and GNU objdump results.
+
+| Line | Operator | Count | Example | Behavior |
+|---|---|---:|---|---|
+| 287 | RowLessRow | 172 | 0x22a7320 | Call the left getter before the right getter, compare both hashes with unsigned `setb`. |
+| 360 | RowLessKey | 37 | 0x1ff8320 | Compare the row hash with the supplied key using `setb`. |
+| 365 | KeyLessRow | 37 | 0x1ff83e0 | Compare the row hash with the supplied key using `seta`. |
+
+The first two callers are ASL lower-bound loops. The third is libc++ upper bound.
+At 0x1ff8220, Find starts the second search at the first result, returning null
+when the two iterators agree. At 0x22a6e40, push_back inserts at the lower bound.
+The storage check builds the view through push_back and checks the order of
+equal hashes alongside the unchanged primary order.
+
+A Clang 18 probe compiled push_back for all 172 existing row types and Find for
+the 37 types above with `-O1 -fno-inline -fPIC`. GNU objdump matched each operator's
+instructions after resolving getter relocations and row aliases. KeyLessRow
+reordered two independent register moves. This comparison covers comparator
+code generation only. Runtime checks use selected rows and supplied data.
 
 ## Lifetime comparisons for the four added families
 

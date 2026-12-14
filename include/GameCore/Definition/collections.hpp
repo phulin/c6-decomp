@@ -103,10 +103,13 @@ struct DefinitionCollectionWithTypeIndex : DefinitionCollection<T> {
         if (!row) return;
         const auto* added = row.get();
         DefinitionCollection<T>::push_back(std::move(row));
-        // The comparator at 0x22a7320 uses unsigned less-than. Insert before equal hashes.
+        // Insert before equal hashes so Find returns the most recent match.
         const auto where = std::lower_bound(m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(),
-            added, [](const T* lhs, const T* rhs) {
-                return std::uint32_t(lhs->GetTypeHash()) < std::uint32_t(rhs->GetTypeHash());
+            added,
+            // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessRow
+            [](const T* lhs, const T* rhs) {
+                const auto left = std::uint32_t(lhs->GetTypeHash());
+                return left < std::uint32_t(rhs->GetTypeHash());
             });
         m_DefinitionsByHash.insert(where, added);
     }
@@ -117,8 +120,17 @@ struct DefinitionCollectionWithTypeIndex : DefinitionCollection<T> {
     // Linux XP2 template DefinitionCollectionWithTypeIndex.Find
     [[nodiscard]] const T* Find(std::uint32_t key) const {
         if (key < m_Definitions.size()) return m_Definitions[key].get();
-        const auto range = std::ranges::equal_range(m_DefinitionsByHash, key, {}, &T::GetTypeHash);
-        return range.empty() ? nullptr : *range.begin();
+        const auto first = std::lower_bound(m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), key,
+            // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessKey
+            [](const T* row, std::uint32_t hash) {
+                return std::uint32_t(row->GetTypeHash()) < hash;
+            });
+        const auto last = std::upper_bound(first, m_DefinitionsByHash.end(), key,
+            // Linux XP2 template DefinitionCollectionWithTypeIndex.KeyLessRow
+            [](std::uint32_t hash, const T* row) {
+                return hash < std::uint32_t(row->GetTypeHash());
+            });
+        return first == last ? nullptr : *first;
     }
     // Linux XP2 template DefinitionCollectionWithTypeIndex.FindByName
     [[nodiscard]] const T* Find(const char* name) const {

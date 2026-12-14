@@ -138,13 +138,15 @@ void check_indexed(std::uint32_t T::*hash, const char* rva) {
     if (rows.Find(0u)) throw std::runtime_error(rva);
     const auto key = c6::initialization::MakeHash("TEST_ROW");
     for (auto value : {key, 0u, key, UINT32_MAX}) {
-        auto& row = rows.m_Definitions.emplace_back(std::make_unique<T>());
+        auto row = std::make_unique<T>();
         (*row).*hash = value;
+        rows.push_back(std::move(row));
     }
-    for (unsigned i : {1, 0, 2, 3}) rows.m_DefinitionsByHash.push_back(rows.At(i));
+    const std::vector<const T*> sorted{rows.At(1), rows.At(2), rows.At(0), rows.At(3)};
+    if (rows.m_DefinitionsByHash != sorted) throw std::runtime_error(rva);
     if (rows.Find(0u) != rows.At(0) || rows.Find(2u) != rows.At(2) ||
         rows.Find(4u) || rows.Find(key - 1) || rows.Find(key + 1) ||
-        rows.Find(key) != rows.At(0) || rows.Find("TEST_ROW") != rows.At(0) ||
+        rows.Find(key) != rows.At(2) || rows.Find("TEST_ROW") != rows.At(2) ||
         rows.Find(UINT32_MAX) != rows.At(3)) throw std::runtime_error(rva);
 }
 

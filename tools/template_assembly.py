@@ -47,19 +47,38 @@ def parse_owner(symbol, family):
     raise ValueError(symbol)
 
 
+INDEXED = 'GameCore::Definition::DefinitionCollectionWithTypeIndex'
+COMPARISONS = {
+    'push_back($T0*)': {'$T0 const*, $T0 const*': 'RowLessRow'},
+    'Find(unsigned int) const': {
+        '$T0 const*, unsigned int': 'RowLessKey',
+        'unsigned int, $T0 const*': 'KeyLessRow',
+    },
+}
+
+
 def methods(folder, addresses):
     owners = {}
+    indexed_parents = set()
     for r in read_tsv(folder / 'methods.tsv'):
         family = r['owner'].partition('<')[0]
         if r['rva'] in addresses and family in DWARF and r['owner'].endswith(('>', *NESTED)):
             owners[r['rva']] = family
+            if family == INDEXED:
+                indexed_parents.add((r['owner'], r['method']))
     for r in read_tsv(folder.parent / 'graph/symbols.tsv'):
         a = r['rva']
         if a not in addresses:
             continue
         symbol = r['symbol']
         family = owners.get(a, symbol.partition('<')[0])
-        if a not in owners and family not in ELF:
+        # Comparator call operators have their own ELF symbols. Resolve the
+        # enclosing member against DWARF before grouping their full signatures.
+        if family == INDEXED and '::{lambda' in symbol:
+            parent = symbol.partition('::{lambda')[0]
+            owner, _, method = parent.partition('(')[0].rpartition('::')
+            require((owner, method) in indexed_parents, symbol)
+        elif a not in owners and family not in ELF:
             continue
         parts = parse_owner(symbol, family)
         if not parts:
@@ -187,6 +206,12 @@ def operation(family, method):
     # Group ABI variants under one named implementation. Retain overloads
     # when the source operation depends on the kind of argument.
     name, _, args = method.partition('(')
+    if family == 'DefinitionCollectionWithTypeIndex' and '::{lambda' in method:
+        parent, _, closure = method.partition('::{lambda')
+        for params, comparison in COMPARISONS.get(parent, {}).items():
+            if closure == f'({params})#1}}::operator()({params}) const':
+                return family + '.' + comparison
+        raise ValueError(method)
     if family == 'AutoRegister':
         # GameEffects::AutoRegister has a different registry and constructor.
         return 'GameCore.AutoRegister.' + name
