@@ -40,6 +40,7 @@ public:
     GameCore::FixedPoint GetWarCost() const;
     GameCore::FixedPoint GetAllianceValue() const;
 private:
+    friend struct DiplomaticContactTest;
     bool m_isInitialized;  // 0x0
     GameCore::AI::DiplomaticActionEvaluators * m_evaluators;  // 0x8
     GameCore::PlayerTypes m_owner;  // 0x10

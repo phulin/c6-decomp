@@ -31,6 +31,7 @@ public:
     // XP2 declaration 0x208e750
     void TakeAction(GameCore::AI::DiplomaticActions action, GameCore::Player::Instance & a, const GameCore::Player::Instance & b);
 private:
+    friend struct DiplomaticContactTest;
     bool m_isInitialized;  // 0x0
     eastl::vector<std::function<FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_costs;  // 0x8
     eastl::vector<std::function<FixedPointT<8>(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *)>> m_desirabilities;  // 0x28

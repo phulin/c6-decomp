@@ -60,6 +60,23 @@
 #include <stdexcept>
 #include <tuple>
 
+namespace GameCore::AI {
+
+// The public deal accessors reevaluate joint and third-party war. Inspect the
+// initial contact results directly without executing any deal callbacks.
+struct DiplomaticContactTest {
+    static bool registered(const DiplomaticActionEvaluators& registry, unsigned i, bool expected) {
+        return i < registry.m_costs.size() && i < registry.m_desirabilities.size() &&
+               bool(registry.m_costs[i]) == expected && bool(registry.m_desirabilities[i]) == expected;
+    }
+    static bool cached(const DiplomaticActionHandler& handler, unsigned i, FixedPoint cost, FixedPoint value) {
+        return i < handler.m_cost.size() && i < handler.m_desirability.size() &&
+               handler.m_cost[i] == cost && handler.m_desirability[i] == value;
+    }
+};
+
+} // namespace GameCore::AI
+
 void TestDiplomaticActionEvaluators();
 void TestDiplomaticAllianceEvaluators();
 void TestDiplomaticAccessEvaluators();
@@ -632,6 +649,7 @@ void stockContact() {
     using GameCore::FixedPoint;
     using GameCore::PlayerTypes;
     using GameCore::AI::DiplomaticActions;
+    using GameCore::AI::DiplomaticContactTest;
     namespace def = GameCore::Definition;
     namespace rows = GameCore::Definitions;
     auto fixture = std::make_unique<Fixture>();
@@ -751,12 +769,15 @@ void stockContact() {
         if (id) f.config.slots[id].SetAsHuman();
         else f.config.slots[id].SetAsAI();
         players[id].player = id;
+        players[id].alive_majors = {1, 2};
         players[id].m_pPlayer = &player;
         relations.players[id] = &players[id];
     }
     global.Initialize();
     {
         auto& owner = f.game.players[0];
+        auto targets = std::make_unique<GameCore::AI::Targets>();
+        owner.external_targets = targets.get();
         Roster roster{f.source};
         owner.InitializeAiSystems();
         GameCore::Player::Congress congress;
@@ -774,15 +795,25 @@ void stockContact() {
                   handler.GetWarCost() == FixedPoint{strength} && handler.GetWarValue() == FixedPoint{-9999} &&
                   !handler.GetAllianceValue().raw, "contact caches opponent values");
             const auto& registry = global.GetDiplomaticActionEvaluators();
-            constexpr GameCore::AI::DealDirection direction{0};
+            const auto& index = global.indices;
             for (unsigned i = 0; i < actions.size(); ++i) {
                 const auto action = static_cast<DiplomaticActions>(i);
-                if (registry.MustReevaluate(action)) continue;
+                const std::string_view name = stock[i].name;
+                const bool bound = name != "DIPLOACTION_PROPOSE_PEACE_DEAL" && name != "DIPLOACTION_RENEW_ALLIANCE";
+                check(DiplomaticContactTest::registered(registry, i, bound), stock[i].name);
+                check(registry.MustReevaluate(action) ==
+                      (action == index.DIPLOACTION_JOINT_WAR || action == index.DIPLOACTION_THIRD_PARTY_WAR),
+                      "only joint and third-party wars require a fresh deal evaluation");
                 const auto& other = f.game.players[id];
-                check(handler.Cost(action, nullptr, nullptr, direction) == registry.Cost(action, owner, other, &ai) &&
-                      handler.Desirability(action, nullptr, nullptr, direction) ==
-                          registry.Desirability(action, owner, other, &ai), actions.At(i)->GetTypeName());
+                const auto cost = registry.Cost(action, owner, other, &ai);
+                const auto value = registry.Desirability(action, owner, other, &ai);
+                check(DiplomaticContactTest::cached(handler, i, cost, value), stock[i].name);
             }
+            check(DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_FORMAL_WAR),
+                                               0, FixedPoint{-9999 + strength}) &&
+                  DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_DECLARE_SURPRISE_WAR), 0, 5) &&
+                  DiplomaticContactTest::cached(handler, unsigned(index.DIPLOACTION_THIRD_PARTY_WAR), 0, -9999),
+                  "formal war includes current strength, surprise war uses rank one, no war partner is available");
         };
         check(!handlers.IsReady() && !handlers[1].IsInitialized() && !handlers[2].IsInitialized(),
               "no contacts before meeting");
@@ -799,9 +830,13 @@ void stockContact() {
         owner.GetSignals().turn_activate.Emit(3, true);
         check(handlers.IsReady() && handlers[1].GetWarCost() == FixedPoint{83} &&
               handlers[2].GetWarCost() == FixedPoint{83}, "first activation refreshes both and closes the score gate");
+        check(owner.GetSignals().start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{-1}) &&
+              !handlers.IsReady() && handlers[1].IsInitialized() && handlers[2].IsInitialized(),
+              "turn reset reopens score calculation and preserves contacts");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "contact evaluation and activation preserve gameplay RNG");
         roster.grants.statistics = nullptr;
+        owner.external_targets = nullptr;
     }
     global.Uninitialize();
     f.game.player_lifecycle.diplomacy = nullptr;
