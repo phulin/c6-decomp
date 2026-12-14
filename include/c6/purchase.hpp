@@ -41,7 +41,6 @@ struct CityPurchase {
     std::function<std::int32_t(const governors::Instance&)> faith_district_grants{};
 
     std::int32_t center = -1;
-    bool center_allows_domain_zero = false;
     std::function<bool(std::int32_t unit)> hero_at_holy_site{};
     // Resolve the placement layer for the requested unit and return the
     // resident types in native order. Missing occupancy data rejects placement.

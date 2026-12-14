@@ -224,11 +224,14 @@ void CheckPlacement() {
         return unit_type == 0 && other == 5;
     };
     Check(!p.CanPlaceAtLocation(0, 7) && calls == 0, "domain zero center restriction");
-    p.center_allows_domain_zero = true;
+    f.training.sea_domain_valid = true;
     Check(!p.CanPlaceAtLocation(0, 7) && calls == 2, "first blocking resident stops scan");
     f.state.complete = true;
     def.combat = 15;
     f.campus.military_domain = 0;
+    f.training.sea_domain_valid = false;
+    calls = 0;
+    Check(!p.CanPlaceAtLocation(0, 7) && calls == 2, "completed harbor enables the center resident check");
     visits.clear();
     Check(p.CanPlaceUnit(0) && visits == std::vector<int>{8}, "combat district before center");
     f.state.pillaged = true;
@@ -242,6 +245,11 @@ void CheckPlacement() {
     f.zoning.districts.push_back(&other);
     visits.clear();
     Check(p.CanPlaceUnit(0) && visits == std::vector<int>{9}, "last eligible holy district");
+    f.zoning.occupied_by_enemy = [](int plot, bool major_only) { return major_only && plot == 8; };
+    visits.clear();
+    Check(!p.CanPlaceUnit(0) && visits == std::vector<int>{7},
+          "both holy sites use the first district of their type for occupation");
+    f.zoning.occupied_by_enemy = {};
     def.tracks_religion = false;
     p.hero_at_holy_site = [](int) { return true; };
     f.zoning.district_occupied = [](int) { return true; };

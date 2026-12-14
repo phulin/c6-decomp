@@ -35,8 +35,8 @@ rva	implementation	test	status	limits
 0x28884b0	c6::CityPurchase::GetPlotPurchaseCost	tests/c6/found_city/found_city.cpp test_plot_quotes, test_recorded_plot_purchase	implemented	Stock distance, base and divisor. Live technology and civic graphs, terrain supplied.
 0x2888930	c6::CityPurchase::GetPurchasablePlots	tests/c6/found_city/found_city.cpp test_plot_admission	implemented	City ring indices 1 through 36.
 0x2888a90	c6::CityPurchase::CanPurchasePlots	tests/c6/found_city/found_city.cpp test_plot_admission, test_plot_quotes	implemented	Configured civilization levels. Optional index vector stands for key 0x7341ab55.
-0x2888bb0	c6::CityPurchase::CanPlaceUnit	tests/c6/purchase.cpp CheckPlacement	implemented	Resolved city, domain, district and hero traits. Unused placement-layer query omitted.
-0x2888e90	c6::CityPurchase::CanPlaceAtLocation	tests/c6/purchase.cpp CheckPlacement	implemented	Use live city training or supply residents, domain permission and blocking queries.
+0x2888bb0	c6::CityPurchase::CanPlaceUnit	tests/c6/purchase.cpp CheckPlacement, tests/c6/training.cpp CheckPurchaseOccupation	implemented	Both holy and military scans call IsOccupiedByEnemy by type (0x2888cbc, 0x2888dcd). Resolved hero traits. Unused placement-layer query omitted.
+0x2888e90	c6::CityPurchase::CanPlaceAtLocation	tests/c6/purchase.cpp CheckPlacement, tests/c6/training.cpp CheckDomains	implemented	Sea units at the center check CanBuildUnitsOfDomain (0x2888f38). Standalone queues use training permission and completed districts with supplied resident and blocking queries.
 0x2889330	c6::CityPurchase::CheckOwningCity	tests/c6/found_city/found_city.cpp test_plot_admission	implemented	Ring visitor compares owner and full city ID.
 0x2889710	c6::CityPurchase::GetUnitCostModifier	tests/c6/purchase.cpp CheckUnitPrices	implemented	Empty vector represents all zeroes.
 0x2889740	c6::CityPurchase::GetBuildingCostModifier	tests/c6/purchase.cpp CheckCityPrices	implemented	Empty vector represents all zeroes.

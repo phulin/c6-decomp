@@ -226,6 +226,31 @@ void CheckCopyTraining() {
         !f.training.GetYieldPerUnitComplete(1), "city and player effects return to baseline");
 }
 
+void CheckPurchaseOccupation() {
+    Fixture f;
+    auto& purchase = f.purchase;
+    f.turns.phase = 0;
+    f.turns.phases[0].segment->strategic = true;
+    f.turns.players[0].active = true;
+    CityCommandManager commands{f.turns, &purchase};
+    PurchaseRequest request;
+    request.SetUnit(scout, 0, 502, PurchaseYield::gold);
+    f.grants.InitUnit(0, scout, center);
+    f.districts.districts = {&f.first};
+    f.districts.occupied_by_enemy = [](int plot, bool major_only) { return major_only && plot == 503; };
+    f.player.treasury.SetGoldBalance(120 * 256);
+    Check(f.queue.CanTrain(scout, 0, false) && commands.CanStart(request, true) &&
+          !purchase.CanPlaceUnit(scout) && !commands.Execute(request) && !purchase.CanStartBase(request),
+          "blocked center and enemy-held military district reject a funded purchase after preview");
+    f.districts.occupied_by_enemy = {};
+    Check(purchase.CanPlaceUnit(scout) && commands.CanStart(request) &&
+          f.player.treasury.GetGoldBalance() == 120 * 256 && f.gameplay.calls == 601,
+          "admission sees the liberated district without spending gold or drawing RNG");
+    Check(commands.Execute(request) && f.player.treasury.GetGoldBalance() == 0 &&
+          f.grants.occupants.GetUnits(east, f.grants.types[scout].layer).size() == 1,
+          "purchase uses the liberated district");
+}
+
 void CheckPurchaseEffects() {
     Fixture f;
     f.player.treasury.SetGoldBalance(256000);
@@ -413,6 +438,10 @@ void CheckDomains() {
     f.a.complete = false;
     Check(!work.HasDistrictOfMilitaryDomain(0) && !f.purchase.CanPlaceAtLocation(scout, 502),
           "incomplete district grants nothing");
+    f.training.sea_domain_valid = true;
+    Check(f.queue.IsValidDomainForUnit(scout) && f.purchase.CanPlaceAtLocation(scout, 502),
+          "training and purchases share coastal permission without a territory binding");
+    f.training.sea_domain_valid = false;
     found_city::World world{f.grants, f.religions};
     world.plots.resize(f.map.GetPlotCount());
     world.plots[502].city = true;
@@ -874,6 +903,7 @@ int main() {
     try {
         CheckScout();
         CheckCopyTraining();
+        CheckPurchaseOccupation();
         CheckPurchaseEffects();
         CheckPlacement();
         CheckCreationBindings();

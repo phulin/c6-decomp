@@ -602,12 +602,12 @@ bool CityPurchase::CanPlaceAtLocation(Int unit, Int plot) const {
         const auto* tile = live->grants.game.map->GetPlot(plot);
         if (!tile || (units->definitions[unit].domain == 0 &&
             tile->location == live->center &&
-            !live->CanBuildUnitsOfDomain(queue.effects.districts, 0, center_allows_domain_zero))) return false;
+            !live->CanBuildUnitsOfDomain(queue.effects.districts, 0, units->sea_domain_valid))) return false;
         return !live->Blocked(unit, tile->location, true);
     }
     if (!units_at) return false;
     const auto residents = units_at(plot, unit);
-    if (units->definitions[unit].domain == 0 && plot == center && !center_allows_domain_zero) return false;
+    if (units->definitions[unit].domain == 0 && plot == center && !queue.IsValidDomainForUnit(unit)) return false;
     for (const auto resident : residents) {
         if (!blocks_placement || blocks_placement(unit, resident)) return false;
     }
@@ -626,9 +626,9 @@ bool CityPurchase::CanPlaceUnit(Int unit) const {
     if (work && (holy || def.combat > 0)) {
         Int holy_site = -1;
         for (const auto* district : work->districts) {
-            if (!district || !district->state.complete || district->state.pillaged) continue;
-            const auto type = district->state.type;
-            if (work->district_occupied && work->district_occupied(type)) continue;
+            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+            const auto type = district->GetType();
+            if (work->IsOccupiedByEnemy(type)) continue;
             if (holy) {
                 // The religious branch keeps the last eligible location.
                 if (work->player.definitions[type].allows_holy_city) holy_site = district->plot;
