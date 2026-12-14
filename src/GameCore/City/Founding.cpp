@@ -992,26 +992,35 @@ namespace GameEffects::Collections {
 
 // Linux XP2 RVA 0x233f850
 bool CityPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
-    return AppendItems(out);
+    if (!m_PlotYields) return true;
+    const auto& items = m_PlotYields->GetCollection(world_);
+    out.reserve(items.size());
+    for (const auto& effect : items)
+        if (ObjectRelevant(effect.object)) out.push_back(effect.object);
+    return true;
 }
 
 // Linux XP2 RVA 0x233f940
 bool CityPlotYields::OnInitialize() {
-    key.reset();
-    if (city) key = city(GetOwner());
-    else if (const auto* target = dynamic_cast<Simulation::Modifiers::Events::CityInterface*>(GetOwner().get())) {
-        const auto component = target->GetCityComponentId();
-        key = Simulation::WorkerCityID{component.GetOwner(), component.GetID()};
+    m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
+    m_PlotYields = nullptr;
+    m_CityId.Reset();
+    if (city) {
+        if (const auto key = city(GetOwner())) m_CityId.Set(key->owner, key->id, 2);
+    } else if (const auto* target = dynamic_cast<Simulation::Modifiers::Events::CityInterface*>(GetOwner().get())) {
+        m_CityId = target->GetCityComponentId();
     }
-    return Listen(key && key->owner != -1 && key->id != Simulation::Initialization::none);
+    if (!m_CityId.IsValid()) return false;
+    m_PlotYields = &world_.PlotModifiers();
+    m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
+        [this](const auto& item) { ItemAdded(item); });
+    return true;
 }
 
 // Linux XP2 RVA 0x233f8f0
 bool CityPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
-    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
-    if (!object || !key) return false;
-    const auto city = object->GetCityComponentId();
-    return city.GetOwner() == key->owner && city.GetID() == key->id;
+    const auto* object = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(item.get());
+    return object && m_CityId == object->GetCityComponentId();
 }
 
 // Linux XP2 RVA 0x23faaf0

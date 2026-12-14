@@ -27,6 +27,8 @@ struct DiplomaticRoster {
 
     [[nodiscard]] std::optional<AllianceReference> AllianceFor(const Object&) const;
     [[nodiscard]] std::optional<Congress::EmergencyStore::Key> EmergencyFor(const Object&) const;
+    const GameCore::Emergency::Instance* Event(const Object&) const;
+    GameCore::Emergency::Instance* EditEvent(const Object&) const;
     void OnRelationSignal(Diplomacy::RelationSignal, Id first, Id second, Id value);
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
@@ -37,8 +39,6 @@ public:
         : RosterCollection(groups.roster), groups_(groups) {}
 protected:
     DiplomaticRoster& groups_;
-    const GameCore::Emergency::Instance* Event() const;
-    GameCore::Emergency::Instance* EditEvent() const;
     std::array<const Player*, 2> Allies() const;
 };
 
@@ -119,105 +119,105 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct EmergencyCapitalCities final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct EmergencyCapitalCities final : SimpleCollection {
+    explicit EmergencyCapitalCities(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~EmergencyCapitalCities() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerCapitalCityChanged();
     void OnPlayerRemovedFromGame();
-
-public:
-    // XP2 declaration 0x239b890
-    // XP2 declaration 0x239b900
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2567210
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle m_PlayerCapitalCityChangedEventHandle;
+    GameCore::Message::Handle m_PlayerRemovedFromGameEventHandle;
 };
 
-struct EmergencyCities final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct EmergencyCities final : SimpleCollection {
+    explicit EmergencyCities(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~EmergencyCities() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnCityBuilt(const Simulation::Modifiers::Collections::City* row);
     bool ObjectRelevant(const Simulation::Modifiers::Collections::City* row) const;
     void OnCityDestroyed(const Simulation::Modifiers::Collections::City* row);
-
-public:
-    // XP2 declaration 0x239bc40
-    // XP2 declaration 0x239bcb0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2567b00
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle m_OnCityBuiltEventHandle;
+    GameCore::Message::Handle m_OnCityDestroyedEventHandle;
 };
 
-struct EmergencyDistricts final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct EmergencyDistricts final : SimpleCollection {
+    explicit EmergencyDistricts(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~EmergencyDistricts() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnDistrictBuilt(const Simulation::Modifiers::Collections::District* row);
     bool ObjectRelevant(const Simulation::Modifiers::Collections::District* row) const;
     void OnDistrictDestroyed(const Simulation::Modifiers::Collections::District* row);
-
-public:
-    // XP2 declaration 0x239c5b0
-    // XP2 declaration 0x239c620
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2568ca0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle m_OnDistrictBuiltEventHandle;
+    GameCore::Message::Handle m_OnDistrictDestroyedEventHandle;
 };
 
-struct EmergencyPlayers final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct EmergencyPlayers final : SimpleCollection {
+    explicit EmergencyPlayers(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~EmergencyPlayers() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player);
-
-public:
-    // XP2 declaration 0x239cbc0
-    // XP2 declaration 0x239cc30
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2569570
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;
 };
 
-struct EmergencyUnits final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct EmergencyUnits final : SimpleCollection {
+    explicit EmergencyUnits(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~EmergencyUnits() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnUnitCreated(const Simulation::Modifiers::Collections::Unit& u);
     void OnUnitDestroyed(const Simulation::Modifiers::Collections::Unit& u);
-
-public:
-    // XP2 declaration 0x239da40
-    // XP2 declaration 0x239dab0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x256a790
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle m_OnUnitCreatedEventHandle;
+    GameCore::Message::Handle m_OnUnitDestroyedEventHandle;
 };
 
-struct PlayerAlliances final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    using Simulation::Modifiers::Collections::DiplomaticCollection::DiplomaticCollection;
+struct PlayerAlliances final : SimpleCollection {
+    explicit PlayerAlliances(Simulation::Modifiers::Collections::DiplomaticRoster&);
+    ~PlayerAlliances() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x239e0d0
-    // XP2 declaration 0x239e140
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x256b060
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::DiplomaticRoster& groups_;
+    GameCore::Message::Handle OnAllianceDeclaredHandle;
+    GameCore::Message::Handle OnAllianceEndedHandle;
 };
 
 } // namespace GameEffects::Collections

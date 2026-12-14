@@ -91,6 +91,9 @@ def trace(native, address, owner, got):
                     return calls, i
                 if not unwind:
                     saved.append(state.copy())
+            elif unwind and re.fullmatch(r"call [0-9a-f]+ <__clang_call_terminate>", line):
+                calls.append((state.pop("rdi"), "__clang_call_terminate"))
+                return calls, i
             elif unwind and re.fullmatch(r"jmp [0-9a-f]+", line):
                 i = ips.index(int(line.split()[1], 16))
             elif line == "ret" and not unwind:

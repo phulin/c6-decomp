@@ -44,8 +44,9 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct EmergencyTradeRoutes final : Simulation::Modifiers::Collections::DiplomaticCollection {
-    explicit EmergencyTradeRoutes(Simulation::Modifiers::Collections::TradeRoster& roster) : Simulation::Modifiers::Collections::DiplomaticCollection(roster.groups), routes_(roster) {}
+struct EmergencyTradeRoutes final : SimpleCollection {
+    explicit EmergencyTradeRoutes(Simulation::Modifiers::Collections::TradeRoster&);
+    ~EmergencyTradeRoutes() override;
     static std::string_view GetTypeName();
     bool OnInitialize() override;
     bool GetItems(Simulation::Modifiers::Objects&) override;
@@ -53,16 +54,16 @@ struct EmergencyTradeRoutes final : Simulation::Modifiers::Collections::Diplomat
     void OnTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
     void OnPotentialTradeRouteAdded(Simulation::WorkerCityID, Simulation::WorkerCityID);
     void OnPotentialTradeRouteRemoved(Simulation::WorkerCityID, Simulation::WorkerCityID);
-private:
-    Simulation::Modifiers::Collections::TradeRoster& routes_;
-
-public:
-    // XP2 declaration 0x239cf90
-    // XP2 declaration 0x239d080
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2569e60
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::TradeRoster& routes_;
+    GameCore::Message::Handle m_OnTradeRouteAddedEventHandle;
+    GameCore::Message::Handle m_OnTradeRouteRemovedEventHandle;
+    GameCore::Message::Handle m_OnFakeTradeRouteAddedEventHandle;
+    GameCore::Message::Handle m_OnFakeTradeRouteRemovedEventHandle;
+    GameCore::Message::Handle m_OnFakeTradeRoutesClearedEventHandle;
 };
 
 } // namespace GameEffects::Collections

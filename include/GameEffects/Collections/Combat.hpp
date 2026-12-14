@@ -80,21 +80,22 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct EmergencyCombats final : Simulation::Modifiers::Collections::CombatCollection {
-    using Simulation::Modifiers::Collections::CombatCollection::CombatCollection;
+struct EmergencyCombats final : SimpleCollection {
+    explicit EmergencyCombats(Simulation::Modifiers::Collections::CombatRoster&);
+    ~EmergencyCombats() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
     bool OnInitialize() override;
     void OnCombatProposed(const Simulation::Modifiers::Object&);
-
-public:
-    // XP2 declaration 0x239c240
-    // XP2 declaration 0x239c2b0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25683d0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::CombatRoster& roster_;
+    GameEffects::CombatProposals* m_CombatProposals = nullptr;
+    GameCore::Message::Handle m_CombatProposalAdded;
+    GameCore::Message::Handle m_CombatProposalRemoved;
 };
 
 } // namespace GameEffects::Collections

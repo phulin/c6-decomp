@@ -1821,6 +1821,27 @@ void test_yield_collections() {
     const auto& city = *w.Create(0, {});
     const auto& other = *w.Create(0, {});
     const auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(45);
+    auto& added = w.PlotModifiers().GetCollectionItemAddedEvent();
+    {
+        GameEffects::Collections::CityPlotYields observer(w);
+        struct CitySubject final : GameEffects::Objects::ModifierObject, Modifiers::Events::CityInterface {
+            GameCore::Player::ComponentID component{-1, 0, UINT32_MAX};
+            GameCore::Player::ComponentID GetCityComponentId() const override { return component; }
+            GameCore::City::Instance* EditCity() override { return nullptr; }
+            GameCore::City::Instance* GetCity() const override { return nullptr; }
+        };
+        auto subject = std::make_shared<CitySubject>();
+        check(observer.ObjectRelevant(subject), "initial component has an invalid owner and ID with type zero");
+        subject->component.SetType(2);
+        check(!observer.ObjectRelevant(subject), "component identity includes type");
+        Modifiers::Objects untouched{owner};
+        check(!observer.GetOwner() && observer.GetItems(untouched) && untouched == Modifiers::Objects{owner} &&
+              added.Empty() && !observer.Initialize(owner) && added.Empty(), "unbound city yield observer");
+        observer.city = [&](const auto&) { return city.key; };
+        check(observer.Initialize(owner) && observer.OnInitialize() && !added.Empty(),
+              "bind city yield event with a resolved component");
+    }
+    check(added.Empty(), "release city yield signal after rebinding");
     auto local = std::make_shared<GameEffects::Collections::CityPlotYields>(w);
     auto empire = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
     auto single = std::make_shared<GameEffects::Collections::SinglePlotYields>(w);

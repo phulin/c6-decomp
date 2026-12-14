@@ -1,9 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
 
-// XP2 test 0x233f7b0 CityPlotYields::~CityPlotYields
-// XP2 test 0x233f810 CityPlotYields::~CityPlotYields
-// XP2 test 0x245c440 CityPlotYields::CityPlotYields
-
 // XP2 test 0x2341d50 PlayerPlotYields::~PlayerPlotYields
 // XP2 test 0x2341db0 PlayerPlotYields::~PlayerPlotYields
 // XP2 test 0x24640b0 PlayerPlotYields::PlayerPlotYields

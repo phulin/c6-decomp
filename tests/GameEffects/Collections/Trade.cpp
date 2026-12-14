@@ -149,6 +149,20 @@ void lifetimes() {
     Fixture f;
     col::TradeRoster routes{f.groups, f.game};
     {
+        GameEffects::Collections::EmergencyTradeRoutes collection{routes};
+        check(!collection.GetOwner() && routes.started.Empty() && routes.preview.Empty() &&
+              routes.ended.Empty() && routes.finalized.Empty() && routes.cleared.Empty(),
+              "unbound emergency trade routes");
+        check(collection.Initialize(f.emergency) && collection.OnInitialize() &&
+              !routes.started.Empty() && !routes.preview.Empty() && !routes.ended.Empty() &&
+              !routes.finalized.Empty() && !routes.cleared.Empty(), "refresh all emergency route signals");
+        Events events(collection);
+        routes.cleared.Emit();
+        check(events.changes == 1, "one preview invalidation after rebinding");
+    }
+    check(routes.started.Empty() && routes.preview.Empty() && routes.ended.Empty() &&
+          routes.finalized.Empty() && routes.cleared.Empty(), "release all emergency route signals");
+    {
         GameEffects::Collections::AllianceTradeRoutes collection{routes};
         check(routes.started.Empty() && routes.preview.Empty() && routes.ended.Empty() &&
               routes.finalized.Empty() && routes.cleared.Empty(), "no subscriptions before initialize");
@@ -197,7 +211,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x239cf90 EmergencyTradeRoutes::~EmergencyTradeRoutes
-// XP2 test 0x239d080 EmergencyTradeRoutes::~EmergencyTradeRoutes
-// XP2 test 0x2569e60 EmergencyTradeRoutes::EmergencyTradeRoutes

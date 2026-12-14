@@ -45,6 +45,8 @@ struct Player {
     Id team = -1;
 };
 
+std::optional<Id> ResolvePlayerID(const Object&);
+
 struct Roster {
     std::vector<const Player*> alive{}, majors{}, minors{};
     std::function<const Player*(Id)> player;
@@ -64,6 +66,8 @@ struct Roster {
 
     Events::Objects* team_objects = nullptr;
 
+    const Player* OwnerPlayer(const Object&) const;
+    const City* LiveCity(const Object&) const;
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
 
@@ -110,68 +114,71 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct MajorPlayers final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct MajorPlayers final : SimpleCollection {
+    explicit MajorPlayers(Simulation::Modifiers::Collections::Roster&);
+    ~MajorPlayers() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x23404c0
-    // XP2 declaration 0x2340560
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x245f410
-    static void Construct();
-};
 
-struct MajorOpposingPlayers final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
-    static std::string_view GetTypeName();
-    bool GetItems(Simulation::Modifiers::Objects& out) override;
-    bool OnInitialize() override;
 private:
-    Simulation::Modifiers::Id team_ = -1;
-
-public:
-    // XP2 declaration 0x233fc50
-    // XP2 declaration 0x233fcf0
-    void Destruct();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x245d5d0
-    static void Construct();
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
 };
 
-struct MajorTeams final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct MajorOpposingPlayers final : SimpleCollection {
+    explicit MajorOpposingPlayers(Simulation::Modifiers::Collections::Roster&);
+    ~MajorOpposingPlayers() override;
+    static std::string_view GetTypeName();
+    bool GetItems(Simulation::Modifiers::Objects& out) override;
+    bool OnInitialize() override;
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::TeamTypes m_eTeam{};
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
+};
+
+struct MajorTeams final : SimpleCollection {
+    explicit MajorTeams(Simulation::Modifiers::Collections::Roster&);
+    ~MajorTeams() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame(const Simulation::Modifiers::Collections::Player& player);
-
-public:
-    // XP2 declaration 0x2340850
-    // XP2 declaration 0x23408f0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x245fd10
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
 };
 
-struct TeamPlayers final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct TeamPlayers final : SimpleCollection {
+    explicit TeamPlayers(Simulation::Modifiers::Collections::Roster&);
+    ~TeamPlayers() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerRemovedFromOrAddedToGame();
-
-public:
-    // XP2 declaration 0x2342b90
-    // XP2 declaration 0x2342c30
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2466d90
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnPlayerAddedToGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRemovedFromGameEventHandle;
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
 };
 
 struct OwnerCity final : Simulation::Modifiers::Collections::RosterCollection {
@@ -191,36 +198,36 @@ public:
     static void Construct();
 };
 
-struct PlayerCapitalCity final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct PlayerCapitalCity final : SimpleCollection {
+    explicit PlayerCapitalCity(Simulation::Modifiers::Collections::Roster&);
+    ~PlayerCapitalCity() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnPlayerCapitalCityChanged(const Simulation::Modifiers::Collections::City&);
     void OnCityDestroyed(const Simulation::Modifiers::Collections::City&);
-
-public:
-    // XP2 declaration 0x2340f60
-    // XP2 declaration 0x2340fd0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2461fb0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_CityDestroyedEventHandle;
+    GameCore::Message::Handle m_PlayerCapitalCityChangedEventHandle;
 };
 
-struct PlayerUnits final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct PlayerUnits final : SimpleCollection {
+    explicit PlayerUnits(Simulation::Modifiers::Collections::Roster&);
+    ~PlayerUnits() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x2341fc0
-    // XP2 declaration 0x2342030
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2464970
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnUnitCreatedEventHandle;
+    GameCore::Message::Handle m_OnUnitDestroyedEventHandle;
 };
 
 struct AllCities final : Simulation::Modifiers::Collections::RosterCollection {
@@ -249,19 +256,19 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-struct CityDistricts final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct CityDistricts final : SimpleCollection {
+    explicit CityDistricts(Simulation::Modifiers::Collections::Roster&);
+    ~CityDistricts() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x239b280
-    // XP2 declaration 0x239b2f0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2566090
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnDistrictBuiltEventHandle;
+    GameCore::Message::Handle m_OnDistrictDestroyedEventHandle;
 };
 
 struct CityTrainedUnits final : Simulation::Modifiers::Collections::RosterCollection {
@@ -299,49 +306,52 @@ public:
     static void Construct();
 };
 
-struct PlayerCities final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct PlayerCities final : SimpleCollection {
+    explicit PlayerCities(Simulation::Modifiers::Collections::Roster&);
+    ~PlayerCities() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x239eaf0
-    // XP2 declaration 0x239eb60
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x256ccb0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnCityBuiltEventHandle;
+    GameCore::Message::Handle m_OnCityDestroyedEventHandle;
 };
 
-struct PlayerCityStateUnits final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct PlayerCityStateUnits final : SimpleCollection {
+    explicit PlayerCityStateUnits(Simulation::Modifiers::Collections::Roster&);
+    ~PlayerCityStateUnits() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x239ee40
-    // XP2 declaration 0x239ef30
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x256d5a0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnUnitCreatedEventHandle;
+    GameCore::Message::Handle m_OnUnitDestroyedEventHandle;
+    GameCore::Message::Handle m_OnInfluenceTokenEventHandle;
+    GameCore::Message::Handle m_OnPlayerMurderedEventHandle;
+    GameCore::Message::Handle m_OnPlayerRevivedEventHandle;
 };
 
-struct PlayerDistricts final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct PlayerDistricts final : SimpleCollection {
+    explicit PlayerDistricts(Simulation::Modifiers::Collections::Roster&);
+    ~PlayerDistricts() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
-
-public:
-    // XP2 declaration 0x239f430
-    // XP2 declaration 0x239f4a0
-    void Destruct();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x256dee0
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnDistrictBuiltEventHandle;
+    GameCore::Message::Handle m_OnDistrictDestroyedEventHandle;
 };
 
 struct PlayerGovernors final : Simulation::Modifiers::Collections::RosterCollection {
@@ -359,20 +369,20 @@ public:
     static void Construct();
 };
 
-struct UnitNearestOwnerCity final : Simulation::Modifiers::Collections::RosterCollection {
-    using Simulation::Modifiers::Collections::RosterCollection::RosterCollection;
+struct UnitNearestOwnerCity final : SimpleCollection {
+    explicit UnitNearestOwnerCity(Simulation::Modifiers::Collections::Roster&);
+    ~UnitNearestOwnerCity() override;
     static std::string_view GetTypeName();
     bool GetItems(Simulation::Modifiers::Objects& out) override;
     bool OnInitialize() override;
     void OnCityBuiltOrDestroyed(const Simulation::Modifiers::Collections::City&);
-
-public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x23a0660
-    // XP2 declaration 0x23a06d0
-    void Destruct();
-    // XP2 declaration 0x2571660
-    static void Construct();
+
+private:
+    void Disconnect();
+    Simulation::Modifiers::Collections::Roster& data_;
+    GameCore::Message::Handle m_OnCityBuiltEventHandle;
+    GameCore::Message::Handle m_OnCityDestroyedEventHandle;
 };
 
 struct PlayerTrainedUnits final : Simulation::Modifiers::Collections::RosterCollection {

@@ -161,6 +161,19 @@ void dispatch() {
 void lifetimes() {
     Fixture f;
     auto& proposed = f.proposals.GetCombatProposedEvent();
+    {
+        GameEffects::Collections::EmergencyCombats emergency{f.roster};
+        Objects out;
+        check(!emergency.GetOwner() && emergency.Items(out) && out.empty() && proposed.Empty(),
+              "no combat registry or subscriptions before initialization");
+        check(!emergency.Initialize(f.alliance) && proposed.Empty() && emergency.Initialize(f.emergency) &&
+              emergency.OnInitialize() && !proposed.Empty(), "bind only for an emergency");
+        int additions = 0;
+        emergency.GetOnItemsAddedOrRemoved().Subscribe([&](const Object&, bool) { ++additions; });
+        proposed.Emit(std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.c, nullptr}));
+        check(additions == 1, "reinitialization keeps one proposal listener");
+    }
+    check(proposed.Empty(), "release emergency proposal listener");
     auto factory = f.roster.Factory(1, GameEffects::Collections::AllianceCombats::GetTypeName());
     check(factory && !factory->create(f.emergency), "rejected alliance owner");
     auto collection = std::make_unique<GameEffects::Collections::AllianceCombats>(f.roster);
@@ -284,10 +297,6 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x239c240 EmergencyCombats::~EmergencyCombats
-// XP2 test 0x239c2b0 EmergencyCombats::~EmergencyCombats
-// XP2 test 0x25683d0 EmergencyCombats::EmergencyCombats
 
 // XP2 test 0x2341330 PlayerCombat::~PlayerCombat
 // XP2 test 0x2341390 PlayerCombat::~PlayerCombat

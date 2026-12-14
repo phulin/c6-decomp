@@ -219,24 +219,22 @@ protected:
 
 namespace GameEffects::Collections {
 
-struct CityPlotYields final : Simulation::FoundCity::PlotYieldCollection {
-    using Simulation::FoundCity::PlotYieldCollection::PlotYieldCollection;
+struct CityPlotYields final : SimpleCollection {
+    explicit CityPlotYields(GameCore::City::Placement&);
+    ~CityPlotYields() override;
     std::function<std::optional<Simulation::WorkerCityID>(const Simulation::Modifiers::Object&)> city{};
     bool GetItems(Simulation::Modifiers::Objects&) override;
     bool OnInitialize() override;
-    bool ObjectRelevant(const Simulation::Modifiers::Object&) const override;
-    void ItemAdded(const Simulation::Modifiers::Object&) override;
-private:
-    std::optional<Simulation::WorkerCityID> key{};
-
-public:
-    // XP2 declaration 0x233f7b0
-    // XP2 declaration 0x233f810
-    void Destruct();
-    static const char * GetTypeName();
+    bool ObjectRelevant(const Simulation::Modifiers::Object&) const;
+    void ItemAdded(const Simulation::Modifiers::Object&);
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x245c440
-    static void Construct();
+
+private:
+    GameCore::City::Placement& world_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
+    GameCore::Player::ComponentID m_CityId{-1, 0, UINT32_MAX};
+    GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
 
 struct PlayerPlotYields final : Simulation::FoundCity::PlotYieldCollection {

@@ -90,9 +90,45 @@ void items(GameEffects::Collections::SimpleCollection& c, const Objects& expecte
     check(c.Items(out) && out == expected, "ordered collection snapshot");
 }
 
+struct TeamSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::TeamInterface {
+    Id GetTeam() const override { return 4; }
+    const std::vector<Id>* GetTeamPlayers() const override { return nullptr; }
+};
+
+template<class T>
+void lifecycle(col::Roster& roster, const Object& owner, auto&... signals) {
+    std::unique_ptr<GameEffects::Collections::SimpleCollection> collection = std::make_unique<T>(roster);
+    check(!collection->GetOwner() && (signals.Empty() && ...), "unbound roster collection");
+    check(collection->Initialize(owner) && collection->GetOwner() == owner &&
+          (!signals.Empty() && ...), "bind roster handles");
+    check(collection->OnInitialize(), "refresh roster subscriptions");
+    collection.reset();
+    check((signals.Empty() && ...), "virtual deletion releases current and previous subscriptions");
+}
+
 void lifetimes() {
     Fixture f;
     auto& r = f.data;
+    using namespace GameEffects::Collections;
+    const auto team = std::make_shared<TeamSubject>();
+    f.p.team = 0;
+    {
+        MajorOpposingPlayers opponents{r};
+        items(opponents, {});
+        check(!opponents.Initialize(f.p.object) && r.revived.Empty(), "reject owner without a team");
+    }
+    lifecycle<MajorPlayers>(r, team, r.player_destroyed, r.player_initialized, r.revived);
+    lifecycle<MajorTeams>(r, team, r.player_destroyed, r.player_initialized, r.revived);
+    lifecycle<MajorOpposingPlayers>(r, team, r.player_destroyed, r.player_initialized, r.revived);
+    lifecycle<TeamPlayers>(r, team, r.player_destroyed, r.player_initialized, r.revived);
+    lifecycle<CityDistricts>(r, f.a.object, r.constructed, r.district_destroyed);
+    lifecycle<PlayerDistricts>(r, f.p.object, r.constructed, r.district_destroyed);
+    lifecycle<PlayerUnits>(r, f.p.object, r.unit_created, r.unit_destroyed);
+    lifecycle<PlayerCities>(r, f.p.object, r.built, r.city_destroyed);
+    lifecycle<PlayerCapitalCity>(r, f.p.object, r.capital_changed, r.city_destroyed);
+    lifecycle<UnitNearestOwnerCity>(r, f.p.object, r.built, r.city_destroyed);
+    lifecycle<PlayerCityStateUnits>(r, f.p.object, r.unit_created, r.unit_destroyed,
+                                    r.token, r.player_destroyed, r.revived);
     {
         GameEffects::Collections::AllCities cities{r};
         GameEffects::Collections::AllDistricts districts{r};
@@ -304,25 +340,9 @@ int main() {
     }
 }
 
-// XP2 test 0x239b280 CityDistricts::~CityDistricts
-// XP2 test 0x239b2f0 CityDistricts::~CityDistricts
-// XP2 test 0x2566090 CityDistricts::CityDistricts
-
 // XP2 test 0x239b6f0 CityTrainedUnits::~CityTrainedUnits
 // XP2 test 0x239b750 CityTrainedUnits::~CityTrainedUnits
 // XP2 test 0x2566960 CityTrainedUnits::CityTrainedUnits
-
-// XP2 test 0x233fc50 MajorOpposingPlayers::~MajorOpposingPlayers
-// XP2 test 0x233fcf0 MajorOpposingPlayers::~MajorOpposingPlayers
-// XP2 test 0x245d5d0 MajorOpposingPlayers::MajorOpposingPlayers
-
-// XP2 test 0x23404c0 MajorPlayers::~MajorPlayers
-// XP2 test 0x2340560 MajorPlayers::~MajorPlayers
-// XP2 test 0x245f410 MajorPlayers::MajorPlayers
-
-// XP2 test 0x2340850 MajorTeams::~MajorTeams
-// XP2 test 0x23408f0 MajorTeams::~MajorTeams
-// XP2 test 0x245fd10 MajorTeams::MajorTeams
 
 // XP2 test 0x2430d20 OwnerCity::~OwnerCity
 // XP2 test 0x2430d50 OwnerCity::~OwnerCity
@@ -332,22 +352,6 @@ int main() {
 // XP2 test 0x239e530 PlayerBuiltCities::~PlayerBuiltCities
 // XP2 test 0x256b930 PlayerBuiltCities::PlayerBuiltCities
 
-// XP2 test 0x2340f60 PlayerCapitalCity::~PlayerCapitalCity
-// XP2 test 0x2340fd0 PlayerCapitalCity::~PlayerCapitalCity
-// XP2 test 0x2461fb0 PlayerCapitalCity::PlayerCapitalCity
-
-// XP2 test 0x239eaf0 PlayerCities::~PlayerCities
-// XP2 test 0x239eb60 PlayerCities::~PlayerCities
-// XP2 test 0x256ccb0 PlayerCities::PlayerCities
-
-// XP2 test 0x239ee40 PlayerCityStateUnits::~PlayerCityStateUnits
-// XP2 test 0x239ef30 PlayerCityStateUnits::~PlayerCityStateUnits
-// XP2 test 0x256d5a0 PlayerCityStateUnits::PlayerCityStateUnits
-
-// XP2 test 0x239f430 PlayerDistricts::~PlayerDistricts
-// XP2 test 0x239f4a0 PlayerDistricts::~PlayerDistricts
-// XP2 test 0x256dee0 PlayerDistricts::PlayerDistricts
-
 // XP2 test 0x239f770 PlayerGovernors::~PlayerGovernors
 // XP2 test 0x239f7d0 PlayerGovernors::~PlayerGovernors
 // XP2 test 0x256e7b0 PlayerGovernors::PlayerGovernors
@@ -355,15 +359,3 @@ int main() {
 // XP2 test 0x239fa40 PlayerTrainedUnits::~PlayerTrainedUnits
 // XP2 test 0x239faa0 PlayerTrainedUnits::~PlayerTrainedUnits
 // XP2 test 0x256f270 PlayerTrainedUnits::PlayerTrainedUnits
-
-// XP2 test 0x2341fc0 PlayerUnits::~PlayerUnits
-// XP2 test 0x2342030 PlayerUnits::~PlayerUnits
-// XP2 test 0x2464970 PlayerUnits::PlayerUnits
-
-// XP2 test 0x2342b90 TeamPlayers::~TeamPlayers
-// XP2 test 0x2342c30 TeamPlayers::~TeamPlayers
-// XP2 test 0x2466d90 TeamPlayers::TeamPlayers
-
-// XP2 test 0x23a0660 UnitNearestOwnerCity::~UnitNearestOwnerCity
-// XP2 test 0x23a06d0 UnitNearestOwnerCity::~UnitNearestOwnerCity
-// XP2 test 0x2571660 UnitNearestOwnerCity::UnitNearestOwnerCity

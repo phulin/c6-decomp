@@ -103,6 +103,31 @@ void lifetimes() {
     Fixture f;
     auto& r = f.data;
     {
+        using namespace GameEffects::Collections;
+        EmergencyCapitalCities capitals{f.groups};
+        EmergencyCities cities{f.groups};
+        EmergencyDistricts districts{f.groups};
+        EmergencyPlayers players{f.groups};
+        EmergencyUnits units{f.groups};
+        PlayerAlliances alliances{f.groups};
+        check(!capitals.GetOwner() && !cities.GetOwner() && !districts.GetOwner() &&
+              !players.GetOwner() && !units.GetOwner() && !alliances.GetOwner() &&
+              r.capital_changed.Empty() && r.built.Empty() && r.constructed.Empty() &&
+              r.player_initialized.Empty() && r.unit_created.Empty() && f.groups.declared.Empty(),
+              "no emergency or alliance owner or listeners at construction");
+        check(capitals.Initialize(f.emergency) && cities.Initialize(f.emergency) &&
+              districts.Initialize(f.emergency) && players.Initialize(f.emergency) &&
+              units.Initialize(f.emergency) && alliances.Initialize(f.p.object), "bind diplomatic owners");
+        check(!r.capital_changed.Empty() && !r.built.Empty() && !r.city_destroyed.Empty() &&
+              !r.constructed.Empty() && !r.district_destroyed.Empty() && !r.player_destroyed.Empty() &&
+              !r.player_initialized.Empty() && !r.unit_created.Empty() && !r.unit_destroyed.Empty() &&
+              !f.groups.declared.Empty() && !f.groups.ended.Empty(), "diplomatic handles active");
+    }
+    check(r.capital_changed.Empty() && r.built.Empty() && r.city_destroyed.Empty() &&
+          r.constructed.Empty() && r.district_destroyed.Empty() && r.player_destroyed.Empty() &&
+          r.player_initialized.Empty() && r.unit_created.Empty() && r.unit_destroyed.Empty() &&
+          f.groups.declared.Empty() && f.groups.ended.Empty(), "release all diplomatic handles");
+    {
         GameEffects::Collections::AllianceCities cities{f.groups};
         GameEffects::Collections::AllianceDistricts districts{f.groups};
         GameEffects::Collections::AlliancePlayers players{f.groups};
@@ -318,27 +343,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x239b890 EmergencyCapitalCities::~EmergencyCapitalCities
-// XP2 test 0x239b900 EmergencyCapitalCities::~EmergencyCapitalCities
-// XP2 test 0x2567210 EmergencyCapitalCities::EmergencyCapitalCities
-
-// XP2 test 0x239bc40 EmergencyCities::~EmergencyCities
-// XP2 test 0x239bcb0 EmergencyCities::~EmergencyCities
-// XP2 test 0x2567b00 EmergencyCities::EmergencyCities
-
-// XP2 test 0x239c5b0 EmergencyDistricts::~EmergencyDistricts
-// XP2 test 0x239c620 EmergencyDistricts::~EmergencyDistricts
-// XP2 test 0x2568ca0 EmergencyDistricts::EmergencyDistricts
-
-// XP2 test 0x239cbc0 EmergencyPlayers::~EmergencyPlayers
-// XP2 test 0x239cc30 EmergencyPlayers::~EmergencyPlayers
-// XP2 test 0x2569570 EmergencyPlayers::EmergencyPlayers
-
-// XP2 test 0x239da40 EmergencyUnits::~EmergencyUnits
-// XP2 test 0x239dab0 EmergencyUnits::~EmergencyUnits
-// XP2 test 0x256a790 EmergencyUnits::EmergencyUnits
-
-// XP2 test 0x239e0d0 PlayerAlliances::~PlayerAlliances
-// XP2 test 0x239e140 PlayerAlliances::~PlayerAlliances
-// XP2 test 0x256b060 PlayerAlliances::PlayerAlliances
