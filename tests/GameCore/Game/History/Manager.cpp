@@ -1,4 +1,17 @@
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/OnFindNewContinent/Functions.hpp"
+#include "GameCore/Game/History/OnFindWonder/Functions.hpp"
+#include "GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp"
+#include "GameCore/Game/History/OnPantheonFounded/Functions.hpp"
+#include "GameCore/Game/History/OnPlayerGaveInfluenceToken/Functions.hpp"
+#include "GameCore/Game/History/OnPlayerLevyMilitary/Functions.hpp"
+#include "GameCore/Game/History/OnPlayersMet/Functions.hpp"
+#include "GameCore/Game/History/OnPlotTriggerGoodyHut/Functions.hpp"
+#include "GameCore/Game/History/OnUnitTriggerGoodyHut/Functions.hpp"
+#include "GameCore/Game/History/OnWarDeclared/Functions.hpp"
+#include "GameCore/Game/History/OnWorldCircumnavigated/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 
 #include "GameCore/Game/Archaeology.hpp"
@@ -409,7 +422,89 @@ void person_moment() {
     f.verify_rng();
 }
 
+struct ActiveGame {
+    GameCore::Game::Instance game;
+    GameCore::Game::Instance* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
+    ~ActiveGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
+};
+
+void signal_lifetime() {
+    using GameCore::Game::History::OnWarDeclared::UnsubscribeFromSignal;
+    Fixture f;
+    constexpr Hash war = 0xfbadad05;
+    f.define({war});
+    auto& event = f.signals.war_declared;
+    unsigned observed = 0;
+    auto unrelated = event.SubscribeHandle([&](Id, Id, Hash, bool) { ++observed; });
+    const auto declare = [&] { event.Emit(0, 1, 55, false); };
+    auto& h = f.history;
+    h.Initialize(f.keys);
+    declare();
+    check(f.list.size() == 1 && f.list.back().type == war && observed == 1, "initial history delivery");
+    h.UnsubscribeFromSignals();
+    h.UnsubscribeFromSignals();
+    declare();
+    check(f.list.size() == 1 && observed == 2, "shutdown preserves unrelated listener");
+    h.SubscribeToSignals();
+    declare();
+    check(f.list.size() == 2 && f.list.back().GetID() == 1 && observed == 3, "single delivery on rebind");
+    h.Uninitialize();
+    declare();
+    check(f.list.empty() && observed == 4 && f.scores.GetPlayerCurrentScore(0) == 2,
+          "uninitialize clears moments and stops scoring");
+
+    {
+        GameCore::Game::History::Manager other{f.ages, f.lookup, f.queries};
+        other.definitions = h.definitions;
+        other.SubscribeToSignals();
+        declare();
+        check(other.GetMomentList().size() == 1 && observed == 5, "second owner receives the event");
+    }
+    declare();
+    check(observed == 6 && f.scores.GetPlayerCurrentScore(0) == 3, "destruction releases owned listeners");
+    {
+        ActiveGame active;
+        auto direct = h.SubscribeWarDeclared();
+        declare();
+        UnsubscribeFromSignal(std::move(direct));
+        UnsubscribeFromSignal({});
+        declare();
+        check(!direct.get() && f.list.size() == 1 && observed == 8, "by-value removal is selective");
+    }
+    unrelated.Unsubscribe();
+    check(event.Empty(), "all owners disconnected");
+
+    // With no current game the endpoint may already be gone. Keep the signal
+    // alive here to distinguish clearing the token from unsubscribing the slot.
+    check(!GameCore::Context::Globals::GetGame(), "no current game");
+    auto detached = event.SubscribeHandle([&](Id, Id, Hash, bool) { ++observed; });
+    UnsubscribeFromSignal(std::move(detached));
+    declare();
+    check(!detached.get() && observed == 9 && f.list.size() == 1, "no game skips signal access");
+    f.verify_rng();
+}
+
+void signal_owner_lifetime() {
+    Fixture f;
+    auto& h = f.history;
+    f.define({0xfbadad05});
+    h.SubscribeToSignals();
+    std::weak_ptr<GameCore::Game::Signals> original = f.game.signals;
+    f.game.signals = init::make_signals();
+    check(!original.expired(), "direct handles keep the old table alive during teardown");
+    h.UnsubscribeFromSignals();
+    check(original.expired(), "shutdown releases the old table");
+    h.SubscribeToSignals();
+    f.game.GetSignals().war_declared.Emit(0, 1, 55, false);
+    check(f.list.size() == 1 && f.scores.GetPlayerCurrentScore(0) == 1, "delivery on the replacement table");
+    h.Reset();
+    f.game.GetSignals().war_declared.Emit(0, 1, 55, false);
+    check(f.list.empty() && f.scores.GetPlayerCurrentScore(0) == 1, "reset destroys the replacement handles");
+    f.verify_rng();
+}
+
 void exploration() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0xc05e7b33, 0xbc50184b, 0xb0ded3d6, 0x17cd04dd, 0x2ada545a});
@@ -442,15 +537,16 @@ void exploration() {
     f.signals.world_circumnavigated.Emit(0, where);
     check(f.list.size() == 5 && f.list[3].type == 0x17cd04dd && f.list[4].type == 0x2ada545a &&
           f.list[4].location == where, "circumnavigation keeps the location and excludes the actor");
-    continents();
-    wonders();
-    voyages();
+    GameCore::Game::History::OnFindNewContinent::UnsubscribeFromSignal(std::move(continents));
+    GameCore::Game::History::OnFindWonder::UnsubscribeFromSignal(std::move(wonders));
+    GameCore::Game::History::OnWorldCircumnavigated::UnsubscribeFromSignal(std::move(voyages));
     check(f.signals.find_new_continent.Empty() && f.signals.find_wonder.Empty() &&
           f.signals.world_circumnavigated.Empty(), "exploration signals released");
     f.verify_rng();
 }
 
 void founding_and_diplomacy() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0x870dcb50, 0xc8ed86d6, 0xfbadad05, 0x37de0b86, 0x1cf1771b, 0xa3f70005});
@@ -491,13 +587,18 @@ void founding_and_diplomacy() {
     f.signals.gave_influence_token.Emit(0, 4, 1, 1, true);
     check(f.list.size() == 6 && f.list[4].type == 0x1cf1771b && f.list[5].type == 0xa3f70005 &&
           f.list[5].GetExtraData(other_player) == 1, "lost levy precedes wartime award");
-    pantheons();
-    wars();
-    envoys();
+    GameCore::Game::History::OnPantheonFounded::UnsubscribeFromSignal(std::move(pantheons));
+    GameCore::Game::History::OnWarDeclared::UnsubscribeFromSignal(std::move(wars));
+    GameCore::Game::History::OnPlayerGaveInfluenceToken::UnsubscribeFromSignal(std::move(envoys));
+    f.religions.pantheon_founded.Emit(1, 5);
+    f.signals.war_declared.Emit(0, 1, 55, false);
+    f.signals.gave_influence_token.Emit(0, 4, 1, 1, true);
+    check(f.list.size() == 6, "pantheon, war and envoy listeners released");
     f.verify_rng();
 }
 
 void villages() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0x9c51164c});
@@ -519,8 +620,11 @@ void villages() {
           f.list[0].GetExtraData(player_era) == 1 && f.list[1].actor == 2 &&
           f.list[1].location == plot.location && f.list[1].GetExtraData(player_era) == 2,
           "village payloads store player IDs even with missing subtype definitions");
-    units();
-    plots();
+    GameCore::Game::History::OnUnitTriggerGoodyHut::UnsubscribeFromSignal(std::move(units));
+    GameCore::Game::History::OnPlotTriggerGoodyHut::UnsubscribeFromSignal(std::move(plots));
+    f.signals.unit_trigger_goody_hut.Emit(&unit, 5);
+    f.signals.plot_trigger_goody_hut.Emit(&plot, -1);
+    check(f.list.size() == 2, "both village listeners released");
     f.verify_rng();
 }
 
@@ -773,6 +877,7 @@ void ages_and_governments() {
 }
 
 void contacts() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0x30a05382, 0x3cf13636, 0xca271f14});
@@ -797,7 +902,7 @@ void contacts() {
           f.list[0].type == 0x30a05382 && f.list[1].type == 0x30a05382 &&
           f.list[0].GetExtraData(other_player) == 2 && f.list[1].GetExtraData(other_player) == 0 &&
           !f.list[0].location.IsValid(), "mutual ordinary contact in signal order");
-    remove();
+    GameCore::Game::History::OnPlayersMet::UnsubscribeFromSignal(std::move(remove));
     contacts.Meet(1, 2, nullptr, Visibility::no_source);
     contacts.Meet(1, 3, nullptr, Visibility::no_source);
     contacts.Meet(0, 3, nullptr, Visibility::no_source);
@@ -816,6 +921,7 @@ void contacts() {
 }
 
 void camps() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0xcc33031a, 0xe1a9060b});
@@ -861,7 +967,7 @@ void camps() {
           "seven tiles too far");
     f.game.map = nullptr;
     h.OnImprovementDestroyedByUnit(0, &unit);
-    remove();
+    GameCore::Game::History::OnImprovementDestroyedByUnit::UnsubscribeFromSignal(std::move(remove));
     f.signals.improvement_destroyed_by_unit.Emit(0, &unit);
     check(f.list.size() == 4 && f.list.back().type == 0xe1a9060b, "no map still awards remote camp");
     f.game.map = &f.map;
@@ -879,6 +985,7 @@ void camps() {
 }
 
 void levies() {
+    ActiveGame active;
     Fixture f;
     auto& h = f.history;
     f.define({0x607c613f, 0x34484989});
@@ -923,7 +1030,7 @@ void levies() {
           decltype(GameCore::Game::History::Moment::extra){{city_state, 4}, {other_player, 2}}, "last major through radius six");
     f.processor.players[2].alive = false;
     h.OnPlayerLevyMilitary(0, 4);
-    remove();
+    GameCore::Game::History::OnPlayerLevyMilitary::UnsubscribeFromSignal(std::move(remove));
     f.signals.player_levy_military.Emit(0, 4);
     check(f.list.size() == 3 && f.list.back().GetExtraData(other_player) == 1,
           "dead opponent ignored and levy signal removed");
@@ -1030,6 +1137,8 @@ int main() {
         recording();
         rejection();
         person_moment();
+        signal_lifetime();
+        signal_owner_lifetime();
         exploration();
         villages();
         founding_and_diplomacy();

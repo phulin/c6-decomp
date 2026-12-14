@@ -28,5 +28,5 @@ rva	implementation	test	status	limits
 0x29d3060	GameCore::Game::GreatPeople::CreatePerson	tests/GameCore/Game/GreatPeople/Grants.cpp creation, earned_boosts	implemented	Valid player, shared roster, supplied placement queries and lifetime manager. AI decisions and reporting remain external.
 0x29e1950	Simulation::History::OnGreatPersonCreated::SubscribeToSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Bound grant and history worlds.
 0x29e19c0	Simulation::History::OnGreatPersonCreated::HandleSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	Resolved definition references and yields. Moment dispatch supplied.
-0x29e1b50	Simulation::History::OnGreatPersonCreated::UnsubscribeFromSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	-
+0x29e1b50	Simulation::History::OnGreatPersonCreated::UnsubscribeFromSignal	tests/GameCore/Game/GreatPeople/Grants.cpp history_events	implemented	By-value handle. This listener uses its bound grant world for game availability.
 0x2b11300	GameCore::Player::GreatPeoplePoints::GreatPeoplePoints	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Unattached gameplay state. Debug synchronization and archive registration external.

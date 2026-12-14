@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
 0x299e4c0	GameCore::Game::History::Moment::GetTurn	tests/GameCore/Game/History/Manager.cpp moments	implemented	-
 0x29da1d0	GameCore::Game::History::Manager::Initialize	tests/GameCore/Game/History/Manager.cpp recording	implemented	Parent bound at construction. Uses supplied variant keys and live event sources.
-0x29da220	GameCore::Game::History::Manager::SubscribeToSignals	tests/GameCore/Game/History/Manager.cpp registry, rejection, person_moment	implemented	Twelve direct subscriptions and 39 dispatchers in XP2 static registration order with bound managers. Project dispatcher remains partial.
+0x29da220	GameCore::Game::History::Manager::SubscribeToSignals	tests/GameCore/Game/History/Manager.cpp registry, rejection, person_moment, signal_owner_lifetime	implemented	DWARF m_vSignalHandlers owns twelve direct handles when grants are bound. Host retains the signal table through teardown and clears direct handles before replacing it. 39 dispatchers follow in XP2 order. Project dispatcher remains partial.
 0x29da450	GameCore::Game::History::Manager::Uninitialize	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
-0x29da470	GameCore::Game::History::Manager::UnsubscribeFromSignals	tests/GameCore/Game/History/Manager.cpp rejection	implemented	Dispatchers represented by their registered unsubscribe handles.
+0x29da470	GameCore::Game::History::Manager::UnsubscribeFromSignals	tests/GameCore/Game/History/Manager.cpp rejection, signal_lifetime	implemented	After registry shutdown, 0x29da4f3 calls Handle::Unsubscribe on m_vSignalHandlers in order, then clears the vector. No direct calls to the individual by-value unsubscribe functions.
 0x29da520	GameCore::Game::History::Manager::GetMomentList	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
 0x29da530	GameCore::Game::History::Manager::GetMomentByID	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
 0x29da5d0	GameCore::Game::History::Manager::GetEraScore	tests/GameCore/Game/History/Manager.cpp recording	implemented	Supplied definitions keyed by moment hash and live pride bonus.
 0x29da970	GameCore::Game::History::Manager::HandleMoment	tests/GameCore/Game/History/Manager.cpp recording	implemented	Resolved definitions, shared era, game speed and city queries. Excludes archive bookkeeping and presentation.
-0x29dafd0	GameCore::Game::History::Manager::Reset	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
+0x29dafd0	GameCore::Game::History::Manager::Reset	tests/GameCore/Game/History/Manager.cpp recording, registry, signal_owner_lifetime	implemented	Vector clear at 0x29db00f drops direct handles by destruction and leaves registered dispatchers alone.
 0x29db020	GameCore::Game::History::Manager::EditMomentByID	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
 0x29db620	GameCore::Game::History::Moment::GetID	tests/GameCore/Game/History/Manager.cpp moments	implemented	-
 0x29db750	GameCore::Game::History::Moment::GetCityName	tests/GameCore/Game/History/Manager.cpp moments	implemented	-
@@ -25,6 +25,17 @@ rva	implementation	test	status	limits
 0x29e1760	GameCore::Game::History::IHistoricMomentDispatcher::HasMoment	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
 0x29e17e0	GameCore::Game::History::IHistoricMomentDispatcher::HasMomentWithData	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
 0x29e1880	GameCore::Game::History::IHistoricMomentDispatcher::HasMomentWithActionPlot	tests/GameCore/Game/History/Manager.cpp recording	implemented	-
+0x29e1d10	GameCore::Game::History::OnFindNewContinent::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp exploration, signal_lifetime	implemented	DWARF Signals::OnFindNewContinent +0x660 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e1f10	GameCore::Game::History::OnFindWonder::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp exploration, signal_lifetime	implemented	DWARF Signals::OnFindWonder +0x678 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e2200	GameCore::Game::History::OnImprovementDestroyedByUnit::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp camps, signal_lifetime	implemented	DWARF Signals::OnImprovementDestroyedByUnit +0x858 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e23f0	GameCore::Game::History::OnPantheonFounded::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy, signal_lifetime	implemented	DWARF Signals::OnPantheonFounded +0x1740 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e26f0	GameCore::Game::History::OnPlayerGaveInfluenceToken::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy, signal_lifetime	implemented	DWARF Signals::OnPlayerGaveInfluenceToken +0xc90 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e2930	GameCore::Game::History::OnPlayerLevyMilitary::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp levies, signal_lifetime	implemented	DWARF Signals::OnPlayerLevyMilitary +0x1218 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e2d20	GameCore::Game::History::OnPlayersMet::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp contacts, signal_lifetime	implemented	DWARF Signals::OnPlayersMet +0xc78 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e30a0	GameCore::Game::History::OnPlotTriggerGoodyHut::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp villages, signal_lifetime	implemented	DWARF Signals::OnPlotTriggerGoodyHut +0x1500 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e2ee0	GameCore::Game::History::OnUnitTriggerGoodyHut::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp villages, signal_lifetime	implemented	DWARF Signals::OnUnitTriggerGoodyHut +0x14e8 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e32b0	GameCore::Game::History::OnWarDeclared::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy, signal_lifetime	implemented	DWARF Signals::OnWarDeclared +0xcc0 matches both call sites. Uses the typed subscription handle under the active game guard.
+0x29e3460	GameCore::Game::History::OnWorldCircumnavigated::UnsubscribeFromSignal	tests/GameCore/Game/History/Manager.cpp exploration, signal_lifetime	implemented	DWARF Signals::OnWorldCircumnavigated +0x1728 matches both call sites. Uses the typed subscription handle under the active game guard.
 0x29e1f50	GameCore::Game::History::Manager::SubscribeImprovementDestroyedByUnit	tests/GameCore/Game/History/Manager.cpp camps	implemented	-
 0x29e1fc0	GameCore::Game::History::Manager::OnImprovementDestroyedByUnit	tests/GameCore/Game/History/Manager.cpp camps	implemented	Live builder definition, unit and city views. Invalid definition or missing owner rejected defensively.
 0x29e2730	GameCore::Game::History::Manager::SubscribePlayerLevyMilitary	tests/GameCore/Game/History/Manager.cpp levies	implemented	-
@@ -39,7 +50,7 @@ rva	implementation	test	status	limits
 0x29e1c00	GameCore::Game::History::Manager::OnFindNewContinent	tests/GameCore/Game/History/Manager.cpp exploration	implemented	Live player feature and continent arrays
 0x29e1d50	GameCore::Game::History::Manager::SubscribeFindWonder	tests/GameCore/Game/History/Manager.cpp exploration	implemented	Live player feature and continent arrays
 0x29e1dc0	GameCore::Game::History::Manager::OnFindWonder	tests/GameCore/Game/History/Manager.cpp exploration	implemented	Live player feature and continent arrays
-0x29e2260	GameCore::Game::History::Manager::SubscribePantheonFounded	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
+0x29e2260	GameCore::Game::History::Manager::SubscribePantheonFounded	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy	implemented	Pantheon uses the existing Religion::FoundPantheon producer on the same game.
 0x29e22d0	GameCore::Game::History::Manager::OnPantheonFounded	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
 0x29e2430	GameCore::Game::History::Manager::SubscribePlayerGaveInfluenceToken	tests/GameCore/Game/History/Manager.cpp founding_and_diplomacy	implemented	Live game and optional envoy orders
 0x29e2d60	GameCore::Game::History::Manager::SubscribeUnitTriggerGoodyHut	tests/GameCore/Game/History/Manager.cpp villages	implemented	Resolved suppressed subtype indices

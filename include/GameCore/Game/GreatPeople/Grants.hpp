@@ -2,6 +2,7 @@
 
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Message/Handle.hpp"
 
 namespace GameCore::Unit { struct Manager; }
 namespace GameCore::Game { struct Eras; }
@@ -56,9 +57,9 @@ struct OnGreatPersonCreated {
     const GreatPeople::GreatGrants& grants;
     std::function<void(Hash type, Id actor, PlotCoord location, Hash key, Id value)> handle_moment;
 
-    [[nodiscard]] std::function<void()> SubscribeToSignal() const;
+    [[nodiscard]] GameCore::Message::Handle SubscribeToSignal() const;
     void HandleSignal(const GameCore::Unit::Instance*, Id person, Id yield, Id percent) const;
-    void UnsubscribeFromSignal(std::function<void()>& handle) const;
+    void UnsubscribeFromSignal(GameCore::Message::Handle handle) const;
 };
 
 } // namespace Simulation::History

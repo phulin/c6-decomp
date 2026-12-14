@@ -256,14 +256,14 @@ void history_events() {
     check(types == std::vector<std::uint32_t>{0x3434e197, 0x26d374e9, 0xa5b11314, 0xb793f6ff,
                                               0xa5b11314, 0xb793f6ff},
           "patronage threshold, current, older, future, and tied chronology with distinct indexes");
-    listener.UnsubscribeFromSignal(handle);
-    check(!handle && unit_signal.Empty(), "detach and clear live handle");
+    listener.UnsubscribeFromSignal(std::move(handle));
+    check(!handle.get() && unit_signal.Empty(), "detach and clear live handle");
     unit_signal.Emit(&unit, 2, gold, 50);
     f.game.game_attached = false;
-    bool removed = false;
-    handle = [&] { removed = true; };
-    listener.UnsubscribeFromSignal(handle);
-    check(!handle && !removed && types.size() == 6 && !f.gameplay.calls, "detached game only clears handle");
+    handle = listener.SubscribeToSignal();
+    listener.UnsubscribeFromSignal(std::move(handle));
+    check(!handle.get() && !unit_signal.Empty() && types.size() == 6 && !f.gameplay.calls,
+          "detached game only clears handle");
 }
 
 void spawn() {

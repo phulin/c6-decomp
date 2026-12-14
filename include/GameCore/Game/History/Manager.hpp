@@ -12,6 +12,7 @@
 
 #include <array>
 #include <functional>
+#include <memory>
 #include <set>
 #include <span>
 #include <utility>
@@ -29,7 +30,7 @@ struct Resolution;
 
 } // namespace GameCore::Congress
 
-namespace GameCore::Game { struct Eras; }
+namespace GameCore::Game { struct Eras; struct Signals; }
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Unit { struct Instance; }
 namespace GameCore::Map::River { struct RiverDataModel; }
@@ -277,24 +278,24 @@ struct Manager final : Simulation::Components::Component {
 
     // Resolved subtype indices with ShowMoment disabled on their parent hut.
     std::set<Simulation::History::Id> hidden_hut_subtypes{};
-    Simulation::Requirements::Unsubscribe SubscribeFindNewContinent();
+    [[nodiscard]] GameCore::Message::Handle SubscribeFindNewContinent();
     void OnFindNewContinent(Simulation::History::Id player, Simulation::History::Id continent);
-    Simulation::Requirements::Unsubscribe SubscribeFindWonder();
+    [[nodiscard]] GameCore::Message::Handle SubscribeFindWonder();
     void OnFindWonder(Simulation::History::Id player, Simulation::History::Id feature, Simulation::PlotCoord);
-    Simulation::Requirements::Unsubscribe SubscribePantheonFounded();
+    [[nodiscard]] GameCore::Message::Handle SubscribePantheonFounded();
     void OnPantheonFounded(Simulation::History::Id player, Simulation::History::Id belief);
-    Simulation::Requirements::Unsubscribe SubscribePlayerGaveInfluenceToken();
-    Simulation::Requirements::Unsubscribe SubscribeUnitTriggerGoodyHut();
+    [[nodiscard]] GameCore::Message::Handle SubscribePlayerGaveInfluenceToken();
+    [[nodiscard]] GameCore::Message::Handle SubscribeUnitTriggerGoodyHut();
     void OnUnitTriggerGoodyHut(const GameCore::Unit::Instance* unit, Simulation::History::Id subtype);
-    Simulation::Requirements::Unsubscribe SubscribePlotTriggerGoodyHut();
+    [[nodiscard]] GameCore::Message::Handle SubscribePlotTriggerGoodyHut();
     void OnPlotTriggerGoodyHut(const Simulation::Village::Plot* plot, Simulation::History::Id subtype);
-    Simulation::Requirements::Unsubscribe SubscribeWarDeclared();
+    [[nodiscard]] GameCore::Message::Handle SubscribeWarDeclared();
     void OnWarDeclared(Simulation::History::Id owner, Simulation::History::Id target, Simulation::History::Hash type, bool);
-    Simulation::Requirements::Unsubscribe SubscribeWorldCircumnavigated();
+    [[nodiscard]] GameCore::Message::Handle SubscribeWorldCircumnavigated();
     void OnWorldCircumnavigated(Simulation::History::Id player, Simulation::PlotCoord location);
-    Simulation::Requirements::Unsubscribe SubscribePlayersMet();
-    Simulation::Requirements::Unsubscribe SubscribeImprovementDestroyedByUnit();
-    Simulation::Requirements::Unsubscribe SubscribePlayerLevyMilitary();
+    [[nodiscard]] GameCore::Message::Handle SubscribePlayersMet();
+    [[nodiscard]] GameCore::Message::Handle SubscribeImprovementDestroyedByUnit();
+    [[nodiscard]] GameCore::Message::Handle SubscribePlayerLevyMilitary();
     void OnPlayersMet(Simulation::History::Id first, Simulation::History::Id second);
     void VisitCampNeighbor(const GameCore::Map::IInstance::Plot*, Simulation::History::Id owner, GameCore::Player::ComponentID& result) const;
     void OnImprovementDestroyedByUnit(Simulation::History::Id type, const GameCore::Unit::Instance*);
@@ -327,10 +328,13 @@ private:
     friend struct CityPowerGeneratedFromResource;
     friend struct TradingPostChangedDispatcher;
     friend struct RouteChangedDispatched;
-    void clear_handles();
     std::vector<Moment> moments{};
     Simulation::History::Id next_id = 0;
-    std::vector<Simulation::Requirements::Unsubscribe> listeners{}, dispatcher_listeners{};
+    // The host can release its signal table before destroying components.
+    // Keep each direct endpoint alive until its handle has been destroyed.
+    std::shared_ptr<GameCore::Game::Signals> signal_owner;
+    std::vector<GameCore::Message::Handle> m_vSignalHandlers;
+    std::vector<Simulation::Requirements::Unsubscribe> dispatcher_listeners;
 
 public:
     // XP2 declaration 0x29dbb70

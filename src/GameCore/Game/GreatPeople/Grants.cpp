@@ -339,9 +339,9 @@ void GreatPeople::CheckGuarantees(Simulation::GreatPeople::Int era, Simulation::
 namespace Simulation::History {
 
 // Linux XP2 RVA 0x29e1950
-std::function<void()> OnGreatPersonCreated::SubscribeToSignal() const {
+GameCore::Message::Handle OnGreatPersonCreated::SubscribeToSignal() const {
     auto& events = grants.units.game.GetSignals();
-    return events.great_person_created.Subscribe(
+    return events.great_person_created.SubscribeHandle(
         [listener = *this](const GameCore::Unit::Instance* unit, Id person, Id yield, Id percent) {
             listener.HandleSignal(unit, person, yield, percent);
         });
@@ -365,9 +365,9 @@ void OnGreatPersonCreated::HandleSignal(const GameCore::Unit::Instance* unit, Id
 }
 
 // Linux XP2 RVA 0x29e1b50
-void OnGreatPersonCreated::UnsubscribeFromSignal(std::function<void()>& handle) const {
-    if (grants.units.game.IsInstanced() && handle) handle();
-    handle = {};
+void OnGreatPersonCreated::UnsubscribeFromSignal(GameCore::Message::Handle handle) const {
+    if (grants.units.game.IsInstanced()) handle.Unsubscribe();
+    handle.clear();
 }
 
 } // namespace Simulation::History

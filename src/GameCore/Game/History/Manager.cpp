@@ -92,13 +92,7 @@ Manager::Manager(GameCore::Game::Eras& world, const Simulation::TeleportOperatio
 // Linux XP2 RVA 0x29dbb20
 Manager::~Manager() {
     for (auto& disconnect : dispatcher_listeners) disconnect();
-    clear_handles();
     if (eras.live_history == this) eras.live_history = nullptr;
-}
-
-void Manager::clear_handles() {
-    for (auto& disconnect : listeners) disconnect();
-    listeners.clear();
 }
 
 // Linux XP2 RVA 0x29da1d0
@@ -115,25 +109,29 @@ void Manager::SubscribeToSignals() {
     auto& game = eras.game;
     if (!game.game_attached || !game.capability_manager ||
         !game.capability_manager->HasCapability(Simulation::History::subscription_capability)) return;
+    if (signal_owner != game.signals) {
+        m_vSignalHandlers.clear();
+        signal_owner = game.signals;
+    }
     if (const auto* grants = eras.people.grants) {
         const Simulation::History::OnGreatPersonCreated created{*grants, [this](Simulation::History::Hash type, Simulation::History::Id owner, Simulation::PlotCoord where, Simulation::History::Hash key, Simulation::History::Id value) {
             Moment moment(type, owner, where);
             moment.SetExtraData(key, value);
             HandleMoment(moment);
         }};
-        listeners.push_back(created.SubscribeToSignal());
+        m_vSignalHandlers.push_back(created.SubscribeToSignal());
     }
-    listeners.push_back(SubscribeFindNewContinent());
-    listeners.push_back(SubscribeFindWonder());
-    listeners.push_back(SubscribeImprovementDestroyedByUnit());
-    listeners.push_back(SubscribePantheonFounded());
-    listeners.push_back(SubscribePlayerGaveInfluenceToken());
-    listeners.push_back(SubscribePlayerLevyMilitary());
-    listeners.push_back(SubscribePlayersMet());
-    listeners.push_back(SubscribePlotTriggerGoodyHut());
-    listeners.push_back(SubscribeUnitTriggerGoodyHut());
-    listeners.push_back(SubscribeWarDeclared());
-    listeners.push_back(SubscribeWorldCircumnavigated());
+    m_vSignalHandlers.push_back(SubscribeFindNewContinent());
+    m_vSignalHandlers.push_back(SubscribeFindWonder());
+    m_vSignalHandlers.push_back(SubscribeImprovementDestroyedByUnit());
+    m_vSignalHandlers.push_back(SubscribePantheonFounded());
+    m_vSignalHandlers.push_back(SubscribePlayerGaveInfluenceToken());
+    m_vSignalHandlers.push_back(SubscribePlayerLevyMilitary());
+    m_vSignalHandlers.push_back(SubscribePlayersMet());
+    m_vSignalHandlers.push_back(SubscribePlotTriggerGoodyHut());
+    m_vSignalHandlers.push_back(SubscribeUnitTriggerGoodyHut());
+    m_vSignalHandlers.push_back(SubscribeWarDeclared());
+    m_vSignalHandlers.push_back(SubscribeWorldCircumnavigated());
 
     // Static registry order from the XP2 moment handler initializer at 0x1fc5540.
     UnitCorpsFormedMomentDispatcher units{{*this}};
@@ -193,14 +191,17 @@ void Manager::UnsubscribeFromSignals() {
     if (!capabilities || !capabilities->HasCapability(Simulation::History::subscription_capability)) return;
     for (auto& disconnect : dispatcher_listeners) disconnect();
     dispatcher_listeners.clear();
-    clear_handles();
+    for (auto& handle : m_vSignalHandlers) handle.Unsubscribe();
+    m_vSignalHandlers.clear();
+    signal_owner.reset();
 }
 
 // Linux XP2 RVA 0x29dafd0
 void Manager::Reset() {
     moments.clear();
     next_id = 0;
-    clear_handles();
+    m_vSignalHandlers.clear();
+    signal_owner.reset();
 }
 
 // Linux XP2 RVA 0x29da520
@@ -327,8 +328,8 @@ bool IHistoricMomentDispatcher::HasMomentWithActionPlot(Simulation::History::Has
 }
 
 // Linux XP2 RVA 0x29e1b90
-Simulation::Requirements::Unsubscribe Manager::SubscribeFindNewContinent() {
-    return eras.game.GetSignals().find_new_continent.Subscribe(
+GameCore::Message::Handle Manager::SubscribeFindNewContinent() {
+    return eras.game.GetSignals().find_new_continent.SubscribeHandle(
         [this](Simulation::History::Id player, Simulation::History::Id continent) { OnFindNewContinent(player, continent); });
 }
 
@@ -348,8 +349,8 @@ void Manager::OnFindNewContinent(Simulation::History::Id player, Simulation::His
 }
 
 // Linux XP2 RVA 0x29e1d50
-Simulation::Requirements::Unsubscribe Manager::SubscribeFindWonder() {
-    return eras.game.GetSignals().find_wonder.Subscribe(
+GameCore::Message::Handle Manager::SubscribeFindWonder() {
+    return eras.game.GetSignals().find_wonder.SubscribeHandle(
         [this](Simulation::History::Id player, Simulation::History::Id feature, Simulation::PlotCoord where) { OnFindWonder(player, feature, where); });
 }
 
@@ -371,8 +372,8 @@ void Manager::OnFindWonder(Simulation::History::Id player, Simulation::History::
 }
 
 // Linux XP2 RVA 0x29e2260
-Simulation::Requirements::Unsubscribe Manager::SubscribePantheonFounded() {
-    return cities.terrain.builder.game.religions.pantheon_founded.Subscribe(
+GameCore::Message::Handle Manager::SubscribePantheonFounded() {
+    return cities.terrain.builder.game.religions.pantheon_founded.SubscribeHandle(
         [this](Simulation::History::Id player, Simulation::History::Id belief) { OnPantheonFounded(player, belief); });
 }
 
@@ -394,8 +395,8 @@ void Manager::OnPantheonFounded(Simulation::History::Id player, Simulation::Hist
 }
 
 // Linux XP2 RVA 0x29e2430
-Simulation::Requirements::Unsubscribe Manager::SubscribePlayerGaveInfluenceToken() {
-    return eras.game.GetSignals().gave_influence_token.Subscribe(
+GameCore::Message::Handle Manager::SubscribePlayerGaveInfluenceToken() {
+    return eras.game.GetSignals().gave_influence_token.SubscribeHandle(
         [this](Simulation::History::Id owner, Simulation::History::Id target, Simulation::History::Id, Simulation::History::Id previous, bool levy) {
             const auto* orders = eras.game.GetSignals().envoys;
             if (!orders || !eras.game.game_attached) return;
@@ -409,8 +410,8 @@ Simulation::Requirements::Unsubscribe Manager::SubscribePlayerGaveInfluenceToken
 }
 
 // Linux XP2 RVA 0x29e2d60
-Simulation::Requirements::Unsubscribe Manager::SubscribeUnitTriggerGoodyHut() {
-    return eras.game.GetSignals().unit_trigger_goody_hut.Subscribe(
+GameCore::Message::Handle Manager::SubscribeUnitTriggerGoodyHut() {
+    return eras.game.GetSignals().unit_trigger_goody_hut.SubscribeHandle(
         [this](const GameCore::Unit::Instance* unit, Simulation::History::Id subtype) { OnUnitTriggerGoodyHut(unit, subtype); });
 }
 
@@ -425,8 +426,8 @@ void Manager::OnUnitTriggerGoodyHut(const GameCore::Unit::Instance* unit, Simula
 }
 
 // Linux XP2 RVA 0x29e2f20
-Simulation::Requirements::Unsubscribe Manager::SubscribePlotTriggerGoodyHut() {
-    return eras.game.GetSignals().plot_trigger_goody_hut.Subscribe(
+GameCore::Message::Handle Manager::SubscribePlotTriggerGoodyHut() {
+    return eras.game.GetSignals().plot_trigger_goody_hut.SubscribeHandle(
         [this](const Simulation::Village::Plot* plot, Simulation::History::Id subtype) { OnPlotTriggerGoodyHut(plot, subtype); });
 }
 
@@ -439,8 +440,8 @@ void Manager::OnPlotTriggerGoodyHut(const Simulation::Village::Plot* plot, Simul
 }
 
 // Linux XP2 RVA 0x29e30e0
-Simulation::Requirements::Unsubscribe Manager::SubscribeWarDeclared() {
-    return eras.game.GetSignals().war_declared.Subscribe(
+GameCore::Message::Handle Manager::SubscribeWarDeclared() {
+    return eras.game.GetSignals().war_declared.SubscribeHandle(
         [this](Simulation::History::Id owner, Simulation::History::Id target, Simulation::History::Hash type, bool joint) { OnWarDeclared(owner, target, type, joint); });
 }
 
@@ -460,8 +461,8 @@ void Manager::OnWarDeclared(Simulation::History::Id owner, Simulation::History::
 }
 
 // Linux XP2 RVA 0x29e32f0
-Simulation::Requirements::Unsubscribe Manager::SubscribeWorldCircumnavigated() {
-    return eras.game.GetSignals().world_circumnavigated.Subscribe(
+GameCore::Message::Handle Manager::SubscribeWorldCircumnavigated() {
+    return eras.game.GetSignals().world_circumnavigated.SubscribeHandle(
         [this](Simulation::History::Id owner, Simulation::PlotCoord location) { OnWorldCircumnavigated(owner, location); });
 }
 
@@ -737,8 +738,8 @@ void GovernmentEnactedMomentDispatcher::OnGovernmentEnacted(Simulation::History:
 }
 
 // Linux XP2 RVA 0x29e2990
-Simulation::Requirements::Unsubscribe Manager::SubscribePlayersMet() {
-    return eras.game.GetSignals().players_met.Subscribe(
+GameCore::Message::Handle Manager::SubscribePlayersMet() {
+    return eras.game.GetSignals().players_met.SubscribeHandle(
         [this](Simulation::History::Id first, Simulation::History::Id second) { OnPlayersMet(first, second); });
 }
 
@@ -772,8 +773,8 @@ void Manager::OnPlayersMet(Simulation::History::Id first, Simulation::History::I
 }
 
 // Linux XP2 RVA 0x29e1f50
-Simulation::Requirements::Unsubscribe Manager::SubscribeImprovementDestroyedByUnit() {
-    return eras.game.GetSignals().improvement_destroyed_by_unit.Subscribe(
+GameCore::Message::Handle Manager::SubscribeImprovementDestroyedByUnit() {
+    return eras.game.GetSignals().improvement_destroyed_by_unit.SubscribeHandle(
         [this](Simulation::History::Id type, const GameCore::Unit::Instance* unit) { OnImprovementDestroyedByUnit(type, unit); });
 }
 
@@ -808,8 +809,8 @@ void Manager::OnImprovementDestroyedByUnit(Simulation::History::Id type, const G
 }
 
 // Linux XP2 RVA 0x29e2730
-Simulation::Requirements::Unsubscribe Manager::SubscribePlayerLevyMilitary() {
-    return eras.game.GetSignals().player_levy_military.Subscribe(
+GameCore::Message::Handle Manager::SubscribePlayerLevyMilitary() {
+    return eras.game.GetSignals().player_levy_military.SubscribeHandle(
         [this](Simulation::History::Id owner, Simulation::History::Id target) { OnPlayerLevyMilitary(owner, target); });
 }
 
