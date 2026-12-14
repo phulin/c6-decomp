@@ -10,7 +10,7 @@ path. Seven argument rows name four collections, including three new ones.
 The [ranked callback worklist](runtime_worklist.md) expands these findings into
 individual functions with implementation and test locations.
 
-## Eight pending stock methods
+## Eight stock methods identified by the audit
 
 The Information Era run reached all three initializers and all three
 enumerators. The observed dispatch at `0x23271b2` used slot `0x60` in each
@@ -40,14 +40,14 @@ the behavior. The two exact runs also recorded 13 building attachment
 entries, 260 PlayerHasBuilding completion callbacks and 48 CityHasBuilding
 change callbacks. A single completion can notify many listeners.
 
-Matching slots on related tables yielded 91 unrecorded target addresses.
+At `982b214f`, matching slots on related tables yielded 91 unrecorded target addresses.
 Of these, 33 had matching modifier definitions and uses in the supplied
 DLC XML. Twenty have uses outside mode and scenario filenames. These are
 review leads. XML can describe alternate configurations, overwritten rules
 or disabled content. This pass reads Row elements in top-level data XML
 and does not apply mod load order, SQL or updates.
 
-| Candidate trigger | Pending native method | Evidence in supplied DLC data |
+| Candidate trigger | Native method | Evidence in supplied DLC data |
 |---|---|---|
 | João III meets a civilization | `0x2354950` AdjustTradeRouteCapacityOnMeeting | Portugal leader trait |
 | Vietnam plants woods or places a specialty district | `0x234c240`, `0x236ff50` | Vietnam civilization traits |
@@ -56,6 +56,18 @@ and does not apply mod load order, SQL or updates.
 | Catherine completes a luxury project | `0x236d7a0`, `0x236eff0` | Tourism and culture from excess luxuries |
 | Hanno grants a unit or a meteor grants a unit | `0x236da80` GrantUnitByClassAndApplyAbility | Babylon and Gran Colombia/Maya |
 | Matthew Perry or Zhou Daguan activates | `0x235e7a0`, `0x236aa30` | Babylon Great People |
+
+The broader [worklist](runtime_worklist.md) also resolves DLC references
+to base-game modifier definitions and accepts both `ModifierID` and
+`ModifierId`. Check XP2 overrides before connecting a callback. The
+Byzantium and Gaul XP2 removal file deletes the three Biosphère science
+modifiers. The isolated callback tests do not imply a live XP2 attachment.
+
+Of 17 distinct validation event names from the fixture's
+`Resolutions.ValidationLua`, 16 have registrations in the supplied
+`worldcongress.lua`. The World Religion row in `expansion2_congress.xml`
+uses `WC_Validate_RegliousBan`. No corresponding handler was found in
+the supplied Lua files. Its runtime fallback remains unverified.
 
 For the pinned database, the probes saw classes corresponding to 61 of
 194 leader-associated rule types, 16 of 93 civilization types and 23 of
