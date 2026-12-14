@@ -551,6 +551,8 @@ void wonder_notifications() {
 
 void adjacency_yield() {
     Fixture f;
+    f.game.allocation = f.game.lists.ever_alive = {2};
+    f.sight.Initialize(8, 6, true, false);
     components::Context context;
     components::Game components{context, {}};
     f.game.components = &components;
