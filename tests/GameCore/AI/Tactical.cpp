@@ -23,7 +23,6 @@
 // XP2 test 0x219b040 Tactical::PlotSupportFormationMoves
 // XP2 test 0x219b860 Tactical::PlotBarbarianRampageMoves
 // XP2 test 0x219bdc0 Tactical::PlotZombieHordeMoves
-// XP2 test 0x219c3c0 Tactical::FindUnitsInStrikingDistance
 // XP2 test 0x219c9d0 Tactical::ExecuteMoveToPlot
 // XP2 test 0x219ca30 Tactical::ExecuteAttack
 // XP2 test 0x219d260 Tactical::MoveToEmptySpaceNearTarget

@@ -98,7 +98,6 @@ private:
     // XP2 declaration 0x219bdc0
     void PlotZombieHordeMoves();
     void GatherUnitMoveList();
-    // XP2 declaration 0x219c3c0
     bool FindUnitsInStrikingDistance(const GameCore::Map::Plot::Instance * plot, int numTurns, bool allowRangeFire, bool ignoreMeleeInCombatDistrict, GameCore::UnitAITypes excludedUnits);
     bool FindClosestUnit(const GameCore::Map::Plot::Instance * pPlot, int iNumTurnsAway, GameCore::UnitAITypes requiredType);
     // XP2 declaration 0x219c9d0
