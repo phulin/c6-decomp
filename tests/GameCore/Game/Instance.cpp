@@ -2,6 +2,11 @@
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/MoveList.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -419,6 +424,22 @@ void test_hotseat_camps() {
             check(!city && unit->owner == 63 && unit->GetBarbarianTribeIndex() == 0 &&
                   units.occupants.GetUnitCount(unit->GetLocation(), 0) == 1 && unit->ai_type == -1,
                   "post-placement signal precedes assignment of the role");
+            if (placed.empty()) {
+                // Query this session's actual catalog while its context is active.
+                const auto leader = GameCore::AI::GlobalAi::GetLeaderType(&owner);
+                check(leader != GameCore::LeaderTypes{-1}, "barbarian leader resolved from scenario catalog");
+                const auto* row = GameCore::Definitions::GetLeaderDefinitions().At(unsigned(leader));
+                GameCore::AI::MoveList moves;
+                moves.Initialize(row->GetLeaderType(), GameCore::CivilizationTypes{owner.GetCivilizationType(units.game.config)},
+                    GameCore::AI::MoveListType::HOMELAND_MOVE_LIST, GameCore::HandicapTypes{owner.difficulty});
+                moves.Update();
+                const auto& names = GameCore::Definitions::GetAllowedMoveDefinitions();
+                std::vector<std::string> order;
+                for (const auto& move : moves)
+                    order.emplace_back(names.At(unsigned(move.GetType()))->GetTypeName());
+                check(order == std::vector<std::string>{"Plunder Trader", "Move to Safety", "Explore Land", "End Turn"},
+                      "scenario loads all Default Barbarian HL priorities in favored-item order");
+            }
             placed.push_back(unit->type);
             origins.push_back(unit->GetLocation());
         });

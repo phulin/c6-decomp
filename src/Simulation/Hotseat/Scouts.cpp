@@ -17,6 +17,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -83,20 +84,20 @@ struct Catalog {
         leader->SetIsIsBarbarianLeader(true);
         leaders.push_back(std::move(leader));
         auto& moves = const_cast<AllowedMoveCollection&>(GetAllowedMoveDefinitions());
-        auto add = [&](const char* name, int value, bool tactical) {
+        auto connection = std::make_unique<Database::SQLiteConnection>(db.get());
+        std::unique_ptr<Database::IDatabaseQuery1> query(connection->Query(
+            "SELECT rowid, AllowedMoveType, Value, IsHomeland, IsTactical FROM AllowedMoves ORDER BY rowid", -1));
+        if (!query) throw std::runtime_error("cannot read barbarian move definitions");
+        while (query->Step()) {
             auto move = std::make_unique<AllowedMove>();
             move->SetCollectionIndex(moves.GetCount());
-            move->SetDatabaseRowId(moves.GetCount() + 1);
-            move->SetAllowedMoveType(name);
-            move->SetIsIsHomeland(true);
-            move->SetIsIsTactical(tactical);
-            move->SetValue(value);
+            move->SetDatabaseRowId(query->GetInt(0));
+            move->SetAllowedMoveType(query->GetText(1));
+            move->SetValue(query->GetInt(2));
+            move->SetIsIsHomeland(query->GetBool(3));
+            move->SetIsIsTactical(query->GetBool(4));
             moves.push_back(std::move(move));
-        };
-        add("Move to Safety", 1, true);
-        add("Explore Land", 2, false);
-        add("End Turn", 3, false);
-        add("Plunder Trader", 23, true);
+        }
         auto& types = const_cast<TargetTypeCollection&>(GetTargetTypeDefinitions());
         for (auto name : {"TARGET_CIVILIAN", "TARGET_RELIGIOUS_UNIT", "TARGET_TRADER", "TARGET_LOW_PRIORITY_UNIT",
                           "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT", "TARGET_BARBARIAN_CAMP",
@@ -122,10 +123,10 @@ struct Catalog {
             unit->SetRange(row.ranged_combat ? 1 : 0);
             units.push_back(std::move(unit));
         }
-        context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db.get());
+        context.m_pGameplayDatabase = std::move(connection);
     }
 
-    ~Catalog() { context.m_pGameplayDatabase.release()->Destroy(); }
+    ~Catalog() { context.m_pGameplayDatabase.reset(); }
 };
 } // namespace
 
@@ -150,6 +151,7 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Game::Climate::ClimateData weather{events};
     GameCore::Map::Terrain::Manager terrainManager{atmosphere, &grid};
     DistrictConstruction::World sites{land, {}};
+    GameCore::Game::DiplomaticRelations diplomacy;
     GameCore::Formation::Instance empty;
     Rules shared{grid, empty, roster.grants.movement.units, player.id, 0};
     CityRangeAttack::DistrictStrength strength{grants, shared};
@@ -166,7 +168,6 @@ struct HotseatScouts::World final : ops::Effects {
     FormationCommands::State state{end.lifetime, {}, [this](Unit& unit) -> auto& { return operations(unit); }, {}};
     GameCore::XP2::Unit::Commands::Manager commands;
     UnitStart start;
-    UnitActivation maintenance{player.id, climate};
 
     struct Experience {
         PlayerPromotions promotions;
@@ -220,21 +221,16 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
     map.regions.owners.assign(grid.GetPlotCount(), region);
     pool.Initialize(grid);
 
-    // Relations stores the unordered player pairs starting with the highest slot.
-    const int count = game.players.size();
-    const int pairs = count * (count - 1) / 2;
-    shared.relations.player_count = count;
-    shared.relations.war_types.assign(pairs, -1);
-    shared.relations.alliance_types.assign(pairs, -1);
-    shared.relations.permanent.resize(pairs);
-    std::fill_n(shared.relations.war_types.begin(), count - 1, 0);
-    for (auto id : game.allocation) {
+    // Set the scenario's initial wars. No declaration event or treaty takes place.
+    for (auto id : game.lists.alive) {
+        if (id != player.id) diplomacy.war_types.at(diplomacy.index(player.id, id)) = 0;
         auto& slot = shared.players[id];
         slot.player = &grants.players.at(id).movement;
         slot.valid = slot.alive = slot.visibility = slot.enforces_borders = true;
         slot.team = game.GetTeam(id);
         slot.blocked_entry.resize(grants.types.size());
     }
+    shared.relations = diplomacy;
     for (unsigned i = 0; i < grants.types.size(); ++i)
         shared.definitions[i] = {end.player.definitions.at(i).name, GameCore::Utilities::MakeHash("DOMAIN_LAND"),
                                  grants.types[i].formation_class};
@@ -249,7 +245,7 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
 
 void HotseatScouts::World::initialize() {
     if (!player.player_signals) player.player_signals = std::make_unique<GameCore::Player::Signals>();
-    if (game.config.participants.empty()) game.config.participants = game.allocation;
+    if (game.config.participants.empty()) game.config.participants = game.lists.ever_alive;
     game.commands = &commands;
     game.operations = &handlers;
     grants.operation_definitions = &rows;
@@ -257,19 +253,18 @@ void HotseatScouts::World::initialize() {
         return experience.try_emplace(unit.id, unit, game.gameplay).first->second.state;
     };
     start.Bind(roster, messages.effects);
-    roster.manager.upkeep->unit_activation = &maintenance;
     end.removed = [this](Hash id) {
         start.actors.erase(id);
-        maintenance.units.erase(id);
+        std::erase(control.units, &end.views.at(id));
         actors.erase(id);
         experience.erase(id);
     };
     influence.Initialize(&player);
-    influence.bindGeneration(sites, shared.relations, &strength);
+    influence.bindGeneration(sites, diplomacy, &strength);
     player.influence_map = &influence;
     strategy.bind(player);
     player.external_targets = &targets;
-    targets.relations = &shared.relations;
+    targets.relations = &diplomacy;
     targets.EditKnowledgeBase().Initialize(&player);
     auto& signals = player.GetSignals();
     activate = signals.turn_activate.Subscribe([this](int priority, bool first) {
@@ -285,7 +280,9 @@ void HotseatScouts::World::initialize() {
             return;
         }
         auto& actor = actors.try_emplace(unit.id, *this, unit).first->second;
+        actor.placement.relations = diplomacy;
         planner.bindPlacement(unit, grants, actor.placement, plots);
+        planner.bindCombat(diplomacy, sites);
         actor.placement.plot = [this](PlotCoord p) -> const auto& { return tile(p); };
         planner.bindSearch(pool, game.visibility->GetVisibility(unit.owner), costs);
     };
@@ -305,7 +302,6 @@ HotseatScouts::World::~World() {
     player.influence_map = nullptr;
     influence.Uninitialize();
     end.removed = {};
-    roster.manager.upkeep->unit_activation = nullptr;
     roster.manager.unit_start = nullptr;
     if (auto* binding = messages.effects.notifications.at(player.id)) binding->decisions.unit_start = nullptr;
     grants.experience = {};
@@ -324,9 +320,16 @@ const mv::Plot& HotseatScouts::World::tile(PlotCoord pos) {
     plot.terrain = source.terrain;
     plot.terrain_cost = source.terrain == 1 ? 1 : 2;
     plot.owner = source.owner;
-    plot.city = attributes.city;
+    plot.district_type = source.GetDistrictType();
+    plot.district_complete = source.IsDistrictComplete();
+    // The capital centers are the scenario's only district rows.
+    plot.city = attributes.city || plot.district_type != -1;
+    plot.improvement = source.GetImprovementType();
+    plot.improvement_owner = attributes.GetImprovementOwner();
+    plot.improvement_pillaged = source.IsImprovementPillaged();
+    plot.influence = influence.GetInfluence(index);
     plot.city_owner = plot.city ? source.owner : -1;
-    plot.has_city_attributes = attributes.HasCityAttributes();
+    plot.has_city_attributes = plot.city || attributes.HasCityAttributes();
     plot.city_domain_valid = plot.city;
     plot.city_domains = plot.city ? mv::Plot::GetDomainMask(2) : attributes.valid_domains;
     plot.water = source.IsWater(build.yields.defs);
@@ -358,7 +361,6 @@ HotseatScouts::World::Actor::Actor(World& w, Unit& unit)
     };
     placement.players = w.shared.players;
     placement.definitions = w.shared.definitions;
-    placement.relations = w.shared.relations;
     placement.visible = w.shared.visible;
     paths.Initialize(w.grid);
     services.finder = paths.finders.front().get();
@@ -382,7 +384,6 @@ HotseatScouts::World::Actor::Actor(World& w, Unit& unit)
     q.adjacent_nonrevealed = [&sight](PlotCoord pos) { return sight.GetAdjacentNonRevealedCount(pos); };
     q.feature = [](PlotCoord) { return std::nullopt; };
     q.canyon = q.hills = [](PlotCoord) { return false; };
-    w.maintenance.units.emplace(unit.id, UnitMaintenance{turn});
     w.start.actors.emplace(unit.id, UnitStartActor{turn, manager});
 }
 
