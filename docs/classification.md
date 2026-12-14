@@ -1,12 +1,17 @@
 # Whole-image XP2 address accounting
 
-Run `python3 tools/stitch_audit.py` with the [offline evidence](stitching.md#evidence).
+For current counts, run `python3 -B tools/stitch_audit.py` with the
+[offline evidence](stitching.md#audit-and-checks).
 It verifies the pinned graph symbol table and writes
 `target/graph/classification.tsv`. Each distinct ELF function start gets
 one row with its status, reason, location and all symbol aliases. A location
 points to working C++ or, if unplaced, the corresponding line in
 `target/graph/symbols.tsv`. A closure with a verified parent points to
 the parent's C++ and gives its RVA.
+
+## Historical snapshot
+
+The table records an earlier revision. Run the audit above for your checkout.
 
 | Status | Distinct RVAs | Basis |
 | --- | ---: | --- |
@@ -15,6 +20,8 @@ the parent's C++ and gives its RVA.
 | library code | 87,139 | Standard library, EASTL, other libraries and generic engine helpers |
 | out-of-scope | 2,689 | 1,863 startup and cleanup helpers, 243 ABI thunks, 279 closures assigned to parents and 304 strategy, editor or output functions |
 | Total | 178,442 | Pinned Linux XP2 image |
+
+## Reading the audit
 
 [The rules](../tools/classification.py) give existing records and pending
 C++ sites priority. Partial records count as pending. This is an address
