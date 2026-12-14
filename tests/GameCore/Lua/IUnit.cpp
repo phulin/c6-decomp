@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnit.hpp"
 
-// XP2 test 0x2ce1050 IUnit::PushMethods
 // XP2 test 0x2ce1c70 IUnit::lGetID
 // XP2 test 0x2ce1ca0 IUnit::lGetX
 // XP2 test 0x2ce1cd0 IUnit::lGetY

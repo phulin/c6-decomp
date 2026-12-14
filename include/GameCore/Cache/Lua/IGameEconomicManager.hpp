@@ -9,11 +9,9 @@ class IGameEconomicManager : public GameCore::Lua::ScopedVirtualInstance<GameCor
 public:
     // Linux XP2 RVA 0x278b230
     static const char* GetTypeName() { return "CacheGameEconomicManager"; }
-    // XP2 declaration 0x278bc40
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x278bcb0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x278bcc0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278bf10
@@ -31,7 +29,6 @@ protected:
     // XP2 declaration 0x278c270
     static int32_t lGetCorporationName(lua_State * L);
 public:
-    // XP2 declaration 0x278c310
     IGameEconomicManager();
 protected:
     // XP2 declaration 0x278c330

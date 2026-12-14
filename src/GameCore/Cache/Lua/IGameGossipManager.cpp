@@ -2,66 +2,14 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278eb90
-void IGameGossipManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x278eb90: push   r14
-    0x278eb92: push   rbx
-    0x278eb93: push   rax
-    0x278eb94: mov    r14,QWORD PTR [rip+0x1385c85]        # 3b14820 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>::ms_pkInitializer-0xee2f0>
-    0x278eb9b: cmp    QWORD PTR [r14],0x0
-    0x278eb9f: je     278eba9
-    0x278eba1: add    rsp,0x8
-    0x278eba5: pop    rbx
-    0x278eba6: pop    r14
-    0x278eba8: ret
-    0x278eba9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x278ebae: lea    rdx,[rip+0x77f7df]        # 2f0e394 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xb74>
-    0x278ebb5: mov    edi,0x8
-    0x278ebba: mov    ecx,0x1a
-    0x278ebbf: mov    r8d,0x33
-    0x278ebc5: xor    r9d,r9d
-    0x278ebc8: mov    esi,eax
-    0x278ebca: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x278ebcf: mov    rbx,rax
-    0x278ebd2: mov    QWORD PTR [rbx],0x0
-    0x278ebd9: mov    rdi,rbx
-    0x278ebdc: call   1e35b20 <GameCore::Cache::Lua::IGameGossipManager::IGameGossipManager()@plt>
-    0x278ebe1: mov    rdi,QWORD PTR [r14]
-    0x278ebe4: mov    QWORD PTR [r14],rbx
-    0x278ebe7: test   rdi,rdi
-    0x278ebea: je     278eba1
-    0x278ebec: add    rsp,0x8
-    0x278ebf0: pop    rbx
-    0x278ebf1: pop    r14
-    0x278ebf3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x278eb90);
+// Linux XP2 RVA 0x278eb90
+void IGameGossipManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameGossipManager>();
 }
 
-// XP2 pending 0x278ec10
-void IGameGossipManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x278ec10: push   rbp
-    0x278ec11: push   rbx
-    0x278ec12: push   rax
-    0x278ec13: mov    ebp,edx
-    0x278ec15: mov    rbx,rsi
-    0x278ec18: mov    rsi,QWORD PTR [rip+0x137f119]        # 3b0dd38 <GameCore::Cache::Lua::IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State*)+0x137f0e8>
-    0x278ec1f: lea    rcx,[rip+0x77f7cd]        # 2f0e3f3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xbd3>
-    0x278ec26: xor    edx,edx
-    0x278ec28: xor    r8d,r8d
-    0x278ec2b: mov    rdi,rbx
-    0x278ec2e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278ec33: lea    rdx,[rip+0x77f7ba]        # 2f0e3f4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xbd4>
-    0x278ec3a: mov    rdi,rbx
-    0x278ec3d: mov    esi,ebp
-    0x278ec3f: add    rsp,0x8
-    0x278ec43: pop    rbx
-    0x278ec44: pop    rbp
-    0x278ec45: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x278ec10);
+// Linux XP2 RVA 0x278ec10
+void IGameGossipManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetRecentVisibleGossipStrings", lGetRecentVisibleGossipStrings);
 }
 
 // XP2 pending 0x278ec50
@@ -220,15 +168,7 @@ int32_t IGameGossipManager::lGetRecentVisibleGossipStrings(lua_State * L) {
     xp2::unimplemented(0x278ec50);
 }
 
-// XP2 pending 0x278ee70
-IGameGossipManager::IGameGossipManager() {
-    /* XP2 assembly
-    0x278ee70: mov    rax,QWORD PTR [rip+0x1383341]        # 3b121b8 <vtable for GameCore::Cache::Lua::IGameGossipManager+0x5b848>
-    0x278ee77: add    rax,0x10
-    0x278ee7b: mov    QWORD PTR [rdi],rax
-    0x278ee7e: ret
-    */
-    xp2::unimplemented(0x278ee70);
-}
+// Linux XP2 RVA 0x278ee70
+IGameGossipManager::IGameGossipManager() = default;
 
 } // namespace GameCore::Cache::Lua

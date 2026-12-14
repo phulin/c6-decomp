@@ -9,7 +9,6 @@ class IUnitReligion : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitR
 public:
     // Linux XP2 RVA 0x2ce39f0
     static const char* GetTypeName() { return "Unit::Religion"; }
-    // XP2 declaration 0x2ce5a70
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce5f00

@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitRockBand.hpp"
 
-// XP2 test 0x27b43c0 IUnitRockBand::PushMethods
 // XP2 test 0x27b4500 IUnitRockBand::lGetUnit
 // XP2 test 0x27b4530 IUnitRockBand::lGetActivationHighlightPlots
 // XP2 test 0x27b4620 IUnitRockBand::lGetAreaHighlightPlots

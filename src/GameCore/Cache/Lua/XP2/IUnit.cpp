@@ -2,77 +2,16 @@
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// XP2 pending 0x2814590
-void IUnit::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2814590: push   r14
-    0x2814592: push   rbx
-    0x2814593: push   rax
-    0x2814594: mov    r14,QWORD PTR [rip+0x12f1d0d]        # 3b062a8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnit, GameCore::Cache::Unit::Instance>::ms_pkInitializer-0xfc698>
-    0x281459b: cmp    QWORD PTR [r14],0x0
-    0x281459f: je     28145a9
-    0x28145a1: add    rsp,0x8
-    0x28145a5: pop    rbx
-    0x28145a6: pop    r14
-    0x28145a8: ret
-    0x28145a9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28145ae: lea    rdx,[rip+0x702d53]        # 2f17308 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerTrade+0x28>
-    0x28145b5: mov    edi,0x8
-    0x28145ba: mov    ecx,0x16
-    0x28145bf: mov    r8d,0x33
-    0x28145c5: xor    r9d,r9d
-    0x28145c8: mov    esi,eax
-    0x28145ca: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x28145cf: mov    rbx,rax
-    0x28145d2: mov    QWORD PTR [rbx],0x0
-    0x28145d9: mov    rdi,rbx
-    0x28145dc: call   1f1bd60 <GameCore::Cache::Lua::XP2::IUnit::IUnit()@plt>
-    0x28145e1: mov    rdi,QWORD PTR [r14]
-    0x28145e4: mov    QWORD PTR [r14],rbx
-    0x28145e7: test   rdi,rdi
-    0x28145ea: je     28145a1
-    0x28145ec: add    rsp,0x8
-    0x28145f0: pop    rbx
-    0x28145f1: pop    r14
-    0x28145f3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2814590);
+// Linux XP2 RVA 0x2814590
+void IUnit::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IUnit>();
 }
 
-// XP2 pending 0x2814600
-void IUnit::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2814600: push   rbp
-    0x2814601: push   rbx
-    0x2814602: push   rax
-    0x2814603: mov    ebp,edx
-    0x2814605: mov    rbx,rsi
-    0x2814608: call   1ed8b00 <GameCore::Cache::Lua::IUnit::PushMethods(lua_State*, int)@plt>
-    0x281460d: mov    rsi,QWORD PTR [rip+0x1307764]        # 3b1bd78 <GameCore::Cache::Lua::XP2::IUnit::lGetRockBand(lua_State*)+0x1307708>
-    0x2814614: lea    rcx,[rip+0x702d42]        # 2f1735d <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerTrade+0x7d>
-    0x281461b: xor    edx,edx
-    0x281461d: xor    r8d,r8d
-    0x2814620: mov    rdi,rbx
-    0x2814623: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2814628: lea    rdx,[rip+0x702d2f]        # 2f1735e <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerTrade+0x7e>
-    0x281462f: mov    rdi,rbx
-    0x2814632: mov    esi,ebp
-    0x2814634: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2814639: mov    rsi,QWORD PTR [rip+0x12f7868]        # 3b0bea8 <GameCore::Cache::Lua::XP2::IUnit::lGetUpgradeResourceCost(lua_State*)+0x12f7808>
-    0x2814640: lea    rcx,[rip+0x702d23]        # 2f1736a <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerTrade+0x8a>
-    0x2814647: xor    edx,edx
-    0x2814649: xor    r8d,r8d
-    0x281464c: mov    rdi,rbx
-    0x281464f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2814654: lea    rdx,[rip+0x702d10]        # 2f1736b <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerTrade+0x8b>
-    0x281465b: mov    rdi,rbx
-    0x281465e: mov    esi,ebp
-    0x2814660: add    rsp,0x8
-    0x2814664: pop    rbx
-    0x2814665: pop    rbp
-    0x2814666: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2814600);
+// Linux XP2 RVA 0x2814600
+void IUnit::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IUnit::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetRockBand", lGetRockBand);
+    GameCore::Lua::detail::setMethod(L, t, "GetUpgradeResourceCost", lGetUpgradeResourceCost);
 }
 
 // XP2 pending 0x2814670
@@ -127,19 +66,7 @@ int32_t IUnit::lGetUpgradeResourceCost(lua_State * L) {
     xp2::unimplemented(0x28146a0);
 }
 
-// XP2 pending 0x28146f0
-IUnit::IUnit() {
-    /* XP2 assembly
-    0x28146f0: push   rbx
-    0x28146f1: mov    rbx,rdi
-    0x28146f4: call   1f08910 <GameCore::Cache::Lua::IUnit::IUnit()@plt>
-    0x28146f9: mov    rax,QWORD PTR [rip+0x130bdb8]        # 3b204b8 <vtable for GameCore::Cache::Lua::XP2::IUnit+0x675c8>
-    0x2814700: add    rax,0x10
-    0x2814704: mov    QWORD PTR [rbx],rax
-    0x2814707: pop    rbx
-    0x2814708: ret
-    */
-    xp2::unimplemented(0x28146f0);
-}
+// Linux XP2 RVA 0x28146f0
+IUnit::IUnit() = default;
 
 } // namespace GameCore::Cache::Lua::XP2

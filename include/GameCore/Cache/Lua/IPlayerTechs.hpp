@@ -9,11 +9,9 @@ class IPlayerTechs : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache
 public:
     // Linux XP2 RVA 0x279e910
     static const char* GetTypeName() { return "CachePlayerTechs"; }
-    // XP2 declaration 0x27a81e0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a8250
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a8260
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a8560
@@ -29,7 +27,6 @@ protected:
     // XP2 declaration 0x27a88b0
     static int32_t lGetResearchQueue(lua_State * L);
 public:
-    // XP2 declaration 0x27a8950
     IPlayerTechs();
 protected:
     // XP2 declaration 0x27a8970

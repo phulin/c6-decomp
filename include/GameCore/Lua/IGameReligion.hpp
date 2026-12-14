@@ -9,11 +9,9 @@ class IGameReligion : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua:
 public:
     // Linux XP2 RVA 0x2cb55f0
     static const char* GetTypeName() { return "GameReligion"; }
-    // XP2 declaration 0x2cbec80
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2cbecf0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cbed00
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbef50
@@ -23,7 +21,6 @@ protected:
     // XP2 declaration 0x2cbf150
     static int32_t lAddBeliefHash(lua_State * L);
 public:
-    // XP2 declaration 0x2cbf1c0
     IGameReligion();
 protected:
     // XP2 declaration 0x2cbf1e0

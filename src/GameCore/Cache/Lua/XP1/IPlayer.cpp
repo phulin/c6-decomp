@@ -38,50 +38,12 @@ void IPlayer::Register(lua_State * L) {
     xp2::unimplemented(0x280ec10);
 }
 
-// XP2 pending 0x280ec80
-void IPlayer::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x280ec80: push   rbp
-    0x280ec81: push   rbx
-    0x280ec82: push   rax
-    0x280ec83: mov    ebp,edx
-    0x280ec85: mov    rbx,rsi
-    0x280ec88: call   1eb55b0 <GameCore::Cache::Lua::IPlayer::PushMethods(lua_State*, int)@plt>
-    0x280ec8d: mov    rsi,QWORD PTR [rip+0x1311724]        # 3b203b8 <GameCore::Cache::Lua::XP1::IPlayer::lIsFreeCities(lua_State*)+0x1311698>
-    0x280ec94: lea    rcx,[rip+0x7076cb]        # 2f16366 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x76>
-    0x280ec9b: xor    edx,edx
-    0x280ec9d: xor    r8d,r8d
-    0x280eca0: mov    rdi,rbx
-    0x280eca3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280eca8: lea    rdx,[rip+0x7076b8]        # 2f16367 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x77>
-    0x280ecaf: mov    rdi,rbx
-    0x280ecb2: mov    esi,ebp
-    0x280ecb4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x280ecb9: mov    rsi,QWORD PTR [rip+0x12f96b8]        # 3b08378 <GameCore::Cache::Lua::XP1::IPlayer::lGetCivilianLoyalty(lua_State*)+0x12f9628>
-    0x280ecc0: lea    rcx,[rip+0x7076ad]        # 2f16374 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x84>
-    0x280ecc7: xor    edx,edx
-    0x280ecc9: xor    r8d,r8d
-    0x280eccc: mov    rdi,rbx
-    0x280eccf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280ecd4: lea    rdx,[rip+0x70769a]        # 2f16375 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x85>
-    0x280ecdb: mov    rdi,rbx
-    0x280ecde: mov    esi,ebp
-    0x280ece0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x280ece5: mov    rsi,QWORD PTR [rip+0x12f89f4]        # 3b076e0 <GameCore::Cache::Lua::XP1::IPlayer::lGetGovernors(lua_State*)+0x12f8940>
-    0x280ecec: lea    rcx,[rip+0x707695]        # 2f16388 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x98>
-    0x280ecf3: xor    edx,edx
-    0x280ecf5: xor    r8d,r8d
-    0x280ecf8: mov    rdi,rbx
-    0x280ecfb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280ed00: lea    rdx,[rip+0x707682]        # 2f16389 <typeinfo name for GameCore::Cache::Lua::XP1::IMap+0x99>
-    0x280ed07: mov    rdi,rbx
-    0x280ed0a: mov    esi,ebp
-    0x280ed0c: add    rsp,0x8
-    0x280ed10: pop    rbx
-    0x280ed11: pop    rbp
-    0x280ed12: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x280ec80);
+// Linux XP2 RVA 0x280ec80
+void IPlayer::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IPlayer::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "IsFreeCities", lIsFreeCities);
+    GameCore::Lua::detail::setMethod(L, t, "GetCivilianLoyalty", lGetCivilianLoyalty);
+    GameCore::Lua::detail::setMethod(L, t, "GetGovernors", lGetGovernors);
 }
 
 // XP2 pending 0x280ed20
@@ -159,19 +121,7 @@ int32_t IPlayer::lGetGovernors(lua_State * L) {
     xp2::unimplemented(0x280eda0);
 }
 
-// XP2 pending 0x280edd0
-IPlayer::IPlayer() {
-    /* XP2 assembly
-    0x280edd0: push   rbx
-    0x280edd1: mov    rbx,rdi
-    0x280edd4: call   1f05b90 <GameCore::Cache::Lua::IPlayer::IPlayer()@plt>
-    0x280edd9: mov    rax,QWORD PTR [rip+0x1301710]        # 3b104f0 <vtable for GameCore::Cache::Lua::XP1::IPlayer+0x57ac0>
-    0x280ede0: add    rax,0x10
-    0x280ede4: mov    QWORD PTR [rbx],rax
-    0x280ede7: pop    rbx
-    0x280ede8: ret
-    */
-    xp2::unimplemented(0x280edd0);
-}
+// Linux XP2 RVA 0x280edd0
+IPlayer::IPlayer() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

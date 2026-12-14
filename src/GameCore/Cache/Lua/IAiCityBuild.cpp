@@ -2,86 +2,16 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x276d0b0
-void IAiCityBuild::Register(lua_State * L) {
-    /* XP2 assembly
-    0x276d0b0: push   r14
-    0x276d0b2: push   rbx
-    0x276d0b3: push   rax
-    0x276d0b4: mov    r14,QWORD PTR [rip+0x13b2b2d]        # 3b1fbe8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>::ms_pkInitializer-0xe2d18>
-    0x276d0bb: cmp    QWORD PTR [r14],0x0
-    0x276d0bf: je     276d0c9
-    0x276d0c1: add    rsp,0x8
-    0x276d0c5: pop    rbx
-    0x276d0c6: pop    r14
-    0x276d0c8: ret
-    0x276d0c9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x276d0ce: lea    rdx,[rip+0x79c113]        # 2f091e8 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0x68>
-    0x276d0d5: mov    edi,0x8
-    0x276d0da: mov    ecx,0x1b
-    0x276d0df: mov    r8d,0x33
-    0x276d0e5: xor    r9d,r9d
-    0x276d0e8: mov    esi,eax
-    0x276d0ea: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x276d0ef: mov    rbx,rax
-    0x276d0f2: mov    QWORD PTR [rbx],0x0
-    0x276d0f9: mov    rdi,rbx
-    0x276d0fc: call   1faf0e0 <GameCore::Cache::Lua::IAiCityBuild::IAiCityBuild()@plt>
-    0x276d101: mov    rdi,QWORD PTR [r14]
-    0x276d104: mov    QWORD PTR [r14],rbx
-    0x276d107: test   rdi,rdi
-    0x276d10a: je     276d0c1
-    0x276d10c: add    rsp,0x8
-    0x276d110: pop    rbx
-    0x276d111: pop    r14
-    0x276d113: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x276d0b0);
+// Linux XP2 RVA 0x276d0b0
+void IAiCityBuild::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IAiCityBuild>();
 }
 
-// XP2 pending 0x276d130
-void IAiCityBuild::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x276d130: push   rbp
-    0x276d131: push   rbx
-    0x276d132: push   rax
-    0x276d133: mov    ebp,edx
-    0x276d135: mov    rbx,rsi
-    0x276d138: mov    rsi,QWORD PTR [rip+0x13ad3b9]        # 3b1a4f8 <GameCore::Cache::Lua::IAiCityBuild::lGetImprovementRecommendations(lua_State*)+0x13ad328>
-    0x276d13f: lea    rcx,[rip+0x79c0fb]        # 2f09241 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0xc1>
-    0x276d146: xor    edx,edx
-    0x276d148: xor    r8d,r8d
-    0x276d14b: mov    rdi,rbx
-    0x276d14e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276d153: lea    rdx,[rip+0x79c0e8]        # 2f09242 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0xc2>
-    0x276d15a: mov    rdi,rbx
-    0x276d15d: mov    esi,ebp
-    0x276d15f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276d164: mov    rsi,QWORD PTR [rip+0x139e2ed]        # 3b0b458 <GameCore::Cache::Lua::IAiCityBuild::lGetImprovementRecommendationsForBuilder(lua_State*)+0x139e268>
-    0x276d16b: lea    rcx,[rip+0x79c0ee]        # 2f09260 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0xe0>
-    0x276d172: xor    edx,edx
-    0x276d174: xor    r8d,r8d
-    0x276d177: mov    rdi,rbx
-    0x276d17a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276d17f: lea    rdx,[rip+0x79c0db]        # 2f09261 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0xe1>
-    0x276d186: mov    rdi,rbx
-    0x276d189: mov    esi,ebp
-    0x276d18b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276d190: mov    rsi,QWORD PTR [rip+0x13b0ee1]        # 3b1e078 <GameCore::Cache::Lua::IAiCityBuild::lGetBuildRecommendations(lua_State*)+0x13b0c58>
-    0x276d197: lea    rcx,[rip+0x79c0eb]        # 2f09289 <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0x109>
-    0x276d19e: xor    edx,edx
-    0x276d1a0: xor    r8d,r8d
-    0x276d1a3: mov    rdi,rbx
-    0x276d1a6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276d1ab: lea    rdx,[rip+0x79c0d8]        # 2f0928a <typeinfo name for GameCore::Cache::GameVictory::EventStream::Manager+0x10a>
-    0x276d1b2: mov    rdi,rbx
-    0x276d1b5: mov    esi,ebp
-    0x276d1b7: add    rsp,0x8
-    0x276d1bb: pop    rbx
-    0x276d1bc: pop    rbp
-    0x276d1bd: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x276d130);
+// Linux XP2 RVA 0x276d130
+void IAiCityBuild::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetImprovementRecommendations", lGetImprovementRecommendations);
+    GameCore::Lua::detail::setMethod(L, t, "GetImprovementRecommendationsForBuilder", lGetImprovementRecommendationsForBuilder);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildRecommendations", lGetBuildRecommendations);
 }
 
 // XP2 pending 0x276d1d0
@@ -340,15 +270,7 @@ int32_t IAiCityBuild::lGetBuildRecommendations(lua_State * L) {
     xp2::unimplemented(0x276d420);
 }
 
-// XP2 pending 0x276d530
-IAiCityBuild::IAiCityBuild() {
-    /* XP2 assembly
-    0x276d530: mov    rax,QWORD PTR [rip+0x13b3899]        # 3b20dd0 <vtable for GameCore::Cache::Lua::IAiCityBuild+0x6af70>
-    0x276d537: add    rax,0x10
-    0x276d53b: mov    QWORD PTR [rdi],rax
-    0x276d53e: ret
-    */
-    xp2::unimplemented(0x276d530);
-}
+// Linux XP2 RVA 0x276d530
+IAiCityBuild::IAiCityBuild() = default;
 
 } // namespace GameCore::Cache::Lua

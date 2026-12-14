@@ -6,7 +6,6 @@
 // XP2 test 0x2d4d170 Manager::Initialize
 // XP2 test 0x2d4d180 Manager::StartupGame
 // XP2 test 0x2d4d190 Manager::ShutdownGame
-// XP2 test 0x2d4d1a0 Manager::IsGameCoreState
 // XP2 test 0x2d4d1e0 Manager::LoadGameplayScripts
 // XP2 test 0x2d4d260 Manager::LoadState
 // XP2 test 0x2d4d450 Manager::UnloadState

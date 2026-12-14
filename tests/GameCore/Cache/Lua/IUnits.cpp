@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnits.hpp"
 
-// XP2 test 0x27b4b70 IUnits::Register
 // XP2 test 0x27b4be0 IUnits::GetInstance
-// XP2 test 0x27b4c00 IUnits::RegisterMembers
 // XP2 test 0x27b4d10 IUnits::lAreUnitsInPlot
 // XP2 test 0x27b4d80 IUnits::lAreUnitsInPlotLayerID
 // XP2 test 0x27b4e70 IUnits::lGetUnitCountInPlot
@@ -15,4 +13,3 @@
 // XP2 test 0x27b5920 IUnits::lGetUnitCountInPlotLayerID
 // XP2 test 0x27b5a00 IUnits::lGetUnitCountInPlotLayerIndex
 // XP2 test 0x27b5b10 IUnits::lGetLayerCount
-// XP2 test 0x27b5bc0 IUnits::IUnits

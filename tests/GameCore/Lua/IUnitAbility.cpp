@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnitAbility.hpp"
 
-// XP2 test 0x2ce3a10 IUnitAbility::PushMethods
 // XP2 test 0x2ce3b50 IUnitAbility::lCanHaveAbility
 // XP2 test 0x2ce3bb0 IUnitAbility::lGetAbilities
 // XP2 test 0x2ce3ce0 IUnitAbility::lAddAbilityCount

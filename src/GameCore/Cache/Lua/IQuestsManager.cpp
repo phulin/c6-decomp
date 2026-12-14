@@ -2,96 +2,17 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27aae20
-void IQuestsManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27aae20: push   r14
-    0x27aae22: push   rbx
-    0x27aae23: push   rax
-    0x27aae24: mov    r14,QWORD PTR [rip+0x136305d]        # 3b0de88 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>::ms_pkInitializer-0xf4c78>
-    0x27aae2b: cmp    QWORD PTR [r14],0x0
-    0x27aae2f: je     27aae39
-    0x27aae31: add    rsp,0x8
-    0x27aae35: pop    rbx
-    0x27aae36: pop    r14
-    0x27aae38: ret
-    0x27aae39: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27aae3e: lea    rdx,[rip+0x768158]        # 2f12f9d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0x4d>
-    0x27aae45: mov    edi,0x8
-    0x27aae4a: mov    ecx,0x19
-    0x27aae4f: mov    r8d,0x33
-    0x27aae55: xor    r9d,r9d
-    0x27aae58: mov    esi,eax
-    0x27aae5a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27aae5f: mov    rbx,rax
-    0x27aae62: mov    QWORD PTR [rbx],0x0
-    0x27aae69: mov    rdi,rbx
-    0x27aae6c: call   1e40d30 <GameCore::Cache::Lua::IQuestsManager::IQuestsManager()@plt>
-    0x27aae71: mov    rdi,QWORD PTR [r14]
-    0x27aae74: mov    QWORD PTR [r14],rbx
-    0x27aae77: test   rdi,rdi
-    0x27aae7a: je     27aae31
-    0x27aae7c: add    rsp,0x8
-    0x27aae80: pop    rbx
-    0x27aae81: pop    r14
-    0x27aae83: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27aae20);
+// Linux XP2 RVA 0x27aae20
+void IQuestsManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IQuestsManager>();
 }
 
-// XP2 pending 0x27aaea0
-void IQuestsManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27aaea0: push   rbp
-    0x27aaea1: push   rbx
-    0x27aaea2: push   rax
-    0x27aaea3: mov    ebp,edx
-    0x27aaea5: mov    rbx,rsi
-    0x27aaea8: mov    rsi,QWORD PTR [rip+0x1370081]        # 3b1af30 <GameCore::Cache::Lua::IQuestsManager::lHasActiveQuestFromPlayer(lua_State*)+0x136fda0>
-    0x27aaeaf: lea    rcx,[rip+0x768142]        # 2f12ff8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xa8>
-    0x27aaeb6: xor    edx,edx
-    0x27aaeb8: xor    r8d,r8d
-    0x27aaebb: mov    rdi,rbx
-    0x27aaebe: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aaec3: lea    rdx,[rip+0x76812f]        # 2f12ff9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xa9>
-    0x27aaeca: mov    rdi,rbx
-    0x27aaecd: mov    esi,ebp
-    0x27aaecf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aaed4: mov    rsi,QWORD PTR [rip+0x13674ad]        # 3b12388 <GameCore::Cache::Lua::IQuestsManager::lGetActiveQuestName(lua_State*)+0x1367428>
-    0x27aaedb: lea    rcx,[rip+0x768130]        # 2f13012 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xc2>
-    0x27aaee2: xor    edx,edx
-    0x27aaee4: xor    r8d,r8d
-    0x27aaee7: mov    rdi,rbx
-    0x27aaeea: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aaeef: lea    rdx,[rip+0x76811d]        # 2f13013 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xc3>
-    0x27aaef6: mov    rdi,rbx
-    0x27aaef9: mov    esi,ebp
-    0x27aaefb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aaf00: mov    rsi,QWORD PTR [rip+0x1369ee1]        # 3b14de8 <GameCore::Cache::Lua::IQuestsManager::lGetActiveQuestDescription(lua_State*)+0x1369dd8>
-    0x27aaf07: lea    rcx,[rip+0x768118]        # 2f13026 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xd6>
-    0x27aaf0e: xor    edx,edx
-    0x27aaf10: xor    r8d,r8d
-    0x27aaf13: mov    rdi,rbx
-    0x27aaf16: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aaf1b: lea    rdx,[rip+0x768105]        # 2f13027 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xd7>
-    0x27aaf22: mov    rdi,rbx
-    0x27aaf25: mov    esi,ebp
-    0x27aaf27: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aaf2c: mov    rsi,QWORD PTR [rip+0x1360825]        # 3b0b758 <GameCore::Cache::Lua::IQuestsManager::lGetActiveQuestReward(lua_State*)+0x1360698>
-    0x27aaf33: lea    rcx,[rip+0x768107]        # 2f13041 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xf1>
-    0x27aaf3a: xor    edx,edx
-    0x27aaf3c: xor    r8d,r8d
-    0x27aaf3f: mov    rdi,rbx
-    0x27aaf42: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aaf47: lea    rdx,[rip+0x7680f4]        # 2f13042 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerWMDs, GameCore::Cache::Player::WMDs>+0xf2>
-    0x27aaf4e: mov    rdi,rbx
-    0x27aaf51: mov    esi,ebp
-    0x27aaf53: add    rsp,0x8
-    0x27aaf57: pop    rbx
-    0x27aaf58: pop    rbp
-    0x27aaf59: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27aaea0);
+// Linux XP2 RVA 0x27aaea0
+void IQuestsManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "HasActiveQuestFromPlayer", lHasActiveQuestFromPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetActiveQuestName", lGetActiveQuestName);
+    GameCore::Lua::detail::setMethod(L, t, "GetActiveQuestDescription", lGetActiveQuestDescription);
+    GameCore::Lua::detail::setMethod(L, t, "GetActiveQuestReward", lGetActiveQuestReward);
 }
 
 // XP2 pending 0x27aaf60
@@ -262,16 +183,8 @@ int32_t IQuestsManager::lGetActiveQuestReward(lua_State * L) {
     xp2::unimplemented(0x27ab0c0);
 }
 
-// XP2 pending 0x27ab170
-IQuestsManager::IQuestsManager() {
-    /* XP2 assembly
-    0x27ab170: mov    rax,QWORD PTR [rip+0x1371091]        # 3b1c208 <vtable for GameCore::Cache::Lua::IQuestsManager+0x64a88>
-    0x27ab177: add    rax,0x10
-    0x27ab17b: mov    QWORD PTR [rdi],rax
-    0x27ab17e: ret
-    */
-    xp2::unimplemented(0x27ab170);
-}
+// Linux XP2 RVA 0x27ab170
+IQuestsManager::IQuestsManager() = default;
 
 // XP2 pending 0x27ab190
 int32_t IQuestsManager::lHasActiveQuestFromPlayer(lua_State * L) {

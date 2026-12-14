@@ -2,78 +2,14 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d45ef0
-void IWorldBuilderModManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2d45ef0: push   rbp
-    0x2d45ef1: push   rbx
-    0x2d45ef2: push   rax
-    0x2d45ef3: mov    ebp,esi
-    0x2d45ef5: mov    rbx,rdi
-    0x2d45ef8: mov    rsi,QWORD PTR [rip+0xdd7bc1]        # 3b1dac0 <GameCore::Lua::IWorldBuilderModManager::lGetLanguageByIndex(lua_State*)+0xdd7ab0>
-    0x2d45eff: lea    rcx,[rip+0x242b2f]        # 2f88a35 <GameSummaryRepository_CurrentVersion+0x13c5>
-    0x2d45f06: xor    edx,edx
-    0x2d45f08: xor    r8d,r8d
-    0x2d45f0b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45f10: lea    rdx,[rip+0x242b1f]        # 2f88a36 <GameSummaryRepository_CurrentVersion+0x13c6>
-    0x2d45f17: mov    rdi,rbx
-    0x2d45f1a: mov    esi,ebp
-    0x2d45f1c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d45f21: mov    rsi,QWORD PTR [rip+0xdd4c70]        # 3b1ab98 <GameCore::Lua::IWorldBuilderModManager::lGetKeyStringPairByIndex(lua_State*)+0xdd4ae8>
-    0x2d45f28: lea    rcx,[rip+0x242b1a]        # 2f88a49 <GameSummaryRepository_CurrentVersion+0x13d9>
-    0x2d45f2f: xor    edx,edx
-    0x2d45f31: xor    r8d,r8d
-    0x2d45f34: mov    rdi,rbx
-    0x2d45f37: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45f3c: lea    rdx,[rip+0x242b07]        # 2f88a4a <GameSummaryRepository_CurrentVersion+0x13da>
-    0x2d45f43: mov    rdi,rbx
-    0x2d45f46: mov    esi,ebp
-    0x2d45f48: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d45f4d: mov    rsi,QWORD PTR [rip+0xdd1864]        # 3b177b8 <GameCore::Lua::IWorldBuilderModManager::lSetKeyStringPairByIndex(lua_State*)+0xdd15e8>
-    0x2d45f54: lea    rcx,[rip+0x242b07]        # 2f88a62 <GameSummaryRepository_CurrentVersion+0x13f2>
-    0x2d45f5b: xor    edx,edx
-    0x2d45f5d: xor    r8d,r8d
-    0x2d45f60: mov    rdi,rbx
-    0x2d45f63: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45f68: lea    rdx,[rip+0x242af4]        # 2f88a63 <GameSummaryRepository_CurrentVersion+0x13f3>
-    0x2d45f6f: mov    rdi,rbx
-    0x2d45f72: mov    esi,ebp
-    0x2d45f74: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d45f79: mov    rsi,QWORD PTR [rip+0xdd9350]        # 3b1f2d0 <GameCore::Lua::IWorldBuilderModManager::lGetString(lua_State*)+0xdd9030>
-    0x2d45f80: lea    rcx,[rip+0x242af4]        # 2f88a7b <GameSummaryRepository_CurrentVersion+0x140b>
-    0x2d45f87: xor    edx,edx
-    0x2d45f89: xor    r8d,r8d
-    0x2d45f8c: mov    rdi,rbx
-    0x2d45f8f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45f94: lea    rdx,[rip+0x242ae1]        # 2f88a7c <GameSummaryRepository_CurrentVersion+0x140c>
-    0x2d45f9b: mov    rdi,rbx
-    0x2d45f9e: mov    esi,ebp
-    0x2d45fa0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d45fa5: mov    rsi,QWORD PTR [rip+0xdcee14]        # 3b14dc0 <GameCore::Lua::IWorldBuilderModManager::lSetString(lua_State*)+0xdcea70>
-    0x2d45fac: lea    rcx,[rip+0x242ad3]        # 2f88a86 <GameSummaryRepository_CurrentVersion+0x1416>
-    0x2d45fb3: xor    edx,edx
-    0x2d45fb5: xor    r8d,r8d
-    0x2d45fb8: mov    rdi,rbx
-    0x2d45fbb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45fc0: lea    rdx,[rip+0x242ac0]        # 2f88a87 <GameSummaryRepository_CurrentVersion+0x1417>
-    0x2d45fc7: mov    rdi,rbx
-    0x2d45fca: mov    esi,ebp
-    0x2d45fcc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d45fd1: mov    rsi,QWORD PTR [rip+0xdc1ce8]        # 3b07cc0 <GameCore::Lua::IWorldBuilderModManager::lRemoveString(lua_State*)+0xdc18c0>
-    0x2d45fd8: lea    rcx,[rip+0x242ab2]        # 2f88a91 <GameSummaryRepository_CurrentVersion+0x1421>
-    0x2d45fdf: xor    edx,edx
-    0x2d45fe1: xor    r8d,r8d
-    0x2d45fe4: mov    rdi,rbx
-    0x2d45fe7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d45fec: lea    rdx,[rip+0x242a9f]        # 2f88a92 <GameSummaryRepository_CurrentVersion+0x1422>
-    0x2d45ff3: mov    rdi,rbx
-    0x2d45ff6: mov    esi,ebp
-    0x2d45ff8: add    rsp,0x8
-    0x2d45ffc: pop    rbx
-    0x2d45ffd: pop    rbp
-    0x2d45ffe: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2d45ef0);
+// Linux XP2 RVA 0x2d45ef0
+void IWorldBuilderModManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetLanguageByIndex", lGetLanguageByIndex);
+    GameCore::Lua::detail::setMethod(L, t, "GetKeyStringPairByIndex", lGetKeyStringPairByIndex);
+    GameCore::Lua::detail::setMethod(L, t, "SetKeyStringPairByIndex", lSetKeyStringPairByIndex);
+    GameCore::Lua::detail::setMethod(L, t, "GetString", lGetString);
+    GameCore::Lua::detail::setMethod(L, t, "SetString", lSetString);
+    GameCore::Lua::detail::setMethod(L, t, "RemoveString", lRemoveString);
 }
 
 // XP2 pending 0x2d46010

@@ -9,11 +9,9 @@ class ICityReligion : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cach
 public:
     // Linux XP2 RVA 0x2773e90
     static const char* GetTypeName() { return "CacheCityReligion"; }
-    // XP2 declaration 0x277ef60
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x277efd0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x277efe0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277f180
@@ -23,7 +21,6 @@ protected:
     // XP2 declaration 0x277f300
     static int32_t lGetReligiousPressureSources(lua_State * L);
 public:
-    // XP2 declaration 0x277f4a0
     ICityReligion();
 protected:
     // XP2 declaration 0x277f4c0

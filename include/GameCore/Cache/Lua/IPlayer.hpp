@@ -13,7 +13,6 @@ protected:
     // XP2 declaration 0x279a3d0
     static int pRegister(lua_State * L);
 public:
-    // XP2 declaration 0x279a5a0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x279ac10
@@ -105,7 +104,6 @@ public:
     static const GameCore::Cache::Player::Instance * GetPlayerInstance(lua_State * L, int iIndex);
     // XP2 declaration 0x279b520
     static GameCore::PlayerTypes GetPlayerID(lua_State * L, int iIndex);
-    // XP2 declaration 0x279b580
     IPlayer();
     // Linux XP2 RVA 0x279b920
     static const char* GetTypeName() { return "CachePlayer"; }

@@ -2,48 +2,11 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cc5c80
-void IMapFeature::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cc5c80: push   rbp
-    0x2cc5c81: push   rbx
-    0x2cc5c82: push   rax
-    0x2cc5c83: mov    ebp,esi
-    0x2cc5c85: mov    rbx,rdi
-    0x2cc5c88: mov    rsi,QWORD PTR [rip+0xe5b889]        # 3b21518 <GameCore::Lua::IMapFeature::lGetType(lua_State*)+0xe5b808>
-    0x2cc5c8f: lea    rcx,[rip+0x246c69]        # 2f0c8ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>+0xaf>
-    0x2cc5c96: xor    edx,edx
-    0x2cc5c98: xor    r8d,r8d
-    0x2cc5c9b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc5ca0: lea    rdx,[rip+0x246c59]        # 2f0c900 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>+0xb0>
-    0x2cc5ca7: mov    rdi,rbx
-    0x2cc5caa: mov    esi,ebp
-    0x2cc5cac: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc5cb1: mov    rsi,QWORD PTR [rip+0xe4e9a0]        # 3b14658 <GameCore::Lua::IMapFeature::lGetDirection(lua_State*)+0xe4e8f8>
-    0x2cc5cb8: lea    rcx,[rip+0x2bac8c]        # 2f8094b <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x18b>
-    0x2cc5cbf: xor    edx,edx
-    0x2cc5cc1: xor    r8d,r8d
-    0x2cc5cc4: mov    rdi,rbx
-    0x2cc5cc7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc5ccc: lea    rdx,[rip+0x2bac79]        # 2f8094c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x18c>
-    0x2cc5cd3: mov    rdi,rbx
-    0x2cc5cd6: mov    esi,ebp
-    0x2cc5cd8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc5cdd: mov    rsi,QWORD PTR [rip+0xe4c48c]        # 3b12170 <GameCore::Lua::IMapFeature::lGetPlots(lua_State*)+0xe4c3c0>
-    0x2cc5ce4: lea    rcx,[rip+0x2bac6e]        # 2f80959 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x199>
-    0x2cc5ceb: xor    edx,edx
-    0x2cc5ced: xor    r8d,r8d
-    0x2cc5cf0: mov    rdi,rbx
-    0x2cc5cf3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc5cf8: lea    rdx,[rip+0x2bac5b]        # 2f8095a <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x19a>
-    0x2cc5cff: mov    rdi,rbx
-    0x2cc5d02: mov    esi,ebp
-    0x2cc5d04: add    rsp,0x8
-    0x2cc5d08: pop    rbx
-    0x2cc5d09: pop    rbp
-    0x2cc5d0a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc5c80);
+// Linux XP2 RVA 0x2cc5c80
+void IMapFeature::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetType", lGetType);
+    GameCore::Lua::detail::setMethod(L, t, "GetDirection", lGetDirection);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlots", lGetPlots);
 }
 
 // XP2 pending 0x2cc5d10

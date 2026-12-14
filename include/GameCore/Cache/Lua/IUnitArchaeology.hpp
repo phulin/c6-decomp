@@ -9,11 +9,9 @@ class IUnitArchaeology : public GameCore::Lua::ScopedVirtualInstance<GameCore::C
 public:
     // Linux XP2 RVA 0x27af690
     static const char* GetTypeName() { return "CacheUnitArchaeology"; }
-    // XP2 declaration 0x27afd60
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27afdd0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27afde0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aff30
@@ -23,7 +21,6 @@ protected:
     // XP2 declaration 0x27b0050
     static int32_t lGetAreaHighlightPlots(lua_State * L);
 public:
-    // XP2 declaration 0x27b0140
     IUnitArchaeology();
 protected:
     // XP2 declaration 0x27b0160

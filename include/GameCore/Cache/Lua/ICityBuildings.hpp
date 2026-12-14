@@ -9,11 +9,9 @@ class ICityBuildings : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cac
 public:
     // Linux XP2 RVA 0x2773e20
     static const char* GetTypeName() { return "CacheCityBuildings"; }
-    // XP2 declaration 0x2775ab0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2775b20
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2775b30
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2775e00
@@ -27,7 +25,6 @@ protected:
     // XP2 declaration 0x2775fc0
     static int32_t lGetBuildingNameOverride(lua_State * L);
 public:
-    // XP2 declaration 0x2776070
     ICityBuildings();
 protected:
     // XP2 declaration 0x2776090

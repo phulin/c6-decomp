@@ -13,21 +13,10 @@ GameCore::Map::Route::Manager * IMapRoutes::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2ccc6d0);
 }
 
-// XP2 pending 0x2ccc6e0
-void IMapRoutes::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccc6e0: push   rbx
-    0x2ccc6e1: mov    rbx,rdi
-    0x2ccc6e4: mov    rsi,QWORD PTR [rip+0xe46395]        # 3b12a80 <GameCore::Lua::IMapRoutes::lGetPortalCount(lua_State*)+0xe46370>
-    0x2ccc6eb: lea    rdx,[rip+0x2b4b31]        # 2f81223 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa63>
-    0x2ccc6f2: call   1e8ec70 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRoutes, GameCore::Map::Route::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccc6f7: mov    rsi,QWORD PTR [rip+0xe483d2]        # 3b14ad0 <GameCore::Lua::IMapRoutes::lGetIndexedPortal(lua_State*)+0xe48390>
-    0x2ccc6fe: lea    rdx,[rip+0x2b4b2d]        # 2f81232 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa72>
-    0x2ccc705: mov    rdi,rbx
-    0x2ccc708: pop    rbx
-    0x2ccc709: jmp    1e8ec70 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRoutes, GameCore::Map::Route::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccc6e0);
+// Linux XP2 RVA 0x2ccc6e0
+void IMapRoutes::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetPortalCount, "GetPortalCount");
+    RegisterMethod(L, lGetIndexedPortal, "GetIndexedPortal");
 }
 
 // XP2 pending 0x2ccc710

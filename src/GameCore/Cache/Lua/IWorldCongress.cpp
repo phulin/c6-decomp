@@ -2,108 +2,17 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27b60c0
-void IWorldCongress::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27b60c0: push   rbp
-    0x27b60c1: push   rbx
-    0x27b60c2: push   rax
-    0x27b60c3: mov    ebp,esi
-    0x27b60c5: mov    rbx,rdi
-    0x27b60c8: mov    rsi,QWORD PTR [rip+0x1366369]        # 3b1c438 <GameCore::Cache::Lua::IWorldCongress::lGetResolutions(lua_State*)+0x13661d8>
-    0x27b60cf: lea    rcx,[rip+0x75e838]        # 2f1490e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x4e>
-    0x27b60d6: xor    edx,edx
-    0x27b60d8: xor    r8d,r8d
-    0x27b60db: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b60e0: lea    rdx,[rip+0x75e828]        # 2f1490f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x4f>
-    0x27b60e7: mov    rdi,rbx
-    0x27b60ea: mov    esi,ebp
-    0x27b60ec: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b60f1: mov    rsi,QWORD PTR [rip+0x1352c88]        # 3b08d80 <GameCore::Cache::Lua::IWorldCongress::lGetVotesandFavorCost(lua_State*)+0x1351f60>
-    0x27b60f8: lea    rcx,[rip+0x75e81f]        # 2f1491e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x5e>
-    0x27b60ff: xor    edx,edx
-    0x27b6101: xor    r8d,r8d
-    0x27b6104: mov    rdi,rbx
-    0x27b6107: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b610c: lea    rdx,[rip+0x75e80c]        # 2f1491f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x5f>
-    0x27b6113: mov    rdi,rbx
-    0x27b6116: mov    esi,ebp
-    0x27b6118: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b611d: mov    rsi,QWORD PTR [rip+0x135511c]        # 3b0b240 <GameCore::Cache::Lua::IWorldCongress::lGetMeetingStatus(lua_State*)+0x13542a0>
-    0x27b6124: lea    rcx,[rip+0x75e809]        # 2f14934 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x74>
-    0x27b612b: xor    edx,edx
-    0x27b612d: xor    r8d,r8d
-    0x27b6130: mov    rdi,rbx
-    0x27b6133: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b6138: lea    rdx,[rip+0x75e7f6]        # 2f14935 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x75>
-    0x27b613f: mov    rdi,rbx
-    0x27b6142: mov    esi,ebp
-    0x27b6144: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b6149: mov    rsi,QWORD PTR [rip+0x136b350]        # 3b214a0 <GameCore::Cache::Lua::IWorldCongress::lGetProposals(lua_State*)+0x136a3f0>
-    0x27b6150: lea    rcx,[rip+0x75e7ef]        # 2f14946 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x86>
-    0x27b6157: xor    edx,edx
-    0x27b6159: xor    r8d,r8d
-    0x27b615c: mov    rdi,rbx
-    0x27b615f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b6164: lea    rdx,[rip+0x75e7dc]        # 2f14947 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x87>
-    0x27b616b: mov    rdi,rbx
-    0x27b616e: mov    esi,ebp
-    0x27b6170: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b6175: mov    rsi,QWORD PTR [rip+0x13526ec]        # 3b08868 <GameCore::Cache::Lua::IWorldCongress::lGetEmergencies(lua_State*)+0x1350638>
-    0x27b617c: lea    rcx,[rip+0x75e7d1]        # 2f14954 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x94>
-    0x27b6183: xor    edx,edx
-    0x27b6185: xor    r8d,r8d
-    0x27b6188: mov    rdi,rbx
-    0x27b618b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b6190: lea    rdx,[rip+0x75e7be]        # 2f14955 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0x95>
-    0x27b6197: mov    rdi,rbx
-    0x27b619a: mov    esi,ebp
-    0x27b619c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b61a1: mov    rsi,QWORD PTR [rip+0x1368428]        # 3b1e5d0 <GameCore::Cache::Lua::IWorldCongress::lIsInSession(lua_State*)+0x1365ab0>
-    0x27b61a8: lea    rcx,[rip+0x75e7b5]        # 2f14964 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xa4>
-    0x27b61af: xor    edx,edx
-    0x27b61b1: xor    r8d,r8d
-    0x27b61b4: mov    rdi,rbx
-    0x27b61b7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b61bc: lea    rdx,[rip+0x75e7a2]        # 2f14965 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xa5>
-    0x27b61c3: mov    rdi,rbx
-    0x27b61c6: mov    esi,ebp
-    0x27b61c8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b61cd: mov    rsi,QWORD PTR [rip+0x135cd9c]        # 3b12f70 <GameCore::Cache::Lua::IWorldCongress::lGetReview(lua_State*)+0x135a410>
-    0x27b61d4: lea    rcx,[rip+0x75e796]        # 2f14971 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xb1>
-    0x27b61db: xor    edx,edx
-    0x27b61dd: xor    r8d,r8d
-    0x27b61e0: mov    rdi,rbx
-    0x27b61e3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b61e8: lea    rdx,[rip+0x75e783]        # 2f14972 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xb2>
-    0x27b61ef: mov    rdi,rbx
-    0x27b61f2: mov    esi,ebp
-    0x27b61f4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b61f9: mov    rsi,QWORD PTR [rip+0x135b990]        # 3b11b90 <GameCore::Cache::Lua::IWorldCongress::lGetTurnsUntilSpecialSessionAllowed(lua_State*)+0x1357cd0>
-    0x27b6200: lea    rcx,[rip+0x75e775]        # 2f1497c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xbc>
-    0x27b6207: xor    edx,edx
-    0x27b6209: xor    r8d,r8d
-    0x27b620c: mov    rdi,rbx
-    0x27b620f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b6214: lea    rdx,[rip+0x75e762]        # 2f1497d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xbd>
-    0x27b621b: mov    rdi,rbx
-    0x27b621e: mov    esi,ebp
-    0x27b6220: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b6225: mov    rsi,QWORD PTR [rip+0x1350434]        # 3b06660 <GameCore::Cache::Lua::IWorldCongress::lGetPreviousVotesOnResolution(lua_State*)+0x134c760>
-    0x27b622c: lea    rcx,[rip+0x75e76d]        # 2f149a0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xe0>
-    0x27b6233: xor    edx,edx
-    0x27b6235: xor    r8d,r8d
-    0x27b6238: mov    rdi,rbx
-    0x27b623b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b6240: lea    rdx,[rip+0x75e75a]        # 2f149a1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer>+0xe1>
-    0x27b6247: mov    rdi,rbx
-    0x27b624a: mov    esi,ebp
-    0x27b624c: add    rsp,0x8
-    0x27b6250: pop    rbx
-    0x27b6251: pop    rbp
-    0x27b6252: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27b60c0);
+// Linux XP2 RVA 0x27b60c0
+void IWorldCongress::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetResolutions", lGetResolutions);
+    GameCore::Lua::detail::setMethod(L, t, "GetVotesandFavorCost", lGetVotesandFavorCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetMeetingStatus", lGetMeetingStatus);
+    GameCore::Lua::detail::setMethod(L, t, "GetProposals", lGetProposals);
+    GameCore::Lua::detail::setMethod(L, t, "GetEmergencies", lGetEmergencies);
+    GameCore::Lua::detail::setMethod(L, t, "IsInSession", lIsInSession);
+    GameCore::Lua::detail::setMethod(L, t, "GetReview", lGetReview);
+    GameCore::Lua::detail::setMethod(L, t, "GetTurnsUntilSpecialSessionAllowed", lGetTurnsUntilSpecialSessionAllowed);
+    GameCore::Lua::detail::setMethod(L, t, "GetPreviousVotesOnResolution", lGetPreviousVotesOnResolution);
 }
 
 // XP2 pending 0x27b6260

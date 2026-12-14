@@ -2,7 +2,6 @@
 
 // XP2 test 0x2cc1560 IHallofFame::EditInstance
 // XP2 test 0x2cc1580 IHallofFame::GetInstance
-// XP2 test 0x2cc15a0 IHallofFame::RegisterMembers
 // XP2 test 0x2cc1760 IHallofFame::lGetRulesetTypes
 // XP2 test 0x2cc1960 IHallofFame::lSetRulesetType
 // XP2 test 0x2cc19f0 IHallofFame::lCreateObject

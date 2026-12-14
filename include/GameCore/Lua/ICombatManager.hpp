@@ -9,7 +9,6 @@ class ICombatManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IComb
 public:
     // XP2 declaration 0x2ca64f0
     static GameCore::Combat::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ca6500
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ca65c0

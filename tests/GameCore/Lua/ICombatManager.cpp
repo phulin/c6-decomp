@@ -1,7 +1,6 @@
 #include "GameCore/Lua/ICombatManager.hpp"
 
 // XP2 test 0x2ca64f0 ICombatManager::GetInstance
-// XP2 test 0x2ca6500 ICombatManager::RegisterMembers
 // XP2 test 0x2ca65c0 ICombatManager::lSimulateAttackInto
 // XP2 test 0x2ca65e0 ICombatManager::lSimulatePriorityAttackInto
 // XP2 test 0x2ca6600 ICombatManager::lSimulateAttackVersus

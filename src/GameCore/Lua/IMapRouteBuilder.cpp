@@ -15,25 +15,11 @@ GameCore::Map::Route::Builder * IMapRouteBuilder::GetInstance(lua_State *, int) 
     xp2::unimplemented(0x2ccc500);
 }
 
-// XP2 pending 0x2ccc510
-void IMapRouteBuilder::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccc510: push   rbx
-    0x2ccc511: mov    rbx,rdi
-    0x2ccc514: mov    rsi,QWORD PTR [rip+0xe53865]        # 3b1fd80 <GameCore::Lua::IMapRouteBuilder::lSetRouteType(lua_State*)+0xe53820>
-    0x2ccc51b: lea    rdx,[rip+0x2bb7ba]        # 2f87cdc <GameSummaryRepository_CurrentVersion+0x66c>
-    0x2ccc522: call   1e05550 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccc527: mov    rsi,QWORD PTR [rip+0xe50f72]        # 3b1d4a0 <GameCore::Lua::IMapRouteBuilder::lSetRoutePillaged(lua_State*)+0xe50ee0>
-    0x2ccc52e: lea    rdx,[rip+0x2b4cd0]        # 2f81205 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa45>
-    0x2ccc535: mov    rdi,rbx
-    0x2ccc538: call   1e05550 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccc53d: mov    rsi,QWORD PTR [rip+0xe446a4]        # 3b10be8 <GameCore::Lua::IMapRouteBuilder::lCanHaveRoute(lua_State*)+0xe445c8>
-    0x2ccc544: lea    rdx,[rip+0x2b4ccb]        # 2f81216 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa56>
-    0x2ccc54b: mov    rdi,rbx
-    0x2ccc54e: pop    rbx
-    0x2ccc54f: jmp    1e05550 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRouteBuilder, GameCore::Map::Route::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccc510);
+// Linux XP2 RVA 0x2ccc510
+void IMapRouteBuilder::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lSetRouteType, "SetRouteType");
+    RegisterMethod(L, lSetRoutePillaged, "SetRoutePillaged");
+    RegisterMethod(L, lCanHaveRoute, "CanHaveRoute");
 }
 
 // XP2 pending 0x2ccc560

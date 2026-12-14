@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMap.hpp"
 
 // XP2 test 0x2cc3280 IMap::GetInstance
-// XP2 test 0x2cc3290 IMap::RegisterMembers
 // XP2 test 0x2cc3530 IMap::lFindWater
 // XP2 test 0x2cc35a0 IMap::lFindSecondContinent
 // XP2 test 0x2cc38c0 IMap::lGetPlotLocation

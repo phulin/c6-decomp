@@ -2,206 +2,28 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x276efe0
-void IBarbarians::Register(lua_State * L) {
-    /* XP2 assembly
-    0x276efe0: push   r14
-    0x276efe2: push   rbx
-    0x276efe3: push   rax
-    0x276efe4: mov    r14,QWORD PTR [rip+0x139b43d]        # 3b0a428 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>::ms_pkInitializer-0xf8508>
-    0x276efeb: cmp    QWORD PTR [r14],0x0
-    0x276efef: je     276eff9
-    0x276eff1: add    rsp,0x8
-    0x276eff5: pop    rbx
-    0x276eff6: pop    r14
-    0x276eff8: ret
-    0x276eff9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x276effe: lea    rdx,[rip+0x79a8b5]        # 2f098ba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x5a>
-    0x276f005: mov    edi,0x8
-    0x276f00a: mov    ecx,0x1a
-    0x276f00f: mov    r8d,0x33
-    0x276f015: xor    r9d,r9d
-    0x276f018: mov    esi,eax
-    0x276f01a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x276f01f: mov    rbx,rax
-    0x276f022: mov    QWORD PTR [rbx],0x0
-    0x276f029: mov    rdi,rbx
-    0x276f02c: call   1eb2560 <GameCore::Cache::Lua::IBarbarians::IBarbarians()@plt>
-    0x276f031: mov    rdi,QWORD PTR [r14]
-    0x276f034: mov    QWORD PTR [r14],rbx
-    0x276f037: test   rdi,rdi
-    0x276f03a: je     276eff1
-    0x276f03c: add    rsp,0x8
-    0x276f040: pop    rbx
-    0x276f041: pop    r14
-    0x276f043: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x276efe0);
+// Linux XP2 RVA 0x276efe0
+void IBarbarians::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IBarbarians>();
 }
 
-// XP2 pending 0x276f060
-void IBarbarians::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x276f060: push   rbp
-    0x276f061: push   rbx
-    0x276f062: push   rax
-    0x276f063: mov    ebp,edx
-    0x276f065: mov    rbx,rsi
-    0x276f068: mov    rsi,QWORD PTR [rip+0x139f729]        # 3b0e798 <GameCore::Cache::Lua::IBarbarians::lGetTribeIndexAtLocation(lua_State*)+0x139f208>
-    0x276f06f: lea    rcx,[rip+0x79a89c]        # 2f09912 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xb2>
-    0x276f076: xor    edx,edx
-    0x276f078: xor    r8d,r8d
-    0x276f07b: mov    rdi,rbx
-    0x276f07e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f083: lea    rdx,[rip+0x79a889]        # 2f09913 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xb3>
-    0x276f08a: mov    rdi,rbx
-    0x276f08d: mov    esi,ebp
-    0x276f08f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f094: mov    rsi,QWORD PTR [rip+0x13b2d85]        # 3b21e20 <GameCore::Cache::Lua::IBarbarians::lGetTribeType(lua_State*)+0x13b2880>
-    0x276f09b: lea    rcx,[rip+0x79a889]        # 2f0992b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xcb>
-    0x276f0a2: xor    edx,edx
-    0x276f0a4: xor    r8d,r8d
-    0x276f0a7: mov    rdi,rbx
-    0x276f0aa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f0af: lea    rdx,[rip+0x79a876]        # 2f0992c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xcc>
-    0x276f0b6: mov    rdi,rbx
-    0x276f0b9: mov    esi,ebp
-    0x276f0bb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f0c0: mov    rsi,QWORD PTR [rip+0x13aa429]        # 3b194f0 <GameCore::Cache::Lua::IBarbarians::lGetTribeNameType(lua_State*)+0x13a9f40>
-    0x276f0c7: lea    rcx,[rip+0x79a86b]        # 2f09939 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xd9>
-    0x276f0ce: xor    edx,edx
-    0x276f0d0: xor    r8d,r8d
-    0x276f0d3: mov    rdi,rbx
-    0x276f0d6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f0db: lea    rdx,[rip+0x79a858]        # 2f0993a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xda>
-    0x276f0e2: mov    rdi,rbx
-    0x276f0e5: mov    esi,ebp
-    0x276f0e7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f0ec: mov    rsi,QWORD PTR [rip+0x139f89d]        # 3b0e990 <GameCore::Cache::Lua::IBarbarians::lGetTribeCampLocation(lua_State*)+0x139f680>
-    0x276f0f3: lea    rcx,[rip+0x79a851]        # 2f0994b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xeb>
-    0x276f0fa: xor    edx,edx
-    0x276f0fc: xor    r8d,r8d
-    0x276f0ff: mov    rdi,rbx
-    0x276f102: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f107: lea    rdx,[rip+0x79a83e]        # 2f0994c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0xec>
-    0x276f10e: mov    rdi,rbx
-    0x276f111: mov    esi,ebp
-    0x276f113: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f118: mov    rsi,QWORD PTR [rip+0x13af5e1]        # 3b1e700 <GameCore::Cache::Lua::IBarbarians::lGetTribeConversionPointsRequired(lua_State*)+0x13af140>
-    0x276f11f: lea    rcx,[rip+0x79a83b]        # 2f09961 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x101>
-    0x276f126: xor    edx,edx
-    0x276f128: xor    r8d,r8d
-    0x276f12b: mov    rdi,rbx
-    0x276f12e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f133: lea    rdx,[rip+0x79a828]        # 2f09962 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x102>
-    0x276f13a: mov    rdi,rbx
-    0x276f13d: mov    esi,ebp
-    0x276f13f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f144: mov    rsi,QWORD PTR [rip+0x13ae24d]        # 3b1d398 <GameCore::Cache::Lua::IBarbarians::lGetTribeConversionPoints(lua_State*)+0x13addc8>
-    0x276f14b: lea    rcx,[rip+0x79a831]        # 2f09983 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x123>
-    0x276f152: xor    edx,edx
-    0x276f154: xor    r8d,r8d
-    0x276f157: mov    rdi,rbx
-    0x276f15a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f15f: lea    rdx,[rip+0x79a81e]        # 2f09984 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x124>
-    0x276f166: mov    rdi,rbx
-    0x276f169: mov    esi,ebp
-    0x276f16b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f170: mov    rsi,QWORD PTR [rip+0x13a21c1]        # 3b11338 <GameCore::Cache::Lua::IBarbarians::lGetTribeConversionPercent(lua_State*)+0x13a1d58>
-    0x276f177: lea    rcx,[rip+0x79a81f]        # 2f0999d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x13d>
-    0x276f17e: xor    edx,edx
-    0x276f180: xor    r8d,r8d
-    0x276f183: mov    rdi,rbx
-    0x276f186: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f18b: lea    rdx,[rip+0x79a80c]        # 2f0999e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x13e>
-    0x276f192: mov    rdi,rbx
-    0x276f195: mov    esi,ebp
-    0x276f197: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f19c: mov    rsi,QWORD PTR [rip+0x139c705]        # 3b0b8a8 <GameCore::Cache::Lua::IBarbarians::lGetTribeConversionDisabledHelp(lua_State*)+0x139c538>
-    0x276f1a3: lea    rcx,[rip+0x79a80e]        # 2f099b8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x158>
-    0x276f1aa: xor    edx,edx
-    0x276f1ac: xor    r8d,r8d
-    0x276f1af: mov    rdi,rbx
-    0x276f1b2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f1b7: lea    rdx,[rip+0x79a7fb]        # 2f099b9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x159>
-    0x276f1be: mov    rdi,rbx
-    0x276f1c1: mov    esi,ebp
-    0x276f1c3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f1c8: mov    rsi,QWORD PTR [rip+0x1397611]        # 3b067e0 <GameCore::Cache::Lua::IBarbarians::lGetTribeBribeTurnsRemaining(lua_State*)+0x13971f0>
-    0x276f1cf: lea    rcx,[rip+0x79a802]        # 2f099d8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x178>
-    0x276f1d6: xor    edx,edx
-    0x276f1d8: xor    r8d,r8d
-    0x276f1db: mov    rdi,rbx
-    0x276f1de: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f1e3: lea    rdx,[rip+0x79a7ef]        # 2f099d9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x179>
-    0x276f1ea: mov    rdi,rbx
-    0x276f1ed: mov    esi,ebp
-    0x276f1ef: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f1f4: mov    rsi,QWORD PTR [rip+0x13a0f55]        # 3b10150 <GameCore::Cache::Lua::IBarbarians::lGetTribeInciteTargetPlayer(lua_State*)+0x13a0b50>
-    0x276f1fb: lea    rcx,[rip+0x79a7f3]        # 2f099f5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x195>
-    0x276f202: xor    edx,edx
-    0x276f204: xor    r8d,r8d
-    0x276f207: mov    rdi,rbx
-    0x276f20a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f20f: lea    rdx,[rip+0x79a7e0]        # 2f099f6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x196>
-    0x276f216: mov    rdi,rbx
-    0x276f219: mov    esi,ebp
-    0x276f21b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f220: mov    rsi,QWORD PTR [rip+0x13a6511]        # 3b15738 <GameCore::Cache::Lua::IBarbarians::lGetTribeInciteSourcePlayer(lua_State*)+0x13a6128>
-    0x276f227: lea    rcx,[rip+0x79a7e3]        # 2f09a11 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1b1>
-    0x276f22e: xor    edx,edx
-    0x276f230: xor    r8d,r8d
-    0x276f233: mov    rdi,rbx
-    0x276f236: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f23b: lea    rdx,[rip+0x79a7d0]        # 2f09a12 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1b2>
-    0x276f242: mov    rdi,rbx
-    0x276f245: mov    esi,ebp
-    0x276f247: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f24c: mov    rsi,QWORD PTR [rip+0x13a014d]        # 3b0f3a0 <GameCore::Cache::Lua::IBarbarians::lGetTribeInciteCost(lua_State*)+0x139fd80>
-    0x276f253: lea    rcx,[rip+0x79a7d3]        # 2f09a2d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1cd>
-    0x276f25a: xor    edx,edx
-    0x276f25c: xor    r8d,r8d
-    0x276f25f: mov    rdi,rbx
-    0x276f262: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f267: lea    rdx,[rip+0x79a7c0]        # 2f09a2e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1ce>
-    0x276f26e: mov    rdi,rbx
-    0x276f271: mov    esi,ebp
-    0x276f273: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f278: mov    rsi,QWORD PTR [rip+0x13aae21]        # 3b1a0a0 <GameCore::Cache::Lua::IBarbarians::lGetTribeInciteTargets(lua_State*)+0x13aaca0>
-    0x276f27f: lea    rcx,[rip+0x79a7bb]        # 2f09a41 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1e1>
-    0x276f286: xor    edx,edx
-    0x276f288: xor    r8d,r8d
-    0x276f28b: mov    rdi,rbx
-    0x276f28e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f293: lea    rdx,[rip+0x79a7a8]        # 2f09a42 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1e2>
-    0x276f29a: mov    rdi,rbx
-    0x276f29d: mov    esi,ebp
-    0x276f29f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f2a4: mov    rsi,QWORD PTR [rip+0x1397d45]        # 3b06ff0 <GameCore::Cache::Lua::IBarbarians::lGetTribeRansomUnit(lua_State*)+0x1397af0>
-    0x276f2ab: lea    rcx,[rip+0x79a7a6]        # 2f09a58 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1f8>
-    0x276f2b2: xor    edx,edx
-    0x276f2b4: xor    r8d,r8d
-    0x276f2b7: mov    rdi,rbx
-    0x276f2ba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f2bf: lea    rdx,[rip+0x79a793]        # 2f09a59 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x1f9>
-    0x276f2c6: mov    rdi,rbx
-    0x276f2c9: mov    esi,ebp
-    0x276f2cb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276f2d0: mov    rsi,QWORD PTR [rip+0x13aae19]        # 3b1a0f0 <GameCore::Cache::Lua::IBarbarians::lIsClanExcludeUnitType(lua_State*)+0x13aaac0>
-    0x276f2d7: lea    rcx,[rip+0x79a78e]        # 2f09a6c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x20c>
-    0x276f2de: xor    edx,edx
-    0x276f2e0: xor    r8d,r8d
-    0x276f2e3: mov    rdi,rbx
-    0x276f2e6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276f2eb: lea    rdx,[rip+0x79a77b]        # 2f09a6d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>+0x20d>
-    0x276f2f2: mov    rdi,rbx
-    0x276f2f5: mov    esi,ebp
-    0x276f2f7: add    rsp,0x8
-    0x276f2fb: pop    rbx
-    0x276f2fc: pop    rbp
-    0x276f2fd: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x276f060);
+// Linux XP2 RVA 0x276f060
+void IBarbarians::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeIndexAtLocation", lGetTribeIndexAtLocation);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeType", lGetTribeType);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeNameType", lGetTribeNameType);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeCampLocation", lGetTribeCampLocation);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeConversionPointsRequired", lGetTribeConversionPointsRequired);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeConversionPoints", lGetTribeConversionPoints);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeConversionPercent", lGetTribeConversionPercent);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeConversionDisabledHelp", lGetTribeConversionDisabledHelp);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeBribeTurnsRemaining", lGetTribeBribeTurnsRemaining);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeInciteTargetPlayer", lGetTribeInciteTargetPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeInciteSourcePlayer", lGetTribeInciteSourcePlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeInciteCost", lGetTribeInciteCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeInciteTargets", lGetTribeInciteTargets);
+    GameCore::Lua::detail::setMethod(L, t, "GetTribeRansomUnit", lGetTribeRansomUnit);
+    GameCore::Lua::detail::setMethod(L, t, "IsClanExcludeUnitType", lIsClanExcludeUnitType);
 }
 
 // XP2 pending 0x276f310
@@ -407,16 +229,8 @@ int32_t IBarbarians::lGetTribeRansomUnit(lua_State * L) {
     xp2::unimplemented(0x276f500);
 }
 
-// XP2 pending 0x276f570
-IBarbarians::IBarbarians() {
-    /* XP2 assembly
-    0x276f570: mov    rax,QWORD PTR [rip+0x13ac3c9]        # 3b1b940 <vtable for GameCore::Cache::Lua::IBarbarians+0x65990>
-    0x276f577: add    rax,0x10
-    0x276f57b: mov    QWORD PTR [rdi],rax
-    0x276f57e: ret
-    */
-    xp2::unimplemented(0x276f570);
-}
+// Linux XP2 RVA 0x276f570
+IBarbarians::IBarbarians() = default;
 
 // XP2 pending 0x276f590
 int32_t IBarbarians::lGetTribeIndexAtLocation(lua_State * L) {

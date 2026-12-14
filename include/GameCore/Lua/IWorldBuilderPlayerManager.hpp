@@ -9,7 +9,6 @@ class IWorldBuilderPlayerManager : public GameCore::Lua::ScopedInstance<GameCore
 public:
     // Linux XP2 RVA 0x2d42200
     static const char* GetTypeName() { return "WorldBuilderPlayerManager"; }
-    // XP2 declaration 0x2d46610
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d46a70

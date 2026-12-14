@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/ITradeManager.hpp"
 
-// XP2 test 0x27ab340 ITradeManager::Register
-// XP2 test 0x27ab3c0 ITradeManager::PushMethods
 // XP2 test 0x27ab7f0 ITradeManager::lCanStartRoute
 // XP2 test 0x27ab8a0 ITradeManager::lIsRouteAllowed
 // XP2 test 0x27ab950 ITradeManager::lCalculateOriginYieldsFromPotentialRoute
@@ -13,7 +11,6 @@
 // XP2 test 0x27abfd0 ITradeManager::lCalculateOriginYieldsFromModifiers
 // XP2 test 0x27ac110 ITradeManager::lCalculateDestinationYieldsFromModifiers
 // XP2 test 0x27ac250 ITradeManager::lGetTradeRoutePath
-// XP2 test 0x27ac5a0 ITradeManager::ITradeManager
 // XP2 test 0x27ac5c0 ITradeManager::lCanStartRouteWithResource
 // XP2 test 0x27ac5d0 ITradeManager::lCalculateOriginYieldFromPotentialRoute
 // XP2 test 0x27ac5e0 ITradeManager::lCalculateDestinationYieldFromPotentialRoute

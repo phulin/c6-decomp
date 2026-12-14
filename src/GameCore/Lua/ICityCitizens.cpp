@@ -2,58 +2,12 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca4430
-void ICityCitizens::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2ca4430: push   rbp
-    0x2ca4431: push   rbx
-    0x2ca4432: push   rax
-    0x2ca4433: mov    ebp,esi
-    0x2ca4435: mov    rbx,rdi
-    0x2ca4438: mov    rsi,QWORD PTR [rip+0xe6c241]        # 3b10680 <GameCore::Lua::ICityCitizens::lIsYieldFavored(lua_State*)+0xe6c180>
-    0x2ca443f: lea    rcx,[rip+0x2d700f]        # 2f7b455 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1f5>
-    0x2ca4446: xor    edx,edx
-    0x2ca4448: xor    r8d,r8d
-    0x2ca444b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca4450: lea    rdx,[rip+0x2d6fff]        # 2f7b456 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1f6>
-    0x2ca4457: mov    rdi,rbx
-    0x2ca445a: mov    esi,ebp
-    0x2ca445c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca4461: mov    rsi,QWORD PTR [rip+0xe75068]        # 3b194d0 <GameCore::Lua::ICityCitizens::lIsYieldDisfavored(lua_State*)+0xe74fc0>
-    0x2ca4468: lea    rcx,[rip+0x2d6ff6]        # 2f7b465 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x205>
-    0x2ca446f: xor    edx,edx
-    0x2ca4471: xor    r8d,r8d
-    0x2ca4474: mov    rdi,rbx
-    0x2ca4477: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca447c: lea    rdx,[rip+0x2d6fe3]        # 2f7b466 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x206>
-    0x2ca4483: mov    rdi,rbx
-    0x2ca4486: mov    esi,ebp
-    0x2ca4488: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca448d: mov    rsi,QWORD PTR [rip+0xe6d26c]        # 3b11700 <GameCore::Lua::ICityCitizens::lSetFavoredYield(lua_State*)+0xe6d1e0>
-    0x2ca4494: lea    rcx,[rip+0x2d6fdd]        # 2f7b478 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x218>
-    0x2ca449b: xor    edx,edx
-    0x2ca449d: xor    r8d,r8d
-    0x2ca44a0: mov    rdi,rbx
-    0x2ca44a3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca44a8: lea    rdx,[rip+0x2d6fca]        # 2f7b479 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x219>
-    0x2ca44af: mov    rdi,rbx
-    0x2ca44b2: mov    esi,ebp
-    0x2ca44b4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca44b9: mov    rsi,QWORD PTR [rip+0xe62bb0]        # 3b07070 <GameCore::Lua::ICityCitizens::lSetDisfavoredYield(lua_State*)+0xe62b40>
-    0x2ca44c0: lea    rcx,[rip+0x2d6fc2]        # 2f7b489 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x229>
-    0x2ca44c7: xor    edx,edx
-    0x2ca44c9: xor    r8d,r8d
-    0x2ca44cc: mov    rdi,rbx
-    0x2ca44cf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca44d4: lea    rdx,[rip+0x2d6faf]        # 2f7b48a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x22a>
-    0x2ca44db: mov    rdi,rbx
-    0x2ca44de: mov    esi,ebp
-    0x2ca44e0: add    rsp,0x8
-    0x2ca44e4: pop    rbx
-    0x2ca44e5: pop    rbp
-    0x2ca44e6: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2ca4430);
+// Linux XP2 RVA 0x2ca4430
+void ICityCitizens::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsYieldFavored", lIsYieldFavored);
+    GameCore::Lua::detail::setMethod(L, t, "IsYieldDisfavored", lIsYieldDisfavored);
+    GameCore::Lua::detail::setMethod(L, t, "SetFavoredYield", lSetFavoredYield);
+    GameCore::Lua::detail::setMethod(L, t, "SetDisfavoredYield", lSetDisfavoredYield);
 }
 
 // XP2 pending 0x2ca4500

@@ -2,96 +2,17 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cbdcb0
-void IGameHeroesManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cbdcb0: push   r14
-    0x2cbdcb2: push   rbx
-    0x2cbdcb3: push   rax
-    0x2cbdcb4: mov    r14,QWORD PTR [rip+0xe51d35]        # 3b0f9f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>::ms_pkInitializer-0xf7738>
-    0x2cbdcbb: cmp    QWORD PTR [r14],0x0
-    0x2cbdcbf: je     2cbdcc9
-    0x2cbdcc1: add    rsp,0x8
-    0x2cbdcc5: pop    rbx
-    0x2cbdcc6: pop    r14
-    0x2cbdcc8: ret
-    0x2cbdcc9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2cbdcce: lea    rdx,[rip+0x2c2375]        # 2f8004a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x7a>
-    0x2cbdcd5: mov    edi,0x8
-    0x2cbdcda: mov    ecx,0x20
-    0x2cbdcdf: mov    r8d,0x33
-    0x2cbdce5: xor    r9d,r9d
-    0x2cbdce8: mov    esi,eax
-    0x2cbdcea: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2cbdcef: mov    rbx,rax
-    0x2cbdcf2: mov    QWORD PTR [rbx],0x0
-    0x2cbdcf9: mov    rdi,rbx
-    0x2cbdcfc: call   1e79a70 <GameCore::Lua::IGameHeroesManager::IGameHeroesManager()@plt>
-    0x2cbdd01: mov    rdi,QWORD PTR [r14]
-    0x2cbdd04: mov    QWORD PTR [r14],rbx
-    0x2cbdd07: test   rdi,rdi
-    0x2cbdd0a: je     2cbdcc1
-    0x2cbdd0c: add    rsp,0x8
-    0x2cbdd10: pop    rbx
-    0x2cbdd11: pop    r14
-    0x2cbdd13: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2cbdcb0);
+// Linux XP2 RVA 0x2cbdcb0
+void IGameHeroesManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameHeroesManager>();
 }
 
-// XP2 pending 0x2cbdd30
-void IGameHeroesManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cbdd30: push   rbp
-    0x2cbdd31: push   rbx
-    0x2cbdd32: push   rax
-    0x2cbdd33: mov    ebp,edx
-    0x2cbdd35: mov    rbx,rsi
-    0x2cbdd38: mov    rsi,QWORD PTR [rip+0xe4c7c1]        # 3b0a500 <GameCore::Lua::IGameHeroesManager::lSetHeroDiscovered(lua_State*)+0xe4c710>
-    0x2cbdd3f: lea    rcx,[rip+0x2c235b]        # 2f800a1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xd1>
-    0x2cbdd46: xor    edx,edx
-    0x2cbdd48: xor    r8d,r8d
-    0x2cbdd4b: mov    rdi,rbx
-    0x2cbdd4e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbdd53: lea    rdx,[rip+0x2c2348]        # 2f800a2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xd2>
-    0x2cbdd5a: mov    rdi,rbx
-    0x2cbdd5d: mov    esi,ebp
-    0x2cbdd5f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbdd64: mov    rsi,QWORD PTR [rip+0xe62e6d]        # 3b20bd8 <GameCore::Lua::IGameHeroesManager::lIsHeroDiscovered(lua_State*)+0xe62d38>
-    0x2cbdd6b: lea    rcx,[rip+0x250a67]        # 2f0e7d9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xc9>
-    0x2cbdd72: xor    edx,edx
-    0x2cbdd74: xor    r8d,r8d
-    0x2cbdd77: mov    rdi,rbx
-    0x2cbdd7a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbdd7f: lea    rdx,[rip+0x250a54]        # 2f0e7da <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xca>
-    0x2cbdd86: mov    rdi,rbx
-    0x2cbdd89: mov    esi,ebp
-    0x2cbdd8b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbdd90: mov    rsi,QWORD PTR [rip+0xe512d9]        # 3b0f070 <GameCore::Lua::IGameHeroesManager::lCreateHero(lua_State*)+0xe51150>
-    0x2cbdd97: lea    rcx,[rip+0x2c2316]        # 2f800b4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xe4>
-    0x2cbdd9e: xor    edx,edx
-    0x2cbdda0: xor    r8d,r8d
-    0x2cbdda3: mov    rdi,rbx
-    0x2cbdda6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbddab: lea    rdx,[rip+0x2c2303]        # 2f800b5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xe5>
-    0x2cbddb2: mov    rdi,rbx
-    0x2cbddb5: mov    esi,ebp
-    0x2cbddb7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbddbc: mov    rsi,QWORD PTR [rip+0xe5c00d]        # 3b19dd0 <GameCore::Lua::IGameHeroesManager::lPlayerDiscoverNextHero(lua_State*)+0xe5be20>
-    0x2cbddc3: lea    rcx,[rip+0x2c22f6]        # 2f800c0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xf0>
-    0x2cbddca: xor    edx,edx
-    0x2cbddcc: xor    r8d,r8d
-    0x2cbddcf: mov    rdi,rbx
-    0x2cbddd2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbddd7: lea    rdx,[rip+0x2c22e3]        # 2f800c1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0xf1>
-    0x2cbddde: mov    rdi,rbx
-    0x2cbdde1: mov    esi,ebp
-    0x2cbdde3: add    rsp,0x8
-    0x2cbdde7: pop    rbx
-    0x2cbdde8: pop    rbp
-    0x2cbdde9: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cbdd30);
+// Linux XP2 RVA 0x2cbdd30
+void IGameHeroesManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "SetHeroDiscovered", lSetHeroDiscovered);
+    GameCore::Lua::detail::setMethod(L, t, "IsHeroDiscovered", lIsHeroDiscovered);
+    GameCore::Lua::detail::setMethod(L, t, "CreateHero", lCreateHero);
+    GameCore::Lua::detail::setMethod(L, t, "PlayerDiscoverNextHero", lPlayerDiscoverNextHero);
 }
 
 // XP2 pending 0x2cbddf0
@@ -320,15 +241,7 @@ int32_t IGameHeroesManager::lPlayerDiscoverNextHero(lua_State * L) {
     xp2::unimplemented(0x2cbdfb0);
 }
 
-// XP2 pending 0x2cbe0a0
-IGameHeroesManager::IGameHeroesManager() {
-    /* XP2 assembly
-    0x2cbe0a0: mov    rax,QWORD PTR [rip+0xe55db9]        # 3b13e60 <vtable for GameCore::Lua::IGameHeroesManager+0x20d80>
-    0x2cbe0a7: add    rax,0x10
-    0x2cbe0ab: mov    QWORD PTR [rdi],rax
-    0x2cbe0ae: ret
-    */
-    xp2::unimplemented(0x2cbe0a0);
-}
+// Linux XP2 RVA 0x2cbe0a0
+IGameHeroesManager::IGameHeroesManager() = default;
 
 } // namespace GameCore::Lua

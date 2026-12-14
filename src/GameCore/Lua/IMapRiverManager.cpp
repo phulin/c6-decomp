@@ -2,85 +2,26 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ccaeb0
-void IMapRiverManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccaeb0: push   rbx
-    0x2ccaeb1: mov    rbx,rdi
-    0x2ccaeb4: mov    rsi,QWORD PTR [rip+0xe3b5fd]        # 3b064b8 <GameCore::Lua::IMapRiverManager::lGetNumRivers(lua_State*)+0xe3b478>
-    0x2ccaebb: lea    rdx,[rip+0x2b6206]        # 2f810c8 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x908>
-    0x2ccaec2: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaec7: mov    rsi,QWORD PTR [rip+0xe422ca]        # 3b0d198 <GameCore::Lua::IMapRiverManager::lGetRiverTypeAtIndex(lua_State*)+0xe42128>
-    0x2ccaece: lea    rdx,[rip+0x2b6200]        # 2f810d5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x915>
-    0x2ccaed5: mov    rdi,rbx
-    0x2ccaed8: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaedd: mov    rsi,QWORD PTR [rip+0xe4d60c]        # 3b184f0 <GameCore::Lua::IMapRiverManager::lGetRiverIDAtIndex(lua_State*)+0xe4d440>
-    0x2ccaee4: lea    rdx,[rip+0x2b61fe]        # 2f810e9 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x929>
-    0x2ccaeeb: mov    rdi,rbx
-    0x2ccaeee: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaef3: mov    rsi,QWORD PTR [rip+0xe4f38e]        # 3b1a288 <GameCore::Lua::IMapRiverManager::lGetRiverIndexByID(lua_State*)+0xe4f198>
-    0x2ccaefa: lea    rdx,[rip+0x2b61fa]        # 2f810fb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x93b>
-    0x2ccaf01: mov    rdi,rbx
-    0x2ccaf04: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf09: mov    rsi,QWORD PTR [rip+0xe3ef50]        # 3b09e60 <GameCore::Lua::IMapRiverManager::lIsFlooded(lua_State*)+0xe3ed30>
-    0x2ccaf10: lea    rdx,[rip+0x2b61f6]        # 2f8110d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x94d>
-    0x2ccaf17: mov    rdi,rbx
-    0x2ccaf1a: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf1f: mov    rsi,QWORD PTR [rip+0xe49caa]        # 3b14bd0 <GameCore::Lua::IMapRiverManager::lGetRiverType(lua_State*)+0xe499f0>
-    0x2ccaf26: lea    rdx,[rip+0x2b61ea]        # 2f81117 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x957>
-    0x2ccaf2d: mov    rdi,rbx
-    0x2ccaf30: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf35: mov    rsi,QWORD PTR [rip+0xe49554]        # 3b14490 <GameCore::Lua::IMapRiverManager::lGetRiverTypes(lua_State*)+0xe49200>
-    0x2ccaf3c: lea    rdx,[rip+0x2b61e1]        # 2f81124 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x964>
-    0x2ccaf43: mov    rdi,rbx
-    0x2ccaf46: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf4b: mov    rsi,QWORD PTR [rip+0xe4894e]        # 3b138a0 <GameCore::Lua::IMapRiverManager::lGetRiverName(lua_State*)+0xe48510>
-    0x2ccaf52: lea    rdx,[rip+0x2b61d9]        # 2f81132 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x972>
-    0x2ccaf59: mov    rdi,rbx
-    0x2ccaf5c: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf61: mov    rsi,QWORD PTR [rip+0xe4f2e0]        # 3b1a248 <GameCore::Lua::IMapRiverManager::lGetRiverNameByType(lua_State*)+0xe4ee08>
-    0x2ccaf68: lea    rdx,[rip+0x2b61d0]        # 2f8113f <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x97f>
-    0x2ccaf6f: mov    rdi,rbx
-    0x2ccaf72: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf77: mov    rsi,QWORD PTR [rip+0xe56832]        # 3b217b0 <GameCore::Lua::IMapRiverManager::lGetFloodplainLocation(lua_State*)+0xe562e0>
-    0x2ccaf7e: lea    rdx,[rip+0x2b61cd]        # 2f81152 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x992>
-    0x2ccaf85: mov    rdi,rbx
-    0x2ccaf88: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaf8d: mov    rsi,QWORD PTR [rip+0xe3c544]        # 3b074d8 <GameCore::Lua::IMapRiverManager::lGetFloodplainPlots(lua_State*)+0xe3bf98>
-    0x2ccaf94: lea    rdx,[rip+0x2b61cd]        # 2f81168 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x9a8>
-    0x2ccaf9b: mov    rdi,rbx
-    0x2ccaf9e: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccafa3: mov    rsi,QWORD PTR [rip+0xe4814e]        # 3b130f8 <GameCore::Lua::IMapRiverManager::lGetNumFloodableRivers(lua_State*)+0xe47ad8>
-    0x2ccafaa: lea    rdx,[rip+0x2b61ca]        # 2f8117b <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x9bb>
-    0x2ccafb1: mov    rdi,rbx
-    0x2ccafb4: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccafb9: mov    rsi,QWORD PTR [rip+0xe41370]        # 3b0c330 <GameCore::Lua::IMapRiverManager::lGetNumFloods(lua_State*)+0xe40ce0>
-    0x2ccafc0: lea    rdx,[rip+0x2b61ca]        # 2f81191 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x9d1>
-    0x2ccafc7: mov    rdi,rbx
-    0x2ccafca: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccafcf: mov    rsi,QWORD PTR [rip+0xe4e6aa]        # 3b19680 <GameCore::Lua::IMapRiverManager::lGetRiverForFloodplain(lua_State*)+0xe4e000>
-    0x2ccafd6: lea    rdx,[rip+0x2b61c1]        # 2f8119e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x9de>
-    0x2ccafdd: mov    rdi,rbx
-    0x2ccafe0: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccafe5: mov    rsi,QWORD PTR [rip+0xe3eefc]        # 3b09ee8 <GameCore::Lua::IMapRiverManager::lCanBeFlooded(lua_State*)+0xe3e808>
-    0x2ccafec: lea    rdx,[rip+0x2b61c1]        # 2f811b4 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x9f4>
-    0x2ccaff3: mov    rdi,rbx
-    0x2ccaff6: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccaffb: mov    rsi,QWORD PTR [rip+0xe4efee]        # 3b19ff0 <GameCore::Lua::IMapRiverManager::lEnumerateRivers(lua_State*)+0xe4e8b0>
-    0x2ccb002: lea    rdx,[rip+0x2b61b8]        # 2f811c1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa01>
-    0x2ccb009: mov    rdi,rbx
-    0x2ccb00c: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccb011: mov    rsi,QWORD PTR [rip+0xe3e140]        # 3b09158 <GameCore::Lua::IMapRiverManager::lGetRiverByIndex(lua_State*)+0xe3d818>
-    0x2ccb018: lea    rdx,[rip+0x2b61b2]        # 2f811d1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa11>
-    0x2ccb01f: mov    rdi,rbx
-    0x2ccb022: call   1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccb027: mov    rsi,QWORD PTR [rip+0xe45e72]        # 3b10ea0 <GameCore::Lua::IMapRiverManager::lGetRiverByID(lua_State*)+0xe45530>
-    0x2ccb02e: lea    rdx,[rip+0x2b61ac]        # 2f811e1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa21>
-    0x2ccb035: mov    rdi,rbx
-    0x2ccb038: pop    rbx
-    0x2ccb039: jmp    1f1daf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapRiverManager, GameCore::Map::River::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccaeb0);
+// Linux XP2 RVA 0x2ccaeb0
+void IMapRiverManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetNumRivers, "GetNumRivers");
+    RegisterMethod(L, lGetRiverTypeAtIndex, "GetRiverTypeAtIndex");
+    RegisterMethod(L, lGetRiverIDAtIndex, "GetRiverIDAtIndex");
+    RegisterMethod(L, lGetRiverIndexByID, "GetRiverIndexByID");
+    RegisterMethod(L, lIsFlooded, "IsFlooded");
+    RegisterMethod(L, lGetRiverType, "GetRiverType");
+    RegisterMethod(L, lGetRiverTypes, "GetRiverTypes");
+    RegisterMethod(L, lGetRiverName, "GetRiverName");
+    RegisterMethod(L, lGetRiverNameByType, "GetRiverNameByType");
+    RegisterMethod(L, lGetFloodplainLocation, "GetFloodplainLocation");
+    RegisterMethod(L, lGetFloodplainPlots, "GetFloodplainPlots");
+    RegisterMethod(L, lGetNumFloodableRivers, "GetNumFloodableRivers");
+    RegisterMethod(L, lGetNumFloods, "GetNumFloods");
+    RegisterMethod(L, lGetRiverForFloodplain, "GetRiverForFloodplain");
+    RegisterMethod(L, lCanBeFlooded, "CanBeFlooded");
+    RegisterMethod(L, lEnumerateRivers, "EnumerateRivers");
+    RegisterMethod(L, lGetRiverByIndex, "GetRiverByIndex");
+    RegisterMethod(L, lGetRiverByID, "GetRiverByID");
 }
 
 // XP2 pending 0x2ccb040

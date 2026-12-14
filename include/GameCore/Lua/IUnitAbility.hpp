@@ -9,7 +9,6 @@ class IUnitAbility : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnitAb
 public:
     // Linux XP2 RVA 0x2ce3a00
     static const char* GetTypeName() { return "UnitAbility"; }
-    // XP2 declaration 0x2ce3a10
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce3b50

@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IGame.hpp"
 
-// XP2 test 0x2cb2720 IGame::Register
 // XP2 test 0x2cb2790 IGame::GetInstance
-// XP2 test 0x2cb27a0 IGame::RegisterMembers
 // XP2 test 0x2cb2b20 IGame::lGetComponentID
 // XP2 test 0x2cb2b60 IGame::lGetTradeManager
 // XP2 test 0x2cb2b90 IGame::lGetGreatPeople
@@ -30,7 +28,6 @@
 // XP2 test 0x2cb3b60 IGame::lGetProperties
 // XP2 test 0x2cb3ba0 IGame::lGetObjectFromComponentID
 // XP2 test 0x2cb3bf0 IGame::lUnlockAchievement
-// XP2 test 0x2cb3c60 IGame::IGame
 // XP2 test 0x2cb3cc0 IGame::lGetCurrentGameTurn
 // XP2 test 0x2cb3cd0 IGame::lSetCurrentGameTurn
 // XP2 test 0x2cb3ce0 IGame::lGetLocalPlayer

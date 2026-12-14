@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class IGame : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance> {
 public:
-    // XP2 declaration 0x2cb2720
     static void Register(lua_State * L);
     // XP2 declaration 0x2cb2790
     static GameCore::Game::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cb27a0
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb2b20
@@ -69,7 +67,6 @@ protected:
     // XP2 declaration 0x2cb3bf0
     static int32_t lUnlockAchievement(lua_State * L);
 public:
-    // XP2 declaration 0x2cb3c60
     IGame();
 protected:
     // XP2 declaration 0x2cb3cc0

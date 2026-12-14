@@ -16,37 +16,14 @@ GameCore::Map::Area::Container * IMapAreas::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2cc5600);
 }
 
-// XP2 pending 0x2cc5620
-void IMapAreas::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5620: push   rbx
-    0x2cc5621: mov    rbx,rdi
-    0x2cc5624: mov    rsi,QWORD PTR [rip+0xe56685]        # 3b1bcb0 <GameCore::Lua::IMapAreas::lMembers(lua_State*)+0xe56600>
-    0x2cc562b: lea    rdx,[rip+0x245c39]        # 2f0b26b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xab>
-    0x2cc5632: call   1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc5637: mov    rsi,QWORD PTR [rip+0xe408f2]        # 3b05f30 <GameCore::Lua::IMapAreas::lMembersAux(lua_State*)+0xe40860>
-    0x2cc563e: lea    rdx,[rip+0x2bb2ea]        # 2f8092f <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x16f>
-    0x2cc5645: mov    rdi,rbx
-    0x2cc5648: call   1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc564d: mov    rsi,QWORD PTR [rip+0xe55e3c]        # 3b1b490 <GameCore::Lua::IMapAreas::lGetArea(lua_State*)+0xe55d20>
-    0x2cc5654: lea    rdx,[rip+0x2bb470]        # 2f80acb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x30b>
-    0x2cc565b: mov    rdi,rbx
-    0x2cc565e: call   1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc5663: mov    rsi,QWORD PTR [rip+0xe55f86]        # 3b1b5f0 <GameCore::Lua::IMapAreas::lFindBiggestArea(lua_State*)+0xe55e20>
-    0x2cc566a: lea    rdx,[rip+0x2bb295]        # 2f80906 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x146>
-    0x2cc5671: mov    rdi,rbx
-    0x2cc5674: call   1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc5679: mov    rsi,QWORD PTR [rip+0xe41f18]        # 3b07598 <GameCore::Lua::IMapAreas::lGetCount(lua_State*)+0xe41d68>
-    0x2cc5680: lea    rdx,[rip+0x245bed]        # 2f0b274 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb4>
-    0x2cc5687: mov    rdi,rbx
-    0x2cc568a: call   1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc568f: mov    rsi,QWORD PTR [rip+0xe4d7ca]        # 3b12e60 <GameCore::Lua::IMapAreas::lGetLandCount(lua_State*)+0xe4d600>
-    0x2cc5696: lea    rdx,[rip+0x2bb279]        # 2f80916 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x156>
-    0x2cc569d: mov    rdi,rbx
-    0x2cc56a0: pop    rbx
-    0x2cc56a1: jmp    1fb0fe0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreas, GameCore::Map::Area::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc5620);
+// Linux XP2 RVA 0x2cc5620
+void IMapAreas::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lMembers, "Members");
+    RegisterMethod(L, lMembersAux, "MembersAux");
+    RegisterMethod(L, lGetArea, "GetArea");
+    RegisterMethod(L, lFindBiggestArea, "FindBiggestArea");
+    RegisterMethod(L, lGetCount, "GetCount");
+    RegisterMethod(L, lGetLandCount, "GetLandCount");
 }
 
 // XP2 pending 0x2cc56b0

@@ -7,13 +7,10 @@ namespace GameCore::Lua {
 
 class IPlayerVisibility : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference> {
 public:
-    // XP2 declaration 0x2cde770
     static void Register(lua_State * L);
 protected:
-    // XP2 declaration 0x2cde780
     static int pRegister(lua_State * L);
 public:
-    // XP2 declaration 0x2cde820
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cde9c0

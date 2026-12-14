@@ -1,9 +1,6 @@
 #include "GameCore/Lua/IPlayerCulture.hpp"
 
-// XP2 test 0x2cd75d0 IPlayerCulture::Register
-// XP2 test 0x2cd7650 IPlayerCulture::PushMethods
 // XP2 test 0x2cd7b30 IPlayerCulture::lSetProgressingCivic
-// XP2 test 0x2cd7c70 IPlayerCulture::IPlayerCulture
 // XP2 test 0x2cd7c90 IPlayerCulture::lGetCultureYield
 // XP2 test 0x2cd7ca0 IPlayerCulture::lChangeCurrentCulturalProgress
 // XP2 test 0x2cd7cb0 IPlayerCulture::lSetCulturalProgress

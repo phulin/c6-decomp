@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class IGameFalloutManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager> {
 public:
-    // XP2 declaration 0x2cb15d0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2cb1640
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cb1650
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cb17f0
@@ -33,7 +31,6 @@ protected:
     // XP2 declaration 0x2cb1af0
     static int32_t lSetFalloutDamageOverride(lua_State * L);
 public:
-    // XP2 declaration 0x2cb1b30
     IGameFalloutManager();
     // Linux XP2 RVA 0x2cb1cc0
     static const char* GetTypeName() { return "GameFalloutManager"; }

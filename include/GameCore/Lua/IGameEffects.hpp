@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class IGameEffects : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance> {
 public:
-    // XP2 declaration 0x2cb7b30
     static void Register(lua_State * L);
     // XP2 declaration 0x2cb7ba0
     static GameEffects::Instance * GetInstance(lua_State * L, int idx);
-    // XP2 declaration 0x2cb7bb0
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb7f10
@@ -93,7 +91,6 @@ protected:
     // XP2 declaration 0x2cba070
     static int32_t lGetRequirementSetInnerRequirements(lua_State * L);
 public:
-    // XP2 declaration 0x2cbcea0
     IGameEffects();
     // Linux XP2 RVA 0x2cbcfb0
     static const char* GetInstanceName() { return "GameEffects"; }

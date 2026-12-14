@@ -9,7 +9,6 @@ class INotificationManager : public GameCore::Lua::StaticInstance<GameCore::Lua:
 public:
     // XP2 declaration 0x2cd0680
     static GameCore::Reporting::Notification::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cd0690
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cd0760

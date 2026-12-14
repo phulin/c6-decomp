@@ -2,78 +2,14 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2c9f3e0
-void IAiDiplomacy::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2c9f3e0: push   rbp
-    0x2c9f3e1: push   rbx
-    0x2c9f3e2: push   rax
-    0x2c9f3e3: mov    ebp,esi
-    0x2c9f3e5: mov    rbx,rdi
-    0x2c9f3e8: mov    rsi,QWORD PTR [rip+0xe77201]        # 3b165f0 <GameCore::Lua::IAiDiplomacy::lAdjustBaseDiplomacy(lua_State*)+0xe76fa0>
-    0x2c9f3ef: lea    rcx,[rip+0x2dba28]        # 2f7ae1e <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x4e>
-    0x2c9f3f6: xor    edx,edx
-    0x2c9f3f8: xor    r8d,r8d
-    0x2c9f3fb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f400: lea    rdx,[rip+0x2dba18]        # 2f7ae1f <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x4f>
-    0x2c9f407: mov    rdi,rbx
-    0x2c9f40a: mov    esi,ebp
-    0x2c9f40c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f411: mov    rsi,QWORD PTR [rip+0xe6b890]        # 3b0aca8 <GameCore::Lua::IAiDiplomacy::lGetDiplomaticScore(lua_State*)+0xe6b648>
-    0x2c9f418: lea    rcx,[rip+0x26a099]        # 2f094b8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xa8>
-    0x2c9f41f: xor    edx,edx
-    0x2c9f421: xor    r8d,r8d
-    0x2c9f424: mov    rdi,rbx
-    0x2c9f427: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f42c: lea    rdx,[rip+0x26a086]        # 2f094b9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xa9>
-    0x2c9f433: mov    rdi,rbx
-    0x2c9f436: mov    esi,ebp
-    0x2c9f438: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f43d: mov    rsi,QWORD PTR [rip+0xe71b94]        # 3b10fd8 <GameCore::Lua::IAiDiplomacy::lGetDiplomaticState(lua_State*)+0xe71968>
-    0x2c9f444: lea    rcx,[rip+0x2db9e8]        # 2f7ae33 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x63>
-    0x2c9f44b: xor    edx,edx
-    0x2c9f44d: xor    r8d,r8d
-    0x2c9f450: mov    rdi,rbx
-    0x2c9f453: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f458: lea    rdx,[rip+0x2db9d5]        # 2f7ae34 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x64>
-    0x2c9f45f: mov    rdi,rbx
-    0x2c9f462: mov    esi,ebp
-    0x2c9f464: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f469: mov    rsi,QWORD PTR [rip+0xe67708]        # 3b06b78 <GameCore::Lua::IAiDiplomacy::lGetDiplomaticModifiers(lua_State*)+0xe67678>
-    0x2c9f470: lea    rcx,[rip+0x26a0ac]        # 2f09523 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x113>
-    0x2c9f477: xor    edx,edx
-    0x2c9f479: xor    r8d,r8d
-    0x2c9f47c: mov    rdi,rbx
-    0x2c9f47f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f484: lea    rdx,[rip+0x26a099]        # 2f09524 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x114>
-    0x2c9f48b: mov    rdi,rbx
-    0x2c9f48e: mov    esi,ebp
-    0x2c9f490: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f495: mov    rsi,QWORD PTR [rip+0xe69d84]        # 3b09220 <GameCore::Lua::IAiDiplomacy::lGetTradeWithHuman(lua_State*)+0xe69ba0>
-    0x2c9f49c: lea    rcx,[rip+0x2db9a4]        # 2f7ae47 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x77>
-    0x2c9f4a3: xor    edx,edx
-    0x2c9f4a5: xor    r8d,r8d
-    0x2c9f4a8: mov    rdi,rbx
-    0x2c9f4ab: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f4b0: lea    rdx,[rip+0x2db991]        # 2f7ae48 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x78>
-    0x2c9f4b7: mov    rdi,rbx
-    0x2c9f4ba: mov    esi,ebp
-    0x2c9f4bc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f4c1: mov    rsi,QWORD PTR [rip+0xe6c970]        # 3b0be38 <GameCore::Lua::IAiDiplomacy::lSetTradeWithHuman(lua_State*)+0xe6c7a8>
-    0x2c9f4c8: lea    rcx,[rip+0x2db98b]        # 2f7ae5a <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x8a>
-    0x2c9f4cf: xor    edx,edx
-    0x2c9f4d1: xor    r8d,r8d
-    0x2c9f4d4: mov    rdi,rbx
-    0x2c9f4d7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f4dc: lea    rdx,[rip+0x2db978]        # 2f7ae5b <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x8b>
-    0x2c9f4e3: mov    rdi,rbx
-    0x2c9f4e6: mov    esi,ebp
-    0x2c9f4e8: add    rsp,0x8
-    0x2c9f4ec: pop    rbx
-    0x2c9f4ed: pop    rbp
-    0x2c9f4ee: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2c9f3e0);
+// Linux XP2 RVA 0x2c9f3e0
+void IAiDiplomacy::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "AdjustBaseDiplomacy", lAdjustBaseDiplomacy);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticScore", lGetDiplomaticScore);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticState", lGetDiplomaticState);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticModifiers", lGetDiplomaticModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "GetTradeWithHuman", lGetTradeWithHuman);
+    GameCore::Lua::detail::setMethod(L, t, "SetTradeWithHuman", lSetTradeWithHuman);
 }
 
 // XP2 pending 0x2c9f500

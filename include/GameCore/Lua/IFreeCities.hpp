@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IFreeCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IFreeCities, GameCore::FreeCities::Instance> {
 public:
-    // XP2 declaration 0x2cb2330
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cb2450

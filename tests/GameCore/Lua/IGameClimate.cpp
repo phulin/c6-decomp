@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IGameClimate.hpp"
 
-// XP2 test 0x2cb5610 IGameClimate::RegisterMembers
 // XP2 test 0x2cb5a70 IGameClimate::lGetClimateChangeLevel
 // XP2 test 0x2cb5aa0 IGameClimate::lGetClimateChangeFromRealism
 // XP2 test 0x2cb5ad0 IGameClimate::lGetClimateChangeFromTemperature

@@ -9,7 +9,6 @@ class IPlayerCities : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlaye
 public:
     // Linux XP2 RVA 0x2cd61f0
     static const char* GetTypeName() { return "PlayerCities"; }
-    // XP2 declaration 0x2cd62e0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd64a0

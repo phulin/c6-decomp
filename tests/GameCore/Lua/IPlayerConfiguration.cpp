@@ -1,8 +1,5 @@
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
 
-// XP2 test 0x2cd69d0 IPlayerConfiguration::Register
-// XP2 test 0x2cd69e0 IPlayerConfiguration::pRegister
-// XP2 test 0x2cd6a90 IPlayerConfiguration::PushMethods
 // XP2 test 0x2cd6d60 IPlayerConfiguration::lGetStartingPosition
 // XP2 test 0x2cd6e80 IPlayerConfiguration::lGetCivilizationTypeID
 // XP2 test 0x2cd6e90 IPlayerConfiguration::lGetCivilizationTypeName

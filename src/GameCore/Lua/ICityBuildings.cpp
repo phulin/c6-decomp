@@ -2,108 +2,17 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca3df0
-void ICityBuildings::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2ca3df0: push   rbp
-    0x2ca3df1: push   rbx
-    0x2ca3df2: push   rax
-    0x2ca3df3: mov    ebp,esi
-    0x2ca3df5: mov    rbx,rdi
-    0x2ca3df8: mov    rsi,QWORD PTR [rip+0xe79e91]        # 3b1dc90 <GameCore::Lua::ICityBuildings::lGetCity(lua_State*)+0xe79d00>
-    0x2ca3dff: lea    rcx,[rip+0x26638d]        # 2f0a193 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x83>
-    0x2ca3e06: xor    edx,edx
-    0x2ca3e08: xor    r8d,r8d
-    0x2ca3e0b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3e10: lea    rdx,[rip+0x26637d]        # 2f0a194 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x84>
-    0x2ca3e17: mov    rdi,rbx
-    0x2ca3e1a: mov    esi,ebp
-    0x2ca3e1c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3e21: mov    rsi,QWORD PTR [rip+0xe69918]        # 3b0d740 <GameCore::Lua::ICityBuildings::lHasBuilding(lua_State*)+0xe69650>
-    0x2ca3e28: lea    rcx,[rip+0x2666fa]        # 2f0a529 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0xc9>
-    0x2ca3e2f: xor    edx,edx
-    0x2ca3e31: xor    r8d,r8d
-    0x2ca3e34: mov    rdi,rbx
-    0x2ca3e37: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3e3c: lea    rdx,[rip+0x2666e7]        # 2f0a52a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0xca>
-    0x2ca3e43: mov    rdi,rbx
-    0x2ca3e46: mov    esi,ebp
-    0x2ca3e48: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3e4d: mov    rsi,QWORD PTR [rip+0xe723e4]        # 3b16238 <GameCore::Lua::ICityBuildings::lSetBuildingLocation(lua_State*)+0xe72278>
-    0x2ca3e54: lea    rcx,[rip+0x2d75c3]        # 2f7b41e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1be>
-    0x2ca3e5b: xor    edx,edx
-    0x2ca3e5d: xor    r8d,r8d
-    0x2ca3e60: mov    rdi,rbx
-    0x2ca3e63: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3e68: lea    rdx,[rip+0x2d75b0]        # 2f7b41f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1bf>
-    0x2ca3e6f: mov    rdi,rbx
-    0x2ca3e72: mov    esi,ebp
-    0x2ca3e74: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3e79: mov    rsi,QWORD PTR [rip+0xe6c078]        # 3b0fef8 <GameCore::Lua::ICityBuildings::lGetBuildingLocation(lua_State*)+0xe6bdf8>
-    0x2ca3e80: lea    rcx,[rip+0x2d75ac]        # 2f7b433 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1d3>
-    0x2ca3e87: xor    edx,edx
-    0x2ca3e89: xor    r8d,r8d
-    0x2ca3e8c: mov    rdi,rbx
-    0x2ca3e8f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3e94: lea    rdx,[rip+0x2d7599]        # 2f7b434 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1d4>
-    0x2ca3e9b: mov    rdi,rbx
-    0x2ca3e9e: mov    esi,ebp
-    0x2ca3ea0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3ea5: mov    rsi,QWORD PTR [rip+0xe724d4]        # 3b16380 <GameCore::Lua::ICityBuildings::lRemoveBuilding(lua_State*)+0xe72270>
-    0x2ca3eac: lea    rcx,[rip+0x2d74da]        # 2f7b38d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x12d>
-    0x2ca3eb3: xor    edx,edx
-    0x2ca3eb5: xor    r8d,r8d
-    0x2ca3eb8: mov    rdi,rbx
-    0x2ca3ebb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3ec0: lea    rdx,[rip+0x2d74c7]        # 2f7b38e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x12e>
-    0x2ca3ec7: mov    rdi,rbx
-    0x2ca3eca: mov    esi,ebp
-    0x2ca3ecc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3ed1: mov    rsi,QWORD PTR [rip+0xe778b0]        # 3b1b788 <GameCore::Lua::ICityBuildings::lIsPillaged(lua_State*)+0xe77668>
-    0x2ca3ed8: lea    rcx,[rip+0x266657]        # 2f0a536 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0xd6>
-    0x2ca3edf: xor    edx,edx
-    0x2ca3ee1: xor    r8d,r8d
-    0x2ca3ee4: mov    rdi,rbx
-    0x2ca3ee7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3eec: lea    rdx,[rip+0x266644]        # 2f0a537 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0xd7>
-    0x2ca3ef3: mov    rdi,rbx
-    0x2ca3ef6: mov    esi,ebp
-    0x2ca3ef8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3efd: mov    rsi,QWORD PTR [rip+0xe63d2c]        # 3b07c30 <GameCore::Lua::ICityBuildings::lSetPillaged(lua_State*)+0xe63b00>
-    0x2ca3f04: lea    rcx,[rip+0x2d753d]        # 2f7b448 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1e8>
-    0x2ca3f0b: xor    edx,edx
-    0x2ca3f0d: xor    r8d,r8d
-    0x2ca3f10: mov    rdi,rbx
-    0x2ca3f13: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3f18: lea    rdx,[rip+0x2d752a]        # 2f7b449 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICity, GameCore::City::Instance>+0x1e9>
-    0x2ca3f1f: mov    rdi,rbx
-    0x2ca3f22: mov    esi,ebp
-    0x2ca3f24: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3f29: mov    rsi,QWORD PTR [rip+0xe6bcf8]        # 3b0fc28 <GameCore::Lua::ICityBuildings::lGetBuildingMaintenance(lua_State*)+0xe6bae8>
-    0x2ca3f30: lea    rcx,[rip+0x266702]        # 2f0a639 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0x1d9>
-    0x2ca3f37: xor    edx,edx
-    0x2ca3f39: xor    r8d,r8d
-    0x2ca3f3c: mov    rdi,rbx
-    0x2ca3f3f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3f44: lea    rdx,[rip+0x2666ef]        # 2f0a63a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0x1da>
-    0x2ca3f4b: mov    rdi,rbx
-    0x2ca3f4e: mov    esi,ebp
-    0x2ca3f50: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca3f55: mov    rsi,QWORD PTR [rip+0xe7c03c]        # 3b1ff98 <GameCore::Lua::ICityBuildings::lGetBuildingNameOverride(lua_State*)+0xe7bf68>
-    0x2ca3f5c: lea    rcx,[rip+0x2666ee]        # 2f0a651 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0x1f1>
-    0x2ca3f63: xor    edx,edx
-    0x2ca3f65: xor    r8d,r8d
-    0x2ca3f68: mov    rdi,rbx
-    0x2ca3f6b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca3f70: lea    rdx,[rip+0x2666db]        # 2f0a652 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>+0x1f2>
-    0x2ca3f77: mov    rdi,rbx
-    0x2ca3f7a: mov    esi,ebp
-    0x2ca3f7c: add    rsp,0x8
-    0x2ca3f80: pop    rbx
-    0x2ca3f81: pop    rbp
-    0x2ca3f82: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2ca3df0);
+// Linux XP2 RVA 0x2ca3df0
+void ICityBuildings::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetCity", lGetCity);
+    GameCore::Lua::detail::setMethod(L, t, "HasBuilding", lHasBuilding);
+    GameCore::Lua::detail::setMethod(L, t, "SetBuildingLocation", lSetBuildingLocation);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildingLocation", lGetBuildingLocation);
+    GameCore::Lua::detail::setMethod(L, t, "RemoveBuilding", lRemoveBuilding);
+    GameCore::Lua::detail::setMethod(L, t, "IsPillaged", lIsPillaged);
+    GameCore::Lua::detail::setMethod(L, t, "SetPillaged", lSetPillaged);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildingMaintenance", lGetBuildingMaintenance);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildingNameOverride", lGetBuildingNameOverride);
 }
 
 // XP2 pending 0x2ca3f90

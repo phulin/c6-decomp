@@ -2,116 +2,19 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x277f830
-void ICityTrade::Register(lua_State * L) {
-    /* XP2 assembly
-    0x277f830: push   r14
-    0x277f832: push   rbx
-    0x277f833: push   rax
-    0x277f834: mov    r14,QWORD PTR [rip+0x138acad]        # 3b0a4e8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>::ms_pkInitializer-0xf8508>
-    0x277f83b: cmp    QWORD PTR [r14],0x0
-    0x277f83f: je     277f849
-    0x277f841: add    rsp,0x8
-    0x277f845: pop    rbx
-    0x277f846: pop    r14
-    0x277f848: ret
-    0x277f849: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x277f84e: lea    rdx,[rip+0x78c9bc]        # 2f0c211 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0x51>
-    0x277f855: mov    edi,0x8
-    0x277f85a: mov    ecx,0x1b
-    0x277f85f: mov    r8d,0x33
-    0x277f865: xor    r9d,r9d
-    0x277f868: mov    esi,eax
-    0x277f86a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x277f86f: mov    rbx,rax
-    0x277f872: mov    QWORD PTR [rbx],0x0
-    0x277f879: mov    rdi,rbx
-    0x277f87c: call   1e55ca0 <GameCore::Cache::Lua::ICityTrade::ICityTrade()@plt>
-    0x277f881: mov    rdi,QWORD PTR [r14]
-    0x277f884: mov    QWORD PTR [r14],rbx
-    0x277f887: test   rdi,rdi
-    0x277f88a: je     277f841
-    0x277f88c: add    rsp,0x8
-    0x277f890: pop    rbx
-    0x277f891: pop    r14
-    0x277f893: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x277f830);
+// Linux XP2 RVA 0x277f830
+void ICityTrade::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICityTrade>();
 }
 
-// XP2 pending 0x277f8b0
-void ICityTrade::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x277f8b0: push   rbp
-    0x277f8b1: push   rbx
-    0x277f8b2: push   rax
-    0x277f8b3: mov    ebp,edx
-    0x277f8b5: mov    rbx,rsi
-    0x277f8b8: mov    rsi,QWORD PTR [rip+0x139d171]        # 3b1ca30 <GameCore::Cache::Lua::ICityTrade::lGetCity(lua_State*)+0x139d060>
-    0x277f8bf: lea    rcx,[rip+0x78a8cd]        # 2f0a193 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x83>
-    0x277f8c6: xor    edx,edx
-    0x277f8c8: xor    r8d,r8d
-    0x277f8cb: mov    rdi,rbx
-    0x277f8ce: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f8d3: lea    rdx,[rip+0x78a8ba]        # 2f0a194 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x84>
-    0x277f8da: mov    rdi,rbx
-    0x277f8dd: mov    esi,ebp
-    0x277f8df: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f8e4: mov    rsi,QWORD PTR [rip+0x138ca1d]        # 3b0c308 <GameCore::Cache::Lua::ICityTrade::lHasActiveTradingPost(lua_State*)+0x138c478>
-    0x277f8eb: lea    rcx,[rip+0x78c976]        # 2f0c268 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xa8>
-    0x277f8f2: xor    edx,edx
-    0x277f8f4: xor    r8d,r8d
-    0x277f8f7: mov    rdi,rbx
-    0x277f8fa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f8ff: lea    rdx,[rip+0x78c963]        # 2f0c269 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xa9>
-    0x277f906: mov    rdi,rbx
-    0x277f909: mov    esi,ebp
-    0x277f90b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f910: mov    rsi,QWORD PTR [rip+0x1397ca1]        # 3b175b8 <GameCore::Cache::Lua::ICityTrade::lHasInactiveTradingPost(lua_State*)+0x1397718>
-    0x277f917: lea    rcx,[rip+0x78c960]        # 2f0c27e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xbe>
-    0x277f91e: xor    edx,edx
-    0x277f920: xor    r8d,r8d
-    0x277f923: mov    rdi,rbx
-    0x277f926: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f92b: lea    rdx,[rip+0x78c94d]        # 2f0c27f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xbf>
-    0x277f932: mov    rdi,rbx
-    0x277f935: mov    esi,ebp
-    0x277f937: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f93c: mov    rsi,QWORD PTR [rip+0x13a0345]        # 3b1fc88 <GameCore::Cache::Lua::ICityTrade::lGetOutgoingRoutes(lua_State*)+0x13a0288>
-    0x277f943: lea    rcx,[rip+0x78c94c]        # 2f0c296 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xd6>
-    0x277f94a: xor    edx,edx
-    0x277f94c: xor    r8d,r8d
-    0x277f94f: mov    rdi,rbx
-    0x277f952: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f957: lea    rdx,[rip+0x78c939]        # 2f0c297 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xd7>
-    0x277f95e: mov    rdi,rbx
-    0x277f961: mov    esi,ebp
-    0x277f963: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f968: mov    rsi,QWORD PTR [rip+0x13a24f9]        # 3b21e68 <GameCore::Cache::Lua::ICityTrade::lGetIncomingRoutes(lua_State*)+0x13a23f8>
-    0x277f96f: lea    rcx,[rip+0x78c933]        # 2f0c2a9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xe9>
-    0x277f976: xor    edx,edx
-    0x277f978: xor    r8d,r8d
-    0x277f97b: mov    rdi,rbx
-    0x277f97e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f983: lea    rdx,[rip+0x78c920]        # 2f0c2aa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xea>
-    0x277f98a: mov    rdi,rbx
-    0x277f98d: mov    esi,ebp
-    0x277f98f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277f994: mov    rsi,QWORD PTR [rip+0x139c925]        # 3b1c2c0 <GameCore::Cache::Lua::ICityTrade::lHasTradeRouteFrom(lua_State*)+0x139c7e0>
-    0x277f99b: lea    rcx,[rip+0x78c91a]        # 2f0c2bc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xfc>
-    0x277f9a2: xor    edx,edx
-    0x277f9a4: xor    r8d,r8d
-    0x277f9a7: mov    rdi,rbx
-    0x277f9aa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277f9af: lea    rdx,[rip+0x78c907]        # 2f0c2bd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityReligion, GameCore::Cache::City::Religion>+0xfd>
-    0x277f9b6: mov    rdi,rbx
-    0x277f9b9: mov    esi,ebp
-    0x277f9bb: add    rsp,0x8
-    0x277f9bf: pop    rbx
-    0x277f9c0: pop    rbp
-    0x277f9c1: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x277f8b0);
+// Linux XP2 RVA 0x277f8b0
+void ICityTrade::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetCity", lGetCity);
+    GameCore::Lua::detail::setMethod(L, t, "HasActiveTradingPost", lHasActiveTradingPost);
+    GameCore::Lua::detail::setMethod(L, t, "HasInactiveTradingPost", lHasInactiveTradingPost);
+    GameCore::Lua::detail::setMethod(L, t, "GetOutgoingRoutes", lGetOutgoingRoutes);
+    GameCore::Lua::detail::setMethod(L, t, "GetIncomingRoutes", lGetIncomingRoutes);
+    GameCore::Lua::detail::setMethod(L, t, "HasTradeRouteFrom", lHasTradeRouteFrom);
 }
 
 // XP2 pending 0x277f9d0
@@ -482,16 +385,8 @@ int32_t ICityTrade::lRouteYieldsHelper(lua_State * L, const eastl::vector<c6::Fi
     xp2::unimplemented(0x277fd90);
 }
 
-// XP2 pending 0x277fe70
-ICityTrade::ICityTrade() {
-    /* XP2 assembly
-    0x277fe70: mov    rax,QWORD PTR [rip+0x13972b1]        # 3b17128 <vtable for GameCore::Cache::Lua::ICityTrade+0x60b38>
-    0x277fe77: add    rax,0x10
-    0x277fe7b: mov    QWORD PTR [rdi],rax
-    0x277fe7e: ret
-    */
-    xp2::unimplemented(0x277fe70);
-}
+// Linux XP2 RVA 0x277fe70
+ICityTrade::ICityTrade() = default;
 
 // XP2 pending 0x277fe90
 int32_t ICityTrade::lHasActiveTradingPost(lua_State * L) {

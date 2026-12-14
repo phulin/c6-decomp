@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IPlayerCities.hpp"
 
-// XP2 test 0x2cd62e0 IPlayerCities::PushMethods
 // XP2 test 0x2cd64a0 IPlayerCities::lMembersAux
 // XP2 test 0x2cd6530 IPlayerCities::lMembers
 // XP2 test 0x2cd6560 IPlayerCities::lGetCount

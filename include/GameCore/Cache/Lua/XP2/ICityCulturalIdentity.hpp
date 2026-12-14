@@ -7,9 +7,7 @@ namespace GameCore::Cache::Lua::XP2 {
 
 class ICityCulturalIdentity : public GameCore::Cache::Lua::ICityCulturalIdentity {
 public:
-    // XP2 declaration 0x280fc00
     static void Register(lua_State * L);
-    // XP2 declaration 0x280fc70
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x280ff20
@@ -17,7 +15,6 @@ protected:
     // XP2 declaration 0x2810830
     static int32_t lGetIdentitySourcesDetailedBreakdown(lua_State * L);
 public:
-    // XP2 declaration 0x28121c0
     ICityCulturalIdentity();
 };
 

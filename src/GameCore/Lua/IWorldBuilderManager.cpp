@@ -13,101 +13,30 @@ GameCore::WorldBuilder::Manager * IWorldBuilderManager::GetInstance(lua_State *,
     xp2::unimplemented(0x2d40a80);
 }
 
-// XP2 pending 0x2d40a90
-void IWorldBuilderManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2d40a90: push   rbx
-    0x2d40a91: mov    rbx,rdi
-    0x2d40a94: mov    rsi,QWORD PTR [rip+0xddafe5]        # 3b1ba80 <GameCore::Lua::IWorldBuilderManager::lIsActive(lua_State*)+0xdda850>
-    0x2d40a9b: lea    rdx,[rip+0x23a5a0]        # 2f7b042 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x272>
-    0x2d40aa2: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40aa7: mov    rsi,QWORD PTR [rip+0xdcc4ba]        # 3b0cf68 <GameCore::Lua::IWorldBuilderManager::lIsMod(lua_State*)+0xdcbd28>
-    0x2d40aae: lea    rdx,[rip+0x247068]        # 2f87b1d <GameSummaryRepository_CurrentVersion+0x4ad>
-    0x2d40ab5: mov    rdi,rbx
-    0x2d40ab8: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40abd: mov    rsi,QWORD PTR [rip+0xdc8b5c]        # 3b09620 <GameCore::Lua::IWorldBuilderManager::lSetMod(lua_State*)+0xdc83d0>
-    0x2d40ac4: lea    rdx,[rip+0x247058]        # 2f87b23 <GameSummaryRepository_CurrentVersion+0x4b3>
-    0x2d40acb: mov    rdi,rbx
-    0x2d40ace: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40ad3: mov    rsi,QWORD PTR [rip+0xddd426]        # 3b1df00 <GameCore::Lua::IWorldBuilderManager::lGetID(lua_State*)+0xddd280>
-    0x2d40ada: lea    rdx,[rip+0x1c92ea]        # 2f09dcb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0xbb>
-    0x2d40ae1: mov    rdi,rbx
-    0x2d40ae4: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40ae9: mov    rsi,QWORD PTR [rip+0xdd7888]        # 3b18378 <GameCore::Lua::IWorldBuilderManager::lSetID(lua_State*)+0xdd7628>
-    0x2d40af0: lea    rdx,[rip+0x247033]        # 2f87b2a <GameSummaryRepository_CurrentVersion+0x4ba>
-    0x2d40af7: mov    rdi,rbx
-    0x2d40afa: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40aff: mov    rsi,QWORD PTR [rip+0xdd9c6a]        # 3b1a770 <GameCore::Lua::IWorldBuilderManager::lGenerateID(lua_State*)+0xdd9960>
-    0x2d40b06: lea    rdx,[rip+0x247023]        # 2f87b30 <GameSummaryRepository_CurrentVersion+0x4c0>
-    0x2d40b0d: mov    rdi,rbx
-    0x2d40b10: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b15: mov    rsi,QWORD PTR [rip+0xdd2324]        # 3b12e40 <GameCore::Lua::IWorldBuilderManager::lPlayerManager(lua_State*)+0xdd1f70>
-    0x2d40b1c: lea    rdx,[rip+0x2470c3]        # 2f87be6 <GameSummaryRepository_CurrentVersion+0x576>
-    0x2d40b23: mov    rdi,rbx
-    0x2d40b26: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b2b: mov    rsi,QWORD PTR [rip+0xdce076]        # 3b0eba8 <GameCore::Lua::IWorldBuilderManager::lUnitManager(lua_State*)+0xdcdca8>
-    0x2d40b32: lea    rdx,[rip+0x2470c7]        # 2f87c00 <GameSummaryRepository_CurrentVersion+0x590>
-    0x2d40b39: mov    rdi,rbx
-    0x2d40b3c: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b41: mov    rsi,QWORD PTR [rip+0xddce38]        # 3b1d980 <GameCore::Lua::IWorldBuilderManager::lCityManager(lua_State*)+0xddca50>
-    0x2d40b48: lea    rdx,[rip+0x246f67]        # 2f87ab6 <GameSummaryRepository_CurrentVersion+0x446>
-    0x2d40b4f: mov    rdi,rbx
-    0x2d40b52: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b57: mov    rsi,QWORD PTR [rip+0xdd8e02]        # 3b19960 <GameCore::Lua::IWorldBuilderManager::lMapManager(lua_State*)+0xdd8a00>
-    0x2d40b5e: lea    rdx,[rip+0x2470b3]        # 2f87c18 <GameSummaryRepository_CurrentVersion+0x5a8>
-    0x2d40b65: mov    rdi,rbx
-    0x2d40b68: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b6d: mov    rsi,QWORD PTR [rip+0xddec7c]        # 3b1f7f0 <GameCore::Lua::IWorldBuilderManager::lModManager(lua_State*)+0xdde860>
-    0x2d40b74: lea    rdx,[rip+0x2470b4]        # 2f87c2f <GameSummaryRepository_CurrentVersion+0x5bf>
-    0x2d40b7b: mov    rdi,rbx
-    0x2d40b7e: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b83: mov    rsi,QWORD PTR [rip+0xdd57d6]        # 3b16360 <GameCore::Lua::IWorldBuilderManager::lConfigurationManager(lua_State*)+0xdd53a0>
-    0x2d40b8a: lea    rdx,[rip+0x246f77]        # 2f87b08 <GameSummaryRepository_CurrentVersion+0x498>
-    0x2d40b91: mov    rdi,rbx
-    0x2d40b94: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40b99: mov    rsi,QWORD PTR [rip+0xdd7350]        # 3b17ef0 <GameCore::Lua::IWorldBuilderManager::lUndo(lua_State*)+0xdd6f00>
-    0x2d40ba0: lea    rdx,[rip+0x246f97]        # 2f87b3e <GameSummaryRepository_CurrentVersion+0x4ce>
-    0x2d40ba7: mov    rdi,rbx
-    0x2d40baa: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40baf: mov    rsi,QWORD PTR [rip+0xddd8aa]        # 3b1e460 <GameCore::Lua::IWorldBuilderManager::lCanUndo(lua_State*)+0xddd440>
-    0x2d40bb6: lea    rdx,[rip+0x246f7e]        # 2f87b3b <GameSummaryRepository_CurrentVersion+0x4cb>
-    0x2d40bbd: mov    rdi,rbx
-    0x2d40bc0: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40bc5: mov    rsi,QWORD PTR [rip+0xdd0a34]        # 3b11600 <GameCore::Lua::IWorldBuilderManager::lRedo(lua_State*)+0xdd05b0>
-    0x2d40bcc: lea    rdx,[rip+0x246f73]        # 2f87b46 <GameSummaryRepository_CurrentVersion+0x4d6>
-    0x2d40bd3: mov    rdi,rbx
-    0x2d40bd6: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40bdb: mov    rsi,QWORD PTR [rip+0xddd066]        # 3b1dc48 <GameCore::Lua::IWorldBuilderManager::lCanRedo(lua_State*)+0xddcbc8>
-    0x2d40be2: lea    rdx,[rip+0x246f5a]        # 2f87b43 <GameSummaryRepository_CurrentVersion+0x4d3>
-    0x2d40be9: mov    rdi,rbx
-    0x2d40bec: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40bf1: mov    rsi,QWORD PTR [rip+0xdcc9c0]        # 3b0d5b8 <GameCore::Lua::IWorldBuilderManager::lStartUndoBlock(lua_State*)+0xdcc508>
-    0x2d40bf8: lea    rdx,[rip+0x246f4c]        # 2f87b4b <GameSummaryRepository_CurrentVersion+0x4db>
-    0x2d40bff: mov    rdi,rbx
-    0x2d40c02: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40c07: mov    rsi,QWORD PTR [rip+0xde00f2]        # 3b20d00 <GameCore::Lua::IWorldBuilderManager::lEndUndoBlock(lua_State*)+0xddfc30>
-    0x2d40c0e: lea    rdx,[rip+0x246f45]        # 2f87b5a <GameSummaryRepository_CurrentVersion+0x4ea>
-    0x2d40c15: mov    rdi,rbx
-    0x2d40c18: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40c1d: mov    rsi,QWORD PTR [rip+0xdde71c]        # 3b1f340 <GameCore::Lua::IWorldBuilderManager::lSetVisibilityPreviewPlayer(lua_State*)+0xdde250>
-    0x2d40c24: lea    rdx,[rip+0x246f3c]        # 2f87b67 <GameSummaryRepository_CurrentVersion+0x4f7>
-    0x2d40c2b: mov    rdi,rbx
-    0x2d40c2e: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40c33: mov    rsi,QWORD PTR [rip+0xdcdcf6]        # 3b0e930 <GameCore::Lua::IWorldBuilderManager::lClearVisibilityPreviewPlayer(lua_State*)+0xdcd810>
-    0x2d40c3a: lea    rdx,[rip+0x246f41]        # 2f87b82 <GameSummaryRepository_CurrentVersion+0x512>
-    0x2d40c41: mov    rdi,rbx
-    0x2d40c44: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40c49: mov    rsi,QWORD PTR [rip+0xdc9f50]        # 3b0aba0 <GameCore::Lua::IWorldBuilderManager::lGetWBAdvancedMode(lua_State*)+0xdc9a60>
-    0x2d40c50: lea    rdx,[rip+0x246f48]        # 2f87b9f <GameSummaryRepository_CurrentVersion+0x52f>
-    0x2d40c57: mov    rdi,rbx
-    0x2d40c5a: call   1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2d40c5f: mov    rsi,QWORD PTR [rip+0xdcc53a]        # 3b0d1a0 <GameCore::Lua::IWorldBuilderManager::lSetWBAdvancedMode(lua_State*)+0xdcc030>
-    0x2d40c66: lea    rdx,[rip+0x246f44]        # 2f87bb1 <GameSummaryRepository_CurrentVersion+0x541>
-    0x2d40c6d: mov    rdi,rbx
-    0x2d40c70: pop    rbx
-    0x2d40c71: jmp    1e14830 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2d40a90);
+// Linux XP2 RVA 0x2d40a90
+void IWorldBuilderManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lIsActive, "IsActive");
+    RegisterMethod(L, lIsMod, "IsMod");
+    RegisterMethod(L, lSetMod, "SetMod");
+    RegisterMethod(L, lGetID, "GetID");
+    RegisterMethod(L, lSetID, "SetID");
+    RegisterMethod(L, lGenerateID, "GenerateID");
+    RegisterMethod(L, lPlayerManager, "PlayerManager");
+    RegisterMethod(L, lUnitManager, "UnitManager");
+    RegisterMethod(L, lCityManager, "CityManager");
+    RegisterMethod(L, lMapManager, "MapManager");
+    RegisterMethod(L, lModManager, "ModManager");
+    RegisterMethod(L, lConfigurationManager, "ConfigurationManager");
+    RegisterMethod(L, lUndo, "Undo");
+    RegisterMethod(L, lCanUndo, "CanUndo");
+    RegisterMethod(L, lRedo, "Redo");
+    RegisterMethod(L, lCanRedo, "CanRedo");
+    RegisterMethod(L, lStartUndoBlock, "StartUndoBlock");
+    RegisterMethod(L, lEndUndoBlock, "EndUndoBlock");
+    RegisterMethod(L, lSetVisibilityPreviewPlayer, "SetVisibilityPreviewPlayer");
+    RegisterMethod(L, lClearVisibilityPreviewPlayer, "ClearVisibilityPreviewPlayer");
+    RegisterMethod(L, lGetWBAdvancedMode, "GetWBAdvancedMode");
+    RegisterMethod(L, lSetWBAdvancedMode, "SetWBAdvancedMode");
 }
 
 // XP2 pending 0x2d40c80

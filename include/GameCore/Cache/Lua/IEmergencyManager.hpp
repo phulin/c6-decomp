@@ -7,7 +7,6 @@ namespace GameCore::Cache::Lua {
 
 class IEmergencyManager : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IEmergencyManager, GameCore::Cache::Emergency::Manager> {
 public:
-    // XP2 declaration 0x27824d0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2782560

@@ -9,7 +9,6 @@ class IGameRandomEvents : public GameCore::Lua::StaticInstance<GameCore::Lua::IG
 public:
     // XP2 declaration 0x2cbe0c0
     static GameCore::Game::RandomEvents * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cbe0d0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cbe160

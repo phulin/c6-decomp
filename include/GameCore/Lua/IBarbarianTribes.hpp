@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IBarbarianTribes : public GameCore::Lua::ScopedInstance<GameCore::Lua::IBarbarianTribes, GameCore::Barbarian::Manager> {
 public:
-    // XP2 declaration 0x2ca07f0
     static void PushMethods(lua_State * L, int t);
     // Linux XP2 RVA 0x2ca08b0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }

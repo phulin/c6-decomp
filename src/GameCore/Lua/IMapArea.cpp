@@ -2,158 +2,22 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cc4d60
-void IMapArea::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cc4d60: push   rbp
-    0x2cc4d61: push   rbx
-    0x2cc4d62: push   rax
-    0x2cc4d63: mov    ebp,esi
-    0x2cc4d65: mov    rbx,rdi
-    0x2cc4d68: mov    rsi,QWORD PTR [rip+0xe462d9]        # 3b0b048 <GameCore::Lua::IMapArea::lIsNone(lua_State*)+0xe46068>
-    0x2cc4d6f: lea    rcx,[rip+0x2bba83]        # 2f807f9 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x39>
-    0x2cc4d76: xor    edx,edx
-    0x2cc4d78: xor    r8d,r8d
-    0x2cc4d7b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4d80: lea    rdx,[rip+0x2bba73]        # 2f807fa <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x3a>
-    0x2cc4d87: mov    rdi,rbx
-    0x2cc4d8a: mov    esi,ebp
-    0x2cc4d8c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4d91: mov    rsi,QWORD PTR [rip+0xe4b530]        # 3b102c8 <GameCore::Lua::IMapArea::lGetID(lua_State*)+0xe4b2b8>
-    0x2cc4d98: lea    rcx,[rip+0x24502b]        # 2f09dca <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0xba>
-    0x2cc4d9f: xor    edx,edx
-    0x2cc4da1: xor    r8d,r8d
-    0x2cc4da4: mov    rdi,rbx
-    0x2cc4da7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4dac: lea    rdx,[rip+0x245018]        # 2f09dcb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0xbb>
-    0x2cc4db3: mov    rdi,rbx
-    0x2cc4db6: mov    esi,ebp
-    0x2cc4db8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4dbd: mov    rsi,QWORD PTR [rip+0xe49c8c]        # 3b0ea50 <GameCore::Lua::IMapArea::lGetPlotCount(lua_State*)+0xe49a10>
-    0x2cc4dc4: lea    rcx,[rip+0x2bba36]        # 2f80801 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x41>
-    0x2cc4dcb: xor    edx,edx
-    0x2cc4dcd: xor    r8d,r8d
-    0x2cc4dd0: mov    rdi,rbx
-    0x2cc4dd3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4dd8: lea    rdx,[rip+0x2bba23]        # 2f80802 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x42>
-    0x2cc4ddf: mov    rdi,rbx
-    0x2cc4de2: mov    esi,ebp
-    0x2cc4de4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4de9: mov    rsi,QWORD PTR [rip+0xe43688]        # 3b08478 <GameCore::Lua::IMapArea::lGetRiverEdgeCount(lua_State*)+0xe43408>
-    0x2cc4df0: lea    rcx,[rip+0x2bba18]        # 2f8080f <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x4f>
-    0x2cc4df7: xor    edx,edx
-    0x2cc4df9: xor    r8d,r8d
-    0x2cc4dfc: mov    rdi,rbx
-    0x2cc4dff: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4e04: lea    rdx,[rip+0x2bba05]        # 2f80810 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x50>
-    0x2cc4e0b: mov    rdi,rbx
-    0x2cc4e0e: mov    esi,ebp
-    0x2cc4e10: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4e15: mov    rsi,QWORD PTR [rip+0xe5118c]        # 3b15fa8 <GameCore::Lua::IMapArea::lIsWater(lua_State*)+0xe50f08>
-    0x2cc4e1c: lea    rcx,[rip+0x2bb9ff]        # 2f80822 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x62>
-    0x2cc4e23: xor    edx,edx
-    0x2cc4e25: xor    r8d,r8d
-    0x2cc4e28: mov    rdi,rbx
-    0x2cc4e2b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4e30: lea    rdx,[rip+0x2bb9ec]        # 2f80823 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x63>
-    0x2cc4e37: mov    rdi,rbx
-    0x2cc4e3a: mov    esi,ebp
-    0x2cc4e3c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4e41: mov    rsi,QWORD PTR [rip+0xe57428]        # 3b1c270 <GameCore::Lua::IMapArea::lIsMountains(lua_State*)+0xe571a0>
-    0x2cc4e48: lea    rcx,[rip+0x2bb9dc]        # 2f8082b <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x6b>
-    0x2cc4e4f: xor    edx,edx
-    0x2cc4e51: xor    r8d,r8d
-    0x2cc4e54: mov    rdi,rbx
-    0x2cc4e57: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4e5c: lea    rdx,[rip+0x2bb9c9]        # 2f8082c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x6c>
-    0x2cc4e63: mov    rdi,rbx
-    0x2cc4e66: mov    esi,ebp
-    0x2cc4e68: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4e6d: mov    rsi,QWORD PTR [rip+0xe457bc]        # 3b0a630 <GameCore::Lua::IMapArea::lIsCanyons(lua_State*)+0xe45530>
-    0x2cc4e74: lea    rcx,[rip+0x2bb9bd]        # 2f80838 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x78>
-    0x2cc4e7b: xor    edx,edx
-    0x2cc4e7d: xor    r8d,r8d
-    0x2cc4e80: mov    rdi,rbx
-    0x2cc4e83: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4e88: lea    rdx,[rip+0x2bb9aa]        # 2f80839 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x79>
-    0x2cc4e8f: mov    rdi,rbx
-    0x2cc4e92: mov    esi,ebp
-    0x2cc4e94: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4e99: mov    rsi,QWORD PTR [rip+0xe54fb8]        # 3b19e58 <GameCore::Lua::IMapArea::lHasNoFlatCoast(lua_State*)+0xe54d28>
-    0x2cc4ea0: lea    rcx,[rip+0x2bb99c]        # 2f80843 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x83>
-    0x2cc4ea7: xor    edx,edx
-    0x2cc4ea9: xor    r8d,r8d
-    0x2cc4eac: mov    rdi,rbx
-    0x2cc4eaf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4eb4: lea    rdx,[rip+0x2bb989]        # 2f80844 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x84>
-    0x2cc4ebb: mov    rdi,rbx
-    0x2cc4ebe: mov    esi,ebp
-    0x2cc4ec0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4ec5: mov    rsi,QWORD PTR [rip+0xe58be4]        # 3b1dab0 <GameCore::Lua::IMapArea::lGetResourceCount(lua_State*)+0xe58950>
-    0x2cc4ecc: lea    rcx,[rip+0x2bb980]        # 2f80853 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x93>
-    0x2cc4ed3: xor    edx,edx
-    0x2cc4ed5: xor    r8d,r8d
-    0x2cc4ed8: mov    rdi,rbx
-    0x2cc4edb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4ee0: lea    rdx,[rip+0x2bb96d]        # 2f80854 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x94>
-    0x2cc4ee7: mov    rdi,rbx
-    0x2cc4eea: mov    esi,ebp
-    0x2cc4eec: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4ef1: mov    rsi,QWORD PTR [rip+0xe445f0]        # 3b094e8 <GameCore::Lua::IMapArea::lGetTotalResources(lua_State*)+0xe44338>
-    0x2cc4ef8: lea    rcx,[rip+0x2bb966]        # 2f80865 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa5>
-    0x2cc4eff: xor    edx,edx
-    0x2cc4f01: xor    r8d,r8d
-    0x2cc4f04: mov    rdi,rbx
-    0x2cc4f07: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4f0c: lea    rdx,[rip+0x2bb953]        # 2f80866 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa6>
-    0x2cc4f13: mov    rdi,rbx
-    0x2cc4f16: mov    esi,ebp
-    0x2cc4f18: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4f1d: mov    rsi,QWORD PTR [rip+0xe55af4]        # 3b1aa18 <GameCore::Lua::IMapArea::lGetImprovementCount(lua_State*)+0xe55838>
-    0x2cc4f24: lea    rcx,[rip+0x2bb94d]        # 2f80878 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb8>
-    0x2cc4f2b: xor    edx,edx
-    0x2cc4f2d: xor    r8d,r8d
-    0x2cc4f30: mov    rdi,rbx
-    0x2cc4f33: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4f38: lea    rdx,[rip+0x2bb93a]        # 2f80879 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb9>
-    0x2cc4f3f: mov    rdi,rbx
-    0x2cc4f42: mov    esi,ebp
-    0x2cc4f44: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4f49: mov    rsi,QWORD PTR [rip+0xe4f768]        # 3b146b8 <GameCore::Lua::IMapArea::lGetTotalImprovements(lua_State*)+0xe4f488>
-    0x2cc4f50: lea    rcx,[rip+0x2bb936]        # 2f8088d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xcd>
-    0x2cc4f57: xor    edx,edx
-    0x2cc4f59: xor    r8d,r8d
-    0x2cc4f5c: mov    rdi,rbx
-    0x2cc4f5f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4f64: lea    rdx,[rip+0x2bb923]        # 2f8088e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xce>
-    0x2cc4f6b: mov    rdi,rbx
-    0x2cc4f6e: mov    esi,ebp
-    0x2cc4f70: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4f75: mov    rsi,QWORD PTR [rip+0xe52d7c]        # 3b17cf8 <GameCore::Lua::IMapArea::lGetTotalNaturalWonders(lua_State*)+0xe52a98>
-    0x2cc4f7c: lea    rcx,[rip+0x2bb920]        # 2f808a3 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xe3>
-    0x2cc4f83: xor    edx,edx
-    0x2cc4f85: xor    r8d,r8d
-    0x2cc4f88: mov    rdi,rbx
-    0x2cc4f8b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4f90: lea    rdx,[rip+0x2bb90d]        # 2f808a4 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xe4>
-    0x2cc4f97: mov    rdi,rbx
-    0x2cc4f9a: mov    esi,ebp
-    0x2cc4f9c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cc4fa1: mov    rsi,QWORD PTR [rip+0xe591b0]        # 3b1e158 <GameCore::Lua::IMapArea::lGetBoundaries(lua_State*)+0xe58ec8>
-    0x2cc4fa8: lea    rcx,[rip+0x2bb90c]        # 2f808bb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xfb>
-    0x2cc4faf: xor    edx,edx
-    0x2cc4fb1: xor    r8d,r8d
-    0x2cc4fb4: mov    rdi,rbx
-    0x2cc4fb7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cc4fbc: lea    rdx,[rip+0x2bb8f9]        # 2f808bc <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xfc>
-    0x2cc4fc3: mov    rdi,rbx
-    0x2cc4fc6: mov    esi,ebp
-    0x2cc4fc8: add    rsp,0x8
-    0x2cc4fcc: pop    rbx
-    0x2cc4fcd: pop    rbp
-    0x2cc4fce: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc4d60);
+// Linux XP2 RVA 0x2cc4d60
+void IMapArea::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsNone", lIsNone);
+    GameCore::Lua::detail::setMethod(L, t, "GetID", lGetID);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlotCount", lGetPlotCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetRiverEdgeCount", lGetRiverEdgeCount);
+    GameCore::Lua::detail::setMethod(L, t, "IsWater", lIsWater);
+    GameCore::Lua::detail::setMethod(L, t, "IsMountains", lIsMountains);
+    GameCore::Lua::detail::setMethod(L, t, "IsCanyons", lIsCanyons);
+    GameCore::Lua::detail::setMethod(L, t, "HasNoFlatCoast", lHasNoFlatCoast);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceCount", lGetResourceCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetTotalResources", lGetTotalResources);
+    GameCore::Lua::detail::setMethod(L, t, "GetImprovementCount", lGetImprovementCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetTotalImprovements", lGetTotalImprovements);
+    GameCore::Lua::detail::setMethod(L, t, "GetTotalNaturalWonders", lGetTotalNaturalWonders);
+    GameCore::Lua::detail::setMethod(L, t, "GetBoundaries", lGetBoundaries);
 }
 
 // XP2 pending 0x2cc4fe0

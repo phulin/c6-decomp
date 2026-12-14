@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IMapTerrainManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager> {
 public:
-    // XP2 declaration 0x2cce6f0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cce7b0

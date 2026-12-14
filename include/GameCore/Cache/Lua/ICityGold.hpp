@@ -9,11 +9,9 @@ class ICityGold : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::L
 public:
     // Linux XP2 RVA 0x2773e60
     static const char* GetTypeName() { return "CacheCityGold"; }
-    // XP2 declaration 0x277abe0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x277ac50
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x277ac60
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277ad50
@@ -27,7 +25,6 @@ protected:
     // XP2 declaration 0x277af10
     static int32_t lIsUnitFaithPurchaseEnabled(lua_State * L);
 public:
-    // XP2 declaration 0x277af60
     ICityGold();
 };
 

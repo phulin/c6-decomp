@@ -9,11 +9,9 @@ class IDistrict : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::L
 public:
     // Linux XP2 RVA 0x277abd0
     static const char* GetTypeName() { return "CacheDistrict"; }
-    // XP2 declaration 0x27815a0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2781610
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2781620
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2781a80
@@ -27,7 +25,6 @@ protected:
     // XP2 declaration 0x2781d10
     static int32_t lGetReligionHealRate(lua_State * L);
 public:
-    // XP2 declaration 0x2781d50
     IDistrict();
 protected:
     // XP2 declaration 0x2781d70

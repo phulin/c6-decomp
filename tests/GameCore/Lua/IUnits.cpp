@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IUnits.hpp"
 
 // XP2 test 0x2ce6850 IUnits::GetInstance
-// XP2 test 0x2ce6870 IUnits::RegisterMembers
 // XP2 test 0x2ce6910 IUnits::lAreUnitsInPlot
 // XP2 test 0x2ce6980 IUnits::lAreUnitsInPlotLayerID
 // XP2 test 0x2ce6a60 IUnits::lGetUnitCountInPlot

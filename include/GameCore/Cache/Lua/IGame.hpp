@@ -7,13 +7,17 @@ namespace GameCore::Cache::Lua {
 
 class IGame : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance> {
 public:
+    struct CacheRandom {
+        virtual ~CacheRandom() = default;
+        virtual uint32_t GetTime(bool, bool) = 0;
+        virtual void Seed(uint32_t seed) = 0;
+    };
+    inline static CacheRandom* cacheRandom = nullptr;
     // XP2 declaration 0x2786ad0
     static GameCore::IntRange GetRandNum(GameCore::IntRange iNum, const char * pszLog);
-    // XP2 declaration 0x2786af0
     static void Register(lua_State * L);
     // XP2 declaration 0x2786b60
     static GameCore::Cache::Game::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2786b70
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2786fd0
@@ -90,7 +94,6 @@ private:
     // XP2 declaration 0x2788550
     static const GameCore::Cache::City::Instance * GetCityCenterAtPlot(const GameCore::PlotCoord & kLocation);
 public:
-    // XP2 declaration 0x27886f0
     IGame();
 protected:
     // XP2 declaration 0x2788750

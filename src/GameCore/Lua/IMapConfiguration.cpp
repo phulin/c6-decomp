@@ -17,14 +17,9 @@ const GameCore::Configuration::Map::Instance * IMapConfiguration::GetInstance(lu
     xp2::unimplemented(0x2cc5b50);
 }
 
-// XP2 pending 0x2cc5b70
-void IMapConfiguration::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5b70: mov    rsi,QWORD PTR [rip+0xe48fa9]        # 3b0eb20 <GameCore::Lua::IMapConfiguration::lGetValue(lua_State*)+0xe48f90>
-    0x2cc5b77: lea    rdx,[rip+0x2bbb1a]        # 2f81698 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xed8>
-    0x2cc5b7e: jmp    1e82e80 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapConfiguration, GameCore::Configuration::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc5b70);
+// Linux XP2 RVA 0x2cc5b70
+void IMapConfiguration::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetValue, "GetValue");
 }
 
 // XP2 pending 0x2cc5b90

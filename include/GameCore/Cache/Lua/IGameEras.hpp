@@ -7,7 +7,6 @@ namespace GameCore::Cache::Lua {
 
 class IGameEras : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IGameEras, GameCore::Cache::Game::Eras> {
 public:
-    // XP2 declaration 0x278c580
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278ca30

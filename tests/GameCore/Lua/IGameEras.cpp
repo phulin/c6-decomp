@@ -1,7 +1,4 @@
 #include "GameCore/Lua/IGameEras.hpp"
 
-// XP2 test 0x2cbd080 IGameEras::Register
-// XP2 test 0x2cbd100 IGameEras::PushMethods
 // XP2 test 0x2cbd170 IGameEras::lChangePlayerEraScore
-// XP2 test 0x2cbd1c0 IGameEras::IGameEras
 // XP2 test 0x2cbd1e0 IGameEras::lGetCurrentEra

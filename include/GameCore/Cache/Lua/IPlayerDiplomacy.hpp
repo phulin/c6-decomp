@@ -9,11 +9,9 @@ class IPlayerDiplomacy : public GameCore::Lua::ScopedVirtualInstance<GameCore::C
 public:
     // Linux XP2 RVA 0x279e940
     static const char* GetTypeName() { return "CacheTeamDiplomacy"; }
-    // XP2 declaration 0x27a1c30
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a1ca0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a1cb0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a2380
@@ -45,7 +43,6 @@ protected:
     // XP2 declaration 0x27a2c50
     static void PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePlayer, const GameCore::Player::MissionHistoryRecord * pkRecord);
 public:
-    // XP2 declaration 0x27a2df0
     IPlayerDiplomacy();
 protected:
     // XP2 declaration 0x27a2e10

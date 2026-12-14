@@ -2,63 +2,18 @@
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// XP2 pending 0x280def0
-void IGame::Register(lua_State * L) {
-    /* XP2 assembly
-    0x280def0: push   r15
-    0x280def2: push   r14
-    0x280def4: push   rbx
-    0x280def5: mov    r14,rdi
-    0x280def8: mov    r15,QWORD PTR [rip+0x12fb831]        # 3b09730 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::ms_pkInitializer-0xf93a0>
-    0x280deff: cmp    QWORD PTR [r15],0x0
-    0x280df03: jne    280df4d
-    0x280df05: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x280df0a: lea    rdx,[rip+0x708216]        # 2f16127 <typeinfo name for GameCore::Cache::Lua::XP1::ICityGrowth+0x27>
-    0x280df11: mov    edi,0x8
-    0x280df16: mov    ecx,0x16
-    0x280df1b: mov    r8d,0x33
-    0x280df21: xor    r9d,r9d
-    0x280df24: mov    esi,eax
-    0x280df26: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x280df2b: mov    rbx,rax
-    0x280df2e: mov    QWORD PTR [rbx],0x0
-    0x280df35: mov    rdi,rbx
-    0x280df38: call   1e85b80 <GameCore::Cache::Lua::XP1::IGame::IGame()@plt>
-    0x280df3d: mov    rdi,QWORD PTR [r15]
-    0x280df40: mov    QWORD PTR [r15],rbx
-    0x280df43: test   rdi,rdi
-    0x280df46: je     280df4d
-    0x280df48: call   1e79f60 <operator delete(void*)@plt>
-    0x280df4d: mov    rdi,r14
-    0x280df50: pop    rbx
-    0x280df51: pop    r14
-    0x280df53: pop    r15
-    0x280df55: jmp    1ee8390 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x280def0);
+// Linux XP2 RVA 0x280def0
+void IGame::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGame>();
+    RegisterMethods(L);
 }
 
-// XP2 pending 0x280df60
-void IGame::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x280df60: push   rbx
-    0x280df61: mov    rbx,rsi
-    0x280df64: call   1f70a80 <GameCore::Cache::Lua::IGame::RegisterMembers(lua_State*)@plt>
-    0x280df69: mov    rsi,QWORD PTR [rip+0x1306290]        # 3b14200 <GameCore::Cache::Lua::XP1::IGame::lGetHistoryManager(lua_State*)+0x1306250>
-    0x280df70: lea    rdx,[rip+0x708205]        # 2f1617c <typeinfo name for GameCore::Cache::Lua::XP1::ICityGrowth+0x7c>
-    0x280df77: mov    rdi,rbx
-    0x280df7a: call   1e67640 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x280df7f: mov    rsi,QWORD PTR [rip+0x130bc0a]        # 3b19b90 <GameCore::Cache::Lua::XP1::IGame::lGetEras(lua_State*)+0x130bba0>
-    0x280df86: lea    rdx,[rip+0x773813]        # 2f817a0 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xfe0>
-    0x280df8d: mov    rdi,rbx
-    0x280df90: call   1e67640 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x280df95: mov    rsi,QWORD PTR [rip+0x130febc]        # 3b1de58 <GameCore::Cache::Lua::XP1::IGame::lGetEmergencyManager(lua_State*)+0x130fe28>
-    0x280df9c: lea    rdx,[rip+0x7081eb]        # 2f1618e <typeinfo name for GameCore::Cache::Lua::XP1::ICityGrowth+0x8e>
-    0x280dfa3: mov    rdi,rbx
-    0x280dfa6: pop    rbx
-    0x280dfa7: jmp    1e67640 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x280df60);
+// Linux XP2 RVA 0x280df60
+void IGame::RegisterMembers(lua_State* L) {
+    GameCore::Cache::Lua::IGame::RegisterMembers(L);
+    RegisterMethod(L, lGetHistoryManager, "GetHistoryManager");
+    RegisterMethod(L, lGetEras, "GetEras");
+    RegisterMethod(L, lGetEmergencyManager, "GetEmergencyManager");
 }
 
 // XP2 pending 0x280dfb0
@@ -142,19 +97,7 @@ int32_t IGame::lGetEmergencyManager(lua_State * L) {
     xp2::unimplemented(0x280e030);
 }
 
-// XP2 pending 0x280e070
-IGame::IGame() {
-    /* XP2 assembly
-    0x280e070: push   rbx
-    0x280e071: mov    rbx,rdi
-    0x280e074: call   1e6c140 <GameCore::Cache::Lua::IGame::IGame()@plt>
-    0x280e079: mov    rax,QWORD PTR [rip+0x130d468]        # 3b1b4e8 <vtable for GameCore::Cache::Lua::XP1::IGame+0x62b78>
-    0x280e080: add    rax,0x10
-    0x280e084: mov    QWORD PTR [rbx],rax
-    0x280e087: pop    rbx
-    0x280e088: ret
-    */
-    xp2::unimplemented(0x280e070);
-}
+// Linux XP2 RVA 0x280e070
+IGame::IGame() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

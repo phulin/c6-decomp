@@ -9,11 +9,9 @@ class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::
 public:
     // Linux XP2 RVA 0x2cd6240
     static const char* GetTypeName() { return "PlayerStats"; }
-    // XP2 declaration 0x2cdc5a0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2cdc610
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cdc620
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdc820
@@ -29,7 +27,6 @@ protected:
     // XP2 declaration 0x2cdc970
     static int32_t lGetNumCitiesFollowingReligionWithWonder(lua_State * L);
 public:
-    // XP2 declaration 0x2cdc9b0
     IPlayerStats();
 protected:
     // XP2 declaration 0x2cdc9d0

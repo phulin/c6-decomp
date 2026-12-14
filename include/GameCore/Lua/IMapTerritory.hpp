@@ -9,7 +9,6 @@ class IMapTerritory : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapTe
 public:
     // Linux XP2 RVA 0x2ccef80
     static const char* GetTypeName() { return "Territory"; }
-    // XP2 declaration 0x2ccef90
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ccf220

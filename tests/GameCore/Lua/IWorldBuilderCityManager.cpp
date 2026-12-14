@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderCityManager.hpp"
 
-// XP2 test 0x2d3ecd0 IWorldBuilderCityManager::PushMethods
 // XP2 test 0x2d3ef70 IWorldBuilderCityManager::lGetCity
 // XP2 test 0x2d3f000 IWorldBuilderCityManager::lCreate
 // XP2 test 0x2d3f0d0 IWorldBuilderCityManager::lRemove

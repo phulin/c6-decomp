@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/IUnit.hpp"
 
-// XP2 test 0x27acd90 IUnit::Register
-// XP2 test 0x27ace10 IUnit::PushMethods
 // XP2 test 0x27ada00 IUnit::lGetLocation
 // XP2 test 0x27ada40 IUnit::lGetPlotId
 // XP2 test 0x27adaa0 IUnit::lGetArchaeology
@@ -16,7 +14,6 @@
 // XP2 test 0x27adc60 IUnit::lGetLootName
 // XP2 test 0x27adcd0 IUnit::lGetPursuingSpyName
 // XP2 test 0x27add40 IUnit::lGetAirUnits
-// XP2 test 0x27ade20 IUnit::IUnit
 // XP2 test 0x27ade40 IUnit::lGetX
 // XP2 test 0x27ade50 IUnit::lGetY
 // XP2 test 0x27ade60 IUnit::lGetID

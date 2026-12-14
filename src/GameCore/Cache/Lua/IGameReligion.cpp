@@ -2,146 +2,22 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27960e0
-void IGameReligion::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27960e0: push   r14
-    0x27960e2: push   rbx
-    0x27960e3: push   rax
-    0x27960e4: mov    r14,QWORD PTR [rip+0x1384195]        # 3b1a280 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>::ms_pkInitializer-0xe88d0>
-    0x27960eb: cmp    QWORD PTR [r14],0x0
-    0x27960ef: je     27960f9
-    0x27960f1: add    rsp,0x8
-    0x27960f5: pop    rbx
-    0x27960f6: pop    r14
-    0x27960f8: ret
-    0x27960f9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27960fe: lea    rdx,[rip+0x779357]        # 2f0f45c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x5c>
-    0x2796105: mov    edi,0x8
-    0x279610a: mov    ecx,0x1e
-    0x279610f: mov    r8d,0x33
-    0x2796115: xor    r9d,r9d
-    0x2796118: mov    esi,eax
-    0x279611a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x279611f: mov    rbx,rax
-    0x2796122: mov    QWORD PTR [rbx],0x0
-    0x2796129: mov    rdi,rbx
-    0x279612c: call   1f5d9f0 <GameCore::Cache::Lua::IGameReligion::IGameReligion()@plt>
-    0x2796131: mov    rdi,QWORD PTR [r14]
-    0x2796134: mov    QWORD PTR [r14],rbx
-    0x2796137: test   rdi,rdi
-    0x279613a: je     27960f1
-    0x279613c: add    rsp,0x8
-    0x2796140: pop    rbx
-    0x2796141: pop    r14
-    0x2796143: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27960e0);
+// Linux XP2 RVA 0x27960e0
+void IGameReligion::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameReligion>();
 }
 
-// XP2 pending 0x2796160
-void IGameReligion::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2796160: push   rbp
-    0x2796161: push   rbx
-    0x2796162: push   rax
-    0x2796163: mov    ebp,edx
-    0x2796165: mov    rbx,rsi
-    0x2796168: mov    rsi,QWORD PTR [rip+0x137b029]        # 3b11198 <GameCore::Cache::Lua::IGameReligion::lGetReligions(lua_State*)+0x137ae98>
-    0x279616f: lea    rcx,[rip+0x779340]        # 2f0f4b6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xb6>
-    0x2796176: xor    edx,edx
-    0x2796178: xor    r8d,r8d
-    0x279617b: mov    rdi,rbx
-    0x279617e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2796183: lea    rdx,[rip+0x77932d]        # 2f0f4b7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xb7>
-    0x279618a: mov    rdi,rbx
-    0x279618d: mov    esi,ebp
-    0x279618f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2796194: mov    rsi,QWORD PTR [rip+0x1388905]        # 3b1eaa0 <GameCore::Cache::Lua::IGameReligion::lHasBeenFounded(lua_State*)+0x1388510>
-    0x279619b: lea    rcx,[rip+0x779322]        # 2f0f4c4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xc4>
-    0x27961a2: xor    edx,edx
-    0x27961a4: xor    r8d,r8d
-    0x27961a7: mov    rdi,rbx
-    0x27961aa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27961af: lea    rdx,[rip+0x77930f]        # 2f0f4c5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xc5>
-    0x27961b6: mov    rdi,rbx
-    0x27961b9: mov    esi,ebp
-    0x27961bb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27961c0: mov    rsi,QWORD PTR [rip+0x1379831]        # 3b0f9f8 <GameCore::Cache::Lua::IGameReligion::lHasBeliefEachType(lua_State*)+0x1379458>
-    0x27961c7: lea    rcx,[rip+0x779306]        # 2f0f4d4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xd4>
-    0x27961ce: xor    edx,edx
-    0x27961d0: xor    r8d,r8d
-    0x27961d3: mov    rdi,rbx
-    0x27961d6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27961db: lea    rdx,[rip+0x7792f3]        # 2f0f4d5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xd5>
-    0x27961e2: mov    rdi,rbx
-    0x27961e5: mov    esi,ebp
-    0x27961e7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27961ec: mov    rsi,QWORD PTR [rip+0x138a725]        # 3b20918 <GameCore::Cache::Lua::IGameReligion::lIsInSomePantheon(lua_State*)+0x138a368>
-    0x27961f3: lea    rcx,[rip+0x7792ed]        # 2f0f4e7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xe7>
-    0x27961fa: xor    edx,edx
-    0x27961fc: xor    r8d,r8d
-    0x27961ff: mov    rdi,rbx
-    0x2796202: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2796207: lea    rdx,[rip+0x7792da]        # 2f0f4e8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xe8>
-    0x279620e: mov    rdi,rbx
-    0x2796211: mov    esi,ebp
-    0x2796213: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2796218: mov    rsi,QWORD PTR [rip+0x1372369]        # 3b08588 <GameCore::Cache::Lua::IGameReligion::lIsInSomeReligion(lua_State*)+0x1371fc8>
-    0x279621f: lea    rcx,[rip+0x7792d3]        # 2f0f4f9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xf9>
-    0x2796226: xor    edx,edx
-    0x2796228: xor    r8d,r8d
-    0x279622b: mov    rdi,rbx
-    0x279622e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2796233: lea    rdx,[rip+0x7792c0]        # 2f0f4fa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0xfa>
-    0x279623a: mov    rdi,rbx
-    0x279623d: mov    esi,ebp
-    0x279623f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2796244: mov    rsi,QWORD PTR [rip+0x1376c65]        # 3b0ceb0 <GameCore::Cache::Lua::IGameReligion::lIsNewTypeForReligion(lua_State*)+0x13768e0>
-    0x279624b: lea    rcx,[rip+0x7792b9]        # 2f0f50b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x10b>
-    0x2796252: xor    edx,edx
-    0x2796254: xor    r8d,r8d
-    0x2796257: mov    rdi,rbx
-    0x279625a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279625f: lea    rdx,[rip+0x7792a6]        # 2f0f50c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x10c>
-    0x2796266: mov    rdi,rbx
-    0x2796269: mov    esi,ebp
-    0x279626b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2796270: mov    rsi,QWORD PTR [rip+0x1381c61]        # 3b17ed8 <GameCore::Cache::Lua::IGameReligion::lIsTooManyForReligion(lua_State*)+0x13818f8>
-    0x2796277: lea    rcx,[rip+0x7792a3]        # 2f0f521 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x121>
-    0x279627e: xor    edx,edx
-    0x2796280: xor    r8d,r8d
-    0x2796283: mov    rdi,rbx
-    0x2796286: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279628b: lea    rdx,[rip+0x779290]        # 2f0f522 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x122>
-    0x2796292: mov    rdi,rbx
-    0x2796295: mov    esi,ebp
-    0x2796297: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x279629c: mov    rsi,QWORD PTR [rip+0x137b225]        # 3b114c8 <GameCore::Cache::Lua::IGameReligion::lGetMinimumFaithNextPantheon(lua_State*)+0x137aed8>
-    0x27962a3: lea    rcx,[rip+0x77928d]        # 2f0f537 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x137>
-    0x27962aa: xor    edx,edx
-    0x27962ac: xor    r8d,r8d
-    0x27962af: mov    rdi,rbx
-    0x27962b2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27962b7: lea    rdx,[rip+0x77927a]        # 2f0f538 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>+0x138>
-    0x27962be: mov    rdi,rbx
-    0x27962c1: mov    esi,ebp
-    0x27962c3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27962c8: mov    rsi,QWORD PTR [rip+0x137c911]        # 3b12be0 <GameCore::Cache::Lua::IGameReligion::lGetName(lua_State*)+0x137c710>
-    0x27962cf: lea    rcx,[rip+0x773b4f]        # 2f09e25 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x115>
-    0x27962d6: xor    edx,edx
-    0x27962d8: xor    r8d,r8d
-    0x27962db: mov    rdi,rbx
-    0x27962de: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27962e3: lea    rdx,[rip+0x773b3c]        # 2f09e26 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x116>
-    0x27962ea: mov    rdi,rbx
-    0x27962ed: mov    esi,ebp
-    0x27962ef: add    rsp,0x8
-    0x27962f3: pop    rbx
-    0x27962f4: pop    rbp
-    0x27962f5: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2796160);
+// Linux XP2 RVA 0x2796160
+void IGameReligion::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetReligions", lGetReligions);
+    GameCore::Lua::detail::setMethod(L, t, "HasBeenFounded", lHasBeenFounded);
+    GameCore::Lua::detail::setMethod(L, t, "HasBeliefEachType", lHasBeliefEachType);
+    GameCore::Lua::detail::setMethod(L, t, "IsInSomePantheon", lIsInSomePantheon);
+    GameCore::Lua::detail::setMethod(L, t, "IsInSomeReligion", lIsInSomeReligion);
+    GameCore::Lua::detail::setMethod(L, t, "IsNewTypeForReligion", lIsNewTypeForReligion);
+    GameCore::Lua::detail::setMethod(L, t, "IsTooManyForReligion", lIsTooManyForReligion);
+    GameCore::Lua::detail::setMethod(L, t, "GetMinimumFaithNextPantheon", lGetMinimumFaithNextPantheon);
+    GameCore::Lua::detail::setMethod(L, t, "GetName", lGetName);
 }
 
 // XP2 pending 0x2796300
@@ -321,16 +197,8 @@ int32_t IGameReligion::lGetName(lua_State * L) {
     xp2::unimplemented(0x27964d0);
 }
 
-// XP2 pending 0x2796570
-IGameReligion::IGameReligion() {
-    /* XP2 assembly
-    0x2796570: mov    rax,QWORD PTR [rip+0x137a9b9]        # 3b10f30 <vtable for GameCore::Cache::Lua::IGameReligion+0x5a390>
-    0x2796577: add    rax,0x10
-    0x279657b: mov    QWORD PTR [rdi],rax
-    0x279657e: ret
-    */
-    xp2::unimplemented(0x2796570);
-}
+// Linux XP2 RVA 0x2796570
+IGameReligion::IGameReligion() = default;
 
 // XP2 pending 0x2796590
 int32_t IGameReligion::lHasBeenFounded(lua_State * L) {

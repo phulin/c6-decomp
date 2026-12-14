@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ICityGrowth.hpp"
 
-// XP2 test 0x2ca52b0 ICityGrowth::PushMethods
 // XP2 test 0x2ca5520 ICityGrowth::lGetTurnsUntilGrowth
 // XP2 test 0x2ca5530 ICityGrowth::lGetFoodSurplus
 // XP2 test 0x2ca5540 ICityGrowth::lGetHousing

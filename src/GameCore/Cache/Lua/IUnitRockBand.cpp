@@ -2,88 +2,15 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27b43c0
-void IUnitRockBand::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27b43c0: push   rbp
-    0x27b43c1: push   rbx
-    0x27b43c2: push   rax
-    0x27b43c3: mov    ebp,esi
-    0x27b43c5: mov    rbx,rdi
-    0x27b43c8: mov    rsi,QWORD PTR [rip+0x135e0d1]        # 3b124a0 <GameCore::Cache::Lua::IUnitRockBand::lGetUnit(lua_State*)+0x135dfa0>
-    0x27b43cf: lea    rcx,[rip+0x75f8d6]        # 2f13cac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xac>
-    0x27b43d6: xor    edx,edx
-    0x27b43d8: xor    r8d,r8d
-    0x27b43db: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b43e0: lea    rdx,[rip+0x75f8c6]        # 2f13cad <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xad>
-    0x27b43e7: mov    rdi,rbx
-    0x27b43ea: mov    esi,ebp
-    0x27b43ec: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b43f1: mov    rsi,QWORD PTR [rip+0x1363580]        # 3b17978 <GameCore::Cache::Lua::IUnitRockBand::lGetRockBandLevel(lua_State*)+0x1363258>
-    0x27b43f8: lea    rcx,[rip+0x760110]        # 2f1450f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x4f>
-    0x27b43ff: xor    edx,edx
-    0x27b4401: xor    r8d,r8d
-    0x27b4404: mov    rdi,rbx
-    0x27b4407: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b440c: lea    rdx,[rip+0x7600fd]        # 2f14510 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x50>
-    0x27b4413: mov    rdi,rbx
-    0x27b4416: mov    esi,ebp
-    0x27b4418: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b441d: mov    rsi,QWORD PTR [rip+0x136661c]        # 3b1aa40 <GameCore::Cache::Lua::IUnitRockBand::lIsMaxLevel(lua_State*)+0x1366310>
-    0x27b4424: lea    rcx,[rip+0x7600f6]        # 2f14521 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x61>
-    0x27b442b: xor    edx,edx
-    0x27b442d: xor    r8d,r8d
-    0x27b4430: mov    rdi,rbx
-    0x27b4433: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b4438: lea    rdx,[rip+0x7600e3]        # 2f14522 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x62>
-    0x27b443f: mov    rdi,rbx
-    0x27b4442: mov    esi,ebp
-    0x27b4444: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b4449: mov    rsi,QWORD PTR [rip+0x1369e50]        # 3b1e2a0 <GameCore::Cache::Lua::IUnitRockBand::lIsMaxPromotions(lua_State*)+0x1369b60>
-    0x27b4450: lea    rcx,[rip+0x7600d6]        # 2f1452d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x6d>
-    0x27b4457: xor    edx,edx
-    0x27b4459: xor    r8d,r8d
-    0x27b445c: mov    rdi,rbx
-    0x27b445f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b4464: lea    rdx,[rip+0x7600c3]        # 2f1452e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x6e>
-    0x27b446b: mov    rdi,rbx
-    0x27b446e: mov    esi,ebp
-    0x27b4470: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b4475: mov    rsi,QWORD PTR [rip+0x1367de4]        # 3b1c260 <GameCore::Cache::Lua::IUnitRockBand::lGetAlbumSales(lua_State*)+0x1367b10>
-    0x27b447c: lea    rcx,[rip+0x7600bb]        # 2f1453e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x7e>
-    0x27b4483: xor    edx,edx
-    0x27b4485: xor    r8d,r8d
-    0x27b4488: mov    rdi,rbx
-    0x27b448b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b4490: lea    rdx,[rip+0x7600a8]        # 2f1453f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager>+0x7f>
-    0x27b4497: mov    rdi,rbx
-    0x27b449a: mov    esi,ebp
-    0x27b449c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b44a1: mov    rsi,QWORD PTR [rip+0x1368da8]        # 3b1d250 <GameCore::Cache::Lua::IUnitRockBand::lGetActivationHighlightPlots(lua_State*)+0x1368d20>
-    0x27b44a8: lea    rcx,[rip+0x75f806]        # 2f13cb5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xb5>
-    0x27b44af: xor    edx,edx
-    0x27b44b1: xor    r8d,r8d
-    0x27b44b4: mov    rdi,rbx
-    0x27b44b7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b44bc: lea    rdx,[rip+0x75f7f3]        # 2f13cb6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xb6>
-    0x27b44c3: mov    rdi,rbx
-    0x27b44c6: mov    esi,ebp
-    0x27b44c8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b44cd: mov    rsi,QWORD PTR [rip+0x13604ec]        # 3b149c0 <GameCore::Cache::Lua::IUnitRockBand::lGetAreaHighlightPlots(lua_State*)+0x13603a0>
-    0x27b44d4: lea    rcx,[rip+0x75f7f7]        # 2f13cd2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xd2>
-    0x27b44db: xor    edx,edx
-    0x27b44dd: xor    r8d,r8d
-    0x27b44e0: mov    rdi,rbx
-    0x27b44e3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b44e8: lea    rdx,[rip+0x75f7e4]        # 2f13cd3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xd3>
-    0x27b44ef: mov    rdi,rbx
-    0x27b44f2: mov    esi,ebp
-    0x27b44f4: add    rsp,0x8
-    0x27b44f8: pop    rbx
-    0x27b44f9: pop    rbp
-    0x27b44fa: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27b43c0);
+// Linux XP2 RVA 0x27b43c0
+void IUnitRockBand::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetUnit", lGetUnit);
+    GameCore::Lua::detail::setMethod(L, t, "GetRockBandLevel", lGetRockBandLevel);
+    GameCore::Lua::detail::setMethod(L, t, "IsMaxLevel", lIsMaxLevel);
+    GameCore::Lua::detail::setMethod(L, t, "IsMaxPromotions", lIsMaxPromotions);
+    GameCore::Lua::detail::setMethod(L, t, "GetAlbumSales", lGetAlbumSales);
+    GameCore::Lua::detail::setMethod(L, t, "GetActivationHighlightPlots", lGetActivationHighlightPlots);
+    GameCore::Lua::detail::setMethod(L, t, "GetAreaHighlightPlots", lGetAreaHighlightPlots);
 }
 
 // XP2 pending 0x27b4500

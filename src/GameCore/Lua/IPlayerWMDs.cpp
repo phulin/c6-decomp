@@ -2,48 +2,11 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cdf370
-void IPlayerWMDs::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cdf370: push   rbp
-    0x2cdf371: push   rbx
-    0x2cdf372: push   rax
-    0x2cdf373: mov    ebp,esi
-    0x2cdf375: mov    rbx,rdi
-    0x2cdf378: mov    rsi,QWORD PTR [rip+0xe362d9]        # 3b15658 <GameCore::Lua::IPlayerWMDs::lGetWeaponCount(lua_State*)+0xe36258>
-    0x2cdf37f: lea    rcx,[rip+0x233b0f]        # 2f12e95 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibilityManager, GameCore::Cache::Map::Player::Visibility::Manager>+0xc5>
-    0x2cdf386: xor    edx,edx
-    0x2cdf388: xor    r8d,r8d
-    0x2cdf38b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdf390: lea    rdx,[rip+0x233aff]        # 2f12e96 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibilityManager, GameCore::Cache::Map::Player::Visibility::Manager>+0xc6>
-    0x2cdf397: mov    rdi,rbx
-    0x2cdf39a: mov    esi,ebp
-    0x2cdf39c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdf3a1: mov    rsi,QWORD PTR [rip+0xe32ee8]        # 3b12290 <GameCore::Lua::IPlayerWMDs::lCanDeployWMD(lua_State*)+0xe32e40>
-    0x2cdf3a8: lea    rcx,[rip+0x233af6]        # 2f12ea5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibilityManager, GameCore::Cache::Map::Player::Visibility::Manager>+0xd5>
-    0x2cdf3af: xor    edx,edx
-    0x2cdf3b1: xor    r8d,r8d
-    0x2cdf3b4: mov    rdi,rbx
-    0x2cdf3b7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdf3bc: lea    rdx,[rip+0x233ae3]        # 2f12ea6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibilityManager, GameCore::Cache::Map::Player::Visibility::Manager>+0xd6>
-    0x2cdf3c3: mov    rdi,rbx
-    0x2cdf3c6: mov    esi,ebp
-    0x2cdf3c8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdf3cd: mov    rsi,QWORD PTR [rip+0xe2e9ec]        # 3b0ddc0 <GameCore::Lua::IPlayerWMDs::lChangeWeaponCount(lua_State*)+0xe2e910>
-    0x2cdf3d4: lea    rcx,[rip+0x2a3672]        # 2f82a4d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x14d>
-    0x2cdf3db: xor    edx,edx
-    0x2cdf3dd: xor    r8d,r8d
-    0x2cdf3e0: mov    rdi,rbx
-    0x2cdf3e3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdf3e8: lea    rdx,[rip+0x2a365f]        # 2f82a4e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x14e>
-    0x2cdf3ef: mov    rdi,rbx
-    0x2cdf3f2: mov    esi,ebp
-    0x2cdf3f4: add    rsp,0x8
-    0x2cdf3f8: pop    rbx
-    0x2cdf3f9: pop    rbp
-    0x2cdf3fa: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cdf370);
+// Linux XP2 RVA 0x2cdf370
+void IPlayerWMDs::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetWeaponCount", lGetWeaponCount);
+    GameCore::Lua::detail::setMethod(L, t, "CanDeployWMD", lCanDeployWMD);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeWeaponCount", lChangeWeaponCount);
 }
 
 // XP2 pending 0x2cdf400

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IDealManager.hpp"
 
-// XP2 test 0x2780050 IDealManager::Register
 // XP2 test 0x27800c0 IDealManager::GetInstance
-// XP2 test 0x27800d0 IDealManager::RegisterMembers
 // XP2 test 0x27801c0 IDealManager::lGetWorkingDeal
 // XP2 test 0x27801d0 IDealManager::lEditWorkingDeal
 // XP2 test 0x27801e0 IDealManager::lClearWorkingDeal
@@ -13,4 +11,3 @@
 // XP2 test 0x2780230 IDealManager::lGetPossibleDealItems
 // XP2 test 0x2780240 IDealManager::lViewPendingDeal
 // XP2 test 0x2780280 IDealManager::lGetPlayerDeals
-// XP2 test 0x2780290 IDealManager::IDealManager

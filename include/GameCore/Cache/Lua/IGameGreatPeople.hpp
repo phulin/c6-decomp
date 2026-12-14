@@ -9,11 +9,9 @@ class IGameGreatPeople : public GameCore::Lua::ScopedVirtualInstance<GameCore::C
 public:
     // Linux XP2 RVA 0x278b1f0
     static const char* GetTypeName() { return "CacheGameGreatPeople"; }
-    // XP2 declaration 0x278efd0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x278f040
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x278f050
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278f220
@@ -28,7 +26,6 @@ protected:
     // DWARF: static int32 lTimelineHelper(lua_State * L, const GameCore::Cache::Game::GreatPeople::TimelineVector & timeline);
     static int32_t lTimelineHelper(lua_State * L, const xp2::Type<"GameCore::Cache::Game::GreatPeople::TimelineVector"> & timeline);
 public:
-    // XP2 declaration 0x278f700
     IGameGreatPeople();
 protected:
     // XP2 declaration 0x278f720

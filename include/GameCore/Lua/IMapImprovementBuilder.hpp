@@ -9,7 +9,6 @@ class IMapImprovementBuilder : public GameCore::Lua::StaticInstance<GameCore::Lu
 public:
     // XP2 declaration 0x2cc6a00
     static GameCore::Map::Improvement::Builder * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cc6a10
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc6a60

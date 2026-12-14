@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Lua/IWorldCongress.hpp"
 
-// XP2 test 0x27b60c0 IWorldCongress::PushMethods
 // XP2 test 0x27b6260 IWorldCongress::lGetResolutions
 // XP2 test 0x27b6e20 IWorldCongress::lGetVotesandFavorCost
 // XP2 test 0x27b6fa0 IWorldCongress::lGetMeetingStatus

@@ -2,128 +2,19 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cbd350
-void IGameGreatPeople::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cbd350: push   rbp
-    0x2cbd351: push   rbx
-    0x2cbd352: push   rax
-    0x2cbd353: mov    ebp,esi
-    0x2cbd355: mov    rbx,rdi
-    0x2cbd358: mov    rsi,QWORD PTR [rip+0xe4e211]        # 3b0b570 <GameCore::Lua::IGameGreatPeople::lIsClassAvailable(lua_State*)+0xe4dce0>
-    0x2cbd35f: lea    rcx,[rip+0x2c2ca8]        # 2f8000e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x3e>
-    0x2cbd366: xor    edx,edx
-    0x2cbd368: xor    r8d,r8d
-    0x2cbd36b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd370: lea    rdx,[rip+0x2c2c98]        # 2f8000f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x3f>
-    0x2cbd377: mov    rdi,rbx
-    0x2cbd37a: mov    esi,ebp
-    0x2cbd37c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd381: mov    rsi,QWORD PTR [rip+0xe5d368]        # 3b1a6f0 <GameCore::Lua::IGameGreatPeople::lGetRecruitCost(lua_State*)+0xe5ce50>
-    0x2cbd388: lea    rcx,[rip+0x2511ea]        # 2f0e579 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xb9>
-    0x2cbd38f: xor    edx,edx
-    0x2cbd391: xor    r8d,r8d
-    0x2cbd394: mov    rdi,rbx
-    0x2cbd397: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd39c: lea    rdx,[rip+0x2511d7]        # 2f0e57a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xba>
-    0x2cbd3a3: mov    rdi,rbx
-    0x2cbd3a6: mov    esi,ebp
-    0x2cbd3a8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd3ad: mov    rsi,QWORD PTR [rip+0xe4ee64]        # 3b0c218 <GameCore::Lua::IGameGreatPeople::lCanRecruitPerson(lua_State*)+0xe4e968>
-    0x2cbd3b4: lea    rcx,[rip+0x2511ce]        # 2f0e589 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xc9>
-    0x2cbd3bb: xor    edx,edx
-    0x2cbd3bd: xor    r8d,r8d
-    0x2cbd3c0: mov    rdi,rbx
-    0x2cbd3c3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd3c8: lea    rdx,[rip+0x2511bb]        # 2f0e58a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xca>
-    0x2cbd3cf: mov    rdi,rbx
-    0x2cbd3d2: mov    esi,ebp
-    0x2cbd3d4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd3d9: mov    rsi,QWORD PTR [rip+0xe4f9f0]        # 3b0cdd0 <GameCore::Lua::IGameGreatPeople::lGetRejectCost(lua_State*)+0xe4f510>
-    0x2cbd3e0: lea    rcx,[rip+0x2511b4]        # 2f0e59b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xdb>
-    0x2cbd3e7: xor    edx,edx
-    0x2cbd3e9: xor    r8d,r8d
-    0x2cbd3ec: mov    rdi,rbx
-    0x2cbd3ef: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd3f4: lea    rdx,[rip+0x2511a1]        # 2f0e59c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xdc>
-    0x2cbd3fb: mov    rdi,rbx
-    0x2cbd3fe: mov    esi,ebp
-    0x2cbd400: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd405: mov    rsi,QWORD PTR [rip+0xe5cf14]        # 3b1a320 <GameCore::Lua::IGameGreatPeople::lCanRejectPerson(lua_State*)+0xe5ca50>
-    0x2cbd40c: lea    rcx,[rip+0x251197]        # 2f0e5aa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xea>
-    0x2cbd413: xor    edx,edx
-    0x2cbd415: xor    r8d,r8d
-    0x2cbd418: mov    rdi,rbx
-    0x2cbd41b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd420: lea    rdx,[rip+0x251184]        # 2f0e5ab <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xeb>
-    0x2cbd427: mov    rdi,rbx
-    0x2cbd42a: mov    esi,ebp
-    0x2cbd42c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd431: mov    rsi,QWORD PTR [rip+0xe4ed30]        # 3b0c168 <GameCore::Lua::IGameGreatPeople::lGetPatronizeCost(lua_State*)+0xe4e888>
-    0x2cbd438: lea    rcx,[rip+0x25117c]        # 2f0e5bb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xfb>
-    0x2cbd43f: xor    edx,edx
-    0x2cbd441: xor    r8d,r8d
-    0x2cbd444: mov    rdi,rbx
-    0x2cbd447: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd44c: lea    rdx,[rip+0x251169]        # 2f0e5bc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0xfc>
-    0x2cbd453: mov    rdi,rbx
-    0x2cbd456: mov    esi,ebp
-    0x2cbd458: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd45d: mov    rsi,QWORD PTR [rip+0xe4bb1c]        # 3b08f80 <GameCore::Lua::IGameGreatPeople::lCanPatronizePerson(lua_State*)+0xe4b690>
-    0x2cbd464: lea    rcx,[rip+0x251162]        # 2f0e5cd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0x10d>
-    0x2cbd46b: xor    edx,edx
-    0x2cbd46d: xor    r8d,r8d
-    0x2cbd470: mov    rdi,rbx
-    0x2cbd473: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd478: lea    rdx,[rip+0x25114f]        # 2f0e5ce <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0x10e>
-    0x2cbd47f: mov    rdi,rbx
-    0x2cbd482: mov    esi,ebp
-    0x2cbd484: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd489: mov    rsi,QWORD PTR [rip+0xe63bc8]        # 3b21058 <GameCore::Lua::IGameGreatPeople::lGetTimeline(lua_State*)+0xe63b18>
-    0x2cbd490: lea    rcx,[rip+0x25117e]        # 2f0e615 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0x155>
-    0x2cbd497: xor    edx,edx
-    0x2cbd499: xor    r8d,r8d
-    0x2cbd49c: mov    rdi,rbx
-    0x2cbd49f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd4a4: lea    rdx,[rip+0x25116b]        # 2f0e616 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGossipManager, GameCore::Cache::Game::Gossip::Manager>+0x156>
-    0x2cbd4ab: mov    rdi,rbx
-    0x2cbd4ae: mov    esi,ebp
-    0x2cbd4b0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd4b5: mov    rsi,QWORD PTR [rip+0xe50bd4]        # 3b0e090 <GameCore::Lua::IGameGreatPeople::lRecruitPerson(lua_State*)+0xe50a00>
-    0x2cbd4bc: lea    rcx,[rip+0x2c2b5d]        # 2f80020 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x50>
-    0x2cbd4c3: xor    edx,edx
-    0x2cbd4c5: xor    r8d,r8d
-    0x2cbd4c8: mov    rdi,rbx
-    0x2cbd4cb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd4d0: lea    rdx,[rip+0x2c2b4a]        # 2f80021 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x51>
-    0x2cbd4d7: mov    rdi,rbx
-    0x2cbd4da: mov    esi,ebp
-    0x2cbd4dc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd4e1: mov    rsi,QWORD PTR [rip+0xe4ef90]        # 3b0c478 <GameCore::Lua::IGameGreatPeople::lCreatePerson(lua_State*)+0xe4ed98>
-    0x2cbd4e8: lea    rcx,[rip+0x2c2b40]        # 2f8002f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x5f>
-    0x2cbd4ef: xor    edx,edx
-    0x2cbd4f1: xor    r8d,r8d
-    0x2cbd4f4: mov    rdi,rbx
-    0x2cbd4f7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd4fc: lea    rdx,[rip+0x2c2b2d]        # 2f80030 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x60>
-    0x2cbd503: mov    rdi,rbx
-    0x2cbd506: mov    esi,ebp
-    0x2cbd508: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cbd50d: mov    rsi,QWORD PTR [rip+0xe58c1c]        # 3b16130 <GameCore::Lua::IGameGreatPeople::lGrantPerson(lua_State*)+0xe589c0>
-    0x2cbd514: lea    rcx,[rip+0x2c2b22]        # 2f8003d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x6d>
-    0x2cbd51b: xor    edx,edx
-    0x2cbd51d: xor    r8d,r8d
-    0x2cbd520: mov    rdi,rbx
-    0x2cbd523: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cbd528: lea    rdx,[rip+0x2c2b0f]        # 2f8003e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>+0x6e>
-    0x2cbd52f: mov    rdi,rbx
-    0x2cbd532: mov    esi,ebp
-    0x2cbd534: add    rsp,0x8
-    0x2cbd538: pop    rbx
-    0x2cbd539: pop    rbp
-    0x2cbd53a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cbd350);
+// Linux XP2 RVA 0x2cbd350
+void IGameGreatPeople::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsClassAvailable", lIsClassAvailable);
+    GameCore::Lua::detail::setMethod(L, t, "GetRecruitCost", lGetRecruitCost);
+    GameCore::Lua::detail::setMethod(L, t, "CanRecruitPerson", lCanRecruitPerson);
+    GameCore::Lua::detail::setMethod(L, t, "GetRejectCost", lGetRejectCost);
+    GameCore::Lua::detail::setMethod(L, t, "CanRejectPerson", lCanRejectPerson);
+    GameCore::Lua::detail::setMethod(L, t, "GetPatronizeCost", lGetPatronizeCost);
+    GameCore::Lua::detail::setMethod(L, t, "CanPatronizePerson", lCanPatronizePerson);
+    GameCore::Lua::detail::setMethod(L, t, "GetTimeline", lGetTimeline);
+    GameCore::Lua::detail::setMethod(L, t, "RecruitPerson", lRecruitPerson);
+    GameCore::Lua::detail::setMethod(L, t, "CreatePerson", lCreatePerson);
+    GameCore::Lua::detail::setMethod(L, t, "GrantPerson", lGrantPerson);
 }
 
 // XP2 pending 0x2cbd540

@@ -2,48 +2,11 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cd9b20
-void IPlayerEras::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cd9b20: push   rbp
-    0x2cd9b21: push   rbx
-    0x2cd9b22: push   rax
-    0x2cd9b23: mov    ebp,esi
-    0x2cd9b25: mov    rbx,rdi
-    0x2cd9b28: mov    rsi,QWORD PTR [rip+0xe32249]        # 3b0bd78 <GameCore::Lua::IPlayerEras::lGetEra(lua_State*)+0xe32138>
-    0x2cd9b2f: lea    rcx,[rip+0x236564]        # 2f1009a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0xda>
-    0x2cd9b36: xor    edx,edx
-    0x2cd9b38: xor    r8d,r8d
-    0x2cd9b3b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cd9b40: lea    rdx,[rip+0x236554]        # 2f1009b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>+0xdb>
-    0x2cd9b47: mov    rdi,rbx
-    0x2cd9b4a: mov    esi,ebp
-    0x2cd9b4c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cd9b51: mov    rsi,QWORD PTR [rip+0xe34f38]        # 3b0ea90 <GameCore::Lua::IPlayerEras::lSetEra(lua_State*)+0xe34ee0>
-    0x2cd9b58: lea    rcx,[rip+0x2a856e]        # 2f820cd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts>+0x4d>
-    0x2cd9b5f: xor    edx,edx
-    0x2cd9b61: xor    r8d,r8d
-    0x2cd9b64: mov    rdi,rbx
-    0x2cd9b67: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cd9b6c: lea    rdx,[rip+0x2a855b]        # 2f820ce <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts>+0x4e>
-    0x2cd9b73: mov    rdi,rbx
-    0x2cd9b76: mov    esi,ebp
-    0x2cd9b78: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cd9b7d: mov    rsi,QWORD PTR [rip+0xe416e4]        # 3b1b268 <GameCore::Lua::IPlayerEras::lSetStartingEra(lua_State*)+0xe41678>
-    0x2cd9b84: lea    rcx,[rip+0x2a854a]        # 2f820d5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts>+0x55>
-    0x2cd9b8b: xor    edx,edx
-    0x2cd9b8d: xor    r8d,r8d
-    0x2cd9b90: mov    rdi,rbx
-    0x2cd9b93: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cd9b98: lea    rdx,[rip+0x2a8537]        # 2f820d6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerDistricts, GameCore::Player::Districts>+0x56>
-    0x2cd9b9f: mov    rdi,rbx
-    0x2cd9ba2: mov    esi,ebp
-    0x2cd9ba4: add    rsp,0x8
-    0x2cd9ba8: pop    rbx
-    0x2cd9ba9: pop    rbp
-    0x2cd9baa: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cd9b20);
+// Linux XP2 RVA 0x2cd9b20
+void IPlayerEras::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetEra", lGetEra);
+    GameCore::Lua::detail::setMethod(L, t, "SetEra", lSetEra);
+    GameCore::Lua::detail::setMethod(L, t, "SetStartingEra", lSetStartingEra);
 }
 
 // XP2 pending 0x2cd9bb0

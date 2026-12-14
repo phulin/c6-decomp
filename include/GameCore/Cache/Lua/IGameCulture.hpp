@@ -9,7 +9,6 @@ class IGameCulture : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::
 public:
     // Linux XP2 RVA 0x278b360
     static const char* GetTypeName() { return "CacheGameCulture"; }
-    // XP2 declaration 0x278b370
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278b3b0

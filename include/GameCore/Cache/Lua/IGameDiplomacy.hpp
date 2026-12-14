@@ -9,11 +9,9 @@ class IGameDiplomacy : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cac
 public:
     // Linux XP2 RVA 0x278b260
     static const char* GetTypeName() { return "CacheGameDiplomacy"; }
-    // XP2 declaration 0x278b9f0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x278ba60
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x278ba70
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278bae0
@@ -21,7 +19,6 @@ protected:
     // XP2 declaration 0x278bb10
     static int32_t lGetDenounceTimeLimit(lua_State * L);
 public:
-    // XP2 declaration 0x278bb40
     IGameDiplomacy();
 };
 

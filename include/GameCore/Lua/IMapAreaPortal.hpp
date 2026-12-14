@@ -9,7 +9,6 @@ namespace GameCore::Lua {
 
 class IMapAreaPortal : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapAreaPortal, GameCore::Map::Route::Portal::AreaInstance> {
 public:
-    // XP2 declaration 0x2cca7d0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cca8d0

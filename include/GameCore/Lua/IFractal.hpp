@@ -7,10 +7,8 @@ namespace GameCore::Lua {
 
 class IFractal {
 public:
-    // XP2 declaration 0x2cb1cd0
     static void Register(lua_State * L);
 protected:
-    // XP2 declaration 0x2cb1ce0
     static int pRegister(lua_State * L);
     // XP2 declaration 0x2cb1da0
     static int32_t lCreate(lua_State * L);

@@ -9,7 +9,6 @@ class IMapStartPositioner : public GameCore::Lua::StaticInstance<GameCore::Lua::
 public:
     // XP2 declaration 0x2ccca40
     static GameCore::Map::StartPositioner * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ccca50
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cccb70

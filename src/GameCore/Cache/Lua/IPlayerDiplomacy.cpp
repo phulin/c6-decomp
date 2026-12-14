@@ -2,446 +2,52 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27a1c30
-void IPlayerDiplomacy::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27a1c30: push   r14
-    0x27a1c32: push   rbx
-    0x27a1c33: push   rax
-    0x27a1c34: mov    r14,QWORD PTR [rip+0x137f275]        # 3b20eb0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerDiplomacy, GameCore::Cache::Player::Diplomacy>::ms_pkInitializer-0xe1d60>
-    0x27a1c3b: cmp    QWORD PTR [r14],0x0
-    0x27a1c3f: je     27a1c49
-    0x27a1c41: add    rsp,0x8
-    0x27a1c45: pop    rbx
-    0x27a1c46: pop    r14
-    0x27a1c48: ret
-    0x27a1c49: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27a1c4e: lea    rdx,[rip+0x76ef6e]        # 2f10bc3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x53>
-    0x27a1c55: mov    edi,0x8
-    0x27a1c5a: mov    ecx,0x26
-    0x27a1c5f: mov    r8d,0x33
-    0x27a1c65: xor    r9d,r9d
-    0x27a1c68: mov    esi,eax
-    0x27a1c6a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27a1c6f: mov    rbx,rax
-    0x27a1c72: mov    QWORD PTR [rbx],0x0
-    0x27a1c79: mov    rdi,rbx
-    0x27a1c7c: call   1eea7e0 <GameCore::Cache::Lua::IPlayerDiplomacy::IPlayerDiplomacy()@plt>
-    0x27a1c81: mov    rdi,QWORD PTR [r14]
-    0x27a1c84: mov    QWORD PTR [r14],rbx
-    0x27a1c87: test   rdi,rdi
-    0x27a1c8a: je     27a1c41
-    0x27a1c8c: add    rsp,0x8
-    0x27a1c90: pop    rbx
-    0x27a1c91: pop    r14
-    0x27a1c93: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27a1c30);
+// Linux XP2 RVA 0x27a1c30
+void IPlayerDiplomacy::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerDiplomacy>();
 }
 
-// XP2 pending 0x27a1cb0
-void IPlayerDiplomacy::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27a1cb0: push   rbp
-    0x27a1cb1: push   rbx
-    0x27a1cb2: push   rax
-    0x27a1cb3: mov    ebp,edx
-    0x27a1cb5: mov    rbx,rsi
-    0x27a1cb8: mov    rsi,QWORD PTR [rip+0x1371221]        # 3b12ee0 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsAtWarWithHumans(lua_State*)+0x13700d0>
-    0x27a1cbf: lea    rcx,[rip+0x76ef5a]        # 2f10c20 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xb0>
-    0x27a1cc6: xor    edx,edx
-    0x27a1cc8: xor    r8d,r8d
-    0x27a1ccb: mov    rdi,rbx
-    0x27a1cce: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1cd3: lea    rdx,[rip+0x76ef47]        # 2f10c21 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xb1>
-    0x27a1cda: mov    rdi,rbx
-    0x27a1cdd: mov    esi,ebp
-    0x27a1cdf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1ce4: mov    rsi,QWORD PTR [rip+0x13640f5]        # 3b05de0 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsAtWarWith(lua_State*)+0x1362fc0>
-    0x27a1ceb: lea    rcx,[rip+0x76ef41]        # 2f10c33 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xc3>
-    0x27a1cf2: xor    edx,edx
-    0x27a1cf4: xor    r8d,r8d
-    0x27a1cf7: mov    rdi,rbx
-    0x27a1cfa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1cff: lea    rdx,[rip+0x76ef2e]        # 2f10c34 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xc4>
-    0x27a1d06: mov    rdi,rbx
-    0x27a1d09: mov    esi,ebp
-    0x27a1d0b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1d10: mov    rsi,QWORD PTR [rip+0x1379049]        # 3b1ad60 <GameCore::Cache::Lua::IPlayerDiplomacy::lCanDeclareWarOn(lua_State*)+0x1377f30>
-    0x27a1d17: lea    rcx,[rip+0x76ef22]        # 2f10c40 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xd0>
-    0x27a1d1e: xor    edx,edx
-    0x27a1d20: xor    r8d,r8d
-    0x27a1d23: mov    rdi,rbx
-    0x27a1d26: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1d2b: lea    rdx,[rip+0x76ef0f]        # 2f10c41 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xd1>
-    0x27a1d32: mov    rdi,rbx
-    0x27a1d35: mov    esi,ebp
-    0x27a1d37: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1d3c: mov    rsi,QWORD PTR [rip+0x1379b05]        # 3b1b848 <GameCore::Cache::Lua::IPlayerDiplomacy::lCanLiberateCityTo(lua_State*)+0x1378a08>
-    0x27a1d43: lea    rcx,[rip+0x76ef07]        # 2f10c51 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xe1>
-    0x27a1d4a: xor    edx,edx
-    0x27a1d4c: xor    r8d,r8d
-    0x27a1d4f: mov    rdi,rbx
-    0x27a1d52: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1d57: lea    rdx,[rip+0x76eef4]        # 2f10c52 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xe2>
-    0x27a1d5e: mov    rdi,rbx
-    0x27a1d61: mov    esi,ebp
-    0x27a1d63: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1d68: mov    rsi,QWORD PTR [rip+0x136e841]        # 3b105b0 <GameCore::Cache::Lua::IPlayerDiplomacy::lCanMakePeaceWith(lua_State*)+0x136d760>
-    0x27a1d6f: lea    rcx,[rip+0x76eeee]        # 2f10c64 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xf4>
-    0x27a1d76: xor    edx,edx
-    0x27a1d78: xor    r8d,r8d
-    0x27a1d7b: mov    rdi,rbx
-    0x27a1d7e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1d83: lea    rdx,[rip+0x76eedb]        # 2f10c65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0xf5>
-    0x27a1d8a: mov    rdi,rbx
-    0x27a1d8d: mov    esi,ebp
-    0x27a1d8f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1d94: mov    rsi,QWORD PTR [rip+0x1366365]        # 3b08100 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetAtWarChangeTurn(lua_State*)+0x13652a0>
-    0x27a1d9b: lea    rcx,[rip+0x76eed4]        # 2f10c76 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x106>
-    0x27a1da2: xor    edx,edx
-    0x27a1da4: xor    r8d,r8d
-    0x27a1da7: mov    rdi,rbx
-    0x27a1daa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1daf: lea    rdx,[rip+0x76eec1]        # 2f10c77 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x107>
-    0x27a1db6: mov    rdi,rbx
-    0x27a1db9: mov    esi,ebp
-    0x27a1dbb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1dc0: mov    rsi,QWORD PTR [rip+0x1372689]        # 3b14450 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetDenounceTurn(lua_State*)+0x13715e0>
-    0x27a1dc7: lea    rcx,[rip+0x76eebc]        # 2f10c8a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x11a>
-    0x27a1dce: xor    edx,edx
-    0x27a1dd0: xor    r8d,r8d
-    0x27a1dd3: mov    rdi,rbx
-    0x27a1dd6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1ddb: lea    rdx,[rip+0x76eea9]        # 2f10c8b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x11b>
-    0x27a1de2: mov    rdi,rbx
-    0x27a1de5: mov    esi,ebp
-    0x27a1de7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1dec: mov    rsi,QWORD PTR [rip+0x1367375]        # 3b09168 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetDeclaredFriendshipTurn(lua_State*)+0x13662e8>
-    0x27a1df3: lea    rcx,[rip+0x76eea1]        # 2f10c9b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x12b>
-    0x27a1dfa: xor    edx,edx
-    0x27a1dfc: xor    r8d,r8d
-    0x27a1dff: mov    rdi,rbx
-    0x27a1e02: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1e07: lea    rdx,[rip+0x76ee8e]        # 2f10c9c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x12c>
-    0x27a1e0e: mov    rdi,rbx
-    0x27a1e11: mov    esi,ebp
-    0x27a1e13: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1e18: mov    rsi,QWORD PTR [rip+0x136cdc9]        # 3b0ebe8 <GameCore::Cache::Lua::IPlayerDiplomacy::lHasMet(lua_State*)+0x136bd58>
-    0x27a1e1f: lea    rcx,[rip+0x76ee90]        # 2f10cb6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x146>
-    0x27a1e26: xor    edx,edx
-    0x27a1e28: xor    r8d,r8d
-    0x27a1e2b: mov    rdi,rbx
-    0x27a1e2e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1e33: lea    rdx,[rip+0x76ee7d]        # 2f10cb7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x147>
-    0x27a1e3a: mov    rdi,rbx
-    0x27a1e3d: mov    esi,ebp
-    0x27a1e3f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1e44: mov    rsi,QWORD PTR [rip+0x136d34d]        # 3b0f198 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetMetTurn(lua_State*)+0x136c2f8>
-    0x27a1e4b: lea    rcx,[rip+0x76ee6c]        # 2f10cbe <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x14e>
-    0x27a1e52: xor    edx,edx
-    0x27a1e54: xor    r8d,r8d
-    0x27a1e57: mov    rdi,rbx
-    0x27a1e5a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1e5f: lea    rdx,[rip+0x76ee59]        # 2f10cbf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x14f>
-    0x27a1e66: mov    rdi,rbx
-    0x27a1e69: mov    esi,ebp
-    0x27a1e6b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1e70: mov    rsi,QWORD PTR [rip+0x137af81]        # 3b1cdf8 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNumPlayersMet(lua_State*)+0x1379f48>
-    0x27a1e77: lea    rcx,[rip+0x76ee4c]        # 2f10cca <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x15a>
-    0x27a1e7e: xor    edx,edx
-    0x27a1e80: xor    r8d,r8d
-    0x27a1e83: mov    rdi,rbx
-    0x27a1e86: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1e8b: lea    rdx,[rip+0x76ee39]        # 2f10ccb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x15b>
-    0x27a1e92: mov    rdi,rbx
-    0x27a1e95: mov    esi,ebp
-    0x27a1e97: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1e9c: mov    rsi,QWORD PTR [rip+0x1376d95]        # 3b18c38 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetPlayersMet(lua_State*)+0x13768b8>
-    0x27a1ea3: lea    rcx,[rip+0x76ee32]        # 2f10cdc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x16c>
-    0x27a1eaa: xor    edx,edx
-    0x27a1eac: xor    r8d,r8d
-    0x27a1eaf: mov    rdi,rbx
-    0x27a1eb2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1eb7: lea    rdx,[rip+0x76ee1f]        # 2f10cdd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x16d>
-    0x27a1ebe: mov    rdi,rbx
-    0x27a1ec1: mov    esi,ebp
-    0x27a1ec3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1ec8: mov    rsi,QWORD PTR [rip+0x137c2d9]        # 3b1e1a8 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetPlayersMetIDs(lua_State*)+0x137bd68>
-    0x27a1ecf: lea    rcx,[rip+0x76ee15]        # 2f10ceb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x17b>
-    0x27a1ed6: xor    edx,edx
-    0x27a1ed8: xor    r8d,r8d
-    0x27a1edb: mov    rdi,rbx
-    0x27a1ede: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1ee3: lea    rdx,[rip+0x76ee02]        # 2f10cec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x17c>
-    0x27a1eea: mov    rdi,rbx
-    0x27a1eed: mov    esi,ebp
-    0x27a1eef: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1ef4: mov    rsi,QWORD PTR [rip+0x136d205]        # 3b0f100 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetVisibilityOn(lua_State*)+0x136c240>
-    0x27a1efb: lea    rcx,[rip+0x76edfb]        # 2f10cfd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x18d>
-    0x27a1f02: xor    edx,edx
-    0x27a1f04: xor    r8d,r8d
-    0x27a1f07: mov    rdi,rbx
-    0x27a1f0a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1f0f: lea    rdx,[rip+0x76ede8]        # 2f10cfe <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x18e>
-    0x27a1f16: mov    rdi,rbx
-    0x27a1f19: mov    esi,ebp
-    0x27a1f1b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1f20: mov    rsi,QWORD PTR [rip+0x1376b59]        # 3b18a80 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsVisibilitySourceActive(lua_State*)+0x1375bb0>
-    0x27a1f27: lea    rcx,[rip+0x76ede0]        # 2f10d0e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x19e>
-    0x27a1f2e: xor    edx,edx
-    0x27a1f30: xor    r8d,r8d
-    0x27a1f33: mov    rdi,rbx
-    0x27a1f36: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1f3b: lea    rdx,[rip+0x76edcd]        # 2f10d0f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x19f>
-    0x27a1f42: mov    rdi,rbx
-    0x27a1f45: mov    esi,ebp
-    0x27a1f47: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1f4c: mov    rsi,QWORD PTR [rip+0x136ac4d]        # 3b0cba0 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsDiplomaticActionValid(lua_State*)+0x136a6a0>
-    0x27a1f53: lea    rcx,[rip+0x76edce]        # 2f10d28 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1b8>
-    0x27a1f5a: xor    edx,edx
-    0x27a1f5c: xor    r8d,r8d
-    0x27a1f5f: mov    rdi,rbx
-    0x27a1f62: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1f67: lea    rdx,[rip+0x76edbb]        # 2f10d29 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1b9>
-    0x27a1f6e: mov    rdi,rbx
-    0x27a1f71: mov    esi,ebp
-    0x27a1f73: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1f78: mov    rsi,QWORD PTR [rip+0x137ddd9]        # 3b1fd58 <GameCore::Cache::Lua::IPlayerDiplomacy::lHasDelegationAt(lua_State*)+0x137ce78>
-    0x27a1f7f: lea    rcx,[rip+0x76edbb]        # 2f10d41 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1d1>
-    0x27a1f86: xor    edx,edx
-    0x27a1f88: xor    r8d,r8d
-    0x27a1f8b: mov    rdi,rbx
-    0x27a1f8e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1f93: lea    rdx,[rip+0x76eda8]        # 2f10d42 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1d2>
-    0x27a1f9a: mov    rdi,rbx
-    0x27a1f9d: mov    esi,ebp
-    0x27a1f9f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1fa4: mov    rsi,QWORD PTR [rip+0x136c685]        # 3b0e630 <GameCore::Cache::Lua::IPlayerDiplomacy::lHasEmbassyAt(lua_State*)+0x136b740>
-    0x27a1fab: lea    rcx,[rip+0x76eda0]        # 2f10d52 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1e2>
-    0x27a1fb2: xor    edx,edx
-    0x27a1fb4: xor    r8d,r8d
-    0x27a1fb7: mov    rdi,rbx
-    0x27a1fba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1fbf: lea    rdx,[rip+0x76ed8d]        # 2f10d53 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1e3>
-    0x27a1fc6: mov    rdi,rbx
-    0x27a1fc9: mov    esi,ebp
-    0x27a1fcb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1fd0: mov    rsi,QWORD PTR [rip+0x1374ae1]        # 3b16ab8 <GameCore::Cache::Lua::IPlayerDiplomacy::lHasDefensivePact(lua_State*)+0x1373bb8>
-    0x27a1fd7: lea    rcx,[rip+0x76ed82]        # 2f10d60 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1f0>
-    0x27a1fde: xor    edx,edx
-    0x27a1fe0: xor    r8d,r8d
-    0x27a1fe3: mov    rdi,rbx
-    0x27a1fe6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a1feb: lea    rdx,[rip+0x76ed6f]        # 2f10d61 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x1f1>
-    0x27a1ff2: mov    rdi,rbx
-    0x27a1ff5: mov    esi,ebp
-    0x27a1ff7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a1ffc: mov    rsi,QWORD PTR [rip+0x136a8a5]        # 3b0c8a8 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsFightingJointWarAgainst(lua_State*)+0x1369998>
-    0x27a2003: lea    rcx,[rip+0x76ed68]        # 2f10d72 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x202>
-    0x27a200a: xor    edx,edx
-    0x27a200c: xor    r8d,r8d
-    0x27a200f: mov    rdi,rbx
-    0x27a2012: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2017: lea    rdx,[rip+0x76ed55]        # 2f10d73 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x203>
-    0x27a201e: mov    rdi,rbx
-    0x27a2021: mov    esi,ebp
-    0x27a2023: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2028: mov    rsi,QWORD PTR [rip+0x137bfd1]        # 3b1e000 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsFightingAnyJointWarWith(lua_State*)+0x137b0e0>
-    0x27a202f: lea    rcx,[rip+0x76ed57]        # 2f10d8d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x21d>
-    0x27a2036: xor    edx,edx
-    0x27a2038: xor    r8d,r8d
-    0x27a203b: mov    rdi,rbx
-    0x27a203e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2043: lea    rdx,[rip+0x76ed44]        # 2f10d8e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x21e>
-    0x27a204a: mov    rdi,rbx
-    0x27a204d: mov    esi,ebp
-    0x27a204f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2054: mov    rsi,QWORD PTR [rip+0x13697dd]        # 3b0b838 <GameCore::Cache::Lua::IPlayerDiplomacy::lHasOpenBordersFrom(lua_State*)+0x1368908>
-    0x27a205b: lea    rcx,[rip+0x76ed46]        # 2f10da8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x238>
-    0x27a2062: xor    edx,edx
-    0x27a2064: xor    r8d,r8d
-    0x27a2067: mov    rdi,rbx
-    0x27a206a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a206f: lea    rdx,[rip+0x76ed33]        # 2f10da9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x239>
-    0x27a2076: mov    rdi,rbx
-    0x27a2079: mov    esi,ebp
-    0x27a207b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2080: mov    rsi,QWORD PTR [rip+0x13797b1]        # 3b1b838 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNextEscapingSpyID(lua_State*)+0x13788f8>
-    0x27a2087: lea    rcx,[rip+0x76ed2e]        # 2f10dbc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x24c>
-    0x27a208e: xor    edx,edx
-    0x27a2090: xor    r8d,r8d
-    0x27a2093: mov    rdi,rbx
-    0x27a2096: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a209b: lea    rdx,[rip+0x76ed1b]        # 2f10dbd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x24d>
-    0x27a20a2: mov    rdi,rbx
-    0x27a20a5: mov    esi,ebp
-    0x27a20a7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a20ac: mov    rsi,QWORD PTR [rip+0x136cc9d]        # 3b0ed50 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNextPursuedSpyID(lua_State*)+0x136be00>
-    0x27a20b3: lea    rcx,[rip+0x76ed18]        # 2f10dd2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x262>
-    0x27a20ba: xor    edx,edx
-    0x27a20bc: xor    r8d,r8d
-    0x27a20bf: mov    rdi,rbx
-    0x27a20c2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a20c7: lea    rdx,[rip+0x76ed05]        # 2f10dd3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x263>
-    0x27a20ce: mov    rdi,rbx
-    0x27a20d1: mov    esi,ebp
-    0x27a20d3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a20d8: mov    rsi,QWORD PTR [rip+0x13695f1]        # 3b0b6d0 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetResearchAgreementTech(lua_State*)+0x1368770>
-    0x27a20df: lea    rcx,[rip+0x76ed01]        # 2f10de7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x277>
-    0x27a20e6: xor    edx,edx
-    0x27a20e8: xor    r8d,r8d
-    0x27a20eb: mov    rdi,rbx
-    0x27a20ee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a20f3: lea    rdx,[rip+0x76ecee]        # 2f10de8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x278>
-    0x27a20fa: mov    rdi,rbx
-    0x27a20fd: mov    esi,ebp
-    0x27a20ff: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2104: mov    rsi,QWORD PTR [rip+0x1366fa5]        # 3b090b0 <GameCore::Cache::Lua::IPlayerDiplomacy::lComputeResearchAgreementTurns(lua_State*)+0x1366140>
-    0x27a210b: lea    rcx,[rip+0x76ecef]        # 2f10e01 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x291>
-    0x27a2112: xor    edx,edx
-    0x27a2114: xor    r8d,r8d
-    0x27a2117: mov    rdi,rbx
-    0x27a211a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a211f: lea    rdx,[rip+0x76ecdc]        # 2f10e02 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x292>
-    0x27a2126: mov    rdi,rbx
-    0x27a2129: mov    esi,ebp
-    0x27a212b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2130: mov    rsi,QWORD PTR [rip+0x137d481]        # 3b1f5b8 <GameCore::Cache::Lua::IPlayerDiplomacy::lComputeCityWarmongerPoints(lua_State*)+0x137cfa8>
-    0x27a2137: lea    rcx,[rip+0x76ece2]        # 2f10e20 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2b0>
-    0x27a213e: xor    edx,edx
-    0x27a2140: xor    r8d,r8d
-    0x27a2143: mov    rdi,rbx
-    0x27a2146: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a214b: lea    rdx,[rip+0x76eccf]        # 2f10e21 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2b1>
-    0x27a2152: mov    rdi,rbx
-    0x27a2155: mov    esi,ebp
-    0x27a2157: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a215c: mov    rsi,QWORD PTR [rip+0x1375bd5]        # 3b17d38 <GameCore::Cache::Lua::IPlayerDiplomacy::lComputeDOWWarmongerPoints(lua_State*)+0x1375678>
-    0x27a2163: lea    rcx,[rip+0x76ecd2]        # 2f10e3c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2cc>
-    0x27a216a: xor    edx,edx
-    0x27a216c: xor    r8d,r8d
-    0x27a216f: mov    rdi,rbx
-    0x27a2172: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2177: lea    rdx,[rip+0x76ecbf]        # 2f10e3d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2cd>
-    0x27a217e: mov    rdi,rbx
-    0x27a2181: mov    esi,ebp
-    0x27a2183: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2188: mov    rsi,QWORD PTR [rip+0x1363f69]        # 3b060f8 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNumSpiesCaptured(lua_State*)+0x1363178>
-    0x27a218f: lea    rcx,[rip+0x76ecc1]        # 2f10e57 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2e7>
-    0x27a2196: xor    edx,edx
-    0x27a2198: xor    r8d,r8d
-    0x27a219b: mov    rdi,rbx
-    0x27a219e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a21a3: lea    rdx,[rip+0x76ecae]        # 2f10e58 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2e8>
-    0x27a21aa: mov    rdi,rbx
-    0x27a21ad: mov    esi,ebp
-    0x27a21af: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a21b4: mov    rsi,QWORD PTR [rip+0x1379afd]        # 3b1bcb8 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNthCapturedSpy(lua_State*)+0x1379598>
-    0x27a21bb: lea    rcx,[rip+0x76ecaa]        # 2f10e6c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2fc>
-    0x27a21c2: xor    edx,edx
-    0x27a21c4: xor    r8d,r8d
-    0x27a21c7: mov    rdi,rbx
-    0x27a21ca: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a21cf: lea    rdx,[rip+0x76ec97]        # 2f10e6d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x2fd>
-    0x27a21d6: mov    rdi,rbx
-    0x27a21d9: mov    esi,ebp
-    0x27a21db: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a21e0: mov    rsi,QWORD PTR [rip+0x1364b61]        # 3b06d48 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNumSpiesOffMap(lua_State*)+0x1363db8>
-    0x27a21e7: lea    rcx,[rip+0x76ec91]        # 2f10e7f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x30f>
-    0x27a21ee: xor    edx,edx
-    0x27a21f0: xor    r8d,r8d
-    0x27a21f3: mov    rdi,rbx
-    0x27a21f6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a21fb: lea    rdx,[rip+0x76ec7e]        # 2f10e80 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x310>
-    0x27a2202: mov    rdi,rbx
-    0x27a2205: mov    esi,ebp
-    0x27a2207: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a220c: mov    rsi,QWORD PTR [rip+0x136ec1d]        # 3b10e30 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetNthOffMapSpy(lua_State*)+0x136e600>
-    0x27a2213: lea    rcx,[rip+0x76ec78]        # 2f10e92 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x322>
-    0x27a221a: xor    edx,edx
-    0x27a221c: xor    r8d,r8d
-    0x27a221f: mov    rdi,rbx
-    0x27a2222: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2227: lea    rdx,[rip+0x76ec65]        # 2f10e93 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x323>
-    0x27a222e: mov    rdi,rbx
-    0x27a2231: mov    esi,ebp
-    0x27a2233: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2238: mov    rsi,QWORD PTR [rip+0x1372671]        # 3b148b0 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetSourceTurnsRemaining(lua_State*)+0x1371f40>
-    0x27a223f: lea    rcx,[rip+0x76ec5d]        # 2f10ea3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x333>
-    0x27a2246: xor    edx,edx
-    0x27a2248: xor    r8d,r8d
-    0x27a224b: mov    rdi,rbx
-    0x27a224e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2253: lea    rdx,[rip+0x76ec4a]        # 2f10ea4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x334>
-    0x27a225a: mov    rdi,rbx
-    0x27a225d: mov    esi,ebp
-    0x27a225f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2264: mov    rsi,QWORD PTR [rip+0x137010d]        # 3b12378 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetSpyCapacity(lua_State*)+0x136f3d8>
-    0x27a226b: lea    rcx,[rip+0x76ec4a]        # 2f10ebc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x34c>
-    0x27a2272: xor    edx,edx
-    0x27a2274: xor    r8d,r8d
-    0x27a2277: mov    rdi,rbx
-    0x27a227a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a227f: lea    rdx,[rip+0x76ec37]        # 2f10ebd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x34d>
-    0x27a2286: mov    rdi,rbx
-    0x27a2289: mov    esi,ebp
-    0x27a228b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2290: mov    rsi,QWORD PTR [rip+0x137da89]        # 3b1fd20 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetWarmongerLevel(lua_State*)+0x137d340>
-    0x27a2297: lea    rcx,[rip+0x76ec2e]        # 2f10ecc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x35c>
-    0x27a229e: xor    edx,edx
-    0x27a22a0: xor    r8d,r8d
-    0x27a22a3: mov    rdi,rbx
-    0x27a22a6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a22ab: lea    rdx,[rip+0x76ec1b]        # 2f10ecd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x35d>
-    0x27a22b2: mov    rdi,rbx
-    0x27a22b5: mov    esi,ebp
-    0x27a22b7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a22bc: mov    rsi,QWORD PTR [rip+0x137f78d]        # 3b21a50 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetDiplomaticActionCost(lua_State*)+0x137eff0>
-    0x27a22c3: lea    rcx,[rip+0x76ec15]        # 2f10edf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x36f>
-    0x27a22ca: xor    edx,edx
-    0x27a22cc: xor    r8d,r8d
-    0x27a22cf: mov    rdi,rbx
-    0x27a22d2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a22d7: lea    rdx,[rip+0x76ec02]        # 2f10ee0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x370>
-    0x27a22de: mov    rdi,rbx
-    0x27a22e1: mov    esi,ebp
-    0x27a22e3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a22e8: mov    rsi,QWORD PTR [rip+0x1368d11]        # 3b0b000 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetRecentMissions(lua_State*)+0x1368550>
-    0x27a22ef: lea    rcx,[rip+0x76ec02]        # 2f10ef8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x388>
-    0x27a22f6: xor    edx,edx
-    0x27a22f8: xor    r8d,r8d
-    0x27a22fb: mov    rdi,rbx
-    0x27a22fe: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a2303: lea    rdx,[rip+0x76ebef]        # 2f10ef9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x389>
-    0x27a230a: mov    rdi,rbx
-    0x27a230d: mov    esi,ebp
-    0x27a230f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2314: mov    rsi,QWORD PTR [rip+0x1371b65]        # 3b13e80 <GameCore::Cache::Lua::IPlayerDiplomacy::lGetMission(lua_State*)+0x1371300>
-    0x27a231b: lea    rcx,[rip+0x76ebe9]        # 2f10f0b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x39b>
-    0x27a2322: xor    edx,edx
-    0x27a2324: xor    r8d,r8d
-    0x27a2327: mov    rdi,rbx
-    0x27a232a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a232f: lea    rdx,[rip+0x76ebd6]        # 2f10f0c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x39c>
-    0x27a2336: mov    rdi,rbx
-    0x27a2339: mov    esi,ebp
-    0x27a233b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a2340: mov    rsi,QWORD PTR [rip+0x1369691]        # 3b0b9d8 <GameCore::Cache::Lua::IPlayerDiplomacy::lIsPromiseMade(lua_State*)+0x1368de8>
-    0x27a2347: lea    rcx,[rip+0x76ebc9]        # 2f10f17 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3a7>
-    0x27a234e: xor    edx,edx
-    0x27a2350: xor    r8d,r8d
-    0x27a2353: mov    rdi,rbx
-    0x27a2356: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a235b: lea    rdx,[rip+0x76ebb6]        # 2f10f18 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerCulture, GameCore::Cache::Player::Culture>+0x3a8>
-    0x27a2362: mov    rdi,rbx
-    0x27a2365: mov    esi,ebp
-    0x27a2367: add    rsp,0x8
-    0x27a236b: pop    rbx
-    0x27a236c: pop    rbp
-    0x27a236d: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27a1cb0);
+// Linux XP2 RVA 0x27a1cb0
+void IPlayerDiplomacy::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsAtWarWithHumans", lIsAtWarWithHumans);
+    GameCore::Lua::detail::setMethod(L, t, "IsAtWarWith", lIsAtWarWith);
+    GameCore::Lua::detail::setMethod(L, t, "CanDeclareWarOn", lCanDeclareWarOn);
+    GameCore::Lua::detail::setMethod(L, t, "CanLiberateCityTo", lCanLiberateCityTo);
+    GameCore::Lua::detail::setMethod(L, t, "CanMakePeaceWith", lCanMakePeaceWith);
+    GameCore::Lua::detail::setMethod(L, t, "GetAtWarChangeTurn", lGetAtWarChangeTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetDenounceTurn", lGetDenounceTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetDeclaredFriendshipTurn", lGetDeclaredFriendshipTurn);
+    GameCore::Lua::detail::setMethod(L, t, "HasMet", lHasMet);
+    GameCore::Lua::detail::setMethod(L, t, "GetMetTurn", lGetMetTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetNumPlayersMet", lGetNumPlayersMet);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayersMet", lGetPlayersMet);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayersMetIDs", lGetPlayersMetIDs);
+    GameCore::Lua::detail::setMethod(L, t, "GetVisibilityOn", lGetVisibilityOn);
+    GameCore::Lua::detail::setMethod(L, t, "IsVisibilitySourceActive", lIsVisibilitySourceActive);
+    GameCore::Lua::detail::setMethod(L, t, "IsDiplomaticActionValid", lIsDiplomaticActionValid);
+    GameCore::Lua::detail::setMethod(L, t, "HasDelegationAt", lHasDelegationAt);
+    GameCore::Lua::detail::setMethod(L, t, "HasEmbassyAt", lHasEmbassyAt);
+    GameCore::Lua::detail::setMethod(L, t, "HasDefensivePact", lHasDefensivePact);
+    GameCore::Lua::detail::setMethod(L, t, "IsFightingJointWarAgainst", lIsFightingJointWarAgainst);
+    GameCore::Lua::detail::setMethod(L, t, "IsFightingAnyJointWarWith", lIsFightingAnyJointWarWith);
+    GameCore::Lua::detail::setMethod(L, t, "HasOpenBordersFrom", lHasOpenBordersFrom);
+    GameCore::Lua::detail::setMethod(L, t, "GetNextEscapingSpyID", lGetNextEscapingSpyID);
+    GameCore::Lua::detail::setMethod(L, t, "GetNextPursuedSpyID", lGetNextPursuedSpyID);
+    GameCore::Lua::detail::setMethod(L, t, "GetResearchAgreementTech", lGetResearchAgreementTech);
+    GameCore::Lua::detail::setMethod(L, t, "ComputeResearchAgreementTurns", lComputeResearchAgreementTurns);
+    GameCore::Lua::detail::setMethod(L, t, "ComputeCityWarmongerPoints", lComputeCityWarmongerPoints);
+    GameCore::Lua::detail::setMethod(L, t, "ComputeDOWWarmongerPoints", lComputeDOWWarmongerPoints);
+    GameCore::Lua::detail::setMethod(L, t, "GetNumSpiesCaptured", lGetNumSpiesCaptured);
+    GameCore::Lua::detail::setMethod(L, t, "GetNthCapturedSpy", lGetNthCapturedSpy);
+    GameCore::Lua::detail::setMethod(L, t, "GetNumSpiesOffMap", lGetNumSpiesOffMap);
+    GameCore::Lua::detail::setMethod(L, t, "GetNthOffMapSpy", lGetNthOffMapSpy);
+    GameCore::Lua::detail::setMethod(L, t, "GetSourceTurnsRemaining", lGetSourceTurnsRemaining);
+    GameCore::Lua::detail::setMethod(L, t, "GetSpyCapacity", lGetSpyCapacity);
+    GameCore::Lua::detail::setMethod(L, t, "GetWarmongerLevel", lGetWarmongerLevel);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticActionCost", lGetDiplomaticActionCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetRecentMissions", lGetRecentMissions);
+    GameCore::Lua::detail::setMethod(L, t, "GetMission", lGetMission);
+    GameCore::Lua::detail::setMethod(L, t, "IsPromiseMade", lIsPromiseMade);
 }
 
 // XP2 pending 0x27a2380
@@ -1278,16 +884,8 @@ void IPlayerDiplomacy::PushMissionToLua(lua_State * L, GameCore::PlayerTypes ePl
     xp2::unimplemented(0x27a2c50);
 }
 
-// XP2 pending 0x27a2df0
-IPlayerDiplomacy::IPlayerDiplomacy() {
-    /* XP2 assembly
-    0x27a2df0: mov    rax,QWORD PTR [rip+0x1367a91]        # 3b0a888 <vtable for GameCore::Cache::Lua::IPlayerDiplomacy+0x53878>
-    0x27a2df7: add    rax,0x10
-    0x27a2dfb: mov    QWORD PTR [rdi],rax
-    0x27a2dfe: ret
-    */
-    xp2::unimplemented(0x27a2df0);
-}
+// Linux XP2 RVA 0x27a2df0
+IPlayerDiplomacy::IPlayerDiplomacy() = default;
 
 // XP2 pending 0x27a2e10
 int32_t IPlayerDiplomacy::lIsAtWarWithHumans(lua_State * L) {

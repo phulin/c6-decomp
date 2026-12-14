@@ -9,7 +9,6 @@ class IUnit : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUnit, GameCor
 public:
     // Linux XP2 RVA 0x2cb5600
     static const char* GetTypeName() { return "Unit"; }
-    // XP2 declaration 0x2ce1050
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce1c70

@@ -2,116 +2,19 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27997d0
-void IMapCityPlots::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27997d0: push   r14
-    0x27997d2: push   rbx
-    0x27997d3: push   rax
-    0x27997d4: mov    r14,QWORD PTR [rip+0x136daad]        # 3b07288 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>::ms_pkInitializer-0xfb928>
-    0x27997db: cmp    QWORD PTR [r14],0x0
-    0x27997df: je     27997e9
-    0x27997e1: add    rsp,0x8
-    0x27997e5: pop    rbx
-    0x27997e6: pop    r14
-    0x27997e8: ret
-    0x27997e9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27997ee: lea    rdx,[rip+0x776501]        # 2f0fcf6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0x46>
-    0x27997f5: mov    edi,0x8
-    0x27997fa: mov    ecx,0x1c
-    0x27997ff: mov    r8d,0x33
-    0x2799805: xor    r9d,r9d
-    0x2799808: mov    esi,eax
-    0x279980a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x279980f: mov    rbx,rax
-    0x2799812: mov    QWORD PTR [rbx],0x0
-    0x2799819: mov    rdi,rbx
-    0x279981c: call   1fa1690 <GameCore::Cache::Lua::IMapCityPlots::IMapCityPlots()@plt>
-    0x2799821: mov    rdi,QWORD PTR [r14]
-    0x2799824: mov    QWORD PTR [r14],rbx
-    0x2799827: test   rdi,rdi
-    0x279982a: je     27997e1
-    0x279982c: add    rsp,0x8
-    0x2799830: pop    rbx
-    0x2799831: pop    r14
-    0x2799833: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27997d0);
+// Linux XP2 RVA 0x27997d0
+void IMapCityPlots::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IMapCityPlots>();
 }
 
-// XP2 pending 0x2799850
-void IMapCityPlots::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2799850: push   rbp
-    0x2799851: push   rbx
-    0x2799852: push   rax
-    0x2799853: mov    ebp,edx
-    0x2799855: mov    rbx,rsi
-    0x2799858: mov    rsi,QWORD PTR [rip+0x13837b1]        # 3b1d010 <GameCore::Cache::Lua::IMapCityPlots::lGetWorkingCity(lua_State*)+0x13836a0>
-    0x279985f: lea    rcx,[rip+0x7764ea]        # 2f0fd50 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xa0>
-    0x2799866: xor    edx,edx
-    0x2799868: xor    r8d,r8d
-    0x279986b: mov    rdi,rbx
-    0x279986e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2799873: lea    rdx,[rip+0x7764d7]        # 2f0fd51 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xa1>
-    0x279987a: mov    rdi,rbx
-    0x279987d: mov    esi,ebp
-    0x279987f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2799884: mov    rsi,QWORD PTR [rip+0x137683d]        # 3b100c8 <GameCore::Cache::Lua::IMapCityPlots::lGetWorkingCityID(lua_State*)+0x13766d8>
-    0x279988b: lea    rcx,[rip+0x7764ce]        # 2f0fd60 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xb0>
-    0x2799892: xor    edx,edx
-    0x2799894: xor    r8d,r8d
-    0x2799897: mov    rdi,rbx
-    0x279989a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279989f: lea    rdx,[rip+0x7764bb]        # 2f0fd61 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xb1>
-    0x27998a6: mov    rdi,rbx
-    0x27998a9: mov    esi,ebp
-    0x27998ab: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27998b0: mov    rsi,QWORD PTR [rip+0x13882d9]        # 3b21b90 <GameCore::Cache::Lua::IMapCityPlots::lGetPurchasedByCity(lua_State*)+0x1388110>
-    0x27998b7: lea    rcx,[rip+0x7764b4]        # 2f0fd72 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xc2>
-    0x27998be: xor    edx,edx
-    0x27998c0: xor    r8d,r8d
-    0x27998c3: mov    rdi,rbx
-    0x27998c6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27998cb: lea    rdx,[rip+0x7764a1]        # 2f0fd73 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xc3>
-    0x27998d2: mov    rdi,rbx
-    0x27998d5: mov    esi,ebp
-    0x27998d7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27998dc: mov    rsi,QWORD PTR [rip+0x13801a5]        # 3b19a88 <GameCore::Cache::Lua::IMapCityPlots::lGetPurchasedByCityID(lua_State*)+0x137ff88>
-    0x27998e3: lea    rcx,[rip+0x77649c]        # 2f0fd86 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xd6>
-    0x27998ea: xor    edx,edx
-    0x27998ec: xor    r8d,r8d
-    0x27998ef: mov    rdi,rbx
-    0x27998f2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27998f7: lea    rdx,[rip+0x776489]        # 2f0fd87 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xd7>
-    0x27998fe: mov    rdi,rbx
-    0x2799901: mov    esi,ebp
-    0x2799903: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2799908: mov    rsi,QWORD PTR [rip+0x1376219]        # 3b0fb28 <GameCore::Cache::Lua::IMapCityPlots::lGetPurchasedPlots(lua_State*)+0x1375f98>
-    0x279990f: lea    rcx,[rip+0x776486]        # 2f0fd9c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xec>
-    0x2799916: xor    edx,edx
-    0x2799918: xor    r8d,r8d
-    0x279991b: mov    rdi,rbx
-    0x279991e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2799923: lea    rdx,[rip+0x776473]        # 2f0fd9d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xed>
-    0x279992a: mov    rdi,rbx
-    0x279992d: mov    esi,ebp
-    0x279992f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2799934: mov    rsi,QWORD PTR [rip+0x1378535]        # 3b11e70 <GameCore::Cache::Lua::IMapCityPlots::lGetVisiblePurchasedPlots(lua_State*)+0x13781d0>
-    0x279993b: lea    rcx,[rip+0x77646d]        # 2f0fdaf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0xff>
-    0x2799942: xor    edx,edx
-    0x2799944: xor    r8d,r8d
-    0x2799947: mov    rdi,rbx
-    0x279994a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279994f: lea    rdx,[rip+0x77645a]        # 2f0fdb0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>+0x100>
-    0x2799956: mov    rdi,rbx
-    0x2799959: mov    esi,ebp
-    0x279995b: add    rsp,0x8
-    0x279995f: pop    rbx
-    0x2799960: pop    rbp
-    0x2799961: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2799850);
+// Linux XP2 RVA 0x2799850
+void IMapCityPlots::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetWorkingCity", lGetWorkingCity);
+    GameCore::Lua::detail::setMethod(L, t, "GetWorkingCityID", lGetWorkingCityID);
+    GameCore::Lua::detail::setMethod(L, t, "GetPurchasedByCity", lGetPurchasedByCity);
+    GameCore::Lua::detail::setMethod(L, t, "GetPurchasedByCityID", lGetPurchasedByCityID);
+    GameCore::Lua::detail::setMethod(L, t, "GetPurchasedPlots", lGetPurchasedPlots);
+    GameCore::Lua::detail::setMethod(L, t, "GetVisiblePurchasedPlots", lGetVisiblePurchasedPlots);
 }
 
 // XP2 pending 0x2799970
@@ -509,15 +412,7 @@ int32_t IMapCityPlots::lGetVisiblePurchasedPlots(lua_State * L) {
     xp2::unimplemented(0x2799ca0);
 }
 
-// XP2 pending 0x2799e20
-IMapCityPlots::IMapCityPlots() {
-    /* XP2 assembly
-    0x2799e20: mov    rax,QWORD PTR [rip+0x13725d9]        # 3b0c400 <vtable for GameCore::Cache::Lua::IMapCityPlots+0x55620>
-    0x2799e27: add    rax,0x10
-    0x2799e2b: mov    QWORD PTR [rdi],rax
-    0x2799e2e: ret
-    */
-    xp2::unimplemented(0x2799e20);
-}
+// Linux XP2 RVA 0x2799e20
+IMapCityPlots::IMapCityPlots() = default;
 
 } // namespace GameCore::Cache::Lua

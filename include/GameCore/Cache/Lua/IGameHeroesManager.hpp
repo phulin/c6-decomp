@@ -9,11 +9,9 @@ class IGameHeroesManager : public GameCore::Lua::ScopedVirtualInstance<GameCore:
 public:
     // Linux XP2 RVA 0x278b220
     static const char* GetTypeName() { return "CacheGameHeroesManager"; }
-    // XP2 declaration 0x278fae0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x278fb50
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x278fb60
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x278fc80
@@ -23,7 +21,6 @@ protected:
     // XP2 declaration 0x278fd50
     static int32_t lGetHeroClassBaseCharges(lua_State * L);
 public:
-    // XP2 declaration 0x278fd90
     IGameHeroesManager();
 protected:
     // XP2 declaration 0x278fdb0

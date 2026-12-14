@@ -1,14 +1,11 @@
 #include "GameCore/Cache/Lua/IPlayerTechs.hpp"
 
-// XP2 test 0x27a81e0 IPlayerTechs::Register
-// XP2 test 0x27a8260 IPlayerTechs::PushMethods
 // XP2 test 0x27a8560 IPlayerTechs::lResearchQueue
 // XP2 test 0x27a85b0 IPlayerTechs::lResearchQueueAux
 // XP2 test 0x27a86b0 IPlayerTechs::lGetTurnsLeft
 // XP2 test 0x27a86e0 IPlayerTechs::lGetTurnsToResearch
 // XP2 test 0x27a8730 IPlayerTechs::lGetResearchPath
 // XP2 test 0x27a88b0 IPlayerTechs::lGetResearchQueue
-// XP2 test 0x27a8950 IPlayerTechs::IPlayerTechs
 // XP2 test 0x27a8970 IPlayerTechs::lGetScienceYield
 // XP2 test 0x27a8980 IPlayerTechs::lGetScienceYieldToolTip
 // XP2 test 0x27a8990 IPlayerTechs::lIsResearchingTech

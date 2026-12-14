@@ -2,40 +2,10 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2780890
-void IDiplomacyManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2780890: push   r15
-    0x2780892: push   r14
-    0x2780894: push   rbx
-    0x2780895: mov    r14,rdi
-    0x2780898: mov    r15,QWORD PTR [rip+0x13944b1]        # 3b14d50 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::ms_pkInitializer-0xedcf0>
-    0x278089f: cmp    QWORD PTR [r15],0x0
-    0x27808a3: jne    27808ed
-    0x27808a5: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27808aa: lea    rdx,[rip+0x78bdb2]        # 2f0c663 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x73>
-    0x27808b1: mov    edi,0x8
-    0x27808b6: mov    ecx,0x1e
-    0x27808bb: mov    r8d,0x33
-    0x27808c1: xor    r9d,r9d
-    0x27808c4: mov    esi,eax
-    0x27808c6: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27808cb: mov    rbx,rax
-    0x27808ce: mov    QWORD PTR [rbx],0x0
-    0x27808d5: mov    rdi,rbx
-    0x27808d8: call   1f34dd0 <GameCore::Cache::Lua::IDiplomacyManager::IDiplomacyManager()@plt>
-    0x27808dd: mov    rdi,QWORD PTR [r15]
-    0x27808e0: mov    QWORD PTR [r15],rbx
-    0x27808e3: test   rdi,rdi
-    0x27808e6: je     27808ed
-    0x27808e8: call   1e79f60 <operator delete(void*)@plt>
-    0x27808ed: mov    rdi,r14
-    0x27808f0: pop    rbx
-    0x27808f1: pop    r14
-    0x27808f3: pop    r15
-    0x27808f5: jmp    1eda7b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2780890);
+// Linux XP2 RVA 0x2780890
+void IDiplomacyManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IDiplomacyManager>();
+    RegisterMethods(L);
 }
 
 // XP2 pending 0x2780900
@@ -47,74 +17,23 @@ GameCore::Cache::Diplomacy::Manager * IDiplomacyManager::GetInstance(lua_State *
     xp2::unimplemented(0x2780900);
 }
 
-// XP2 pending 0x2780910
-void IDiplomacyManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2780910: push   rbx
-    0x2780911: mov    rbx,rsi
-    0x2780914: mov    rsi,QWORD PTR [rip+0x13869d5]        # 3b072f0 <GameCore::Cache::Lua::IDiplomacyManager::lGetKeyName(lua_State*)+0x1386890>
-    0x278091b: lea    rdx,[rip+0x78bd9f]        # 2f0c6c1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0xd1>
-    0x2780922: mov    rdi,rbx
-    0x2780925: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x278092a: mov    rsi,QWORD PTR [rip+0x139794f]        # 3b18280 <GameCore::Cache::Lua::IDiplomacyManager::lFindTextKey(lua_State*)+0x13977f0>
-    0x2780931: lea    rdx,[rip+0x78bd94]        # 2f0c6cc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0xdc>
-    0x2780938: mov    rdi,rbx
-    0x278093b: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780940: mov    rsi,QWORD PTR [rip+0x138d1c1]        # 3b0db08 <GameCore::Cache::Lua::IDiplomacyManager::lFindReasonTextKey(lua_State*)+0x138cf78>
-    0x2780947: lea    rdx,[rip+0x78bd8a]        # 2f0c6d8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0xe8>
-    0x278094e: mov    rdi,rbx
-    0x2780951: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780956: mov    rsi,QWORD PTR [rip+0x138cf8b]        # 3b0d8e8 <GameCore::Cache::Lua::IDiplomacyManager::lFindReasonAgendaTextKey(lua_State*)+0x138cc48>
-    0x278095d: lea    rdx,[rip+0x78bd86]        # 2f0c6ea <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0xfa>
-    0x2780964: mov    rdi,rbx
-    0x2780967: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x278096c: mov    rsi,QWORD PTR [rip+0x139485d]        # 3b151d0 <GameCore::Cache::Lua::IDiplomacyManager::lRequestSession(lua_State*)+0x1394420>
-    0x2780973: lea    rdx,[rip+0x78bd88]        # 2f0c702 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x112>
-    0x278097a: mov    rdi,rbx
-    0x278097d: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780982: mov    rsi,QWORD PTR [rip+0x138bae7]        # 3b0c470 <GameCore::Cache::Lua::IDiplomacyManager::lAddCommand(lua_State*)+0x138b630>
-    0x2780989: lea    rdx,[rip+0x78bd81]        # 2f0c711 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x121>
-    0x2780990: mov    rdi,rbx
-    0x2780993: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780998: mov    rsi,QWORD PTR [rip+0x1392429]        # 3b12dc8 <GameCore::Cache::Lua::IDiplomacyManager::lAddResponse(lua_State*)+0x1391f18>
-    0x278099f: lea    rdx,[rip+0x78bd76]        # 2f0c71c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x12c>
-    0x27809a6: mov    rdi,rbx
-    0x27809a9: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x27809ae: mov    rsi,QWORD PTR [rip+0x138d623]        # 3b0dfd8 <GameCore::Cache::Lua::IDiplomacyManager::lAddStatement(lua_State*)+0x138d098>
-    0x27809b5: lea    rdx,[rip+0x78bd6c]        # 2f0c728 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x138>
-    0x27809bc: mov    rdi,rbx
-    0x27809bf: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x27809c4: mov    rsi,QWORD PTR [rip+0x1397f7d]        # 3b18948 <GameCore::Cache::Lua::IDiplomacyManager::lCloseSession(lua_State*)+0x1397978>
-    0x27809cb: lea    rdx,[rip+0x78bd63]        # 2f0c735 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x145>
-    0x27809d2: mov    rdi,rbx
-    0x27809d5: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x27809da: mov    rsi,QWORD PTR [rip+0x1389f4f]        # 3b0a930 <GameCore::Cache::Lua::IDiplomacyManager::lSendAction(lua_State*)+0x1389930>
-    0x27809e1: lea    rdx,[rip+0x78bd5a]        # 2f0c742 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x152>
-    0x27809e8: mov    rdi,rbx
-    0x27809eb: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x27809f0: mov    rsi,QWORD PTR [rip+0x1397ab9]        # 3b184b0 <GameCore::Cache::Lua::IDiplomacyManager::lTestAction(lua_State*)+0x13973d0>
-    0x27809f7: lea    rdx,[rip+0x78bd4f]        # 2f0c74d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x15d>
-    0x27809fe: mov    rdi,rbx
-    0x2780a01: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780a06: mov    rsi,QWORD PTR [rip+0x1385d9b]        # 3b067a8 <GameCore::Cache::Lua::IDiplomacyManager::lFindOpenSessionID(lua_State*)+0x1385588>
-    0x2780a0d: lea    rdx,[rip+0x78bd44]        # 2f0c758 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x168>
-    0x2780a14: mov    rdi,rbx
-    0x2780a17: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780a1c: mov    rsi,QWORD PTR [rip+0x139fd2d]        # 3b20750 <GameCore::Cache::Lua::IDiplomacyManager::lGetSessionInfo(lua_State*)+0x139f4d0>
-    0x2780a23: lea    rdx,[rip+0x78bd40]        # 2f0c76a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x17a>
-    0x2780a2a: mov    rdi,rbx
-    0x2780a2d: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780a32: mov    rsi,QWORD PTR [rip+0x1388aa7]        # 3b094e0 <GameCore::Cache::Lua::IDiplomacyManager::lHasQueuedSession(lua_State*)+0x1388160>
-    0x2780a39: lea    rdx,[rip+0x78bd39]        # 2f0c779 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x189>
-    0x2780a40: mov    rdi,rbx
-    0x2780a43: call   1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2780a48: mov    rsi,QWORD PTR [rip+0x1395359]        # 3b15da8 <GameCore::Cache::Lua::IDiplomacyManager::lIsSessionIDOpen(lua_State*)+0x13949f8>
-    0x2780a4f: lea    rdx,[rip+0x78bd34]        # 2f0c78a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x19a>
-    0x2780a56: mov    rdi,rbx
-    0x2780a59: pop    rbx
-    0x2780a5a: jmp    1eae500 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2780910);
+// Linux XP2 RVA 0x2780910
+void IDiplomacyManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetKeyName, "GetKeyName");
+    RegisterMethod(L, lFindTextKey, "FindTextKey");
+    RegisterMethod(L, lFindReasonTextKey, "FindReasonTextKey");
+    RegisterMethod(L, lFindReasonAgendaTextKey, "FindReasonAgendaTextKey");
+    RegisterMethod(L, lRequestSession, "RequestSession");
+    RegisterMethod(L, lAddCommand, "AddCommand");
+    RegisterMethod(L, lAddResponse, "AddResponse");
+    RegisterMethod(L, lAddStatement, "AddStatement");
+    RegisterMethod(L, lCloseSession, "CloseSession");
+    RegisterMethod(L, lSendAction, "SendAction");
+    RegisterMethod(L, lTestAction, "TestAction");
+    RegisterMethod(L, lFindOpenSessionID, "FindOpenSessionID");
+    RegisterMethod(L, lGetSessionInfo, "GetSessionInfo");
+    RegisterMethod(L, lHasQueuedSession, "HasQueuedSession");
+    RegisterMethod(L, lIsSessionIDOpen, "IsSessionIDOpen");
 }
 
 // XP2 pending 0x2780a60
@@ -892,15 +811,7 @@ int32_t IDiplomacyManager::lIsSessionIDOpen(lua_State * L) {
     xp2::unimplemented(0x27813b0);
 }
 
-// XP2 pending 0x2781400
-IDiplomacyManager::IDiplomacyManager() {
-    /* XP2 assembly
-    0x2781400: mov    rax,QWORD PTR [rip+0x139fbe1]        # 3b20fe8 <vtable for GameCore::Cache::Lua::IDiplomacyManager+0x6a918>
-    0x2781407: add    rax,0x10
-    0x278140b: mov    QWORD PTR [rdi],rax
-    0x278140e: ret
-    */
-    xp2::unimplemented(0x2781400);
-}
+// Linux XP2 RVA 0x2781400
+IDiplomacyManager::IDiplomacyManager() = default;
 
 } // namespace GameCore::Cache::Lua

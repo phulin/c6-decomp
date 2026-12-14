@@ -38,93 +38,28 @@ const GameCore::GameSummary::Instance * IHallofFame::GetInstance() {
     xp2::unimplemented(0x2cc1580);
 }
 
-// XP2 pending 0x2cc15a0
-void IHallofFame::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc15a0: push   rbx
-    0x2cc15a1: mov    rbx,rdi
-    0x2cc15a4: mov    rsi,QWORD PTR [rip+0xe6050d]        # 3b21ab8 <GameCore::Lua::IHallofFame::lGetRulesetTypes(lua_State*)+0xe60358>
-    0x2cc15ab: lea    rdx,[rip+0x2beedb]        # 2f8048d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0xed>
-    0x2cc15b2: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc15b7: mov    rsi,QWORD PTR [rip+0xe588e2]        # 3b19ea0 <GameCore::Lua::IHallofFame::lSetRulesetType(lua_State*)+0xe58540>
-    0x2cc15be: lea    rdx,[rip+0x2beed8]        # 2f8049d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0xfd>
-    0x2cc15c5: mov    rdi,rbx
-    0x2cc15c8: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc15cd: mov    rsi,QWORD PTR [rip+0xe4d5c4]        # 3b0eb98 <GameCore::Lua::IHallofFame::lCreateObject(lua_State*)+0xe4d1a8>
-    0x2cc15d4: lea    rdx,[rip+0x2beed1]        # 2f804ac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x10c>
-    0x2cc15db: mov    rdi,rbx
-    0x2cc15de: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc15e3: mov    rsi,QWORD PTR [rip+0xe4fd86]        # 3b11370 <GameCore::Lua::IHallofFame::lGetObjects(lua_State*)+0xe4f890>
-    0x2cc15ea: lea    rdx,[rip+0x2beec8]        # 2f804b9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x119>
-    0x2cc15f1: mov    rdi,rbx
-    0x2cc15f4: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc15f9: mov    rsi,QWORD PTR [rip+0xe4c1f0]        # 3b0d7f0 <GameCore::Lua::IHallofFame::lGetCityObject(lua_State*)+0xe4b990>
-    0x2cc1600: lea    rdx,[rip+0x2beebd]        # 2f804c4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x124>
-    0x2cc1607: mov    rdi,rbx
-    0x2cc160a: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc160f: mov    rsi,QWORD PTR [rip+0xe51a62]        # 3b13078 <GameCore::Lua::IHallofFame::lGetPlayerObject(lua_State*)+0xe51158>
-    0x2cc1616: lea    rdx,[rip+0x2beeb5]        # 2f804d2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x132>
-    0x2cc161d: mov    rdi,rbx
-    0x2cc1620: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1625: mov    rsi,QWORD PTR [rip+0xe4c084]        # 3b0d6b0 <GameCore::Lua::IHallofFame::lFindDataPoint(lua_State*)+0xe4b740>
-    0x2cc162c: lea    rdx,[rip+0x2beeaf]        # 2f804e2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x142>
-    0x2cc1633: mov    rdi,rbx
-    0x2cc1636: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc163b: mov    rsi,QWORD PTR [rip+0xe50a36]        # 3b12078 <GameCore::Lua::IHallofFame::lGetOrCreateDataPoint(lua_State*)+0xe4ffe8>
-    0x2cc1642: lea    rdx,[rip+0x2beea7]        # 2f804f0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x150>
-    0x2cc1649: mov    rdi,rbx
-    0x2cc164c: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1651: mov    rsi,QWORD PTR [rip+0xe5eef8]        # 3b20550 <GameCore::Lua::IHallofFame::lGetDataPoints(lua_State*)+0xe5e3b0>
-    0x2cc1658: lea    rdx,[rip+0x2beea6]        # 2f80505 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x165>
-    0x2cc165f: mov    rdi,rbx
-    0x2cc1662: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1667: mov    rsi,QWORD PTR [rip+0xe5550a]        # 3b16b78 <GameCore::Lua::IHallofFame::lSetDataPoint(lua_State*)+0xe547c8>
-    0x2cc166e: lea    rdx,[rip+0x2bee9e]        # 2f80513 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x173>
-    0x2cc1675: mov    rdi,rbx
-    0x2cc1678: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc167d: mov    rsi,QWORD PTR [rip+0xe4dc8c]        # 3b0f310 <GameCore::Lua::IHallofFame::lUpdateDataPoint(lua_State*)+0xe4ccd0>
-    0x2cc1684: lea    rdx,[rip+0x2bee95]        # 2f80520 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x180>
-    0x2cc168b: mov    rdi,rbx
-    0x2cc168e: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1693: mov    rsi,QWORD PTR [rip+0xe55646]        # 3b16ce0 <GameCore::Lua::IHallofFame::lLookupDataPoint(lua_State*)+0xe544d0>
-    0x2cc169a: lea    rdx,[rip+0x2bee8f]        # 2f80530 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x190>
-    0x2cc16a1: mov    rdi,rbx
-    0x2cc16a4: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc16a9: mov    rsi,QWORD PTR [rip+0xe4cbd8]        # 3b0e288 <GameCore::Lua::IHallofFame::lFindDataSet(lua_State*)+0xe4b8f8>
-    0x2cc16b0: lea    rdx,[rip+0x2bee89]        # 2f80540 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1a0>
-    0x2cc16b7: mov    rdi,rbx
-    0x2cc16ba: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc16bf: mov    rsi,QWORD PTR [rip+0xe4e132]        # 3b0f7f8 <GameCore::Lua::IHallofFame::lGetOrCreateDataSet(lua_State*)+0xe4cd48>
-    0x2cc16c6: lea    rdx,[rip+0x2bee7f]        # 2f8054c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1ac>
-    0x2cc16cd: mov    rdi,rbx
-    0x2cc16d0: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc16d5: mov    rsi,QWORD PTR [rip+0xe4a074]        # 3b0b750 <GameCore::Lua::IHallofFame::lGetDataSets(lua_State*)+0xe48b90>
-    0x2cc16dc: lea    rdx,[rip+0x2bee7c]        # 2f8055f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1bf>
-    0x2cc16e3: mov    rdi,rbx
-    0x2cc16e6: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc16eb: mov    rsi,QWORD PTR [rip+0xe5e02e]        # 3b1f720 <GameCore::Lua::IHallofFame::lGetDataSetValue(lua_State*)+0xe5c950>
-    0x2cc16f2: lea    rdx,[rip+0x2bed73]        # 2f8046c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0xcc>
-    0x2cc16f9: mov    rdi,rbx
-    0x2cc16fc: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1701: mov    rsi,QWORD PTR [rip+0xe48c38]        # 3b0a340 <GameCore::Lua::IHallofFame::lGetLastDataSetValue(lua_State*)+0xe474f0>
-    0x2cc1708: lea    rdx,[rip+0x2bee5c]        # 2f8056b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1cb>
-    0x2cc170f: mov    rdi,rbx
-    0x2cc1712: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1717: mov    rsi,QWORD PTR [rip+0xe55d62]        # 3b17480 <GameCore::Lua::IHallofFame::lSetDataSetValue(lua_State*)+0xe545a0>
-    0x2cc171e: lea    rdx,[rip+0x2bee5a]        # 2f8057f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1df>
-    0x2cc1725: mov    rdi,rbx
-    0x2cc1728: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc172d: mov    rsi,QWORD PTR [rip+0xe5d294]        # 3b1e9c8 <GameCore::Lua::IHallofFame::lAdjustDataSetValue(lua_State*)+0xe5ba78>
-    0x2cc1734: lea    rdx,[rip+0x2bee54]        # 2f8058f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x1ef>
-    0x2cc173b: mov    rdi,rbx
-    0x2cc173e: call   1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc1743: mov    rsi,QWORD PTR [rip+0xe575de]        # 3b18d28 <GameCore::Lua::IHallofFame::lLookupDataSet(lua_State*)+0xe55d48>
-    0x2cc174a: lea    rdx,[rip+0x2bee51]        # 2f805a2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x202>
-    0x2cc1751: mov    rdi,rbx
-    0x2cc1754: pop    rbx
-    0x2cc1755: jmp    1e276a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IHallofFame, GameCore::GameSummary::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc15a0);
+// Linux XP2 RVA 0x2cc15a0
+void IHallofFame::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetRulesetTypes, "GetRulesetTypes");
+    RegisterMethod(L, lSetRulesetType, "SetRulesetType");
+    RegisterMethod(L, lCreateObject, "CreateObject");
+    RegisterMethod(L, lGetObjects, "GetObjects");
+    RegisterMethod(L, lGetCityObject, "GetCityObject");
+    RegisterMethod(L, lGetPlayerObject, "GetPlayerObject");
+    RegisterMethod(L, lFindDataPoint, "FindDataPoint");
+    RegisterMethod(L, lGetOrCreateDataPoint, "GetOrCreateDataPoint");
+    RegisterMethod(L, lGetDataPoints, "GetDataPoints");
+    RegisterMethod(L, lSetDataPoint, "SetDataPoint");
+    RegisterMethod(L, lUpdateDataPoint, "UpdateDataPoint");
+    RegisterMethod(L, lLookupDataPoint, "LookupDataPoint");
+    RegisterMethod(L, lFindDataSet, "FindDataSet");
+    RegisterMethod(L, lGetOrCreateDataSet, "GetOrCreateDataSet");
+    RegisterMethod(L, lGetDataSets, "GetDataSets");
+    RegisterMethod(L, lGetDataSetValue, "GetDataSetValue");
+    RegisterMethod(L, lGetLastDataSetValue, "GetLastDataSetValue");
+    RegisterMethod(L, lSetDataSetValue, "SetDataSetValue");
+    RegisterMethod(L, lAdjustDataSetValue, "AdjustDataSetValue");
+    RegisterMethod(L, lLookupDataSet, "LookupDataSet");
 }
 
 // XP2 pending 0x2cc1760

@@ -11,7 +11,6 @@ public:
     static const char* GetInstanceName() { return "MapConfiguration"; }
     // XP2 declaration 0x2cc5b50
     static const GameCore::Configuration::Map::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cc5b70
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cc5b90

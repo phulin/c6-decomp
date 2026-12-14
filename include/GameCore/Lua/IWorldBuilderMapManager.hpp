@@ -9,7 +9,6 @@ class IWorldBuilderMapManager : public GameCore::Lua::ScopedInstance<GameCore::L
 public:
     // Linux XP2 RVA 0x2d42220
     static const char* GetTypeName() { return "WorldBuilderMapManager"; }
-    // XP2 declaration 0x2d42240
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d42670

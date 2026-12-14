@@ -9,7 +9,6 @@ class IPlayerInfluence : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPl
 public:
     // Linux XP2 RVA 0x2cd62c0
     static const char* GetTypeName() { return "PlayerInfluence"; }
-    // XP2 declaration 0x2cda4b0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cda6d0

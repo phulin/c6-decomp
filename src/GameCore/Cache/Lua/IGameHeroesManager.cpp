@@ -2,116 +2,19 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278fae0
-void IGameHeroesManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x278fae0: push   r14
-    0x278fae2: push   rbx
-    0x278fae3: push   rax
-    0x278fae4: mov    r14,QWORD PTR [rip+0x13865c5]        # 3b160b0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>::ms_pkInitializer-0xeca70>
-    0x278faeb: cmp    QWORD PTR [r14],0x0
-    0x278faef: je     278faf9
-    0x278faf1: add    rsp,0x8
-    0x278faf5: pop    rbx
-    0x278faf6: pop    r14
-    0x278faf8: ret
-    0x278faf9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x278fafe: lea    rdx,[rip+0x77ec63]        # 2f0e768 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x58>
-    0x278fb05: mov    edi,0x8
-    0x278fb0a: mov    ecx,0x19
-    0x278fb0f: mov    r8d,0x33
-    0x278fb15: xor    r9d,r9d
-    0x278fb18: mov    esi,eax
-    0x278fb1a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x278fb1f: mov    rbx,rax
-    0x278fb22: mov    QWORD PTR [rbx],0x0
-    0x278fb29: mov    rdi,rbx
-    0x278fb2c: call   1fb4740 <GameCore::Cache::Lua::IGameHeroesManager::IGameHeroesManager()@plt>
-    0x278fb31: mov    rdi,QWORD PTR [r14]
-    0x278fb34: mov    QWORD PTR [r14],rbx
-    0x278fb37: test   rdi,rdi
-    0x278fb3a: je     278faf1
-    0x278fb3c: add    rsp,0x8
-    0x278fb40: pop    rbx
-    0x278fb41: pop    r14
-    0x278fb43: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x278fae0);
+// Linux XP2 RVA 0x278fae0
+void IGameHeroesManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameHeroesManager>();
 }
 
-// XP2 pending 0x278fb60
-void IGameHeroesManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x278fb60: push   rbp
-    0x278fb61: push   rbx
-    0x278fb62: push   rax
-    0x278fb63: mov    ebp,edx
-    0x278fb65: mov    rbx,rsi
-    0x278fb68: mov    rsi,QWORD PTR [rip+0x1379681]        # 3b091f0 <GameCore::Cache::Lua::IGameHeroesManager::lGetUnitHeroClass(lua_State*)+0x1379440>
-    0x278fb6f: lea    rcx,[rip+0x77ec51]        # 2f0e7c7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xb7>
-    0x278fb76: xor    edx,edx
-    0x278fb78: xor    r8d,r8d
-    0x278fb7b: mov    rdi,rbx
-    0x278fb7e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fb83: lea    rdx,[rip+0x77ec3e]        # 2f0e7c8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xb8>
-    0x278fb8a: mov    rdi,rbx
-    0x278fb8d: mov    esi,ebp
-    0x278fb8f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278fb94: mov    rsi,QWORD PTR [rip+0x138dc35]        # 3b1d7d0 <GameCore::Cache::Lua::IGameHeroesManager::lIsHeroDiscovered(lua_State*)+0x138da10>
-    0x278fb9b: lea    rcx,[rip+0x77ec37]        # 2f0e7d9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xc9>
-    0x278fba2: xor    edx,edx
-    0x278fba4: xor    r8d,r8d
-    0x278fba7: mov    rdi,rbx
-    0x278fbaa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fbaf: lea    rdx,[rip+0x77ec24]        # 2f0e7da <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xca>
-    0x278fbb6: mov    rdi,rbx
-    0x278fbb9: mov    esi,ebp
-    0x278fbbb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278fbc0: mov    rsi,QWORD PTR [rip+0x1376679]        # 3b06240 <GameCore::Cache::Lua::IGameHeroesManager::lGetHeroClaimPlayer(lua_State*)+0x1376470>
-    0x278fbc7: lea    rcx,[rip+0x77ec1d]        # 2f0e7eb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xdb>
-    0x278fbce: xor    edx,edx
-    0x278fbd0: xor    r8d,r8d
-    0x278fbd3: mov    rdi,rbx
-    0x278fbd6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fbdb: lea    rdx,[rip+0x77ec0a]        # 2f0e7ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xdc>
-    0x278fbe2: mov    rdi,rbx
-    0x278fbe5: mov    esi,ebp
-    0x278fbe7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278fbec: mov    rsi,QWORD PTR [rip+0x137eded]        # 3b0e9e0 <GameCore::Cache::Lua::IGameHeroesManager::lGetHeroOriginCityID(lua_State*)+0x137ed60>
-    0x278fbf3: lea    rcx,[rip+0x77ec05]        # 2f0e7ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xef>
-    0x278fbfa: xor    edx,edx
-    0x278fbfc: xor    r8d,r8d
-    0x278fbff: mov    rdi,rbx
-    0x278fc02: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fc07: lea    rdx,[rip+0x77ebf2]        # 2f0e800 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0xf0>
-    0x278fc0e: mov    rdi,rbx
-    0x278fc11: mov    esi,ebp
-    0x278fc13: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278fc18: mov    rsi,QWORD PTR [rip+0x1383159]        # 3b12d78 <GameCore::Cache::Lua::IGameHeroesManager::lGetPlayerHeroOriginBuildingType(lua_State*)+0x1383078>
-    0x278fc1f: lea    rcx,[rip+0x77ebee]        # 2f0e814 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x104>
-    0x278fc26: xor    edx,edx
-    0x278fc28: xor    r8d,r8d
-    0x278fc2b: mov    rdi,rbx
-    0x278fc2e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fc33: lea    rdx,[rip+0x77ebdb]        # 2f0e815 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x105>
-    0x278fc3a: mov    rdi,rbx
-    0x278fc3d: mov    esi,ebp
-    0x278fc3f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278fc44: mov    rsi,QWORD PTR [rip+0x137b01d]        # 3b0ac68 <GameCore::Cache::Lua::IGameHeroesManager::lGetHeroClassBaseCharges(lua_State*)+0x137af18>
-    0x278fc4b: lea    rcx,[rip+0x77ebe3]        # 2f0e835 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x125>
-    0x278fc52: xor    edx,edx
-    0x278fc54: xor    r8d,r8d
-    0x278fc57: mov    rdi,rbx
-    0x278fc5a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278fc5f: lea    rdx,[rip+0x77ebd0]        # 2f0e836 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameGreatPeople, GameCore::Cache::Game::GreatPeople>+0x126>
-    0x278fc66: mov    rdi,rbx
-    0x278fc69: mov    esi,ebp
-    0x278fc6b: add    rsp,0x8
-    0x278fc6f: pop    rbx
-    0x278fc70: pop    rbp
-    0x278fc71: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x278fb60);
+// Linux XP2 RVA 0x278fb60
+void IGameHeroesManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitHeroClass", lGetUnitHeroClass);
+    GameCore::Lua::detail::setMethod(L, t, "IsHeroDiscovered", lIsHeroDiscovered);
+    GameCore::Lua::detail::setMethod(L, t, "GetHeroClaimPlayer", lGetHeroClaimPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetHeroOriginCityID", lGetHeroOriginCityID);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerHeroOriginBuildingType", lGetPlayerHeroOriginBuildingType);
+    GameCore::Lua::detail::setMethod(L, t, "GetHeroClassBaseCharges", lGetHeroClassBaseCharges);
 }
 
 // XP2 pending 0x278fc80
@@ -211,16 +114,8 @@ int32_t IGameHeroesManager::lGetHeroClassBaseCharges(lua_State * L) {
     xp2::unimplemented(0x278fd50);
 }
 
-// XP2 pending 0x278fd90
-IGameHeroesManager::IGameHeroesManager() {
-    /* XP2 assembly
-    0x278fd90: mov    rax,QWORD PTR [rip+0x137f6c1]        # 3b0f458 <vtable for GameCore::Cache::Lua::IGameHeroesManager+0x58a08>
-    0x278fd97: add    rax,0x10
-    0x278fd9b: mov    QWORD PTR [rdi],rax
-    0x278fd9e: ret
-    */
-    xp2::unimplemented(0x278fd90);
-}
+// Linux XP2 RVA 0x278fd90
+IGameHeroesManager::IGameHeroesManager() = default;
 
 // XP2 pending 0x278fdb0
 int32_t IGameHeroesManager::lGetUnitHeroClass(lua_State * L) {

@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IUnitManager.hpp"
 
-// XP2 test 0x27b1210 IUnitManager::Register
 // XP2 test 0x27b1280 IUnitManager::GetInstance
-// XP2 test 0x27b1290 IUnitManager::RegisterMembers
 // XP2 test 0x27b1530 IUnitManager::lCanStartOperation
 // XP2 test 0x27b1790 IUnitManager::lGetOperationTargets
 // XP2 test 0x27b18e0 IUnitManager::lRequestOperation
@@ -33,4 +31,3 @@
 // XP2 test 0x27b3710 IUnitManager::lGetEstablishInCityTime
 // XP2 test 0x27b3770 IUnitManager::lIsUnit
 // XP2 test 0x27b37b0 IUnitManager::lGetUnitTypeBaseLifespan
-// XP2 test 0x27b3a00 IUnitManager::IUnitManager

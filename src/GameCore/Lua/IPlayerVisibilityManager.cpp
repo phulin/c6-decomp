@@ -13,21 +13,10 @@ GameCore::Map::Player::Visibility::Manager * IPlayerVisibilityManager::GetInstan
     xp2::unimplemented(0x2cdf270);
 }
 
-// XP2 pending 0x2cdf280
-void IPlayerVisibilityManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cdf280: push   rbx
-    0x2cdf281: mov    rbx,rdi
-    0x2cdf284: mov    rsi,QWORD PTR [rip+0xe4258d]        # 3b21818 <GameCore::Lua::IPlayerVisibilityManager::lGetPlayerVisibility(lua_State*)+0xe42568>
-    0x2cdf28b: lea    rdx,[rip+0x233a4b]        # 2f12cdd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>+0xbd>
-    0x2cdf292: call   1ef1fc0 <GameCore::Lua::StaticInstance<GameCore::Lua::IPlayerVisibilityManager, GameCore::Map::Player::Visibility::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdf297: mov    rsi,QWORD PTR [rip+0xe331ea]        # 3b12488 <GameCore::Lua::IPlayerVisibilityManager::lIsVisibleToNonOwner(lua_State*)+0xe331a8>
-    0x2cdf29e: lea    rdx,[rip+0x233a4c]        # 2f12cf1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerVisibility, GameCore::Lua::PlayerReference>+0xd1>
-    0x2cdf2a5: mov    rdi,rbx
-    0x2cdf2a8: pop    rbx
-    0x2cdf2a9: jmp    1ef1fc0 <GameCore::Lua::StaticInstance<GameCore::Lua::IPlayerVisibilityManager, GameCore::Map::Player::Visibility::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cdf280);
+// Linux XP2 RVA 0x2cdf280
+void IPlayerVisibilityManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetPlayerVisibility, "GetPlayerVisibility");
+    RegisterMethod(L, lIsVisibleToNonOwner, "IsVisibleToNonOwner");
 }
 
 // XP2 pending 0x2cdf2b0

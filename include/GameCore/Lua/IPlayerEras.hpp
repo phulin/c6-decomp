@@ -9,7 +9,6 @@ class IPlayerEras : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerE
 public:
     // Linux XP2 RVA 0x2cd62d0
     static const char* GetTypeName() { return "PlayerEras"; }
-    // XP2 declaration 0x2cd9b20
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd9bb0

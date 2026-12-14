@@ -1,9 +1,6 @@
 #include "GameCore/Cache/Lua/ICityCulture.hpp"
 
-// XP2 test 0x2779c60 ICityCulture::Register
-// XP2 test 0x2779ce0 ICityCulture::PushMethods
 // XP2 test 0x2779e30 ICityCulture::lGetCity
-// XP2 test 0x2779e60 ICityCulture::ICityCulture
 // XP2 test 0x2779e80 ICityCulture::lGetTurnsUntilExpansion
 // XP2 test 0x2779e90 ICityCulture::lGetNextPlotCultureCost
 // XP2 test 0x2779ea0 ICityCulture::lGetNextPlot

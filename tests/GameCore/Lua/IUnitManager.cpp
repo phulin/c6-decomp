@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IUnitManager.hpp"
 
 // XP2 test 0x2ce49b0 IUnitManager::GetInstance
-// XP2 test 0x2ce49c0 IUnitManager::RegisterMembers
 // XP2 test 0x2ce4b50 IUnitManager::lRestoreMovement
 // XP2 test 0x2ce4b80 IUnitManager::lRestoreMovementToFormation
 // XP2 test 0x2ce4bd0 IUnitManager::lRestoreUnitAttacks

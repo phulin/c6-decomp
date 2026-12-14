@@ -9,7 +9,6 @@ class IPlayerGreatPeoplePoints : public GameCore::Lua::ScopedInstance<GameCore::
 public:
     // Linux XP2 RVA 0x2cd62b0
     static const char* GetTypeName() { return "PlayerGreatPeoplePoints"; }
-    // XP2 declaration 0x2cda0d0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cda190

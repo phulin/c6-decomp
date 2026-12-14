@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IDealManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager> {
 public:
-    // XP2 declaration 0x2780050
     static void Register(lua_State * L);
     // XP2 declaration 0x27800c0
     static GameCore::Cache::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x27800d0
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27801c0
@@ -35,7 +33,6 @@ protected:
     // XP2 declaration 0x2780280
     static int32_t lGetPlayerDeals(lua_State * L);
 public:
-    // XP2 declaration 0x2780290
     IDealManager();
     // Linux XP2 RVA 0x27803a0
     static const char* GetInstanceName() { return "DealManager"; }

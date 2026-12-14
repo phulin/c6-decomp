@@ -9,7 +9,6 @@ class ICityCitizens : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityC
 public:
     // Linux XP2 RVA 0x2ca3090
     static const char* GetTypeName() { return "CityCitizens"; }
-    // XP2 declaration 0x2ca4430
     static void PushMethods(lua_State * L, int t);
     // Linux XP2 RVA 0x2ca44f0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }

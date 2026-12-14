@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IUnits : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IUnits, GameCore::Cache::Map::UnitContainer> {
 public:
-    // XP2 declaration 0x27b4b70
     static void Register(lua_State * L);
     // XP2 declaration 0x27b4be0
     static GameCore::Cache::Map::UnitContainer * GetInstance(lua_State *, int);
-    // XP2 declaration 0x27b4c00
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27b4d10
@@ -39,7 +37,6 @@ protected:
     // XP2 declaration 0x27b5b10
     static int32_t lGetLayerCount(lua_State * L);
 public:
-    // XP2 declaration 0x27b5bc0
     IUnits();
     // Linux XP2 RVA 0x27b5e10
     static const char* GetInstanceName() { return "Units"; }

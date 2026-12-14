@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerGovernors.hpp"
 
-// XP2 test 0x27a39a0 IPlayerGovernors::Register
-// XP2 test 0x27a3a20 IPlayerGovernors::PushMethods
 // XP2 test 0x27a3dd0 IPlayerGovernors::lCanAppointGovernor
 // XP2 test 0x27a3e30 IPlayerGovernors::lCanEverAppointGovernor
 // XP2 test 0x27a3e90 IPlayerGovernors::lHasGovernor
@@ -14,7 +12,6 @@
 // XP2 test 0x27a41a0 IPlayerGovernors::lCanAssignGovernor
 // XP2 test 0x27a4300 IPlayerGovernors::lCanPromoteGovernor
 // XP2 test 0x27a4360 IPlayerGovernors::lCanEarnPromotion
-// XP2 test 0x27a4410 IPlayerGovernors::IPlayerGovernors
 // XP2 test 0x27a4430 IPlayerGovernors::lGetGovernorPoints
 // XP2 test 0x27a4440 IPlayerGovernors::lCanAppoint
 // XP2 test 0x27a4450 IPlayerGovernors::lCanPromote

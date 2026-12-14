@@ -2,66 +2,17 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d3e8e0
-void IReportingEvents::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2d3e8e0: mov    rsi,QWORD PTR [rip+0xdc78e9]        # 3b061d0 <GameCore::Lua::IReportingEvents::pRegister(lua_State*)+0xdc78e0>
-    0x2d3e8e7: xor    edx,edx
-    0x2d3e8e9: jmp    1f68dd0 <Lua::Details::CCallWithErrorHandling(lua_State*, int (*)(lua_State*), void*)@plt>
-    */
-    xp2::unimplemented(0x2d3e8e0);
+// Linux XP2 RVA 0x2d3e8e0
+void IReportingEvents::Register(lua_State* L) {
+    GameCore::Lua::detail::registerProtected(L, pRegister);
 }
 
-// XP2 pending 0x2d3e8f0
-int IReportingEvents::pRegister(lua_State * L) {
-    /* XP2 assembly
-    0x2d3e8f0: push   rbx
-    0x2d3e8f1: mov    rbx,rdi
-    0x2d3e8f4: lea    rsi,[rip+0x248d87]        # 2f87682 <GameSummaryRepository_CurrentVersion+0x12>
-    0x2d3e8fb: call   1e5aea0 <lua_getglobal(lua_State*, char const*)@plt>
-    0x2d3e900: mov    esi,0xffffffff
-    0x2d3e905: mov    rdi,rbx
-    0x2d3e908: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2d3e90d: test   eax,eax
-    0x2d3e90f: je     2d3e949
-    0x2d3e911: mov    esi,0x1
-    0x2d3e916: mov    rdi,rbx
-    0x2d3e919: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2d3e91e: xor    esi,esi
-    0x2d3e920: mov    edx,0x3
-    0x2d3e925: mov    rdi,rbx
-    0x2d3e928: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2d3e92d: mov    esi,0xffffffff
-    0x2d3e932: mov    rdi,rbx
-    0x2d3e935: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x2d3e93a: lea    rsi,[rip+0x248d41]        # 2f87682 <GameSummaryRepository_CurrentVersion+0x12>
-    0x2d3e941: mov    rdi,rbx
-    0x2d3e944: call   1f21900 <lua_setglobal(lua_State*, char const*)@plt>
-    0x2d3e949: mov    rsi,QWORD PTR [rip+0xdc7330]        # 3b05c80 <GameCore::Lua::IReportingEvents::lSend(lua_State*)+0xdc72d0>
-    0x2d3e950: lea    rcx,[rip+0x248d3b]        # 2f87692 <GameSummaryRepository_CurrentVersion+0x22>
-    0x2d3e957: xor    edx,edx
-    0x2d3e959: xor    r8d,r8d
-    0x2d3e95c: mov    rdi,rbx
-    0x2d3e95f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d3e964: lea    rdx,[rip+0x248d28]        # 2f87693 <GameSummaryRepository_CurrentVersion+0x23>
-    0x2d3e96b: mov    esi,0xfffffffe
-    0x2d3e970: mov    rdi,rbx
-    0x2d3e973: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d3e978: mov    rsi,QWORD PTR [rip+0xdd4f91]        # 3b13910 <GameCore::Lua::IReportingEvents::lSendLuaEvent(lua_State*)+0xdd4db0>
-    0x2d3e97f: lea    rcx,[rip+0x248d12]        # 2f87698 <GameSummaryRepository_CurrentVersion+0x28>
-    0x2d3e986: xor    edx,edx
-    0x2d3e988: xor    r8d,r8d
-    0x2d3e98b: mov    rdi,rbx
-    0x2d3e98e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d3e993: lea    rdx,[rip+0x248cff]        # 2f87699 <GameSummaryRepository_CurrentVersion+0x29>
-    0x2d3e99a: mov    esi,0xfffffffe
-    0x2d3e99f: mov    rdi,rbx
-    0x2d3e9a2: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d3e9a7: xor    eax,eax
-    0x2d3e9a9: pop    rbx
-    0x2d3e9aa: ret
-    */
-    xp2::unimplemented(0x2d3e8f0);
+// Linux XP2 RVA 0x2d3e8f0
+int IReportingEvents::pRegister(lua_State* L) {
+    GameCore::Lua::detail::pushGlobalTable(L, "ReportingEvents", 3);
+    GameCore::Lua::detail::setMethod(L, -2, "Send", lSend);
+    GameCore::Lua::detail::setMethod(L, -2, "SendLuaEvent", lSendLuaEvent);
+    return 0;
 }
 
 // XP2 pending 0x2d3e9b0

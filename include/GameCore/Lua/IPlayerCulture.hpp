@@ -9,17 +9,14 @@ class IPlayerCulture : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua
 public:
     // Linux XP2 RVA 0x2cd6260
     static const char* GetTypeName() { return "PlayerCulture"; }
-    // XP2 declaration 0x2cd75d0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2cd7640
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cd7650
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd7b30
     static int32_t lSetProgressingCivic(lua_State * L);
 public:
-    // XP2 declaration 0x2cd7c70
     IPlayerCulture();
 protected:
     // XP2 declaration 0x2cd7c90

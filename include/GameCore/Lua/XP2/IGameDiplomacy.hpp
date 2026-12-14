@@ -7,9 +7,7 @@ namespace GameCore::Lua::XP2 {
 
 class IGameDiplomacy : public GameCore::Lua::IGameDiplomacy {
 public:
-    // XP2 declaration 0x2ceb120
     static void Register(lua_State * L);
-    // XP2 declaration 0x2ceb190
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ceb230
@@ -19,7 +17,6 @@ protected:
     // XP2 declaration 0x2ceb600
     static int32_t lGetGrievanceChangeTooltip(lua_State * L);
 public:
-    // XP2 declaration 0x2ceb6c0
     IGameDiplomacy();
 };
 

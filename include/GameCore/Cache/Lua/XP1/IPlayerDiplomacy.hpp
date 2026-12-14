@@ -7,15 +7,12 @@ namespace GameCore::Cache::Lua::XP1 {
 
 class IPlayerDiplomacy : public GameCore::Cache::Lua::IPlayerDiplomacy {
 public:
-    // XP2 declaration 0x280f2c0
     static void Register(lua_State * L);
-    // XP2 declaration 0x280f330
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x280f480
     static int32_t lGetAlliancePointsTooltip(lua_State * L);
 public:
-    // XP2 declaration 0x280f500
     IPlayerDiplomacy();
 protected:
     // XP2 declaration 0x280f520

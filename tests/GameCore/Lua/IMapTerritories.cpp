@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapTerritories.hpp"
 
 // XP2 test 0x2cceac0 IMapTerritories::GetInstance
-// XP2 test 0x2ccead0 IMapTerritories::RegisterMembers
 // XP2 test 0x2cceb40 IMapTerritories::lMembers
 // XP2 test 0x2cceb60 IMapTerritories::lMembersAux
 // XP2 test 0x2ccebf0 IMapTerritories::lGetTerritory

@@ -9,7 +9,6 @@ class IWorldBuilderModManager : public GameCore::Lua::ScopedInstance<GameCore::L
 public:
     // Linux XP2 RVA 0x2d42230
     static const char* GetTypeName() { return "WorldBuilderModManager"; }
-    // XP2 declaration 0x2d45ef0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d46010

@@ -9,7 +9,6 @@ class IPlayerUnits : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayer
 public:
     // Linux XP2 RVA 0x2cd6210
     static const char* GetTypeName() { return "PlayerUnits"; }
-    // XP2 declaration 0x2cde050
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cde210

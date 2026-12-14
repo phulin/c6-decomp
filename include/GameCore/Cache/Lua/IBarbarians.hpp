@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IBarbarians : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager> {
 public:
-    // XP2 declaration 0x276efe0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x276f050
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x276f060
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x276f310
@@ -23,7 +21,6 @@ protected:
     // XP2 declaration 0x276f500
     static int32_t lGetTribeRansomUnit(lua_State * L);
 public:
-    // XP2 declaration 0x276f570
     IBarbarians();
 protected:
     // XP2 declaration 0x276f590

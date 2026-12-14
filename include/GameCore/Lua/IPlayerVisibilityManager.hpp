@@ -9,7 +9,6 @@ class IPlayerVisibilityManager : public GameCore::Lua::StaticInstance<GameCore::
 public:
     // XP2 declaration 0x2cdf270
     static GameCore::Map::Player::Visibility::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cdf280
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cdf2b0

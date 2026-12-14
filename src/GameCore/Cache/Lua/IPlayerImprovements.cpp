@@ -2,66 +2,14 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27a4e70
-void IPlayerImprovements::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27a4e70: push   r14
-    0x27a4e72: push   rbx
-    0x27a4e73: push   rax
-    0x27a4e74: mov    r14,QWORD PTR [rip+0x136e475]        # 3b132f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>::ms_pkInitializer-0xef9c0>
-    0x27a4e7b: cmp    QWORD PTR [r14],0x0
-    0x27a4e7f: je     27a4e89
-    0x27a4e81: add    rsp,0x8
-    0x27a4e85: pop    rbx
-    0x27a4e86: pop    r14
-    0x27a4e88: ret
-    0x27a4e89: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27a4e8e: lea    rdx,[rip+0x76c7b3]        # 2f11648 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGreatPeoplePoints, GameCore::Cache::Player::GreatPeoplePoints>+0x68>
-    0x27a4e95: mov    edi,0x8
-    0x27a4e9a: mov    ecx,0x1b
-    0x27a4e9f: mov    r8d,0x33
-    0x27a4ea5: xor    r9d,r9d
-    0x27a4ea8: mov    esi,eax
-    0x27a4eaa: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27a4eaf: mov    rbx,rax
-    0x27a4eb2: mov    QWORD PTR [rbx],0x0
-    0x27a4eb9: mov    rdi,rbx
-    0x27a4ebc: call   1ed5f30 <GameCore::Cache::Lua::IPlayerImprovements::IPlayerImprovements()@plt>
-    0x27a4ec1: mov    rdi,QWORD PTR [r14]
-    0x27a4ec4: mov    QWORD PTR [r14],rbx
-    0x27a4ec7: test   rdi,rdi
-    0x27a4eca: je     27a4e81
-    0x27a4ecc: add    rsp,0x8
-    0x27a4ed0: pop    rbx
-    0x27a4ed1: pop    r14
-    0x27a4ed3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27a4e70);
+// Linux XP2 RVA 0x27a4e70
+void IPlayerImprovements::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerImprovements>();
 }
 
-// XP2 pending 0x27a4ef0
-void IPlayerImprovements::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27a4ef0: push   rbp
-    0x27a4ef1: push   rbx
-    0x27a4ef2: push   rax
-    0x27a4ef3: mov    ebp,edx
-    0x27a4ef5: mov    rbx,rsi
-    0x27a4ef8: mov    rsi,QWORD PTR [rip+0x13615e9]        # 3b064e8 <GameCore::Cache::Lua::IPlayerImprovements::lGetImprovementPlots(lua_State*)+0x13615b8>
-    0x27a4eff: lea    rcx,[rip+0x76c7a2]        # 2f116a8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGreatPeoplePoints, GameCore::Cache::Player::GreatPeoplePoints>+0xc8>
-    0x27a4f06: xor    edx,edx
-    0x27a4f08: xor    r8d,r8d
-    0x27a4f0b: mov    rdi,rbx
-    0x27a4f0e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a4f13: lea    rdx,[rip+0x76c78f]        # 2f116a9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGreatPeoplePoints, GameCore::Cache::Player::GreatPeoplePoints>+0xc9>
-    0x27a4f1a: mov    rdi,rbx
-    0x27a4f1d: mov    esi,ebp
-    0x27a4f1f: add    rsp,0x8
-    0x27a4f23: pop    rbx
-    0x27a4f24: pop    rbp
-    0x27a4f25: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27a4ef0);
+// Linux XP2 RVA 0x27a4ef0
+void IPlayerImprovements::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetImprovementPlots", lGetImprovementPlots);
 }
 
 // XP2 pending 0x27a4f30
@@ -132,15 +80,7 @@ int32_t IPlayerImprovements::lGetImprovementPlots(lua_State * L) {
     xp2::unimplemented(0x27a4f30);
 }
 
-// XP2 pending 0x27a5010
-IPlayerImprovements::IPlayerImprovements() {
-    /* XP2 assembly
-    0x27a5010: mov    rax,QWORD PTR [rip+0x1376281]        # 3b1b298 <vtable for GameCore::Cache::Lua::IPlayerImprovements+0x640c8>
-    0x27a5017: add    rax,0x10
-    0x27a501b: mov    QWORD PTR [rdi],rax
-    0x27a501e: ret
-    */
-    xp2::unimplemented(0x27a5010);
-}
+// Linux XP2 RVA 0x27a5010
+IPlayerImprovements::IPlayerImprovements() = default;
 
 } // namespace GameCore::Cache::Lua

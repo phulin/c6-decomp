@@ -15,49 +15,17 @@ GameCore::Configuration::Game::Instance * IGameConfiguration::GetInstance(lua_St
     xp2::unimplemented(0x2cb7530);
 }
 
-// XP2 pending 0x2cb7540
-void IGameConfiguration::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cb7540: push   rbx
-    0x2cb7541: mov    rbx,rdi
-    0x2cb7544: mov    rsi,QWORD PTR [rip+0xe4f8f5]        # 3b06e40 <GameCore::Lua::IGameConfiguration::lGetValue(lua_State*)+0xe4f830>
-    0x2cb754b: lea    rdx,[rip+0x2ca146]        # 2f81698 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xed8>
-    0x2cb7552: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7557: mov    rsi,QWORD PTR [rip+0xe69c4a]        # 3b211a8 <GameCore::Lua::IGameConfiguration::lGetStartTurn(lua_State*)+0xe69af8>
-    0x2cb755e: lea    rdx,[rip+0x2c7f97]        # 2f7f4fc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x53c>
-    0x2cb7565: mov    rdi,rbx
-    0x2cb7568: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb756d: mov    rsi,QWORD PTR [rip+0xe504e4]        # 3b07a58 <GameCore::Lua::IGameConfiguration::lGetStartYear(lua_State*)+0xe50378>
-    0x2cb7574: lea    rdx,[rip+0x2c7f8e]        # 2f7f509 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x549>
-    0x2cb757b: mov    rdi,rbx
-    0x2cb757e: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7583: mov    rsi,QWORD PTR [rip+0xe67cd6]        # 3b1f260 <GameCore::Lua::IGameConfiguration::lGetMaxTurns(lua_State*)+0xe67b50>
-    0x2cb758a: lea    rdx,[rip+0x2c7f85]        # 2f7f516 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x556>
-    0x2cb7591: mov    rdi,rbx
-    0x2cb7594: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7599: mov    rsi,QWORD PTR [rip+0xe63bc8]        # 3b1b168 <GameCore::Lua::IGameConfiguration::lGetTurnTimerType(lua_State*)+0xe63a28>
-    0x2cb75a0: lea    rdx,[rip+0x2c7f7b]        # 2f7f522 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x562>
-    0x2cb75a7: mov    rdi,rbx
-    0x2cb75aa: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb75af: mov    rsi,QWORD PTR [rip+0xe53b6a]        # 3b0b120 <GameCore::Lua::IGameConfiguration::lGetGameSpeedType(lua_State*)+0xe539b0>
-    0x2cb75b6: lea    rdx,[rip+0x2c7f76]        # 2f7f533 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x573>
-    0x2cb75bd: mov    rdi,rbx
-    0x2cb75c0: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb75c5: mov    rsi,QWORD PTR [rip+0xe567cc]        # 3b0dd98 <GameCore::Lua::IGameConfiguration::lGetStartEra(lua_State*)+0xe565f8>
-    0x2cb75cc: lea    rdx,[rip+0x2c7f71]        # 2f7f544 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x584>
-    0x2cb75d3: mov    rdi,rbx
-    0x2cb75d6: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb75db: mov    rsi,QWORD PTR [rip+0xe59bce]        # 3b111b0 <GameCore::Lua::IGameConfiguration::lIsAnyMultiplayer(lua_State*)+0xe599e0>
-    0x2cb75e2: lea    rdx,[rip+0x2c7f67]        # 2f7f550 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x590>
-    0x2cb75e9: mov    rdi,rbx
-    0x2cb75ec: call   1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb75f1: mov    rsi,QWORD PTR [rip+0xe4f3c8]        # 3b069c0 <GameCore::Lua::IGameConfiguration::lIsNetworkMultiplayer(lua_State*)+0xe4f1c0>
-    0x2cb75f8: lea    rdx,[rip+0x2c7f62]        # 2f7f561 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x5a1>
-    0x2cb75ff: mov    rdi,rbx
-    0x2cb7602: pop    rbx
-    0x2cb7603: jmp    1f9b5e0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameConfiguration, GameCore::Configuration::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cb7540);
+// Linux XP2 RVA 0x2cb7540
+void IGameConfiguration::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetValue, "GetValue");
+    RegisterMethod(L, lGetStartTurn, "GetStartTurn");
+    RegisterMethod(L, lGetStartYear, "GetStartYear");
+    RegisterMethod(L, lGetMaxTurns, "GetMaxTurns");
+    RegisterMethod(L, lGetTurnTimerType, "GetTurnTimerType");
+    RegisterMethod(L, lGetGameSpeedType, "GetGameSpeedType");
+    RegisterMethod(L, lGetStartEra, "GetStartEra");
+    RegisterMethod(L, lIsAnyMultiplayer, "IsAnyMultiplayer");
+    RegisterMethod(L, lIsNetworkMultiplayer, "IsNetworkMultiplayer");
 }
 
 // XP2 pending 0x2cb7610

@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnitExperience.hpp"
 
-// XP2 test 0x2ce3fc0 IUnitExperience::PushMethods
 // XP2 test 0x2ce4190 IUnitExperience::lGetVeteranName
 // XP2 test 0x2ce41d0 IUnitExperience::lSetVeteranName
 // XP2 test 0x2ce4290 IUnitExperience::lGetExperiencePoints

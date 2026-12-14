@@ -12,11 +12,9 @@ class ICityTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::
 public:
     // Linux XP2 RVA 0x2773ea0
     static const char* GetTypeName() { return "CacheCityTrade"; }
-    // XP2 declaration 0x277f830
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x277f8a0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x277f8b0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277f9d0
@@ -34,7 +32,6 @@ protected:
     // DWARF: static int32 lRouteYieldsHelper(lua_State * L, const eastl::vector<FixedPointT<8>, eastl::allocator> & yields);
     static int32_t lRouteYieldsHelper(lua_State * L, const eastl::vector<c6::FixedPointT<8>> & yields);
 public:
-    // XP2 declaration 0x277fe70
     ICityTrade();
 protected:
     // XP2 declaration 0x277fe90

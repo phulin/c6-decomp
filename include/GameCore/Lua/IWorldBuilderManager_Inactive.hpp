@@ -11,7 +11,6 @@ public:
     static const char* GetInstanceName() { return "WorldBuilder"; }
     // XP2 declaration 0x2d411b0
     static GameCore::WorldBuilder::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2d411c0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2d42100

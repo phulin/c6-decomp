@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IWorldBuilderConfigurationManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::IWorldBuilderConfigurationManager, GameCore::WorldBuilder::Configuration::Manager> {
 public:
-    // XP2 declaration 0x2d403a0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2d40430

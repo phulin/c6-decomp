@@ -2,266 +2,34 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27a39a0
-void IPlayerGovernors::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27a39a0: push   r14
-    0x27a39a2: push   rbx
-    0x27a39a3: push   rax
-    0x27a39a4: mov    r14,QWORD PTR [rip+0x13623ed]        # 3b05d98 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>::ms_pkInitializer-0xfcf38>
-    0x27a39ab: cmp    QWORD PTR [r14],0x0
-    0x27a39af: je     27a39b9
-    0x27a39b1: add    rsp,0x8
-    0x27a39b5: pop    rbx
-    0x27a39b6: pop    r14
-    0x27a39b8: ret
-    0x27a39b9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27a39be: lea    rdx,[rip+0x76d822]        # 2f111e7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x57>
-    0x27a39c5: mov    edi,0x8
-    0x27a39ca: mov    ecx,0x20
-    0x27a39cf: mov    r8d,0x33
-    0x27a39d5: xor    r9d,r9d
-    0x27a39d8: mov    esi,eax
-    0x27a39da: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27a39df: mov    rbx,rax
-    0x27a39e2: mov    QWORD PTR [rbx],0x0
-    0x27a39e9: mov    rdi,rbx
-    0x27a39ec: call   1efe950 <GameCore::Cache::Lua::IPlayerGovernors::IPlayerGovernors()@plt>
-    0x27a39f1: mov    rdi,QWORD PTR [r14]
-    0x27a39f4: mov    QWORD PTR [r14],rbx
-    0x27a39f7: test   rdi,rdi
-    0x27a39fa: je     27a39b1
-    0x27a39fc: add    rsp,0x8
-    0x27a3a00: pop    rbx
-    0x27a3a01: pop    r14
-    0x27a3a03: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27a39a0);
+// Linux XP2 RVA 0x27a39a0
+void IPlayerGovernors::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerGovernors>();
 }
 
-// XP2 pending 0x27a3a20
-void IPlayerGovernors::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27a3a20: push   rbp
-    0x27a3a21: push   rbx
-    0x27a3a22: push   rax
-    0x27a3a23: mov    ebp,edx
-    0x27a3a25: mov    rbx,rsi
-    0x27a3a28: mov    rsi,QWORD PTR [rip+0x1370a19]        # 3b14448 <GameCore::Cache::Lua::IPlayerGovernors::lGetGovernorPoints(lua_State*)+0x1370018>
-    0x27a3a2f: lea    rcx,[rip+0x76d80d]        # 2f11243 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xb3>
-    0x27a3a36: xor    edx,edx
-    0x27a3a38: xor    r8d,r8d
-    0x27a3a3b: mov    rdi,rbx
-    0x27a3a3e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3a43: lea    rdx,[rip+0x76d7fa]        # 2f11244 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xb4>
-    0x27a3a4a: mov    rdi,rbx
-    0x27a3a4d: mov    esi,ebp
-    0x27a3a4f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3a54: mov    rsi,QWORD PTR [rip+0x1369d9d]        # 3b0d7f8 <GameCore::Cache::Lua::IPlayerGovernors::lCanAppoint(lua_State*)+0x13693b8>
-    0x27a3a5b: lea    rcx,[rip+0x76d7f4]        # 2f11256 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xc6>
-    0x27a3a62: xor    edx,edx
-    0x27a3a64: xor    r8d,r8d
-    0x27a3a67: mov    rdi,rbx
-    0x27a3a6a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3a6f: lea    rdx,[rip+0x76d7e1]        # 2f11257 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xc7>
-    0x27a3a76: mov    rdi,rbx
-    0x27a3a79: mov    esi,ebp
-    0x27a3a7b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3a80: mov    rsi,QWORD PTR [rip+0x137ab61]        # 3b1e5e8 <GameCore::Cache::Lua::IPlayerGovernors::lCanAppointGovernor(lua_State*)+0x137a818>
-    0x27a3a87: lea    rcx,[rip+0x76d7d4]        # 2f11262 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xd2>
-    0x27a3a8e: xor    edx,edx
-    0x27a3a90: xor    r8d,r8d
-    0x27a3a93: mov    rdi,rbx
-    0x27a3a96: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3a9b: lea    rdx,[rip+0x76d7c1]        # 2f11263 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xd3>
-    0x27a3aa2: mov    rdi,rbx
-    0x27a3aa5: mov    esi,ebp
-    0x27a3aa7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3aac: mov    rsi,QWORD PTR [rip+0x136eb75]        # 3b12628 <GameCore::Cache::Lua::IPlayerGovernors::lCanEverAppointGovernor(lua_State*)+0x136e7f8>
-    0x27a3ab3: lea    rcx,[rip+0x76d7bc]        # 2f11276 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xe6>
-    0x27a3aba: xor    edx,edx
-    0x27a3abc: xor    r8d,r8d
-    0x27a3abf: mov    rdi,rbx
-    0x27a3ac2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3ac7: lea    rdx,[rip+0x76d7a9]        # 2f11277 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xe7>
-    0x27a3ace: mov    rdi,rbx
-    0x27a3ad1: mov    esi,ebp
-    0x27a3ad3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3ad8: mov    rsi,QWORD PTR [rip+0x137b0a9]        # 3b1eb88 <GameCore::Cache::Lua::IPlayerGovernors::lCanPromote(lua_State*)+0x137a738>
-    0x27a3adf: lea    rcx,[rip+0x76d7a8]        # 2f1128e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xfe>
-    0x27a3ae6: xor    edx,edx
-    0x27a3ae8: xor    r8d,r8d
-    0x27a3aeb: mov    rdi,rbx
-    0x27a3aee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3af3: lea    rdx,[rip+0x76d795]        # 2f1128f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xff>
-    0x27a3afa: mov    rdi,rbx
-    0x27a3afd: mov    esi,ebp
-    0x27a3aff: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3b04: mov    rsi,QWORD PTR [rip+0x1369e35]        # 3b0d940 <GameCore::Cache::Lua::IPlayerGovernors::lGetGovernorPointsSpent(lua_State*)+0x13694e0>
-    0x27a3b0b: lea    rcx,[rip+0x76d788]        # 2f1129a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x10a>
-    0x27a3b12: xor    edx,edx
-    0x27a3b14: xor    r8d,r8d
-    0x27a3b17: mov    rdi,rbx
-    0x27a3b1a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3b1f: lea    rdx,[rip+0x76d775]        # 2f1129b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x10b>
-    0x27a3b26: mov    rdi,rbx
-    0x27a3b29: mov    esi,ebp
-    0x27a3b2b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3b30: mov    rsi,QWORD PTR [rip+0x1364c21]        # 3b08758 <GameCore::Cache::Lua::IPlayerGovernors::lHasGovernor(lua_State*)+0x13648c8>
-    0x27a3b37: lea    rcx,[rip+0x76d774]        # 2f112b2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x122>
-    0x27a3b3e: xor    edx,edx
-    0x27a3b40: xor    r8d,r8d
-    0x27a3b43: mov    rdi,rbx
-    0x27a3b46: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3b4b: lea    rdx,[rip+0x76d761]        # 2f112b3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x123>
-    0x27a3b52: mov    rdi,rbx
-    0x27a3b55: mov    esi,ebp
-    0x27a3b57: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3b5c: mov    rsi,QWORD PTR [rip+0x1376ca5]        # 3b1a808 <GameCore::Cache::Lua::IPlayerGovernors::lIsGovernorEstablished(lua_State*)+0x1376918>
-    0x27a3b63: lea    rcx,[rip+0x76d755]        # 2f112bf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x12f>
-    0x27a3b6a: xor    edx,edx
-    0x27a3b6c: xor    r8d,r8d
-    0x27a3b6f: mov    rdi,rbx
-    0x27a3b72: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3b77: lea    rdx,[rip+0x76d742]        # 2f112c0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x130>
-    0x27a3b7e: mov    rdi,rbx
-    0x27a3b81: mov    esi,ebp
-    0x27a3b83: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3b88: mov    rsi,QWORD PTR [rip+0x13782f1]        # 3b1be80 <GameCore::Cache::Lua::IPlayerGovernors::lGetAssignedGovernor(lua_State*)+0x1377f40>
-    0x27a3b8f: lea    rcx,[rip+0x76d740]        # 2f112d6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x146>
-    0x27a3b96: xor    edx,edx
-    0x27a3b98: xor    r8d,r8d
-    0x27a3b9b: mov    rdi,rbx
-    0x27a3b9e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3ba3: lea    rdx,[rip+0x76d72d]        # 2f112d7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x147>
-    0x27a3baa: mov    rdi,rbx
-    0x27a3bad: mov    esi,ebp
-    0x27a3baf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3bb4: mov    rsi,QWORD PTR [rip+0x136aa25]        # 3b0e5e0 <GameCore::Cache::Lua::IPlayerGovernors::lGetAssignedCity(lua_State*)+0x136a640>
-    0x27a3bbb: lea    rcx,[rip+0x76baf8]        # 2f0f6ba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0xca>
-    0x27a3bc2: xor    edx,edx
-    0x27a3bc4: xor    r8d,r8d
-    0x27a3bc7: mov    rdi,rbx
-    0x27a3bca: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3bcf: lea    rdx,[rip+0x76bae5]        # 2f0f6bb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0xcb>
-    0x27a3bd6: mov    rdi,rbx
-    0x27a3bd9: mov    esi,ebp
-    0x27a3bdb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3be0: mov    rsi,QWORD PTR [rip+0x137c559]        # 3b20140 <GameCore::Cache::Lua::IPlayerGovernors::lGetGovernor(lua_State*)+0x137c140>
-    0x27a3be7: lea    rcx,[rip+0x76d6fd]        # 2f112eb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x15b>
-    0x27a3bee: xor    edx,edx
-    0x27a3bf0: xor    r8d,r8d
-    0x27a3bf3: mov    rdi,rbx
-    0x27a3bf6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3bfb: lea    rdx,[rip+0x76d6ea]        # 2f112ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x15c>
-    0x27a3c02: mov    rdi,rbx
-    0x27a3c05: mov    esi,ebp
-    0x27a3c07: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3c0c: mov    rsi,QWORD PTR [rip+0x1371565]        # 3b15178 <GameCore::Cache::Lua::IPlayerGovernors::lGetGovernorList(lua_State*)+0x1371118>
-    0x27a3c13: lea    rcx,[rip+0x76d6de]        # 2f112f8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x168>
-    0x27a3c1a: xor    edx,edx
-    0x27a3c1c: xor    r8d,r8d
-    0x27a3c1f: mov    rdi,rbx
-    0x27a3c22: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3c27: lea    rdx,[rip+0x76d6cb]        # 2f112f9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x169>
-    0x27a3c2e: mov    rdi,rbx
-    0x27a3c31: mov    esi,ebp
-    0x27a3c33: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3c38: mov    rsi,QWORD PTR [rip+0x136d2c1]        # 3b10f00 <GameCore::Cache::Lua::IPlayerGovernors::lGetTurnsToEstablish(lua_State*)+0x136cdc0>
-    0x27a3c3f: lea    rcx,[rip+0x76bada]        # 2f0f720 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x130>
-    0x27a3c46: xor    edx,edx
-    0x27a3c48: xor    r8d,r8d
-    0x27a3c4b: mov    rdi,rbx
-    0x27a3c4e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3c53: lea    rdx,[rip+0x76bac7]        # 2f0f721 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x131>
-    0x27a3c5a: mov    rdi,rbx
-    0x27a3c5d: mov    esi,ebp
-    0x27a3c5f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3c64: mov    rsi,QWORD PTR [rip+0x136381d]        # 3b07488 <GameCore::Cache::Lua::IPlayerGovernors::lGetBaseTurnsUntilEstablished(lua_State*)+0x1363018>
-    0x27a3c6b: lea    rcx,[rip+0x76d697]        # 2f11309 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x179>
-    0x27a3c72: xor    edx,edx
-    0x27a3c74: xor    r8d,r8d
-    0x27a3c77: mov    rdi,rbx
-    0x27a3c7a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3c7f: lea    rdx,[rip+0x76d684]        # 2f1130a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x17a>
-    0x27a3c86: mov    rdi,rbx
-    0x27a3c89: mov    esi,ebp
-    0x27a3c8b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3c90: mov    rsi,QWORD PTR [rip+0x13726a1]        # 3b16338 <GameCore::Cache::Lua::IPlayerGovernors::lCanAssignGovernor(lua_State*)+0x1372198>
-    0x27a3c97: lea    rcx,[rip+0x76d689]        # 2f11327 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x197>
-    0x27a3c9e: xor    edx,edx
-    0x27a3ca0: xor    r8d,r8d
-    0x27a3ca3: mov    rdi,rbx
-    0x27a3ca6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3cab: lea    rdx,[rip+0x76d676]        # 2f11328 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x198>
-    0x27a3cb2: mov    rdi,rbx
-    0x27a3cb5: mov    esi,ebp
-    0x27a3cb7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3cbc: mov    rsi,QWORD PTR [rip+0x137c99d]        # 3b20660 <GameCore::Cache::Lua::IPlayerGovernors::lCanPromoteGovernor(lua_State*)+0x137c360>
-    0x27a3cc3: lea    rcx,[rip+0x76d670]        # 2f1133a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1aa>
-    0x27a3cca: xor    edx,edx
-    0x27a3ccc: xor    r8d,r8d
-    0x27a3ccf: mov    rdi,rbx
-    0x27a3cd2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3cd7: lea    rdx,[rip+0x76d65d]        # 2f1133b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1ab>
-    0x27a3cde: mov    rdi,rbx
-    0x27a3ce1: mov    esi,ebp
-    0x27a3ce3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3ce8: mov    rsi,QWORD PTR [rip+0x1372ee1]        # 3b16bd0 <GameCore::Cache::Lua::IPlayerGovernors::lCanEarnPromotion(lua_State*)+0x1372870>
-    0x27a3cef: lea    rcx,[rip+0x76d658]        # 2f1134e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1be>
-    0x27a3cf6: xor    edx,edx
-    0x27a3cf8: xor    r8d,r8d
-    0x27a3cfb: mov    rdi,rbx
-    0x27a3cfe: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3d03: lea    rdx,[rip+0x76d645]        # 2f1134f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1bf>
-    0x27a3d0a: mov    rdi,rbx
-    0x27a3d0d: mov    esi,ebp
-    0x27a3d0f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3d14: mov    rsi,QWORD PTR [rip+0x1365315]        # 3b09030 <GameCore::Cache::Lua::IPlayerGovernors::lHasTitleBeenConsidered(lua_State*)+0x1364bb0>
-    0x27a3d1b: lea    rcx,[rip+0x76d63e]        # 2f11360 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1d0>
-    0x27a3d22: xor    edx,edx
-    0x27a3d24: xor    r8d,r8d
-    0x27a3d27: mov    rdi,rbx
-    0x27a3d2a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3d2f: lea    rdx,[rip+0x76d62b]        # 2f11361 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1d1>
-    0x27a3d36: mov    rdi,rbx
-    0x27a3d39: mov    esi,ebp
-    0x27a3d3b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3d40: mov    rsi,QWORD PTR [rip+0x1378021]        # 3b1bd68 <GameCore::Cache::Lua::IPlayerGovernors::lSetTitleConsidered(lua_State*)+0x13778d8>
-    0x27a3d47: lea    rcx,[rip+0x76d62a]        # 2f11378 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1e8>
-    0x27a3d4e: xor    edx,edx
-    0x27a3d50: xor    r8d,r8d
-    0x27a3d53: mov    rdi,rbx
-    0x27a3d56: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3d5b: lea    rdx,[rip+0x76d617]        # 2f11379 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1e9>
-    0x27a3d62: mov    rdi,rbx
-    0x27a3d65: mov    esi,ebp
-    0x27a3d67: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3d6c: mov    rsi,QWORD PTR [rip+0x137d3a5]        # 3b21118 <GameCore::Cache::Lua::IPlayerGovernors::lGetSecretSociety(lua_State*)+0x137cc78>
-    0x27a3d73: lea    rcx,[rip+0x76d612]        # 2f1138c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1fc>
-    0x27a3d7a: xor    edx,edx
-    0x27a3d7c: xor    r8d,r8d
-    0x27a3d7f: mov    rdi,rbx
-    0x27a3d82: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3d87: lea    rdx,[rip+0x76d5ff]        # 2f1138d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x1fd>
-    0x27a3d8e: mov    rdi,rbx
-    0x27a3d91: mov    esi,ebp
-    0x27a3d93: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a3d98: mov    rsi,QWORD PTR [rip+0x136c801]        # 3b105a0 <GameCore::Cache::Lua::IPlayerGovernors::lIsAwareOfSecretSociety(lua_State*)+0x136c0f0>
-    0x27a3d9f: lea    rcx,[rip+0x76d5f8]        # 2f1139e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x20e>
-    0x27a3da6: xor    edx,edx
-    0x27a3da8: xor    r8d,r8d
-    0x27a3dab: mov    rdi,rbx
-    0x27a3dae: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a3db3: lea    rdx,[rip+0x76d5e5]        # 2f1139f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x20f>
-    0x27a3dba: mov    rdi,rbx
-    0x27a3dbd: mov    esi,ebp
-    0x27a3dbf: add    rsp,0x8
-    0x27a3dc3: pop    rbx
-    0x27a3dc4: pop    rbp
-    0x27a3dc5: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27a3a20);
+// Linux XP2 RVA 0x27a3a20
+void IPlayerGovernors::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetGovernorPoints", lGetGovernorPoints);
+    GameCore::Lua::detail::setMethod(L, t, "CanAppoint", lCanAppoint);
+    GameCore::Lua::detail::setMethod(L, t, "CanAppointGovernor", lCanAppointGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "CanEverAppointGovernor", lCanEverAppointGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "CanPromote", lCanPromote);
+    GameCore::Lua::detail::setMethod(L, t, "GetGovernorPointsSpent", lGetGovernorPointsSpent);
+    GameCore::Lua::detail::setMethod(L, t, "HasGovernor", lHasGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "IsGovernorEstablished", lIsGovernorEstablished);
+    GameCore::Lua::detail::setMethod(L, t, "GetAssignedGovernor", lGetAssignedGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "GetAssignedCity", lGetAssignedCity);
+    GameCore::Lua::detail::setMethod(L, t, "GetGovernor", lGetGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "GetGovernorList", lGetGovernorList);
+    GameCore::Lua::detail::setMethod(L, t, "GetTurnsToEstablish", lGetTurnsToEstablish);
+    GameCore::Lua::detail::setMethod(L, t, "GetBaseTurnsUntilEstablished", lGetBaseTurnsUntilEstablished);
+    GameCore::Lua::detail::setMethod(L, t, "CanAssignGovernor", lCanAssignGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "CanPromoteGovernor", lCanPromoteGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "CanEarnPromotion", lCanEarnPromotion);
+    GameCore::Lua::detail::setMethod(L, t, "HasTitleBeenConsidered", lHasTitleBeenConsidered);
+    GameCore::Lua::detail::setMethod(L, t, "SetTitleConsidered", lSetTitleConsidered);
+    GameCore::Lua::detail::setMethod(L, t, "GetSecretSociety", lGetSecretSociety);
+    GameCore::Lua::detail::setMethod(L, t, "IsAwareOfSecretSociety", lIsAwareOfSecretSociety);
 }
 
 // XP2 pending 0x27a3dd0
@@ -790,16 +558,8 @@ int32_t IPlayerGovernors::lCanEarnPromotion(lua_State * L) {
     xp2::unimplemented(0x27a4360);
 }
 
-// XP2 pending 0x27a4410
-IPlayerGovernors::IPlayerGovernors() {
-    /* XP2 assembly
-    0x27a4410: mov    rax,QWORD PTR [rip+0x1365389]        # 3b097a0 <vtable for GameCore::Cache::Lua::IPlayerGovernors+0x526b0>
-    0x27a4417: add    rax,0x10
-    0x27a441b: mov    QWORD PTR [rdi],rax
-    0x27a441e: ret
-    */
-    xp2::unimplemented(0x27a4410);
-}
+// Linux XP2 RVA 0x27a4410
+IPlayerGovernors::IPlayerGovernors() = default;
 
 // XP2 pending 0x27a4430
 int32_t IPlayerGovernors::lGetGovernorPoints(lua_State * L) {

@@ -11,45 +11,16 @@ GameCore::Combat::Manager * ICombatManager::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2ca64f0);
 }
 
-// XP2 pending 0x2ca6500
-void ICombatManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ca6500: push   rbx
-    0x2ca6501: mov    rbx,rdi
-    0x2ca6504: mov    rsi,QWORD PTR [rip+0xe69b85]        # 3b10090 <GameCore::Lua::ICombatManager::lSimulateAttackInto(lua_State*)+0xe69ad0>
-    0x2ca650b: lea    rdx,[rip+0x2d5211]        # 2f7b723 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0xc3>
-    0x2ca6512: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca6517: mov    rsi,QWORD PTR [rip+0xe676b2]        # 3b0dbd0 <GameCore::Lua::ICombatManager::lSimulatePriorityAttackInto(lua_State*)+0xe675f0>
-    0x2ca651e: lea    rdx,[rip+0x2d5211]        # 2f7b736 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0xd6>
-    0x2ca6525: mov    rdi,rbx
-    0x2ca6528: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca652d: mov    rsi,QWORD PTR [rip+0xe7747c]        # 3b1d9b0 <GameCore::Lua::ICombatManager::lSimulateAttackVersus(lua_State*)+0xe773b0>
-    0x2ca6534: lea    rdx,[rip+0x2d5216]        # 2f7b751 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0xf1>
-    0x2ca653b: mov    rdi,rbx
-    0x2ca653e: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca6543: mov    rsi,QWORD PTR [rip+0xe73656]        # 3b19ba0 <GameCore::Lua::ICombatManager::lGenerateCombatResults(lua_State*)+0xe730c0>
-    0x2ca654a: lea    rdx,[rip+0x2d5215]        # 2f7b766 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x106>
-    0x2ca6551: mov    rdi,rbx
-    0x2ca6554: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca6559: mov    rsi,QWORD PTR [rip+0xe688c0]        # 3b0ee20 <GameCore::Lua::ICombatManager::lGetBestDefender(lua_State*)+0xe68020>
-    0x2ca6560: lea    rdx,[rip+0x2d5215]        # 2f7b77c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x11c>
-    0x2ca6567: mov    rdi,rbx
-    0x2ca656a: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca656f: mov    rsi,QWORD PTR [rip+0xe6009a]        # 3b06610 <GameCore::Lua::ICombatManager::lGetBestInterceptor(lua_State*)+0xe5f6e0>
-    0x2ca6576: lea    rdx,[rip+0x2d520f]        # 2f7b78c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x12c>
-    0x2ca657d: mov    rdi,rbx
-    0x2ca6580: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca6585: mov    rsi,QWORD PTR [rip+0xe7277c]        # 3b18d08 <GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)+0xe71d18>
-    0x2ca658c: lea    rdx,[rip+0x2d520c]        # 2f7b79f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x13f>
-    0x2ca6593: mov    rdi,rbx
-    0x2ca6596: call   1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca659b: mov    rsi,QWORD PTR [rip+0xe60a9e]        # 3b07040 <GameCore::Lua::ICombatManager::lCanAttackTarget(lua_State*)+0xe5f620>
-    0x2ca65a2: lea    rdx,[rip+0x2d520d]        # 2f7b7b6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::ICityManager, GameCore::City::Manager>+0x156>
-    0x2ca65a9: mov    rdi,rbx
-    0x2ca65ac: pop    rbx
-    0x2ca65ad: jmp    1eefd90 <GameCore::Lua::StaticInstance<GameCore::Lua::ICombatManager, GameCore::Combat::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ca6500);
+// Linux XP2 RVA 0x2ca6500
+void ICombatManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lSimulateAttackInto, "SimulateAttackInto");
+    RegisterMethod(L, lSimulatePriorityAttackInto, "SimulatePriorityAttackInto");
+    RegisterMethod(L, lSimulateAttackVersus, "SimulateAttackVersus");
+    RegisterMethod(L, lGenerateCombatResults, "GenerateCombatResults");
+    RegisterMethod(L, lGetBestDefender, "GetBestDefender");
+    RegisterMethod(L, lGetBestInterceptor, "GetBestInterceptor");
+    RegisterMethod(L, lIsAttackChangeWarState, "IsAttackChangeWarState");
+    RegisterMethod(L, lCanAttackTarget, "CanAttackTarget");
 }
 
 // XP2 pending 0x2ca65c0

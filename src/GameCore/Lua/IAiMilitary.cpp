@@ -2,128 +2,19 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2c9f9b0
-void IAiMilitary::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2c9f9b0: push   rbp
-    0x2c9f9b1: push   rbx
-    0x2c9f9b2: push   rax
-    0x2c9f9b3: mov    ebp,esi
-    0x2c9f9b5: mov    rbx,rdi
-    0x2c9f9b8: mov    rsi,QWORD PTR [rip+0xe80e69]        # 3b20828 <GameCore::Lua::IAiMilitary::lHasOperationAgainst(lua_State*)+0xe80c78>
-    0x2c9f9bf: lea    rcx,[rip+0x2db4a7]        # 2f7ae6d <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x9d>
-    0x2c9f9c6: xor    edx,edx
-    0x2c9f9c8: xor    r8d,r8d
-    0x2c9f9cb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f9d0: lea    rdx,[rip+0x2db497]        # 2f7ae6e <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x9e>
-    0x2c9f9d7: mov    rdi,rbx
-    0x2c9f9da: mov    esi,ebp
-    0x2c9f9dc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9f9e1: mov    rsi,QWORD PTR [rip+0xe66bb0]        # 3b06598 <GameCore::Lua::IAiMilitary::lPrepareForWarWith(lua_State*)+0xe669d8>
-    0x2c9f9e8: lea    rcx,[rip+0x2db493]        # 2f7ae82 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xb2>
-    0x2c9f9ef: xor    edx,edx
-    0x2c9f9f1: xor    r8d,r8d
-    0x2c9f9f4: mov    rdi,rbx
-    0x2c9f9f7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9f9fc: lea    rdx,[rip+0x2db480]        # 2f7ae83 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xb3>
-    0x2c9fa03: mov    rdi,rbx
-    0x2c9fa06: mov    esi,ebp
-    0x2c9fa08: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fa0d: mov    rsi,QWORD PTR [rip+0xe71a14]        # 3b11428 <GameCore::Lua::IAiMilitary::lAllowUnitConstruction(lua_State*)+0xe71858>
-    0x2c9fa14: lea    rcx,[rip+0x2db47a]        # 2f7ae95 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xc5>
-    0x2c9fa1b: xor    edx,edx
-    0x2c9fa1d: xor    r8d,r8d
-    0x2c9fa20: mov    rdi,rbx
-    0x2c9fa23: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fa28: lea    rdx,[rip+0x2db467]        # 2f7ae96 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xc6>
-    0x2c9fa2f: mov    rdi,rbx
-    0x2c9fa32: mov    esi,ebp
-    0x2c9fa34: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fa39: mov    rsi,QWORD PTR [rip+0xe717d0]        # 3b11210 <GameCore::Lua::IAiMilitary::lCanConstructUnits(lua_State*)+0xe71630>
-    0x2c9fa40: lea    rcx,[rip+0x2db465]        # 2f7aeac <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xdc>
-    0x2c9fa47: xor    edx,edx
-    0x2c9fa49: xor    r8d,r8d
-    0x2c9fa4c: mov    rdi,rbx
-    0x2c9fa4f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fa54: lea    rdx,[rip+0x2db452]        # 2f7aead <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xdd>
-    0x2c9fa5b: mov    rdi,rbx
-    0x2c9fa5e: mov    esi,ebp
-    0x2c9fa60: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fa65: mov    rsi,QWORD PTR [rip+0xe80a34]        # 3b204a0 <GameCore::Lua::IAiMilitary::lSetRival(lua_State*)+0xe808b0>
-    0x2c9fa6c: lea    rcx,[rip+0x2db44c]        # 2f7aebf <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xef>
-    0x2c9fa73: xor    edx,edx
-    0x2c9fa75: xor    r8d,r8d
-    0x2c9fa78: mov    rdi,rbx
-    0x2c9fa7b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fa80: lea    rdx,[rip+0x2db439]        # 2f7aec0 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xf0>
-    0x2c9fa87: mov    rdi,rbx
-    0x2c9fa8a: mov    esi,ebp
-    0x2c9fa8c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fa91: mov    rsi,QWORD PTR [rip+0xe7dc60]        # 3b1d6f8 <GameCore::Lua::IAiMilitary::lStartScriptedOperationWithTargetAndRally(lua_State*)+0xe7daf8>
-    0x2c9fa98: lea    rcx,[rip+0x2db42a]        # 2f7aec9 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xf9>
-    0x2c9fa9f: xor    edx,edx
-    0x2c9faa1: xor    r8d,r8d
-    0x2c9faa4: mov    rdi,rbx
-    0x2c9faa7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9faac: lea    rdx,[rip+0x2db417]        # 2f7aeca <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0xfa>
-    0x2c9fab3: mov    rdi,rbx
-    0x2c9fab6: mov    esi,ebp
-    0x2c9fab8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fabd: mov    rsi,QWORD PTR [rip+0xe6eccc]        # 3b0e790 <GameCore::Lua::IAiMilitary::lStartScriptedOperation(lua_State*)+0xe6eb80>
-    0x2c9fac4: lea    rcx,[rip+0x2db428]        # 2f7aef3 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x123>
-    0x2c9facb: xor    edx,edx
-    0x2c9facd: xor    r8d,r8d
-    0x2c9fad0: mov    rdi,rbx
-    0x2c9fad3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fad8: lea    rdx,[rip+0x2db415]        # 2f7aef4 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x124>
-    0x2c9fadf: mov    rdi,rbx
-    0x2c9fae2: mov    esi,ebp
-    0x2c9fae4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fae9: mov    rsi,QWORD PTR [rip+0xe6e658]        # 3b0e148 <GameCore::Lua::IAiMilitary::lSetScriptedTargetAndRally(lua_State*)+0xe6e528>
-    0x2c9faf0: lea    rcx,[rip+0x2db414]        # 2f7af0b <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x13b>
-    0x2c9faf7: xor    edx,edx
-    0x2c9faf9: xor    r8d,r8d
-    0x2c9fafc: mov    rdi,rbx
-    0x2c9faff: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fb04: lea    rdx,[rip+0x2db401]        # 2f7af0c <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x13c>
-    0x2c9fb0b: mov    rdi,rbx
-    0x2c9fb0e: mov    esi,ebp
-    0x2c9fb10: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fb15: mov    rsi,QWORD PTR [rip+0xe81a74]        # 3b21590 <GameCore::Lua::IAiMilitary::lSetScriptedOperationReady(lua_State*)+0xe81960>
-    0x2c9fb1c: lea    rcx,[rip+0x2db403]        # 2f7af26 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x156>
-    0x2c9fb23: xor    edx,edx
-    0x2c9fb25: xor    r8d,r8d
-    0x2c9fb28: mov    rdi,rbx
-    0x2c9fb2b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fb30: lea    rdx,[rip+0x2db3f0]        # 2f7af27 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x157>
-    0x2c9fb37: mov    rdi,rbx
-    0x2c9fb3a: mov    esi,ebp
-    0x2c9fb3c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fb41: mov    rsi,QWORD PTR [rip+0xe709d8]        # 3b10520 <GameCore::Lua::IAiMilitary::lAddUnitToScriptedOperation(lua_State*)+0xe708e0>
-    0x2c9fb48: lea    rcx,[rip+0x2db3f2]        # 2f7af41 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x171>
-    0x2c9fb4f: xor    edx,edx
-    0x2c9fb51: xor    r8d,r8d
-    0x2c9fb54: mov    rdi,rbx
-    0x2c9fb57: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fb5c: lea    rdx,[rip+0x2db3df]        # 2f7af42 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x172>
-    0x2c9fb63: mov    rdi,rbx
-    0x2c9fb66: mov    esi,ebp
-    0x2c9fb68: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2c9fb6d: mov    rsi,QWORD PTR [rip+0xe71a9c]        # 3b11610 <GameCore::Lua::IAiMilitary::lScriptForceUpdateTargets(lua_State*)+0xe719c0>
-    0x2c9fb74: lea    rcx,[rip+0x2db3e2]        # 2f7af5d <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x18d>
-    0x2c9fb7b: xor    edx,edx
-    0x2c9fb7d: xor    r8d,r8d
-    0x2c9fb80: mov    rdi,rbx
-    0x2c9fb83: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2c9fb88: lea    rdx,[rip+0x2db3cf]        # 2f7af5e <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x18e>
-    0x2c9fb8f: mov    rdi,rbx
-    0x2c9fb92: mov    esi,ebp
-    0x2c9fb94: add    rsp,0x8
-    0x2c9fb98: pop    rbx
-    0x2c9fb99: pop    rbp
-    0x2c9fb9a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2c9f9b0);
+// Linux XP2 RVA 0x2c9f9b0
+void IAiMilitary::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "HasOperationAgainst", lHasOperationAgainst);
+    GameCore::Lua::detail::setMethod(L, t, "PrepareForWarWith", lPrepareForWarWith);
+    GameCore::Lua::detail::setMethod(L, t, "AllowUnitConstruction", lAllowUnitConstruction);
+    GameCore::Lua::detail::setMethod(L, t, "CanConstructUnits", lCanConstructUnits);
+    GameCore::Lua::detail::setMethod(L, t, "SetRival", lSetRival);
+    GameCore::Lua::detail::setMethod(L, t, "StartScriptedOperationWithTargetAndRally", lStartScriptedOperationWithTargetAndRally);
+    GameCore::Lua::detail::setMethod(L, t, "StartScriptedOperation", lStartScriptedOperation);
+    GameCore::Lua::detail::setMethod(L, t, "SetScriptedTargetAndRally", lSetScriptedTargetAndRally);
+    GameCore::Lua::detail::setMethod(L, t, "SetScriptedOperationReady", lSetScriptedOperationReady);
+    GameCore::Lua::detail::setMethod(L, t, "AddUnitToScriptedOperation", lAddUnitToScriptedOperation);
+    GameCore::Lua::detail::setMethod(L, t, "ScriptForceUpdateTargets", lScriptForceUpdateTargets);
 }
 
 // XP2 pending 0x2c9fbb0

@@ -9,17 +9,14 @@ class ICityGrowth : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache:
 public:
     // Linux XP2 RVA 0x2773e70
     static const char* GetTypeName() { return "CacheCityGrowth"; }
-    // XP2 declaration 0x277b060
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x277b0d0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x277b0e0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277b780
     static int32_t lGetCity(lua_State * L);
 public:
-    // XP2 declaration 0x277b7b0
     ICityGrowth();
 protected:
     // XP2 declaration 0x277b7d0

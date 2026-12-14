@@ -1,11 +1,6 @@
 #include "GameCore/Lua/IPlayer.hpp"
 
-// XP2 test 0x2cd1aa0 IPlayer::Register
-// XP2 test 0x2cd1b20 IPlayer::pRegister
-// XP2 test 0x2cd1d00 IPlayer::PushMethods
-// XP2 test 0x2cd2530 IPlayer::lGetID
 // XP2 test 0x2cd2560 IPlayer::lGetComponentID
-// XP2 test 0x2cd25a0 IPlayer::lGetTeam
 // XP2 test 0x2cd25d0 IPlayer::lGetCities
 // XP2 test 0x2cd2600 IPlayer::lGetDistricts
 // XP2 test 0x2cd2630 IPlayer::lGetUnits
@@ -48,8 +43,3 @@
 // XP2 test 0x2cd2ed0 IPlayer::lGetProperty
 // XP2 test 0x2cd2f00 IPlayer::lSetProperty
 // XP2 test 0x2cd2fd0 IPlayer::lAttachModifierByID
-// XP2 test 0x2cd3110 IPlayer::PushPlayer
-// XP2 test 0x2cd3190 IPlayer::GetPlayerInstance
-// XP2 test 0x2cd3220 IPlayer::GetPlayerID
-// XP2 test 0x2cd3280 IPlayer::GetPlayerReference
-// XP2 test 0x2cd32b0 IPlayer::IPlayer

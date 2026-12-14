@@ -9,7 +9,6 @@ class IPlayerTreasury : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPla
 public:
     // Linux XP2 RVA 0x2cd6250
     static const char* GetTypeName() { return "PlayerTreasury"; }
-    // XP2 declaration 0x2cddb50
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cddd20

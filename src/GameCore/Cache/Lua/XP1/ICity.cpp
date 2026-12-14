@@ -2,97 +2,18 @@
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// XP2 pending 0x280d800
-void ICity::Register(lua_State * L) {
-    /* XP2 assembly
-    0x280d800: push   r14
-    0x280d802: push   rbx
-    0x280d803: push   rax
-    0x280d804: mov    r14,QWORD PTR [rip+0x12fd08d]        # 3b0a898 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICity, GameCore::Cache::City::Instance>::ms_pkInitializer-0xf80c8>
-    0x280d80b: cmp    QWORD PTR [r14],0x0
-    0x280d80f: je     280d819
-    0x280d811: add    rsp,0x8
-    0x280d815: pop    rbx
-    0x280d816: pop    r14
-    0x280d818: ret
-    0x280d819: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x280d81e: lea    rdx,[rip+0x70878e]        # 2f15fb3 <typeinfo name for GameCore::Cache::Congress::Manager+0x23>
-    0x280d825: mov    edi,0x8
-    0x280d82a: mov    ecx,0x26
-    0x280d82f: mov    r8d,0x33
-    0x280d835: xor    r9d,r9d
-    0x280d838: mov    esi,eax
-    0x280d83a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x280d83f: mov    rbx,rax
-    0x280d842: mov    QWORD PTR [rbx],0x0
-    0x280d849: mov    rdi,rbx
-    0x280d84c: call   1f2d9a0 <GameCore::Cache::Lua::XP1::ICity::ICity()@plt>
-    0x280d851: mov    rdi,QWORD PTR [r14]
-    0x280d854: mov    QWORD PTR [r14],rbx
-    0x280d857: test   rdi,rdi
-    0x280d85a: je     280d811
-    0x280d85c: add    rsp,0x8
-    0x280d860: pop    rbx
-    0x280d861: pop    r14
-    0x280d863: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x280d800);
+// Linux XP2 RVA 0x280d800
+void ICity::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICity>();
 }
 
-// XP2 pending 0x280d870
-void ICity::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x280d870: push   rbp
-    0x280d871: push   rbx
-    0x280d872: push   rax
-    0x280d873: mov    ebp,edx
-    0x280d875: mov    rbx,rsi
-    0x280d878: call   1ee64e0 <GameCore::Cache::Lua::ICity::PushMethods(lua_State*, int)@plt>
-    0x280d87d: mov    rsi,QWORD PTR [rip+0x1312f5c]        # 3b207e0 <GameCore::Cache::Lua::XP1::ICity::lGetCulturalIdentity(lua_State*)+0x1312ea0>
-    0x280d884: lea    rcx,[rip+0x70877d]        # 2f16008 <typeinfo name for GameCore::Cache::Congress::Manager+0x78>
-    0x280d88b: xor    edx,edx
-    0x280d88d: xor    r8d,r8d
-    0x280d890: mov    rdi,rbx
-    0x280d893: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280d898: lea    rdx,[rip+0x70876a]        # 2f16009 <typeinfo name for GameCore::Cache::Congress::Manager+0x79>
-    0x280d89f: mov    rdi,rbx
-    0x280d8a2: mov    esi,ebp
-    0x280d8a4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x280d8a9: mov    rsi,QWORD PTR [rip+0x1307d78]        # 3b15628 <GameCore::Cache::Lua::XP1::ICity::lGetLoyaltyAdvice(lua_State*)+0x1307cb8>
-    0x280d8b0: lea    rcx,[rip+0x708766]        # 2f1601d <typeinfo name for GameCore::Cache::Congress::Manager+0x8d>
-    0x280d8b7: xor    edx,edx
-    0x280d8b9: xor    r8d,r8d
-    0x280d8bc: mov    rdi,rbx
-    0x280d8bf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280d8c4: lea    rdx,[rip+0x708753]        # 2f1601e <typeinfo name for GameCore::Cache::Congress::Manager+0x8e>
-    0x280d8cb: mov    rdi,rbx
-    0x280d8ce: mov    esi,ebp
-    0x280d8d0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x280d8d5: mov    rsi,QWORD PTR [rip+0x130b014]        # 3b188f0 <GameCore::Cache::Lua::XP1::ICity::lGetAssignedGovernor(lua_State*)+0x130af10>
-    0x280d8dc: lea    rcx,[rip+0x7039f3]        # 2f112d6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x146>
-    0x280d8e3: xor    edx,edx
-    0x280d8e5: xor    r8d,r8d
-    0x280d8e8: mov    rdi,rbx
-    0x280d8eb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280d8f0: lea    rdx,[rip+0x7039e0]        # 2f112d7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0x147>
-    0x280d8f7: mov    rdi,rbx
-    0x280d8fa: mov    esi,ebp
-    0x280d8fc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x280d901: mov    rsi,QWORD PTR [rip+0x130ebc8]        # 3b1c4d0 <GameCore::Cache::Lua::XP1::ICity::lGetAllAssignedGovernors(lua_State*)+0x130ea70>
-    0x280d908: lea    rcx,[rip+0x708720]        # 2f1602f <typeinfo name for GameCore::Cache::Congress::Manager+0x9f>
-    0x280d90f: xor    edx,edx
-    0x280d911: xor    r8d,r8d
-    0x280d914: mov    rdi,rbx
-    0x280d917: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280d91c: lea    rdx,[rip+0x70870d]        # 2f16030 <typeinfo name for GameCore::Cache::Congress::Manager+0xa0>
-    0x280d923: mov    rdi,rbx
-    0x280d926: mov    esi,ebp
-    0x280d928: add    rsp,0x8
-    0x280d92c: pop    rbx
-    0x280d92d: pop    rbp
-    0x280d92e: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x280d870);
+// Linux XP2 RVA 0x280d870
+void ICity::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::ICity::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetCulturalIdentity", lGetCulturalIdentity);
+    GameCore::Lua::detail::setMethod(L, t, "GetLoyaltyAdvice", lGetLoyaltyAdvice);
+    GameCore::Lua::detail::setMethod(L, t, "GetAssignedGovernor", lGetAssignedGovernor);
+    GameCore::Lua::detail::setMethod(L, t, "GetAllAssignedGovernors", lGetAllAssignedGovernors);
 }
 
 // XP2 pending 0x280d940
@@ -262,19 +183,7 @@ int32_t ICity::lGetAllAssignedGovernors(lua_State * L) {
     xp2::unimplemented(0x280da60);
 }
 
-// XP2 pending 0x280db30
-ICity::ICity() {
-    /* XP2 assembly
-    0x280db30: push   rbx
-    0x280db31: mov    rbx,rdi
-    0x280db34: call   1eba9a0 <GameCore::Cache::Lua::ICity::ICity()@plt>
-    0x280db39: mov    rax,QWORD PTR [rip+0x1307178]        # 3b14cb8 <vtable for GameCore::Cache::Lua::XP1::ICity+0x5c3c8>
-    0x280db40: add    rax,0x10
-    0x280db44: mov    QWORD PTR [rbx],rax
-    0x280db47: pop    rbx
-    0x280db48: ret
-    */
-    xp2::unimplemented(0x280db30);
-}
+// Linux XP2 RVA 0x280db30
+ICity::ICity() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

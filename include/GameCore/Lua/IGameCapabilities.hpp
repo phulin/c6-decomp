@@ -11,7 +11,6 @@ public:
     static const char* GetInstanceName() { return "GameCapabilities"; }
     // XP2 declaration 0x2d3e7e0
     static GameCore::Game::Capabilities::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2d3e7f0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2d3e810

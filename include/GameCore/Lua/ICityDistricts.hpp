@@ -9,7 +9,6 @@ class ICityDistricts : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICity
 public:
     // Linux XP2 RVA 0x2ca30b0
     static const char* GetTypeName() { return "CityDistricts"; }
-    // XP2 declaration 0x2ca4720
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca4940

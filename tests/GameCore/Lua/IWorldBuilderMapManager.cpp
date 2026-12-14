@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderMapManager.hpp"
 
-// XP2 test 0x2d42240 IWorldBuilderMapManager::PushMethods
 // XP2 test 0x2d42670 IWorldBuilderMapManager::lSetTerrainType
 // XP2 test 0x2d42790 IWorldBuilderMapManager::lSetContinentType
 // XP2 test 0x2d42830 IWorldBuilderMapManager::lSetFeatureType

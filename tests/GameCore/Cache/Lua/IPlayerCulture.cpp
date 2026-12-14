@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerCulture.hpp"
 
-// XP2 test 0x279f370 IPlayerCulture::Register
-// XP2 test 0x279f3f0 IPlayerCulture::PushMethods
 // XP2 test 0x279fe50 IPlayerCulture::lGetTouristsFromTooltip
 // XP2 test 0x279ff10 IPlayerCulture::lGetSlotType
 // XP2 test 0x279ff60 IPlayerCulture::lGetSlotPolicy
@@ -24,7 +22,6 @@
 // XP2 test 0x27a08b0 IPlayerCulture::lGetCivicQueue
 // XP2 test 0x27a0980 IPlayerCulture::lGetTourismTooltipAt
 // XP2 test 0x27a0a40 IPlayerCulture::lGetGreatWorksInCity
-// XP2 test 0x27a0c00 IPlayerCulture::IPlayerCulture
 // XP2 test 0x27a0c20 IPlayerCulture::lGetCultureYield
 // XP2 test 0x27a0c30 IPlayerCulture::lGetCultureYieldToolTip
 // XP2 test 0x27a0c40 IPlayerCulture::lGetLifetimeCulture

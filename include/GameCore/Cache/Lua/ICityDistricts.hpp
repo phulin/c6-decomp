@@ -9,11 +9,9 @@ class ICityDistricts : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cac
 public:
     // Linux XP2 RVA 0x2773e50
     static const char* GetTypeName() { return "CacheCityDistricts"; }
-    // XP2 declaration 0x277a070
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x277a0e0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x277a0f0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277a300
@@ -31,7 +29,6 @@ protected:
     // XP2 declaration 0x277a540
     static int32_t lIsPillaged(lua_State * L);
 public:
-    // XP2 declaration 0x277a5b0
     ICityDistricts();
 protected:
     // XP2 declaration 0x277a5d0

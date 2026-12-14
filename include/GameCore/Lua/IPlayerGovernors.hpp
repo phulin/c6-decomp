@@ -7,13 +7,10 @@ namespace GameCore::Lua {
 
 class IPlayerGovernors : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors> {
 public:
-    // XP2 declaration 0x2cd9d90
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2cd9e00
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cd9e10
     virtual void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x2cd9eb0
     IPlayerGovernors();
 protected:
     // XP2 declaration 0x2cd9ed0

@@ -15,25 +15,11 @@ GameCore::Map::Improvement::Builder * IMapImprovementBuilder::GetInstance(lua_St
     xp2::unimplemented(0x2cc6a00);
 }
 
-// XP2 pending 0x2cc6a10
-void IMapImprovementBuilder::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc6a10: push   rbx
-    0x2cc6a11: mov    rbx,rdi
-    0x2cc6a14: mov    rsi,QWORD PTR [rip+0xe47bbd]        # 3b0e5d8 <GameCore::Lua::IMapImprovementBuilder::lSetImprovementType(lua_State*)+0xe47b78>
-    0x2cc6a1b: lea    rdx,[rip+0x2c12a6]        # 2f87cc8 <GameSummaryRepository_CurrentVersion+0x658>
-    0x2cc6a22: call   1dfe320 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6a27: mov    rsi,QWORD PTR [rip+0xe42baa]        # 3b095d8 <GameCore::Lua::IMapImprovementBuilder::lSetImprovementPillaged(lua_State*)+0xe42b08>
-    0x2cc6a2e: lea    rdx,[rip+0x2c13d7]        # 2f87e0c <GameSummaryRepository_CurrentVersion+0x79c>
-    0x2cc6a35: mov    rdi,rbx
-    0x2cc6a38: call   1dfe320 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6a3d: mov    rsi,QWORD PTR [rip+0xe5ad9c]        # 3b217e0 <GameCore::Lua::IMapImprovementBuilder::lCanHaveImprovement(lua_State*)+0xe5acb0>
-    0x2cc6a44: lea    rdx,[rip+0x2ba066]        # 2f80ab1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x2f1>
-    0x2cc6a4b: mov    rdi,rbx
-    0x2cc6a4e: pop    rbx
-    0x2cc6a4f: jmp    1dfe320 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapImprovementBuilder, GameCore::Map::Improvement::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc6a10);
+// Linux XP2 RVA 0x2cc6a10
+void IMapImprovementBuilder::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lSetImprovementType, "SetImprovementType");
+    RegisterMethod(L, lSetImprovementPillaged, "SetImprovementPillaged");
+    RegisterMethod(L, lCanHaveImprovement, "CanHaveImprovement");
 }
 
 // XP2 pending 0x2cc6a60

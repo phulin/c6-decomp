@@ -1,11 +1,8 @@
 #include "GameCore/Lua/IPlayerDiplomacy.hpp"
 
-// XP2 test 0x2cd8870 IPlayerDiplomacy::Register
-// XP2 test 0x2cd88f0 IPlayerDiplomacy::PushMethods
 // XP2 test 0x2cd8d80 IPlayerDiplomacy::lCanDeclareWarOn
 // XP2 test 0x2cd8e80 IPlayerDiplomacy::lCanMakePeaceWith
 // XP2 test 0x2cd8f10 IPlayerDiplomacy::lSetHasMet
-// XP2 test 0x2cd8fa0 IPlayerDiplomacy::IPlayerDiplomacy
 // XP2 test 0x2cd8fc0 IPlayerDiplomacy::lIsAtWarWith
 // XP2 test 0x2cd8fd0 IPlayerDiplomacy::lIsAtWarWithHumans
 // XP2 test 0x2cd8fe0 IPlayerDiplomacy::lDeclareWarOn

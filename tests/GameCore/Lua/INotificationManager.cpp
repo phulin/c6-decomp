@@ -1,7 +1,6 @@
 #include "GameCore/Lua/INotificationManager.hpp"
 
 // XP2 test 0x2cd0680 INotificationManager::GetInstance
-// XP2 test 0x2cd0690 INotificationManager::RegisterMembers
 // XP2 test 0x2cd0760 INotificationManager::lFind
 // XP2 test 0x2cd07e0 INotificationManager::lFindEndTurnBlocking
 // XP2 test 0x2cd0850 INotificationManager::lFindType

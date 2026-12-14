@@ -7,7 +7,6 @@ namespace GameCore::Cache::Lua {
 
 class IUnitRockBand : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IUnitRockBand, GameCore::Cache::Unit::RockBand> {
 public:
-    // XP2 declaration 0x27b43c0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27b4500

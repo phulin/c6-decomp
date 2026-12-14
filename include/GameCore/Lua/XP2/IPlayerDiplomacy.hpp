@@ -7,9 +7,7 @@ namespace GameCore::Lua::XP2 {
 
 class IPlayerDiplomacy : public GameCore::Lua::IPlayerDiplomacy {
 public:
-    // XP2 declaration 0x2ceb6e0
     static void Register(lua_State * L);
-    // XP2 declaration 0x2ceb750
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ceb820
@@ -19,7 +17,6 @@ protected:
     // XP2 declaration 0x2ceb8d0
     static int32_t lGetFavorPerTurn(lua_State * L);
 public:
-    // XP2 declaration 0x2ceb970
     IPlayerDiplomacy();
 protected:
     // XP2 declaration 0x2ceb990

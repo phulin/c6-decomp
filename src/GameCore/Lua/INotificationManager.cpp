@@ -11,49 +11,17 @@ GameCore::Reporting::Notification::Manager * INotificationManager::GetInstance(l
     xp2::unimplemented(0x2cd0680);
 }
 
-// XP2 pending 0x2cd0690
-void INotificationManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cd0690: push   rbx
-    0x2cd0691: mov    rbx,rdi
-    0x2cd0694: mov    rsi,QWORD PTR [rip+0xe4eb25]        # 3b1f1c0 <GameCore::Lua::INotificationManager::lFind(lua_State*)+0xe4ea60>
-    0x2cd069b: lea    rdx,[rip+0x23f1e9]        # 2f0f88b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance>+0xab>
-    0x2cd06a2: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd06a7: mov    rsi,QWORD PTR [rip+0xe3d75a]        # 3b0de08 <GameCore::Lua::INotificationManager::lFindEndTurnBlocking(lua_State*)+0xe3d628>
-    0x2cd06ae: lea    rdx,[rip+0x2b1016]        # 2f816cb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf0b>
-    0x2cd06b5: mov    rdi,rbx
-    0x2cd06b8: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd06bd: mov    rsi,QWORD PTR [rip+0xe4227c]        # 3b12940 <GameCore::Lua::INotificationManager::lFindType(lua_State*)+0xe420f0>
-    0x2cd06c4: lea    rdx,[rip+0x2b1014]        # 2f816df <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf1f>
-    0x2cd06cb: mov    rdi,rbx
-    0x2cd06ce: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd06d3: mov    rsi,QWORD PTR [rip+0xe4c536]        # 3b1cc10 <GameCore::Lua::INotificationManager::lDismiss(lua_State*)+0xe4c350>
-    0x2cd06da: lea    rdx,[rip+0x2b0eb4]        # 2f81595 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xdd5>
-    0x2cd06e1: mov    rdi,rbx
-    0x2cd06e4: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd06e9: mov    rsi,QWORD PTR [rip+0xe3e7d8]        # 3b0eec8 <GameCore::Lua::INotificationManager::lGetAllEndTurnBlocking(lua_State*)+0xe3e518>
-    0x2cd06f0: lea    rdx,[rip+0x2b0ff1]        # 2f816e8 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf28>
-    0x2cd06f7: mov    rdi,rbx
-    0x2cd06fa: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd06ff: mov    rsi,QWORD PTR [rip+0xe42c42]        # 3b13348 <GameCore::Lua::INotificationManager::lGetFirstEndTurnBlocking(lua_State*)+0xe42828>
-    0x2cd0706: lea    rdx,[rip+0x2b0ff1]        # 2f816fe <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf3e>
-    0x2cd070d: mov    rdi,rbx
-    0x2cd0710: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd0715: mov    rsi,QWORD PTR [rip+0xe46b34]        # 3b17250 <GameCore::Lua::INotificationManager::lGetList(lua_State*)+0xe466f0>
-    0x2cd071c: lea    rdx,[rip+0x2b0ff3]        # 2f81716 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf56>
-    0x2cd0723: mov    rdi,rbx
-    0x2cd0726: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd072b: mov    rsi,QWORD PTR [rip+0xe3714e]        # 3b07880 <GameCore::Lua::INotificationManager::lRestoreVisualState(lua_State*)+0xe36bf0>
-    0x2cd0732: lea    rdx,[rip+0x2b0fe5]        # 2f8171e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf5e>
-    0x2cd0739: mov    rdi,rbx
-    0x2cd073c: call   1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cd0741: mov    rsi,QWORD PTR [rip+0xe39ea8]        # 3b0a5f0 <GameCore::Lua::INotificationManager::lSendNotification(lua_State*)+0xe39930>
-    0x2cd0748: lea    rdx,[rip+0x2b0fe2]        # 2f81731 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xf71>
-    0x2cd074f: mov    rdi,rbx
-    0x2cd0752: pop    rbx
-    0x2cd0753: jmp    1f7d490 <GameCore::Lua::StaticInstance<GameCore::Lua::INotificationManager, GameCore::Reporting::Notification::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cd0690);
+// Linux XP2 RVA 0x2cd0690
+void INotificationManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lFind, "Find");
+    RegisterMethod(L, lFindEndTurnBlocking, "FindEndTurnBlocking");
+    RegisterMethod(L, lFindType, "FindType");
+    RegisterMethod(L, lDismiss, "Dismiss");
+    RegisterMethod(L, lGetAllEndTurnBlocking, "GetAllEndTurnBlocking");
+    RegisterMethod(L, lGetFirstEndTurnBlocking, "GetFirstEndTurnBlocking");
+    RegisterMethod(L, lGetList, "GetList");
+    RegisterMethod(L, lRestoreVisualState, "RestoreVisualState");
+    RegisterMethod(L, lSendNotification, "SendNotification");
 }
 
 // XP2 pending 0x2cd0760

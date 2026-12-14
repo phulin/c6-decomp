@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IGameHistoryManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager> {
 public:
-    // XP2 declaration 0x2790050
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27900c0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27900d0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27901f0
@@ -27,7 +25,6 @@ private:
     // DWARF: static Lua::Table ExposeMomentData(lua_State * L, const GameCore::Cache::Game::History::Manager::Moment * pkMoment);
     static xp2::Type<"Lua::Table"> ExposeMomentData(lua_State * L, const xp2::Type<"GameCore::Cache::Game::History::Manager::Moment"> * pkMoment);
 public:
-    // XP2 declaration 0x2791fe0
     IGameHistoryManager();
 protected:
     // XP2 declaration 0x2792000

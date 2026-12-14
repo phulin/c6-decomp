@@ -13,33 +13,13 @@ GameCore::Map::Territory::Container * IMapTerritories::GetInstance(lua_State *, 
     xp2::unimplemented(0x2cceac0);
 }
 
-// XP2 pending 0x2ccead0
-void IMapTerritories::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccead0: push   rbx
-    0x2ccead1: mov    rbx,rdi
-    0x2ccead4: mov    rsi,QWORD PTR [rip+0xe4c215]        # 3b1acf0 <GameCore::Lua::IMapTerritories::lMembers(lua_State*)+0xe4c1b0>
-    0x2cceadb: lea    rdx,[rip+0x23c789]        # 2f0b26b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xab>
-    0x2cceae2: call   1e26c00 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cceae7: mov    rsi,QWORD PTR [rip+0xe3fa22]        # 3b0e510 <GameCore::Lua::IMapTerritories::lMembersAux(lua_State*)+0xe3f9b0>
-    0x2cceaee: lea    rdx,[rip+0x2b1e3a]        # 2f8092f <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x16f>
-    0x2cceaf5: mov    rdi,rbx
-    0x2cceaf8: call   1e26c00 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cceafd: mov    rsi,QWORD PTR [rip+0xe450ac]        # 3b13bb0 <GameCore::Lua::IMapTerritories::lGetTerritory(lua_State*)+0xe44fc0>
-    0x2cceb04: lea    rdx,[rip+0x2b29f4]        # 2f814ff <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd3f>
-    0x2cceb0b: mov    rdi,rbx
-    0x2cceb0e: call   1e26c00 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cceb13: mov    rsi,QWORD PTR [rip+0xe4cb46]        # 3b1b660 <GameCore::Lua::IMapTerritories::lGetTerritoryAt(lua_State*)+0xe4ca20>
-    0x2cceb1a: lea    rdx,[rip+0x2b29eb]        # 2f8150c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd4c>
-    0x2cceb21: mov    rdi,rbx
-    0x2cceb24: call   1e26c00 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cceb29: mov    rsi,QWORD PTR [rip+0xe43e40]        # 3b12970 <GameCore::Lua::IMapTerritories::lGetCount(lua_State*)+0xe43cd0>
-    0x2cceb30: lea    rdx,[rip+0x23c73d]        # 2f0b274 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb4>
-    0x2cceb37: mov    rdi,rbx
-    0x2cceb3a: pop    rbx
-    0x2cceb3b: jmp    1e26c00 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerritories, GameCore::Map::Territory::Container>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccead0);
+// Linux XP2 RVA 0x2ccead0
+void IMapTerritories::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lMembers, "Members");
+    RegisterMethod(L, lMembersAux, "MembersAux");
+    RegisterMethod(L, lGetTerritory, "GetTerritory");
+    RegisterMethod(L, lGetTerritoryAt, "GetTerritoryAt");
+    RegisterMethod(L, lGetCount, "GetCount");
 }
 
 // XP2 pending 0x2cceb40

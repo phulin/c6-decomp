@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IFreeCities.hpp"
 
-// XP2 test 0x2cb2330 IFreeCities::PushMethods
 // XP2 test 0x2cb2450 IFreeCities::lGetLocation
 // XP2 test 0x2cb2480 IFreeCities::lGetPlot
 // XP2 test 0x2cb2500 IFreeCities::lGetIndex

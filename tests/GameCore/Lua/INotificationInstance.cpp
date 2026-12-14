@@ -1,6 +1,5 @@
 #include "GameCore/Lua/INotificationInstance.hpp"
 
-// XP2 test 0x2ccf790 INotificationInstance::PushMethods
 // XP2 test 0x2ccfc70 INotificationInstance::lGetID
 // XP2 test 0x2ccfcc0 INotificationInstance::lGetLocation
 // XP2 test 0x2ccfd10 INotificationInstance::lGetMessage

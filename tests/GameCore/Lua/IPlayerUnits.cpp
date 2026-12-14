@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IPlayerUnits.hpp"
 
-// XP2 test 0x2cde050 IPlayerUnits::PushMethods
 // XP2 test 0x2cde210 IPlayerUnits::lMembersAux
 // XP2 test 0x2cde2a0 IPlayerUnits::lMembers
 // XP2 test 0x2cde2d0 IPlayerUnits::lGetCount

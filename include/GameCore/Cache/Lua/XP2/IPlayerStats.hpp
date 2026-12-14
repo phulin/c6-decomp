@@ -7,9 +7,7 @@ namespace GameCore::Cache::Lua::XP2 {
 
 class IPlayerStats : public GameCore::Cache::Lua::IPlayerStats {
 public:
-    // XP2 declaration 0x2813fe0
     static void Register(lua_State * L);
-    // XP2 declaration 0x2814050
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2814170
@@ -17,7 +15,6 @@ protected:
     // XP2 declaration 0x28141c0
     static int32_t lGetDiplomaticVictoryPointsTooltip(lua_State * L);
 public:
-    // XP2 declaration 0x2814240
     IPlayerStats();
 protected:
     // XP2 declaration 0x2814260

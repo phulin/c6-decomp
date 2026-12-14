@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapTerrainManager.hpp"
 
-// XP2 test 0x2cce6f0 IMapTerrainManager::RegisterMembers
 // XP2 test 0x2cce7b0 IMapTerrainManager::lIsFlooded
 // XP2 test 0x2cce810 IMapTerrainManager::lIsSubmerged
 // XP2 test 0x2cce870 IMapTerrainManager::lIsProtected

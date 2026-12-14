@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerDiplomacy.hpp"
 
-// XP2 test 0x27a1c30 IPlayerDiplomacy::Register
-// XP2 test 0x27a1cb0 IPlayerDiplomacy::PushMethods
 // XP2 test 0x27a2380 IPlayerDiplomacy::lGetPlayersMet
 // XP2 test 0x27a2440 IPlayerDiplomacy::lGetPlayersMetIDs
 // XP2 test 0x27a2500 IPlayerDiplomacy::lIsDiplomaticActionValid
@@ -16,7 +14,6 @@
 // XP2 test 0x27a2b80 IPlayerDiplomacy::lGetMission
 // XP2 test 0x27a2bf0 IPlayerDiplomacy::lIsPromiseMade
 // XP2 test 0x27a2c50 IPlayerDiplomacy::PushMissionToLua
-// XP2 test 0x27a2df0 IPlayerDiplomacy::IPlayerDiplomacy
 // XP2 test 0x27a2e10 IPlayerDiplomacy::lIsAtWarWithHumans
 // XP2 test 0x27a2e20 IPlayerDiplomacy::lIsAtWarWith
 // XP2 test 0x27a2e30 IPlayerDiplomacy::lCanDeclareWarOn

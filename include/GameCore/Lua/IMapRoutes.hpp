@@ -9,7 +9,6 @@ class IMapRoutes : public GameCore::Lua::StaticInstance<GameCore::Lua::IMapRoute
 public:
     // XP2 declaration 0x2ccc6d0
     static GameCore::Map::Route::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ccc6e0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ccc710

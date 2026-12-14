@@ -2,40 +2,10 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cdaaf0
-void IPlayerManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cdaaf0: push   r15
-    0x2cdaaf2: push   r14
-    0x2cdaaf4: push   rbx
-    0x2cdaaf5: mov    r14,rdi
-    0x2cdaaf8: mov    r15,QWORD PTR [rip+0xe33e81]        # 3b0e980 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::ms_pkInitializer-0xf8868>
-    0x2cdaaff: cmp    QWORD PTR [r15],0x0
-    0x2cdab03: jne    2cdab4d
-    0x2cdab05: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2cdab0a: lea    rdx,[rip+0x2a7782]        # 2f82293 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0xb3>
-    0x2cdab11: mov    edi,0x8
-    0x2cdab16: mov    ecx,0x22
-    0x2cdab1b: mov    r8d,0x33
-    0x2cdab21: xor    r9d,r9d
-    0x2cdab24: mov    esi,eax
-    0x2cdab26: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2cdab2b: mov    rbx,rax
-    0x2cdab2e: mov    QWORD PTR [rbx],0x0
-    0x2cdab35: mov    rdi,rbx
-    0x2cdab38: call   1e26d40 <GameCore::Lua::IPlayerManager::IPlayerManager()@plt>
-    0x2cdab3d: mov    rdi,QWORD PTR [r15]
-    0x2cdab40: mov    QWORD PTR [r15],rbx
-    0x2cdab43: test   rdi,rdi
-    0x2cdab46: je     2cdab4d
-    0x2cdab48: call   1e79f60 <operator delete(void*)@plt>
-    0x2cdab4d: mov    rdi,r14
-    0x2cdab50: pop    rbx
-    0x2cdab51: pop    r14
-    0x2cdab53: pop    r15
-    0x2cdab55: jmp    1ea9250 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cdaaf0);
+// Linux XP2 RVA 0x2cdaaf0
+void IPlayerManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerManager>();
+    RegisterMethods(L);
 }
 
 // XP2 pending 0x2cdab60
@@ -49,126 +19,36 @@ GameCore::Player::Manager * IPlayerManager::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2cdab60);
 }
 
-// XP2 pending 0x2cdab70
-void IPlayerManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cdab70: push   rbx
-    0x2cdab71: mov    rbx,rsi
-    0x2cdab74: mov    rsi,QWORD PTR [rip+0xe31005]        # 3b0bb80 <GameCore::Lua::IPlayerManager::lGetWasEverAliveCount(lua_State*)+0xe30040>
-    0x2cdab7b: lea    rdx,[rip+0x236f20]        # 2f11aa2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0xb2>
-    0x2cdab82: mov    rdi,rbx
-    0x2cdab85: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdab8a: mov    rsi,QWORD PTR [rip+0xe3f08f]        # 3b19c20 <GameCore::Lua::IPlayerManager::lGetAliveMajorsCount(lua_State*)+0xe3e0d0>
-    0x2cdab91: lea    rdx,[rip+0x236f1f]        # 2f11ab7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0xc7>
-    0x2cdab98: mov    rdi,rbx
-    0x2cdab9b: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdaba0: mov    rsi,QWORD PTR [rip+0xe34219]        # 3b0edc0 <GameCore::Lua::IPlayerManager::lGetWasEverAliveMajorsCount(lua_State*)+0xe33260>
-    0x2cdaba7: lea    rdx,[rip+0x236f1d]        # 2f11acb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0xdb>
-    0x2cdabae: mov    rdi,rbx
-    0x2cdabb1: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdabb6: mov    rsi,QWORD PTR [rip+0xe3d3d3]        # 3b17f90 <GameCore::Lua::IPlayerManager::lGetAliveMinorsCount(lua_State*)+0xe3c420>
-    0x2cdabbd: lea    rdx,[rip+0x236f22]        # 2f11ae6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0xf6>
-    0x2cdabc4: mov    rdi,rbx
-    0x2cdabc7: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdabcc: mov    rsi,QWORD PTR [rip+0xe3eb5d]        # 3b19730 <GameCore::Lua::IPlayerManager::lGetAliveBarbariansCount(lua_State*)+0xe3dbb0>
-    0x2cdabd3: lea    rdx,[rip+0x236f20]        # 2f11afa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x10a>
-    0x2cdabda: mov    rdi,rbx
-    0x2cdabdd: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdabe2: mov    rsi,QWORD PTR [rip+0xe3d1ef]        # 3b17dd8 <GameCore::Lua::IPlayerManager::lIsValid(lua_State*)+0xe3cff8>
-    0x2cdabe9: lea    rdx,[rip+0x2a0d56]        # 2f7b946 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0xd6>
-    0x2cdabf0: mov    rdi,rbx
-    0x2cdabf3: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdabf8: mov    rsi,QWORD PTR [rip+0xe3c5d1]        # 3b171d0 <GameCore::Lua::IPlayerManager::lIsValidID(lua_State*)+0xe3c390>
-    0x2cdabff: lea    rdx,[rip+0x2a76e0]        # 2f822e6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x106>
-    0x2cdac06: mov    rdi,rbx
-    0x2cdac09: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac0e: mov    rsi,QWORD PTR [rip+0xe401eb]        # 3b1ae00 <GameCore::Lua::IPlayerManager::lIsAlive(lua_State*)+0xe3ff60>
-    0x2cdac15: lea    rdx,[rip+0x287bb9]        # 2f627d5 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence>+0x1f5>
-    0x2cdac1c: mov    rdi,rbx
-    0x2cdac1f: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac24: mov    rsi,QWORD PTR [rip+0xe370cd]        # 3b11cf8 <GameCore::Lua::IPlayerManager::lWasEverAlive(lua_State*)+0xe36df8>
-    0x2cdac2b: lea    rdx,[rip+0x287bae]        # 2f627e0 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::Player::Influence>+0x200>
-    0x2cdac32: mov    rdi,rbx
-    0x2cdac35: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac3a: mov    rsi,QWORD PTR [rip+0xe2c287]        # 3b06ec8 <GameCore::Lua::IPlayerManager::lGetPlayer(lua_State*)+0xe2bf68>
-    0x2cdac41: lea    rdx,[rip+0x2a76a8]        # 2f822f0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x110>
-    0x2cdac48: mov    rdi,rbx
-    0x2cdac4b: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac50: mov    rsi,QWORD PTR [rip+0xe45249]        # 3b1fea0 <GameCore::Lua::IPlayerManager::lGetAlive(lua_State*)+0xe44ed0>
-    0x2cdac57: lea    rdx,[rip+0x236eb4]        # 2f11b12 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x122>
-    0x2cdac5e: mov    rdi,rbx
-    0x2cdac61: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac66: mov    rsi,QWORD PTR [rip+0xe39623]        # 3b14290 <GameCore::Lua::IPlayerManager::lGetAliveIDs(lua_State*)+0xe39210>
-    0x2cdac6d: lea    rdx,[rip+0x236ea7]        # 2f11b1b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x12b>
-    0x2cdac74: mov    rdi,rbx
-    0x2cdac77: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac7c: mov    rsi,QWORD PTR [rip+0xe3fb7d]        # 3b1a800 <GameCore::Lua::IPlayerManager::lGetWasEverAlive(lua_State*)+0xe3f6e0>
-    0x2cdac83: lea    rdx,[rip+0x236e9d]        # 2f11b27 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x137>
-    0x2cdac8a: mov    rdi,rbx
-    0x2cdac8d: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdac92: mov    rsi,QWORD PTR [rip+0xe3d73f]        # 3b183d8 <GameCore::Lua::IPlayerManager::lGetWasEverAliveIDs(lua_State*)+0xe3d208>
-    0x2cdac99: lea    rdx,[rip+0x236e97]        # 2f11b37 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x147>
-    0x2cdaca0: mov    rdi,rbx
-    0x2cdaca3: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdaca8: mov    rsi,QWORD PTR [rip+0xe44ab9]        # 3b1f768 <GameCore::Lua::IPlayerManager::lGetAliveMajors(lua_State*)+0xe444f8>
-    0x2cdacaf: lea    rdx,[rip+0x236e94]        # 2f11b4a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x15a>
-    0x2cdacb6: mov    rdi,rbx
-    0x2cdacb9: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdacbe: mov    rsi,QWORD PTR [rip+0xe2c36b]        # 3b07030 <GameCore::Lua::IPlayerManager::lGetAliveMajorIDs(lua_State*)+0xe2bd10>
-    0x2cdacc5: lea    rdx,[rip+0x236e8d]        # 2f11b59 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x169>
-    0x2cdaccc: mov    rdi,rbx
-    0x2cdaccf: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdacd4: mov    rsi,QWORD PTR [rip+0xe323ad]        # 3b0d088 <GameCore::Lua::IPlayerManager::lGetWasEverAliveMajors(lua_State*)+0xe31cc8>
-    0x2cdacdb: lea    rdx,[rip+0x236e88]        # 2f11b6a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x17a>
-    0x2cdace2: mov    rdi,rbx
-    0x2cdace5: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdacea: mov    rsi,QWORD PTR [rip+0xe2d56f]        # 3b08260 <GameCore::Lua::IPlayerManager::lGetWasEverAliveMajorIDs(lua_State*)+0xe2cdf0>
-    0x2cdacf1: lea    rdx,[rip+0x236e88]        # 2f11b80 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x190>
-    0x2cdacf8: mov    rdi,rbx
-    0x2cdacfb: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad00: mov    rsi,QWORD PTR [rip+0xe37c01]        # 3b12908 <GameCore::Lua::IPlayerManager::lGetAliveMinors(lua_State*)+0xe373f8>
-    0x2cdad07: lea    rdx,[rip+0x236e8a]        # 2f11b98 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x1a8>
-    0x2cdad0e: mov    rdi,rbx
-    0x2cdad11: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad16: mov    rsi,QWORD PTR [rip+0xe2ef3b]        # 3b09c58 <GameCore::Lua::IPlayerManager::lGetAliveMinorIDs(lua_State*)+0xe2e698>
-    0x2cdad1d: lea    rdx,[rip+0x236e83]        # 2f11ba7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x1b7>
-    0x2cdad24: mov    rdi,rbx
-    0x2cdad27: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad2c: mov    rsi,QWORD PTR [rip+0xe3060d]        # 3b0b340 <GameCore::Lua::IPlayerManager::lGetAliveBarbarians(lua_State*)+0xe2fce0>
-    0x2cdad33: lea    rdx,[rip+0x236e7e]        # 2f11bb8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x1c8>
-    0x2cdad3a: mov    rdi,rbx
-    0x2cdad3d: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad42: mov    rsi,QWORD PTR [rip+0xe404ff]        # 3b1b248 <GameCore::Lua::IPlayerManager::lGetAliveBarbarianIDs(lua_State*)+0xe3fb38>
-    0x2cdad49: lea    rdx,[rip+0x236e7b]        # 2f11bcb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerInfluence, GameCore::Cache::Player::Influence>+0x1db>
-    0x2cdad50: mov    rdi,rbx
-    0x2cdad53: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad58: mov    rsi,QWORD PTR [rip+0xe318e1]        # 3b0c640 <GameCore::Lua::IPlayerManager::lSetLocalObserverTo(lua_State*)+0xe30e90>
-    0x2cdad5f: lea    rdx,[rip+0x2a7594]        # 2f822fa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x11a>
-    0x2cdad66: mov    rdi,rbx
-    0x2cdad69: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad6e: mov    rsi,QWORD PTR [rip+0xe350c3]        # 3b0fe38 <GameCore::Lua::IPlayerManager::lSetLocalPlayerAndObserver(lua_State*)+0xe34658>
-    0x2cdad75: lea    rdx,[rip+0x2a7591]        # 2f8230d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x12d>
-    0x2cdad7c: mov    rdi,rbx
-    0x2cdad7f: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad84: mov    rsi,QWORD PTR [rip+0xe3b885]        # 3b16610 <GameCore::Lua::IPlayerManager::lGetProperty(lua_State*)+0xe3ade0>
-    0x2cdad8b: lea    rdx,[rip+0x22f09d]        # 2f09e2f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x11f>
-    0x2cdad92: mov    rdi,rbx
-    0x2cdad95: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdad9a: mov    rsi,QWORD PTR [rip+0xe36d87]        # 3b11b28 <GameCore::Lua::IPlayerManager::lGetDefaultProperty(lua_State*)+0xe36238>
-    0x2cdada1: lea    rdx,[rip+0x2a757f]        # 2f82327 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x147>
-    0x2cdada8: mov    rdi,rbx
-    0x2cdadab: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdadb0: mov    rsi,QWORD PTR [rip+0xe2dd01]        # 3b08ab8 <GameCore::Lua::IPlayerManager::lSetProperty(lua_State*)+0xe2d128>
-    0x2cdadb7: lea    rdx,[rip+0x2a0409]        # 2f7b1c7 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x3f7>
-    0x2cdadbe: mov    rdi,rbx
-    0x2cdadc1: call   1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cdadc6: mov    rsi,QWORD PTR [rip+0xe2bbc3]        # 3b06990 <GameCore::Lua::IPlayerManager::lSetDefaultProperty(lua_State*)+0xe2af00>
-    0x2cdadcd: lea    rdx,[rip+0x2a7566]        # 2f8233a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x15a>
-    0x2cdadd4: mov    rdi,rbx
-    0x2cdadd7: pop    rbx
-    0x2cdadd8: jmp    1fb50b0 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cdab70);
+// Linux XP2 RVA 0x2cdab70
+void IPlayerManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetWasEverAliveCount, "GetWasEverAliveCount");
+    RegisterMethod(L, lGetAliveMajorsCount, "GetAliveMajorsCount");
+    RegisterMethod(L, lGetWasEverAliveMajorsCount, "GetWasEverAliveMajorsCount");
+    RegisterMethod(L, lGetAliveMinorsCount, "GetAliveMinorsCount");
+    RegisterMethod(L, lGetAliveBarbariansCount, "GetAliveBarbariansCount");
+    RegisterMethod(L, lIsValid, "IsValid");
+    RegisterMethod(L, lIsValidID, "IsValidID");
+    RegisterMethod(L, lIsAlive, "IsAlive");
+    RegisterMethod(L, lWasEverAlive, "WasEverAlive");
+    RegisterMethod(L, lGetPlayer, "GetPlayer");
+    RegisterMethod(L, lGetAlive, "GetAlive");
+    RegisterMethod(L, lGetAliveIDs, "GetAliveIDs");
+    RegisterMethod(L, lGetWasEverAlive, "GetWasEverAlive");
+    RegisterMethod(L, lGetWasEverAliveIDs, "GetWasEverAliveIDs");
+    RegisterMethod(L, lGetAliveMajors, "GetAliveMajors");
+    RegisterMethod(L, lGetAliveMajorIDs, "GetAliveMajorIDs");
+    RegisterMethod(L, lGetWasEverAliveMajors, "GetWasEverAliveMajors");
+    RegisterMethod(L, lGetWasEverAliveMajorIDs, "GetWasEverAliveMajorIDs");
+    RegisterMethod(L, lGetAliveMinors, "GetAliveMinors");
+    RegisterMethod(L, lGetAliveMinorIDs, "GetAliveMinorIDs");
+    RegisterMethod(L, lGetAliveBarbarians, "GetAliveBarbarians");
+    RegisterMethod(L, lGetAliveBarbarianIDs, "GetAliveBarbarianIDs");
+    RegisterMethod(L, lSetLocalObserverTo, "SetLocalObserverTo");
+    RegisterMethod(L, lSetLocalPlayerAndObserver, "SetLocalPlayerAndObserver");
+    RegisterMethod(L, lGetProperty, "GetProperty");
+    RegisterMethod(L, lGetDefaultProperty, "GetDefaultProperty");
+    RegisterMethod(L, lSetProperty, "SetProperty");
+    RegisterMethod(L, lSetDefaultProperty, "SetDefaultProperty");
 }
 
 // XP2 pending 0x2cdade0
@@ -1308,16 +1188,8 @@ int32_t IPlayerManager::lSetDefaultProperty(lua_State * L) {
     xp2::unimplemented(0x2cdba90);
 }
 
-// XP2 pending 0x2cdbae0
-IPlayerManager::IPlayerManager() {
-    /* XP2 assembly
-    0x2cdbae0: mov    rax,QWORD PTR [rip+0xe3e2e1]        # 3b19dc8 <vtable for GameCore::Lua::IPlayerManager+0x268c8>
-    0x2cdbae7: add    rax,0x10
-    0x2cdbaeb: mov    QWORD PTR [rdi],rax
-    0x2cdbaee: ret
-    */
-    xp2::unimplemented(0x2cdbae0);
-}
+// Linux XP2 RVA 0x2cdbae0
+IPlayerManager::IPlayerManager() = default;
 
 // XP2 pending 0x2cdbb40
 int32_t IPlayerManager::lGetWasEverAliveCount(lua_State * L) {

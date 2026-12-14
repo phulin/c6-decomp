@@ -2,128 +2,19 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cdbca0
-void IPlayerReligion::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cdbca0: push   rbp
-    0x2cdbca1: push   rbx
-    0x2cdbca2: push   rax
-    0x2cdbca3: mov    ebp,esi
-    0x2cdbca5: mov    rbx,rdi
-    0x2cdbca8: mov    rsi,QWORD PTR [rip+0xe30ac1]        # 3b0c770 <GameCore::Lua::IPlayerReligion::lGetFaithYield(lua_State*)+0xe30850>
-    0x2cdbcaf: lea    rcx,[rip+0x236069]        # 2f11d1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xaf>
-    0x2cdbcb6: xor    edx,edx
-    0x2cdbcb8: xor    r8d,r8d
-    0x2cdbcbb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbcc0: lea    rdx,[rip+0x236059]        # 2f11d20 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xb0>
-    0x2cdbcc7: mov    rdi,rbx
-    0x2cdbcca: mov    esi,ebp
-    0x2cdbccc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbcd1: mov    rsi,QWORD PTR [rip+0xe30a10]        # 3b0c6e8 <GameCore::Lua::IPlayerReligion::lGetFaithBalance(lua_State*)+0xe307b8>
-    0x2cdbcd8: lea    rcx,[rip+0x236065]        # 2f11d44 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xd4>
-    0x2cdbcdf: xor    edx,edx
-    0x2cdbce1: xor    r8d,r8d
-    0x2cdbce4: mov    rdi,rbx
-    0x2cdbce7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbcec: lea    rdx,[rip+0x236052]        # 2f11d45 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xd5>
-    0x2cdbcf3: mov    rdi,rbx
-    0x2cdbcf6: mov    esi,ebp
-    0x2cdbcf8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbcfd: mov    rsi,QWORD PTR [rip+0xe3dfc4]        # 3b19cc8 <GameCore::Lua::IPlayerReligion::lSetFaithBalance(lua_State*)+0xe3dd88>
-    0x2cdbd04: lea    rcx,[rip+0x2a670e]        # 2f82419 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x49>
-    0x2cdbd0b: xor    edx,edx
-    0x2cdbd0d: xor    r8d,r8d
-    0x2cdbd10: mov    rdi,rbx
-    0x2cdbd13: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbd18: lea    rdx,[rip+0x2a66fb]        # 2f8241a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x4a>
-    0x2cdbd1f: mov    rdi,rbx
-    0x2cdbd22: mov    esi,ebp
-    0x2cdbd24: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbd29: mov    rsi,QWORD PTR [rip+0xe379e0]        # 3b13710 <GameCore::Lua::IPlayerReligion::lChangeFaithBalance(lua_State*)+0xe377c0>
-    0x2cdbd30: lea    rcx,[rip+0x2a66f3]        # 2f8242a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x5a>
-    0x2cdbd37: xor    edx,edx
-    0x2cdbd39: xor    r8d,r8d
-    0x2cdbd3c: mov    rdi,rbx
-    0x2cdbd3f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbd44: lea    rdx,[rip+0x2a66e0]        # 2f8242b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x5b>
-    0x2cdbd4b: mov    rdi,rbx
-    0x2cdbd4e: mov    esi,ebp
-    0x2cdbd50: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbd55: mov    rsi,QWORD PTR [rip+0xe2f154]        # 3b0aeb0 <GameCore::Lua::IPlayerReligion::lHasLaunchedInquisition(lua_State*)+0xe2ef50>
-    0x2cdbd5c: lea    rcx,[rip+0x236044]        # 2f11da7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x137>
-    0x2cdbd63: xor    edx,edx
-    0x2cdbd65: xor    r8d,r8d
-    0x2cdbd68: mov    rdi,rbx
-    0x2cdbd6b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbd70: lea    rdx,[rip+0x236031]        # 2f11da8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x138>
-    0x2cdbd77: mov    rdi,rbx
-    0x2cdbd7a: mov    esi,ebp
-    0x2cdbd7c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbd81: mov    rsi,QWORD PTR [rip+0xe41b98]        # 3b1d920 <GameCore::Lua::IPlayerReligion::lGetPantheon(lua_State*)+0xe419b0>
-    0x2cdbd88: lea    rcx,[rip+0x235fde]        # 2f11d6d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xfd>
-    0x2cdbd8f: xor    edx,edx
-    0x2cdbd91: xor    r8d,r8d
-    0x2cdbd94: mov    rdi,rbx
-    0x2cdbd97: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbd9c: lea    rdx,[rip+0x235fcb]        # 2f11d6e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xfe>
-    0x2cdbda3: mov    rdi,rbx
-    0x2cdbda6: mov    esi,ebp
-    0x2cdbda8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbdad: mov    rsi,QWORD PTR [rip+0xe41434]        # 3b1d1e8 <GameCore::Lua::IPlayerReligion::lCanCreatePantheon(lua_State*)+0xe41268>
-    0x2cdbdb4: lea    rcx,[rip+0x235fbf]        # 2f11d7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x10a>
-    0x2cdbdbb: xor    edx,edx
-    0x2cdbdbd: xor    r8d,r8d
-    0x2cdbdc0: mov    rdi,rbx
-    0x2cdbdc3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbdc8: lea    rdx,[rip+0x235fac]        # 2f11d7b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x10b>
-    0x2cdbdcf: mov    rdi,rbx
-    0x2cdbdd2: mov    esi,ebp
-    0x2cdbdd4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbdd9: mov    rsi,QWORD PTR [rip+0xe459e0]        # 3b217c0 <GameCore::Lua::IPlayerReligion::lGetReligionInMajorityOfCities(lua_State*)+0xe45830>
-    0x2cdbde0: lea    rcx,[rip+0x235fd8]        # 2f11dbf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x14f>
-    0x2cdbde7: xor    edx,edx
-    0x2cdbde9: xor    r8d,r8d
-    0x2cdbdec: mov    rdi,rbx
-    0x2cdbdef: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbdf4: lea    rdx,[rip+0x235fc5]        # 2f11dc0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0x150>
-    0x2cdbdfb: mov    rdi,rbx
-    0x2cdbdfe: mov    esi,ebp
-    0x2cdbe00: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbe05: mov    rsi,QWORD PTR [rip+0xe2c29c]        # 3b080a8 <GameCore::Lua::IPlayerReligion::lGetReligionTypeCreated(lua_State*)+0xe2c108>
-    0x2cdbe0c: lea    rcx,[rip+0x235f42]        # 2f11d55 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xe5>
-    0x2cdbe13: xor    edx,edx
-    0x2cdbe15: xor    r8d,r8d
-    0x2cdbe18: mov    rdi,rbx
-    0x2cdbe1b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbe20: lea    rdx,[rip+0x235f2f]        # 2f11d56 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager>+0xe6>
-    0x2cdbe27: mov    rdi,rbx
-    0x2cdbe2a: mov    esi,ebp
-    0x2cdbe2c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbe31: mov    rsi,QWORD PTR [rip+0xe44e48]        # 3b20c80 <GameCore::Lua::IPlayerReligion::lSetHolyCity(lua_State*)+0xe44df0>
-    0x2cdbe38: lea    rcx,[rip+0x2a65ff]        # 2f8243e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x6e>
-    0x2cdbe3f: xor    edx,edx
-    0x2cdbe41: xor    r8d,r8d
-    0x2cdbe44: mov    rdi,rbx
-    0x2cdbe47: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbe4c: lea    rdx,[rip+0x2a65ec]        # 2f8243f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x6f>
-    0x2cdbe53: mov    rdi,rbx
-    0x2cdbe56: mov    esi,ebp
-    0x2cdbe58: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cdbe5d: mov    rsi,QWORD PTR [rip+0xe3237c]        # 3b0e1e0 <GameCore::Lua::IPlayerReligion::lChangeNumBeliefsEarned(lua_State*)+0xe32310>
-    0x2cdbe64: lea    rcx,[rip+0x2a65e0]        # 2f8244b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x7b>
-    0x2cdbe6b: xor    edx,edx
-    0x2cdbe6d: xor    r8d,r8d
-    0x2cdbe70: mov    rdi,rbx
-    0x2cdbe73: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cdbe78: lea    rdx,[rip+0x2a65cd]        # 2f8244c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerManager, GameCore::Player::Manager>+0x7c>
-    0x2cdbe7f: mov    rdi,rbx
-    0x2cdbe82: mov    esi,ebp
-    0x2cdbe84: add    rsp,0x8
-    0x2cdbe88: pop    rbx
-    0x2cdbe89: pop    rbp
-    0x2cdbe8a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cdbca0);
+// Linux XP2 RVA 0x2cdbca0
+void IPlayerReligion::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetFaithYield", lGetFaithYield);
+    GameCore::Lua::detail::setMethod(L, t, "GetFaithBalance", lGetFaithBalance);
+    GameCore::Lua::detail::setMethod(L, t, "SetFaithBalance", lSetFaithBalance);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeFaithBalance", lChangeFaithBalance);
+    GameCore::Lua::detail::setMethod(L, t, "HasLaunchedInquisition", lHasLaunchedInquisition);
+    GameCore::Lua::detail::setMethod(L, t, "GetPantheon", lGetPantheon);
+    GameCore::Lua::detail::setMethod(L, t, "CanCreatePantheon", lCanCreatePantheon);
+    GameCore::Lua::detail::setMethod(L, t, "GetReligionInMajorityOfCities", lGetReligionInMajorityOfCities);
+    GameCore::Lua::detail::setMethod(L, t, "GetReligionTypeCreated", lGetReligionTypeCreated);
+    GameCore::Lua::detail::setMethod(L, t, "SetHolyCity", lSetHolyCity);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeNumBeliefsEarned", lChangeNumBeliefsEarned);
 }
 
 // XP2 pending 0x2cdbe90

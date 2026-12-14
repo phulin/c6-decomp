@@ -7,22 +7,19 @@ namespace GameCore::Lua {
 
 class IPlayer : public GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference> {
 public:
-    // XP2 declaration 0x2cd1aa0
     static void Register(lua_State * L);
 protected:
-    // XP2 declaration 0x2cd1b20
     static int pRegister(lua_State * L);
 public:
     // Linux XP2 RVA 0x2cd1cf0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2cd1d00
     virtual void PushMethods(lua_State * L, int t);
 protected:
-    // XP2 declaration 0x2cd2530
+    static int32_t lGetStartingPlot(lua_State* L);
+    static int32_t lSetStartingPlot(lua_State* L);
     static int32_t lGetID(lua_State * L);
     // XP2 declaration 0x2cd2560
     static int32_t lGetComponentID(lua_State * L);
-    // XP2 declaration 0x2cd25a0
     static int32_t lGetTeam(lua_State * L);
     // XP2 declaration 0x2cd25d0
     static int32_t lGetCities(lua_State * L);
@@ -109,15 +106,11 @@ protected:
     // XP2 declaration 0x2cd2fd0
     static int32_t lAttachModifierByID(lua_State * L);
 public:
-    // XP2 declaration 0x2cd3110
     static void PushPlayer(lua_State * L, GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2cd3190
+    static const GameCore::Player::Instance* GetPlayerInstance(lua_State* L);
     static const GameCore::Player::Instance * GetPlayerInstance(lua_State * L, int iIndex);
-    // XP2 declaration 0x2cd3220
     static GameCore::PlayerTypes GetPlayerID(lua_State * L, int iIndex);
-    // XP2 declaration 0x2cd3280
-    static GameCore::Lua::PlayerReference & GetPlayerReference(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2cd32b0
+    static GameCore::Lua::PlayerReference & GetPlayerReference(lua_State* L, GameCore::PlayerTypes ePlayer);
     IPlayer();
     // Linux XP2 RVA 0x2cd33b0
     static const char* GetTypeName() { return "Player"; }

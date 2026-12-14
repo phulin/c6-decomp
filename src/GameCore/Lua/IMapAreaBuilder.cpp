@@ -15,21 +15,10 @@ GameCore::Map::Area::Builder * IMapAreaBuilder::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2cc5540);
 }
 
-// XP2 pending 0x2cc5550
-void IMapAreaBuilder::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5550: push   rbx
-    0x2cc5551: mov    rbx,rdi
-    0x2cc5554: mov    rsi,QWORD PTR [rip+0xe4d845]        # 3b12da0 <GameCore::Lua::IMapAreaBuilder::lRecalculate(lua_State*)+0xe4d820>
-    0x2cc555b: lea    rdx,[rip+0x2bb38e]        # 2f808f0 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x130>
-    0x2cc5562: call   1f74940 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreaBuilder, GameCore::Map::Area::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc5567: mov    rsi,QWORD PTR [rip+0xe49492]        # 3b0ea00 <GameCore::Lua::IMapAreaBuilder::lCalculate(lua_State*)+0xe49460>
-    0x2cc556e: lea    rdx,[rip+0x2bb387]        # 2f808fc <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x13c>
-    0x2cc5575: mov    rdi,rbx
-    0x2cc5578: pop    rbx
-    0x2cc5579: jmp    1f74940 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapAreaBuilder, GameCore::Map::Area::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc5550);
+// Linux XP2 RVA 0x2cc5550
+void IMapAreaBuilder::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lRecalculate, "Recalculate");
+    RegisterMethod(L, lCalculate, "Calculate");
 }
 
 } // namespace GameCore::Lua

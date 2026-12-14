@@ -9,13 +9,10 @@ class IPlayerStats : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache
 public:
     // Linux XP2 RVA 0x279e9f0
     static const char* GetTypeName() { return "CachePlayerStats"; }
-    // XP2 declaration 0x27a7c00
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a7c70
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a7c80
     virtual void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x27a7e20
     IPlayerStats();
 protected:
     // XP2 declaration 0x27a7e40

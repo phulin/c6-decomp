@@ -2,28 +2,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278b370
-void IGameCulture::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x278b370: push   rbp
-    0x278b371: push   rbx
-    0x278b372: push   rax
-    0x278b373: mov    ebp,esi
-    0x278b375: mov    rbx,rdi
-    0x278b378: mov    rsi,QWORD PTR [rip+0x1385ad9]        # 3b10e58 <GameCore::Cache::Lua::IGameCulture::lGetActiveCivicNodes(lua_State*)+0x1385aa8>
-    0x278b37f: lea    rcx,[rip+0x7820e2]        # 2f0d468 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>+0x48>
-    0x278b386: xor    edx,edx
-    0x278b388: xor    r8d,r8d
-    0x278b38b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278b390: lea    rdx,[rip+0x7820d2]        # 2f0d469 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGame, GameCore::Cache::Game::Instance>+0x49>
-    0x278b397: mov    rdi,rbx
-    0x278b39a: mov    esi,ebp
-    0x278b39c: add    rsp,0x8
-    0x278b3a0: pop    rbx
-    0x278b3a1: pop    rbp
-    0x278b3a2: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x278b370);
+// Linux XP2 RVA 0x278b370
+void IGameCulture::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetActiveCivicNodes", lGetActiveCivicNodes);
 }
 
 // XP2 pending 0x278b3b0

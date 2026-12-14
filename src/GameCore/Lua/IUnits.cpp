@@ -16,41 +16,15 @@ GameCore::Map::UnitContainer * IUnits::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2ce6850);
 }
 
-// XP2 pending 0x2ce6870
-void IUnits::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ce6870: push   rbx
-    0x2ce6871: mov    rbx,rdi
-    0x2ce6874: mov    rsi,QWORD PTR [rip+0xe238cd]        # 3b0a148 <GameCore::Lua::IUnits::lAreUnitsInPlot(lua_State*)+0xe23838>
-    0x2ce687b: lea    rdx,[rip+0x22debc]        # 2f1473e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0x9e>
-    0x2ce6882: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce6887: mov    rsi,QWORD PTR [rip+0xe22b12]        # 3b093a0 <GameCore::Lua::IUnits::lAreUnitsInPlotLayerID(lua_State*)+0xe22a20>
-    0x2ce688e: lea    rdx,[rip+0x22deb8]        # 2f1474d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0xad>
-    0x2ce6895: mov    rdi,rbx
-    0x2ce6898: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce689d: mov    rsi,QWORD PTR [rip+0xe38924]        # 3b1f1c8 <GameCore::Lua::IUnits::lGetUnitCountInPlot(lua_State*)+0xe38768>
-    0x2ce68a4: lea    rdx,[rip+0x22deb8]        # 2f14763 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0xc3>
-    0x2ce68ab: mov    rdi,rbx
-    0x2ce68ae: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce68b3: mov    rsi,QWORD PTR [rip+0xe31216]        # 3b17ad0 <GameCore::Lua::IUnits::lGetUnitCountInPlotLayerID(lua_State*)+0xe31000>
-    0x2ce68ba: lea    rdx,[rip+0x22df39]        # 2f147fa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0x15a>
-    0x2ce68c1: mov    rdi,rbx
-    0x2ce68c4: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce68c9: mov    rsi,QWORD PTR [rip+0xe3a5d8]        # 3b20ea8 <GameCore::Lua::IUnits::lGetUnitByIndexInPlot(lua_State*)+0xe3a2f8>
-    0x2ce68d0: lea    rdx,[rip+0x22de9f]        # 2f14776 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0xd6>
-    0x2ce68d7: mov    rdi,rbx
-    0x2ce68da: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce68df: mov    rsi,QWORD PTR [rip+0xe3af82]        # 3b21868 <GameCore::Lua::IUnits::lGetUnitsInPlot(lua_State*)+0xe3abc8>
-    0x2ce68e6: lea    rdx,[rip+0x22de9e]        # 2f1478b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0xeb>
-    0x2ce68ed: mov    rdi,rbx
-    0x2ce68f0: call   1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce68f5: mov    rsi,QWORD PTR [rip+0xe2b41c]        # 3b11d18 <GameCore::Lua::IUnits::lGetUnitsInPlotLayerID(lua_State*)+0xe2aed8>
-    0x2ce68fc: lea    rdx,[rip+0x22dec8]        # 2f147cb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitTrade, GameCore::Cache::Unit::Trade>+0x12b>
-    0x2ce6903: mov    rdi,rbx
-    0x2ce6906: pop    rbx
-    0x2ce6907: jmp    1ea4710 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameCore::Map::UnitContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ce6870);
+// Linux XP2 RVA 0x2ce6870
+void IUnits::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lAreUnitsInPlot, "AreUnitsInPlot");
+    RegisterMethod(L, lAreUnitsInPlotLayerID, "AreUnitsInPlotLayerID");
+    RegisterMethod(L, lGetUnitCountInPlot, "GetUnitCountInPlot");
+    RegisterMethod(L, lGetUnitCountInPlotLayerID, "GetUnitCountInPlotLayerID");
+    RegisterMethod(L, lGetUnitByIndexInPlot, "GetUnitByIndexInPlot");
+    RegisterMethod(L, lGetUnitsInPlot, "GetUnitsInPlot");
+    RegisterMethod(L, lGetUnitsInPlotLayerID, "GetUnitsInPlotLayerID");
 }
 
 // XP2 pending 0x2ce6910

@@ -7,10 +7,8 @@ namespace GameCore::Cache::Lua {
 
 class ICalendar {
 public:
-    // XP2 declaration 0x27703a0
     static void Register(lua_State * L);
 protected:
-    // XP2 declaration 0x27703b0
     static int pRegister(lua_State * L);
     // XP2 declaration 0x27704b0
     static int32_t lMakeYearStr(lua_State * L);

@@ -9,7 +9,6 @@ class IMapPlotUnitList : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMa
 public:
     // Linux XP2 RVA 0x2cc4d50
     static const char* GetTypeName() { return "PlotUnitList"; }
-    // XP2 declaration 0x2cca200
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cca290

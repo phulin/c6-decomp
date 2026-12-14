@@ -15,65 +15,21 @@ GameCore::Map::StartPositioner * IMapStartPositioner::GetInstance(lua_State *, i
     xp2::unimplemented(0x2ccca40);
 }
 
-// XP2 pending 0x2ccca50
-void IMapStartPositioner::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccca50: push   rbx
-    0x2ccca51: mov    rbx,rdi
-    0x2ccca54: mov    rsi,QWORD PTR [rip+0xe5394d]        # 3b203a8 <GameCore::Lua::IMapStartPositioner::lDivideMapIntoMajorRegions(lua_State*)+0xe53838>
-    0x2ccca5b: lea    rdx,[rip+0x2b47e1]        # 2f81243 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa83>
-    0x2ccca62: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccca67: mov    rsi,QWORD PTR [rip+0xe4193a]        # 3b0e3a8 <GameCore::Lua::IMapStartPositioner::lDivideMapIntoMinorRegions(lua_State*)+0xe417b8>
-    0x2ccca6e: lea    rdx,[rip+0x2b47e8]        # 2f8125d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xa9d>
-    0x2ccca75: mov    rdi,rbx
-    0x2ccca78: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccca7d: mov    rsi,QWORD PTR [rip+0xe42ea4]        # 3b0f928 <GameCore::Lua::IMapStartPositioner::lMarkMajorRegionUsed(lua_State*)+0xe42d08>
-    0x2ccca84: lea    rdx,[rip+0x2b47ec]        # 2f81277 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xab7>
-    0x2ccca8b: mov    rdi,rbx
-    0x2ccca8e: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccca93: mov    rsi,QWORD PTR [rip+0xe45916]        # 3b123b0 <GameCore::Lua::IMapStartPositioner::lGetNumMajorCivStarts(lua_State*)+0xe45760>
-    0x2ccca9a: lea    rdx,[rip+0x2b47ea]        # 2f8128b <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xacb>
-    0x2cccaa1: mov    rdi,rbx
-    0x2cccaa4: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccaa9: mov    rsi,QWORD PTR [rip+0xe4d1b0]        # 3b19c60 <GameCore::Lua::IMapStartPositioner::lGetNumMinorCivStarts(lua_State*)+0xe4cfd0>
-    0x2cccab0: lea    rdx,[rip+0x2b47e9]        # 2f812a0 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xae0>
-    0x2cccab7: mov    rdi,rbx
-    0x2cccaba: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccabf: mov    rsi,QWORD PTR [rip+0xe50a32]        # 3b1d4f8 <GameCore::Lua::IMapStartPositioner::lGetMajorCivStartInfo(lua_State*)+0xe50828>
-    0x2cccac6: lea    rdx,[rip+0x2b47e8]        # 2f812b5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xaf5>
-    0x2cccacd: mov    rdi,rbx
-    0x2cccad0: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccad5: mov    rsi,QWORD PTR [rip+0xe3a67c]        # 3b07158 <GameCore::Lua::IMapStartPositioner::lGetMinorCivStartInfo(lua_State*)+0xe3a278>
-    0x2cccadc: lea    rdx,[rip+0x2b47e7]        # 2f812ca <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb0a>
-    0x2cccae3: mov    rdi,rbx
-    0x2cccae6: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccaeb: mov    rsi,QWORD PTR [rip+0xe445de]        # 3b110d0 <GameCore::Lua::IMapStartPositioner::lGetMajorCivStartPlots(lua_State*)+0xe43fe0>
-    0x2cccaf2: lea    rdx,[rip+0x2b47e6]        # 2f812df <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb1f>
-    0x2cccaf9: mov    rdi,rbx
-    0x2cccafc: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccb01: mov    rsi,QWORD PTR [rip+0xe404c0]        # 3b0cfc8 <GameCore::Lua::IMapStartPositioner::lGetMinorCivStartPlots(lua_State*)+0xe3fd48>
-    0x2cccb08: lea    rdx,[rip+0x2b47e6]        # 2f812f5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb35>
-    0x2cccb0f: mov    rdi,rbx
-    0x2cccb12: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccb17: mov    rsi,QWORD PTR [rip+0xe39312]        # 3b05e30 <GameCore::Lua::IMapStartPositioner::lGetPlotFertility(lua_State*)+0xe38a20>
-    0x2cccb1e: lea    rdx,[rip+0x2b47e6]        # 2f8130b <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb4b>
-    0x2cccb25: mov    rdi,rbx
-    0x2cccb28: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccb2d: mov    rsi,QWORD PTR [rip+0xe5275c]        # 3b1f290 <GameCore::Lua::IMapStartPositioner::lGetTotalOceanStartCandidates(lua_State*)+0xe51e00>
-    0x2cccb34: lea    rdx,[rip+0x2b47e1]        # 2f8131c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb5c>
-    0x2cccb3b: mov    rdi,rbx
-    0x2cccb3e: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccb43: mov    rsi,QWORD PTR [rip+0xe4fcd6]        # 3b1c820 <GameCore::Lua::IMapStartPositioner::lPlaceOceanStartCivs(lua_State*)+0xe4f340>
-    0x2cccb4a: lea    rdx,[rip+0x2b47e8]        # 2f81339 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb79>
-    0x2cccb51: mov    rdi,rbx
-    0x2cccb54: call   1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cccb59: mov    rsi,QWORD PTR [rip+0xe40e10]        # 3b0d970 <GameCore::Lua::IMapStartPositioner::lGetOceanStartTile(lua_State*)+0xe40360>
-    0x2cccb60: lea    rdx,[rip+0x2b47e6]        # 2f8134d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xb8d>
-    0x2cccb67: mov    rdi,rbx
-    0x2cccb6a: pop    rbx
-    0x2cccb6b: jmp    1e77930 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapStartPositioner, GameCore::Map::StartPositioner>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccca50);
+// Linux XP2 RVA 0x2ccca50
+void IMapStartPositioner::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lDivideMapIntoMajorRegions, "DivideMapIntoMajorRegions");
+    RegisterMethod(L, lDivideMapIntoMinorRegions, "DivideMapIntoMinorRegions");
+    RegisterMethod(L, lMarkMajorRegionUsed, "MarkMajorRegionUsed");
+    RegisterMethod(L, lGetNumMajorCivStarts, "GetNumMajorCivStarts");
+    RegisterMethod(L, lGetNumMinorCivStarts, "GetNumMinorCivStarts");
+    RegisterMethod(L, lGetMajorCivStartInfo, "GetMajorCivStartInfo");
+    RegisterMethod(L, lGetMinorCivStartInfo, "GetMinorCivStartInfo");
+    RegisterMethod(L, lGetMajorCivStartPlots, "GetMajorCivStartPlots");
+    RegisterMethod(L, lGetMinorCivStartPlots, "GetMinorCivStartPlots");
+    RegisterMethod(L, lGetPlotFertility, "GetPlotFertility");
+    RegisterMethod(L, lGetTotalOceanStartCandidates, "GetTotalOceanStartCandidates");
+    RegisterMethod(L, lPlaceOceanStartCivs, "PlaceOceanStartCivs");
+    RegisterMethod(L, lGetOceanStartTile, "GetOceanStartTile");
 }
 
 // XP2 pending 0x2cccb70

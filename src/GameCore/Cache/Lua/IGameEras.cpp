@@ -2,288 +2,35 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278c580
-void IGameEras::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x278c580: push   rbp
-    0x278c581: push   rbx
-    0x278c582: push   rax
-    0x278c583: mov    ebp,esi
-    0x278c585: mov    rbx,rdi
-    0x278c588: mov    rsi,QWORD PTR [rip+0x1389339]        # 3b158c8 <GameCore::Cache::Lua::IGameEras::lGetCurrentEra(lua_State*)+0x1387158>
-    0x278c58f: lea    rcx,[rip+0x78136e]        # 2f0d904 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xe4>
-    0x278c596: xor    edx,edx
-    0x278c598: xor    r8d,r8d
-    0x278c59b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c5a0: lea    rdx,[rip+0x78135e]        # 2f0d905 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xe5>
-    0x278c5a7: mov    rdi,rbx
-    0x278c5aa: mov    esi,ebp
-    0x278c5ac: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c5b1: mov    rsi,QWORD PTR [rip+0x137c9a8]        # 3b08f60 <GameCore::Cache::Lua::IGameEras::lGetCurrentEraStartTurn(lua_State*)+0x137a7e0>
-    0x278c5b8: lea    rcx,[rip+0x781354]        # 2f0d913 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xf3>
-    0x278c5bf: xor    edx,edx
-    0x278c5c1: xor    r8d,r8d
-    0x278c5c4: mov    rdi,rbx
-    0x278c5c7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c5cc: lea    rdx,[rip+0x781341]        # 2f0d914 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0xf4>
-    0x278c5d3: mov    rdi,rbx
-    0x278c5d6: mov    esi,ebp
-    0x278c5d8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c5dd: mov    rsi,QWORD PTR [rip+0x138a1fc]        # 3b167e0 <GameCore::Cache::Lua::IGameEras::lGetCurrentEraMinimumEndTurn(lua_State*)+0x1388050>
-    0x278c5e4: lea    rcx,[rip+0x781340]        # 2f0d92b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x10b>
-    0x278c5eb: xor    edx,edx
-    0x278c5ed: xor    r8d,r8d
-    0x278c5f0: mov    rdi,rbx
-    0x278c5f3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c5f8: lea    rdx,[rip+0x78132d]        # 2f0d92c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x10c>
-    0x278c5ff: mov    rdi,rbx
-    0x278c602: mov    esi,ebp
-    0x278c604: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c609: mov    rsi,QWORD PTR [rip+0x138a440]        # 3b16a50 <GameCore::Cache::Lua::IGameEras::lGetCurrentEraMaximumEndTurn(lua_State*)+0x13882b0>
-    0x278c610: lea    rcx,[rip+0x781331]        # 2f0d948 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x128>
-    0x278c617: xor    edx,edx
-    0x278c619: xor    r8d,r8d
-    0x278c61c: mov    rdi,rbx
-    0x278c61f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c624: lea    rdx,[rip+0x78131e]        # 2f0d949 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x129>
-    0x278c62b: mov    rdi,rbx
-    0x278c62e: mov    esi,ebp
-    0x278c630: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c635: mov    rsi,QWORD PTR [rip+0x138a69c]        # 3b16cd8 <GameCore::Cache::Lua::IGameEras::lGetCurrentEraNumPlayersMoreAdvanced(lua_State*)+0x1388528>
-    0x278c63c: lea    rcx,[rip+0x781322]        # 2f0d965 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x145>
-    0x278c643: xor    edx,edx
-    0x278c645: xor    r8d,r8d
-    0x278c648: mov    rdi,rbx
-    0x278c64b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c650: lea    rdx,[rip+0x78130f]        # 2f0d966 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x146>
-    0x278c657: mov    rdi,rbx
-    0x278c65a: mov    esi,ebp
-    0x278c65c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c661: mov    rsi,QWORD PTR [rip+0x1379c30]        # 3b06298 <GameCore::Cache::Lua::IGameEras::lGetCurrentEraNumPlayersAsOrLessAdvanced(lua_State*)+0x1377ad8>
-    0x278c668: lea    rcx,[rip+0x78131b]        # 2f0d98a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x16a>
-    0x278c66f: xor    edx,edx
-    0x278c671: xor    r8d,r8d
-    0x278c674: mov    rdi,rbx
-    0x278c677: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c67c: lea    rdx,[rip+0x781308]        # 2f0d98b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x16b>
-    0x278c683: mov    rdi,rbx
-    0x278c686: mov    esi,ebp
-    0x278c688: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c68d: mov    rsi,QWORD PTR [rip+0x138a204]        # 3b16898 <GameCore::Cache::Lua::IGameEras::lGetNextEraCountdown(lua_State*)+0x13880c8>
-    0x278c694: lea    rcx,[rip+0x781318]        # 2f0d9b3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x193>
-    0x278c69b: xor    edx,edx
-    0x278c69d: xor    r8d,r8d
-    0x278c6a0: mov    rdi,rbx
-    0x278c6a3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c6a8: lea    rdx,[rip+0x781305]        # 2f0d9b4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x194>
-    0x278c6af: mov    rdi,rbx
-    0x278c6b2: mov    esi,ebp
-    0x278c6b4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c6b9: mov    rsi,QWORD PTR [rip+0x1394018]        # 3b206d8 <GameCore::Cache::Lua::IGameEras::lHasGoldenAge(lua_State*)+0x1391ef8>
-    0x278c6c0: lea    rcx,[rip+0x781301]        # 2f0d9c8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1a8>
-    0x278c6c7: xor    edx,edx
-    0x278c6c9: xor    r8d,r8d
-    0x278c6cc: mov    rdi,rbx
-    0x278c6cf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c6d4: lea    rdx,[rip+0x7812ee]        # 2f0d9c9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1a9>
-    0x278c6db: mov    rdi,rbx
-    0x278c6de: mov    esi,ebp
-    0x278c6e0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c6e5: mov    rsi,QWORD PTR [rip+0x13801dc]        # 3b0c8c8 <GameCore::Cache::Lua::IGameEras::lHasHeroicGoldenAge(lua_State*)+0x137e0d8>
-    0x278c6ec: lea    rcx,[rip+0x7812e3]        # 2f0d9d6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1b6>
-    0x278c6f3: xor    edx,edx
-    0x278c6f5: xor    r8d,r8d
-    0x278c6f8: mov    rdi,rbx
-    0x278c6fb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c700: lea    rdx,[rip+0x7812d0]        # 2f0d9d7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1b7>
-    0x278c707: mov    rdi,rbx
-    0x278c70a: mov    esi,ebp
-    0x278c70c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c711: mov    rsi,QWORD PTR [rip+0x1379510]        # 3b05c28 <GameCore::Cache::Lua::IGameEras::lHasDarkAge(lua_State*)+0x1377428>
-    0x278c718: lea    rcx,[rip+0x7812cb]        # 2f0d9ea <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1ca>
-    0x278c71f: xor    edx,edx
-    0x278c721: xor    r8d,r8d
-    0x278c724: mov    rdi,rbx
-    0x278c727: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c72c: lea    rdx,[rip+0x7812b8]        # 2f0d9eb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1cb>
-    0x278c733: mov    rdi,rbx
-    0x278c736: mov    esi,ebp
-    0x278c738: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c73d: mov    rsi,QWORD PTR [rip+0x1388e04]        # 3b15548 <GameCore::Cache::Lua::IGameEras::lGetPlayerCurrentScore(lua_State*)+0x1386d38>
-    0x278c744: lea    rcx,[rip+0x7812ab]        # 2f0d9f6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1d6>
-    0x278c74b: xor    edx,edx
-    0x278c74d: xor    r8d,r8d
-    0x278c750: mov    rdi,rbx
-    0x278c753: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c758: lea    rdx,[rip+0x781298]        # 2f0d9f7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1d7>
-    0x278c75f: mov    rdi,rbx
-    0x278c762: mov    esi,ebp
-    0x278c764: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c769: mov    rsi,QWORD PTR [rip+0x137bb20]        # 3b08290 <GameCore::Cache::Lua::IGameEras::lGetPlayerPreviousScore(lua_State*)+0x1379a70>
-    0x278c770: lea    rcx,[rip+0x781296]        # 2f0da0d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1ed>
-    0x278c777: xor    edx,edx
-    0x278c779: xor    r8d,r8d
-    0x278c77c: mov    rdi,rbx
-    0x278c77f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c784: lea    rdx,[rip+0x781283]        # 2f0da0e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x1ee>
-    0x278c78b: mov    rdi,rbx
-    0x278c78e: mov    esi,ebp
-    0x278c790: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c795: mov    rsi,QWORD PTR [rip+0x1383dfc]        # 3b10598 <GameCore::Cache::Lua::IGameEras::lGetPlayerCurrentEraScoreBreakdown(lua_State*)+0x1383b68>
-    0x278c79c: lea    rcx,[rip+0x781282]        # 2f0da25 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x205>
-    0x278c7a3: xor    edx,edx
-    0x278c7a5: xor    r8d,r8d
-    0x278c7a8: mov    rdi,rbx
-    0x278c7ab: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c7b0: lea    rdx,[rip+0x78126f]        # 2f0da26 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x206>
-    0x278c7b7: mov    rdi,rbx
-    0x278c7ba: mov    esi,ebp
-    0x278c7bc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c7c1: mov    rsi,QWORD PTR [rip+0x138a028]        # 3b167f0 <GameCore::Cache::Lua::IGameEras::lGetPlayerPreviousEraScoreBreakdown(lua_State*)+0x1389ab0>
-    0x278c7c8: lea    rcx,[rip+0x781279]        # 2f0da48 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x228>
-    0x278c7cf: xor    edx,edx
-    0x278c7d1: xor    r8d,r8d
-    0x278c7d4: mov    rdi,rbx
-    0x278c7d7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c7dc: lea    rdx,[rip+0x781266]        # 2f0da49 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x229>
-    0x278c7e3: mov    rdi,rbx
-    0x278c7e6: mov    esi,ebp
-    0x278c7e8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c7ed: mov    rsi,QWORD PTR [rip+0x1379b7c]        # 3b06370 <GameCore::Cache::Lua::IGameEras::lGetPlayerCommemorateChoices(lua_State*)+0x1379320>
-    0x278c7f4: lea    rcx,[rip+0x781271]        # 2f0da6c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x24c>
-    0x278c7fb: xor    edx,edx
-    0x278c7fd: xor    r8d,r8d
-    0x278c800: mov    rdi,rbx
-    0x278c803: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c808: lea    rdx,[rip+0x78125e]        # 2f0da6d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x24d>
-    0x278c80f: mov    rdi,rbx
-    0x278c812: mov    esi,ebp
-    0x278c814: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c819: mov    rsi,QWORD PTR [rip+0x1387b90]        # 3b143b0 <GameCore::Cache::Lua::IGameEras::lGetPlayerComplimentChoices(lua_State*)+0x1387270>
-    0x278c820: lea    rcx,[rip+0x781262]        # 2f0da89 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x269>
-    0x278c827: xor    edx,edx
-    0x278c829: xor    r8d,r8d
-    0x278c82c: mov    rdi,rbx
-    0x278c82f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c834: lea    rdx,[rip+0x78124f]        # 2f0da8a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x26a>
-    0x278c83b: mov    rdi,rbx
-    0x278c83e: mov    esi,ebp
-    0x278c840: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c845: mov    rsi,QWORD PTR [rip+0x137ffd4]        # 3b0c820 <GameCore::Cache::Lua::IGameEras::lGetPlayerActiveCommemorations(lua_State*)+0x137f5f0>
-    0x278c84c: lea    rcx,[rip+0x781252]        # 2f0daa5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x285>
-    0x278c853: xor    edx,edx
-    0x278c855: xor    r8d,r8d
-    0x278c858: mov    rdi,rbx
-    0x278c85b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c860: lea    rdx,[rip+0x78123f]        # 2f0daa6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x286>
-    0x278c867: mov    rdi,rbx
-    0x278c86a: mov    esi,ebp
-    0x278c86c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c871: mov    rsi,QWORD PTR [rip+0x138ac48]        # 3b174c0 <GameCore::Cache::Lua::IGameEras::lGetPlayerNumAllowedCommemorations(lua_State*)+0x1388c90>
-    0x278c878: lea    rcx,[rip+0x781245]        # 2f0dac4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2a4>
-    0x278c87f: xor    edx,edx
-    0x278c881: xor    r8d,r8d
-    0x278c884: mov    rdi,rbx
-    0x278c887: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c88c: lea    rdx,[rip+0x781232]        # 2f0dac5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2a5>
-    0x278c893: mov    rdi,rbx
-    0x278c896: mov    esi,ebp
-    0x278c898: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c89d: mov    rsi,QWORD PTR [rip+0x1392bdc]        # 3b1f480 <GameCore::Cache::Lua::IGameEras::lGetPlayerGoldenAgeThreshold(lua_State*)+0x1390c40>
-    0x278c8a4: lea    rcx,[rip+0x78123c]        # 2f0dae7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2c7>
-    0x278c8ab: xor    edx,edx
-    0x278c8ad: xor    r8d,r8d
-    0x278c8b0: mov    rdi,rbx
-    0x278c8b3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c8b8: lea    rdx,[rip+0x781229]        # 2f0dae8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2c8>
-    0x278c8bf: mov    rdi,rbx
-    0x278c8c2: mov    esi,ebp
-    0x278c8c4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c8c9: mov    rsi,QWORD PTR [rip+0x1383bc8]        # 3b10498 <GameCore::Cache::Lua::IGameEras::lGetPlayerDarkAgeThreshold(lua_State*)+0x1381c48>
-    0x278c8d0: lea    rcx,[rip+0x78122d]        # 2f0db04 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2e4>
-    0x278c8d7: xor    edx,edx
-    0x278c8d9: xor    r8d,r8d
-    0x278c8dc: mov    rdi,rbx
-    0x278c8df: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c8e4: lea    rdx,[rip+0x78121a]        # 2f0db05 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2e5>
-    0x278c8eb: mov    rdi,rbx
-    0x278c8ee: mov    esi,ebp
-    0x278c8f0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c8f5: mov    rsi,QWORD PTR [rip+0x139213c]        # 3b1ea38 <GameCore::Cache::Lua::IGameEras::lGetPlayerThresholdBaseline(lua_State*)+0x13901d8>
-    0x278c8fc: lea    rcx,[rip+0x78121c]        # 2f0db1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x2ff>
-    0x278c903: xor    edx,edx
-    0x278c905: xor    r8d,r8d
-    0x278c908: mov    rdi,rbx
-    0x278c90b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c910: lea    rdx,[rip+0x781209]        # 2f0db20 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x300>
-    0x278c917: mov    rdi,rbx
-    0x278c91a: mov    esi,ebp
-    0x278c91c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c921: mov    rsi,QWORD PTR [rip+0x137dfe8]        # 3b0a910 <GameCore::Cache::Lua::IGameEras::lGetPlayerGoldenAgeThresholdBreakdown(lua_State*)+0x137d5f0>
-    0x278c928: lea    rcx,[rip+0x78120c]        # 2f0db3b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x31b>
-    0x278c92f: xor    edx,edx
-    0x278c931: xor    r8d,r8d
-    0x278c934: mov    rdi,rbx
-    0x278c937: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c93c: lea    rdx,[rip+0x7811f9]        # 2f0db3c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x31c>
-    0x278c943: mov    rdi,rbx
-    0x278c946: mov    esi,ebp
-    0x278c948: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c94d: mov    rsi,QWORD PTR [rip+0x138e074]        # 3b1a9c8 <GameCore::Cache::Lua::IGameEras::lGetPlayerDarkAgeThresholdBreakdown(lua_State*)+0x138d2c8>
-    0x278c954: lea    rcx,[rip+0x781206]        # 2f0db61 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x341>
-    0x278c95b: xor    edx,edx
-    0x278c95d: xor    r8d,r8d
-    0x278c960: mov    rdi,rbx
-    0x278c963: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c968: lea    rdx,[rip+0x7811f3]        # 2f0db62 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x342>
-    0x278c96f: mov    rdi,rbx
-    0x278c972: mov    esi,ebp
-    0x278c974: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c979: mov    rsi,QWORD PTR [rip+0x1389c78]        # 3b165f8 <GameCore::Cache::Lua::IGameEras::lGetPlayerPreviousGoldenAgeThreshold(lua_State*)+0x1387d88>
-    0x278c980: lea    rcx,[rip+0x7811fe]        # 2f0db85 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x365>
-    0x278c987: xor    edx,edx
-    0x278c989: xor    r8d,r8d
-    0x278c98c: mov    rdi,rbx
-    0x278c98f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c994: lea    rdx,[rip+0x7811eb]        # 2f0db86 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x366>
-    0x278c99b: mov    rdi,rbx
-    0x278c99e: mov    esi,ebp
-    0x278c9a0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c9a5: mov    rsi,QWORD PTR [rip+0x137f094]        # 3b0ba40 <GameCore::Cache::Lua::IGameEras::lGetPlayerPreviousDarkAgeThreshold(lua_State*)+0x137d1c0>
-    0x278c9ac: lea    rcx,[rip+0x7811f7]        # 2f0dbaa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x38a>
-    0x278c9b3: xor    edx,edx
-    0x278c9b5: xor    r8d,r8d
-    0x278c9b8: mov    rdi,rbx
-    0x278c9bb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c9c0: lea    rdx,[rip+0x7811e4]        # 2f0dbab <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x38b>
-    0x278c9c7: mov    rdi,rbx
-    0x278c9ca: mov    esi,ebp
-    0x278c9cc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c9d1: mov    rsi,QWORD PTR [rip+0x137c470]        # 3b08e48 <GameCore::Cache::Lua::IGameEras::lIsPlayerAlwaysAllowedCommemorationQuest(lua_State*)+0x137a5b8>
-    0x278c9d8: lea    rcx,[rip+0x7811ee]        # 2f0dbcd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x3ad>
-    0x278c9df: xor    edx,edx
-    0x278c9e1: xor    r8d,r8d
-    0x278c9e4: mov    rdi,rbx
-    0x278c9e7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278c9ec: lea    rdx,[rip+0x7811db]        # 2f0dbce <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x3ae>
-    0x278c9f3: mov    rdi,rbx
-    0x278c9f6: mov    esi,ebp
-    0x278c9f8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278c9fd: mov    rsi,QWORD PTR [rip+0x1388ff4]        # 3b159f8 <GameCore::Cache::Lua::IGameEras::lGetFinalEra(lua_State*)+0x1387158>
-    0x278ca04: lea    rcx,[rip+0x7811eb]        # 2f0dbf6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x3d6>
-    0x278ca0b: xor    edx,edx
-    0x278ca0d: xor    r8d,r8d
-    0x278ca10: mov    rdi,rbx
-    0x278ca13: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278ca18: lea    rdx,[rip+0x7811d8]        # 2f0dbf7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>+0x3d7>
-    0x278ca1f: mov    rdi,rbx
-    0x278ca22: mov    esi,ebp
-    0x278ca24: add    rsp,0x8
-    0x278ca28: pop    rbx
-    0x278ca29: pop    rbp
-    0x278ca2a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x278c580);
+// Linux XP2 RVA 0x278c580
+void IGameEras::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEra", lGetCurrentEra);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEraStartTurn", lGetCurrentEraStartTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEraMinimumEndTurn", lGetCurrentEraMinimumEndTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEraMaximumEndTurn", lGetCurrentEraMaximumEndTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEraNumPlayersMoreAdvanced", lGetCurrentEraNumPlayersMoreAdvanced);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentEraNumPlayersAsOrLessAdvanced", lGetCurrentEraNumPlayersAsOrLessAdvanced);
+    GameCore::Lua::detail::setMethod(L, t, "GetNextEraCountdown", lGetNextEraCountdown);
+    GameCore::Lua::detail::setMethod(L, t, "HasGoldenAge", lHasGoldenAge);
+    GameCore::Lua::detail::setMethod(L, t, "HasHeroicGoldenAge", lHasHeroicGoldenAge);
+    GameCore::Lua::detail::setMethod(L, t, "HasDarkAge", lHasDarkAge);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerCurrentScore", lGetPlayerCurrentScore);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerPreviousScore", lGetPlayerPreviousScore);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerCurrentEraScoreBreakdown", lGetPlayerCurrentEraScoreBreakdown);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerPreviousEraScoreBreakdown", lGetPlayerPreviousEraScoreBreakdown);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerCommemorateChoices", lGetPlayerCommemorateChoices);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerComplimentChoices", lGetPlayerComplimentChoices);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerActiveCommemorations", lGetPlayerActiveCommemorations);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerNumAllowedCommemorations", lGetPlayerNumAllowedCommemorations);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerGoldenAgeThreshold", lGetPlayerGoldenAgeThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerDarkAgeThreshold", lGetPlayerDarkAgeThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerThresholdBaseline", lGetPlayerThresholdBaseline);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerGoldenAgeThresholdBreakdown", lGetPlayerGoldenAgeThresholdBreakdown);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerDarkAgeThresholdBreakdown", lGetPlayerDarkAgeThresholdBreakdown);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerPreviousGoldenAgeThreshold", lGetPlayerPreviousGoldenAgeThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerPreviousDarkAgeThreshold", lGetPlayerPreviousDarkAgeThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "IsPlayerAlwaysAllowedCommemorationQuest", lIsPlayerAlwaysAllowedCommemorationQuest);
+    GameCore::Lua::detail::setMethod(L, t, "GetFinalEra", lGetFinalEra);
 }
 
 // XP2 pending 0x278ca30

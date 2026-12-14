@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Lua/ICityPower.hpp"
 
-// XP2 test 0x277c9a0 ICityPower::PushMethods
 // XP2 test 0x277cbc0 ICityPower::lGetFreePowerSources
 // XP2 test 0x277d650 ICityPower::lGetTemporaryPowerSources
 // XP2 test 0x277d930 ICityPower::lGetRequiredPowerSources

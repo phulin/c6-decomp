@@ -2,7 +2,6 @@
 
 // XP2 test 0x2cbf6c0 IGameSummary::EditInstance
 // XP2 test 0x2cbf6e0 IGameSummary::GetInstance
-// XP2 test 0x2cbf700 IGameSummary::RegisterMembers
 // XP2 test 0x2cbf7d0 IGameSummary::lGetDataSetCount
 // XP2 test 0x2cbf810 IGameSummary::lGetDataSetName
 // XP2 test 0x2cbf890 IGameSummary::lGetDataSetDisplayName

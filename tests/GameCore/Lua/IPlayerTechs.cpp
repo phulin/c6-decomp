@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IPlayerTechs.hpp"
 
-// XP2 test 0x2cdcc30 IPlayerTechs::PushMethods
 // XP2 test 0x2cdcf60 IPlayerTechs::lResearchQueue
 // XP2 test 0x2cdcfb0 IPlayerTechs::lResearchQueueAux
 // XP2 test 0x2cdd080 IPlayerTechs::lGetTurnsLeft

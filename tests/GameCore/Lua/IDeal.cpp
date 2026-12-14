@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IDeal.hpp"
 
-// XP2 test 0x2ca81b0 IDeal::PushMethods
 // XP2 test 0x2ca85b0 IDeal::lGetPlayer1ID
 // XP2 test 0x2ca85e0 IDeal::lGetPlayer2ID
 // XP2 test 0x2ca8610 IDeal::lGetOtherPlayerID

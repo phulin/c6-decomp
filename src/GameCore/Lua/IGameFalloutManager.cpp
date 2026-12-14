@@ -2,146 +2,22 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb15d0
-void IGameFalloutManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cb15d0: push   r14
-    0x2cb15d2: push   rbx
-    0x2cb15d3: push   rax
-    0x2cb15d4: mov    r14,QWORD PTR [rip+0xe65845]        # 3b16e20 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>::ms_pkInitializer-0xf02d8>
-    0x2cb15db: cmp    QWORD PTR [r14],0x0
-    0x2cb15df: je     2cb15e9
-    0x2cb15e1: add    rsp,0x8
-    0x2cb15e5: pop    rbx
-    0x2cb15e6: pop    r14
-    0x2cb15e8: ret
-    0x2cb15e9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2cb15ee: lea    rdx,[rip+0x2cd5d7]        # 2f7ebcc <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x335c>
-    0x2cb15f5: mov    edi,0x8
-    0x2cb15fa: mov    ecx,0x13
-    0x2cb15ff: mov    r8d,0x33
-    0x2cb1605: xor    r9d,r9d
-    0x2cb1608: mov    esi,eax
-    0x2cb160a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2cb160f: mov    rbx,rax
-    0x2cb1612: mov    QWORD PTR [rbx],0x0
-    0x2cb1619: mov    rdi,rbx
-    0x2cb161c: call   1ecd350 <GameCore::Lua::IGameFalloutManager::IGameFalloutManager()@plt>
-    0x2cb1621: mov    rdi,QWORD PTR [r14]
-    0x2cb1624: mov    QWORD PTR [r14],rbx
-    0x2cb1627: test   rdi,rdi
-    0x2cb162a: je     2cb15e1
-    0x2cb162c: add    rsp,0x8
-    0x2cb1630: pop    rbx
-    0x2cb1631: pop    r14
-    0x2cb1633: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2cb15d0);
+// Linux XP2 RVA 0x2cb15d0
+void IGameFalloutManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameFalloutManager>();
 }
 
-// XP2 pending 0x2cb1650
-void IGameFalloutManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cb1650: push   rbp
-    0x2cb1651: push   rbx
-    0x2cb1652: push   rax
-    0x2cb1653: mov    ebp,edx
-    0x2cb1655: mov    rbx,rsi
-    0x2cb1658: mov    rsi,QWORD PTR [rip+0xe61431]        # 3b12a90 <GameCore::Lua::IGameFalloutManager::lAddFallout(lua_State*)+0xe612a0>
-    0x2cb165f: lea    rcx,[rip+0x2cd5ba]        # 2f7ec20 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33b0>
-    0x2cb1666: xor    edx,edx
-    0x2cb1668: xor    r8d,r8d
-    0x2cb166b: mov    rdi,rbx
-    0x2cb166e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb1673: lea    rdx,[rip+0x2cd5a7]        # 2f7ec21 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33b1>
-    0x2cb167a: mov    rdi,rbx
-    0x2cb167d: mov    esi,ebp
-    0x2cb167f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1684: mov    rsi,QWORD PTR [rip+0xe6e5ad]        # 3b1fc38 <GameCore::Lua::IGameFalloutManager::lRemoveFallout(lua_State*)+0xe6e3d8>
-    0x2cb168b: lea    rcx,[rip+0x2cd59a]        # 2f7ec2c <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33bc>
-    0x2cb1692: xor    edx,edx
-    0x2cb1694: xor    r8d,r8d
-    0x2cb1697: mov    rdi,rbx
-    0x2cb169a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb169f: lea    rdx,[rip+0x2cd587]        # 2f7ec2d <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33bd>
-    0x2cb16a6: mov    rdi,rbx
-    0x2cb16a9: mov    esi,ebp
-    0x2cb16ab: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb16b0: mov    rsi,QWORD PTR [rip+0xe5fcd9]        # 3b11390 <GameCore::Lua::IGameFalloutManager::lGetFalloutTurnsRemaining(lua_State*)+0xe5fae0>
-    0x2cb16b7: lea    rcx,[rip+0x25b67a]        # 2f0cd38 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2a8>
-    0x2cb16be: xor    edx,edx
-    0x2cb16c0: xor    r8d,r8d
-    0x2cb16c3: mov    rdi,rbx
-    0x2cb16c6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb16cb: lea    rdx,[rip+0x25b667]        # 2f0cd39 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2a9>
-    0x2cb16d2: mov    rdi,rbx
-    0x2cb16d5: mov    esi,ebp
-    0x2cb16d7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb16dc: mov    rsi,QWORD PTR [rip+0xe5cc95]        # 3b0e378 <GameCore::Lua::IGameFalloutManager::lSetFalloutTurnsRemaining(lua_State*)+0xe5ca58>
-    0x2cb16e3: lea    rcx,[rip+0x2cd551]        # 2f7ec3b <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33cb>
-    0x2cb16ea: xor    edx,edx
-    0x2cb16ec: xor    r8d,r8d
-    0x2cb16ef: mov    rdi,rbx
-    0x2cb16f2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb16f7: lea    rdx,[rip+0x2cd53e]        # 2f7ec3c <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33cc>
-    0x2cb16fe: mov    rdi,rbx
-    0x2cb1701: mov    esi,ebp
-    0x2cb1703: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1708: mov    rsi,QWORD PTR [rip+0xe63691]        # 3b14da0 <GameCore::Lua::IGameFalloutManager::lGetFalloutPreventsWork(lua_State*)+0xe63410>
-    0x2cb170f: lea    rcx,[rip+0x25b648]        # 2f0cd5e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2ce>
-    0x2cb1716: xor    edx,edx
-    0x2cb1718: xor    r8d,r8d
-    0x2cb171b: mov    rdi,rbx
-    0x2cb171e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb1723: lea    rdx,[rip+0x25b635]        # 2f0cd5f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2cf>
-    0x2cb172a: mov    rdi,rbx
-    0x2cb172d: mov    esi,ebp
-    0x2cb172f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1734: mov    rsi,QWORD PTR [rip+0xe5b2a5]        # 3b0c9e0 <GameCore::Lua::IGameFalloutManager::lSetFalloutPreventsWork(lua_State*)+0xe5aff0>
-    0x2cb173b: lea    rcx,[rip+0x2cd513]        # 2f7ec55 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33e5>
-    0x2cb1742: xor    edx,edx
-    0x2cb1744: xor    r8d,r8d
-    0x2cb1747: mov    rdi,rbx
-    0x2cb174a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb174f: lea    rdx,[rip+0x2cd500]        # 2f7ec56 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33e6>
-    0x2cb1756: mov    rdi,rbx
-    0x2cb1759: mov    esi,ebp
-    0x2cb175b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1760: mov    rsi,QWORD PTR [rip+0xe59689]        # 3b0adf0 <GameCore::Lua::IGameFalloutManager::lHasFallout(lua_State*)+0xe59390>
-    0x2cb1767: lea    rcx,[rip+0x25b5e4]        # 2f0cd52 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2c2>
-    0x2cb176e: xor    edx,edx
-    0x2cb1770: xor    r8d,r8d
-    0x2cb1773: mov    rdi,rbx
-    0x2cb1776: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb177b: lea    rdx,[rip+0x25b5d1]        # 2f0cd53 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2c3>
-    0x2cb1782: mov    rdi,rbx
-    0x2cb1785: mov    esi,ebp
-    0x2cb1787: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb178c: mov    rsi,QWORD PTR [rip+0xe58fa5]        # 3b0a738 <GameCore::Lua::IGameFalloutManager::lGetFalloutDamageOverride(lua_State*)+0xe58c78>
-    0x2cb1793: lea    rcx,[rip+0x25b5dc]        # 2f0cd76 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2e6>
-    0x2cb179a: xor    edx,edx
-    0x2cb179c: xor    r8d,r8d
-    0x2cb179f: mov    rdi,rbx
-    0x2cb17a2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb17a7: lea    rdx,[rip+0x25b5c9]        # 2f0cd77 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x2e7>
-    0x2cb17ae: mov    rdi,rbx
-    0x2cb17b1: mov    esi,ebp
-    0x2cb17b3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb17b8: mov    rsi,QWORD PTR [rip+0xe6f9a9]        # 3b21168 <GameCore::Lua::IGameFalloutManager::lSetFalloutDamageOverride(lua_State*)+0xe6f678>
-    0x2cb17bf: lea    rcx,[rip+0x2cd4a7]        # 2f7ec6d <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33fd>
-    0x2cb17c6: xor    edx,edx
-    0x2cb17c8: xor    r8d,r8d
-    0x2cb17cb: mov    rdi,rbx
-    0x2cb17ce: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb17d3: lea    rdx,[rip+0x2cd494]        # 2f7ec6e <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33fe>
-    0x2cb17da: mov    rdi,rbx
-    0x2cb17dd: mov    esi,ebp
-    0x2cb17df: add    rsp,0x8
-    0x2cb17e3: pop    rbx
-    0x2cb17e4: pop    rbp
-    0x2cb17e5: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cb1650);
+// Linux XP2 RVA 0x2cb1650
+void IGameFalloutManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "AddFallout", lAddFallout);
+    GameCore::Lua::detail::setMethod(L, t, "RemoveFallout", lRemoveFallout);
+    GameCore::Lua::detail::setMethod(L, t, "GetFalloutTurnsRemaining", lGetFalloutTurnsRemaining);
+    GameCore::Lua::detail::setMethod(L, t, "SetFalloutTurnsRemaining", lSetFalloutTurnsRemaining);
+    GameCore::Lua::detail::setMethod(L, t, "GetFalloutPreventsWork", lGetFalloutPreventsWork);
+    GameCore::Lua::detail::setMethod(L, t, "SetFalloutPreventsWork", lSetFalloutPreventsWork);
+    GameCore::Lua::detail::setMethod(L, t, "HasFallout", lHasFallout);
+    GameCore::Lua::detail::setMethod(L, t, "GetFalloutDamageOverride", lGetFalloutDamageOverride);
+    GameCore::Lua::detail::setMethod(L, t, "SetFalloutDamageOverride", lSetFalloutDamageOverride);
 }
 
 // XP2 pending 0x2cb17f0
@@ -458,15 +334,7 @@ int32_t IGameFalloutManager::lSetFalloutDamageOverride(lua_State * L) {
     xp2::unimplemented(0x2cb1af0);
 }
 
-// XP2 pending 0x2cb1b30
-IGameFalloutManager::IGameFalloutManager() {
-    /* XP2 assembly
-    0x2cb1b30: mov    rax,QWORD PTR [rip+0xe675d1]        # 3b19108 <vtable for GameCore::Lua::IGameFalloutManager+0x26258>
-    0x2cb1b37: add    rax,0x10
-    0x2cb1b3b: mov    QWORD PTR [rdi],rax
-    0x2cb1b3e: ret
-    */
-    xp2::unimplemented(0x2cb1b30);
-}
+// Linux XP2 RVA 0x2cb1b30
+IGameFalloutManager::IGameFalloutManager() = default;
 
 } // namespace GameCore::Lua

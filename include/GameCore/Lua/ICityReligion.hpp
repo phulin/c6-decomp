@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class ICityReligion : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICityReligion, GameCore::City::Religion> {
 public:
-    // XP2 declaration 0x2ca5f60
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca60d0

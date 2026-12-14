@@ -9,7 +9,6 @@ class IPlayerWMDs : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerW
 public:
     // Linux XP2 RVA 0x2cd6290
     static const char* GetTypeName() { return "PlayerWMDs"; }
-    // XP2 declaration 0x2cdf370
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdf400

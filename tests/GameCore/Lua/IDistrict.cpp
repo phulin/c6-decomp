@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IDistrict.hpp"
 
-// XP2 test 0x2caba10 IDistrict::PushMethods
 // XP2 test 0x2cabd40 IDistrict::lGetLocation
 // XP2 test 0x2cabd90 IDistrict::lSetPillaged
 // XP2 test 0x2cabe00 IDistrict::lGetCity

@@ -62,7 +62,7 @@ def group(folder, listings):
             method = member.partition('(')[0].partition('<')[0]
             require(owner == r['owner'] and method == r['method'].partition('<')[0], symbol)
             if method in {'Register', 'RegisterMethods', 'RegisterMethod'}:
-                continue  # HKS named closures and protected host calls still pending
+                continue  # Verified as individual specializations by lua_registration.py
             subst = parametrize(family, owner, args, member)
             body = normalize(raw, subst)
             if method == 'BasicLuaMethod':

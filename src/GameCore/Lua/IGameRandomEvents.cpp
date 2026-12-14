@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameRandomEvents.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 
 namespace GameCore::Lua {
 
@@ -13,41 +14,15 @@ GameCore::Game::RandomEvents * IGameRandomEvents::GetInstance(lua_State *, int) 
     xp2::unimplemented(0x2cbe0c0);
 }
 
-// XP2 pending 0x2cbe0d0
-void IGameRandomEvents::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cbe0d0: push   rbx
-    0x2cbe0d1: mov    rbx,rdi
-    0x2cbe0d4: mov    rsi,QWORD PTR [rip+0xe5d42d]        # 3b1b508 <GameCore::Lua::IGameRandomEvents::lGetCurrentTurnEvent(lua_State*)+0xe5d3a8>
-    0x2cbe0db: lea    rdx,[rip+0x2c2100]        # 2f801e2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0x52>
-    0x2cbe0e2: call   1f8bd80 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cbe0e7: mov    rsi,QWORD PTR [rip+0xe4e122]        # 3b0c210 <GameCore::Lua::IGameRandomEvents::lGetEventsForTurn(lua_State*)+0xe4e070>
-    0x2cbe0ee: lea    rdx,[rip+0x2c2101]        # 2f801f6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0x66>
-    0x2cbe0f5: mov    rdi,rbx
-    0x2cbe0f8: call   1f8bd80 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cbe0fd: mov    rsi,QWORD PTR [rip+0xe60014]        # 3b1e118 <GameCore::Lua::IGameRandomEvents::lGetCurrentAffectedCities(lua_State*)+0xe5fe88>
-    0x2cbe104: lea    rdx,[rip+0x2c20fc]        # 2f80207 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0x77>
-    0x2cbe10b: mov    rdi,rbx
-    0x2cbe10e: call   1f8bd80 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cbe113: mov    rsi,QWORD PTR [rip+0xe55bce]        # 3b13ce8 <GameCore::Lua::IGameRandomEvents::lGetCurrentTurnEventAtPlot(lua_State*)+0xe55918>
-    0x2cbe11a: lea    rdx,[rip+0x2c20ff]        # 2f80220 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0x90>
-    0x2cbe121: mov    rdi,rbx
-    0x2cbe124: call   1f8bd80 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cbe129: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2cbe12e: mov    rdi,rax
-    0x2cbe131: mov    rsi,rbx
-    0x2cbe134: call   1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    0x2cbe139: test   al,al
-    0x2cbe13b: je     2cbe154
-    0x2cbe13d: mov    rsi,QWORD PTR [rip+0xe5a23c]        # 3b18380 <GameCore::Lua::IGameRandomEvents::lApplyEvent(lua_State*)+0xe59f50>
-    0x2cbe144: lea    rdx,[rip+0x2c20ef]        # 2f8023a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameHeroesManager, GameCore::Game::HeroesManager>+0xaa>
-    0x2cbe14b: mov    rdi,rbx
-    0x2cbe14e: pop    rbx
-    0x2cbe14f: jmp    1f8bd80 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameRandomEvents, GameCore::Game::RandomEvents>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cbe154: pop    rbx
-    0x2cbe155: ret
-    */
-    xp2::unimplemented(0x2cbe0d0);
+// Linux XP2 RVA 0x2cbe0d0
+void IGameRandomEvents::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetCurrentTurnEvent, "GetCurrentTurnEvent");
+    RegisterMethod(L, lGetEventsForTurn, "GetEventsForTurn");
+    RegisterMethod(L, lGetCurrentAffectedCities, "GetCurrentAffectedCities");
+    RegisterMethod(L, lGetCurrentTurnEventAtPlot, "GetCurrentTurnEventAtPlot");
+    if (GameCore::Scripting::Manager::IsGameCoreState(L)) {
+        RegisterMethod(L, lApplyEvent, "ApplyEvent");
+    }
 }
 
 // XP2 pending 0x2cbe160

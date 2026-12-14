@@ -10,133 +10,38 @@ GameCore::Map::Instance * IMap::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2cc3280);
 }
 
-// XP2 pending 0x2cc3290
-void IMap::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc3290: push   rbx
-    0x2cc3291: mov    rbx,rdi
-    0x2cc3294: mov    rsi,QWORD PTR [rip+0xe59325]        # 3b1c5c0 <GameCore::Lua::IMap::lFindWater(lua_State*)+0xe59090>
-    0x2cc329b: lea    rdx,[rip+0x2bd370]        # 2f80612 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x272>
-    0x2cc32a2: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc32a7: mov    rsi,QWORD PTR [rip+0xe4d1c2]        # 3b10470 <GameCore::Lua::IMap::lFindSecondContinent(lua_State*)+0xe4ced0>
-    0x2cc32ae: lea    rdx,[rip+0x2bd367]        # 2f8061c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x27c>
-    0x2cc32b5: mov    rdi,rbx
-    0x2cc32b8: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc32bd: mov    rsi,QWORD PTR [rip+0xe58e54]        # 3b1c118 <GameCore::Lua::IMap::lGetGridSize(lua_State*)+0xe58b28>
-    0x2cc32c4: lea    rdx,[rip+0x24c71a]        # 2f0f9e5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xa5>
-    0x2cc32cb: mov    rdi,rbx
-    0x2cc32ce: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc32d3: mov    rsi,QWORD PTR [rip+0xe4ec2e]        # 3b11f08 <GameCore::Lua::IMap::lGetPlotCount(lua_State*)+0xe4e8c8>
-    0x2cc32da: lea    rdx,[rip+0x2bd521]        # 2f80802 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x42>
-    0x2cc32e1: mov    rdi,rbx
-    0x2cc32e4: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc32e9: mov    rsi,QWORD PTR [rip+0xe47ca8]        # 3b0af98 <GameCore::Lua::IMap::lGetResourceCount(lua_State*)+0xe47928>
-    0x2cc32f0: lea    rdx,[rip+0x2bd55d]        # 2f80854 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x94>
-    0x2cc32f7: mov    rdi,rbx
-    0x2cc32fa: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc32ff: mov    rsi,QWORD PTR [rip+0xe44dea]        # 3b080f0 <GameCore::Lua::IMap::lGetLandResourceCount(lua_State*)+0xe44a40>
-    0x2cc3306: lea    rdx,[rip+0x24c6e4]        # 2f0f9f1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xb1>
-    0x2cc330d: mov    rdi,rbx
-    0x2cc3310: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3315: mov    rsi,QWORD PTR [rip+0xe4e6bc]        # 3b119d8 <GameCore::Lua::IMap::lGetFeatureCount(lua_State*)+0xe4e2e8>
-    0x2cc331c: lea    rdx,[rip+0x2be227]        # 2f8154a <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd8a>
-    0x2cc3323: mov    rdi,rbx
-    0x2cc3326: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc332b: mov    rsi,QWORD PTR [rip+0xe5a6ce]        # 3b1da00 <GameCore::Lua::IMap::lGetPlot(lua_State*)+0xe5a2d0>
-    0x2cc3332: lea    rdx,[rip+0x2b7ddf]        # 2f7b118 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x348>
-    0x2cc3339: mov    rdi,rbx
-    0x2cc333c: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3341: mov    rsi,QWORD PTR [rip+0xe4e1a8]        # 3b114f0 <GameCore::Lua::IMap::lGetPlotByIndex(lua_State*)+0xe4dd50>
-    0x2cc3348: lea    rdx,[rip+0x24c6b7]        # 2f0fa06 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xc6>
-    0x2cc334f: mov    rdi,rbx
-    0x2cc3352: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3357: mov    rsi,QWORD PTR [rip+0xe5bd3a]        # 3b1f098 <GameCore::Lua::IMap::lGetPlotXY(lua_State*)+0xe5b8a8>
-    0x2cc335e: lea    rdx,[rip+0x24c6b0]        # 2f0fa15 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xd5>
-    0x2cc3365: mov    rdi,rbx
-    0x2cc3368: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc336d: mov    rsi,QWORD PTR [rip+0xe5e65c]        # 3b219d0 <GameCore::Lua::IMap::lGetPlotLocation(lua_State*)+0xe5e110>
-    0x2cc3374: lea    rdx,[rip+0x24c6b1]        # 2f0fa2c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xec>
-    0x2cc337b: mov    rdi,rbx
-    0x2cc337e: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3383: mov    rsi,QWORD PTR [rip+0xe59c9e]        # 3b1d028 <GameCore::Lua::IMap::lGetPlotIndex(lua_State*)+0xe59708>
-    0x2cc338a: lea    rdx,[rip+0x24c68e]        # 2f0fa1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xdf>
-    0x2cc3391: mov    rdi,rbx
-    0x2cc3394: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3399: mov    rsi,QWORD PTR [rip+0xe4be50]        # 3b0f1f0 <GameCore::Lua::IMap::lGetLandPlotCount(lua_State*)+0xe4b890>
-    0x2cc33a0: lea    rdx,[rip+0x24c695]        # 2f0fa3c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0xfc>
-    0x2cc33a7: mov    rdi,rbx
-    0x2cc33aa: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc33af: mov    rsi,QWORD PTR [rip+0xe5a44a]        # 3b1d800 <GameCore::Lua::IMap::lGetMapSize(lua_State*)+0xe59e70>
-    0x2cc33b6: lea    rdx,[rip+0x24c690]        # 2f0fa4d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x10d>
-    0x2cc33bd: mov    rdi,rbx
-    0x2cc33c0: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc33c5: mov    rsi,QWORD PTR [rip+0xe4b50c]        # 3b0e8d8 <GameCore::Lua::IMap::lIsPlot(lua_State*)+0xe4af18>
-    0x2cc33cc: lea    rdx,[rip+0x24c685]        # 2f0fa58 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x118>
-    0x2cc33d3: mov    rdi,rbx
-    0x2cc33d6: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc33db: mov    rsi,QWORD PTR [rip+0xe50066]        # 3b13448 <GameCore::Lua::IMap::lIsWrapX(lua_State*)+0xe4fa38>
-    0x2cc33e2: lea    rdx,[rip+0x24c676]        # 2f0fa5f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x11f>
-    0x2cc33e9: mov    rdi,rbx
-    0x2cc33ec: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc33f1: mov    rsi,QWORD PTR [rip+0xe42d88]        # 3b06180 <GameCore::Lua::IMap::lIsWrapY(lua_State*)+0xe42740>
-    0x2cc33f8: lea    rdx,[rip+0x24c668]        # 2f0fa67 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x127>
-    0x2cc33ff: mov    rdi,rbx
-    0x2cc3402: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3407: mov    rsi,QWORD PTR [rip+0xe4865a]        # 3b0ba68 <GameCore::Lua::IMap::lGetMaxPlotDistance(lua_State*)+0xe47ff8>
-    0x2cc340e: lea    rdx,[rip+0x24c65a]        # 2f0fa6f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x12f>
-    0x2cc3415: mov    rdi,rbx
-    0x2cc3418: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc341d: mov    rsi,QWORD PTR [rip+0xe52a14]        # 3b15e38 <GameCore::Lua::IMap::lGetPlotDistance(lua_State*)+0xe52398>
-    0x2cc3424: lea    rdx,[rip+0x24c657]        # 2f0fa82 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x142>
-    0x2cc342b: mov    rdi,rbx
-    0x2cc342e: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3433: mov    rsi,QWORD PTR [rip+0xe580e6]        # 3b1b520 <GameCore::Lua::IMap::lGetPlotXYWithRangeCheck(lua_State*)+0xe579a0>
-    0x2cc343a: lea    rdx,[rip+0x24c651]        # 2f0fa92 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x152>
-    0x2cc3441: mov    rdi,rbx
-    0x2cc3444: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3449: mov    rsi,QWORD PTR [rip+0xe5df60]        # 3b213b0 <GameCore::Lua::IMap::lGetAdjacentPlot(lua_State*)+0xe5d770>
-    0x2cc3450: lea    rdx,[rip+0x24c653]        # 2f0faaa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x16a>
-    0x2cc3457: mov    rdi,rbx
-    0x2cc345a: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc345f: mov    rsi,QWORD PTR [rip+0xe5b262]        # 3b1e6c8 <GameCore::Lua::IMap::lGetAdjacentPlots(lua_State*)+0xe5aa18>
-    0x2cc3466: lea    rdx,[rip+0x24c64d]        # 2f0faba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x17a>
-    0x2cc346d: mov    rdi,rbx
-    0x2cc3470: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc3475: mov    rsi,QWORD PTR [rip+0xe4729c]        # 3b0a718 <GameCore::Lua::IMap::lGetRingPlots(lua_State*)+0xe469c8>
-    0x2cc347c: lea    rdx,[rip+0x2bd1ad]        # 2f80630 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x290>
-    0x2cc3483: mov    rdi,rbx
-    0x2cc3486: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc348b: mov    rsi,QWORD PTR [rip+0xe5a90e]        # 3b1dda0 <GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)+0xe59f90>
-    0x2cc3492: lea    rdx,[rip+0x24c632]        # 2f0facb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x18b>
-    0x2cc3499: mov    rdi,rbx
-    0x2cc349c: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc34a1: mov    rsi,QWORD PTR [rip+0xe5e240]        # 3b216e8 <GameCore::Lua::IMap::lGetContinentsInUse(lua_State*)+0xe5d818>
-    0x2cc34a8: lea    rdx,[rip+0x24c63a]        # 2f0fae9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x1a9>
-    0x2cc34af: mov    rdi,rbx
-    0x2cc34b2: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc34b7: mov    rsi,QWORD PTR [rip+0xe578fa]        # 3b1adb8 <GameCore::Lua::IMap::lGetContinentPlots(lua_State*)+0xe56e58>
-    0x2cc34be: lea    rdx,[rip+0x2c4908]        # 2f87dcd <GameSummaryRepository_CurrentVersion+0x75d>
-    0x2cc34c5: mov    rdi,rbx
-    0x2cc34c8: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc34cd: mov    rsi,QWORD PTR [rip+0xe4687c]        # 3b09d50 <GameCore::Lua::IMap::lGetContinentCoastalPlots(lua_State*)+0xe45d40>
-    0x2cc34d4: lea    rdx,[rip+0x2bd162]        # 2f8063d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameReligion, GameCore::Game::Religion>+0x29d>
-    0x2cc34db: mov    rdi,rbx
-    0x2cc34de: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc34e3: mov    rsi,QWORD PTR [rip+0xe4d996]        # 3b10e80 <GameCore::Lua::IMap::lGetContinentPlotsWaterAvailability(lua_State*)+0xe4cc80>
-    0x2cc34ea: lea    rdx,[rip+0x24c60b]        # 2f0fafc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x1bc>
-    0x2cc34f1: mov    rdi,rbx
-    0x2cc34f4: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc34f9: mov    rsi,QWORD PTR [rip+0xe4bd20]        # 3b0f220 <GameCore::Lua::IMap::lGetContinentPlotsAppeal(lua_State*)+0xe4adf0>
-    0x2cc3500: lea    rdx,[rip+0x24c618]        # 2f0fb1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x1df>
-    0x2cc3507: mov    rdi,rbx
-    0x2cc350a: call   1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc350f: mov    rsi,QWORD PTR [rip+0xe567ea]        # 3b19d00 <GameCore::Lua::IMap::lGetUnitsAt(lua_State*)+0xe556a0>
-    0x2cc3516: lea    rdx,[rip+0x24c633]        # 2f0fb50 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IInfluenceMap, GameCore::Cache::AI::InfluenceMap>+0x210>
-    0x2cc351d: mov    rdi,rbx
-    0x2cc3520: pop    rbx
-    0x2cc3521: jmp    1fb7180 <GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cc3290);
+// Linux XP2 RVA 0x2cc3290
+void IMap::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lFindWater, "FindWater");
+    RegisterMethod(L, lFindSecondContinent, "FindSecondContinent");
+    RegisterMethod(L, lGetGridSize, "GetGridSize");
+    RegisterMethod(L, lGetPlotCount, "GetPlotCount");
+    RegisterMethod(L, lGetResourceCount, "GetResourceCount");
+    RegisterMethod(L, lGetLandResourceCount, "GetLandResourceCount");
+    RegisterMethod(L, lGetFeatureCount, "GetFeatureCount");
+    RegisterMethod(L, lGetPlot, "GetPlot");
+    RegisterMethod(L, lGetPlotByIndex, "GetPlotByIndex");
+    RegisterMethod(L, lGetPlotXY, "GetPlotXY");
+    RegisterMethod(L, lGetPlotLocation, "GetPlotLocation");
+    RegisterMethod(L, lGetPlotIndex, "GetPlotIndex");
+    RegisterMethod(L, lGetLandPlotCount, "GetLandPlotCount");
+    RegisterMethod(L, lGetMapSize, "GetMapSize");
+    RegisterMethod(L, lIsPlot, "IsPlot");
+    RegisterMethod(L, lIsWrapX, "IsWrapX");
+    RegisterMethod(L, lIsWrapY, "IsWrapY");
+    RegisterMethod(L, lGetMaxPlotDistance, "GetMaxPlotDistance");
+    RegisterMethod(L, lGetPlotDistance, "GetPlotDistance");
+    RegisterMethod(L, lGetPlotXYWithRangeCheck, "GetPlotXYWithRangeCheck");
+    RegisterMethod(L, lGetAdjacentPlot, "GetAdjacentPlot");
+    RegisterMethod(L, lGetAdjacentPlots, "GetAdjacentPlots");
+    RegisterMethod(L, lGetRingPlots, "GetRingPlots");
+    RegisterMethod(L, lGetNeighborPlots, "GetNeighborPlots");
+    RegisterMethod(L, lGetContinentsInUse, "GetContinentsInUse");
+    RegisterMethod(L, lGetContinentPlots, "GetContinentPlots");
+    RegisterMethod(L, lGetContinentCoastalPlots, "GetContinentCoastalPlots");
+    RegisterMethod(L, lGetContinentPlotsWaterAvailability, "GetContinentPlotsWaterAvailability");
+    RegisterMethod(L, lGetContinentPlotsAppeal, "GetContinentPlotsAppeal");
+    RegisterMethod(L, lGetUnitsAt, "GetUnitsAt");
 }
 
 // XP2 pending 0x2cc3530

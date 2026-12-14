@@ -7,11 +7,9 @@ namespace GameCore::Lua {
 
 class ICityManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Lua::ICityManager, GameCore::City::Manager> {
 public:
-    // XP2 declaration 0x2ca57e0
     static void Register(lua_State * L);
     // XP2 declaration 0x2ca5850
     static GameCore::City::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ca5860
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ca5950
@@ -35,7 +33,6 @@ protected:
     // XP2 declaration 0x2ca5d70
     static int32_t lDestroyDistrict(lua_State * L);
 public:
-    // XP2 declaration 0x2ca5e40
     ICityManager();
     // Linux XP2 RVA 0x2ca5f50
     static const char* GetInstanceName() { return "CityManager"; }

@@ -1,8 +1,5 @@
 #include "GameCore/Lua/IPlayerVisibility.hpp"
 
-// XP2 test 0x2cde770 IPlayerVisibility::Register
-// XP2 test 0x2cde780 IPlayerVisibility::pRegister
-// XP2 test 0x2cde820 IPlayerVisibility::PushMethods
 // XP2 test 0x2cde9c0 IPlayerVisibility::lIsRevealed
 // XP2 test 0x2cdea50 IPlayerVisibility::lIsVisible
 // XP2 test 0x2cdeae0 IPlayerVisibility::lGetState

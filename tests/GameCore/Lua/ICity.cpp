@@ -1,7 +1,5 @@
 #include "GameCore/Lua/ICity.hpp"
 
-// XP2 test 0x2ca13f0 ICity::Register
-// XP2 test 0x2ca1470 ICity::PushMethods
 // XP2 test 0x2ca1930 ICity::lGetID
 // XP2 test 0x2ca1970 ICity::lGetX
 // XP2 test 0x2ca19b0 ICity::lGetY
@@ -26,7 +24,6 @@
 // XP2 test 0x2ca1f20 ICity::lSetProperty
 // XP2 test 0x2ca1fa0 ICity::lGetProperties
 // XP2 test 0x2ca1ff0 ICity::lAttachModifierByID
-// XP2 test 0x2ca2130 ICity::ICity
 // XP2 test 0x2ca2150 ICity::lGetPopulation
 // XP2 test 0x2ca2160 ICity::lChangePopulation
 // XP2 test 0x2ca2170 ICity::lSetName

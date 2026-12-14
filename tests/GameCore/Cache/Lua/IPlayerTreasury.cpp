@@ -1,9 +1,6 @@
 #include "GameCore/Cache/Lua/IPlayerTreasury.hpp"
 
-// XP2 test 0x27a9300 IPlayerTreasury::Register
-// XP2 test 0x27a9380 IPlayerTreasury::PushMethods
 // XP2 test 0x27a9580 IPlayerTreasury::lCanAfford
-// XP2 test 0x27a9610 IPlayerTreasury::IPlayerTreasury
 // XP2 test 0x27a9630 IPlayerTreasury::lGetGoldYield
 // XP2 test 0x27a9640 IPlayerTreasury::lGetGoldYieldToolTip
 // XP2 test 0x27a9650 IPlayerTreasury::lGetGoldBalance

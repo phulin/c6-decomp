@@ -9,7 +9,6 @@ class IPlayerReligion : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPla
 public:
     // Linux XP2 RVA 0x2cd6280
     static const char* GetTypeName() { return "PlayerReligion"; }
-    // XP2 declaration 0x2cdbca0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdbe90

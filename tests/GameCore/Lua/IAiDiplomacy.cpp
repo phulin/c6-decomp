@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IAiDiplomacy.hpp"
 
-// XP2 test 0x2c9f3e0 IAiDiplomacy::PushMethods
 // XP2 test 0x2c9f500 IAiDiplomacy::lGetDiplomaticModifiers
 // XP2 test 0x2c9f650 IAiDiplomacy::lAdjustBaseDiplomacy
 // XP2 test 0x2c9f660 IAiDiplomacy::lGetDiplomaticScore

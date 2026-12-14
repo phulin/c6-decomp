@@ -9,11 +9,9 @@ class IGameNationalParks : public GameCore::Lua::ScopedVirtualInstance<GameCore:
 public:
     // Linux XP2 RVA 0x278b240
     static const char* GetTypeName() { return "CacheGameNationalParks"; }
-    // XP2 declaration 0x2795470
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27954e0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27954f0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2795640
@@ -31,7 +29,6 @@ protected:
     // XP2 declaration 0x2795ae0
     static int32_t lEnumerateNationalParks(lua_State * L);
 public:
-    // XP2 declaration 0x2795f30
     IGameNationalParks();
 };
 

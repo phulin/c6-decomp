@@ -2,48 +2,11 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27824d0
-void IEmergencyManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27824d0: push   rbp
-    0x27824d1: push   rbx
-    0x27824d2: push   rax
-    0x27824d3: mov    ebp,esi
-    0x27824d5: mov    rbx,rdi
-    0x27824d8: mov    rsi,QWORD PTR [rip+0x139c771]        # 3b1ec50 <GameCore::Cache::Lua::IEmergencyManager::lGetEmergencyInfoTable(lua_State*)+0x139c6f0>
-    0x27824df: lea    rcx,[rip+0x78a5fa]        # 2f0cae0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x50>
-    0x27824e6: xor    edx,edx
-    0x27824e8: xor    r8d,r8d
-    0x27824eb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27824f0: lea    rdx,[rip+0x78a5ea]        # 2f0cae1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x51>
-    0x27824f7: mov    rdi,rbx
-    0x27824fa: mov    esi,ebp
-    0x27824fc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2782501: mov    rsi,QWORD PTR [rip+0x139cd90]        # 3b1f298 <GameCore::Cache::Lua::IEmergencyManager::lGetNextBlockingEmergency(lua_State*)+0x139b208>
-    0x2782508: lea    rcx,[rip+0x78a5e8]        # 2f0caf7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x67>
-    0x278250f: xor    edx,edx
-    0x2782511: xor    r8d,r8d
-    0x2782514: mov    rdi,rbx
-    0x2782517: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278251c: lea    rdx,[rip+0x78a5d5]        # 2f0caf8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x68>
-    0x2782523: mov    rdi,rbx
-    0x2782526: mov    esi,ebp
-    0x2782528: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278252d: mov    rsi,QWORD PTR [rip+0x1398964]        # 3b1ae98 <GameCore::Cache::Lua::IEmergencyManager::lGetSingleEmergency(lua_State*)+0x1396cf8>
-    0x2782534: lea    rcx,[rip+0x78a5d6]        # 2f0cb11 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x81>
-    0x278253b: xor    edx,edx
-    0x278253d: xor    r8d,r8d
-    0x2782540: mov    rdi,rbx
-    0x2782543: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2782548: lea    rdx,[rip+0x78a5c3]        # 2f0cb12 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDistrict, GameCore::Cache::District::Instance>+0x82>
-    0x278254f: mov    rdi,rbx
-    0x2782552: mov    esi,ebp
-    0x2782554: add    rsp,0x8
-    0x2782558: pop    rbx
-    0x2782559: pop    rbp
-    0x278255a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27824d0);
+// Linux XP2 RVA 0x27824d0
+void IEmergencyManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetEmergencyInfoTable", lGetEmergencyInfoTable);
+    GameCore::Lua::detail::setMethod(L, t, "GetNextBlockingEmergency", lGetNextBlockingEmergency);
+    GameCore::Lua::detail::setMethod(L, t, "GetSingleEmergency", lGetSingleEmergency);
 }
 
 // XP2 pending 0x2782560

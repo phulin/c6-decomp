@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IAutoplayManager.hpp"
 
 // XP2 test 0x2ca0500 IAutoplayManager::GetInstance
-// XP2 test 0x2ca0510 IAutoplayManager::RegisterMembers
 // XP2 test 0x2ca05f0 IAutoplayManager::lSetTurns
 // XP2 test 0x2ca0610 IAutoplayManager::lGetTurns
 // XP2 test 0x2ca0630 IAutoplayManager::lSetReturnAsPlayer

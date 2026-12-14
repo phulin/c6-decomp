@@ -9,7 +9,6 @@ class IGameTechs : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IG
 public:
     // Linux XP2 RVA 0x278b350
     static const char* GetTypeName() { return "CacheGameTechs"; }
-    // XP2 declaration 0x2796960
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27969a0

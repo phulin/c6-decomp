@@ -9,7 +9,6 @@ class IUnits : public GameCore::Lua::StaticInstance<GameCore::Lua::IUnits, GameC
 public:
     // XP2 declaration 0x2ce6850
     static GameCore::Map::UnitContainer * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ce6870
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ce6910

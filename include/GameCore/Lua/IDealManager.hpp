@@ -9,7 +9,6 @@ class IDealManager : public GameCore::Lua::StaticInstance<GameCore::Lua::IDealMa
 public:
     // XP2 declaration 0x2cab010
     static GameCore::Diplomacy::Deal::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cab020
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cab0f0

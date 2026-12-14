@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ICityBuildings.hpp"
 
-// XP2 test 0x2ca3df0 ICityBuildings::PushMethods
 // XP2 test 0x2ca3f90 ICityBuildings::lGetCity
 // XP2 test 0x2ca3fc0 ICityBuildings::lSetBuildingLocation
 // XP2 test 0x2ca4030 ICityBuildings::lGetBuildingNameOverride

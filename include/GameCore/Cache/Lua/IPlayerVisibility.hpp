@@ -13,7 +13,6 @@ protected:
     // XP2 declaration 0x27aa020
     static int pRegister(lua_State * L);
 public:
-    // XP2 declaration 0x27aa0e0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27aa1d0
@@ -29,7 +28,6 @@ protected:
 public:
     // Linux XP2 RVA 0x27aa470
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27aa4c0
     IPlayerVisibility();
     // Linux XP2 RVA 0x27aa910
     static const char* GetTypeName() { return "CachePlayerVisibility"; }

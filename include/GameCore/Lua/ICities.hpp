@@ -9,7 +9,6 @@ class ICities : public GameCore::Lua::StaticInstance<GameCore::Lua::ICities, Gam
 public:
     // XP2 declaration 0x2ca0cb0
     static GameCore::Map::CityContainer * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ca0cd0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2ca0d40

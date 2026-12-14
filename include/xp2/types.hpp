@@ -6292,7 +6292,10 @@ class IWorldBuilderModManager;
 class IWorldBuilderPlayerManager;
 class IWorldBuilderUnitManager;
 enum class WorldTextParameters : int;
-struct PlayerReference {};
+struct PlayerReference {
+    GameCore::PlayerTypes m_id = GameCore::PlayerTypes(-1);
+};
+static_assert(sizeof(PlayerReference) == 4);
 template<class, class> class MethodWrapper;
 template<class, class> class ScopedInstance;
 template<class, class> class ScopedVirtualInstance;

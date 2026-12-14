@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IGameEffects.hpp"
 
-// XP2 test 0x2cb7b30 IGameEffects::Register
 // XP2 test 0x2cb7ba0 IGameEffects::GetInstance
-// XP2 test 0x2cb7bb0 IGameEffects::RegisterMembers
 // XP2 test 0x2cb7f10 IGameEffects::lGetModifierCount
 // XP2 test 0x2cb7f50 IGameEffects::lGetModifiers
 // XP2 test 0x2cb8010 IGameEffects::lGetModifierDefinition
@@ -42,4 +40,3 @@
 // XP2 test 0x2cb9f40 IGameEffects::lGetRequirementSetSubject
 // XP2 test 0x2cb9fb0 IGameEffects::lGetRequirementSetState
 // XP2 test 0x2cba070 IGameEffects::lGetRequirementSetInnerRequirements
-// XP2 test 0x2cbcea0 IGameEffects::IGameEffects

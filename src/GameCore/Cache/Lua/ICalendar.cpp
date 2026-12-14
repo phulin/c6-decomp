@@ -2,78 +2,22 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27703a0
-void ICalendar::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27703a0: mov    rsi,QWORD PTR [rip+0x13a1411]        # 3b117b8 <GameCore::Cache::Lua::ICalendar::pRegister(lua_State*)+0x13a1408>
-    0x27703a7: xor    edx,edx
-    0x27703a9: jmp    1f68dd0 <Lua::Details::CCallWithErrorHandling(lua_State*, int (*)(lua_State*), void*)@plt>
-    */
-    xp2::unimplemented(0x27703a0);
+// Linux XP2 RVA 0x27703a0
+void ICalendar::Register(lua_State* L) {
+    GameCore::Lua::detail::registerProtected(L, pRegister);
 }
 
-// XP2 pending 0x27703b0
-int ICalendar::pRegister(lua_State * L) {
-    /* XP2 assembly
-    0x27703b0: push   rbx
-    0x27703b1: mov    rbx,rdi
-    0x27703b4: xor    esi,esi
-    0x27703b6: xor    edx,edx
-    0x27703b8: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x27703bd: mov    esi,0xffffffff
-    0x27703c2: mov    rdi,rbx
-    0x27703c5: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x27703ca: lea    rsi,[rip+0x7997d2]        # 2f09ba3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x53>
-    0x27703d1: mov    rdi,rbx
-    0x27703d4: call   1f21900 <lua_setglobal(lua_State*, char const*)@plt>
-    0x27703d9: mov    rsi,QWORD PTR [rip+0x139b720]        # 3b0bb00 <GameCore::Cache::Lua::ICalendar::lMakeYearStr(lua_State*)+0x139b650>
-    0x27703e0: lea    rcx,[rip+0x7997c5]        # 2f09bac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x5c>
-    0x27703e7: xor    edx,edx
-    0x27703e9: xor    r8d,r8d
-    0x27703ec: mov    rdi,rbx
-    0x27703ef: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27703f4: lea    rdx,[rip+0x7997b2]        # 2f09bad <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x5d>
-    0x27703fb: mov    esi,0xfffffffe
-    0x2770400: mov    rdi,rbx
-    0x2770403: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2770408: mov    rsi,QWORD PTR [rip+0x13a7601]        # 3b17a10 <GameCore::Cache::Lua::ICalendar::lMakeDateStr(lua_State*)+0x13a7450>
-    0x277040f: lea    rcx,[rip+0x7997a3]        # 2f09bb9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x69>
-    0x2770416: xor    edx,edx
-    0x2770418: xor    r8d,r8d
-    0x277041b: mov    rdi,rbx
-    0x277041e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2770423: lea    rdx,[rip+0x799790]        # 2f09bba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x6a>
-    0x277042a: mov    esi,0xfffffffe
-    0x277042f: mov    rdi,rbx
-    0x2770432: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2770437: mov    rsi,QWORD PTR [rip+0x13a7c62]        # 3b180a0 <GameCore::Cache::Lua::ICalendar::lGetTurnYearForGame(lua_State*)+0x13a79d0>
-    0x277043e: lea    rcx,[rip+0x799781]        # 2f09bc6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x76>
-    0x2770445: xor    edx,edx
-    0x2770447: xor    r8d,r8d
-    0x277044a: mov    rdi,rbx
-    0x277044d: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2770452: lea    rdx,[rip+0x79976e]        # 2f09bc7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x77>
-    0x2770459: mov    esi,0xfffffffe
-    0x277045e: mov    rdi,rbx
-    0x2770461: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2770466: mov    rsi,QWORD PTR [rip+0x139e6db]        # 3b0eb48 <GameCore::Cache::Lua::ICalendar::lGetTurnMonthForGame(lua_State*)+0x139e3b8>
-    0x277046d: lea    rcx,[rip+0x799766]        # 2f09bda <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x8a>
-    0x2770474: xor    edx,edx
-    0x2770476: xor    r8d,r8d
-    0x2770479: mov    rdi,rbx
-    0x277047c: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2770481: lea    rdx,[rip+0x799753]        # 2f09bdb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x8b>
-    0x2770488: mov    esi,0xfffffffe
-    0x277048d: mov    rdi,rbx
-    0x2770490: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2770495: mov    esi,0x1
-    0x277049a: mov    rdi,rbx
-    0x277049d: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x27704a2: xor    eax,eax
-    0x27704a4: pop    rbx
-    0x27704a5: ret
-    */
-    xp2::unimplemented(0x27703b0);
+// Linux XP2 RVA 0x27703b0
+int ICalendar::pRegister(lua_State* L) {
+    lua_createtable(L, 0, 0);
+    lua_pushvalue(L, -1);
+    lua_setfield(L, GameCore::Lua::detail::globals, "Calendar");
+    GameCore::Lua::detail::setMethod(L, -2, "MakeYearStr", lMakeYearStr);
+    GameCore::Lua::detail::setMethod(L, -2, "MakeDateStr", lMakeDateStr);
+    GameCore::Lua::detail::setMethod(L, -2, "GetTurnYearForGame", lGetTurnYearForGame);
+    GameCore::Lua::detail::setMethod(L, -2, "GetTurnMonthForGame", lGetTurnMonthForGame);
+    lua_settop(L, -2);
+    return 0;
 }
 
 // XP2 pending 0x27704b0

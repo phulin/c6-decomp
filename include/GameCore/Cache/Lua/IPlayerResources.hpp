@@ -9,11 +9,9 @@ class IPlayerResources : public GameCore::Lua::ScopedVirtualInstance<GameCore::C
 public:
     // Linux XP2 RVA 0x279e920
     static const char* GetTypeName() { return "CachePlayerResources"; }
-    // XP2 declaration 0x27a6df0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a6e60
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a6e70
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a7010
@@ -33,7 +31,6 @@ protected:
     // XP2 declaration 0x27a7450
     static int32_t lGetResourcesExtractedByCity(lua_State * L);
 public:
-    // XP2 declaration 0x27a7710
     IPlayerResources();
 protected:
     // XP2 declaration 0x27a7730

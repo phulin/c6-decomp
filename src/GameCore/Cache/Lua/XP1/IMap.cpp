@@ -2,55 +2,16 @@
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// XP2 pending 0x280e970
-void IMap::Register(lua_State * L) {
-    /* XP2 assembly
-    0x280e970: push   r15
-    0x280e972: push   r14
-    0x280e974: push   rbx
-    0x280e975: mov    r14,rdi
-    0x280e978: mov    r15,QWORD PTR [rip+0x1311991]        # 3b20310 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>::ms_pkInitializer-0xe2890>
-    0x280e97f: cmp    QWORD PTR [r15],0x0
-    0x280e983: jne    280e9cd
-    0x280e985: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x280e98a: lea    rdx,[rip+0x7078e9]        # 2f1627a <typeinfo name for GameCore::Cache::Lua::XP1::IGameDiplomacy+0x2a>
-    0x280e991: mov    edi,0x8
-    0x280e996: mov    ecx,0x18
-    0x280e99b: mov    r8d,0x33
-    0x280e9a1: xor    r9d,r9d
-    0x280e9a4: mov    esi,eax
-    0x280e9a6: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x280e9ab: mov    rbx,rax
-    0x280e9ae: mov    QWORD PTR [rbx],0x0
-    0x280e9b5: mov    rdi,rbx
-    0x280e9b8: call   1f81bc0 <GameCore::Cache::Lua::XP1::IMap::IMap()@plt>
-    0x280e9bd: mov    rdi,QWORD PTR [r15]
-    0x280e9c0: mov    QWORD PTR [r15],rbx
-    0x280e9c3: test   rdi,rdi
-    0x280e9c6: je     280e9cd
-    0x280e9c8: call   1e79f60 <operator delete(void*)@plt>
-    0x280e9cd: mov    rdi,r14
-    0x280e9d0: pop    rbx
-    0x280e9d1: pop    r14
-    0x280e9d3: pop    r15
-    0x280e9d5: jmp    1f63410 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x280e970);
+// Linux XP2 RVA 0x280e970
+void IMap::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IMap>();
+    RegisterMethods(L);
 }
 
-// XP2 pending 0x280e9e0
-void IMap::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x280e9e0: push   rbx
-    0x280e9e1: mov    rbx,rsi
-    0x280e9e4: call   1fa46e0 <GameCore::Cache::Lua::IMap::RegisterMembers(lua_State*)@plt>
-    0x280e9e9: mov    rsi,QWORD PTR [rip+0x1301130]        # 3b0fb20 <GameCore::Cache::Lua::XP1::IMap::lGetContinentPlotsLoyalty(lua_State*)+0x1301120>
-    0x280e9f0: lea    rdx,[rip+0x7078d7]        # 2f162ce <typeinfo name for GameCore::Cache::Lua::XP1::IGameDiplomacy+0x7e>
-    0x280e9f7: mov    rdi,rbx
-    0x280e9fa: pop    rbx
-    0x280e9fb: jmp    1fb7a50 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x280e9e0);
+// Linux XP2 RVA 0x280e9e0
+void IMap::RegisterMembers(lua_State* L) {
+    GameCore::Cache::Lua::IMap::RegisterMembers(L);
+    RegisterMethod(L, lGetContinentPlotsLoyalty, "GetContinentPlotsLoyalty");
 }
 
 // XP2 pending 0x280ea00
@@ -189,19 +150,7 @@ int32_t IMap::lGetContinentPlotsLoyalty(lua_State * L) {
     xp2::unimplemented(0x280ea00);
 }
 
-// XP2 pending 0x280ebf0
-IMap::IMap() {
-    /* XP2 assembly
-    0x280ebf0: push   rbx
-    0x280ebf1: mov    rbx,rdi
-    0x280ebf4: call   1ee50b0 <GameCore::Cache::Lua::IMap::IMap()@plt>
-    0x280ebf9: mov    rax,QWORD PTR [rip+0x130a8a8]        # 3b194a8 <vtable for GameCore::Cache::Lua::XP1::IMap+0x60ab8>
-    0x280ec00: add    rax,0x10
-    0x280ec04: mov    QWORD PTR [rbx],rax
-    0x280ec07: pop    rbx
-    0x280ec08: ret
-    */
-    xp2::unimplemented(0x280ebf0);
-}
+// Linux XP2 RVA 0x280ebf0
+IMap::IMap() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

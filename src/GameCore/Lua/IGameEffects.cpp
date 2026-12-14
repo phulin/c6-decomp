@@ -2,40 +2,10 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb7b30
-void IGameEffects::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cb7b30: push   r15
-    0x2cb7b32: push   r14
-    0x2cb7b34: push   rbx
-    0x2cb7b35: mov    r14,rdi
-    0x2cb7b38: mov    r15,QWORD PTR [rip+0xe525c1]        # 3b0a100 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::ms_pkInitializer-0xfd048>
-    0x2cb7b3f: cmp    QWORD PTR [r15],0x0
-    0x2cb7b43: jne    2cb7b8d
-    0x2cb7b45: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2cb7b4a: lea    rdx,[rip+0x2c7bad]        # 2f7f6fe <typeinfo name for GameCore::Lua::IGameEffects+0x1e>
-    0x2cb7b51: mov    edi,0x8
-    0x2cb7b56: mov    ecx,0x2d
-    0x2cb7b5b: mov    r8d,0x33
-    0x2cb7b61: xor    r9d,r9d
-    0x2cb7b64: mov    esi,eax
-    0x2cb7b66: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2cb7b6b: mov    rbx,rax
-    0x2cb7b6e: mov    QWORD PTR [rbx],0x0
-    0x2cb7b75: mov    rdi,rbx
-    0x2cb7b78: call   1fa7980 <GameCore::Lua::IGameEffects::IGameEffects()@plt>
-    0x2cb7b7d: mov    rdi,QWORD PTR [r15]
-    0x2cb7b80: mov    QWORD PTR [r15],rbx
-    0x2cb7b83: test   rdi,rdi
-    0x2cb7b86: je     2cb7b8d
-    0x2cb7b88: call   1e79f60 <operator delete(void*)@plt>
-    0x2cb7b8d: mov    rdi,r14
-    0x2cb7b90: pop    rbx
-    0x2cb7b91: pop    r14
-    0x2cb7b93: pop    r15
-    0x2cb7b95: jmp    1f92a90 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cb7b30);
+// Linux XP2 RVA 0x2cb7b30
+void IGameEffects::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameEffects>();
+    RegisterMethods(L);
 }
 
 // XP2 pending 0x2cb7ba0
@@ -50,170 +20,47 @@ GameEffects::Instance * IGameEffects::GetInstance(lua_State * L, int idx) {
     xp2::unimplemented(0x2cb7ba0);
 }
 
-// XP2 pending 0x2cb7bb0
-void IGameEffects::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cb7bb0: push   rbx
-    0x2cb7bb1: mov    rbx,rsi
-    0x2cb7bb4: mov    rsi,QWORD PTR [rip+0xe5f7ed]        # 3b173a8 <GameCore::Lua::IGameEffects::lGetModifierCount(lua_State*)+0xe5f498>
-    0x2cb7bbb: lea    rdx,[rip+0x2c7b8d]        # 2f7f74f <typeinfo name for GameCore::Lua::IGameEffects+0x6f>
-    0x2cb7bc2: mov    rdi,rbx
-    0x2cb7bc5: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7bca: mov    rsi,QWORD PTR [rip+0xe686f7]        # 3b202c8 <GameCore::Lua::IGameEffects::lGetModifiers(lua_State*)+0xe68378>
-    0x2cb7bd1: lea    rdx,[rip+0x2c7b88]        # 2f7f760 <typeinfo name for GameCore::Lua::IGameEffects+0x80>
-    0x2cb7bd8: mov    rdi,rbx
-    0x2cb7bdb: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7be0: mov    rsi,QWORD PTR [rip+0xe50881]        # 3b08468 <GameCore::Lua::IGameEffects::lGetModifierDefinition(lua_State*)+0xe50458>
-    0x2cb7be7: lea    rdx,[rip+0x2c7b7f]        # 2f7f76d <typeinfo name for GameCore::Lua::IGameEffects+0x8d>
-    0x2cb7bee: mov    rdi,rbx
-    0x2cb7bf1: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7bf6: mov    rsi,QWORD PTR [rip+0xe58093]        # 3b0fc90 <GameCore::Lua::IGameEffects::lGetModifierActive(lua_State*)+0xe57870>
-    0x2cb7bfd: lea    rdx,[rip+0x2c7b7f]        # 2f7f783 <typeinfo name for GameCore::Lua::IGameEffects+0xa3>
-    0x2cb7c04: mov    rdi,rbx
-    0x2cb7c07: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c0c: mov    rsi,QWORD PTR [rip+0xe577c5]        # 3b0f3d8 <GameCore::Lua::IGameEffects::lGetModifierArgumentString(lua_State*)+0xe56f58>
-    0x2cb7c13: lea    rdx,[rip+0x2c7b7b]        # 2f7f795 <typeinfo name for GameCore::Lua::IGameEffects+0xb5>
-    0x2cb7c1a: mov    rdi,rbx
-    0x2cb7c1d: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c22: mov    rsi,QWORD PTR [rip+0xe572d7]        # 3b0ef00 <GameCore::Lua::IGameEffects::lGetModifierOwner(lua_State*)+0xe56980>
-    0x2cb7c29: lea    rdx,[rip+0x2c7b7f]        # 2f7f7af <typeinfo name for GameCore::Lua::IGameEffects+0xcf>
-    0x2cb7c30: mov    rdi,rbx
-    0x2cb7c33: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c38: mov    rsi,QWORD PTR [rip+0xe4faf1]        # 3b07730 <GameCore::Lua::IGameEffects::lGetModifierOwnerRequirementSet(lua_State*)+0xe4f140>
-    0x2cb7c3f: lea    rdx,[rip+0x2c7b7a]        # 2f7f7c0 <typeinfo name for GameCore::Lua::IGameEffects+0xe0>
-    0x2cb7c46: mov    rdi,rbx
-    0x2cb7c49: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c4e: mov    rsi,QWORD PTR [rip+0xe639ab]        # 3b1b600 <GameCore::Lua::IGameEffects::lGetModifierReferenceCount(lua_State*)+0xe62fa0>
-    0x2cb7c55: lea    rdx,[rip+0x2c7b83]        # 2f7f7df <typeinfo name for GameCore::Lua::IGameEffects+0xff>
-    0x2cb7c5c: mov    rdi,rbx
-    0x2cb7c5f: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c64: mov    rsi,QWORD PTR [rip+0xe5134d]        # 3b08fb8 <GameCore::Lua::IGameEffects::lGetModifierSubjectCount(lua_State*)+0xe508e8>
-    0x2cb7c6b: lea    rdx,[rip+0x2c7b87]        # 2f7f7f9 <typeinfo name for GameCore::Lua::IGameEffects+0x119>
-    0x2cb7c72: mov    rdi,rbx
-    0x2cb7c75: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c7a: mov    rsi,QWORD PTR [rip+0xe5e367]        # 3b15fe8 <GameCore::Lua::IGameEffects::lGetModifierSubjects(lua_State*)+0xe5d8a8>
-    0x2cb7c81: lea    rdx,[rip+0x2c7b89]        # 2f7f811 <typeinfo name for GameCore::Lua::IGameEffects+0x131>
-    0x2cb7c88: mov    rdi,rbx
-    0x2cb7c8b: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7c90: mov    rsi,QWORD PTR [rip+0xe53761]        # 3b0b3f8 <GameCore::Lua::IGameEffects::lGetModifierTrackedObjectCount(lua_State*)+0xe52bb8>
-    0x2cb7c97: lea    rdx,[rip+0x2c7b87]        # 2f7f825 <typeinfo name for GameCore::Lua::IGameEffects+0x145>
-    0x2cb7c9e: mov    rdi,rbx
-    0x2cb7ca1: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ca6: mov    rsi,QWORD PTR [rip+0xe5e1e3]        # 3b15e90 <GameCore::Lua::IGameEffects::lGetModifierTrackedObjects(lua_State*)+0xe5d5e0>
-    0x2cb7cad: lea    rdx,[rip+0x2c7b8f]        # 2f7f843 <typeinfo name for GameCore::Lua::IGameEffects+0x163>
-    0x2cb7cb4: mov    rdi,rbx
-    0x2cb7cb7: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7cbc: mov    rsi,QWORD PTR [rip+0xe634c5]        # 3b1b188 <GameCore::Lua::IGameEffects::lGetModifierTrackedOjectRequirementSet(lua_State*)+0xe627d8>
-    0x2cb7cc3: lea    rdx,[rip+0x2c7b93]        # 2f7f85d <typeinfo name for GameCore::Lua::IGameEffects+0x17d>
-    0x2cb7cca: mov    rdi,rbx
-    0x2cb7ccd: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7cd2: mov    rsi,QWORD PTR [rip+0xe55fff]        # 3b0dcd8 <GameCore::Lua::IGameEffects::lGetModifierText(lua_State*)+0xe55278>
-    0x2cb7cd9: lea    rdx,[rip+0x2c7ba3]        # 2f7f883 <typeinfo name for GameCore::Lua::IGameEffects+0x1a3>
-    0x2cb7ce0: mov    rdi,rbx
-    0x2cb7ce3: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ce8: mov    rsi,QWORD PTR [rip+0xe5bfb9]        # 3b13ca8 <GameCore::Lua::IGameEffects::lGetModifierTextKey(lua_State*)+0xe5b0b8>
-    0x2cb7cef: lea    rdx,[rip+0x2c7b9d]        # 2f7f893 <typeinfo name for GameCore::Lua::IGameEffects+0x1b3>
-    0x2cb7cf6: mov    rdi,rbx
-    0x2cb7cf9: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7cfe: mov    rsi,QWORD PTR [rip+0xe55afb]        # 3b0d800 <GameCore::Lua::IGameEffects::lGetObjectName(lua_State*)+0xe54ab0>
-    0x2cb7d05: lea    rdx,[rip+0x2c7b9a]        # 2f7f8a6 <typeinfo name for GameCore::Lua::IGameEffects+0x1c6>
-    0x2cb7d0c: mov    rdi,rbx
-    0x2cb7d0f: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d14: mov    rsi,QWORD PTR [rip+0xe548d5]        # 3b0c5f0 <GameCore::Lua::IGameEffects::lGetObjectReferenceCount(lua_State*)+0xe537e0>
-    0x2cb7d1b: lea    rdx,[rip+0x2c7b92]        # 2f7f8b4 <typeinfo name for GameCore::Lua::IGameEffects+0x1d4>
-    0x2cb7d22: mov    rdi,rbx
-    0x2cb7d25: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d2a: mov    rsi,QWORD PTR [rip+0xe596ef]        # 3b11420 <GameCore::Lua::IGameEffects::lGetObjectString(lua_State*)+0xe585a0>
-    0x2cb7d31: lea    rdx,[rip+0x2c7b94]        # 2f7f8cc <typeinfo name for GameCore::Lua::IGameEffects+0x1ec>
-    0x2cb7d38: mov    rdi,rbx
-    0x2cb7d3b: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d40: mov    rsi,QWORD PTR [rip+0xe65de1]        # 3b1db28 <GameCore::Lua::IGameEffects::lGetObjectType(lua_State*)+0xe64be8>
-    0x2cb7d47: lea    rdx,[rip+0x2c7b8e]        # 2f7f8dc <typeinfo name for GameCore::Lua::IGameEffects+0x1fc>
-    0x2cb7d4e: mov    rdi,rbx
-    0x2cb7d51: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d56: mov    rsi,QWORD PTR [rip+0xe6650b]        # 3b1e268 <GameCore::Lua::IGameEffects::lGetObjectsPlayerId(lua_State*)+0xe65268>
-    0x2cb7d5d: lea    rdx,[rip+0x2c7b86]        # 2f7f8ea <typeinfo name for GameCore::Lua::IGameEffects+0x20a>
-    0x2cb7d64: mov    rdi,rbx
-    0x2cb7d67: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d6c: mov    rsi,QWORD PTR [rip+0xe6574d]        # 3b1d4c0 <GameCore::Lua::IGameEffects::lGetRequirementCount(lua_State*)+0xe64450>
-    0x2cb7d73: lea    rdx,[rip+0x2c7b83]        # 2f7f8fd <typeinfo name for GameCore::Lua::IGameEffects+0x21d>
-    0x2cb7d7a: mov    rdi,rbx
-    0x2cb7d7d: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d82: mov    rsi,QWORD PTR [rip+0xe5001f]        # 3b07da8 <GameCore::Lua::IGameEffects::lGetRequirements(lua_State*)+0xe4ecf8>
-    0x2cb7d89: lea    rdx,[rip+0x2c7b81]        # 2f7f911 <typeinfo name for GameCore::Lua::IGameEffects+0x231>
-    0x2cb7d90: mov    rdi,rbx
-    0x2cb7d93: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7d98: mov    rsi,QWORD PTR [rip+0xe65e29]        # 3b1dbc8 <GameCore::Lua::IGameEffects::lGetRequirementDefinition(lua_State*)+0xe64a58>
-    0x2cb7d9f: lea    rdx,[rip+0x2c7b7b]        # 2f7f921 <typeinfo name for GameCore::Lua::IGameEffects+0x241>
-    0x2cb7da6: mov    rdi,rbx
-    0x2cb7da9: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7dae: mov    rsi,QWORD PTR [rip+0xe5fe73]        # 3b17c28 <GameCore::Lua::IGameEffects::lGetRequirementContext(lua_State*)+0xe5e7a8>
-    0x2cb7db5: lea    rdx,[rip+0x2c7b7e]        # 2f7f93a <typeinfo name for GameCore::Lua::IGameEffects+0x25a>
-    0x2cb7dbc: mov    rdi,rbx
-    0x2cb7dbf: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7dc4: mov    rsi,QWORD PTR [rip+0xe626cd]        # 3b1a498 <GameCore::Lua::IGameEffects::lGetRequirementReferenceCount(lua_State*)+0xe60fa8>
-    0x2cb7dcb: lea    rdx,[rip+0x2c7b7e]        # 2f7f950 <typeinfo name for GameCore::Lua::IGameEffects+0x270>
-    0x2cb7dd2: mov    rdi,rbx
-    0x2cb7dd5: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7dda: mov    rsi,QWORD PTR [rip+0xe6688f]        # 3b1e670 <GameCore::Lua::IGameEffects::lGetRequirementSubject(lua_State*)+0xe65110>
-    0x2cb7de1: lea    rdx,[rip+0x2c7b85]        # 2f7f96d <typeinfo name for GameCore::Lua::IGameEffects+0x28d>
-    0x2cb7de8: mov    rdi,rbx
-    0x2cb7deb: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7df0: mov    rsi,QWORD PTR [rip+0xe51981]        # 3b09778 <GameCore::Lua::IGameEffects::lGetRequirementState(lua_State*)+0xe501a8>
-    0x2cb7df7: lea    rdx,[rip+0x2c7b85]        # 2f7f983 <typeinfo name for GameCore::Lua::IGameEffects+0x2a3>
-    0x2cb7dfe: mov    rdi,rbx
-    0x2cb7e01: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e06: mov    rsi,QWORD PTR [rip+0xe6a083]        # 3b21e90 <GameCore::Lua::IGameEffects::lGetRequirementInnerRequirements(lua_State*)+0xe68800>
-    0x2cb7e0d: lea    rdx,[rip+0x2c7b83]        # 2f7f997 <typeinfo name for GameCore::Lua::IGameEffects+0x2b7>
-    0x2cb7e14: mov    rdi,rbx
-    0x2cb7e17: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e1c: mov    rsi,QWORD PTR [rip+0xe5e2f5]        # 3b16118 <GameCore::Lua::IGameEffects::lGetRequirementInnerRequirementSets(lua_State*)+0xe5c988>
-    0x2cb7e23: lea    rdx,[rip+0x2c7b8d]        # 2f7f9b7 <typeinfo name for GameCore::Lua::IGameEffects+0x2d7>
-    0x2cb7e2a: mov    rdi,rbx
-    0x2cb7e2d: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e32: mov    rsi,QWORD PTR [rip+0xe4fe07]        # 3b07c40 <GameCore::Lua::IGameEffects::lGetRequirementText(lua_State*)+0xe4e3b0>
-    0x2cb7e39: lea    rdx,[rip+0x2c7b9a]        # 2f7f9da <typeinfo name for GameCore::Lua::IGameEffects+0x2fa>
-    0x2cb7e40: mov    rdi,rbx
-    0x2cb7e43: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e48: mov    rsi,QWORD PTR [rip+0xe62879]        # 3b1a6c8 <GameCore::Lua::IGameEffects::lGetRequirementTextKey(lua_State*)+0xe60cd8>
-    0x2cb7e4f: lea    rdx,[rip+0x2c7b97]        # 2f7f9ed <typeinfo name for GameCore::Lua::IGameEffects+0x30d>
-    0x2cb7e56: mov    rdi,rbx
-    0x2cb7e59: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e5e: mov    rsi,QWORD PTR [rip+0xe4fb83]        # 3b079e8 <GameCore::Lua::IGameEffects::lGetRequirementSetCount(lua_State*)+0xe4de98>
-    0x2cb7e65: lea    rdx,[rip+0x2c7b97]        # 2f7fa03 <typeinfo name for GameCore::Lua::IGameEffects+0x323>
-    0x2cb7e6c: mov    rdi,rbx
-    0x2cb7e6f: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e74: mov    rsi,QWORD PTR [rip+0xe630ad]        # 3b1af28 <GameCore::Lua::IGameEffects::lGetRequirementSets(lua_State*)+0xe61398>
-    0x2cb7e7b: lea    rdx,[rip+0x2c7b98]        # 2f7fa1a <typeinfo name for GameCore::Lua::IGameEffects+0x33a>
-    0x2cb7e82: mov    rdi,rbx
-    0x2cb7e85: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7e8a: mov    rsi,QWORD PTR [rip+0xe68027]        # 3b1feb8 <GameCore::Lua::IGameEffects::lGetRequirementSetDefinition(lua_State*)+0xe66268>
-    0x2cb7e91: lea    rdx,[rip+0x2c7b95]        # 2f7fa2d <typeinfo name for GameCore::Lua::IGameEffects+0x34d>
-    0x2cb7e98: mov    rdi,rbx
-    0x2cb7e9b: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ea0: mov    rsi,QWORD PTR [rip+0xe5f511]        # 3b173b8 <GameCore::Lua::IGameEffects::lGetRequirementSetContext(lua_State*)+0xe5d558>
-    0x2cb7ea7: lea    rdx,[rip+0x2c7b9b]        # 2f7fa49 <typeinfo name for GameCore::Lua::IGameEffects+0x369>
-    0x2cb7eae: mov    rdi,rbx
-    0x2cb7eb1: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7eb6: mov    rsi,QWORD PTR [rip+0xe625c3]        # 3b1a480 <GameCore::Lua::IGameEffects::lGetRequirementSetReferenceCount(lua_State*)+0xe605b0>
-    0x2cb7ebd: lea    rdx,[rip+0x2c7b9e]        # 2f7fa62 <typeinfo name for GameCore::Lua::IGameEffects+0x382>
-    0x2cb7ec4: mov    rdi,rbx
-    0x2cb7ec7: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ecc: mov    rsi,QWORD PTR [rip+0xe63385]        # 3b1b258 <GameCore::Lua::IGameEffects::lGetRequirementSetSubject(lua_State*)+0xe61318>
-    0x2cb7ed3: lea    rdx,[rip+0x2c7ba8]        # 2f7fa82 <typeinfo name for GameCore::Lua::IGameEffects+0x3a2>
-    0x2cb7eda: mov    rdi,rbx
-    0x2cb7edd: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ee2: mov    rsi,QWORD PTR [rip+0xe4fc9f]        # 3b07b88 <GameCore::Lua::IGameEffects::lGetRequirementSetState(lua_State*)+0xe4dbd8>
-    0x2cb7ee9: lea    rdx,[rip+0x2c7bab]        # 2f7fa9b <typeinfo name for GameCore::Lua::IGameEffects+0x3bb>
-    0x2cb7ef0: mov    rdi,rbx
-    0x2cb7ef3: call   1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb7ef8: mov    rsi,QWORD PTR [rip+0xe50611]        # 3b08510 <GameCore::Lua::IGameEffects::lGetRequirementSetInnerRequirements(lua_State*)+0xe4e4a0>
-    0x2cb7eff: lea    rdx,[rip+0x2c7bac]        # 2f7fab2 <typeinfo name for GameCore::Lua::IGameEffects+0x3d2>
-    0x2cb7f06: mov    rdi,rbx
-    0x2cb7f09: pop    rbx
-    0x2cb7f0a: jmp    1f29f80 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGameEffects, GameEffects::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cb7bb0);
+// Linux XP2 RVA 0x2cb7bb0
+void IGameEffects::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetModifierCount, "GetModifierCount");
+    RegisterMethod(L, lGetModifiers, "GetModifiers");
+    RegisterMethod(L, lGetModifierDefinition, "GetModifierDefinition");
+    RegisterMethod(L, lGetModifierActive, "GetModifierActive");
+    RegisterMethod(L, lGetModifierArgumentString, "GetModifierArgumentString");
+    RegisterMethod(L, lGetModifierOwner, "GetModifierOwner");
+    RegisterMethod(L, lGetModifierOwnerRequirementSet, "GetModifierOwnerRequirementSet");
+    RegisterMethod(L, lGetModifierReferenceCount, "GetModifierReferenceCount");
+    RegisterMethod(L, lGetModifierSubjectCount, "GetModifierSubjectCount");
+    RegisterMethod(L, lGetModifierSubjects, "GetModifierSubjects");
+    RegisterMethod(L, lGetModifierTrackedObjectCount, "GetModifierTrackedObjectCount");
+    RegisterMethod(L, lGetModifierTrackedObjects, "GetModifierTrackedObjects");
+    RegisterMethod(L, lGetModifierTrackedOjectRequirementSet, "GetModifierTrackedOjectRequirementSet");
+    RegisterMethod(L, lGetModifierText, "GetModifierText");
+    RegisterMethod(L, lGetModifierTextKey, "GetModifierTextKey");
+    RegisterMethod(L, lGetObjectName, "GetObjectName");
+    RegisterMethod(L, lGetObjectReferenceCount, "GetObjectReferenceCount");
+    RegisterMethod(L, lGetObjectString, "GetObjectString");
+    RegisterMethod(L, lGetObjectType, "GetObjectType");
+    RegisterMethod(L, lGetObjectsPlayerId, "GetObjectsPlayerId");
+    RegisterMethod(L, lGetRequirementCount, "GetRequirementCount");
+    RegisterMethod(L, lGetRequirements, "GetRequirements");
+    RegisterMethod(L, lGetRequirementDefinition, "GetRequirementDefinition");
+    RegisterMethod(L, lGetRequirementContext, "GetRequirementContext");
+    RegisterMethod(L, lGetRequirementReferenceCount, "GetRequirementReferenceCount");
+    RegisterMethod(L, lGetRequirementSubject, "GetRequirementSubject");
+    RegisterMethod(L, lGetRequirementState, "GetRequirementState");
+    RegisterMethod(L, lGetRequirementInnerRequirements, "GetRequirementInnerRequirements");
+    RegisterMethod(L, lGetRequirementInnerRequirementSets, "GetRequirementInnerRequirementSets");
+    RegisterMethod(L, lGetRequirementText, "GetRequirementText");
+    RegisterMethod(L, lGetRequirementTextKey, "GetRequirementTextKey");
+    RegisterMethod(L, lGetRequirementSetCount, "GetRequirementSetCount");
+    RegisterMethod(L, lGetRequirementSets, "GetRequirementSets");
+    RegisterMethod(L, lGetRequirementSetDefinition, "GetRequirementSetDefinition");
+    RegisterMethod(L, lGetRequirementSetContext, "GetRequirementSetContext");
+    RegisterMethod(L, lGetRequirementSetReferenceCount, "GetRequirementSetReferenceCount");
+    RegisterMethod(L, lGetRequirementSetSubject, "GetRequirementSetSubject");
+    RegisterMethod(L, lGetRequirementSetState, "GetRequirementSetState");
+    RegisterMethod(L, lGetRequirementSetInnerRequirements, "GetRequirementSetInnerRequirements");
 }
 
 // XP2 pending 0x2cb7f10
@@ -2806,15 +2653,7 @@ int32_t IGameEffects::lGetRequirementSetInnerRequirements(lua_State * L) {
     xp2::unimplemented(0x2cba070);
 }
 
-// XP2 pending 0x2cbcea0
-IGameEffects::IGameEffects() {
-    /* XP2 assembly
-    0x2cbcea0: mov    rax,QWORD PTR [rip+0xe51e89]        # 3b0ed30 <vtable for GameCore::Lua::IGameEffects+0x1bd30>
-    0x2cbcea7: add    rax,0x10
-    0x2cbceab: mov    QWORD PTR [rdi],rax
-    0x2cbceae: ret
-    */
-    xp2::unimplemented(0x2cbcea0);
-}
+// Linux XP2 RVA 0x2cbcea0
+IGameEffects::IGameEffects() = default;
 
 } // namespace GameCore::Lua

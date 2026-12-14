@@ -9,11 +9,9 @@ class IUnitExperience : public GameCore::Lua::ScopedVirtualInstance<GameCore::Ca
 public:
     // Linux XP2 RVA 0x27af6a0
     static const char* GetTypeName() { return "CacheUnitExperience"; }
-    // XP2 declaration 0x27b04f0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27b0560
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27b0570
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27b06c0
@@ -31,7 +29,6 @@ protected:
     // XP2 declaration 0x27b08a0
     static int32_t lGetVeteranName(lua_State * L);
 public:
-    // XP2 declaration 0x27b08d0
     IUnitExperience();
 };
 

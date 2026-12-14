@@ -2,58 +2,12 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cda0d0
-void IPlayerGreatPeoplePoints::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cda0d0: push   rbp
-    0x2cda0d1: push   rbx
-    0x2cda0d2: push   rax
-    0x2cda0d3: mov    ebp,esi
-    0x2cda0d5: mov    rbx,rdi
-    0x2cda0d8: mov    rsi,QWORD PTR [rip+0xe37fc1]        # 3b120a0 <GameCore::Lua::IPlayerGreatPeoplePoints::lGetPointsTotal(lua_State*)+0xe37e10>
-    0x2cda0df: lea    rcx,[rip+0x237436]        # 2f1151c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>+0xbc>
-    0x2cda0e6: xor    edx,edx
-    0x2cda0e8: xor    r8d,r8d
-    0x2cda0eb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda0f0: lea    rdx,[rip+0x237426]        # 2f1151d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>+0xbd>
-    0x2cda0f7: mov    rdi,rbx
-    0x2cda0fa: mov    esi,ebp
-    0x2cda0fc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda101: mov    rsi,QWORD PTR [rip+0xe3b438]        # 3b15540 <GameCore::Lua::IPlayerGreatPeoplePoints::lSetPointsTotal(lua_State*)+0xe3b3b0>
-    0x2cda108: lea    rcx,[rip+0x2a811e]        # 2f8222d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x4d>
-    0x2cda10f: xor    edx,edx
-    0x2cda111: xor    r8d,r8d
-    0x2cda114: mov    rdi,rbx
-    0x2cda117: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda11c: lea    rdx,[rip+0x2a810b]        # 2f8222e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x4e>
-    0x2cda123: mov    rdi,rbx
-    0x2cda126: mov    esi,ebp
-    0x2cda128: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda12d: mov    rsi,QWORD PTR [rip+0xe35e54]        # 3b0ff88 <GameCore::Lua::IPlayerGreatPeoplePoints::lChangePointsTotal(lua_State*)+0xe35d68>
-    0x2cda134: lea    rcx,[rip+0x2a8102]        # 2f8223d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x5d>
-    0x2cda13b: xor    edx,edx
-    0x2cda13d: xor    r8d,r8d
-    0x2cda140: mov    rdi,rbx
-    0x2cda143: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda148: lea    rdx,[rip+0x2a80ef]        # 2f8223e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x5e>
-    0x2cda14f: mov    rdi,rbx
-    0x2cda152: mov    esi,ebp
-    0x2cda154: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda159: mov    rsi,QWORD PTR [rip+0xe40618]        # 3b1a778 <GameCore::Lua::IPlayerGreatPeoplePoints::lCalculatePointsPerTurn(lua_State*)+0xe404d8>
-    0x2cda160: lea    rcx,[rip+0x2a80e9]        # 2f82250 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x70>
-    0x2cda167: xor    edx,edx
-    0x2cda169: xor    r8d,r8d
-    0x2cda16c: mov    rdi,rbx
-    0x2cda16f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda174: lea    rdx,[rip+0x2a80d6]        # 2f82251 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x71>
-    0x2cda17b: mov    rdi,rbx
-    0x2cda17e: mov    esi,ebp
-    0x2cda180: add    rsp,0x8
-    0x2cda184: pop    rbx
-    0x2cda185: pop    rbp
-    0x2cda186: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cda0d0);
+// Linux XP2 RVA 0x2cda0d0
+void IPlayerGreatPeoplePoints::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetPointsTotal", lGetPointsTotal);
+    GameCore::Lua::detail::setMethod(L, t, "SetPointsTotal", lSetPointsTotal);
+    GameCore::Lua::detail::setMethod(L, t, "ChangePointsTotal", lChangePointsTotal);
+    GameCore::Lua::detail::setMethod(L, t, "CalculatePointsPerTurn", lCalculatePointsPerTurn);
 }
 
 // XP2 pending 0x2cda190

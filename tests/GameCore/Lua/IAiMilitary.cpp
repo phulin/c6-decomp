@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IAiMilitary.hpp"
 
-// XP2 test 0x2c9f9b0 IAiMilitary::PushMethods
 // XP2 test 0x2c9fbb0 IAiMilitary::lHasOperationAgainst
 // XP2 test 0x2c9fbc0 IAiMilitary::lPrepareForWarWith
 // XP2 test 0x2c9fbd0 IAiMilitary::lAllowUnitConstruction

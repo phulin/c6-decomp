@@ -1,8 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerStats.hpp"
 
-// XP2 test 0x27a7c00 IPlayerStats::Register
-// XP2 test 0x27a7c80 IPlayerStats::PushMethods
-// XP2 test 0x27a7e20 IPlayerStats::IPlayerStats
 // XP2 test 0x27a7e40 IPlayerStats::lGetNumTechsResearched
 // XP2 test 0x27a7e50 IPlayerStats::lGetNumCivicsCompleted
 // XP2 test 0x27a7e60 IPlayerStats::lGetMilitaryStrength

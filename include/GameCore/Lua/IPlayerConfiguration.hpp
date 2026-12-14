@@ -7,13 +7,10 @@ namespace GameCore::Lua {
 
 class IPlayerConfiguration : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayerConfiguration, GameCore::Configuration::Player::Instance> {
 public:
-    // XP2 declaration 0x2cd69d0
     static void Register(lua_State * L);
 protected:
-    // XP2 declaration 0x2cd69e0
     static int pRegister(lua_State * L);
 public:
-    // XP2 declaration 0x2cd6a90
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cd6d60

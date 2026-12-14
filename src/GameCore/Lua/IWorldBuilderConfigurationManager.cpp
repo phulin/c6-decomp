@@ -2,48 +2,11 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d403a0
-void IWorldBuilderConfigurationManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2d403a0: push   rbp
-    0x2d403a1: push   rbx
-    0x2d403a2: push   rax
-    0x2d403a3: mov    ebp,esi
-    0x2d403a5: mov    rbx,rdi
-    0x2d403a8: mov    rsi,QWORD PTR [rip+0xdca2a9]        # 3b0a658 <GameCore::Lua::IWorldBuilderConfigurationManager::lGetMapValues(lua_State*)+0xdca228>
-    0x2d403af: lea    rcx,[rip+0x24770c]        # 2f87ac2 <GameSummaryRepository_CurrentVersion+0x452>
-    0x2d403b6: xor    edx,edx
-    0x2d403b8: xor    r8d,r8d
-    0x2d403bb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d403c0: lea    rdx,[rip+0x2476fc]        # 2f87ac3 <GameSummaryRepository_CurrentVersion+0x453>
-    0x2d403c7: mov    rdi,rbx
-    0x2d403ca: mov    esi,ebp
-    0x2d403cc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d403d1: mov    rsi,QWORD PTR [rip+0xdd82b0]        # 3b18688 <GameCore::Lua::IWorldBuilderConfigurationManager::lGetMapValue(lua_State*)+0xdd7f68>
-    0x2d403d8: lea    rcx,[rip+0x2476f1]        # 2f87ad0 <GameSummaryRepository_CurrentVersion+0x460>
-    0x2d403df: xor    edx,edx
-    0x2d403e1: xor    r8d,r8d
-    0x2d403e4: mov    rdi,rbx
-    0x2d403e7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d403ec: lea    rdx,[rip+0x2476de]        # 2f87ad1 <GameSummaryRepository_CurrentVersion+0x461>
-    0x2d403f3: mov    rdi,rbx
-    0x2d403f6: mov    esi,ebp
-    0x2d403f8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d403fd: mov    rsi,QWORD PTR [rip+0xddcadc]        # 3b1cee0 <GameCore::Lua::IWorldBuilderConfigurationManager::lSetMapValue(lua_State*)+0xddc700>
-    0x2d40404: lea    rcx,[rip+0x2476d2]        # 2f87add <GameSummaryRepository_CurrentVersion+0x46d>
-    0x2d4040b: xor    edx,edx
-    0x2d4040d: xor    r8d,r8d
-    0x2d40410: mov    rdi,rbx
-    0x2d40413: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d40418: lea    rdx,[rip+0x2476bf]        # 2f87ade <GameSummaryRepository_CurrentVersion+0x46e>
-    0x2d4041f: mov    rdi,rbx
-    0x2d40422: mov    esi,ebp
-    0x2d40424: add    rsp,0x8
-    0x2d40428: pop    rbx
-    0x2d40429: pop    rbp
-    0x2d4042a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2d403a0);
+// Linux XP2 RVA 0x2d403a0
+void IWorldBuilderConfigurationManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetMapValues", lGetMapValues);
+    GameCore::Lua::detail::setMethod(L, t, "GetMapValue", lGetMapValue);
+    GameCore::Lua::detail::setMethod(L, t, "SetMapValue", lSetMapValue);
 }
 
 // XP2 pending 0x2d40430

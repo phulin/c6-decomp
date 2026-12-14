@@ -9,11 +9,9 @@ class IPlayerReligion : public GameCore::Lua::ScopedVirtualInstance<GameCore::Ca
 public:
     // Linux XP2 RVA 0x279e950
     static const char* GetTypeName() { return "CachePlayerReligion"; }
-    // XP2 declaration 0x27a66c0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a6730
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a6740
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27a6960
@@ -21,7 +19,6 @@ protected:
     // XP2 declaration 0x27a69a0
     static int32_t lCanAfford(lua_State * L);
 public:
-    // XP2 declaration 0x27a6a30
     IPlayerReligion();
 protected:
     // XP2 declaration 0x27a6a50

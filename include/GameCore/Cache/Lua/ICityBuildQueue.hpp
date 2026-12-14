@@ -9,11 +9,9 @@ class ICityBuildQueue : public GameCore::Lua::ScopedVirtualInstance<GameCore::Ca
 public:
     // Linux XP2 RVA 0x2773e30
     static const char* GetTypeName() { return "CacheCityBuildQueue"; }
-    // XP2 declaration 0x2773eb0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2773f20
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2773f30
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2774360
@@ -65,7 +63,6 @@ protected:
     // XP2 declaration 0x2774f80
     static int32_t lGetAt(lua_State * L);
 public:
-    // XP2 declaration 0x27753a0
     ICityBuildQueue();
 };
 

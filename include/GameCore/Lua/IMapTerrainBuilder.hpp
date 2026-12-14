@@ -9,9 +9,18 @@ class IMapTerrainBuilder : public GameCore::Lua::StaticInstance<GameCore::Lua::I
 public:
     // XP2 declaration 0x2ccd720
     static GameCore::Map::Terrain::Builder * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ccd730
     static void RegisterMembers(lua_State * L);
 protected:
+    static int32_t lSetTerrainType(lua_State* L);
+    static int32_t lSetNEOfRiver(lua_State* L);
+    static int32_t lSetWOfRiver(lua_State* L);
+    static int32_t lSetNWOfRiver(lua_State* L);
+    static int32_t lGetRandomNumber(lua_State* L);
+    static int32_t lSetFeatureType(lua_State* L);
+    static int32_t lSetMultiPlotFeatureType(lua_State* L);
+    static int32_t lCanHaveFeature(lua_State* L);
+    static int32_t lGetFeaturePlacementPlotList(lua_State* L);
+    static int32_t lGetAdjacentFeatureCount(lua_State* L);
     // XP2 declaration 0x2ccde10
     static int32_t lGetInlandCorner(lua_State * L);
     // XP2 declaration 0x2cce190

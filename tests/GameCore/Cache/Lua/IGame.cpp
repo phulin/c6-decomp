@@ -1,9 +1,7 @@
 #include "GameCore/Cache/Lua/IGame.hpp"
 
 // XP2 test 0x2786ad0 IGame::GetRandNum
-// XP2 test 0x2786af0 IGame::Register
 // XP2 test 0x2786b60 IGame::GetInstance
-// XP2 test 0x2786b70 IGame::RegisterMembers
 // XP2 test 0x2786fd0 IGame::lGetComponentID
 // XP2 test 0x2787010 IGame::lGetTradeManager
 // XP2 test 0x2787040 IGame::lGetGreatPeople
@@ -40,7 +38,6 @@
 // XP2 test 0x27884f0 IGame::lGetEconomicManager
 // XP2 test 0x2788520 IGame::lGetBarbarianManager
 // XP2 test 0x2788550 IGame::GetCityCenterAtPlot
-// XP2 test 0x27886f0 IGame::IGame
 // XP2 test 0x2788750 IGame::lGetCurrentGameTurn
 // XP2 test 0x2788760 IGame::lGetMaxGameTurns
 // XP2 test 0x2788770 IGame::lGetGameEndTurn

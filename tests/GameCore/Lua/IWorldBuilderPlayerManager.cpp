@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
 
-// XP2 test 0x2d46610 IWorldBuilderPlayerManager::PushMethods
 // XP2 test 0x2d46a70 IWorldBuilderPlayerManager::lInitializePlayer
 // XP2 test 0x2d46ad0 IWorldBuilderPlayerManager::lUninitializePlayer
 // XP2 test 0x2d46b20 IWorldBuilderPlayerManager::lIsPlayerInitialized

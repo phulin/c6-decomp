@@ -9,7 +9,6 @@ class IPlayerTechs : public GameCore::Lua::ScopedInstance<GameCore::Lua::IPlayer
 public:
     // Linux XP2 RVA 0x2cd6220
     static const char* GetTypeName() { return "PlayerTechs"; }
-    // XP2 declaration 0x2cdcc30
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdcf60

@@ -9,13 +9,10 @@ class IPlayerInfluence : public GameCore::Lua::ScopedVirtualInstance<GameCore::C
 public:
     // Linux XP2 RVA 0x279e9b0
     static const char* GetTypeName() { return "CachePlayerInfluence"; }
-    // XP2 declaration 0x27a5110
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a5180
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a5190
     virtual void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x27a5490
     IPlayerInfluence();
 protected:
     // XP2 declaration 0x27a54b0

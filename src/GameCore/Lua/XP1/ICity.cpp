@@ -2,67 +2,15 @@
 
 namespace GameCore::Lua::XP1 {
 
-// XP2 pending 0x2ce9f60
-void ICity::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2ce9f60: push   r14
-    0x2ce9f62: push   rbx
-    0x2ce9f63: push   rax
-    0x2ce9f64: mov    r14,QWORD PTR [rip+0xe37ff5]        # 3b21f60 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::ICity, GameCore::City::Instance>::ms_pkInitializer-0xe5178>
-    0x2ce9f6b: cmp    QWORD PTR [r14],0x0
-    0x2ce9f6f: je     2ce9f79
-    0x2ce9f71: add    rsp,0x8
-    0x2ce9f75: pop    rbx
-    0x2ce9f76: pop    r14
-    0x2ce9f78: ret
-    0x2ce9f79: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2ce9f7e: lea    rdx,[rip+0x2990c6]        # 2f8304b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x74b>
-    0x2ce9f85: mov    edi,0x8
-    0x2ce9f8a: mov    ecx,0x1c
-    0x2ce9f8f: mov    r8d,0x33
-    0x2ce9f95: xor    r9d,r9d
-    0x2ce9f98: mov    esi,eax
-    0x2ce9f9a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2ce9f9f: mov    rbx,rax
-    0x2ce9fa2: mov    QWORD PTR [rbx],0x0
-    0x2ce9fa9: mov    rdi,rbx
-    0x2ce9fac: call   1e93170 <GameCore::Lua::XP1::ICity::ICity()@plt>
-    0x2ce9fb1: mov    rdi,QWORD PTR [r14]
-    0x2ce9fb4: mov    QWORD PTR [r14],rbx
-    0x2ce9fb7: test   rdi,rdi
-    0x2ce9fba: je     2ce9f71
-    0x2ce9fbc: add    rsp,0x8
-    0x2ce9fc0: pop    rbx
-    0x2ce9fc1: pop    r14
-    0x2ce9fc3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2ce9f60);
+// Linux XP2 RVA 0x2ce9f60
+void ICity::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICity>();
 }
 
-// XP2 pending 0x2ce9fd0
-void ICity::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2ce9fd0: push   rbp
-    0x2ce9fd1: push   rbx
-    0x2ce9fd2: push   rax
-    0x2ce9fd3: mov    ebp,edx
-    0x2ce9fd5: mov    rbx,rsi
-    0x2ce9fd8: call   1f19910 <GameCore::Lua::ICity::PushMethods(lua_State*, int)@plt>
-    0x2ce9fdd: mov    rsi,QWORD PTR [rip+0xe2de94]        # 3b17e78 <GameCore::Lua::XP1::ICity::lChangeLoyalty(lua_State*)+0xe2de68>
-    0x2ce9fe4: lea    rcx,[rip+0x2990ad]        # 2f83098 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x798>
-    0x2ce9feb: xor    edx,edx
-    0x2ce9fed: xor    r8d,r8d
-    0x2ce9ff0: mov    rdi,rbx
-    0x2ce9ff3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce9ff8: lea    rdx,[rip+0x29909a]        # 2f83099 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x799>
-    0x2ce9fff: mov    rdi,rbx
-    0x2cea002: mov    esi,ebp
-    0x2cea004: add    rsp,0x8
-    0x2cea008: pop    rbx
-    0x2cea009: pop    rbp
-    0x2cea00a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2ce9fd0);
+// Linux XP2 RVA 0x2ce9fd0
+void ICity::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::ICity::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeLoyalty", lChangeLoyalty);
 }
 
 // XP2 pending 0x2cea010
@@ -101,19 +49,7 @@ int32_t ICity::lChangeLoyalty(lua_State * L) {
     xp2::unimplemented(0x2cea010);
 }
 
-// XP2 pending 0x2cea070
-ICity::ICity() {
-    /* XP2 assembly
-    0x2cea070: push   rbx
-    0x2cea071: mov    rbx,rdi
-    0x2cea074: call   1e59170 <GameCore::Lua::ICity::ICity()@plt>
-    0x2cea079: mov    rax,QWORD PTR [rip+0xe311e0]        # 3b1b260 <vtable for GameCore::Lua::XP1::ICity+0x27ba0>
-    0x2cea080: add    rax,0x10
-    0x2cea084: mov    QWORD PTR [rbx],rax
-    0x2cea087: pop    rbx
-    0x2cea088: ret
-    */
-    xp2::unimplemented(0x2cea070);
-}
+// Linux XP2 RVA 0x2cea070
+ICity::ICity() = default;
 
 } // namespace GameCore::Lua::XP1

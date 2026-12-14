@@ -9,7 +9,6 @@ class ITradeManager : public GameCore::Lua::ScopedInstance<GameCore::Lua::ITrade
 public:
     // Linux XP2 RVA 0x2cb55a0
     static const char* GetTypeName() { return "TradeManager"; }
-    // XP2 declaration 0x2cdf800
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cdfb80

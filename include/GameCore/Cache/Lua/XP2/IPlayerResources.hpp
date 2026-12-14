@@ -7,9 +7,7 @@ namespace GameCore::Cache::Lua::XP2 {
 
 class IPlayerResources : public GameCore::Cache::Lua::IPlayerResources {
 public:
-    // XP2 declaration 0x2813ad0
     static void Register(lua_State * L);
-    // XP2 declaration 0x2813b40
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2813cc0
@@ -29,7 +27,6 @@ protected:
     // XP2 declaration 0x2813f60
     static int32_t lGetResourceStockpileCap(lua_State * L);
 public:
-    // XP2 declaration 0x2813fc0
     IPlayerResources();
 };
 

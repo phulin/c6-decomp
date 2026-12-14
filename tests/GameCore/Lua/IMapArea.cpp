@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapArea.hpp"
 
-// XP2 test 0x2cc4d60 IMapArea::PushMethods
 // XP2 test 0x2cc4fe0 IMapArea::lIsNone
 // XP2 test 0x2cc5010 IMapArea::lGetID
 // XP2 test 0x2cc5040 IMapArea::lGetPlotCount

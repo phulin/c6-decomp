@@ -9,7 +9,6 @@ class ICityBuildings : public GameCore::Lua::ScopedInstance<GameCore::Lua::ICity
 public:
     // Linux XP2 RVA 0x2ca3080
     static const char* GetTypeName() { return "CityBuildings"; }
-    // XP2 declaration 0x2ca3df0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca3f90

@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IMap : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IMap, GameCore::Cache::Map::Instance> {
 public:
-    // XP2 declaration 0x2797930
     static void Register(lua_State * L);
     // XP2 declaration 0x27979a0
     static GameCore::Cache::Map::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x27979b0
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2797c20
@@ -69,7 +67,6 @@ protected:
     // XP2 declaration 0x2798bc0
     static int32_t lGetUnitsAt(lua_State * L);
 public:
-    // XP2 declaration 0x2798d60
     IMap();
 protected:
     // XP2 declaration 0x2798dc0

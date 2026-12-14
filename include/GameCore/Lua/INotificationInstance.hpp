@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class INotificationInstance : public GameCore::Lua::ScopedInstance<GameCore::Lua::INotificationInstance, GameCore::Reporting::Notification::Instance> {
 public:
-    // XP2 declaration 0x2ccf790
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ccfc70

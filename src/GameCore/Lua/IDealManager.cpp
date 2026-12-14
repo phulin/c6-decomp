@@ -11,49 +11,17 @@ GameCore::Diplomacy::Deal::Manager * IDealManager::GetInstance(lua_State *, int)
     xp2::unimplemented(0x2cab010);
 }
 
-// XP2 pending 0x2cab020
-void IDealManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cab020: push   rbx
-    0x2cab021: mov    rbx,rdi
-    0x2cab024: mov    rsi,QWORD PTR [rip+0xe6631d]        # 3b11348 <GameCore::Lua::IDealManager::lGetWorkingDeal(lua_State*)+0xe66258>
-    0x2cab02b: lea    rdx,[rip+0x261452]        # 2f0c484 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0xa4>
-    0x2cab032: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab037: mov    rsi,QWORD PTR [rip+0xe64982]        # 3b0f9c0 <GameCore::Lua::IDealManager::lSendWorkingDeal(lua_State*)+0xe64840>
-    0x2cab03e: lea    rdx,[rip+0x261491]        # 2f0c4d6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0xf6>
-    0x2cab045: mov    rdi,rbx
-    0x2cab048: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab04d: mov    rsi,QWORD PTR [rip+0xe6e87c]        # 3b198d0 <GameCore::Lua::IDealManager::lClearWorkingDeal(lua_State*)+0xe6e6c0>
-    0x2cab054: lea    rdx,[rip+0x261448]        # 2f0c4a3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0xc3>
-    0x2cab05b: mov    rdi,rbx
-    0x2cab05e: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab063: mov    rsi,QWORD PTR [rip+0xe5bd36]        # 3b06da0 <GameCore::Lua::IDealManager::lEnactWorkingDeal(lua_State*)+0xe5bb20>
-    0x2cab06a: lea    rdx,[rip+0x2d0bf9]        # 2f7bc6a <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3fa>
-    0x2cab071: mov    rdi,rbx
-    0x2cab074: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab079: mov    rsi,QWORD PTR [rip+0xe72840]        # 3b1d8c0 <GameCore::Lua::IDealManager::lAreWorkingDealsEqual(lua_State*)+0xe725d0>
-    0x2cab080: lea    rdx,[rip+0x26146e]        # 2f0c4f5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x115>
-    0x2cab087: mov    rdi,rbx
-    0x2cab08a: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab08f: mov    rsi,QWORD PTR [rip+0xe5d452]        # 3b084e8 <GameCore::Lua::IDealManager::lCopyIncomingToOutgoingWorkingDeal(lua_State*)+0xe5d188>
-    0x2cab096: lea    rdx,[rip+0x261417]        # 2f0c4b4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0xd4>
-    0x2cab09d: mov    rdi,rbx
-    0x2cab0a0: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab0a5: mov    rsi,QWORD PTR [rip+0xe612bc]        # 3b0c368 <GameCore::Lua::IDealManager::lHasPendingDeal(lua_State*)+0xe60fa8>
-    0x2cab0ac: lea    rdx,[rip+0x261433]        # 2f0c4e6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x106>
-    0x2cab0b3: mov    rdi,rbx
-    0x2cab0b6: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab0bb: mov    rsi,QWORD PTR [rip+0xe66ea6]        # 3b11f68 <GameCore::Lua::IDealManager::lGetPossibleDealItems(lua_State*)+0xe66b48>
-    0x2cab0c2: lea    rdx,[rip+0x261441]        # 2f0c50a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x12a>
-    0x2cab0c9: mov    rdi,rbx
-    0x2cab0cc: call   1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cab0d1: mov    rsi,QWORD PTR [rip+0xe67ce0]        # 3b12db8 <GameCore::Lua::IDealManager::lGetPlayerDeals(lua_State*)+0xe67788>
-    0x2cab0d8: lea    rdx,[rip+0x261450]        # 2f0c52f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityTrade, GameCore::Cache::City::Trade>+0x14f>
-    0x2cab0df: mov    rdi,rbx
-    0x2cab0e2: pop    rbx
-    0x2cab0e3: jmp    1edab80 <GameCore::Lua::StaticInstance<GameCore::Lua::IDealManager, GameCore::Diplomacy::Deal::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cab020);
+// Linux XP2 RVA 0x2cab020
+void IDealManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetWorkingDeal, "GetWorkingDeal");
+    RegisterMethod(L, lSendWorkingDeal, "SendWorkingDeal");
+    RegisterMethod(L, lClearWorkingDeal, "ClearWorkingDeal");
+    RegisterMethod(L, lEnactWorkingDeal, "EnactWorkingDeal");
+    RegisterMethod(L, lAreWorkingDealsEqual, "AreWorkingDealsEqual");
+    RegisterMethod(L, lCopyIncomingToOutgoingWorkingDeal, "CopyIncomingToOutgoingWorkingDeal");
+    RegisterMethod(L, lHasPendingDeal, "HasPendingDeal");
+    RegisterMethod(L, lGetPossibleDealItems, "GetPossibleDealItems");
+    RegisterMethod(L, lGetPlayerDeals, "GetPlayerDeals");
 }
 
 // XP2 pending 0x2cab0f0

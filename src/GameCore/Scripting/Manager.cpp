@@ -120,33 +120,6 @@ void Manager::ShutdownGame() {
     xp2::unimplemented(0x2d4d190);
 }
 
-// XP2 pending 0x2d4d1a0
-bool Manager::IsGameCoreState(lua_State * L) const {
-    /* XP2 assembly
-    0x2d4d1a0: push   rbp
-    0x2d4d1a1: push   rbx
-    0x2d4d1a2: push   rax
-    0x2d4d1a3: mov    rbx,rsi
-    0x2d4d1a6: lea    rsi,[rip+0x23bcb0]        # 2f88e5d <typeinfo name for GameCore::Random+0x8d>
-    0x2d4d1ad: mov    rdi,rbx
-    0x2d4d1b0: call   1e5aea0 <lua_getglobal(lua_State*, char const*)@plt>
-    0x2d4d1b5: mov    esi,0xffffffff
-    0x2d4d1ba: mov    rdi,rbx
-    0x2d4d1bd: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2d4d1c2: test   eax,eax
-    0x2d4d1c4: sete   bpl
-    0x2d4d1c8: mov    esi,0x1
-    0x2d4d1cd: mov    rdi,rbx
-    0x2d4d1d0: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2d4d1d5: mov    eax,ebp
-    0x2d4d1d7: add    rsp,0x8
-    0x2d4d1db: pop    rbx
-    0x2d4d1dc: pop    rbp
-    0x2d4d1dd: ret
-    */
-    xp2::unimplemented(0x2d4d1a0);
-}
-
 // XP2 pending 0x2d4d1e0
 bool Manager::LoadGameplayScripts() {
     /* XP2 assembly

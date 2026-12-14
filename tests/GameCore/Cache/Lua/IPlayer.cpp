@@ -2,7 +2,6 @@
 
 // XP2 test 0x279a350 IPlayer::Register
 // XP2 test 0x279a3d0 IPlayer::pRegister
-// XP2 test 0x279a5a0 IPlayer::PushMethods
 // XP2 test 0x279ac10 IPlayer::lGetID
 // XP2 test 0x279ac40 IPlayer::lGetComponentID
 // XP2 test 0x279ac80 IPlayer::lGetTeam
@@ -45,4 +44,3 @@
 // XP2 test 0x279b450 IPlayer::GetPlayerInstance
 // XP2 test 0x279b4a0 IPlayer::GetPlayerInstance
 // XP2 test 0x279b520 IPlayer::GetPlayerID
-// XP2 test 0x279b580 IPlayer::IPlayer

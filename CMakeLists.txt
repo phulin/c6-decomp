@@ -11,7 +11,23 @@ endif()
 find_library(C6_SQLITE3 NAMES sqlite3 libsqlite3.so.0 REQUIRED)
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 list(REMOVE_ITEM sources "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
-add_library(c6 STATIC ${sources})
+# Keep Lua entry points in their own unity batches. Linking unrelated
+# simulation objects from libc6 must not pull in the Lua VM.
+file(GLOB_RECURSE lua_sources CONFIGURE_DEPENDS src/GameCore/Lua/*.cpp src/GameCore/Cache/Lua/*.cpp)
+# The host interface is also used by ExecuteScript without a Lua stack.
+set_source_files_properties(src/GameCore/Lua/Utility/functions.cpp
+    src/GameCore/Lua/Args/Handle.cpp src/GameCore/Lua/GameSignals.cpp
+    src/GameCore/Lua/functions.cpp PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+list(REMOVE_ITEM sources ${lua_sources})
+add_library(c6_lua OBJECT ${lua_sources})
+set_target_properties(c6_lua PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 60)
+target_compile_features(c6_lua PRIVATE cxx_std_20)
+target_include_directories(c6_lua PRIVATE include src)
+target_link_libraries(c6_lua PRIVATE EASTL)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(c6_lua PRIVATE -Wno-unused-parameter)
+endif()
+add_library(c6 STATIC ${sources} $<TARGET_OBJECTS:c6_lua>)
 
 # Batch the many small native modules. Keep modules with local helpers in
 # separate translation units so their anonymous namespaces remain private.
@@ -374,6 +390,11 @@ if(C6_CHECKS)
         target_compile_features(check_lua_templates PRIVATE cxx_std_20)
         target_link_libraries(check_lua_templates PRIVATE EASTL ${C6_LUA51})
         enable_testing()
+        foreach(name IN ITEMS lua_registration lua_script_map)
+            c6_check(${name} c6/${name})
+            target_link_libraries(check_${name} PRIVATE ${C6_LUA51})
+            add_test(NAME ${name} COMMAND check_${name})
+        endforeach()
         add_test(NAME lua_templates COMMAND check_lua_templates)
     endif()
 endif()

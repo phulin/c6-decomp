@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ITradeManager.hpp"
 
-// XP2 test 0x2cdf800 ITradeManager::PushMethods
 // XP2 test 0x2cdfb80 ITradeManager::lCanStartRoute
 // XP2 test 0x2cdfc20 ITradeManager::lCanStartRouteWithResource
 // XP2 test 0x2cdfcd0 ITradeManager::lCalculateOriginYieldFromPotentialRoute

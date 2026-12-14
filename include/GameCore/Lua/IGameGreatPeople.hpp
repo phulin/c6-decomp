@@ -9,7 +9,6 @@ class IGameGreatPeople : public GameCore::Lua::ScopedInstance<GameCore::Lua::IGa
 public:
     // Linux XP2 RVA 0x2cb55c0
     static const char* GetTypeName() { return "GameGreatPeople"; }
-    // XP2 declaration 0x2cbd350
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cbd540

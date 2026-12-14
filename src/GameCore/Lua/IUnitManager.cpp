@@ -11,85 +11,26 @@ GameCore::Unit::Manager * IUnitManager::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2ce49b0);
 }
 
-// XP2 pending 0x2ce49c0
-void IUnitManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ce49c0: push   rbx
-    0x2ce49c1: mov    rbx,rdi
-    0x2ce49c4: mov    rsi,QWORD PTR [rip+0xe3aba5]        # 3b1f570 <GameCore::Lua::IUnitManager::lRestoreMovement(lua_State*)+0xe3aa20>
-    0x2ce49cb: lea    rdx,[rip+0x29e28c]        # 2f82c5e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x35e>
-    0x2ce49d2: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce49d7: mov    rsi,QWORD PTR [rip+0xe27e9a]        # 3b0c878 <GameCore::Lua::IUnitManager::lRestoreMovementToFormation(lua_State*)+0xe27cf8>
-    0x2ce49de: lea    rdx,[rip+0x29e289]        # 2f82c6e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x36e>
-    0x2ce49e5: mov    rdi,rbx
-    0x2ce49e8: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce49ed: mov    rsi,QWORD PTR [rip+0xe312ac]        # 3b15ca0 <GameCore::Lua::IUnitManager::lRestoreUnitAttacks(lua_State*)+0xe310d0>
-    0x2ce49f4: lea    rdx,[rip+0x29e28e]        # 2f82c89 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x389>
-    0x2ce49fb: mov    rdi,rbx
-    0x2ce49fe: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a03: mov    rsi,QWORD PTR [rip+0xe37606]        # 3b1c010 <GameCore::Lua::IUnitManager::lChangeMovesRemaining(lua_State*)+0xe37410>
-    0x2ce4a0a: lea    rdx,[rip+0x29e071]        # 2f82a82 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x182>
-    0x2ce4a11: mov    rdi,rbx
-    0x2ce4a14: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a19: mov    rsi,QWORD PTR [rip+0xe2c700]        # 3b11120 <GameCore::Lua::IUnitManager::lFinishMoves(lua_State*)+0xe2c4d0>
-    0x2ce4a20: lea    rdx,[rip+0x1b496c]        # 2e99393 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3c63>
-    0x2ce4a27: mov    rdi,rbx
-    0x2ce4a2a: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a2f: mov    rsi,QWORD PTR [rip+0xe30c32]        # 3b15668 <GameCore::Lua::IUnitManager::lMoveUnit(lua_State*)+0xe309e8>
-    0x2ce4a36: lea    rdx,[rip+0x29e25f]        # 2f82c9c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x39c>
-    0x2ce4a3d: mov    rdi,rbx
-    0x2ce4a40: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a45: mov    rsi,QWORD PTR [rip+0xe31ce4]        # 3b16730 <GameCore::Lua::IUnitManager::lPlaceUnit(lua_State*)+0xe31a40>
-    0x2ce4a4c: lea    rdx,[rip+0x226a40]        # 2f0b493 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityDistricts, GameCore::Cache::City::Districts>+0xd3>
-    0x2ce4a53: mov    rdi,rbx
-    0x2ce4a56: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a5b: mov    rsi,QWORD PTR [rip+0xe2ab5e]        # 3b0f5c0 <GameCore::Lua::IUnitManager::lWakeUnit(lua_State*)+0xe2a860>
-    0x2ce4a62: lea    rdx,[rip+0x29e23c]        # 2f82ca5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3a5>
-    0x2ce4a69: mov    rdi,rbx
-    0x2ce4a6c: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a71: mov    rsi,QWORD PTR [rip+0xe24940]        # 3b093b8 <GameCore::Lua::IUnitManager::lGetTypeName(lua_State*)+0xe24628>
-    0x2ce4a78: lea    rdx,[rip+0x227bd8]        # 2f0c657 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x67>
-    0x2ce4a7f: mov    rdi,rbx
-    0x2ce4a82: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a87: mov    rsi,QWORD PTR [rip+0xe3d35a]        # 3b21de8 <GameCore::Lua::IUnitManager::lGetMoveToPath(lua_State*)+0xe3d018>
-    0x2ce4a8e: lea    rdx,[rip+0x22f80d]        # 2f142a2 <typeinfo name for GameCore::Cache::Lua::IUnitManager+0x122>
-    0x2ce4a95: mov    rdi,rbx
-    0x2ce4a98: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4a9d: mov    rsi,QWORD PTR [rip+0xe2aaf4]        # 3b0f598 <GameCore::Lua::IUnitManager::lGetOperationTypeName(lua_State*)+0xe2a598>
-    0x2ce4aa4: lea    rdx,[rip+0x29e203]        # 2f82cae <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3ae>
-    0x2ce4aab: mov    rdi,rbx
-    0x2ce4aae: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4ab3: mov    rsi,QWORD PTR [rip+0xe2204e]        # 3b06b08 <GameCore::Lua::IUnitManager::lGetOwnerName(lua_State*)+0xe21a98>
-    0x2ce4aba: lea    rdx,[rip+0x29e202]        # 2f82cc3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3c3>
-    0x2ce4ac1: mov    rdi,rbx
-    0x2ce4ac4: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4ac9: mov    rsi,QWORD PTR [rip+0xe2f690]        # 3b14160 <GameCore::Lua::IUnitManager::lKill(lua_State*)+0xe2f0b0>
-    0x2ce4ad0: lea    rdx,[rip+0x28d3b7]        # 2f71e8e <typeinfo name for GameCore::Unit::Instance+0x9e>
-    0x2ce4ad7: mov    rdi,rbx
-    0x2ce4ada: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4adf: mov    rsi,QWORD PTR [rip+0xe231ca]        # 3b07cb0 <GameCore::Lua::IUnitManager::lGetUnit(lua_State*)+0xe22ba0>
-    0x2ce4ae6: lea    rdx,[rip+0x22f1c0]        # 2f13cad <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xad>
-    0x2ce4aed: mov    rdi,rbx
-    0x2ce4af0: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4af5: mov    rsi,QWORD PTR [rip+0xe273e4]        # 3b0bee0 <GameCore::Lua::IUnitManager::lInitUnit(lua_State*)+0xe26d20>
-    0x2ce4afc: lea    rdx,[rip+0x29e1cd]        # 2f82cd0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3d0>
-    0x2ce4b03: mov    rdi,rbx
-    0x2ce4b06: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4b0b: mov    rsi,QWORD PTR [rip+0xe2d10e]        # 3b11c20 <GameCore::Lua::IUnitManager::lInitUnitValidAdjacentHex(lua_State*)+0xe2c940>
-    0x2ce4b12: lea    rdx,[rip+0x29e1c0]        # 2f82cd9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3d9>
-    0x2ce4b19: mov    rdi,rbx
-    0x2ce4b1c: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4b21: mov    rsi,QWORD PTR [rip+0xe2a490]        # 3b0efb8 <GameCore::Lua::IUnitManager::lCanFormMilitaryFormation(lua_State*)+0xe29b78>
-    0x2ce4b28: lea    rdx,[rip+0x29e1c3]        # 2f82cf2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x3f2>
-    0x2ce4b2f: mov    rdi,rbx
-    0x2ce4b32: call   1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ce4b37: mov    rsi,QWORD PTR [rip+0xe2b512]        # 3b10050 <GameCore::Lua::IUnitManager::lReportActivation(lua_State*)+0xe2ab70>
-    0x2ce4b3e: lea    rdx,[rip+0x29e1c6]        # 2f82d0b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x40b>
-    0x2ce4b45: mov    rdi,rbx
-    0x2ce4b48: pop    rbx
-    0x2ce4b49: jmp    1e164d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IUnitManager, GameCore::Unit::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ce49c0);
+// Linux XP2 RVA 0x2ce49c0
+void IUnitManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lRestoreMovement, "RestoreMovement");
+    RegisterMethod(L, lRestoreMovementToFormation, "RestoreMovementToFormation");
+    RegisterMethod(L, lRestoreUnitAttacks, "RestoreUnitAttacks");
+    RegisterMethod(L, lChangeMovesRemaining, "ChangeMovesRemaining");
+    RegisterMethod(L, lFinishMoves, "FinishMoves");
+    RegisterMethod(L, lMoveUnit, "MoveUnit");
+    RegisterMethod(L, lPlaceUnit, "PlaceUnit");
+    RegisterMethod(L, lWakeUnit, "WakeUnit");
+    RegisterMethod(L, lGetTypeName, "GetTypeName");
+    RegisterMethod(L, lGetMoveToPath, "GetMoveToPath");
+    RegisterMethod(L, lGetOperationTypeName, "GetOperationTypeName");
+    RegisterMethod(L, lGetOwnerName, "GetOwnerName");
+    RegisterMethod(L, lKill, "Kill");
+    RegisterMethod(L, lGetUnit, "GetUnit");
+    RegisterMethod(L, lInitUnit, "InitUnit");
+    RegisterMethod(L, lInitUnitValidAdjacentHex, "InitUnitValidAdjacentHex");
+    RegisterMethod(L, lCanFormMilitaryFormation, "CanFormMilitaryFormation");
+    RegisterMethod(L, lReportActivation, "ReportActivation");
 }
 
 // XP2 pending 0x2ce4b50

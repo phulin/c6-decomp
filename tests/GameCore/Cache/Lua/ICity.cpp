@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/ICity.hpp"
 
-// XP2 test 0x2770fd0 ICity::Register
-// XP2 test 0x2771050 ICity::PushMethods
 // XP2 test 0x2771670 ICity::lGetLocation
 // XP2 test 0x27716b0 ICity::lGetName
 // XP2 test 0x27716e0 ICity::lGetProperty
@@ -24,7 +22,6 @@
 // XP2 test 0x2771c10 ICity::lGetAmenityAdvice
 // XP2 test 0x2771c80 ICity::lGetHousingAdvice
 // XP2 test 0x2771cf0 ICity::lGetComponentID
-// XP2 test 0x2771d30 ICity::ICity
 // XP2 test 0x2771d50 ICity::lGetX
 // XP2 test 0x2771d60 ICity::lGetY
 // XP2 test 0x2771d70 ICity::lGetID

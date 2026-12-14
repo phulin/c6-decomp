@@ -50,6 +50,8 @@ cpp_checks!(type_lookups);
 #[ignore = "Requires a Lua 5.1 or LuaJIT runtime at CMake configuration time"]
 fn lua_templates() {
     run(&mut Command::new(build().join("check_lua_templates")));
+    run(&mut Command::new(build().join("check_lua_registration")));
+    run(&mut Command::new(build().join("check_lua_script_map")));
 }
 
 cpp_checks!(utilities);

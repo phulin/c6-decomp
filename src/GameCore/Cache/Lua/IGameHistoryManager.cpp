@@ -2,116 +2,19 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2790050
-void IGameHistoryManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2790050: push   r14
-    0x2790052: push   rbx
-    0x2790053: push   rax
-    0x2790054: mov    r14,QWORD PTR [rip+0x1382fbd]        # 3b13018 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameHistoryManager, GameCore::Cache::Game::History::Manager>::ms_pkInitializer-0xefb58>
-    0x279005b: cmp    QWORD PTR [r14],0x0
-    0x279005f: je     2790069
-    0x2790061: add    rsp,0x8
-    0x2790065: pop    rbx
-    0x2790066: pop    r14
-    0x2790068: ret
-    0x2790069: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x279006e: lea    rdx,[rip+0x77e943]        # 2f0e9b8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0xc8>
-    0x2790075: mov    edi,0x8
-    0x279007a: mov    ecx,0x2d
-    0x279007f: mov    r8d,0x33
-    0x2790085: xor    r9d,r9d
-    0x2790088: mov    esi,eax
-    0x279008a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x279008f: mov    rbx,rax
-    0x2790092: mov    QWORD PTR [rbx],0x0
-    0x2790099: mov    rdi,rbx
-    0x279009c: call   1ef36d0 <GameCore::Cache::Lua::IGameHistoryManager::IGameHistoryManager()@plt>
-    0x27900a1: mov    rdi,QWORD PTR [r14]
-    0x27900a4: mov    QWORD PTR [r14],rbx
-    0x27900a7: test   rdi,rdi
-    0x27900aa: je     2790061
-    0x27900ac: add    rsp,0x8
-    0x27900b0: pop    rbx
-    0x27900b1: pop    r14
-    0x27900b3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2790050);
+// Linux XP2 RVA 0x2790050
+void IGameHistoryManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameHistoryManager>();
 }
 
-// XP2 pending 0x27900d0
-void IGameHistoryManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27900d0: push   rbp
-    0x27900d1: push   rbx
-    0x27900d2: push   rax
-    0x27900d3: mov    ebp,edx
-    0x27900d5: mov    rbx,rsi
-    0x27900d8: mov    rsi,QWORD PTR [rip+0x138ee51]        # 3b1ef30 <GameCore::Cache::Lua::IGameHistoryManager::lGetMomentType(lua_State*)+0x138cf30>
-    0x27900df: lea    rcx,[rip+0x77e931]        # 2f0ea17 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x127>
-    0x27900e6: xor    edx,edx
-    0x27900e8: xor    r8d,r8d
-    0x27900eb: mov    rdi,rbx
-    0x27900ee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27900f3: lea    rdx,[rip+0x77e91e]        # 2f0ea18 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x128>
-    0x27900fa: mov    rdi,rbx
-    0x27900fd: mov    esi,ebp
-    0x27900ff: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2790104: mov    rsi,QWORD PTR [rip+0x138892d]        # 3b18a38 <GameCore::Cache::Lua::IGameHistoryManager::lGetMomentCount(lua_State*)+0x1386a28>
-    0x279010b: lea    rcx,[rip+0x77e914]        # 2f0ea26 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x136>
-    0x2790112: xor    edx,edx
-    0x2790114: xor    r8d,r8d
-    0x2790117: mov    rdi,rbx
-    0x279011a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279011f: lea    rdx,[rip+0x77e901]        # 2f0ea27 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x137>
-    0x2790126: mov    rdi,rbx
-    0x2790129: mov    esi,ebp
-    0x279012b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2790130: mov    rsi,QWORD PTR [rip+0x1382fc9]        # 3b13100 <GameCore::Cache::Lua::IGameHistoryManager::lGetMomentData(lua_State*)+0x1382f10>
-    0x2790137: lea    rcx,[rip+0x77e8f8]        # 2f0ea36 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x146>
-    0x279013e: xor    edx,edx
-    0x2790140: xor    r8d,r8d
-    0x2790143: mov    rdi,rbx
-    0x2790146: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279014b: lea    rdx,[rip+0x77e8e5]        # 2f0ea37 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x147>
-    0x2790152: mov    rdi,rbx
-    0x2790155: mov    esi,ebp
-    0x2790157: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x279015c: mov    rsi,QWORD PTR [rip+0x138334d]        # 3b134b0 <GameCore::Cache::Lua::IGameHistoryManager::lGetAllMomentsData(lua_State*)+0x1383240>
-    0x2790163: lea    rcx,[rip+0x77e8db]        # 2f0ea45 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x155>
-    0x279016a: xor    edx,edx
-    0x279016c: xor    r8d,r8d
-    0x279016f: mov    rdi,rbx
-    0x2790172: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2790177: lea    rdx,[rip+0x77e8c8]        # 2f0ea46 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x156>
-    0x279017e: mov    rdi,rbx
-    0x2790181: mov    esi,ebp
-    0x2790183: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2790188: mov    rsi,QWORD PTR [rip+0x13910b9]        # 3b21248 <GameCore::Cache::Lua::IGameHistoryManager::lHasPrideMoments(lua_State*)+0x1390df8>
-    0x279018f: lea    rcx,[rip+0x77e8c2]        # 2f0ea58 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x168>
-    0x2790196: xor    edx,edx
-    0x2790198: xor    r8d,r8d
-    0x279019b: mov    rdi,rbx
-    0x279019e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27901a3: lea    rdx,[rip+0x77e8af]        # 2f0ea59 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x169>
-    0x27901aa: mov    rdi,rbx
-    0x27901ad: mov    esi,ebp
-    0x27901af: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27901b4: mov    rsi,QWORD PTR [rip+0x137c945]        # 3b0cb00 <GameCore::Cache::Lua::IGameHistoryManager::lWritePrideMomentInfo(lua_State*)+0x137c5d0>
-    0x27901bb: lea    rcx,[rip+0x77e8a7]        # 2f0ea69 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x179>
-    0x27901c2: xor    edx,edx
-    0x27901c4: xor    r8d,r8d
-    0x27901c7: mov    rdi,rbx
-    0x27901ca: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27901cf: lea    rdx,[rip+0x77e894]        # 2f0ea6a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x17a>
-    0x27901d6: mov    rdi,rbx
-    0x27901d9: mov    esi,ebp
-    0x27901db: add    rsp,0x8
-    0x27901df: pop    rbx
-    0x27901e0: pop    rbp
-    0x27901e1: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27900d0);
+// Linux XP2 RVA 0x27900d0
+void IGameHistoryManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetMomentType", lGetMomentType);
+    GameCore::Lua::detail::setMethod(L, t, "GetMomentCount", lGetMomentCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetMomentData", lGetMomentData);
+    GameCore::Lua::detail::setMethod(L, t, "GetAllMomentsData", lGetAllMomentsData);
+    GameCore::Lua::detail::setMethod(L, t, "HasPrideMoments", lHasPrideMoments);
+    GameCore::Lua::detail::setMethod(L, t, "WritePrideMomentInfo", lWritePrideMomentInfo);
 }
 
 // XP2 pending 0x27901f0
@@ -1836,16 +1739,8 @@ xp2::Type<"Lua::Table"> IGameHistoryManager::ExposeMomentData(lua_State * L, con
     xp2::unimplemented(0x27919e0);
 }
 
-// XP2 pending 0x2791fe0
-IGameHistoryManager::IGameHistoryManager() {
-    /* XP2 assembly
-    0x2791fe0: mov    rax,QWORD PTR [rip+0x138e301]        # 3b202e8 <vtable for GameCore::Cache::Lua::IGameHistoryManager+0x69828>
-    0x2791fe7: add    rax,0x10
-    0x2791feb: mov    QWORD PTR [rdi],rax
-    0x2791fee: ret
-    */
-    xp2::unimplemented(0x2791fe0);
-}
+// Linux XP2 RVA 0x2791fe0
+IGameHistoryManager::IGameHistoryManager() = default;
 
 // XP2 pending 0x2792000
 int32_t IGameHistoryManager::lGetMomentType(lua_State * L) {

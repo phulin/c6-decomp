@@ -2,58 +2,20 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27803b0
-void IDefinitions::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27803b0: mov    rsi,QWORD PTR [rip+0x1386b39]        # 3b06ef0 <GameCore::Cache::Lua::IDefinitions::pRegister(lua_State*)+0x1386b30>
-    0x27803b7: xor    edx,edx
-    0x27803b9: jmp    1f68dd0 <Lua::Details::CCallWithErrorHandling(lua_State*, int (*)(lua_State*), void*)@plt>
-    */
-    xp2::unimplemented(0x27803b0);
+// Linux XP2 RVA 0x27803b0
+void IDefinitions::Register(lua_State* L) {
+    GameCore::Lua::detail::registerProtected(L, pRegister);
 }
 
-// XP2 pending 0x27803c0
-int IDefinitions::pRegister(lua_State * L) {
-    /* XP2 assembly
-    0x27803c0: push   rbx
-    0x27803c1: mov    rbx,rdi
-    0x27803c4: xor    esi,esi
-    0x27803c6: xor    edx,edx
-    0x27803c8: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x27803cd: mov    esi,0xffffffff
-    0x27803d2: mov    rdi,rbx
-    0x27803d5: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x27803da: lea    rsi,[rip+0x6be792]        # 2e3eb73 <typeinfo name for std::__1::__function::__maybe_derive_from_binary_function<void (GameCore::Player::Instance const*)>+0x8f53>
-    0x27803e1: mov    rdi,rbx
-    0x27803e4: call   1f21900 <lua_setglobal(lua_State*, char const*)@plt>
-    0x27803e9: mov    rsi,QWORD PTR [rip+0x13989d8]        # 3b18dc8 <GameCore::Cache::Lua::IDefinitions::lGetTypeHash(lua_State*)+0x1398968>
-    0x27803f0: lea    rcx,[rip+0x78c252]        # 2f0c649 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x59>
-    0x27803f7: xor    edx,edx
-    0x27803f9: xor    r8d,r8d
-    0x27803fc: mov    rdi,rbx
-    0x27803ff: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2780404: lea    rdx,[rip+0x78c23f]        # 2f0c64a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x5a>
-    0x278040b: mov    esi,0xfffffffe
-    0x2780410: mov    rdi,rbx
-    0x2780413: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2780418: mov    rsi,QWORD PTR [rip+0x139c609]        # 3b1ca28 <GameCore::Cache::Lua::IDefinitions::lGetTypeName(lua_State*)+0x139c538>
-    0x278041f: lea    rcx,[rip+0x78c230]        # 2f0c656 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x66>
-    0x2780426: xor    edx,edx
-    0x2780428: xor    r8d,r8d
-    0x278042b: mov    rdi,rbx
-    0x278042e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2780433: lea    rdx,[rip+0x78c21d]        # 2f0c657 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDealManager, GameCore::Cache::Diplomacy::Deal::Manager>+0x67>
-    0x278043a: mov    esi,0xfffffffe
-    0x278043f: mov    rdi,rbx
-    0x2780442: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2780447: mov    esi,0x1
-    0x278044c: mov    rdi,rbx
-    0x278044f: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2780454: xor    eax,eax
-    0x2780456: pop    rbx
-    0x2780457: ret
-    */
-    xp2::unimplemented(0x27803c0);
+// Linux XP2 RVA 0x27803c0
+int IDefinitions::pRegister(lua_State* L) {
+    lua_createtable(L, 0, 0);
+    lua_pushvalue(L, -1);
+    lua_setfield(L, GameCore::Lua::detail::globals, "Definitions");
+    GameCore::Lua::detail::setMethod(L, -2, "GetTypeHash", lGetTypeHash);
+    GameCore::Lua::detail::setMethod(L, -2, "GetTypeName", lGetTypeName);
+    lua_settop(L, -2);
+    return 0;
 }
 
 // XP2 pending 0x2780460

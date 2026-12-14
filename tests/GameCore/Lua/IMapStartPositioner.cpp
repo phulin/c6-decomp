@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapStartPositioner.hpp"
 
 // XP2 test 0x2ccca40 IMapStartPositioner::GetInstance
-// XP2 test 0x2ccca50 IMapStartPositioner::RegisterMembers
 // XP2 test 0x2cccb70 IMapStartPositioner::lDivideMapIntoMajorRegions
 // XP2 test 0x2cccbf0 IMapStartPositioner::lDivideMapIntoMinorRegions
 // XP2 test 0x2cccc20 IMapStartPositioner::lMarkMajorRegionUsed

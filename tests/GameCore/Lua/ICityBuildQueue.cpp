@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 
-// XP2 test 0x2ca30c0 ICityBuildQueue::PushMethods
 // XP2 test 0x2ca3410 ICityBuildQueue::lGetTurnsLeft
 // XP2 test 0x2ca3430 ICityBuildQueue::lCanProduce
 // XP2 test 0x2ca3450 ICityBuildQueue::lGetAvailableProductionTypes

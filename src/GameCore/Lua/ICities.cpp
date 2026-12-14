@@ -16,33 +16,13 @@ GameCore::Map::CityContainer * ICities::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2ca0cb0);
 }
 
-// XP2 pending 0x2ca0cd0
-void ICities::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ca0cd0: push   rbx
-    0x2ca0cd1: mov    rbx,rdi
-    0x2ca0cd4: mov    rsi,QWORD PTR [rip+0xe7a185]        # 3b1ae60 <GameCore::Lua::ICities::lIsCityInPlot(lua_State*)+0xe7a120>
-    0x2ca0cdb: lea    rdx,[rip+0x2da3d2]        # 2f7b0b4 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x2e4>
-    0x2ca0ce2: call   1f74e30 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca0ce7: mov    rsi,QWORD PTR [rip+0xe75c32]        # 3b16920 <GameCore::Lua::ICities::lGetCityInPlot(lua_State*)+0xe75b60>
-    0x2ca0cee: lea    rdx,[rip+0x268f4e]        # 2f09c43 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0xf3>
-    0x2ca0cf5: mov    rdi,rbx
-    0x2ca0cf8: call   1f74e30 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca0cfd: mov    rsi,QWORD PTR [rip+0xe80514]        # 3b21218 <GameCore::Lua::ICities::lGetPlotPurchaseCity(lua_State*)+0xe803c8>
-    0x2ca0d04: lea    rdx,[rip+0x268f46]        # 2f09c51 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x101>
-    0x2ca0d0b: mov    rdi,rbx
-    0x2ca0d0e: call   1f74e30 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca0d13: mov    rsi,QWORD PTR [rip+0xe6560e]        # 3b06328 <GameCore::Lua::ICities::lGetPlotWorkingCity(lua_State*)+0xe65448>
-    0x2ca0d1a: lea    rdx,[rip+0x268f44]        # 2f09c65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IBarbarians, GameCore::Cache::Barbarian::Manager>+0x115>
-    0x2ca0d21: mov    rdi,rbx
-    0x2ca0d24: call   1f74e30 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ca0d29: mov    rsi,QWORD PTR [rip+0xe717a8]        # 3b124d8 <GameCore::Lua::ICities::lDestroyCity(lua_State*)+0xe71568>
-    0x2ca0d30: lea    rdx,[rip+0x2da38a]        # 2f7b0c1 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x2f1>
-    0x2ca0d37: mov    rdi,rbx
-    0x2ca0d3a: pop    rbx
-    0x2ca0d3b: jmp    1f74e30 <GameCore::Lua::StaticInstance<GameCore::Lua::ICities, GameCore::Map::CityContainer>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ca0cd0);
+// Linux XP2 RVA 0x2ca0cd0
+void ICities::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lIsCityInPlot, "IsCityInPlot");
+    RegisterMethod(L, lGetCityInPlot, "GetCityInPlot");
+    RegisterMethod(L, lGetPlotPurchaseCity, "GetPlotPurchaseCity");
+    RegisterMethod(L, lGetPlotWorkingCity, "GetPlotWorkingCity");
+    RegisterMethod(L, lDestroyCity, "DestroyCity");
 }
 
 // XP2 pending 0x2ca0d40

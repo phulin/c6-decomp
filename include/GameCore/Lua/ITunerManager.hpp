@@ -11,7 +11,6 @@ public:
     static const char* GetInstanceName() { return "DealManager"; }
     // XP2 declaration 0x2d3ec10
     static GameCore::Tuner::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2d3ec20
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2d3ec40

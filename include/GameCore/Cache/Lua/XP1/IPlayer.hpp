@@ -9,7 +9,6 @@ class IPlayer : public GameCore::Cache::Lua::IPlayer {
 public:
     // XP2 declaration 0x280ec10
     static void Register(lua_State * L);
-    // XP2 declaration 0x280ec80
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x280ed20
@@ -19,7 +18,6 @@ protected:
     // XP2 declaration 0x280eda0
     static int32_t lGetGovernors(lua_State * L);
 public:
-    // XP2 declaration 0x280edd0
     IPlayer();
 };
 

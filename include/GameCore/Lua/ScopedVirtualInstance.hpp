@@ -23,7 +23,9 @@ public:
     }
 
 protected:
-    inline static std::unique_ptr<Derived> ms_pkInitializer;
+    // XP1/XP2 initializers share this slot. Preserve the concrete deleter
+    // without inserting a new virtual destructor ahead of the method slot.
+    inline static std::shared_ptr<Derived> ms_pkInitializer;
     template<class D, bool Virtual, class T>
     friend void detail::pushScopedInstance(lua_State*, T*);
 

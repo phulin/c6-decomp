@@ -1,8 +1,6 @@
 #include "GameCore/Lua/IPlayerManager.hpp"
 
-// XP2 test 0x2cdaaf0 IPlayerManager::Register
 // XP2 test 0x2cdab60 IPlayerManager::GetInstance
-// XP2 test 0x2cdab70 IPlayerManager::RegisterMembers
 // XP2 test 0x2cdade0 IPlayerManager::lIsValid
 // XP2 test 0x2cdae40 IPlayerManager::lIsValidID
 // XP2 test 0x2cdaea0 IPlayerManager::lIsAlive
@@ -26,7 +24,6 @@
 // XP2 test 0x2cdb8f0 IPlayerManager::lGetDefaultProperty
 // XP2 test 0x2cdb990 IPlayerManager::lSetProperty
 // XP2 test 0x2cdba90 IPlayerManager::lSetDefaultProperty
-// XP2 test 0x2cdbae0 IPlayerManager::IPlayerManager
 // XP2 test 0x2cdbb40 IPlayerManager::lGetWasEverAliveCount
 // XP2 test 0x2cdbb50 IPlayerManager::lGetAliveMajorsCount
 // XP2 test 0x2cdbb60 IPlayerManager::lGetWasEverAliveMajorsCount

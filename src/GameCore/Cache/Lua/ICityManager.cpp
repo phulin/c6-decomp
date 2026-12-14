@@ -2,40 +2,10 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x277bc10
-void ICityManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x277bc10: push   r15
-    0x277bc12: push   r14
-    0x277bc14: push   rbx
-    0x277bc15: mov    r14,rdi
-    0x277bc18: mov    r15,QWORD PTR [rip+0x138ecc9]        # 3b0a8e8 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::ms_pkInitializer-0xf8138>
-    0x277bc1f: cmp    QWORD PTR [r15],0x0
-    0x277bc23: jne    277bc6d
-    0x277bc25: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x277bc2a: lea    rdx,[rip+0x78fe3c]        # 2f0ba6d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0x4d>
-    0x277bc31: mov    edi,0x8
-    0x277bc36: mov    ecx,0x26
-    0x277bc3b: mov    r8d,0x33
-    0x277bc41: xor    r9d,r9d
-    0x277bc44: mov    esi,eax
-    0x277bc46: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x277bc4b: mov    rbx,rax
-    0x277bc4e: mov    QWORD PTR [rbx],0x0
-    0x277bc55: mov    rdi,rbx
-    0x277bc58: call   1e68540 <GameCore::Cache::Lua::ICityManager::ICityManager()@plt>
-    0x277bc5d: mov    rdi,QWORD PTR [r15]
-    0x277bc60: mov    QWORD PTR [r15],rbx
-    0x277bc63: test   rdi,rdi
-    0x277bc66: je     277bc6d
-    0x277bc68: call   1e79f60 <operator delete(void*)@plt>
-    0x277bc6d: mov    rdi,r14
-    0x277bc70: pop    rbx
-    0x277bc71: pop    r14
-    0x277bc73: pop    r15
-    0x277bc75: jmp    1efac20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x277bc10);
+// Linux XP2 RVA 0x277bc10
+void ICityManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICityManager>();
+    RegisterMethods(L);
 }
 
 // XP2 pending 0x277bc80
@@ -47,58 +17,19 @@ GameCore::Cache::City::Manager * ICityManager::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x277bc80);
 }
 
-// XP2 pending 0x277bc90
-void ICityManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x277bc90: push   rbx
-    0x277bc91: mov    rbx,rsi
-    0x277bc94: mov    rsi,QWORD PTR [rip+0x13978bd]        # 3b13558 <GameCore::Cache::Lua::ICityManager::lCanStartOperation(lua_State*)+0x13977c8>
-    0x277bc9b: lea    rdx,[rip+0x78fe24]        # 2f0bac6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xa6>
-    0x277bca2: mov    rdi,rbx
-    0x277bca5: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bcaa: mov    rsi,QWORD PTR [rip+0x138d3ef]        # 3b090a0 <GameCore::Cache::Lua::ICityManager::lRequestOperation(lua_State*)+0x138d160>
-    0x277bcb1: lea    rdx,[rip+0x78fe20]        # 2f0bad8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xb8>
-    0x277bcb8: mov    rdi,rbx
-    0x277bcbb: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bcc0: mov    rsi,QWORD PTR [rip+0x13a6201]        # 3b21ec8 <GameCore::Cache::Lua::ICityManager::lGetOperationTargets(lua_State*)+0x13a5ee8>
-    0x277bcc7: lea    rdx,[rip+0x78fe1b]        # 2f0bae9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xc9>
-    0x277bcce: mov    rdi,rbx
-    0x277bcd1: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bcd6: mov    rsi,QWORD PTR [rip+0x1391bb3]        # 3b0d890 <GameCore::Cache::Lua::ICityManager::lCanStartCommand(lua_State*)+0x13917b0>
-    0x277bcdd: lea    rdx,[rip+0x78fe19]        # 2f0bafd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xdd>
-    0x277bce4: mov    rdi,rbx
-    0x277bce7: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bcec: mov    rsi,QWORD PTR [rip+0x13a1d2d]        # 3b1da20 <GameCore::Cache::Lua::ICityManager::lRequestCommand(lua_State*)+0x13a1790>
-    0x277bcf3: lea    rdx,[rip+0x78fe13]        # 2f0bb0d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xed>
-    0x277bcfa: mov    rdi,rbx
-    0x277bcfd: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd02: mov    rsi,QWORD PTR [rip+0x139c9bf]        # 3b186c8 <GameCore::Cache::Lua::ICityManager::lGetCommandTargets(lua_State*)+0x139c398>
-    0x277bd09: lea    rdx,[rip+0x78fe0c]        # 2f0bb1c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0xfc>
-    0x277bd10: mov    rdi,rbx
-    0x277bd13: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd18: mov    rsi,QWORD PTR [rip+0x1394609]        # 3b10328 <GameCore::Cache::Lua::ICityManager::lGetCity(lua_State*)+0x1393ef8>
-    0x277bd1f: lea    rdx,[rip+0x78e46e]        # 2f0a194 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x84>
-    0x277bd26: mov    rdi,rbx
-    0x277bd29: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd2e: mov    rsi,QWORD PTR [rip+0x138e753]        # 3b0a488 <GameCore::Cache::Lua::ICityManager::lGetCityAt(lua_State*)+0x138dfa8>
-    0x277bd35: lea    rdx,[rip+0x78fdf2]        # 2f0bb2e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0x10e>
-    0x277bd3c: mov    rdi,rbx
-    0x277bd3f: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd44: mov    rsi,QWORD PTR [rip+0x138a43d]        # 3b06188 <GameCore::Cache::Lua::ICityManager::lGetDistrictAt(lua_State*)+0x1389c48>
-    0x277bd4b: lea    rdx,[rip+0x78fde6]        # 2f0bb38 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0x118>
-    0x277bd52: mov    rdi,rbx
-    0x277bd55: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd5a: mov    rsi,QWORD PTR [rip+0x138a8a7]        # 3b06608 <GameCore::Cache::Lua::ICityManager::lIsCity(lua_State*)+0x138a068>
-    0x277bd61: lea    rdx,[rip+0x804e37]        # 2f80b9f <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x3df>
-    0x277bd68: mov    rdi,rbx
-    0x277bd6b: call   1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x277bd70: mov    rsi,QWORD PTR [rip+0x13951e1]        # 3b10f58 <GameCore::Cache::Lua::ICityManager::lIsDistrict(lua_State*)+0x1394978>
-    0x277bd77: lea    rdx,[rip+0x78fdc8]        # 2f0bb46 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityGrowth, GameCore::Cache::City::Growth>+0x126>
-    0x277bd7e: mov    rdi,rbx
-    0x277bd81: pop    rbx
-    0x277bd82: jmp    1fb5d20 <GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::ICityManager, GameCore::Cache::City::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x277bc90);
+// Linux XP2 RVA 0x277bc90
+void ICityManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lCanStartOperation, "CanStartOperation");
+    RegisterMethod(L, lRequestOperation, "RequestOperation");
+    RegisterMethod(L, lGetOperationTargets, "GetOperationTargets");
+    RegisterMethod(L, lCanStartCommand, "CanStartCommand");
+    RegisterMethod(L, lRequestCommand, "RequestCommand");
+    RegisterMethod(L, lGetCommandTargets, "GetCommandTargets");
+    RegisterMethod(L, lGetCity, "GetCity");
+    RegisterMethod(L, lGetCityAt, "GetCityAt");
+    RegisterMethod(L, lGetDistrictAt, "GetDistrictAt");
+    RegisterMethod(L, lIsCity, "IsCity");
+    RegisterMethod(L, lIsDistrict, "IsDistrict");
 }
 
 // XP2 pending 0x277bd90
@@ -781,15 +712,7 @@ int32_t ICityManager::lIsDistrict(lua_State * L) {
     xp2::unimplemented(0x277c5e0);
 }
 
-// XP2 pending 0x277c790
-ICityManager::ICityManager() {
-    /* XP2 assembly
-    0x277c790: mov    rax,QWORD PTR [rip+0x13a3319]        # 3b1fab0 <vtable for GameCore::Cache::Lua::ICityManager+0x69630>
-    0x277c797: add    rax,0x10
-    0x277c79b: mov    QWORD PTR [rdi],rax
-    0x277c79e: ret
-    */
-    xp2::unimplemented(0x277c790);
-}
+// Linux XP2 RVA 0x277c790
+ICityManager::ICityManager() = default;
 
 } // namespace GameCore::Cache::Lua

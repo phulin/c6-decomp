@@ -13,14 +13,9 @@ GameCore::WorldBuilder::Manager * IWorldBuilderManager_Inactive::GetInstance(lua
     xp2::unimplemented(0x2d411b0);
 }
 
-// XP2 pending 0x2d411c0
-void IWorldBuilderManager_Inactive::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2d411c0: mov    rsi,QWORD PTR [rip+0xdcaf01]        # 3b0c0c8 <GameCore::Lua::IWorldBuilderManager_Inactive::lIsActive(lua_State*)+0xdc9fc8>
-    0x2d411c7: lea    rdx,[rip+0x239e74]        # 2f7b042 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x272>
-    0x2d411ce: jmp    1e8cdf0 <GameCore::Lua::StaticInstance<GameCore::Lua::IWorldBuilderManager_Inactive, GameCore::WorldBuilder::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2d411c0);
+// Linux XP2 RVA 0x2d411c0
+void IWorldBuilderManager_Inactive::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lIsActive, "IsActive");
 }
 
 // XP2 pending 0x2d42100

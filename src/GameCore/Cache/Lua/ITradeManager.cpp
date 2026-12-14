@@ -2,296 +2,37 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27ab340
-void ITradeManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27ab340: push   r14
-    0x27ab342: push   rbx
-    0x27ab343: push   rax
-    0x27ab344: mov    r14,QWORD PTR [rip+0x1360d6d]        # 3b0c0b8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>::ms_pkInitializer-0xf6a28>
-    0x27ab34b: cmp    QWORD PTR [r14],0x0
-    0x27ab34f: je     27ab359
-    0x27ab351: add    rsp,0x8
-    0x27ab355: pop    rbx
-    0x27ab356: pop    r14
-    0x27ab358: ret
-    0x27ab359: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27ab35e: lea    rdx,[rip+0x767dde]        # 2f13143 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x53>
-    0x27ab365: mov    edi,0x8
-    0x27ab36a: mov    ecx,0x1b
-    0x27ab36f: mov    r8d,0x33
-    0x27ab375: xor    r9d,r9d
-    0x27ab378: mov    esi,eax
-    0x27ab37a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27ab37f: mov    rbx,rax
-    0x27ab382: mov    QWORD PTR [rbx],0x0
-    0x27ab389: mov    rdi,rbx
-    0x27ab38c: call   1f11310 <GameCore::Cache::Lua::ITradeManager::ITradeManager()@plt>
-    0x27ab391: mov    rdi,QWORD PTR [r14]
-    0x27ab394: mov    QWORD PTR [r14],rbx
-    0x27ab397: test   rdi,rdi
-    0x27ab39a: je     27ab351
-    0x27ab39c: add    rsp,0x8
-    0x27ab3a0: pop    rbx
-    0x27ab3a1: pop    r14
-    0x27ab3a3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27ab340);
+// Linux XP2 RVA 0x27ab340
+void ITradeManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ITradeManager>();
 }
 
-// XP2 pending 0x27ab3c0
-void ITradeManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27ab3c0: push   rbp
-    0x27ab3c1: push   rbx
-    0x27ab3c2: push   rax
-    0x27ab3c3: mov    ebp,edx
-    0x27ab3c5: mov    rbx,rsi
-    0x27ab3c8: mov    rsi,QWORD PTR [rip+0x135abf1]        # 3b05fc0 <GameCore::Cache::Lua::ITradeManager::lCanStartRoute(lua_State*)+0x135a7d0>
-    0x27ab3cf: lea    rcx,[rip+0x767dc7]        # 2f1319d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xad>
-    0x27ab3d6: xor    edx,edx
-    0x27ab3d8: xor    r8d,r8d
-    0x27ab3db: mov    rdi,rbx
-    0x27ab3de: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab3e3: lea    rdx,[rip+0x767db4]        # 2f1319e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xae>
-    0x27ab3ea: mov    rdi,rbx
-    0x27ab3ed: mov    esi,ebp
-    0x27ab3ef: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab3f4: mov    rsi,QWORD PTR [rip+0x1376a3d]        # 3b21e38 <GameCore::Cache::Lua::ITradeManager::lCanStartRouteWithResource(lua_State*)+0x1375878>
-    0x27ab3fb: lea    rcx,[rip+0x767daa]        # 2f131ac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xbc>
-    0x27ab402: xor    edx,edx
-    0x27ab404: xor    r8d,r8d
-    0x27ab407: mov    rdi,rbx
-    0x27ab40a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab40f: lea    rdx,[rip+0x767d97]        # 2f131ad <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xbd>
-    0x27ab416: mov    rdi,rbx
-    0x27ab419: mov    esi,ebp
-    0x27ab41b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab420: mov    rsi,QWORD PTR [rip+0x1367581]        # 3b129a8 <GameCore::Cache::Lua::ITradeManager::lIsRouteAllowed(lua_State*)+0x1367108>
-    0x27ab427: lea    rcx,[rip+0x767d99]        # 2f131c7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xd7>
-    0x27ab42e: xor    edx,edx
-    0x27ab430: xor    r8d,r8d
-    0x27ab433: mov    rdi,rbx
-    0x27ab436: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab43b: lea    rdx,[rip+0x767d86]        # 2f131c8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xd8>
-    0x27ab442: mov    rdi,rbx
-    0x27ab445: mov    esi,ebp
-    0x27ab447: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab44c: mov    rsi,QWORD PTR [rip+0x136ca8d]        # 3b17ee0 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldFromPotentialRoute(lua_State*)+0x136b910>
-    0x27ab453: lea    rcx,[rip+0x767d7d]        # 2f131d7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xe7>
-    0x27ab45a: xor    edx,edx
-    0x27ab45c: xor    r8d,r8d
-    0x27ab45f: mov    rdi,rbx
-    0x27ab462: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab467: lea    rdx,[rip+0x767d6a]        # 2f131d8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0xe8>
-    0x27ab46e: mov    rdi,rbx
-    0x27ab471: mov    esi,ebp
-    0x27ab473: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab478: mov    rsi,QWORD PTR [rip+0x135e509]        # 3b09988 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State*)+0x135e038>
-    0x27ab47f: lea    rcx,[rip+0x767d79]        # 2f131ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x10f>
-    0x27ab486: xor    edx,edx
-    0x27ab488: xor    r8d,r8d
-    0x27ab48b: mov    rdi,rbx
-    0x27ab48e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab493: lea    rdx,[rip+0x767d66]        # 2f13200 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x110>
-    0x27ab49a: mov    rdi,rbx
-    0x27ab49d: mov    esi,ebp
-    0x27ab49f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab4a4: mov    rsi,QWORD PTR [rip+0x1365665]        # 3b10b10 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldFromPotentialRoute(lua_State*)+0x1364530>
-    0x27ab4ab: lea    rcx,[rip+0x767d76]        # 2f13228 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x138>
-    0x27ab4b2: xor    edx,edx
-    0x27ab4b4: xor    r8d,r8d
-    0x27ab4b7: mov    rdi,rbx
-    0x27ab4ba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab4bf: lea    rdx,[rip+0x767d63]        # 2f13229 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x139>
-    0x27ab4c6: mov    rdi,rbx
-    0x27ab4c9: mov    esi,ebp
-    0x27ab4cb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab4d0: mov    rsi,QWORD PTR [rip+0x1366a89]        # 3b11f60 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State*)+0x1366510>
-    0x27ab4d7: lea    rcx,[rip+0x767d77]        # 2f13255 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x165>
-    0x27ab4de: xor    edx,edx
-    0x27ab4e0: xor    r8d,r8d
-    0x27ab4e3: mov    rdi,rbx
-    0x27ab4e6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab4eb: lea    rdx,[rip+0x767d64]        # 2f13256 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x166>
-    0x27ab4f2: mov    rdi,rbx
-    0x27ab4f5: mov    esi,ebp
-    0x27ab4f7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab4fc: mov    rsi,QWORD PTR [rip+0x135df15]        # 3b09418 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldFromAttachingResource(lua_State*)+0x135ce28>
-    0x27ab503: lea    rcx,[rip+0x767d79]        # 2f13283 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x193>
-    0x27ab50a: xor    edx,edx
-    0x27ab50c: xor    r8d,r8d
-    0x27ab50f: mov    rdi,rbx
-    0x27ab512: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab517: lea    rdx,[rip+0x767d66]        # 2f13284 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x194>
-    0x27ab51e: mov    rdi,rbx
-    0x27ab521: mov    esi,ebp
-    0x27ab523: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab528: mov    rsi,QWORD PTR [rip+0x1372879]        # 3b1dda8 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State*)+0x1372258>
-    0x27ab52f: lea    rcx,[rip+0x767d78]        # 2f132ae <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x1be>
-    0x27ab536: xor    edx,edx
-    0x27ab538: xor    r8d,r8d
-    0x27ab53b: mov    rdi,rbx
-    0x27ab53e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab543: lea    rdx,[rip+0x767d65]        # 2f132af <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x1bf>
-    0x27ab54a: mov    rdi,rbx
-    0x27ab54d: mov    esi,ebp
-    0x27ab54f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab554: mov    rsi,QWORD PTR [rip+0x13676bd]        # 3b12c18 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldFromAttachingResource(lua_State*)+0x1366618>
-    0x27ab55b: lea    rcx,[rip+0x767d78]        # 2f132da <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x1ea>
-    0x27ab562: xor    edx,edx
-    0x27ab564: xor    r8d,r8d
-    0x27ab567: mov    rdi,rbx
-    0x27ab56a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab56f: lea    rdx,[rip+0x767d65]        # 2f132db <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x1eb>
-    0x27ab576: mov    rdi,rbx
-    0x27ab579: mov    esi,ebp
-    0x27ab57b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab580: mov    rsi,QWORD PTR [rip+0x1367551]        # 3b12ad8 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State*)+0x1366e48>
-    0x27ab587: lea    rcx,[rip+0x767d7c]        # 2f1330a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x21a>
-    0x27ab58e: xor    edx,edx
-    0x27ab590: xor    r8d,r8d
-    0x27ab593: mov    rdi,rbx
-    0x27ab596: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab59b: lea    rdx,[rip+0x767d69]        # 2f1330b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x21b>
-    0x27ab5a2: mov    rdi,rbx
-    0x27ab5a5: mov    esi,ebp
-    0x27ab5a7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab5ac: mov    rsi,QWORD PTR [rip+0x1369d8d]        # 3b15340 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldFromPath(lua_State*)+0x1368d30>
-    0x27ab5b3: lea    rcx,[rip+0x767d81]        # 2f1333b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x24b>
-    0x27ab5ba: xor    edx,edx
-    0x27ab5bc: xor    r8d,r8d
-    0x27ab5bf: mov    rdi,rbx
-    0x27ab5c2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab5c7: lea    rdx,[rip+0x767d6e]        # 2f1333c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x24c>
-    0x27ab5ce: mov    rdi,rbx
-    0x27ab5d1: mov    esi,ebp
-    0x27ab5d3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab5d8: mov    rsi,QWORD PTR [rip+0x1361091]        # 3b0c670 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldsFromPath(lua_State*)+0x13608a0>
-    0x27ab5df: lea    rcx,[rip+0x767d73]        # 2f13359 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x269>
-    0x27ab5e6: xor    edx,edx
-    0x27ab5e8: xor    r8d,r8d
-    0x27ab5eb: mov    rdi,rbx
-    0x27ab5ee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab5f3: lea    rdx,[rip+0x767d60]        # 2f1335a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x26a>
-    0x27ab5fa: mov    rdi,rbx
-    0x27ab5fd: mov    esi,ebp
-    0x27ab5ff: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab604: mov    rsi,QWORD PTR [rip+0x13695ed]        # 3b14bf8 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldFromPath(lua_State*)+0x13685d8>
-    0x27ab60b: lea    rcx,[rip+0x767d66]        # 2f13378 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x288>
-    0x27ab612: xor    edx,edx
-    0x27ab614: xor    r8d,r8d
-    0x27ab617: mov    rdi,rbx
-    0x27ab61a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab61f: lea    rdx,[rip+0x767d53]        # 2f13379 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x289>
-    0x27ab626: mov    rdi,rbx
-    0x27ab629: mov    esi,ebp
-    0x27ab62b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab630: mov    rsi,QWORD PTR [rip+0x1366d39]        # 3b12370 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldsFromPath(lua_State*)+0x13664a0>
-    0x27ab637: lea    rcx,[rip+0x767d5d]        # 2f1339b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2ab>
-    0x27ab63e: xor    edx,edx
-    0x27ab640: xor    r8d,r8d
-    0x27ab643: mov    rdi,rbx
-    0x27ab646: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab64b: lea    rdx,[rip+0x767d4a]        # 2f1339c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2ac>
-    0x27ab652: mov    rdi,rbx
-    0x27ab655: mov    esi,ebp
-    0x27ab657: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab65c: mov    rsi,QWORD PTR [rip+0x136ad05]        # 3b16368 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldFromModifiers(lua_State*)+0x1369d38>
-    0x27ab663: lea    rcx,[rip+0x767d55]        # 2f133bf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2cf>
-    0x27ab66a: xor    edx,edx
-    0x27ab66c: xor    r8d,r8d
-    0x27ab66f: mov    rdi,rbx
-    0x27ab672: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab677: lea    rdx,[rip+0x767d42]        # 2f133c0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2d0>
-    0x27ab67e: mov    rdi,rbx
-    0x27ab681: mov    esi,ebp
-    0x27ab683: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab688: mov    rsi,QWORD PTR [rip+0x136d551]        # 3b18be0 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State*)+0x136cc10>
-    0x27ab68f: lea    rcx,[rip+0x767d4c]        # 2f133e2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2f2>
-    0x27ab696: xor    edx,edx
-    0x27ab698: xor    r8d,r8d
-    0x27ab69b: mov    rdi,rbx
-    0x27ab69e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab6a3: lea    rdx,[rip+0x767d39]        # 2f133e3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x2f3>
-    0x27ab6aa: mov    rdi,rbx
-    0x27ab6ad: mov    esi,ebp
-    0x27ab6af: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab6b4: mov    rsi,QWORD PTR [rip+0x1364105]        # 3b0f7c0 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldFromModifiers(lua_State*)+0x1363180>
-    0x27ab6bb: lea    rcx,[rip+0x767d44]        # 2f13406 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x316>
-    0x27ab6c2: xor    edx,edx
-    0x27ab6c4: xor    r8d,r8d
-    0x27ab6c7: mov    rdi,rbx
-    0x27ab6ca: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab6cf: lea    rdx,[rip+0x767d31]        # 2f13407 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x317>
-    0x27ab6d6: mov    rdi,rbx
-    0x27ab6d9: mov    esi,ebp
-    0x27ab6db: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab6e0: mov    rsi,QWORD PTR [rip+0x136ef79]        # 3b1a660 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State*)+0x136e550>
-    0x27ab6e7: lea    rcx,[rip+0x767d40]        # 2f1342e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x33e>
-    0x27ab6ee: xor    edx,edx
-    0x27ab6f0: xor    r8d,r8d
-    0x27ab6f3: mov    rdi,rbx
-    0x27ab6f6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab6fb: lea    rdx,[rip+0x767d2d]        # 2f1342f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x33f>
-    0x27ab702: mov    rdi,rbx
-    0x27ab705: mov    esi,ebp
-    0x27ab707: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab70c: mov    rsi,QWORD PTR [rip+0x135feb5]        # 3b0b5c8 <GameCore::Cache::Lua::ITradeManager::lCalculateOriginReligiousPressureFromPotentialRoute(lua_State*)+0x135ef78>
-    0x27ab713: lea    rcx,[rip+0x767d3d]        # 2f13457 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x367>
-    0x27ab71a: xor    edx,edx
-    0x27ab71c: xor    r8d,r8d
-    0x27ab71f: mov    rdi,rbx
-    0x27ab722: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab727: lea    rdx,[rip+0x767d2a]        # 2f13458 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x368>
-    0x27ab72e: mov    rdi,rbx
-    0x27ab731: mov    esi,ebp
-    0x27ab733: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab738: mov    rsi,QWORD PTR [rip+0x136f139]        # 3b1a878 <GameCore::Cache::Lua::ITradeManager::lCalculateDestinationReligiousPressureFromPotentialRoute(lua_State*)+0x136e218>
-    0x27ab73f: lea    rcx,[rip+0x767d45]        # 2f1348b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x39b>
-    0x27ab746: xor    edx,edx
-    0x27ab748: xor    r8d,r8d
-    0x27ab74b: mov    rdi,rbx
-    0x27ab74e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab753: lea    rdx,[rip+0x767d32]        # 2f1348c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x39c>
-    0x27ab75a: mov    rdi,rbx
-    0x27ab75d: mov    esi,ebp
-    0x27ab75f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab764: mov    rsi,QWORD PTR [rip+0x13621e5]        # 3b0d950 <GameCore::Cache::Lua::ITradeManager::lCalculateYieldFromOutgoingRoutes(lua_State*)+0x13612e0>
-    0x27ab76b: lea    rcx,[rip+0x767d52]        # 2f134c4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x3d4>
-    0x27ab772: xor    edx,edx
-    0x27ab774: xor    r8d,r8d
-    0x27ab777: mov    rdi,rbx
-    0x27ab77a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab77f: lea    rdx,[rip+0x767d3f]        # 2f134c5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x3d5>
-    0x27ab786: mov    rdi,rbx
-    0x27ab789: mov    esi,ebp
-    0x27ab78b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab790: mov    rsi,QWORD PTR [rip+0x1365f19]        # 3b116b0 <GameCore::Cache::Lua::ITradeManager::lCalculateYieldFromIncomingRoutes(lua_State*)+0x1365030>
-    0x27ab797: lea    rcx,[rip+0x767d48]        # 2f134e6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x3f6>
-    0x27ab79e: xor    edx,edx
-    0x27ab7a0: xor    r8d,r8d
-    0x27ab7a3: mov    rdi,rbx
-    0x27ab7a6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab7ab: lea    rdx,[rip+0x767d35]        # 2f134e7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x3f7>
-    0x27ab7b2: mov    rdi,rbx
-    0x27ab7b5: mov    esi,ebp
-    0x27ab7b7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27ab7bc: mov    rsi,QWORD PTR [rip+0x13639ad]        # 3b0f170 <GameCore::Cache::Lua::ITradeManager::lGetTradeRoutePath(lua_State*)+0x1362f20>
-    0x27ab7c3: lea    rcx,[rip+0x767d3e]        # 2f13508 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x418>
-    0x27ab7ca: xor    edx,edx
-    0x27ab7cc: xor    r8d,r8d
-    0x27ab7cf: mov    rdi,rbx
-    0x27ab7d2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27ab7d7: lea    rdx,[rip+0x767d2b]        # 2f13509 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IQuestsManager, GameCore::Cache::Quests::Manager>+0x419>
-    0x27ab7de: mov    rdi,rbx
-    0x27ab7e1: mov    esi,ebp
-    0x27ab7e3: add    rsp,0x8
-    0x27ab7e7: pop    rbx
-    0x27ab7e8: pop    rbp
-    0x27ab7e9: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27ab3c0);
+// Linux XP2 RVA 0x27ab3c0
+void ITradeManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "CanStartRoute", lCanStartRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CanStartRouteWithResource", lCanStartRouteWithResource);
+    GameCore::Lua::detail::setMethod(L, t, "IsRouteAllowed", lIsRouteAllowed);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldFromPotentialRoute", lCalculateOriginYieldFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldsFromPotentialRoute", lCalculateOriginYieldsFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldFromPotentialRoute", lCalculateDestinationYieldFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldsFromPotentialRoute", lCalculateDestinationYieldsFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldFromAttachingResource", lCalculateOriginYieldFromAttachingResource);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldsFromAttachingResource", lCalculateOriginYieldsFromAttachingResource);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldFromAttachingResource", lCalculateDestinationYieldFromAttachingResource);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldsFromAttachingResource", lCalculateDestinationYieldsFromAttachingResource);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldFromPath", lCalculateOriginYieldFromPath);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldsFromPath", lCalculateOriginYieldsFromPath);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldFromPath", lCalculateDestinationYieldFromPath);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldsFromPath", lCalculateDestinationYieldsFromPath);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldFromModifiers", lCalculateOriginYieldFromModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginYieldsFromModifiers", lCalculateOriginYieldsFromModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldFromModifiers", lCalculateDestinationYieldFromModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationYieldsFromModifiers", lCalculateDestinationYieldsFromModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateOriginReligiousPressureFromPotentialRoute", lCalculateOriginReligiousPressureFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateDestinationReligiousPressureFromPotentialRoute", lCalculateDestinationReligiousPressureFromPotentialRoute);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateYieldFromOutgoingRoutes", lCalculateYieldFromOutgoingRoutes);
+    GameCore::Lua::detail::setMethod(L, t, "CalculateYieldFromIncomingRoutes", lCalculateYieldFromIncomingRoutes);
+    GameCore::Lua::detail::setMethod(L, t, "GetTradeRoutePath", lGetTradeRoutePath);
 }
 
 // XP2 pending 0x27ab7f0
@@ -1265,16 +1006,8 @@ int32_t ITradeManager::lGetTradeRoutePath(lua_State * L) {
     xp2::unimplemented(0x27ac250);
 }
 
-// XP2 pending 0x27ac5a0
-ITradeManager::ITradeManager() {
-    /* XP2 assembly
-    0x27ac5a0: mov    rax,QWORD PTR [rip+0x136e5c9]        # 3b1ab70 <vtable for GameCore::Cache::Lua::ITradeManager+0x63380>
-    0x27ac5a7: add    rax,0x10
-    0x27ac5ab: mov    QWORD PTR [rdi],rax
-    0x27ac5ae: ret
-    */
-    xp2::unimplemented(0x27ac5a0);
-}
+// Linux XP2 RVA 0x27ac5a0
+ITradeManager::ITradeManager() = default;
 
 // XP2 pending 0x27ac5c0
 int32_t ITradeManager::lCanStartRouteWithResource(lua_State * L) {

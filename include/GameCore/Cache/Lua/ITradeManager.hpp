@@ -9,11 +9,9 @@ class ITradeManager : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cach
 public:
     // Linux XP2 RVA 0x278b1e0
     static const char* GetTypeName() { return "CacheTradeManager"; }
-    // XP2 declaration 0x27ab340
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27ab3b0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27ab3c0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27ab7f0
@@ -39,7 +37,6 @@ protected:
     // XP2 declaration 0x27ac250
     static int32_t lGetTradeRoutePath(lua_State * L);
 public:
-    // XP2 declaration 0x27ac5a0
     ITradeManager();
 protected:
     // XP2 declaration 0x27ac5c0

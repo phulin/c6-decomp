@@ -9,13 +9,10 @@ class IPlayerTrade : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache
 public:
     // Linux XP2 RVA 0x279e960
     static const char* GetTypeName() { return "CachePlayerTrade"; }
-    // XP2 declaration 0x27a8f60
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27a8fd0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27a8fe0
     virtual void PushMethods(lua_State * L, int t);
-    // XP2 declaration 0x27a90d0
     IPlayerTrade();
 protected:
     // XP2 declaration 0x27a90f0

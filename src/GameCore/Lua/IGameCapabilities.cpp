@@ -13,14 +13,9 @@ GameCore::Game::Capabilities::Manager * IGameCapabilities::GetInstance(lua_State
     xp2::unimplemented(0x2d3e7e0);
 }
 
-// XP2 pending 0x2d3e7f0
-void IGameCapabilities::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2d3e7f0: mov    rsi,QWORD PTR [rip+0xdd7469]        # 3b15c60 <GameCore::Lua::IGameCapabilities::lHasCapability(lua_State*)+0xdd7450>
-    0x2d3e7f7: lea    rdx,[rip+0x248e76]        # 2f87674 <GameSummaryRepository_CurrentVersion+0x4>
-    0x2d3e7fe: jmp    1e6f2d0 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameCapabilities, GameCore::Game::Capabilities::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2d3e7f0);
+// Linux XP2 RVA 0x2d3e7f0
+void IGameCapabilities::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lHasCapability, "HasCapability");
 }
 
 // XP2 pending 0x2d3e810

@@ -16,9 +16,9 @@ rva	implementation	test	status	limits
 0x2bf1a80	c6::terrain::Discovery::OnPlotVisibilityChanged	tests/c6/terrain/terrain.cpp discovery	implemented	Host dispatches visibility signal. Bound player, unit, feature, river and territory state.
 0x2bf1f60	c6::terrain::Territory::GetName	tests/c6/terrain/terrain.cpp territories	implemented	Resolved terrain classes and localized names.
 0x2cc4af0	c6::terrain::Continent::GetBoundaries	tests/c6/terrain/terrain.cpp continents	implemented	-
-0x2ccde60	c6::terrain::RiverEdits::SetNEOfRiver	tests/c6/terrain/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
-0x2ccdf70	c6::terrain::RiverEdits::SetWOfRiver	tests/c6/terrain/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
-0x2cce080	c6::terrain::RiverEdits::SetNWOfRiver	tests/c6/terrain/terrain.cpp river_membership	implemented	Supplied converted script arguments and live river manager.
+0x2ccde60	c6::terrain::RiverEdits::SetNEOfRiver	tests/c6/terrain/terrain.cpp river_membership, tests/c6/lua_script_map.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
+0x2ccdf70	c6::terrain::RiverEdits::SetWOfRiver	tests/c6/terrain/terrain.cpp river_membership, tests/c6/lua_script_map.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
+0x2cce080	c6::terrain::RiverEdits::SetNWOfRiver	tests/c6/terrain/terrain.cpp river_membership, tests/c6/lua_script_map.cpp exercise	implemented	Lua updates terrain before validating optional membership ID. Host supplies river manager.
 0x2cce650	c6::terrain::FeatureParam::FeatureParam	tests/c6/terrain/terrain.cpp placement	implemented	Single argument.
 0x2cce680	c6::terrain::FeatureParam::FeatureParam	tests/c6/terrain/terrain.cpp placement	implemented	Explicit direction.
 0x2cce690	c6::terrain::FeatureCheckOptions::FeatureCheckOptions	tests/c6/terrain/terrain.cpp shapes	implemented	Default.

@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IUnitManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IUnitManager, GameCore::Cache::Unit::Manager> {
 public:
-    // XP2 declaration 0x27b1210
     static void Register(lua_State * L);
     // XP2 declaration 0x27b1280
     static GameCore::Cache::Unit::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x27b1290
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27b1530
@@ -75,7 +73,6 @@ protected:
     // XP2 declaration 0x27b37b0
     static int32_t lGetUnitTypeBaseLifespan(lua_State * L);
 public:
-    // XP2 declaration 0x27b3a00
     IUnitManager();
     // Linux XP2 RVA 0x27b41b0
     static const char* GetInstanceName() { return "UnitManager"; }

@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IMapPlot : public GameCore::Lua::ScopedInstance<GameCore::Lua::IMapPlot, GameCore::Map::Plot::Instance> {
 public:
-    // XP2 declaration 0x2cc6bf0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cc7bc0

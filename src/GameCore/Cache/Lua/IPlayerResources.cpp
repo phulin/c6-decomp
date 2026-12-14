@@ -2,146 +2,22 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27a6df0
-void IPlayerResources::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27a6df0: push   r14
-    0x27a6df2: push   rbx
-    0x27a6df3: push   rax
-    0x27a6df4: mov    r14,QWORD PTR [rip+0x13788dd]        # 3b1f6d8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerResources, GameCore::Cache::Player::Resources>::ms_pkInitializer-0xe3518>
-    0x27a6dfb: cmp    QWORD PTR [r14],0x0
-    0x27a6dff: je     27a6e09
-    0x27a6e01: add    rsp,0x8
-    0x27a6e05: pop    rbx
-    0x27a6e06: pop    r14
-    0x27a6e08: ret
-    0x27a6e09: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27a6e0e: lea    rdx,[rip+0x76b0e0]        # 2f11ef5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x55>
-    0x27a6e15: mov    edi,0x8
-    0x27a6e1a: mov    ecx,0x1c
-    0x27a6e1f: mov    r8d,0x33
-    0x27a6e25: xor    r9d,r9d
-    0x27a6e28: mov    esi,eax
-    0x27a6e2a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27a6e2f: mov    rbx,rax
-    0x27a6e32: mov    QWORD PTR [rbx],0x0
-    0x27a6e39: mov    rdi,rbx
-    0x27a6e3c: call   1f6fb40 <GameCore::Cache::Lua::IPlayerResources::IPlayerResources()@plt>
-    0x27a6e41: mov    rdi,QWORD PTR [r14]
-    0x27a6e44: mov    QWORD PTR [r14],rbx
-    0x27a6e47: test   rdi,rdi
-    0x27a6e4a: je     27a6e01
-    0x27a6e4c: add    rsp,0x8
-    0x27a6e50: pop    rbx
-    0x27a6e51: pop    r14
-    0x27a6e53: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27a6df0);
+// Linux XP2 RVA 0x27a6df0
+void IPlayerResources::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerResources>();
 }
 
-// XP2 pending 0x27a6e70
-void IPlayerResources::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27a6e70: push   rbp
-    0x27a6e71: push   rbx
-    0x27a6e72: push   rax
-    0x27a6e73: mov    ebp,edx
-    0x27a6e75: mov    rbx,rsi
-    0x27a6e78: mov    rsi,QWORD PTR [rip+0x13665e1]        # 3b0d460 <GameCore::Cache::Lua::IPlayerResources::lGetResourceAmount(lua_State*)+0x1366450>
-    0x27a6e7f: lea    rcx,[rip+0x76b0cc]        # 2f11f52 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xb2>
-    0x27a6e86: xor    edx,edx
-    0x27a6e88: xor    r8d,r8d
-    0x27a6e8b: mov    rdi,rbx
-    0x27a6e8e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6e93: lea    rdx,[rip+0x76b0b9]        # 2f11f53 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xb3>
-    0x27a6e9a: mov    rdi,rbx
-    0x27a6e9d: mov    esi,ebp
-    0x27a6e9f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6ea4: mov    rsi,QWORD PTR [rip+0x137109d]        # 3b17f48 <GameCore::Cache::Lua::IPlayerResources::lHasResource(lua_State*)+0x1370ed8>
-    0x27a6eab: lea    rcx,[rip+0x76b0b3]        # 2f11f65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xc5>
-    0x27a6eb2: xor    edx,edx
-    0x27a6eb4: xor    r8d,r8d
-    0x27a6eb7: mov    rdi,rbx
-    0x27a6eba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6ebf: lea    rdx,[rip+0x76b0a0]        # 2f11f66 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xc6>
-    0x27a6ec6: mov    rdi,rbx
-    0x27a6ec9: mov    esi,ebp
-    0x27a6ecb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6ed0: mov    rsi,QWORD PTR [rip+0x1367321]        # 3b0e1f8 <GameCore::Cache::Lua::IPlayerResources::lGetExportedResourceAmount(lua_State*)+0x1367128>
-    0x27a6ed7: lea    rcx,[rip+0x76b094]        # 2f11f72 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xd2>
-    0x27a6ede: xor    edx,edx
-    0x27a6ee0: xor    r8d,r8d
-    0x27a6ee3: mov    rdi,rbx
-    0x27a6ee6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6eeb: lea    rdx,[rip+0x76b081]        # 2f11f73 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xd3>
-    0x27a6ef2: mov    rdi,rbx
-    0x27a6ef5: mov    esi,ebp
-    0x27a6ef7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6efc: mov    rsi,QWORD PTR [rip+0x136cd4d]        # 3b13c50 <GameCore::Cache::Lua::IPlayerResources::lHasExportedResource(lua_State*)+0x136cb20>
-    0x27a6f03: lea    rcx,[rip+0x76b083]        # 2f11f8d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xed>
-    0x27a6f0a: xor    edx,edx
-    0x27a6f0c: xor    r8d,r8d
-    0x27a6f0f: mov    rdi,rbx
-    0x27a6f12: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6f17: lea    rdx,[rip+0x76b070]        # 2f11f8e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0xee>
-    0x27a6f1e: mov    rdi,rbx
-    0x27a6f21: mov    esi,ebp
-    0x27a6f23: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6f28: mov    rsi,QWORD PTR [rip+0x1368a11]        # 3b0f940 <GameCore::Cache::Lua::IPlayerResources::lGetResourceAllocationCities(lua_State*)+0x13687b0>
-    0x27a6f2f: lea    rcx,[rip+0x76b06c]        # 2f11fa2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x102>
-    0x27a6f36: xor    edx,edx
-    0x27a6f38: xor    r8d,r8d
-    0x27a6f3b: mov    rdi,rbx
-    0x27a6f3e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6f43: lea    rdx,[rip+0x76b059]        # 2f11fa3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x103>
-    0x27a6f4a: mov    rdi,rbx
-    0x27a6f4d: mov    esi,ebp
-    0x27a6f4f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6f54: mov    rsi,QWORD PTR [rip+0x136c885]        # 3b137e0 <GameCore::Cache::Lua::IPlayerResources::lGetCityResourceAllocations(lua_State*)+0x136c510>
-    0x27a6f5b: lea    rcx,[rip+0x76b05d]        # 2f11fbf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x11f>
-    0x27a6f62: xor    edx,edx
-    0x27a6f64: xor    r8d,r8d
-    0x27a6f67: mov    rdi,rbx
-    0x27a6f6a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6f6f: lea    rdx,[rip+0x76b04a]        # 2f11fc0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x120>
-    0x27a6f76: mov    rdi,rbx
-    0x27a6f79: mov    esi,ebp
-    0x27a6f7b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6f80: mov    rsi,QWORD PTR [rip+0x136f849]        # 3b167d0 <GameCore::Cache::Lua::IPlayerResources::lIsResourceVisible(lua_State*)+0x136f0a0>
-    0x27a6f87: lea    rcx,[rip+0x76b04d]        # 2f11fdb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x13b>
-    0x27a6f8e: xor    edx,edx
-    0x27a6f90: xor    r8d,r8d
-    0x27a6f93: mov    rdi,rbx
-    0x27a6f96: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6f9b: lea    rdx,[rip+0x76b03a]        # 2f11fdc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x13c>
-    0x27a6fa2: mov    rdi,rbx
-    0x27a6fa5: mov    esi,ebp
-    0x27a6fa7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6fac: mov    rsi,QWORD PTR [rip+0x13714b5]        # 3b18468 <GameCore::Cache::Lua::IPlayerResources::lIsResourceExtractableAt(lua_State*)+0x1371068>
-    0x27a6fb3: lea    rcx,[rip+0x76b034]        # 2f11fee <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x14e>
-    0x27a6fba: xor    edx,edx
-    0x27a6fbc: xor    r8d,r8d
-    0x27a6fbf: mov    rdi,rbx
-    0x27a6fc2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6fc7: lea    rdx,[rip+0x76b021]        # 2f11fef <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x14f>
-    0x27a6fce: mov    rdi,rbx
-    0x27a6fd1: mov    esi,ebp
-    0x27a6fd3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27a6fd8: mov    rsi,QWORD PTR [rip+0x1369c91]        # 3b10c70 <GameCore::Cache::Lua::IPlayerResources::lGetResourcesExtractedByCity(lua_State*)+0x1369820>
-    0x27a6fdf: lea    rcx,[rip+0x76b021]        # 2f12007 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x167>
-    0x27a6fe6: xor    edx,edx
-    0x27a6fe8: xor    r8d,r8d
-    0x27a6feb: mov    rdi,rbx
-    0x27a6fee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27a6ff3: lea    rdx,[rip+0x76b00e]        # 2f12008 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerReligion, GameCore::Cache::Player::Religion>+0x168>
-    0x27a6ffa: mov    rdi,rbx
-    0x27a6ffd: mov    esi,ebp
-    0x27a6fff: add    rsp,0x8
-    0x27a7003: pop    rbx
-    0x27a7004: pop    rbp
-    0x27a7005: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27a6e70);
+// Linux XP2 RVA 0x27a6e70
+void IPlayerResources::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceAmount", lGetResourceAmount);
+    GameCore::Lua::detail::setMethod(L, t, "HasResource", lHasResource);
+    GameCore::Lua::detail::setMethod(L, t, "GetExportedResourceAmount", lGetExportedResourceAmount);
+    GameCore::Lua::detail::setMethod(L, t, "HasExportedResource", lHasExportedResource);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceAllocationCities", lGetResourceAllocationCities);
+    GameCore::Lua::detail::setMethod(L, t, "GetCityResourceAllocations", lGetCityResourceAllocations);
+    GameCore::Lua::detail::setMethod(L, t, "IsResourceVisible", lIsResourceVisible);
+    GameCore::Lua::detail::setMethod(L, t, "IsResourceExtractableAt", lIsResourceExtractableAt);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourcesExtractedByCity", lGetResourcesExtractedByCity);
 }
 
 // XP2 pending 0x27a7010
@@ -686,16 +562,8 @@ int32_t IPlayerResources::lGetResourcesExtractedByCity(lua_State * L) {
     xp2::unimplemented(0x27a7450);
 }
 
-// XP2 pending 0x27a7710
-IPlayerResources::IPlayerResources() {
-    /* XP2 assembly
-    0x27a7710: mov    rax,QWORD PTR [rip+0x1368961]        # 3b10078 <vtable for GameCore::Cache::Lua::IPlayerResources+0x58ce8>
-    0x27a7717: add    rax,0x10
-    0x27a771b: mov    QWORD PTR [rdi],rax
-    0x27a771e: ret
-    */
-    xp2::unimplemented(0x27a7710);
-}
+// Linux XP2 RVA 0x27a7710
+IPlayerResources::IPlayerResources() = default;
 
 // XP2 pending 0x27a7730
 int32_t IPlayerResources::lIsResourceVisible(lua_State * L) {

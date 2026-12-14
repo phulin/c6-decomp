@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapFeatureManager.hpp"
 
 // XP2 test 0x2cc5fd0 IMapFeatureManager::GetInstance
-// XP2 test 0x2cc5fe0 IMapFeatureManager::RegisterMembers
 // XP2 test 0x2cc6170 IMapFeatureManager::lIsVolcano
 // XP2 test 0x2cc61d0 IMapFeatureManager::lGetNumVolcanoes
 // XP2 test 0x2cc6200 IMapFeatureManager::lGetNumNaturalWonderVolcanoes

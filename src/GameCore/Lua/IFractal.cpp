@@ -2,66 +2,17 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb1cd0
-void IFractal::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cb1cd0: mov    rsi,QWORD PTR [rip+0xe6dd31]        # 3b1fa08 <GameCore::Lua::IFractal::pRegister(lua_State*)+0xe6dd28>
-    0x2cb1cd7: xor    edx,edx
-    0x2cb1cd9: jmp    1f68dd0 <Lua::Details::CCallWithErrorHandling(lua_State*, int (*)(lua_State*), void*)@plt>
-    */
-    xp2::unimplemented(0x2cb1cd0);
+// Linux XP2 RVA 0x2cb1cd0
+void IFractal::Register(lua_State* L) {
+    GameCore::Lua::detail::registerProtected(L, pRegister);
 }
 
-// XP2 pending 0x2cb1ce0
-int IFractal::pRegister(lua_State * L) {
-    /* XP2 assembly
-    0x2cb1ce0: push   rbx
-    0x2cb1ce1: mov    rbx,rdi
-    0x2cb1ce4: lea    rsi,[rip+0x2cd089]        # 2f7ed74 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x54>
-    0x2cb1ceb: call   1e5aea0 <lua_getglobal(lua_State*, char const*)@plt>
-    0x2cb1cf0: mov    esi,0xffffffff
-    0x2cb1cf5: mov    rdi,rbx
-    0x2cb1cf8: call   1f263c0 <lua_isnil(lua_State*, int)@plt>
-    0x2cb1cfd: test   eax,eax
-    0x2cb1cff: je     2cb1d39
-    0x2cb1d01: mov    esi,0x1
-    0x2cb1d06: mov    rdi,rbx
-    0x2cb1d09: call   1f9f1e0 <lua_pop(lua_State*, int)@plt>
-    0x2cb1d0e: xor    esi,esi
-    0x2cb1d10: mov    edx,0x3
-    0x2cb1d15: mov    rdi,rbx
-    0x2cb1d18: call   1e658d0 <lua_createtable(lua_State*, int, int)@plt>
-    0x2cb1d1d: mov    esi,0xffffffff
-    0x2cb1d22: mov    rdi,rbx
-    0x2cb1d25: call   1e46800 <lua_pushvalue(lua_State*, int)@plt>
-    0x2cb1d2a: lea    rsi,[rip+0x2cd043]        # 2f7ed74 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x54>
-    0x2cb1d31: mov    rdi,rbx
-    0x2cb1d34: call   1f21900 <lua_setglobal(lua_State*, char const*)@plt>
-    0x2cb1d39: mov    rsi,QWORD PTR [rip+0xe59068]        # 3b0ada8 <GameCore::Lua::IFractal::lCreate(lua_State*)+0xe59008>
-    0x2cb1d40: lea    rcx,[rip+0x2cd035]        # 2f7ed7c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x5c>
-    0x2cb1d47: xor    edx,edx
-    0x2cb1d49: xor    r8d,r8d
-    0x2cb1d4c: mov    rdi,rbx
-    0x2cb1d4f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb1d54: lea    rdx,[rip+0x2cd022]        # 2f7ed7d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x5d>
-    0x2cb1d5b: mov    esi,0xfffffffe
-    0x2cb1d60: mov    rdi,rbx
-    0x2cb1d63: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1d68: mov    rsi,QWORD PTR [rip+0xe5d009]        # 3b0ed78 <GameCore::Lua::IFractal::lCreateRifts(lua_State*)+0xe5ced8>
-    0x2cb1d6f: lea    rcx,[rip+0x2cd00e]        # 2f7ed84 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x64>
-    0x2cb1d76: xor    edx,edx
-    0x2cb1d78: xor    r8d,r8d
-    0x2cb1d7b: mov    rdi,rbx
-    0x2cb1d7e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cb1d83: lea    rdx,[rip+0x2ccffb]        # 2f7ed85 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x65>
-    0x2cb1d8a: mov    esi,0xfffffffe
-    0x2cb1d8f: mov    rdi,rbx
-    0x2cb1d92: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cb1d97: xor    eax,eax
-    0x2cb1d99: pop    rbx
-    0x2cb1d9a: ret
-    */
-    xp2::unimplemented(0x2cb1ce0);
+// Linux XP2 RVA 0x2cb1ce0
+int IFractal::pRegister(lua_State* L) {
+    GameCore::Lua::detail::pushGlobalTable(L, "Fractal", 3);
+    GameCore::Lua::detail::setMethod(L, -2, "Create", lCreate);
+    GameCore::Lua::detail::setMethod(L, -2, "CreateRifts", lCreateRifts);
+    return 0;
 }
 
 // XP2 pending 0x2cb1da0

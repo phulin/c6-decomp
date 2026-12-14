@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnitGreatPerson.hpp"
 
-// XP2 test 0x2ce4660 IUnitGreatPerson::PushMethods
 // XP2 test 0x2ce4720 IUnitGreatPerson::lGetIndividualHash
 // XP2 test 0x2ce47a0 IUnitGreatPerson::lGetIndividual
 // XP2 test 0x2ce47b0 IUnitGreatPerson::lGetClass

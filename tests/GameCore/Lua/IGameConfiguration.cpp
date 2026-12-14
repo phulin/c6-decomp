@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IGameConfiguration.hpp"
 
 // XP2 test 0x2cb7530 IGameConfiguration::GetInstance
-// XP2 test 0x2cb7540 IGameConfiguration::RegisterMembers
 // XP2 test 0x2cb7610 IGameConfiguration::lGetValue
 // XP2 test 0x2cb76b0 IGameConfiguration::lGetStartTurn
 // XP2 test 0x2cb76e0 IGameConfiguration::lGetStartYear

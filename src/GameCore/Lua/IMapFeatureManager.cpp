@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMapFeatureManager.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 
 namespace GameCore::Lua {
 
@@ -13,85 +14,26 @@ GameCore::Map::Feature::Manager * IMapFeatureManager::GetInstance(lua_State *, i
     xp2::unimplemented(0x2cc5fd0);
 }
 
-// XP2 pending 0x2cc5fe0
-void IMapFeatureManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cc5fe0: push   rbx
-    0x2cc5fe1: mov    rbx,rdi
-    0x2cc5fe4: mov    rsi,QWORD PTR [rip+0xe5416d]        # 3b1a158 <GameCore::Lua::IMapFeatureManager::lIsVolcano(lua_State*)+0xe53fe8>
-    0x2cc5feb: lea    rdx,[rip+0x2ba97c]        # 2f8096e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1ae>
-    0x2cc5ff2: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc5ff7: mov    rsi,QWORD PTR [rip+0xe49d52]        # 3b0fd50 <GameCore::Lua::IMapFeatureManager::lGetNumVolcanoes(lua_State*)+0xe49b80>
-    0x2cc5ffe: lea    rdx,[rip+0x2ba973]        # 2f80978 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1b8>
-    0x2cc6005: mov    rdi,rbx
-    0x2cc6008: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc600d: mov    rsi,QWORD PTR [rip+0xe5b94c]        # 3b21960 <GameCore::Lua::IMapFeatureManager::lGetNumNaturalWonderVolcanoes(lua_State*)+0xe5b760>
-    0x2cc6014: lea    rdx,[rip+0x2ba96d]        # 2f80988 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1c8>
-    0x2cc601b: mov    rdi,rbx
-    0x2cc601e: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6023: mov    rsi,QWORD PTR [rip+0xe4f7a6]        # 3b157d0 <GameCore::Lua::IMapFeatureManager::lGetNumActiveVolcanoes(lua_State*)+0xe4f5a0>
-    0x2cc602a: lea    rdx,[rip+0x2ba974]        # 2f809a5 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1e5>
-    0x2cc6031: mov    rdi,rbx
-    0x2cc6034: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6039: mov    rsi,QWORD PTR [rip+0xe41880]        # 3b078c0 <GameCore::Lua::IMapFeatureManager::lGetVolcanoTypeAtIndex(lua_State*)+0xe41660>
-    0x2cc6040: lea    rdx,[rip+0x2ba974]        # 2f809bb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x1fb>
-    0x2cc6047: mov    rdi,rbx
-    0x2cc604a: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc604f: mov    rsi,QWORD PTR [rip+0xe455d2]        # 3b0b628 <GameCore::Lua::IMapFeatureManager::lGetVolcanoType(lua_State*)+0xe45388>
-    0x2cc6056: lea    rdx,[rip+0x2ba974]        # 2f809d1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x211>
-    0x2cc605d: mov    rdi,rbx
-    0x2cc6060: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6065: mov    rsi,QWORD PTR [rip+0xe42fac]        # 3b09018 <GameCore::Lua::IMapFeatureManager::lGetVolcanoName(lua_State*)+0xe42d28>
-    0x2cc606c: lea    rdx,[rip+0x2ba96d]        # 2f809e0 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x220>
-    0x2cc6073: mov    rdi,rbx
-    0x2cc6076: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc607b: mov    rsi,QWORD PTR [rip+0xe4a206]        # 3b10288 <GameCore::Lua::IMapFeatureManager::lGetVolcanoNameByType(lua_State*)+0xe49f08>
-    0x2cc6082: lea    rdx,[rip+0x2ba966]        # 2f809ef <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x22f>
-    0x2cc6089: mov    rdi,rbx
-    0x2cc608c: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6091: mov    rsi,QWORD PTR [rip+0xe46050]        # 3b0c0e8 <GameCore::Lua::IMapFeatureManager::lGetPercentVolcanoesActive(lua_State*)+0xe45cd8>
-    0x2cc6098: lea    rdx,[rip+0x2ba965]        # 2f80a04 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x244>
-    0x2cc609f: mov    rdi,rbx
-    0x2cc60a2: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc60a7: mov    rsi,QWORD PTR [rip+0xe575e2]        # 3b1d690 <GameCore::Lua::IMapFeatureManager::lGetNumEruptions(lua_State*)+0xe57250>
-    0x2cc60ae: lea    rdx,[rip+0x2ba969]        # 2f80a1e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x25e>
-    0x2cc60b5: mov    rdi,rbx
-    0x2cc60b8: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc60bd: mov    rsi,QWORD PTR [rip+0xe4151c]        # 3b075e0 <GameCore::Lua::IMapFeatureManager::lGetTotalVolcanoes(lua_State*)+0xe41170>
-    0x2cc60c4: lea    rdx,[rip+0x2ba963]        # 2f80a2e <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x26e>
-    0x2cc60cb: mov    rdi,rbx
-    0x2cc60ce: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc60d3: mov    rsi,QWORD PTR [rip+0xe432fe]        # 3b093d8 <GameCore::Lua::IMapFeatureManager::lGetNumNormalVolcanoes(lua_State*)+0xe42f38>
-    0x2cc60da: lea    rdx,[rip+0x2ba95f]        # 2f80a40 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x280>
-    0x2cc60e1: mov    rdi,rbx
-    0x2cc60e4: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc60e9: mov    rsi,QWORD PTR [rip+0xe56f08]        # 3b1cff8 <GameCore::Lua::IMapFeatureManager::lGetNamedVolcanoes(lua_State*)+0xe56b18>
-    0x2cc60f0: lea    rdx,[rip+0x2ba95f]        # 2f80a56 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x296>
-    0x2cc60f7: mov    rdi,rbx
-    0x2cc60fa: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc60ff: mov    rsi,QWORD PTR [rip+0xe42eea]        # 3b08ff0 <GameCore::Lua::IMapFeatureManager::lCanSufferEruption(lua_State*)+0xe42860>
-    0x2cc6106: lea    rdx,[rip+0x2ba95b]        # 2f80a68 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x2a8>
-    0x2cc610d: mov    rdi,rbx
-    0x2cc6110: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6115: mov    rsi,QWORD PTR [rip+0xe4b844]        # 3b11960 <GameCore::Lua::IMapFeatureManager::lIsActiveVolcano(lua_State*)+0xe4b170>
-    0x2cc611c: lea    rdx,[rip+0x2ba957]        # 2f80a7a <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x2ba>
-    0x2cc6123: mov    rdi,rbx
-    0x2cc6126: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc612b: mov    rsi,QWORD PTR [rip+0xe4f5d6]        # 3b15708 <GameCore::Lua::IMapFeatureManager::lIsVolcanoErupting(lua_State*)+0xe4eeb8>
-    0x2cc6132: lea    rdx,[rip+0x2ba951]        # 2f80a8a <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x2ca>
-    0x2cc6139: mov    rdi,rbx
-    0x2cc613c: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6141: mov    rsi,QWORD PTR [rip+0xe58398]        # 3b1e4e0 <GameCore::Lua::IMapFeatureManager::lIsAffectedByEruption(lua_State*)+0xe57c00>
-    0x2cc6148: lea    rdx,[rip+0x2ba94d]        # 2f80a9c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x2dc>
-    0x2cc614f: mov    rdi,rbx
-    0x2cc6152: call   1ea8f20 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapFeatureManager, GameCore::Map::Feature::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cc6157: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2cc615c: mov    rdi,rax
-    0x2cc615f: mov    rsi,rbx
-    0x2cc6162: pop    rbx
-    0x2cc6163: jmp    1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    */
-    xp2::unimplemented(0x2cc5fe0);
+// Linux XP2 RVA 0x2cc5fe0
+void IMapFeatureManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lIsVolcano, "IsVolcano");
+    RegisterMethod(L, lGetNumVolcanoes, "GetNumVolcanoes");
+    RegisterMethod(L, lGetNumNaturalWonderVolcanoes, "GetNumNaturalWonderVolcanoes");
+    RegisterMethod(L, lGetNumActiveVolcanoes, "GetNumActiveVolcanoes");
+    RegisterMethod(L, lGetVolcanoTypeAtIndex, "GetVolcanoTypeAtIndex");
+    RegisterMethod(L, lGetVolcanoType, "GetVolcanoType");
+    RegisterMethod(L, lGetVolcanoName, "GetVolcanoName");
+    RegisterMethod(L, lGetVolcanoNameByType, "GetVolcanoNameByType");
+    RegisterMethod(L, lGetPercentVolcanoesActive, "GetPercentVolcanoesActive");
+    RegisterMethod(L, lGetNumEruptions, "GetNumEruptions");
+    RegisterMethod(L, lGetTotalVolcanoes, "GetTotalVolcanoes");
+    RegisterMethod(L, lGetNumNormalVolcanoes, "GetNumNormalVolcanoes");
+    RegisterMethod(L, lGetNamedVolcanoes, "GetNamedVolcanoes");
+    RegisterMethod(L, lCanSufferEruption, "CanSufferEruption");
+    RegisterMethod(L, lIsActiveVolcano, "IsActiveVolcano");
+    RegisterMethod(L, lIsVolcanoErupting, "IsVolcanoErupting");
+    RegisterMethod(L, lIsAffectedByEruption, "IsAffectedByEruption");
+    GameCore::Scripting::Manager::IsGameCoreState(L);
 }
 
 // XP2 pending 0x2cc6170

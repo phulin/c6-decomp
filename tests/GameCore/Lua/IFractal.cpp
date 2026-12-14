@@ -1,7 +1,5 @@
 #include "GameCore/Lua/IFractal.hpp"
 
-// XP2 test 0x2cb1cd0 IFractal::Register
-// XP2 test 0x2cb1ce0 IFractal::pRegister
 // XP2 test 0x2cb1da0 IFractal::lCreate
 // XP2 test 0x2cb1ea0 IFractal::lCreateRifts
 // XP2 test 0x2cb1f90 IFractal::lBuildRidges

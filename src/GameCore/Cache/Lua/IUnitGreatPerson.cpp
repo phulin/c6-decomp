@@ -2,156 +2,23 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x27b0a40
-void IUnitGreatPerson::Register(lua_State * L) {
-    /* XP2 assembly
-    0x27b0a40: push   r14
-    0x27b0a42: push   rbx
-    0x27b0a43: push   rax
-    0x27b0a44: mov    r14,QWORD PTR [rip+0x1365ca5]        # 3b166f0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IUnitGreatPerson, GameCore::Cache::Unit::GreatPerson>::ms_pkInitializer-0xec650>
-    0x27b0a4b: cmp    QWORD PTR [r14],0x0
-    0x27b0a4f: je     27b0a59
-    0x27b0a51: add    rsp,0x8
-    0x27b0a55: pop    rbx
-    0x27b0a56: pop    r14
-    0x27b0a58: ret
-    0x27b0a59: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27b0a5e: lea    rdx,[rip+0x763541]        # 2f13fa6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0x56>
-    0x27b0a65: mov    edi,0x8
-    0x27b0a6a: mov    ecx,0x1b
-    0x27b0a6f: mov    r8d,0x33
-    0x27b0a75: xor    r9d,r9d
-    0x27b0a78: mov    esi,eax
-    0x27b0a7a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27b0a7f: mov    rbx,rax
-    0x27b0a82: mov    QWORD PTR [rbx],0x0
-    0x27b0a89: mov    rdi,rbx
-    0x27b0a8c: call   1f078a0 <GameCore::Cache::Lua::IUnitGreatPerson::IUnitGreatPerson()@plt>
-    0x27b0a91: mov    rdi,QWORD PTR [r14]
-    0x27b0a94: mov    QWORD PTR [r14],rbx
-    0x27b0a97: test   rdi,rdi
-    0x27b0a9a: je     27b0a51
-    0x27b0a9c: add    rsp,0x8
-    0x27b0aa0: pop    rbx
-    0x27b0aa1: pop    r14
-    0x27b0aa3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x27b0a40);
+// Linux XP2 RVA 0x27b0a40
+void IUnitGreatPerson::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IUnitGreatPerson>();
 }
 
-// XP2 pending 0x27b0ac0
-void IUnitGreatPerson::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27b0ac0: push   rbp
-    0x27b0ac1: push   rbx
-    0x27b0ac2: push   rax
-    0x27b0ac3: mov    ebp,edx
-    0x27b0ac5: mov    rbx,rsi
-    0x27b0ac8: mov    rsi,QWORD PTR [rip+0x1365c11]        # 3b166e0 <GameCore::Cache::Lua::IUnitGreatPerson::lIsGreatPerson(lua_State*)+0x1365760>
-    0x27b0acf: lea    rcx,[rip+0x76352d]        # 2f14003 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xb3>
-    0x27b0ad6: xor    edx,edx
-    0x27b0ad8: xor    r8d,r8d
-    0x27b0adb: mov    rdi,rbx
-    0x27b0ade: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0ae3: lea    rdx,[rip+0x76351a]        # 2f14004 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xb4>
-    0x27b0aea: mov    rdi,rbx
-    0x27b0aed: mov    esi,ebp
-    0x27b0aef: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0af4: mov    rsi,QWORD PTR [rip+0x136a5e5]        # 3b1b0e0 <GameCore::Cache::Lua::IUnitGreatPerson::lGetIndividual(lua_State*)+0x136a150>
-    0x27b0afb: lea    rcx,[rip+0x763510]        # 2f14012 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xc2>
-    0x27b0b02: xor    edx,edx
-    0x27b0b04: xor    r8d,r8d
-    0x27b0b07: mov    rdi,rbx
-    0x27b0b0a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0b0f: lea    rdx,[rip+0x7634fd]        # 2f14013 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xc3>
-    0x27b0b16: mov    rdi,rbx
-    0x27b0b19: mov    esi,ebp
-    0x27b0b1b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0b20: mov    rsi,QWORD PTR [rip+0x135b619]        # 3b0c140 <GameCore::Cache::Lua::IUnitGreatPerson::lGetClass(lua_State*)+0x135b1a0>
-    0x27b0b27: lea    rcx,[rip+0x7634f3]        # 2f14021 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xd1>
-    0x27b0b2e: xor    edx,edx
-    0x27b0b30: xor    r8d,r8d
-    0x27b0b33: mov    rdi,rbx
-    0x27b0b36: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0b3b: lea    rdx,[rip+0x7634e0]        # 2f14022 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xd2>
-    0x27b0b42: mov    rdi,rbx
-    0x27b0b45: mov    esi,ebp
-    0x27b0b47: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0b4c: mov    rsi,QWORD PTR [rip+0x135d965]        # 3b0e4b8 <GameCore::Cache::Lua::IUnitGreatPerson::lGetActionCharges(lua_State*)+0x135d508>
-    0x27b0b53: lea    rcx,[rip+0x762d34]        # 2f1388e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x2de>
-    0x27b0b5a: xor    edx,edx
-    0x27b0b5c: xor    r8d,r8d
-    0x27b0b5f: mov    rdi,rbx
-    0x27b0b62: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0b67: lea    rdx,[rip+0x762d21]        # 2f1388f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ITradeManager, GameCore::Cache::Trade::Manager>+0x2df>
-    0x27b0b6e: mov    rdi,rbx
-    0x27b0b71: mov    esi,ebp
-    0x27b0b73: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0b78: mov    rsi,QWORD PTR [rip+0x136c8f9]        # 3b1d478 <GameCore::Cache::Lua::IUnitGreatPerson::lHasPassiveEffect(lua_State*)+0x136c4b8>
-    0x27b0b7f: lea    rcx,[rip+0x7634a5]        # 2f1402b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xdb>
-    0x27b0b86: xor    edx,edx
-    0x27b0b88: xor    r8d,r8d
-    0x27b0b8b: mov    rdi,rbx
-    0x27b0b8e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0b93: lea    rdx,[rip+0x763492]        # 2f1402c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xdc>
-    0x27b0b9a: mov    rdi,rbx
-    0x27b0b9d: mov    esi,ebp
-    0x27b0b9f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0ba4: mov    rsi,QWORD PTR [rip+0x135e925]        # 3b0f4d0 <GameCore::Cache::Lua::IUnitGreatPerson::lGetPassiveNameText(lua_State*)+0x135e840>
-    0x27b0bab: lea    rcx,[rip+0x76348b]        # 2f1403d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xed>
-    0x27b0bb2: xor    edx,edx
-    0x27b0bb4: xor    r8d,r8d
-    0x27b0bb7: mov    rdi,rbx
-    0x27b0bba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0bbf: lea    rdx,[rip+0x763478]        # 2f1403e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0xee>
-    0x27b0bc6: mov    rdi,rbx
-    0x27b0bc9: mov    esi,ebp
-    0x27b0bcb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0bd0: mov    rsi,QWORD PTR [rip+0x135b199]        # 3b0bd70 <GameCore::Cache::Lua::IUnitGreatPerson::lGetPassiveEffectText(lua_State*)+0x135b080>
-    0x27b0bd7: lea    rcx,[rip+0x763473]        # 2f14051 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0x101>
-    0x27b0bde: xor    edx,edx
-    0x27b0be0: xor    r8d,r8d
-    0x27b0be3: mov    rdi,rbx
-    0x27b0be6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0beb: lea    rdx,[rip+0x763460]        # 2f14052 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitExperience, GameCore::Cache::Unit::Experience>+0x102>
-    0x27b0bf2: mov    rdi,rbx
-    0x27b0bf5: mov    esi,ebp
-    0x27b0bf7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0bfc: mov    rsi,QWORD PTR [rip+0x1361e4d]        # 3b12a50 <GameCore::Cache::Lua::IUnitGreatPerson::lGetActivationHighlightPlots(lua_State*)+0x1361d00>
-    0x27b0c03: lea    rcx,[rip+0x7630ab]        # 2f13cb5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xb5>
-    0x27b0c0a: xor    edx,edx
-    0x27b0c0c: xor    r8d,r8d
-    0x27b0c0f: mov    rdi,rbx
-    0x27b0c12: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0c17: lea    rdx,[rip+0x763098]        # 2f13cb6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xb6>
-    0x27b0c1e: mov    rdi,rbx
-    0x27b0c21: mov    esi,ebp
-    0x27b0c23: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0c28: mov    rsi,QWORD PTR [rip+0x1360911]        # 3b11540 <GameCore::Cache::Lua::IUnitGreatPerson::lGetAreaHighlightPlots(lua_State*)+0x1360700>
-    0x27b0c2f: lea    rcx,[rip+0x76309c]        # 2f13cd2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xd2>
-    0x27b0c36: xor    edx,edx
-    0x27b0c38: xor    r8d,r8d
-    0x27b0c3b: mov    rdi,rbx
-    0x27b0c3e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0c43: lea    rdx,[rip+0x763089]        # 2f13cd3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xd3>
-    0x27b0c4a: mov    rdi,rbx
-    0x27b0c4d: mov    esi,ebp
-    0x27b0c4f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27b0c54: mov    rsi,QWORD PTR [rip+0x13567f5]        # 3b07450 <GameCore::Cache::Lua::IUnitGreatPerson::lGetUnit(lua_State*)+0x1356520>
-    0x27b0c5b: lea    rcx,[rip+0x76304a]        # 2f13cac <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xac>
-    0x27b0c62: xor    edx,edx
-    0x27b0c64: xor    r8d,r8d
-    0x27b0c67: mov    rdi,rbx
-    0x27b0c6a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27b0c6f: lea    rdx,[rip+0x763037]        # 2f13cad <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitAbility, GameCore::Cache::Unit::Ability>+0xad>
-    0x27b0c76: mov    rdi,rbx
-    0x27b0c79: mov    esi,ebp
-    0x27b0c7b: add    rsp,0x8
-    0x27b0c7f: pop    rbx
-    0x27b0c80: pop    rbp
-    0x27b0c81: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27b0ac0);
+// Linux XP2 RVA 0x27b0ac0
+void IUnitGreatPerson::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsGreatPerson", lIsGreatPerson);
+    GameCore::Lua::detail::setMethod(L, t, "GetIndividual", lGetIndividual);
+    GameCore::Lua::detail::setMethod(L, t, "GetClass", lGetClass);
+    GameCore::Lua::detail::setMethod(L, t, "GetActionCharges", lGetActionCharges);
+    GameCore::Lua::detail::setMethod(L, t, "HasPassiveEffect", lHasPassiveEffect);
+    GameCore::Lua::detail::setMethod(L, t, "GetPassiveNameText", lGetPassiveNameText);
+    GameCore::Lua::detail::setMethod(L, t, "GetPassiveEffectText", lGetPassiveEffectText);
+    GameCore::Lua::detail::setMethod(L, t, "GetActivationHighlightPlots", lGetActivationHighlightPlots);
+    GameCore::Lua::detail::setMethod(L, t, "GetAreaHighlightPlots", lGetAreaHighlightPlots);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnit", lGetUnit);
 }
 
 // XP2 pending 0x27b0c90
@@ -390,16 +257,8 @@ int32_t IUnitGreatPerson::lGetUnit(lua_State * L) {
     xp2::unimplemented(0x27b0f30);
 }
 
-// XP2 pending 0x27b0f60
-IUnitGreatPerson::IUnitGreatPerson() {
-    /* XP2 assembly
-    0x27b0f60: mov    rax,QWORD PTR [rip+0x1355c09]        # 3b06b70 <vtable for GameCore::Cache::Lua::IUnitGreatPerson+0x4f150>
-    0x27b0f67: add    rax,0x10
-    0x27b0f6b: mov    QWORD PTR [rdi],rax
-    0x27b0f6e: ret
-    */
-    xp2::unimplemented(0x27b0f60);
-}
+// Linux XP2 RVA 0x27b0f60
+IUnitGreatPerson::IUnitGreatPerson() = default;
 
 // XP2 pending 0x27b0f80
 int32_t IUnitGreatPerson::lIsGreatPerson(lua_State * L) {

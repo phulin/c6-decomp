@@ -2,118 +2,18 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ce3fc0
-void IUnitExperience::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2ce3fc0: push   rbp
-    0x2ce3fc1: push   rbx
-    0x2ce3fc2: push   rax
-    0x2ce3fc3: mov    ebp,esi
-    0x2ce3fc5: mov    rbx,rdi
-    0x2ce3fc8: mov    rsi,QWORD PTR [rip+0xe36049]        # 3b1a018 <GameCore::Lua::IUnitExperience::lGetExperiencePoints(lua_State*)+0xe35d88>
-    0x2ce3fcf: lea    rcx,[rip+0x22fe8e]        # 2f13e64 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xb4>
-    0x2ce3fd6: xor    edx,edx
-    0x2ce3fd8: xor    r8d,r8d
-    0x2ce3fdb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce3fe0: lea    rdx,[rip+0x22fe7e]        # 2f13e65 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xb5>
-    0x2ce3fe7: mov    rdi,rbx
-    0x2ce3fea: mov    esi,ebp
-    0x2ce3fec: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce3ff1: mov    rsi,QWORD PTR [rip+0xe29540]        # 3b0d538 <GameCore::Lua::IUnitExperience::lGetExperienceForNextLevel(lua_State*)+0xe29298>
-    0x2ce3ff8: lea    rcx,[rip+0x22fe7a]        # 2f13e79 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xc9>
-    0x2ce3fff: xor    edx,edx
-    0x2ce4001: xor    r8d,r8d
-    0x2ce4004: mov    rdi,rbx
-    0x2ce4007: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce400c: lea    rdx,[rip+0x22fe67]        # 2f13e7a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xca>
-    0x2ce4013: mov    rdi,rbx
-    0x2ce4016: mov    esi,ebp
-    0x2ce4018: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce401d: mov    rsi,QWORD PTR [rip+0xe27544]        # 3b0b568 <GameCore::Lua::IUnitExperience::lChangeExperience(lua_State*)+0xe272b8>
-    0x2ce4024: lea    rcx,[rip+0x29ebc3]        # 2f82bee <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x2ee>
-    0x2ce402b: xor    edx,edx
-    0x2ce402d: xor    r8d,r8d
-    0x2ce4030: mov    rdi,rbx
-    0x2ce4033: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce4038: lea    rdx,[rip+0x29ebb0]        # 2f82bef <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x2ef>
-    0x2ce403f: mov    rdi,rbx
-    0x2ce4042: mov    esi,ebp
-    0x2ce4044: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce4049: mov    rsi,QWORD PTR [rip+0xe2ddc8]        # 3b11e18 <GameCore::Lua::IUnitExperience::lSetExperienceLocked(lua_State*)+0xe2db58>
-    0x2ce4050: lea    rcx,[rip+0x29eba9]        # 2f82c00 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x300>
-    0x2ce4057: xor    edx,edx
-    0x2ce4059: xor    r8d,r8d
-    0x2ce405c: mov    rdi,rbx
-    0x2ce405f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce4064: lea    rdx,[rip+0x29eb96]        # 2f82c01 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x301>
-    0x2ce406b: mov    rdi,rbx
-    0x2ce406e: mov    esi,ebp
-    0x2ce4070: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce4075: mov    rsi,QWORD PTR [rip+0xe26a14]        # 3b0aa90 <GameCore::Lua::IUnitExperience::lHasPromotion(lua_State*)+0xe267c0>
-    0x2ce407c: lea    rcx,[rip+0x22b68f]        # 2f0f712 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x122>
-    0x2ce4083: xor    edx,edx
-    0x2ce4085: xor    r8d,r8d
-    0x2ce4088: mov    rdi,rbx
-    0x2ce408b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce4090: lea    rdx,[rip+0x22b67c]        # 2f0f713 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x123>
-    0x2ce4097: mov    rdi,rbx
-    0x2ce409a: mov    esi,ebp
-    0x2ce409c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce40a1: mov    rsi,QWORD PTR [rip+0xe32c10]        # 3b16cb8 <GameCore::Lua::IUnitExperience::lSetPromotion(lua_State*)+0xe329d8>
-    0x2ce40a8: lea    rcx,[rip+0x29eb66]        # 2f82c15 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x315>
-    0x2ce40af: xor    edx,edx
-    0x2ce40b1: xor    r8d,r8d
-    0x2ce40b4: mov    rdi,rbx
-    0x2ce40b7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce40bc: lea    rdx,[rip+0x29eb53]        # 2f82c16 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x316>
-    0x2ce40c3: mov    rdi,rbx
-    0x2ce40c6: mov    esi,ebp
-    0x2ce40c8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce40cd: mov    rsi,QWORD PTR [rip+0xe2a0c4]        # 3b0e198 <GameCore::Lua::IUnitExperience::lChangeStoredPromotions(lua_State*)+0xe29ea8>
-    0x2ce40d4: lea    rcx,[rip+0x29eb48]        # 2f82c23 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x323>
-    0x2ce40db: xor    edx,edx
-    0x2ce40dd: xor    r8d,r8d
-    0x2ce40e0: mov    rdi,rbx
-    0x2ce40e3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce40e8: lea    rdx,[rip+0x29eb35]        # 2f82c24 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x324>
-    0x2ce40ef: mov    rdi,rbx
-    0x2ce40f2: mov    esi,ebp
-    0x2ce40f4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce40f9: mov    rsi,QWORD PTR [rip+0xe385c8]        # 3b1c6c8 <GameCore::Lua::IUnitExperience::lCanPromote(lua_State*)+0xe383c8>
-    0x2ce4100: lea    rcx,[rip+0x22d187]        # 2f1128e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xfe>
-    0x2ce4107: xor    edx,edx
-    0x2ce4109: xor    r8d,r8d
-    0x2ce410c: mov    rdi,rbx
-    0x2ce410f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce4114: lea    rdx,[rip+0x22d174]        # 2f1128f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerDistricts, GameCore::Cache::Player::Districts>+0xff>
-    0x2ce411b: mov    rdi,rbx
-    0x2ce411e: mov    esi,ebp
-    0x2ce4120: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce4125: mov    rsi,QWORD PTR [rip+0xe3c46c]        # 3b20598 <GameCore::Lua::IUnitExperience::lGetVeteranName(lua_State*)+0xe3c408>
-    0x2ce412c: lea    rcx,[rip+0x22fd7a]        # 2f13ead <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xfd>
-    0x2ce4133: xor    edx,edx
-    0x2ce4135: xor    r8d,r8d
-    0x2ce4138: mov    rdi,rbx
-    0x2ce413b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce4140: lea    rdx,[rip+0x22fd67]        # 2f13eae <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IUnitArchaeology, GameCore::Cache::Unit::Archaeology>+0xfe>
-    0x2ce4147: mov    rdi,rbx
-    0x2ce414a: mov    esi,ebp
-    0x2ce414c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ce4151: mov    rsi,QWORD PTR [rip+0xe2f280]        # 3b133d8 <GameCore::Lua::IUnitExperience::lSetVeteranName(lua_State*)+0xe2f208>
-    0x2ce4158: lea    rcx,[rip+0x29eadc]        # 2f82c3b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x33b>
-    0x2ce415f: xor    edx,edx
-    0x2ce4161: xor    r8d,r8d
-    0x2ce4164: mov    rdi,rbx
-    0x2ce4167: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ce416c: lea    rdx,[rip+0x29eac9]        # 2f82c3c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerTrade, GameCore::Player::Trade>+0x33c>
-    0x2ce4173: mov    rdi,rbx
-    0x2ce4176: mov    esi,ebp
-    0x2ce4178: add    rsp,0x8
-    0x2ce417c: pop    rbx
-    0x2ce417d: pop    rbp
-    0x2ce417e: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2ce3fc0);
+// Linux XP2 RVA 0x2ce3fc0
+void IUnitExperience::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetExperiencePoints", lGetExperiencePoints);
+    GameCore::Lua::detail::setMethod(L, t, "GetExperienceForNextLevel", lGetExperienceForNextLevel);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeExperience", lChangeExperience);
+    GameCore::Lua::detail::setMethod(L, t, "SetExperienceLocked", lSetExperienceLocked);
+    GameCore::Lua::detail::setMethod(L, t, "HasPromotion", lHasPromotion);
+    GameCore::Lua::detail::setMethod(L, t, "SetPromotion", lSetPromotion);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeStoredPromotions", lChangeStoredPromotions);
+    GameCore::Lua::detail::setMethod(L, t, "CanPromote", lCanPromote);
+    GameCore::Lua::detail::setMethod(L, t, "GetVeteranName", lGetVeteranName);
+    GameCore::Lua::detail::setMethod(L, t, "SetVeteranName", lSetVeteranName);
 }
 
 // XP2 pending 0x2ce4190

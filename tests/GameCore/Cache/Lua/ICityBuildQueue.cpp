@@ -1,7 +1,5 @@
 #include "GameCore/Cache/Lua/ICityBuildQueue.hpp"
 
-// XP2 test 0x2773eb0 ICityBuildQueue::Register
-// XP2 test 0x2773f30 ICityBuildQueue::PushMethods
 // XP2 test 0x2774360 ICityBuildQueue::lGetCity
 // XP2 test 0x2774390 ICityBuildQueue::lGetProductionYield
 // XP2 test 0x27743c0 ICityBuildQueue::lGetPreviousProductionTypeHash
@@ -26,4 +24,3 @@
 // XP2 test 0x2774f20 ICityBuildQueue::lGetCurrentProductionTypeModifier
 // XP2 test 0x2774f50 ICityBuildQueue::lGetSize
 // XP2 test 0x2774f80 ICityBuildQueue::lGetAt
-// XP2 test 0x27753a0 ICityBuildQueue::ICityBuildQueue

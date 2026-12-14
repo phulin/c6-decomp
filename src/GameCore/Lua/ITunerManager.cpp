@@ -11,14 +11,9 @@ GameCore::Tuner::Manager * ITunerManager::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2d3ec10);
 }
 
-// XP2 pending 0x2d3ec20
-void ITunerManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2d3ec20: mov    rsi,QWORD PTR [rip+0xdd2659]        # 3b11280 <GameCore::Lua::ITunerManager::lRequestUpdate(lua_State*)+0xdd2640>
-    0x2d3ec27: lea    rdx,[rip+0x248a78]        # 2f876a6 <GameSummaryRepository_CurrentVersion+0x36>
-    0x2d3ec2e: jmp    1e3c570 <GameCore::Lua::StaticInstance<GameCore::Lua::ITunerManager, GameCore::Tuner::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2d3ec20);
+// Linux XP2 RVA 0x2d3ec20
+void ITunerManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lRequestUpdate, "RequestUpdate");
 }
 
 // XP2 pending 0x2d3ec40

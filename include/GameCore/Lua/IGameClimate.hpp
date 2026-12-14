@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IGameClimate : public GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager> {
 public:
-    // XP2 declaration 0x2cb5610
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb5a70

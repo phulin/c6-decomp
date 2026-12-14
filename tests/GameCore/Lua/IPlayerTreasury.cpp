@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IPlayerTreasury.hpp"
 
-// XP2 test 0x2cddb50 IPlayerTreasury::PushMethods
 // XP2 test 0x2cddd20 IPlayerTreasury::lChangeGoldBalanceByPercentage
 // XP2 test 0x2cddda0 IPlayerTreasury::lGetGoldYield
 // XP2 test 0x2cdddb0 IPlayerTreasury::lGetGoldBalance

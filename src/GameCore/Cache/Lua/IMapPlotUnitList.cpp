@@ -2,76 +2,15 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2799f50
-void IMapPlotUnitList::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2799f50: push   r14
-    0x2799f52: push   rbx
-    0x2799f53: push   rax
-    0x2799f54: mov    r14,QWORD PTR [rip+0x137ec75]        # 3b18bd0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IMapPlotUnitList, GameCore::Map::ComponentIDFixedVector>::ms_pkInitializer-0xe9ff0>
-    0x2799f5b: cmp    QWORD PTR [r14],0x0
-    0x2799f5f: je     2799f69
-    0x2799f61: add    rsp,0x8
-    0x2799f65: pop    rbx
-    0x2799f66: pop    r14
-    0x2799f68: ret
-    0x2799f69: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2799f6e: lea    rdx,[rip+0x775f3c]        # 2f0feb1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>+0x51>
-    0x2799f75: mov    edi,0x8
-    0x2799f7a: mov    ecx,0x1f
-    0x2799f7f: mov    r8d,0x33
-    0x2799f85: xor    r9d,r9d
-    0x2799f88: mov    esi,eax
-    0x2799f8a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2799f8f: mov    rbx,rax
-    0x2799f92: mov    QWORD PTR [rbx],0x0
-    0x2799f99: mov    rdi,rbx
-    0x2799f9c: call   1eded30 <GameCore::Cache::Lua::IMapPlotUnitList::IMapPlotUnitList()@plt>
-    0x2799fa1: mov    rdi,QWORD PTR [r14]
-    0x2799fa4: mov    QWORD PTR [r14],rbx
-    0x2799fa7: test   rdi,rdi
-    0x2799faa: je     2799f61
-    0x2799fac: add    rsp,0x8
-    0x2799fb0: pop    rbx
-    0x2799fb1: pop    r14
-    0x2799fb3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2799f50);
+// Linux XP2 RVA 0x2799f50
+void IMapPlotUnitList::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IMapPlotUnitList>();
 }
 
-// XP2 pending 0x2799fd0
-void IMapPlotUnitList::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2799fd0: push   rbp
-    0x2799fd1: push   rbx
-    0x2799fd2: push   rax
-    0x2799fd3: mov    ebp,edx
-    0x2799fd5: mov    rbx,rsi
-    0x2799fd8: mov    rsi,QWORD PTR [rip+0x1387c69]        # 3b21c48 <GameCore::Cache::Lua::IMapPlotUnitList::lUnits(lua_State*)+0x1387c08>
-    0x2799fdf: lea    rcx,[rip+0x775f28]        # 2f0ff0e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IMapCityPlots, GameCore::Cache::Map::CityPlots>+0xae>
-    0x2799fe6: xor    edx,edx
-    0x2799fe8: xor    r8d,r8d
-    0x2799feb: mov    rdi,rbx
-    0x2799fee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2799ff3: lea    rdx,[rip+0x76a7ac]        # 2f047a6 <typeinfo name for GameCore::Message::Slot<GameCore::AI::BehaviorTree::BehaviorTree, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Control::ControlPriority, int, bool, unsigned int>(GameCore::AI::BehaviorTree::BehaviorTree*, Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> > (GameCore::AI::BehaviorTree::BehaviorTree::*)(GameCore::AI::Control::ControlPriority, int, bool, unsigned int))::{lambda(GameCore::AI::Control::ControlPriority, int, bool, unsigned int)#1}+0x266>
-    0x2799ffa: mov    rdi,rbx
-    0x2799ffd: mov    esi,ebp
-    0x2799fff: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x279a004: mov    rsi,QWORD PTR [rip+0x137b89d]        # 3b158a8 <GameCore::Cache::Lua::IMapPlotUnitList::lGetCount(lua_State*)+0x137b818>
-    0x279a00b: lea    rcx,[rip+0x771261]        # 2f0b273 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb3>
-    0x279a012: xor    edx,edx
-    0x279a014: xor    r8d,r8d
-    0x279a017: mov    rdi,rbx
-    0x279a01a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279a01f: lea    rdx,[rip+0x77124e]        # 2f0b274 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb4>
-    0x279a026: mov    rdi,rbx
-    0x279a029: mov    esi,ebp
-    0x279a02b: add    rsp,0x8
-    0x279a02f: pop    rbx
-    0x279a030: pop    rbp
-    0x279a031: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2799fd0);
+// Linux XP2 RVA 0x2799fd0
+void IMapPlotUnitList::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "Units", lUnits);
+    GameCore::Lua::detail::setMethod(L, t, "GetCount", lGetCount);
 }
 
 // XP2 pending 0x279a040
@@ -231,15 +170,7 @@ int32_t IMapPlotUnitList::lUnitsAux(lua_State * L) {
     xp2::unimplemented(0x279a0c0);
 }
 
-// XP2 pending 0x279a230
-IMapPlotUnitList::IMapPlotUnitList() {
-    /* XP2 assembly
-    0x279a230: mov    rax,QWORD PTR [rip+0x137f611]        # 3b19848 <vtable for GameCore::Cache::Lua::IMapPlotUnitList+0x629f8>
-    0x279a237: add    rax,0x10
-    0x279a23b: mov    QWORD PTR [rdi],rax
-    0x279a23e: ret
-    */
-    xp2::unimplemented(0x279a230);
-}
+// Linux XP2 RVA 0x279a230
+IMapPlotUnitList::IMapPlotUnitList() = default;
 
 } // namespace GameCore::Cache::Lua

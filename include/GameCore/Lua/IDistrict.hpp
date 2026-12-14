@@ -9,7 +9,6 @@ class IDistrict : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDistrict,
 public:
     // Linux XP2 RVA 0x2ca3d00
     static const char* GetTypeName() { return "District"; }
-    // XP2 declaration 0x2caba10
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2cabd40

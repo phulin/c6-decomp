@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapTerritory.hpp"
 
-// XP2 test 0x2ccef90 IMapTerritory::PushMethods
 // XP2 test 0x2ccf220 IMapTerritory::lIsNone
 // XP2 test 0x2ccf250 IMapTerritory::lGetID
 // XP2 test 0x2ccf280 IMapTerritory::lGetTerrainClass

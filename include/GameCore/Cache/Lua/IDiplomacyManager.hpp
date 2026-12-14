@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IDiplomacyManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager> {
 public:
-    // XP2 declaration 0x2780890
     static void Register(lua_State * L);
     // XP2 declaration 0x2780900
     static GameCore::Cache::Diplomacy::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2780910
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2780a60
@@ -45,7 +43,6 @@ protected:
     // XP2 declaration 0x27813b0
     static int32_t lIsSessionIDOpen(lua_State * L);
 public:
-    // XP2 declaration 0x2781400
     IDiplomacyManager();
     // Linux XP2 RVA 0x2781580
     static const char* GetInstanceName() { return "DiplomacyManager"; }

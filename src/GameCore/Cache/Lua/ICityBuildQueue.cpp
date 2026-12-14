@@ -2,296 +2,37 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2773eb0
-void ICityBuildQueue::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2773eb0: push   r14
-    0x2773eb2: push   rbx
-    0x2773eb3: push   rax
-    0x2773eb4: mov    r14,QWORD PTR [rip+0x13ab3ed]        # 3b1f2a8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityBuildQueue, GameCore::Cache::City::BuildQueue>::ms_pkInitializer-0xe36d8>
-    0x2773ebb: cmp    QWORD PTR [r14],0x0
-    0x2773ebf: je     2773ec9
-    0x2773ec1: add    rsp,0x8
-    0x2773ec5: pop    rbx
-    0x2773ec6: pop    r14
-    0x2773ec8: ret
-    0x2773ec9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2773ece: lea    rdx,[rip+0x796262]        # 2f0a137 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x27>
-    0x2773ed5: mov    edi,0x8
-    0x2773eda: mov    ecx,0x1b
-    0x2773edf: mov    r8d,0x33
-    0x2773ee5: xor    r9d,r9d
-    0x2773ee8: mov    esi,eax
-    0x2773eea: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2773eef: mov    rbx,rax
-    0x2773ef2: mov    QWORD PTR [rbx],0x0
-    0x2773ef9: mov    rdi,rbx
-    0x2773efc: call   1f66750 <GameCore::Cache::Lua::ICityBuildQueue::ICityBuildQueue()@plt>
-    0x2773f01: mov    rdi,QWORD PTR [r14]
-    0x2773f04: mov    QWORD PTR [r14],rbx
-    0x2773f07: test   rdi,rdi
-    0x2773f0a: je     2773ec1
-    0x2773f0c: add    rsp,0x8
-    0x2773f10: pop    rbx
-    0x2773f11: pop    r14
-    0x2773f13: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2773eb0);
+// Linux XP2 RVA 0x2773eb0
+void ICityBuildQueue::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<ICityBuildQueue>();
 }
 
-// XP2 pending 0x2773f30
-void ICityBuildQueue::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2773f30: push   rbp
-    0x2773f31: push   rbx
-    0x2773f32: push   rax
-    0x2773f33: mov    ebp,edx
-    0x2773f35: mov    rbx,rsi
-    0x2773f38: mov    rsi,QWORD PTR [rip+0x1393ca9]        # 3b07be8 <GameCore::Cache::Lua::ICityBuildQueue::lGetCity(lua_State*)+0x1393888>
-    0x2773f3f: lea    rcx,[rip+0x79624d]        # 2f0a193 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x83>
-    0x2773f46: xor    edx,edx
-    0x2773f48: xor    r8d,r8d
-    0x2773f4b: mov    rdi,rbx
-    0x2773f4e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2773f53: lea    rdx,[rip+0x79623a]        # 2f0a194 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x84>
-    0x2773f5a: mov    rdi,rbx
-    0x2773f5d: mov    esi,ebp
-    0x2773f5f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2773f64: mov    rsi,QWORD PTR [rip+0x139c59d]        # 3b10508 <GameCore::Cache::Lua::ICityBuildQueue::lGetProductionYield(lua_State*)+0x139c178>
-    0x2773f6b: lea    rcx,[rip+0x79622a]        # 2f0a19c <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x8c>
-    0x2773f72: xor    edx,edx
-    0x2773f74: xor    r8d,r8d
-    0x2773f77: mov    rdi,rbx
-    0x2773f7a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2773f7f: lea    rdx,[rip+0x796217]        # 2f0a19d <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x8d>
-    0x2773f86: mov    rdi,rbx
-    0x2773f89: mov    esi,ebp
-    0x2773f8b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2773f90: mov    rsi,QWORD PTR [rip+0x13acb79]        # 3b20b10 <GameCore::Cache::Lua::ICityBuildQueue::lGetPreviousProductionTypeHash(lua_State*)+0x13ac750>
-    0x2773f97: lea    rcx,[rip+0x796212]        # 2f0a1b0 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xa0>
-    0x2773f9e: xor    edx,edx
-    0x2773fa0: xor    r8d,r8d
-    0x2773fa3: mov    rdi,rbx
-    0x2773fa6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2773fab: lea    rdx,[rip+0x7961ff]        # 2f0a1b1 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xa1>
-    0x2773fb2: mov    rdi,rbx
-    0x2773fb5: mov    esi,ebp
-    0x2773fb7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2773fbc: mov    rsi,QWORD PTR [rip+0x13953e5]        # 3b093a8 <GameCore::Cache::Lua::ICityBuildQueue::lGetCurrentProductionTypeHash(lua_State*)+0x1394fb8>
-    0x2773fc3: lea    rcx,[rip+0x796205]        # 2f0a1cf <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xbf>
-    0x2773fca: xor    edx,edx
-    0x2773fcc: xor    r8d,r8d
-    0x2773fcf: mov    rdi,rbx
-    0x2773fd2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2773fd7: lea    rdx,[rip+0x7961f2]        # 2f0a1d0 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xc0>
-    0x2773fde: mov    rdi,rbx
-    0x2773fe1: mov    esi,ebp
-    0x2773fe3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2773fe8: mov    rsi,QWORD PTR [rip+0x1392591]        # 3b06580 <GameCore::Cache::Lua::ICityBuildQueue::lCanProduce(lua_State*)+0x1392160>
-    0x2773fef: lea    rcx,[rip+0x7961f7]        # 2f0a1ed <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xdd>
-    0x2773ff6: xor    edx,edx
-    0x2773ff8: xor    r8d,r8d
-    0x2773ffb: mov    rdi,rbx
-    0x2773ffe: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774003: lea    rdx,[rip+0x7961e4]        # 2f0a1ee <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xde>
-    0x277400a: mov    rdi,rbx
-    0x277400d: mov    esi,ebp
-    0x277400f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774014: mov    rsi,QWORD PTR [rip+0x139b625]        # 3b0f640 <GameCore::Cache::Lua::ICityBuildQueue::lGetTurnsLeft(lua_State*)+0x139ad70>
-    0x277401b: lea    rcx,[rip+0x7961d7]        # 2f0a1f9 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xe9>
-    0x2774022: xor    edx,edx
-    0x2774024: xor    r8d,r8d
-    0x2774027: mov    rdi,rbx
-    0x277402a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277402f: lea    rdx,[rip+0x7961c4]        # 2f0a1fa <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xea>
-    0x2774036: mov    rdi,rbx
-    0x2774039: mov    esi,ebp
-    0x277403b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774040: mov    rsi,QWORD PTR [rip+0x13a8ff1]        # 3b1d038 <GameCore::Cache::Lua::ICityBuildQueue::lHasProductionProgress(lua_State*)+0x13a86a8>
-    0x2774047: lea    rcx,[rip+0x7961b9]        # 2f0a207 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xf7>
-    0x277404e: xor    edx,edx
-    0x2774050: xor    r8d,r8d
-    0x2774053: mov    rdi,rbx
-    0x2774056: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277405b: lea    rdx,[rip+0x7961a6]        # 2f0a208 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0xf8>
-    0x2774062: mov    rdi,rbx
-    0x2774065: mov    esi,ebp
-    0x2774067: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277406c: mov    rsi,QWORD PTR [rip+0x13994fd]        # 3b0d570 <GameCore::Cache::Lua::ICityBuildQueue::lHasBeenPlaced(lua_State*)+0x1398b80>
-    0x2774073: lea    rcx,[rip+0x7961a4]        # 2f0a21e <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x10e>
-    0x277407a: xor    edx,edx
-    0x277407c: xor    r8d,r8d
-    0x277407f: mov    rdi,rbx
-    0x2774082: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774087: lea    rdx,[rip+0x796191]        # 2f0a21f <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x10f>
-    0x277408e: mov    rdi,rbx
-    0x2774091: mov    esi,ebp
-    0x2774093: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774098: mov    rsi,QWORD PTR [rip+0x139c261]        # 3b10300 <GameCore::Cache::Lua::ICityBuildQueue::lGetConstructionsAtLocation(lua_State*)+0x139b8b0>
-    0x277409f: lea    rcx,[rip+0x796187]        # 2f0a22d <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x11d>
-    0x27740a6: xor    edx,edx
-    0x27740a8: xor    r8d,r8d
-    0x27740ab: mov    rdi,rbx
-    0x27740ae: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27740b3: lea    rdx,[rip+0x796174]        # 2f0a22e <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x11e>
-    0x27740ba: mov    rdi,rbx
-    0x27740bd: mov    esi,ebp
-    0x27740bf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27740c4: mov    rsi,QWORD PTR [rip+0x13a1d9d]        # 3b15e68 <GameCore::Cache::Lua::ICityBuildQueue::lGetConstructionPlot(lua_State*)+0x13a1328>
-    0x27740cb: lea    rcx,[rip+0x796177]        # 2f0a249 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x139>
-    0x27740d2: xor    edx,edx
-    0x27740d4: xor    r8d,r8d
-    0x27740d7: mov    rdi,rbx
-    0x27740da: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27740df: lea    rdx,[rip+0x796164]        # 2f0a24a <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x13a>
-    0x27740e6: mov    rdi,rbx
-    0x27740e9: mov    esi,ebp
-    0x27740eb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27740f0: mov    rsi,QWORD PTR [rip+0x139f4b1]        # 3b135a8 <GameCore::Cache::Lua::ICityBuildQueue::lGetNumEntriesOfProductionTypeHash(lua_State*)+0x139ea08>
-    0x27740f7: lea    rcx,[rip+0x796160]        # 2f0a25e <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x14e>
-    0x27740fe: xor    edx,edx
-    0x2774100: xor    r8d,r8d
-    0x2774103: mov    rdi,rbx
-    0x2774106: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277410b: lea    rdx,[rip+0x79614d]        # 2f0a25f <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x14f>
-    0x2774112: mov    rdi,rbx
-    0x2774115: mov    esi,ebp
-    0x2774117: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277411c: mov    rsi,QWORD PTR [rip+0x13abc95]        # 3b1fdb8 <GameCore::Cache::Lua::ICityBuildQueue::lGetUnitProgress(lua_State*)+0x13ab1b8>
-    0x2774123: lea    rcx,[rip+0x796157]        # 2f0a281 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x171>
-    0x277412a: xor    edx,edx
-    0x277412c: xor    r8d,r8d
-    0x277412f: mov    rdi,rbx
-    0x2774132: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774137: lea    rdx,[rip+0x796144]        # 2f0a282 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x172>
-    0x277413e: mov    rdi,rbx
-    0x2774141: mov    esi,ebp
-    0x2774143: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774148: mov    rsi,QWORD PTR [rip+0x1395c39]        # 3b09d88 <GameCore::Cache::Lua::ICityBuildQueue::lGetBuildingProgress(lua_State*)+0x1395138>
-    0x277414f: lea    rcx,[rip+0x79613c]        # 2f0a292 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x182>
-    0x2774156: xor    edx,edx
-    0x2774158: xor    r8d,r8d
-    0x277415b: mov    rdi,rbx
-    0x277415e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774163: lea    rdx,[rip+0x796129]        # 2f0a293 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x183>
-    0x277416a: mov    rdi,rbx
-    0x277416d: mov    esi,ebp
-    0x277416f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774174: mov    rsi,QWORD PTR [rip+0x139fa0d]        # 3b13b88 <GameCore::Cache::Lua::ICityBuildQueue::lGetDistrictProgress(lua_State*)+0x139eee8>
-    0x277417b: lea    rcx,[rip+0x796125]        # 2f0a2a7 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x197>
-    0x2774182: xor    edx,edx
-    0x2774184: xor    r8d,r8d
-    0x2774187: mov    rdi,rbx
-    0x277418a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277418f: lea    rdx,[rip+0x796112]        # 2f0a2a8 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x198>
-    0x2774196: mov    rdi,rbx
-    0x2774199: mov    esi,ebp
-    0x277419b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27741a0: mov    rsi,QWORD PTR [rip+0x13a6869]        # 3b1aa10 <GameCore::Cache::Lua::ICityBuildQueue::lGetProjectProgress(lua_State*)+0x13a5d20>
-    0x27741a7: lea    rcx,[rip+0x79610e]        # 2f0a2bc <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1ac>
-    0x27741ae: xor    edx,edx
-    0x27741b0: xor    r8d,r8d
-    0x27741b3: mov    rdi,rbx
-    0x27741b6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27741bb: lea    rdx,[rip+0x7960fb]        # 2f0a2bd <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1ad>
-    0x27741c2: mov    rdi,rbx
-    0x27741c5: mov    esi,ebp
-    0x27741c7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27741cc: mov    rsi,QWORD PTR [rip+0x13979dd]        # 3b0bbb0 <GameCore::Cache::Lua::ICityBuildQueue::lGetUnitCost(lua_State*)+0x1396e70>
-    0x27741d3: lea    rcx,[rip+0x7960f6]        # 2f0a2d0 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1c0>
-    0x27741da: xor    edx,edx
-    0x27741dc: xor    r8d,r8d
-    0x27741df: mov    rdi,rbx
-    0x27741e2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27741e7: lea    rdx,[rip+0x7960e3]        # 2f0a2d1 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1c1>
-    0x27741ee: mov    rdi,rbx
-    0x27741f1: mov    esi,ebp
-    0x27741f3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27741f8: mov    rsi,QWORD PTR [rip+0x13a1b69]        # 3b15d68 <GameCore::Cache::Lua::ICityBuildQueue::lGetUnitCorpsCost(lua_State*)+0x13a0fd8>
-    0x27741ff: lea    rcx,[rip+0x7960d7]        # 2f0a2dd <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1cd>
-    0x2774206: xor    edx,edx
-    0x2774208: xor    r8d,r8d
-    0x277420b: mov    rdi,rbx
-    0x277420e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774213: lea    rdx,[rip+0x7960c4]        # 2f0a2de <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1ce>
-    0x277421a: mov    rdi,rbx
-    0x277421d: mov    esi,ebp
-    0x277421f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774224: mov    rsi,QWORD PTR [rip+0x13a62f5]        # 3b1a520 <GameCore::Cache::Lua::ICityBuildQueue::lGetUnitArmyCost(lua_State*)+0x13a5740>
-    0x277422b: lea    rcx,[rip+0x7960bd]        # 2f0a2ef <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1df>
-    0x2774232: xor    edx,edx
-    0x2774234: xor    r8d,r8d
-    0x2774237: mov    rdi,rbx
-    0x277423a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277423f: lea    rdx,[rip+0x7960aa]        # 2f0a2f0 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1e0>
-    0x2774246: mov    rdi,rbx
-    0x2774249: mov    esi,ebp
-    0x277424b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774250: mov    rsi,QWORD PTR [rip+0x13a1491]        # 3b156e8 <GameCore::Cache::Lua::ICityBuildQueue::lGetBuildingCost(lua_State*)+0x13a08b8>
-    0x2774257: lea    rcx,[rip+0x7960a2]        # 2f0a300 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1f0>
-    0x277425e: xor    edx,edx
-    0x2774260: xor    r8d,r8d
-    0x2774263: mov    rdi,rbx
-    0x2774266: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277426b: lea    rdx,[rip+0x79608f]        # 2f0a301 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x1f1>
-    0x2774272: mov    rdi,rbx
-    0x2774275: mov    esi,ebp
-    0x2774277: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277427c: mov    rsi,QWORD PTR [rip+0x13a8435]        # 3b1c6b8 <GameCore::Cache::Lua::ICityBuildQueue::lGetDistrictCost(lua_State*)+0x13a7838>
-    0x2774283: lea    rcx,[rip+0x796087]        # 2f0a311 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x201>
-    0x277428a: xor    edx,edx
-    0x277428c: xor    r8d,r8d
-    0x277428f: mov    rdi,rbx
-    0x2774292: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774297: lea    rdx,[rip+0x796074]        # 2f0a312 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x202>
-    0x277429e: mov    rdi,rbx
-    0x27742a1: mov    esi,ebp
-    0x27742a3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27742a8: mov    rsi,QWORD PTR [rip+0x13a8801]        # 3b1cab0 <GameCore::Cache::Lua::ICityBuildQueue::lGetProjectCost(lua_State*)+0x13a7be0>
-    0x27742af: lea    rcx,[rip+0x79606c]        # 2f0a322 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x212>
-    0x27742b6: xor    edx,edx
-    0x27742b8: xor    r8d,r8d
-    0x27742bb: mov    rdi,rbx
-    0x27742be: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27742c3: lea    rdx,[rip+0x796059]        # 2f0a323 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x213>
-    0x27742ca: mov    rdi,rbx
-    0x27742cd: mov    esi,ebp
-    0x27742cf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27742d4: mov    rsi,QWORD PTR [rip+0x13a293d]        # 3b16c18 <GameCore::Cache::Lua::ICityBuildQueue::lGetCurrentProductionTypeModifier(lua_State*)+0x13a1cf8>
-    0x27742db: lea    rcx,[rip+0x796050]        # 2f0a332 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x222>
-    0x27742e2: xor    edx,edx
-    0x27742e4: xor    r8d,r8d
-    0x27742e7: mov    rdi,rbx
-    0x27742ea: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27742ef: lea    rdx,[rip+0x79603d]        # 2f0a333 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x223>
-    0x27742f6: mov    rdi,rbx
-    0x27742f9: mov    esi,ebp
-    0x27742fb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2774300: mov    rsi,QWORD PTR [rip+0x13a80a9]        # 3b1c3b0 <GameCore::Cache::Lua::ICityBuildQueue::lGetSize(lua_State*)+0x13a7460>
-    0x2774307: lea    rcx,[rip+0x796046]        # 2f0a354 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x244>
-    0x277430e: xor    edx,edx
-    0x2774310: xor    r8d,r8d
-    0x2774313: mov    rdi,rbx
-    0x2774316: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x277431b: lea    rdx,[rip+0x796033]        # 2f0a355 <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x245>
-    0x2774322: mov    rdi,rbx
-    0x2774325: mov    esi,ebp
-    0x2774327: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x277432c: mov    rsi,QWORD PTR [rip+0x139b0dd]        # 3b0f410 <GameCore::Cache::Lua::ICityBuildQueue::lGetAt(lua_State*)+0x139a490>
-    0x2774333: lea    rcx,[rip+0x796023]        # 2f0a35d <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x24d>
-    0x277433a: xor    edx,edx
-    0x277433c: xor    r8d,r8d
-    0x277433f: mov    rdi,rbx
-    0x2774342: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2774347: lea    rdx,[rip+0x796010]        # 2f0a35e <typeinfo name for GameCore::Cache::Lua::ICityBuildQueue+0x24e>
-    0x277434e: mov    rdi,rbx
-    0x2774351: mov    esi,ebp
-    0x2774353: add    rsp,0x8
-    0x2774357: pop    rbx
-    0x2774358: pop    rbp
-    0x2774359: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2773f30);
+// Linux XP2 RVA 0x2773f30
+void ICityBuildQueue::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetCity", lGetCity);
+    GameCore::Lua::detail::setMethod(L, t, "GetProductionYield", lGetProductionYield);
+    GameCore::Lua::detail::setMethod(L, t, "GetPreviousProductionTypeHash", lGetPreviousProductionTypeHash);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentProductionTypeHash", lGetCurrentProductionTypeHash);
+    GameCore::Lua::detail::setMethod(L, t, "CanProduce", lCanProduce);
+    GameCore::Lua::detail::setMethod(L, t, "GetTurnsLeft", lGetTurnsLeft);
+    GameCore::Lua::detail::setMethod(L, t, "HasProductionProgress", lHasProductionProgress);
+    GameCore::Lua::detail::setMethod(L, t, "HasBeenPlaced", lHasBeenPlaced);
+    GameCore::Lua::detail::setMethod(L, t, "GetConstructionsAtLocation", lGetConstructionsAtLocation);
+    GameCore::Lua::detail::setMethod(L, t, "GetConstructionPlot", lGetConstructionPlot);
+    GameCore::Lua::detail::setMethod(L, t, "GetNumEntriesOfProductionTypeHash", lGetNumEntriesOfProductionTypeHash);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitProgress", lGetUnitProgress);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildingProgress", lGetBuildingProgress);
+    GameCore::Lua::detail::setMethod(L, t, "GetDistrictProgress", lGetDistrictProgress);
+    GameCore::Lua::detail::setMethod(L, t, "GetProjectProgress", lGetProjectProgress);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitCost", lGetUnitCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitCorpsCost", lGetUnitCorpsCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitArmyCost", lGetUnitArmyCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetBuildingCost", lGetBuildingCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetDistrictCost", lGetDistrictCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetProjectCost", lGetProjectCost);
+    GameCore::Lua::detail::setMethod(L, t, "GetCurrentProductionTypeModifier", lGetCurrentProductionTypeModifier);
+    GameCore::Lua::detail::setMethod(L, t, "GetSize", lGetSize);
+    GameCore::Lua::detail::setMethod(L, t, "GetAt", lGetAt);
 }
 
 // XP2 pending 0x2774360
@@ -1521,15 +1262,7 @@ int32_t ICityBuildQueue::lGetAt(lua_State * L) {
     xp2::unimplemented(0x2774f80);
 }
 
-// XP2 pending 0x27753a0
-ICityBuildQueue::ICityBuildQueue() {
-    /* XP2 assembly
-    0x27753a0: mov    rax,QWORD PTR [rip+0x1392311]        # 3b076b8 <vtable for GameCore::Cache::Lua::ICityBuildQueue+0x515b8>
-    0x27753a7: add    rax,0x10
-    0x27753ab: mov    QWORD PTR [rdi],rax
-    0x27753ae: ret
-    */
-    xp2::unimplemented(0x27753a0);
-}
+// Linux XP2 RVA 0x27753a0
+ICityBuildQueue::ICityBuildQueue() = default;
 
 } // namespace GameCore::Cache::Lua

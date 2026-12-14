@@ -1,10 +1,7 @@
 #include "GameCore/Cache/Lua/IPlayerReligion.hpp"
 
-// XP2 test 0x27a66c0 IPlayerReligion::Register
-// XP2 test 0x27a6740 IPlayerReligion::PushMethods
 // XP2 test 0x27a6960 IPlayerReligion::lGetHolyCityID
 // XP2 test 0x27a69a0 IPlayerReligion::lCanAfford
-// XP2 test 0x27a6a30 IPlayerReligion::IPlayerReligion
 // XP2 test 0x27a6a50 IPlayerReligion::lGetFaithYield
 // XP2 test 0x27a6a60 IPlayerReligion::lGetFaithYieldToolTip
 // XP2 test 0x27a6a70 IPlayerReligion::lGetFaithBalance

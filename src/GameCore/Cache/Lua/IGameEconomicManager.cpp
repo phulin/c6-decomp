@@ -2,186 +2,26 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x278bc40
-void IGameEconomicManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x278bc40: push   r14
-    0x278bc42: push   rbx
-    0x278bc43: push   rax
-    0x278bc44: mov    r14,QWORD PTR [rip+0x137a055]        # 3b05ca0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameEconomicManager, GameCore::Cache::Game::Economic::Manager>::ms_pkInitializer-0xfce90>
-    0x278bc4b: cmp    QWORD PTR [r14],0x0
-    0x278bc4f: je     278bc59
-    0x278bc51: add    rsp,0x8
-    0x278bc55: pop    rbx
-    0x278bc56: pop    r14
-    0x278bc58: ret
-    0x278bc59: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x278bc5e: lea    rdx,[rip+0x7819b9]        # 2f0d61e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x5e>
-    0x278bc65: mov    edi,0x8
-    0x278bc6a: mov    ecx,0x19
-    0x278bc6f: mov    r8d,0x33
-    0x278bc75: xor    r9d,r9d
-    0x278bc78: mov    esi,eax
-    0x278bc7a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x278bc7f: mov    rbx,rax
-    0x278bc82: mov    QWORD PTR [rbx],0x0
-    0x278bc89: mov    rdi,rbx
-    0x278bc8c: call   1eb85c0 <GameCore::Cache::Lua::IGameEconomicManager::IGameEconomicManager()@plt>
-    0x278bc91: mov    rdi,QWORD PTR [r14]
-    0x278bc94: mov    QWORD PTR [r14],rbx
-    0x278bc97: test   rdi,rdi
-    0x278bc9a: je     278bc51
-    0x278bc9c: add    rsp,0x8
-    0x278bca0: pop    rbx
-    0x278bca1: pop    r14
-    0x278bca3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x278bc40);
+// Linux XP2 RVA 0x278bc40
+void IGameEconomicManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameEconomicManager>();
 }
 
-// XP2 pending 0x278bcc0
-void IGameEconomicManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x278bcc0: push   rbp
-    0x278bcc1: push   rbx
-    0x278bcc2: push   rax
-    0x278bcc3: mov    ebp,edx
-    0x278bcc5: mov    rbx,rsi
-    0x278bcc8: mov    rsi,QWORD PTR [rip+0x1395ad9]        # 3b217a8 <GameCore::Cache::Lua::IGameEconomicManager::lGetMapResources(lua_State*)+0x1395898>
-    0x278bccf: lea    rcx,[rip+0x7819a2]        # 2f0d678 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xb8>
-    0x278bcd6: xor    edx,edx
-    0x278bcd8: xor    r8d,r8d
-    0x278bcdb: mov    rdi,rbx
-    0x278bcde: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bce3: lea    rdx,[rip+0x78198f]        # 2f0d679 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xb9>
-    0x278bcea: mov    rdi,rbx
-    0x278bced: mov    esi,ebp
-    0x278bcef: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bcf4: mov    rsi,QWORD PTR [rip+0x1386555]        # 3b12250 <GameCore::Cache::Lua::IGameEconomicManager::lGetNumControlledResources(lua_State*)+0x1386280>
-    0x278bcfb: lea    rcx,[rip+0x781987]        # 2f0d689 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xc9>
-    0x278bd02: xor    edx,edx
-    0x278bd04: xor    r8d,r8d
-    0x278bd07: mov    rdi,rbx
-    0x278bd0a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bd0f: lea    rdx,[rip+0x781974]        # 2f0d68a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xca>
-    0x278bd16: mov    rdi,rbx
-    0x278bd19: mov    esi,ebp
-    0x278bd1b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bd20: mov    rsi,QWORD PTR [rip+0x137b829]        # 3b07550 <GameCore::Cache::Lua::IGameEconomicManager::lGetPlayerIndustries(lua_State*)+0x137b520>
-    0x278bd27: lea    rcx,[rip+0x781976]        # 2f0d6a4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xe4>
-    0x278bd2e: xor    edx,edx
-    0x278bd30: xor    r8d,r8d
-    0x278bd33: mov    rdi,rbx
-    0x278bd36: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bd3b: lea    rdx,[rip+0x781963]        # 2f0d6a5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xe5>
-    0x278bd42: mov    rdi,rbx
-    0x278bd45: mov    esi,ebp
-    0x278bd47: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bd4c: mov    rsi,QWORD PTR [rip+0x1384ae5]        # 3b10838 <GameCore::Cache::Lua::IGameEconomicManager::lGetPlayerCorporations(lua_State*)+0x1384738>
-    0x278bd53: lea    rcx,[rip+0x78195f]        # 2f0d6b9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xf9>
-    0x278bd5a: xor    edx,edx
-    0x278bd5c: xor    r8d,r8d
-    0x278bd5f: mov    rdi,rbx
-    0x278bd62: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bd67: lea    rdx,[rip+0x78194c]        # 2f0d6ba <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0xfa>
-    0x278bd6e: mov    rdi,rbx
-    0x278bd71: mov    esi,ebp
-    0x278bd73: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bd78: mov    rsi,QWORD PTR [rip+0x137a229]        # 3b05fa8 <GameCore::Cache::Lua::IGameEconomicManager::lGetResourceMonopolyPlayer(lua_State*)+0x1379dd8>
-    0x278bd7f: lea    rcx,[rip+0x78194a]        # 2f0d6d0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x110>
-    0x278bd86: xor    edx,edx
-    0x278bd88: xor    r8d,r8d
-    0x278bd8b: mov    rdi,rbx
-    0x278bd8e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bd93: lea    rdx,[rip+0x781937]        # 2f0d6d1 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x111>
-    0x278bd9a: mov    rdi,rbx
-    0x278bd9d: mov    esi,ebp
-    0x278bd9f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bda4: mov    rsi,QWORD PTR [rip+0x138f2bd]        # 3b1b068 <GameCore::Cache::Lua::IGameEconomicManager::lIsResourceMonopoly(lua_State*)+0x138ee48>
-    0x278bdab: lea    rcx,[rip+0x781939]        # 2f0d6eb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x12b>
-    0x278bdb2: xor    edx,edx
-    0x278bdb4: xor    r8d,r8d
-    0x278bdb7: mov    rdi,rbx
-    0x278bdba: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bdbf: lea    rdx,[rip+0x781926]        # 2f0d6ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x12c>
-    0x278bdc6: mov    rdi,rbx
-    0x278bdc9: mov    esi,ebp
-    0x278bdcb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bdd0: mov    rsi,QWORD PTR [rip+0x1391c11]        # 3b1d9e8 <GameCore::Cache::Lua::IGameEconomicManager::lCanHaveIndustry(lua_State*)+0x13916b8>
-    0x278bdd7: lea    rcx,[rip+0x781921]        # 2f0d6ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x13f>
-    0x278bdde: xor    edx,edx
-    0x278bde0: xor    r8d,r8d
-    0x278bde3: mov    rdi,rbx
-    0x278bde6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bdeb: lea    rdx,[rip+0x78190e]        # 2f0d700 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x140>
-    0x278bdf2: mov    rdi,rbx
-    0x278bdf5: mov    esi,ebp
-    0x278bdf7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bdfc: mov    rsi,QWORD PTR [rip+0x137c625]        # 3b08428 <GameCore::Cache::Lua::IGameEconomicManager::lCanHaveCorporation(lua_State*)+0x137c0e8>
-    0x278be03: lea    rcx,[rip+0x781906]        # 2f0d710 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x150>
-    0x278be0a: xor    edx,edx
-    0x278be0c: xor    r8d,r8d
-    0x278be0f: mov    rdi,rbx
-    0x278be12: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278be17: lea    rdx,[rip+0x7818f3]        # 2f0d711 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x151>
-    0x278be1e: mov    rdi,rbx
-    0x278be21: mov    esi,ebp
-    0x278be23: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278be28: mov    rsi,QWORD PTR [rip+0x13906f1]        # 3b1c520 <GameCore::Cache::Lua::IGameEconomicManager::lHasIndustry(lua_State*)+0x13901d0>
-    0x278be2f: lea    rcx,[rip+0x7818ee]        # 2f0d724 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x164>
-    0x278be36: xor    edx,edx
-    0x278be38: xor    r8d,r8d
-    0x278be3b: mov    rdi,rbx
-    0x278be3e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278be43: lea    rdx,[rip+0x7818db]        # 2f0d725 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x165>
-    0x278be4a: mov    rdi,rbx
-    0x278be4d: mov    esi,ebp
-    0x278be4f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278be54: mov    rsi,QWORD PTR [rip+0x13856a5]        # 3b11500 <GameCore::Cache::Lua::IGameEconomicManager::lHasCorporation(lua_State*)+0x13851a0>
-    0x278be5b: lea    rcx,[rip+0x7818cf]        # 2f0d731 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x171>
-    0x278be62: xor    edx,edx
-    0x278be64: xor    r8d,r8d
-    0x278be67: mov    rdi,rbx
-    0x278be6a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278be6f: lea    rdx,[rip+0x7818bc]        # 2f0d732 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x172>
-    0x278be76: mov    rdi,rbx
-    0x278be79: mov    esi,ebp
-    0x278be7b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278be80: mov    rsi,QWORD PTR [rip+0x1380149]        # 3b0bfd0 <GameCore::Cache::Lua::IGameEconomicManager::lHasIndustryOf(lua_State*)+0x137fc60>
-    0x278be87: lea    rcx,[rip+0x7818b3]        # 2f0d741 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x181>
-    0x278be8e: xor    edx,edx
-    0x278be90: xor    r8d,r8d
-    0x278be93: mov    rdi,rbx
-    0x278be96: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278be9b: lea    rdx,[rip+0x7818a0]        # 2f0d742 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x182>
-    0x278bea2: mov    rdi,rbx
-    0x278bea5: mov    esi,ebp
-    0x278bea7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278beac: mov    rsi,QWORD PTR [rip+0x139347d]        # 3b1f330 <GameCore::Cache::Lua::IGameEconomicManager::lHasCorporationOf(lua_State*)+0x1392fb0>
-    0x278beb3: lea    rcx,[rip+0x781896]        # 2f0d750 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x190>
-    0x278beba: xor    edx,edx
-    0x278bebc: xor    r8d,r8d
-    0x278bebf: mov    rdi,rbx
-    0x278bec2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bec7: lea    rdx,[rip+0x781883]        # 2f0d751 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x191>
-    0x278bece: mov    rdi,rbx
-    0x278bed1: mov    esi,ebp
-    0x278bed3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x278bed8: mov    rsi,QWORD PTR [rip+0x1384451]        # 3b10330 <GameCore::Cache::Lua::IGameEconomicManager::lGetCorporationName(lua_State*)+0x13840c0>
-    0x278bedf: lea    rcx,[rip+0x78187c]        # 2f0d762 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x1a2>
-    0x278bee6: xor    edx,edx
-    0x278bee8: xor    r8d,r8d
-    0x278beeb: mov    rdi,rbx
-    0x278beee: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x278bef3: lea    rdx,[rip+0x781869]        # 2f0d763 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>+0x1a3>
-    0x278befa: mov    rdi,rbx
-    0x278befd: mov    esi,ebp
-    0x278beff: add    rsp,0x8
-    0x278bf03: pop    rbx
-    0x278bf04: pop    rbp
-    0x278bf05: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x278bcc0);
+// Linux XP2 RVA 0x278bcc0
+void IGameEconomicManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetMapResources", lGetMapResources);
+    GameCore::Lua::detail::setMethod(L, t, "GetNumControlledResources", lGetNumControlledResources);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerIndustries", lGetPlayerIndustries);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerCorporations", lGetPlayerCorporations);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceMonopolyPlayer", lGetResourceMonopolyPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "IsResourceMonopoly", lIsResourceMonopoly);
+    GameCore::Lua::detail::setMethod(L, t, "CanHaveIndustry", lCanHaveIndustry);
+    GameCore::Lua::detail::setMethod(L, t, "CanHaveCorporation", lCanHaveCorporation);
+    GameCore::Lua::detail::setMethod(L, t, "HasIndustry", lHasIndustry);
+    GameCore::Lua::detail::setMethod(L, t, "HasCorporation", lHasCorporation);
+    GameCore::Lua::detail::setMethod(L, t, "HasIndustryOf", lHasIndustryOf);
+    GameCore::Lua::detail::setMethod(L, t, "HasCorporationOf", lHasCorporationOf);
+    GameCore::Lua::detail::setMethod(L, t, "GetCorporationName", lGetCorporationName);
 }
 
 // XP2 pending 0x278bf10
@@ -527,16 +367,8 @@ int32_t IGameEconomicManager::lGetCorporationName(lua_State * L) {
     xp2::unimplemented(0x278c270);
 }
 
-// XP2 pending 0x278c310
-IGameEconomicManager::IGameEconomicManager() {
-    /* XP2 assembly
-    0x278c310: mov    rax,QWORD PTR [rip+0x1380ff9]        # 3b0d310 <vtable for GameCore::Cache::Lua::IGameEconomicManager+0x56a10>
-    0x278c317: add    rax,0x10
-    0x278c31b: mov    QWORD PTR [rdi],rax
-    0x278c31e: ret
-    */
-    xp2::unimplemented(0x278c310);
-}
+// Linux XP2 RVA 0x278c310
+IGameEconomicManager::IGameEconomicManager() = default;
 
 // XP2 pending 0x278c330
 int32_t IGameEconomicManager::lCanHaveIndustry(lua_State * L) {

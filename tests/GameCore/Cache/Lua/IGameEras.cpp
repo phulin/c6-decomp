@@ -1,6 +1,5 @@
 #include "GameCore/Cache/Lua/IGameEras.hpp"
 
-// XP2 test 0x278c580 IGameEras::PushMethods
 // XP2 test 0x278ca30 IGameEras::lGetPlayerCurrentEraScoreBreakdown
 // XP2 test 0x278cd40 IGameEras::lGetPlayerPreviousEraScoreBreakdown
 // XP2 test 0x278d050 IGameEras::lGetPlayerCommemorateChoices

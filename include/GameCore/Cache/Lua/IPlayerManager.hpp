@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IPlayerManager : public GameCore::Lua::StaticVirtualInstance<GameCore::Cache::Lua::IPlayerManager, GameCore::Cache::Player::Manager> {
 public:
-    // XP2 declaration 0x27a5940
     static void Register(lua_State * L);
     // XP2 declaration 0x27a59b0
     static GameCore::Cache::Player::Manager * GetInstance(lua_State *, int);
-    // XP2 declaration 0x27a59c0
     virtual void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x27a5ba0
@@ -39,7 +37,6 @@ protected:
     // XP2 declaration 0x27a62e0
     static int32_t lGetAliveBarbarianIDs(lua_State * L);
 public:
-    // XP2 declaration 0x27a6380
     IPlayerManager();
 protected:
     // XP2 declaration 0x27a63e0

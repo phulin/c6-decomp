@@ -15,97 +15,29 @@ GameCore::Map::Terrain::Builder * IMapTerrainBuilder::GetInstance(lua_State *, i
     xp2::unimplemented(0x2ccd720);
 }
 
-// XP2 pending 0x2ccd730
-void IMapTerrainBuilder::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2ccd730: push   rbx
-    0x2ccd731: mov    rbx,rdi
-    0x2ccd734: mov    rsi,QWORD PTR [rip+0xe44c95]        # 3b123d0 <GameCore::Lua::IMapTerrainBuilder::lSetTerrainType(lua_State*)+0xe44ad0>
-    0x2ccd73b: lea    rdx,[rip+0x2ba543]        # 2f87c85 <GameSummaryRepository_CurrentVersion+0x615>
-    0x2ccd742: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd747: mov    rsi,QWORD PTR [rip+0xe473aa]        # 3b14af8 <GameCore::Lua::IMapTerrainBuilder::lSetFeatureType(lua_State*)+0xe47198>
-    0x2ccd74e: lea    rdx,[rip+0x2ba552]        # 2f87ca7 <GameSummaryRepository_CurrentVersion+0x637>
-    0x2ccd755: mov    rdi,rbx
-    0x2ccd758: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd75d: mov    rsi,QWORD PTR [rip+0xe530dc]        # 3b20840 <GameCore::Lua::IMapTerrainBuilder::lSetMultiPlotFeatureType(lua_State*)+0xe52e80>
-    0x2ccd764: lea    rdx,[rip+0x2b3c0a]        # 2f81375 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xbb5>
-    0x2ccd76b: mov    rdi,rbx
-    0x2ccd76e: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd773: mov    rsi,QWORD PTR [rip+0xe4b786]        # 3b18f00 <GameCore::Lua::IMapTerrainBuilder::lCanHaveFeature(lua_State*)+0xe4b3c0>
-    0x2ccd77a: lea    rdx,[rip+0x2b3c0c]        # 2f8138d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xbcd>
-    0x2ccd781: mov    rdi,rbx
-    0x2ccd784: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd789: mov    rsi,QWORD PTR [rip+0xe54578]        # 3b21d08 <GameCore::Lua::IMapTerrainBuilder::lGetFeaturePlacementPlotList(lua_State*)+0xe540f8>
-    0x2ccd790: lea    rdx,[rip+0x2ba5ef]        # 2f87d86 <GameSummaryRepository_CurrentVersion+0x716>
-    0x2ccd797: mov    rdi,rbx
-    0x2ccd79a: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd79f: mov    rsi,QWORD PTR [rip+0xe44e9a]        # 3b12640 <GameCore::Lua::IMapTerrainBuilder::lGetAdjacentFeatureCount(lua_State*)+0xe44900>
-    0x2ccd7a6: lea    rdx,[rip+0x2b3bef]        # 2f8139c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xbdc>
-    0x2ccd7ad: mov    rdi,rbx
-    0x2ccd7b0: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd7b5: mov    rsi,QWORD PTR [rip+0xe49dac]        # 3b17568 <GameCore::Lua::IMapTerrainBuilder::lGetInlandCorner(lua_State*)+0xe49758>
-    0x2ccd7bc: lea    rdx,[rip+0x2b3bf1]        # 2f813b4 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xbf4>
-    0x2ccd7c3: mov    rdi,rbx
-    0x2ccd7c6: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd7cb: mov    rsi,QWORD PTR [rip+0xe520fe]        # 3b1f8d0 <GameCore::Lua::IMapTerrainBuilder::lSetNEOfRiver(lua_State*)+0xe51a70>
-    0x2ccd7d2: lea    rdx,[rip+0x2b3beb]        # 2f813c4 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc04>
-    0x2ccd7d9: mov    rdi,rbx
-    0x2ccd7dc: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd7e1: mov    rsi,QWORD PTR [rip+0xe44488]        # 3b11c70 <GameCore::Lua::IMapTerrainBuilder::lSetWOfRiver(lua_State*)+0xe43d00>
-    0x2ccd7e8: lea    rdx,[rip+0x2b3be2]        # 2f813d1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc11>
-    0x2ccd7ef: mov    rdi,rbx
-    0x2ccd7f2: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd7f7: mov    rsi,QWORD PTR [rip+0xe46f3a]        # 3b14738 <GameCore::Lua::IMapTerrainBuilder::lSetNWOfRiver(lua_State*)+0xe466b8>
-    0x2ccd7fe: lea    rdx,[rip+0x2b3bd8]        # 2f813dd <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc1d>
-    0x2ccd805: mov    rdi,rbx
-    0x2ccd808: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd80d: mov    rsi,QWORD PTR [rip+0xe4befc]        # 3b19710 <GameCore::Lua::IMapTerrainBuilder::lSetNEOfCliff(lua_State*)+0xe4b580>
-    0x2ccd814: lea    rdx,[rip+0x2b3bcf]        # 2f813ea <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc2a>
-    0x2ccd81b: mov    rdi,rbx
-    0x2ccd81e: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd823: mov    rsi,QWORD PTR [rip+0xe3c436]        # 3b09c60 <GameCore::Lua::IMapTerrainBuilder::lSetWOfCliff(lua_State*)+0xe3ba80>
-    0x2ccd82a: lea    rdx,[rip+0x2b3bc6]        # 2f813f7 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc37>
-    0x2ccd831: mov    rdi,rbx
-    0x2ccd834: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd839: mov    rsi,QWORD PTR [rip+0xe3c310]        # 3b09b50 <GameCore::Lua::IMapTerrainBuilder::lSetNWOfCliff(lua_State*)+0xe3b920>
-    0x2ccd840: lea    rdx,[rip+0x2b3bbc]        # 2f81403 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc43>
-    0x2ccd847: mov    rdi,rbx
-    0x2ccd84a: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd84f: mov    rsi,QWORD PTR [rip+0xe40812]        # 3b0e068 <GameCore::Lua::IMapTerrainBuilder::lSetContinentType(lua_State*)+0xe3fde8>
-    0x2ccd856: lea    rdx,[rip+0x2ba438]        # 2f87c95 <GameSummaryRepository_CurrentVersion+0x625>
-    0x2ccd85d: mov    rdi,rbx
-    0x2ccd860: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd865: mov    rsi,QWORD PTR [rip+0xe395c4]        # 3b06e30 <GameCore::Lua::IMapTerrainBuilder::lGetRandomNumber(lua_State*)+0xe38b60>
-    0x2ccd86c: lea    rdx,[rip+0x2b3b9d]        # 2f81410 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc50>
-    0x2ccd873: mov    rdi,rbx
-    0x2ccd876: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd87b: mov    rsi,QWORD PTR [rip+0xe4b426]        # 3b18ca8 <GameCore::Lua::IMapTerrainBuilder::lGetFractalFlags(lua_State*)+0xe4a988>
-    0x2ccd882: lea    rdx,[rip+0x2b3b97]        # 2f81420 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc60>
-    0x2ccd889: mov    rdi,rbx
-    0x2ccd88c: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd891: mov    rsi,QWORD PTR [rip+0xe456c8]        # 3b12f60 <GameCore::Lua::IMapTerrainBuilder::lAnalyzeChokepoints(lua_State*)+0xe44bb0>
-    0x2ccd898: lea    rdx,[rip+0x2b3b91]        # 2f81430 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc70>
-    0x2ccd89f: mov    rdi,rbx
-    0x2ccd8a2: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd8a7: mov    rsi,QWORD PTR [rip+0xe503ea]        # 3b1dc98 <GameCore::Lua::IMapTerrainBuilder::lStampContinents(lua_State*)+0xe4f8c8>
-    0x2ccd8ae: lea    rdx,[rip+0x2b3b8e]        # 2f81443 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc83>
-    0x2ccd8b5: mov    rdi,rbx
-    0x2ccd8b8: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd8bd: mov    rsi,QWORD PTR [rip+0xe41f3c]        # 3b0f800 <GameCore::Lua::IMapTerrainBuilder::lAddCoastalLowland(lua_State*)+0xe41410>
-    0x2ccd8c4: lea    rdx,[rip+0x2b3b88]        # 2f81453 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xc93>
-    0x2ccd8cb: mov    rdi,rbx
-    0x2ccd8ce: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd8d3: mov    rsi,QWORD PTR [rip+0xe455de]        # 3b12eb8 <GameCore::Lua::IMapTerrainBuilder::lAddIce(lua_State*)+0xe44a78>
-    0x2ccd8da: lea    rdx,[rip+0x2b3b84]        # 2f81465 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xca5>
-    0x2ccd8e1: mov    rdi,rbx
-    0x2ccd8e4: call   1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2ccd8e9: mov    rsi,QWORD PTR [rip+0xe3a108]        # 3b079f8 <GameCore::Lua::IMapTerrainBuilder::lGenerateFloodplains(lua_State*)+0xe39578>
-    0x2ccd8f0: lea    rdx,[rip+0x2b3b75]        # 2f8146c <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xcac>
-    0x2ccd8f7: mov    rdi,rbx
-    0x2ccd8fa: pop    rbx
-    0x2ccd8fb: jmp    1e239a0 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainBuilder, GameCore::Map::Terrain::Builder>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2ccd730);
+// Linux XP2 RVA 0x2ccd730
+void IMapTerrainBuilder::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lSetTerrainType, "SetTerrainType");
+    RegisterMethod(L, lSetFeatureType, "SetFeatureType");
+    RegisterMethod(L, lSetMultiPlotFeatureType, "SetMultiPlotFeatureType");
+    RegisterMethod(L, lCanHaveFeature, "CanHaveFeature");
+    RegisterMethod(L, lGetFeaturePlacementPlotList, "GetFeaturePlacementPlotList");
+    RegisterMethod(L, lGetAdjacentFeatureCount, "GetAdjacentFeatureCount");
+    RegisterMethod(L, lGetInlandCorner, "GetInlandCorner");
+    RegisterMethod(L, lSetNEOfRiver, "SetNEOfRiver");
+    RegisterMethod(L, lSetWOfRiver, "SetWOfRiver");
+    RegisterMethod(L, lSetNWOfRiver, "SetNWOfRiver");
+    RegisterMethod(L, lSetNEOfCliff, "SetNEOfCliff");
+    RegisterMethod(L, lSetWOfCliff, "SetWOfCliff");
+    RegisterMethod(L, lSetNWOfCliff, "SetNWOfCliff");
+    RegisterMethod(L, lSetContinentType, "SetContinentType");
+    RegisterMethod(L, lGetRandomNumber, "GetRandomNumber");
+    RegisterMethod(L, lGetFractalFlags, "GetFractalFlags");
+    RegisterMethod(L, lAnalyzeChokepoints, "AnalyzeChokepoints");
+    RegisterMethod(L, lStampContinents, "StampContinents");
+    RegisterMethod(L, lAddCoastalLowland, "AddCoastalLowland");
+    RegisterMethod(L, lAddIce, "AddIce");
+    RegisterMethod(L, lGenerateFloodplains, "GenerateFloodplains");
 }
 
 // XP2 pending 0x2ccde10

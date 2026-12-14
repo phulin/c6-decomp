@@ -2,388 +2,45 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2ca9bd0
-void IDealItem::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2ca9bd0: push   rbp
-    0x2ca9bd1: push   rbx
-    0x2ca9bd2: push   rax
-    0x2ca9bd3: mov    ebp,esi
-    0x2ca9bd5: mov    rbx,rdi
-    0x2ca9bd8: mov    rsi,QWORD PTR [rip+0xe76b99]        # 3b20778 <GameCore::Lua::IDealItem::lGetType(lua_State*)+0xe75b28>
-    0x2ca9bdf: lea    rcx,[rip+0x262d19]        # 2f0c8ff <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>+0xaf>
-    0x2ca9be6: xor    edx,edx
-    0x2ca9be8: xor    r8d,r8d
-    0x2ca9beb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9bf0: lea    rdx,[rip+0x262d09]        # 2f0c900 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IDiplomacyManager, GameCore::Cache::Diplomacy::Manager>+0xb0>
-    0x2ca9bf7: mov    rdi,rbx
-    0x2ca9bfa: mov    esi,ebp
-    0x2ca9bfc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9c01: mov    rsi,QWORD PTR [rip+0xe60520]        # 3b0a128 <GameCore::Lua::IDealItem::lGetID(lua_State*)+0xe5f4c8>
-    0x2ca9c08: lea    rcx,[rip+0x2601bb]        # 2f09dca <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0xba>
-    0x2ca9c0f: xor    edx,edx
-    0x2ca9c11: xor    r8d,r8d
-    0x2ca9c14: mov    rdi,rbx
-    0x2ca9c17: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9c1c: lea    rdx,[rip+0x2601a8]        # 2f09dcb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0xbb>
-    0x2ca9c23: mov    rdi,rbx
-    0x2ca9c26: mov    esi,ebp
-    0x2ca9c28: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9c2d: mov    rsi,QWORD PTR [rip+0xe6e1ac]        # 3b17de0 <GameCore::Lua::IDealItem::lGetParentID(lua_State*)+0xe6d170>
-    0x2ca9c34: lea    rcx,[rip+0x2d1e38]        # 2f7ba73 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x203>
-    0x2ca9c3b: xor    edx,edx
-    0x2ca9c3d: xor    r8d,r8d
-    0x2ca9c40: mov    rdi,rbx
-    0x2ca9c43: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9c48: lea    rdx,[rip+0x2d1e25]        # 2f7ba74 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x204>
-    0x2ca9c4f: mov    rdi,rbx
-    0x2ca9c52: mov    esi,ebp
-    0x2ca9c54: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9c59: mov    rsi,QWORD PTR [rip+0xe6d318]        # 3b16f78 <GameCore::Lua::IDealItem::lIsChild(lua_State*)+0xe6c2f8>
-    0x2ca9c60: lea    rcx,[rip+0x2d1e19]        # 2f7ba80 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x210>
-    0x2ca9c67: xor    edx,edx
-    0x2ca9c69: xor    r8d,r8d
-    0x2ca9c6c: mov    rdi,rbx
-    0x2ca9c6f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9c74: lea    rdx,[rip+0x2d1e06]        # 2f7ba81 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x211>
-    0x2ca9c7b: mov    rdi,rbx
-    0x2ca9c7e: mov    esi,ebp
-    0x2ca9c80: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9c85: mov    rsi,QWORD PTR [rip+0xe73c04]        # 3b1d890 <GameCore::Lua::IDealItem::lGetSubType(lua_State*)+0xe72c00>
-    0x2ca9c8c: lea    rcx,[rip+0x2d1df6]        # 2f7ba89 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x219>
-    0x2ca9c93: xor    edx,edx
-    0x2ca9c95: xor    r8d,r8d
-    0x2ca9c98: mov    rdi,rbx
-    0x2ca9c9b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9ca0: lea    rdx,[rip+0x2d1de3]        # 2f7ba8a <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x21a>
-    0x2ca9ca7: mov    rdi,rbx
-    0x2ca9caa: mov    esi,ebp
-    0x2ca9cac: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9cb1: mov    rsi,QWORD PTR [rip+0xe60c68]        # 3b0a920 <GameCore::Lua::IDealItem::lSetSubType(lua_State*)+0xe5fc80>
-    0x2ca9cb8: lea    rcx,[rip+0x2d1dd6]        # 2f7ba95 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x225>
-    0x2ca9cbf: xor    edx,edx
-    0x2ca9cc1: xor    r8d,r8d
-    0x2ca9cc4: mov    rdi,rbx
-    0x2ca9cc7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9ccc: lea    rdx,[rip+0x2d1dc3]        # 2f7ba96 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x226>
-    0x2ca9cd3: mov    rdi,rbx
-    0x2ca9cd6: mov    esi,ebp
-    0x2ca9cd8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9cdd: mov    rsi,QWORD PTR [rip+0xe75394]        # 3b1f078 <GameCore::Lua::IDealItem::lGetSubTypeID(lua_State*)+0xe74e38>
-    0x2ca9ce4: lea    rcx,[rip+0x2d1db6]        # 2f7baa1 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x231>
-    0x2ca9ceb: xor    edx,edx
-    0x2ca9ced: xor    r8d,r8d
-    0x2ca9cf0: mov    rdi,rbx
-    0x2ca9cf3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9cf8: lea    rdx,[rip+0x2d1da3]        # 2f7baa2 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x232>
-    0x2ca9cff: mov    rdi,rbx
-    0x2ca9d02: mov    esi,ebp
-    0x2ca9d04: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9d09: mov    rsi,QWORD PTR [rip+0xe6f400]        # 3b19110 <GameCore::Lua::IDealItem::lGetSubTypeNameID(lua_State*)+0xe6ede0>
-    0x2ca9d10: lea    rcx,[rip+0x2d1d98]        # 2f7baaf <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x23f>
-    0x2ca9d17: xor    edx,edx
-    0x2ca9d19: xor    r8d,r8d
-    0x2ca9d1c: mov    rdi,rbx
-    0x2ca9d1f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9d24: lea    rdx,[rip+0x2d1d85]        # 2f7bab0 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x240>
-    0x2ca9d2b: mov    rdi,rbx
-    0x2ca9d2e: mov    esi,ebp
-    0x2ca9d30: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9d35: mov    rsi,QWORD PTR [rip+0xe5de9c]        # 3b07bd8 <GameCore::Lua::IDealItem::lGetValueType(lua_State*)+0xe5d7b8>
-    0x2ca9d3c: lea    rcx,[rip+0x2d1d7e]        # 2f7bac1 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x251>
-    0x2ca9d43: xor    edx,edx
-    0x2ca9d45: xor    r8d,r8d
-    0x2ca9d48: mov    rdi,rbx
-    0x2ca9d4b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9d50: lea    rdx,[rip+0x2d1d6b]        # 2f7bac2 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x252>
-    0x2ca9d57: mov    rdi,rbx
-    0x2ca9d5a: mov    esi,ebp
-    0x2ca9d5c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9d61: mov    rsi,QWORD PTR [rip+0xe705c8]        # 3b1a330 <GameCore::Lua::IDealItem::lSetValueType(lua_State*)+0xe6feb0>
-    0x2ca9d68: lea    rcx,[rip+0x2d1d60]        # 2f7bacf <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x25f>
-    0x2ca9d6f: xor    edx,edx
-    0x2ca9d71: xor    r8d,r8d
-    0x2ca9d74: mov    rdi,rbx
-    0x2ca9d77: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9d7c: lea    rdx,[rip+0x2d1d4d]        # 2f7bad0 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x260>
-    0x2ca9d83: mov    rdi,rbx
-    0x2ca9d86: mov    esi,ebp
-    0x2ca9d88: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9d8d: mov    rsi,QWORD PTR [rip+0xe6f9c4]        # 3b19758 <GameCore::Lua::IDealItem::lGetValueTypeID(lua_State*)+0xe6f218>
-    0x2ca9d94: lea    rcx,[rip+0x2d1d42]        # 2f7badd <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x26d>
-    0x2ca9d9b: xor    edx,edx
-    0x2ca9d9d: xor    r8d,r8d
-    0x2ca9da0: mov    rdi,rbx
-    0x2ca9da3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9da8: lea    rdx,[rip+0x2d1d2f]        # 2f7bade <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x26e>
-    0x2ca9daf: mov    rdi,rbx
-    0x2ca9db2: mov    esi,ebp
-    0x2ca9db4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9db9: mov    rsi,QWORD PTR [rip+0xe68188]        # 3b11f48 <GameCore::Lua::IDealItem::lGetValueTypeNameID(lua_State*)+0xe67918>
-    0x2ca9dc0: lea    rcx,[rip+0x2d1d26]        # 2f7baed <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x27d>
-    0x2ca9dc7: xor    edx,edx
-    0x2ca9dc9: xor    r8d,r8d
-    0x2ca9dcc: mov    rdi,rbx
-    0x2ca9dcf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9dd4: lea    rdx,[rip+0x2d1d13]        # 2f7baee <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x27e>
-    0x2ca9ddb: mov    rdi,rbx
-    0x2ca9dde: mov    esi,ebp
-    0x2ca9de0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9de5: mov    rsi,QWORD PTR [rip+0xe770ec]        # 3b20ed8 <GameCore::Lua::IDealItem::lGetValueCategory(lua_State*)+0xe76228>
-    0x2ca9dec: lea    rcx,[rip+0x2d1d0e]        # 2f7bb01 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x291>
-    0x2ca9df3: xor    edx,edx
-    0x2ca9df5: xor    r8d,r8d
-    0x2ca9df8: mov    rdi,rbx
-    0x2ca9dfb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9e00: lea    rdx,[rip+0x2d1cfb]        # 2f7bb02 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x292>
-    0x2ca9e07: mov    rdi,rbx
-    0x2ca9e0a: mov    esi,ebp
-    0x2ca9e0c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9e11: mov    rsi,QWORD PTR [rip+0xe74d58]        # 3b1eb70 <GameCore::Lua::IDealItem::lGetEnactedTurn(lua_State*)+0xe73eb0>
-    0x2ca9e18: lea    rcx,[rip+0x2d1cf4]        # 2f7bb13 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2a3>
-    0x2ca9e1f: xor    edx,edx
-    0x2ca9e21: xor    r8d,r8d
-    0x2ca9e24: mov    rdi,rbx
-    0x2ca9e27: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9e2c: lea    rdx,[rip+0x2d1ce1]        # 2f7bb14 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2a4>
-    0x2ca9e33: mov    rdi,rbx
-    0x2ca9e36: mov    esi,ebp
-    0x2ca9e38: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9e3d: mov    rsi,QWORD PTR [rip+0xe69ca4]        # 3b13ae8 <GameCore::Lua::IDealItem::lGetEndTurn(lua_State*)+0xe68e18>
-    0x2ca9e44: lea    rcx,[rip+0x2d1cd8]        # 2f7bb23 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2b3>
-    0x2ca9e4b: xor    edx,edx
-    0x2ca9e4d: xor    r8d,r8d
-    0x2ca9e50: mov    rdi,rbx
-    0x2ca9e53: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9e58: lea    rdx,[rip+0x2d1cc5]        # 2f7bb24 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2b4>
-    0x2ca9e5f: mov    rdi,rbx
-    0x2ca9e62: mov    esi,ebp
-    0x2ca9e64: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9e69: mov    rsi,QWORD PTR [rip+0xe5be00]        # 3b05c70 <GameCore::Lua::IDealItem::lGetDuration(lua_State*)+0xe5af90>
-    0x2ca9e70: lea    rcx,[rip+0x2d1cb8]        # 2f7bb2f <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2bf>
-    0x2ca9e77: xor    edx,edx
-    0x2ca9e79: xor    r8d,r8d
-    0x2ca9e7c: mov    rdi,rbx
-    0x2ca9e7f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9e84: lea    rdx,[rip+0x2d1ca5]        # 2f7bb30 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2c0>
-    0x2ca9e8b: mov    rdi,rbx
-    0x2ca9e8e: mov    esi,ebp
-    0x2ca9e90: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9e95: mov    rsi,QWORD PTR [rip+0xe67d0c]        # 3b11ba8 <GameCore::Lua::IDealItem::lSetDuration(lua_State*)+0xe66eb8>
-    0x2ca9e9c: lea    rcx,[rip+0x2d1c99]        # 2f7bb3c <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2cc>
-    0x2ca9ea3: xor    edx,edx
-    0x2ca9ea5: xor    r8d,r8d
-    0x2ca9ea8: mov    rdi,rbx
-    0x2ca9eab: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9eb0: lea    rdx,[rip+0x2d1c86]        # 2f7bb3d <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2cd>
-    0x2ca9eb7: mov    rdi,rbx
-    0x2ca9eba: mov    esi,ebp
-    0x2ca9ebc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9ec1: mov    rsi,QWORD PTR [rip+0xe66ca8]        # 3b10b70 <GameCore::Lua::IDealItem::lGetAmount(lua_State*)+0xe65e70>
-    0x2ca9ec8: lea    rcx,[rip+0x2d1c7a]        # 2f7bb49 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2d9>
-    0x2ca9ecf: xor    edx,edx
-    0x2ca9ed1: xor    r8d,r8d
-    0x2ca9ed4: mov    rdi,rbx
-    0x2ca9ed7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9edc: lea    rdx,[rip+0x2d1c67]        # 2f7bb4a <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2da>
-    0x2ca9ee3: mov    rdi,rbx
-    0x2ca9ee6: mov    esi,ebp
-    0x2ca9ee8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9eed: mov    rsi,QWORD PTR [rip+0xe5ef2c]        # 3b08e20 <GameCore::Lua::IDealItem::lSetAmount(lua_State*)+0xe5e110>
-    0x2ca9ef4: lea    rcx,[rip+0x2d1c59]        # 2f7bb54 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2e4>
-    0x2ca9efb: xor    edx,edx
-    0x2ca9efd: xor    r8d,r8d
-    0x2ca9f00: mov    rdi,rbx
-    0x2ca9f03: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9f08: lea    rdx,[rip+0x2d1c46]        # 2f7bb55 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2e5>
-    0x2ca9f0f: mov    rdi,rbx
-    0x2ca9f12: mov    esi,ebp
-    0x2ca9f14: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9f19: mov    rsi,QWORD PTR [rip+0xe68400]        # 3b12320 <GameCore::Lua::IDealItem::lGetMaxAmount(lua_State*)+0xe67600>
-    0x2ca9f20: lea    rcx,[rip+0x2d1c38]        # 2f7bb5f <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2ef>
-    0x2ca9f27: xor    edx,edx
-    0x2ca9f29: xor    r8d,r8d
-    0x2ca9f2c: mov    rdi,rbx
-    0x2ca9f2f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9f34: lea    rdx,[rip+0x2d1c25]        # 2f7bb60 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2f0>
-    0x2ca9f3b: mov    rdi,rbx
-    0x2ca9f3e: mov    esi,ebp
-    0x2ca9f40: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9f45: mov    rsi,QWORD PTR [rip+0xe6ca5c]        # 3b169a8 <GameCore::Lua::IDealItem::lGetMinAmount(lua_State*)+0xe6bc78>
-    0x2ca9f4c: lea    rcx,[rip+0x2d1c1a]        # 2f7bb6d <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2fd>
-    0x2ca9f53: xor    edx,edx
-    0x2ca9f55: xor    r8d,r8d
-    0x2ca9f58: mov    rdi,rbx
-    0x2ca9f5b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9f60: lea    rdx,[rip+0x2d1c07]        # 2f7bb6e <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x2fe>
-    0x2ca9f67: mov    rdi,rbx
-    0x2ca9f6a: mov    esi,ebp
-    0x2ca9f6c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9f71: mov    rsi,QWORD PTR [rip+0xe75cd0]        # 3b1fc48 <GameCore::Lua::IDealItem::lIsExpired(lua_State*)+0xe74f08>
-    0x2ca9f78: lea    rcx,[rip+0x2d1bfc]        # 2f7bb7b <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x30b>
-    0x2ca9f7f: xor    edx,edx
-    0x2ca9f81: xor    r8d,r8d
-    0x2ca9f84: mov    rdi,rbx
-    0x2ca9f87: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9f8c: lea    rdx,[rip+0x2d1be9]        # 2f7bb7c <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x30c>
-    0x2ca9f93: mov    rdi,rbx
-    0x2ca9f96: mov    esi,ebp
-    0x2ca9f98: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9f9d: mov    rsi,QWORD PTR [rip+0xe646dc]        # 3b0e680 <GameCore::Lua::IDealItem::lIsLocked(lua_State*)+0xe63930>
-    0x2ca9fa4: lea    rcx,[rip+0x2d1bdb]        # 2f7bb86 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x316>
-    0x2ca9fab: xor    edx,edx
-    0x2ca9fad: xor    r8d,r8d
-    0x2ca9fb0: mov    rdi,rbx
-    0x2ca9fb3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9fb8: lea    rdx,[rip+0x2d1bc8]        # 2f7bb87 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x317>
-    0x2ca9fbf: mov    rdi,rbx
-    0x2ca9fc2: mov    esi,ebp
-    0x2ca9fc4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9fc9: mov    rsi,QWORD PTR [rip+0xe74310]        # 3b1e2e0 <GameCore::Lua::IDealItem::lIsUnacceptable(lua_State*)+0xe73580>
-    0x2ca9fd0: lea    rcx,[rip+0x2d1bb9]        # 2f7bb90 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x320>
-    0x2ca9fd7: xor    edx,edx
-    0x2ca9fd9: xor    r8d,r8d
-    0x2ca9fdc: mov    rdi,rbx
-    0x2ca9fdf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2ca9fe4: lea    rdx,[rip+0x2d1ba6]        # 2f7bb91 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x321>
-    0x2ca9feb: mov    rdi,rbx
-    0x2ca9fee: mov    esi,ebp
-    0x2ca9ff0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2ca9ff5: mov    rsi,QWORD PTR [rip+0xe77e2c]        # 3b21e28 <GameCore::Lua::IDealItem::lSetLocked(lua_State*)+0xe770b8>
-    0x2ca9ffc: lea    rcx,[rip+0x2d1b9d]        # 2f7bba0 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x330>
-    0x2caa003: xor    edx,edx
-    0x2caa005: xor    r8d,r8d
-    0x2caa008: mov    rdi,rbx
-    0x2caa00b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa010: lea    rdx,[rip+0x2d1b8a]        # 2f7bba1 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x331>
-    0x2caa017: mov    rdi,rbx
-    0x2caa01a: mov    esi,ebp
-    0x2caa01c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa021: mov    rsi,QWORD PTR [rip+0xe713a8]        # 3b1b3d0 <GameCore::Lua::IDealItem::lIsValid(lua_State*)+0xe70cb0>
-    0x2caa028: lea    rcx,[rip+0x2d1916]        # 2f7b945 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0xd5>
-    0x2caa02f: xor    edx,edx
-    0x2caa031: xor    r8d,r8d
-    0x2caa034: mov    rdi,rbx
-    0x2caa037: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa03c: lea    rdx,[rip+0x2d1903]        # 2f7b946 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0xd6>
-    0x2caa043: mov    rdi,rbx
-    0x2caa046: mov    esi,ebp
-    0x2caa048: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa04d: mov    rsi,QWORD PTR [rip+0xe67c5c]        # 3b11cb0 <GameCore::Lua::IDealItem::lHasPossibleValues(lua_State*)+0xe67450>
-    0x2caa054: lea    rcx,[rip+0x2d1b50]        # 2f7bbab <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33b>
-    0x2caa05b: xor    edx,edx
-    0x2caa05d: xor    r8d,r8d
-    0x2caa060: mov    rdi,rbx
-    0x2caa063: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa068: lea    rdx,[rip+0x2d1b3d]        # 2f7bbac <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x33c>
-    0x2caa06f: mov    rdi,rbx
-    0x2caa072: mov    esi,ebp
-    0x2caa074: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa079: mov    rsi,QWORD PTR [rip+0xe6a000]        # 3b14080 <GameCore::Lua::IDealItem::lHasPossibleAmounts(lua_State*)+0xe697e0>
-    0x2caa080: lea    rcx,[rip+0x2d1b37]        # 2f7bbbe <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x34e>
-    0x2caa087: xor    edx,edx
-    0x2caa089: xor    r8d,r8d
-    0x2caa08c: mov    rdi,rbx
-    0x2caa08f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa094: lea    rdx,[rip+0x2d1b24]        # 2f7bbbf <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x34f>
-    0x2caa09b: mov    rdi,rbx
-    0x2caa09e: mov    esi,ebp
-    0x2caa0a0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa0a5: mov    rsi,QWORD PTR [rip+0xe68014]        # 3b120c0 <GameCore::Lua::IDealItem::lHasPossibleDurations(lua_State*)+0xe677e0>
-    0x2caa0ac: lea    rcx,[rip+0x2d1b1f]        # 2f7bbd2 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x362>
-    0x2caa0b3: xor    edx,edx
-    0x2caa0b5: xor    r8d,r8d
-    0x2caa0b8: mov    rdi,rbx
-    0x2caa0bb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa0c0: lea    rdx,[rip+0x2d1b0c]        # 2f7bbd3 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x363>
-    0x2caa0c7: mov    rdi,rbx
-    0x2caa0ca: mov    esi,ebp
-    0x2caa0cc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa0d1: mov    rsi,QWORD PTR [rip+0xe70720]        # 3b1a7f8 <GameCore::Lua::IDealItem::lGetFromPlayerID(lua_State*)+0xe6fed8>
-    0x2caa0d8: lea    rcx,[rip+0x2d1b09]        # 2f7bbe8 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x378>
-    0x2caa0df: xor    edx,edx
-    0x2caa0e1: xor    r8d,r8d
-    0x2caa0e4: mov    rdi,rbx
-    0x2caa0e7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa0ec: lea    rdx,[rip+0x2d1af6]        # 2f7bbe9 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x379>
-    0x2caa0f3: mov    rdi,rbx
-    0x2caa0f6: mov    esi,ebp
-    0x2caa0f8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa0fd: mov    rsi,QWORD PTR [rip+0xe74694]        # 3b1e798 <GameCore::Lua::IDealItem::lSetFromPlayerID(lua_State*)+0xe73e48>
-    0x2caa104: lea    rcx,[rip+0x2d1aee]        # 2f7bbf9 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x389>
-    0x2caa10b: xor    edx,edx
-    0x2caa10d: xor    r8d,r8d
-    0x2caa110: mov    rdi,rbx
-    0x2caa113: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa118: lea    rdx,[rip+0x2d1adb]        # 2f7bbfa <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x38a>
-    0x2caa11f: mov    rdi,rbx
-    0x2caa122: mov    esi,ebp
-    0x2caa124: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa129: mov    rsi,QWORD PTR [rip+0xe71db0]        # 3b1bee0 <GameCore::Lua::IDealItem::lGetToPlayerID(lua_State*)+0xe71550>
-    0x2caa130: lea    rcx,[rip+0x2d1ad3]        # 2f7bc0a <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x39a>
-    0x2caa137: xor    edx,edx
-    0x2caa139: xor    r8d,r8d
-    0x2caa13c: mov    rdi,rbx
-    0x2caa13f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa144: lea    rdx,[rip+0x2d1ac0]        # 2f7bc0b <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x39b>
-    0x2caa14b: mov    rdi,rbx
-    0x2caa14e: mov    esi,ebp
-    0x2caa150: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa155: mov    rsi,QWORD PTR [rip+0xe6e4b4]        # 3b18610 <GameCore::Lua::IDealItem::lSetToPlayerID(lua_State*)+0xe6dc50>
-    0x2caa15c: lea    rcx,[rip+0x2d1ab6]        # 2f7bc19 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3a9>
-    0x2caa163: xor    edx,edx
-    0x2caa165: xor    r8d,r8d
-    0x2caa168: mov    rdi,rbx
-    0x2caa16b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa170: lea    rdx,[rip+0x2d1aa3]        # 2f7bc1a <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3aa>
-    0x2caa177: mov    rdi,rbx
-    0x2caa17a: mov    esi,ebp
-    0x2caa17c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa181: mov    rsi,QWORD PTR [rip+0xe6ebd8]        # 3b18d60 <GameCore::Lua::IDealItem::lSetPlayerIDs(lua_State*)+0xe6e360>
-    0x2caa188: lea    rcx,[rip+0x2d1a99]        # 2f7bc28 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3b8>
-    0x2caa18f: xor    edx,edx
-    0x2caa191: xor    r8d,r8d
-    0x2caa194: mov    rdi,rbx
-    0x2caa197: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa19c: lea    rdx,[rip+0x2d1a86]        # 2f7bc29 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3b9>
-    0x2caa1a3: mov    rdi,rbx
-    0x2caa1a6: mov    esi,ebp
-    0x2caa1a8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa1ad: mov    rsi,QWORD PTR [rip+0xe6808c]        # 3b12240 <GameCore::Lua::IDealItem::lGetPlayerIDs(lua_State*)+0xe677e0>
-    0x2caa1b4: lea    rcx,[rip+0x2d1a7b]        # 2f7bc36 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3c6>
-    0x2caa1bb: xor    edx,edx
-    0x2caa1bd: xor    r8d,r8d
-    0x2caa1c0: mov    rdi,rbx
-    0x2caa1c3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa1c8: lea    rdx,[rip+0x2d1a68]        # 2f7bc37 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3c7>
-    0x2caa1cf: mov    rdi,rbx
-    0x2caa1d2: mov    esi,ebp
-    0x2caa1d4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa1d9: mov    rsi,QWORD PTR [rip+0xe6c150]        # 3b16330 <GameCore::Lua::IDealItem::lGetParameterValue(lua_State*)+0xe6b880>
-    0x2caa1e0: lea    rcx,[rip+0x2d1a5d]        # 2f7bc44 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3d4>
-    0x2caa1e7: xor    edx,edx
-    0x2caa1e9: xor    r8d,r8d
-    0x2caa1ec: mov    rdi,rbx
-    0x2caa1ef: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa1f4: lea    rdx,[rip+0x2d1a4a]        # 2f7bc45 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3d5>
-    0x2caa1fb: mov    rdi,rbx
-    0x2caa1fe: mov    esi,ebp
-    0x2caa200: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2caa205: mov    rsi,QWORD PTR [rip+0xe72b5c]        # 3b1cd68 <GameCore::Lua::IDealItem::lSetParameterValue(lua_State*)+0xe72238>
-    0x2caa20c: lea    rcx,[rip+0x2d1a44]        # 2f7bc57 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3e7>
-    0x2caa213: xor    edx,edx
-    0x2caa215: xor    r8d,r8d
-    0x2caa218: mov    rdi,rbx
-    0x2caa21b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2caa220: lea    rdx,[rip+0x2d1a31]        # 2f7bc58 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x3e8>
-    0x2caa227: mov    rdi,rbx
-    0x2caa22a: mov    esi,ebp
-    0x2caa22c: add    rsp,0x8
-    0x2caa230: pop    rbx
-    0x2caa231: pop    rbp
-    0x2caa232: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2ca9bd0);
+// Linux XP2 RVA 0x2ca9bd0
+void IDealItem::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetType", lGetType);
+    GameCore::Lua::detail::setMethod(L, t, "GetID", lGetID);
+    GameCore::Lua::detail::setMethod(L, t, "GetParentID", lGetParentID);
+    GameCore::Lua::detail::setMethod(L, t, "IsChild", lIsChild);
+    GameCore::Lua::detail::setMethod(L, t, "GetSubType", lGetSubType);
+    GameCore::Lua::detail::setMethod(L, t, "SetSubType", lSetSubType);
+    GameCore::Lua::detail::setMethod(L, t, "GetSubTypeID", lGetSubTypeID);
+    GameCore::Lua::detail::setMethod(L, t, "GetSubTypeNameID", lGetSubTypeNameID);
+    GameCore::Lua::detail::setMethod(L, t, "GetValueType", lGetValueType);
+    GameCore::Lua::detail::setMethod(L, t, "SetValueType", lSetValueType);
+    GameCore::Lua::detail::setMethod(L, t, "GetValueTypeID", lGetValueTypeID);
+    GameCore::Lua::detail::setMethod(L, t, "GetValueTypeNameID", lGetValueTypeNameID);
+    GameCore::Lua::detail::setMethod(L, t, "GetValueCategory", lGetValueCategory);
+    GameCore::Lua::detail::setMethod(L, t, "GetEnactedTurn", lGetEnactedTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetEndTurn", lGetEndTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetDuration", lGetDuration);
+    GameCore::Lua::detail::setMethod(L, t, "SetDuration", lSetDuration);
+    GameCore::Lua::detail::setMethod(L, t, "GetAmount", lGetAmount);
+    GameCore::Lua::detail::setMethod(L, t, "SetAmount", lSetAmount);
+    GameCore::Lua::detail::setMethod(L, t, "GetMaxAmount", lGetMaxAmount);
+    GameCore::Lua::detail::setMethod(L, t, "GetMinAmount", lGetMinAmount);
+    GameCore::Lua::detail::setMethod(L, t, "IsExpired", lIsExpired);
+    GameCore::Lua::detail::setMethod(L, t, "IsLocked", lIsLocked);
+    GameCore::Lua::detail::setMethod(L, t, "IsUnacceptable", lIsUnacceptable);
+    GameCore::Lua::detail::setMethod(L, t, "SetLocked", lSetLocked);
+    GameCore::Lua::detail::setMethod(L, t, "IsValid", lIsValid);
+    GameCore::Lua::detail::setMethod(L, t, "HasPossibleValues", lHasPossibleValues);
+    GameCore::Lua::detail::setMethod(L, t, "HasPossibleAmounts", lHasPossibleAmounts);
+    GameCore::Lua::detail::setMethod(L, t, "HasPossibleDurations", lHasPossibleDurations);
+    GameCore::Lua::detail::setMethod(L, t, "GetFromPlayerID", lGetFromPlayerID);
+    GameCore::Lua::detail::setMethod(L, t, "SetFromPlayerID", lSetFromPlayerID);
+    GameCore::Lua::detail::setMethod(L, t, "GetToPlayerID", lGetToPlayerID);
+    GameCore::Lua::detail::setMethod(L, t, "SetToPlayerID", lSetToPlayerID);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerIDs", lSetPlayerIDs);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerIDs", lGetPlayerIDs);
+    GameCore::Lua::detail::setMethod(L, t, "GetParameterValue", lGetParameterValue);
+    GameCore::Lua::detail::setMethod(L, t, "SetParameterValue", lSetParameterValue);
 }
 
 // XP2 pending 0x2caa240

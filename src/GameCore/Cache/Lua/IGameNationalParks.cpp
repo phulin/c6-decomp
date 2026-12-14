@@ -2,126 +2,20 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2795470
-void IGameNationalParks::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2795470: push   r14
-    0x2795472: push   rbx
-    0x2795473: push   rax
-    0x2795474: mov    r14,QWORD PTR [rip+0x1373cf5]        # 3b09170 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameNationalParks, GameCore::Cache::Game::NationalParks>::ms_pkInitializer-0xf99d0>
-    0x279547b: cmp    QWORD PTR [r14],0x0
-    0x279547f: je     2795489
-    0x2795481: add    rsp,0x8
-    0x2795485: pop    rbx
-    0x2795486: pop    r14
-    0x2795488: ret
-    0x2795489: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x279548e: lea    rdx,[rip+0x779df3]        # 2f0f288 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0xc8>
-    0x2795495: mov    edi,0x8
-    0x279549a: mov    ecx,0x1c
-    0x279549f: mov    r8d,0x33
-    0x27954a5: xor    r9d,r9d
-    0x27954a8: mov    esi,eax
-    0x27954aa: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x27954af: mov    rbx,rax
-    0x27954b2: mov    QWORD PTR [rbx],0x0
-    0x27954b9: mov    rdi,rbx
-    0x27954bc: call   1f32340 <GameCore::Cache::Lua::IGameNationalParks::IGameNationalParks()@plt>
-    0x27954c1: mov    rdi,QWORD PTR [r14]
-    0x27954c4: mov    QWORD PTR [r14],rbx
-    0x27954c7: test   rdi,rdi
-    0x27954ca: je     2795481
-    0x27954cc: add    rsp,0x8
-    0x27954d0: pop    rbx
-    0x27954d1: pop    r14
-    0x27954d3: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2795470);
+// Linux XP2 RVA 0x2795470
+void IGameNationalParks::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameNationalParks>();
 }
 
-// XP2 pending 0x27954f0
-void IGameNationalParks::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27954f0: push   rbp
-    0x27954f1: push   rbx
-    0x27954f2: push   rax
-    0x27954f3: mov    ebp,edx
-    0x27954f5: mov    rbx,rsi
-    0x27954f8: mov    rsi,QWORD PTR [rip+0x138bcc9]        # 3b211c8 <GameCore::Cache::Lua::IGameNationalParks::lIsNationalPark(lua_State*)+0x138bb88>
-    0x27954ff: lea    rcx,[rip+0x779de1]        # 2f0f2e7 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x127>
-    0x2795506: xor    edx,edx
-    0x2795508: xor    r8d,r8d
-    0x279550b: mov    rdi,rbx
-    0x279550e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2795513: lea    rdx,[rip+0x779dce]        # 2f0f2e8 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x128>
-    0x279551a: mov    rdi,rbx
-    0x279551d: mov    esi,ebp
-    0x279551f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2795524: mov    rsi,QWORD PTR [rip+0x137e9dd]        # 3b13f08 <GameCore::Cache::Lua::IGameNationalParks::lGetNationalParkName(lua_State*)+0x137e838>
-    0x279552b: lea    rcx,[rip+0x779dc5]        # 2f0f2f7 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x137>
-    0x2795532: xor    edx,edx
-    0x2795534: xor    r8d,r8d
-    0x2795537: mov    rdi,rbx
-    0x279553a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279553f: lea    rdx,[rip+0x779db2]        # 2f0f2f8 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x138>
-    0x2795546: mov    rdi,rbx
-    0x2795549: mov    esi,ebp
-    0x279554b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2795550: mov    rsi,QWORD PTR [rip+0x137e3f1]        # 3b13948 <GameCore::Cache::Lua::IGameNationalParks::lGetCount(lua_State*)+0x137e1a8>
-    0x2795557: lea    rcx,[rip+0x775d15]        # 2f0b273 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb3>
-    0x279555e: xor    edx,edx
-    0x2795560: xor    r8d,r8d
-    0x2795563: mov    rdi,rbx
-    0x2795566: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279556b: lea    rdx,[rip+0x775d02]        # 2f0b274 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICityCulture, GameCore::Cache::City::Culture>+0xb4>
-    0x2795572: mov    rdi,rbx
-    0x2795575: mov    esi,ebp
-    0x2795577: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x279557c: mov    rsi,QWORD PTR [rip+0x1375f4d]        # 3b0b4d0 <GameCore::Cache::Lua::IGameNationalParks::lGetAtIndex(lua_State*)+0x1375d00>
-    0x2795583: lea    rcx,[rip+0x779d82]        # 2f0f30c <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x14c>
-    0x279558a: xor    edx,edx
-    0x279558c: xor    r8d,r8d
-    0x279558f: mov    rdi,rbx
-    0x2795592: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2795597: lea    rdx,[rip+0x779d6f]        # 2f0f30d <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x14d>
-    0x279559e: mov    rdi,rbx
-    0x27955a1: mov    esi,ebp
-    0x27955a3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27955a8: mov    rsi,QWORD PTR [rip+0x13801a9]        # 3b15758 <GameCore::Cache::Lua::IGameNationalParks::lGetAtLocation(lua_State*)+0x137ff28>
-    0x27955af: lea    rcx,[rip+0x779d62]        # 2f0f318 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x158>
-    0x27955b6: xor    edx,edx
-    0x27955b8: xor    r8d,r8d
-    0x27955bb: mov    rdi,rbx
-    0x27955be: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27955c3: lea    rdx,[rip+0x779d4f]        # 2f0f319 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x159>
-    0x27955ca: mov    rdi,rbx
-    0x27955cd: mov    esi,ebp
-    0x27955cf: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27955d4: mov    rsi,QWORD PTR [rip+0x13834f5]        # 3b18ad0 <GameCore::Cache::Lua::IGameNationalParks::lGetPossibleParkTiles(lua_State*)+0x1383210>
-    0x27955db: lea    rcx,[rip+0x779d45]        # 2f0f327 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x167>
-    0x27955e2: xor    edx,edx
-    0x27955e4: xor    r8d,r8d
-    0x27955e7: mov    rdi,rbx
-    0x27955ea: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27955ef: lea    rdx,[rip+0x779d32]        # 2f0f328 <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x168>
-    0x27955f6: mov    rdi,rbx
-    0x27955f9: mov    esi,ebp
-    0x27955fb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2795600: mov    rsi,QWORD PTR [rip+0x13848f1]        # 3b19ef8 <GameCore::Cache::Lua::IGameNationalParks::lEnumerateNationalParks(lua_State*)+0x1384418>
-    0x2795607: lea    rcx,[rip+0x779d2f]        # 2f0f33d <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x17d>
-    0x279560e: xor    edx,edx
-    0x2795610: xor    r8d,r8d
-    0x2795613: mov    rdi,rbx
-    0x2795616: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x279561b: lea    rdx,[rip+0x779d1c]        # 2f0f33e <rapidjson::internal::GetDigitsLut()::cDigitsLut+0x17e>
-    0x2795622: mov    rdi,rbx
-    0x2795625: mov    esi,ebp
-    0x2795627: add    rsp,0x8
-    0x279562b: pop    rbx
-    0x279562c: pop    rbp
-    0x279562d: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27954f0);
+// Linux XP2 RVA 0x27954f0
+void IGameNationalParks::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsNationalPark", lIsNationalPark);
+    GameCore::Lua::detail::setMethod(L, t, "GetNationalParkName", lGetNationalParkName);
+    GameCore::Lua::detail::setMethod(L, t, "GetCount", lGetCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetAtIndex", lGetAtIndex);
+    GameCore::Lua::detail::setMethod(L, t, "GetAtLocation", lGetAtLocation);
+    GameCore::Lua::detail::setMethod(L, t, "GetPossibleParkTiles", lGetPossibleParkTiles);
+    GameCore::Lua::detail::setMethod(L, t, "EnumerateNationalParks", lEnumerateNationalParks);
 }
 
 // XP2 pending 0x2795640
@@ -679,15 +573,7 @@ int32_t IGameNationalParks::lEnumerateNationalParks(lua_State * L) {
     xp2::unimplemented(0x2795ae0);
 }
 
-// XP2 pending 0x2795f30
-IGameNationalParks::IGameNationalParks() {
-    /* XP2 assembly
-    0x2795f30: mov    rax,QWORD PTR [rip+0x1371d31]        # 3b07c68 <vtable for GameCore::Cache::Lua::IGameNationalParks+0x51138>
-    0x2795f37: add    rax,0x10
-    0x2795f3b: mov    QWORD PTR [rdi],rax
-    0x2795f3e: ret
-    */
-    xp2::unimplemented(0x2795f30);
-}
+// Linux XP2 RVA 0x2795f30
+IGameNationalParks::IGameNationalParks() = default;
 
 } // namespace GameCore::Cache::Lua

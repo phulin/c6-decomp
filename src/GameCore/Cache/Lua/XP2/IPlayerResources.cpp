@@ -2,137 +2,22 @@
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// XP2 pending 0x2813ad0
-void IPlayerResources::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2813ad0: push   r14
-    0x2813ad2: push   rbx
-    0x2813ad3: push   rax
-    0x2813ad4: mov    r14,QWORD PTR [rip+0x130bbfd]        # 3b1f6d8 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IPlayerResources, GameCore::Cache::Player::Resources>::ms_pkInitializer-0xe3518>
-    0x2813adb: cmp    QWORD PTR [r14],0x0
-    0x2813adf: je     2813ae9
-    0x2813ae1: add    rsp,0x8
-    0x2813ae5: pop    rbx
-    0x2813ae6: pop    r14
-    0x2813ae8: ret
-    0x2813ae9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2813aee: lea    rdx,[rip+0x7034b7]        # 2f16fac <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x2c>
-    0x2813af5: mov    edi,0x8
-    0x2813afa: mov    ecx,0x14
-    0x2813aff: mov    r8d,0x33
-    0x2813b05: xor    r9d,r9d
-    0x2813b08: mov    esi,eax
-    0x2813b0a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2813b0f: mov    rbx,rax
-    0x2813b12: mov    QWORD PTR [rbx],0x0
-    0x2813b19: mov    rdi,rbx
-    0x2813b1c: call   1eddca0 <GameCore::Cache::Lua::XP2::IPlayerResources::IPlayerResources()@plt>
-    0x2813b21: mov    rdi,QWORD PTR [r14]
-    0x2813b24: mov    QWORD PTR [r14],rbx
-    0x2813b27: test   rdi,rdi
-    0x2813b2a: je     2813ae1
-    0x2813b2c: add    rsp,0x8
-    0x2813b30: pop    rbx
-    0x2813b31: pop    r14
-    0x2813b33: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2813ad0);
+// Linux XP2 RVA 0x2813ad0
+void IPlayerResources::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IPlayerResources>();
 }
 
-// XP2 pending 0x2813b40
-void IPlayerResources::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2813b40: push   rbp
-    0x2813b41: push   rbx
-    0x2813b42: push   rax
-    0x2813b43: mov    ebp,edx
-    0x2813b45: mov    rbx,rsi
-    0x2813b48: call   1edc8f0 <GameCore::Cache::Lua::IPlayerResources::PushMethods(lua_State*, int)@plt>
-    0x2813b4d: mov    rsi,QWORD PTR [rip+0x12fc954]        # 3b104a8 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetReservedResourceAmount(lua_State*)+0x12fc7e8>
-    0x2813b54: lea    rcx,[rip+0x7034b1]        # 2f1700c <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x8c>
-    0x2813b5b: xor    edx,edx
-    0x2813b5d: xor    r8d,r8d
-    0x2813b60: mov    rdi,rbx
-    0x2813b63: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813b68: lea    rdx,[rip+0x70349e]        # 2f1700d <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x8d>
-    0x2813b6f: mov    rdi,rbx
-    0x2813b72: mov    esi,ebp
-    0x2813b74: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813b79: mov    rsi,QWORD PTR [rip+0x12fe320]        # 3b11ea0 <GameCore::Cache::Lua::XP2::IPlayerResources::lIsResourceBanned(lua_State*)+0x12fe180>
-    0x2813b80: lea    rcx,[rip+0x7034a0]        # 2f17027 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xa7>
-    0x2813b87: xor    edx,edx
-    0x2813b89: xor    r8d,r8d
-    0x2813b8c: mov    rdi,rbx
-    0x2813b8f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813b94: lea    rdx,[rip+0x70348d]        # 2f17028 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xa8>
-    0x2813b9b: mov    rdi,rbx
-    0x2813b9e: mov    esi,ebp
-    0x2813ba0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813ba5: mov    rsi,QWORD PTR [rip+0x130be64]        # 3b1fa10 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetResourceAccumulationPerTurn(lua_State*)+0x130bc90>
-    0x2813bac: lea    rcx,[rip+0x703486]        # 2f17039 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xb9>
-    0x2813bb3: xor    edx,edx
-    0x2813bb5: xor    r8d,r8d
-    0x2813bb8: mov    rdi,rbx
-    0x2813bbb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813bc0: lea    rdx,[rip+0x703473]        # 2f1703a <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xba>
-    0x2813bc7: mov    rdi,rbx
-    0x2813bca: mov    esi,ebp
-    0x2813bcc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813bd1: mov    rsi,QWORD PTR [rip+0x12fa920]        # 3b0e4f8 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetResourceImportPerTurn(lua_State*)+0x12fa718>
-    0x2813bd8: lea    rcx,[rip+0x70347a]        # 2f17059 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xd9>
-    0x2813bdf: xor    edx,edx
-    0x2813be1: xor    r8d,r8d
-    0x2813be4: mov    rdi,rbx
-    0x2813be7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813bec: lea    rdx,[rip+0x703467]        # 2f1705a <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xda>
-    0x2813bf3: mov    rdi,rbx
-    0x2813bf6: mov    esi,ebp
-    0x2813bf8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813bfd: mov    rsi,QWORD PTR [rip+0x1301d24]        # 3b15928 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetBonusResourcePerTurn(lua_State*)+0x1301ae8>
-    0x2813c04: lea    rcx,[rip+0x703468]        # 2f17073 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xf3>
-    0x2813c0b: xor    edx,edx
-    0x2813c0d: xor    r8d,r8d
-    0x2813c10: mov    rdi,rbx
-    0x2813c13: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813c18: lea    rdx,[rip+0x703455]        # 2f17074 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0xf4>
-    0x2813c1f: mov    rdi,rbx
-    0x2813c22: mov    esi,ebp
-    0x2813c24: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813c29: mov    rsi,QWORD PTR [rip+0x12f9b98]        # 3b0d7c8 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetUnitResourceDemandPerTurn(lua_State*)+0x12f9928>
-    0x2813c30: lea    rcx,[rip+0x703455]        # 2f1708c <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x10c>
-    0x2813c37: xor    edx,edx
-    0x2813c39: xor    r8d,r8d
-    0x2813c3c: mov    rdi,rbx
-    0x2813c3f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813c44: lea    rdx,[rip+0x703442]        # 2f1708d <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x10d>
-    0x2813c4b: mov    rdi,rbx
-    0x2813c4e: mov    esi,ebp
-    0x2813c50: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813c55: mov    rsi,QWORD PTR [rip+0x12f602c]        # 3b09c88 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetPowerResourceDemandPerTurn(lua_State*)+0x12f5d88>
-    0x2813c5c: lea    rcx,[rip+0x703447]        # 2f170aa <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x12a>
-    0x2813c63: xor    edx,edx
-    0x2813c65: xor    r8d,r8d
-    0x2813c68: mov    rdi,rbx
-    0x2813c6b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813c70: lea    rdx,[rip+0x703434]        # 2f170ab <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x12b>
-    0x2813c77: mov    rdi,rbx
-    0x2813c7a: mov    esi,ebp
-    0x2813c7c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813c81: mov    rsi,QWORD PTR [rip+0x12fd520]        # 3b111a8 <GameCore::Cache::Lua::XP2::IPlayerResources::lGetResourceStockpileCap(lua_State*)+0x12fd248>
-    0x2813c88: lea    rcx,[rip+0x70343a]        # 2f170c9 <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x149>
-    0x2813c8f: xor    edx,edx
-    0x2813c91: xor    r8d,r8d
-    0x2813c94: mov    rdi,rbx
-    0x2813c97: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813c9c: lea    rdx,[rip+0x703427]        # 2f170ca <typeinfo name for GameCore::Cache::Lua::XP2::IPlayerInfluence+0x14a>
-    0x2813ca3: mov    rdi,rbx
-    0x2813ca6: mov    esi,ebp
-    0x2813ca8: add    rsp,0x8
-    0x2813cac: pop    rbx
-    0x2813cad: pop    rbp
-    0x2813cae: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2813b40);
+// Linux XP2 RVA 0x2813b40
+void IPlayerResources::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IPlayerResources::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetReservedResourceAmount", lGetReservedResourceAmount);
+    GameCore::Lua::detail::setMethod(L, t, "IsResourceBanned", lIsResourceBanned);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceAccumulationPerTurn", lGetResourceAccumulationPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceImportPerTurn", lGetResourceImportPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetBonusResourcePerTurn", lGetBonusResourcePerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetUnitResourceDemandPerTurn", lGetUnitResourceDemandPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetPowerResourceDemandPerTurn", lGetPowerResourceDemandPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetResourceStockpileCap", lGetResourceStockpileCap);
 }
 
 // XP2 pending 0x2813cc0
@@ -407,19 +292,7 @@ int32_t IPlayerResources::lGetResourceStockpileCap(lua_State * L) {
     xp2::unimplemented(0x2813f60);
 }
 
-// XP2 pending 0x2813fc0
-IPlayerResources::IPlayerResources() {
-    /* XP2 assembly
-    0x2813fc0: push   rbx
-    0x2813fc1: mov    rbx,rdi
-    0x2813fc4: call   1f6fb40 <GameCore::Cache::Lua::IPlayerResources::IPlayerResources()@plt>
-    0x2813fc9: mov    rax,QWORD PTR [rip+0x130b790]        # 3b1f760 <vtable for GameCore::Cache::Lua::XP2::IPlayerResources+0x66930>
-    0x2813fd0: add    rax,0x10
-    0x2813fd4: mov    QWORD PTR [rbx],rax
-    0x2813fd7: pop    rbx
-    0x2813fd8: ret
-    */
-    xp2::unimplemented(0x2813fc0);
-}
+// Linux XP2 RVA 0x2813fc0
+IPlayerResources::IPlayerResources() = default;
 
 } // namespace GameCore::Cache::Lua::XP2

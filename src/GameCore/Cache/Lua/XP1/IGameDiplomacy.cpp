@@ -2,67 +2,15 @@
 
 namespace GameCore::Cache::Lua::XP1 {
 
-// XP2 pending 0x280e7d0
-void IGameDiplomacy::Register(lua_State * L) {
-    /* XP2 assembly
-    0x280e7d0: push   r14
-    0x280e7d2: push   rbx
-    0x280e7d3: push   rax
-    0x280e7d4: mov    r14,QWORD PTR [rip+0x12fe385]        # 3b0cb60 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameDiplomacy, GameCore::Cache::Game::DiplomaticRelations>::ms_pkInitializer-0xf6000>
-    0x280e7db: cmp    QWORD PTR [r14],0x0
-    0x280e7df: je     280e7e9
-    0x280e7e1: add    rsp,0x8
-    0x280e7e5: pop    rbx
-    0x280e7e6: pop    r14
-    0x280e7e8: ret
-    0x280e7e9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x280e7ee: lea    rdx,[rip+0x7079db]        # 2f161d0 <typeinfo name for GameCore::Cache::Lua::XP1::IGame+0x20>
-    0x280e7f5: mov    edi,0x8
-    0x280e7fa: mov    ecx,0x13
-    0x280e7ff: mov    r8d,0x33
-    0x280e805: xor    r9d,r9d
-    0x280e808: mov    esi,eax
-    0x280e80a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x280e80f: mov    rbx,rax
-    0x280e812: mov    QWORD PTR [rbx],0x0
-    0x280e819: mov    rdi,rbx
-    0x280e81c: call   1e76000 <GameCore::Cache::Lua::XP1::IGameDiplomacy::IGameDiplomacy()@plt>
-    0x280e821: mov    rdi,QWORD PTR [r14]
-    0x280e824: mov    QWORD PTR [r14],rbx
-    0x280e827: test   rdi,rdi
-    0x280e82a: je     280e7e1
-    0x280e82c: add    rsp,0x8
-    0x280e830: pop    rbx
-    0x280e831: pop    r14
-    0x280e833: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x280e7d0);
+// Linux XP2 RVA 0x280e7d0
+void IGameDiplomacy::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameDiplomacy>();
 }
 
-// XP2 pending 0x280e840
-void IGameDiplomacy::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x280e840: push   rbp
-    0x280e841: push   rbx
-    0x280e842: push   rax
-    0x280e843: mov    ebp,edx
-    0x280e845: mov    rbx,rsi
-    0x280e848: call   1ee3040 <GameCore::Cache::Lua::IGameDiplomacy::PushMethods(lua_State*, int)@plt>
-    0x280e84d: mov    rsi,QWORD PTR [rip+0x1302534]        # 3b10d88 <GameCore::Cache::Lua::XP1::IGameDiplomacy::lGetAllianceBenefitsString(lua_State*)+0x1302508>
-    0x280e854: lea    rcx,[rip+0x7079d3]        # 2f1622e <typeinfo name for GameCore::Cache::Lua::XP1::IGame+0x7e>
-    0x280e85b: xor    edx,edx
-    0x280e85d: xor    r8d,r8d
-    0x280e860: mov    rdi,rbx
-    0x280e863: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x280e868: lea    rdx,[rip+0x7079c0]        # 2f1622f <typeinfo name for GameCore::Cache::Lua::XP1::IGame+0x7f>
-    0x280e86f: mov    rdi,rbx
-    0x280e872: mov    esi,ebp
-    0x280e874: add    rsp,0x8
-    0x280e878: pop    rbx
-    0x280e879: pop    rbp
-    0x280e87a: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x280e840);
+// Linux XP2 RVA 0x280e840
+void IGameDiplomacy::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IGameDiplomacy::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetAllianceBenefitsString", lGetAllianceBenefitsString);
 }
 
 // XP2 pending 0x280e880
@@ -129,19 +77,7 @@ int32_t IGameDiplomacy::lGetAllianceBenefitsString(lua_State * L) {
     xp2::unimplemented(0x280e880);
 }
 
-// XP2 pending 0x280e950
-IGameDiplomacy::IGameDiplomacy() {
-    /* XP2 assembly
-    0x280e950: push   rbx
-    0x280e951: mov    rbx,rdi
-    0x280e954: call   1ef6ba0 <GameCore::Cache::Lua::IGameDiplomacy::IGameDiplomacy()@plt>
-    0x280e959: mov    rax,QWORD PTR [rip+0x1309650]        # 3b17fb0 <vtable for GameCore::Cache::Lua::XP1::IGameDiplomacy+0x5f600>
-    0x280e960: add    rax,0x10
-    0x280e964: mov    QWORD PTR [rbx],rax
-    0x280e967: pop    rbx
-    0x280e968: ret
-    */
-    xp2::unimplemented(0x280e950);
-}
+// Linux XP2 RVA 0x280e950
+IGameDiplomacy::IGameDiplomacy() = default;
 
 } // namespace GameCore::Cache::Lua::XP1

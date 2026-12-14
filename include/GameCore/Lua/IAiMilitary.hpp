@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IAiMilitary : public GameCore::Lua::ScopedInstance<GameCore::Lua::IAiMilitary, GameCore::AI::Military> {
 public:
-    // XP2 declaration 0x2c9f9b0
     static void PushMethods(lua_State * L, int t);
     // Linux XP2 RVA 0x2c9fba0
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }

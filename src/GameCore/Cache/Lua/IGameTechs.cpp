@@ -2,28 +2,9 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x2796960
-void IGameTechs::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2796960: push   rbp
-    0x2796961: push   rbx
-    0x2796962: push   rax
-    0x2796963: mov    ebp,esi
-    0x2796965: mov    rbx,rdi
-    0x2796968: mov    rsi,QWORD PTR [rip+0x13812f9]        # 3b17c68 <GameCore::Cache::Lua::IGameTechs::lGetActiveTechNodes(lua_State*)+0x13812c8>
-    0x279696f: lea    rcx,[rip+0x778ccb]        # 2f0f641 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x51>
-    0x2796976: xor    edx,edx
-    0x2796978: xor    r8d,r8d
-    0x279697b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2796980: lea    rdx,[rip+0x778cbb]        # 2f0f642 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameReligion, GameCore::Cache::Game::Religion>+0x52>
-    0x2796987: mov    rdi,rbx
-    0x279698a: mov    esi,ebp
-    0x279698c: add    rsp,0x8
-    0x2796990: pop    rbx
-    0x2796991: pop    rbp
-    0x2796992: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2796960);
+// Linux XP2 RVA 0x2796960
+void IGameTechs::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetActiveTechNodes", lGetActiveTechNodes);
 }
 
 // XP2 pending 0x27969a0

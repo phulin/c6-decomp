@@ -9,7 +9,6 @@ class IUnitGreatPerson : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUn
 public:
     // Linux XP2 RVA 0x2ce39e0
     static const char* GetTypeName() { return "Unit::GreatPerson"; }
-    // XP2 declaration 0x2ce4660
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce4720

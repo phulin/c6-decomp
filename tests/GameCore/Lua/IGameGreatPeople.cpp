@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 
-// XP2 test 0x2cbd350 IGameGreatPeople::PushMethods
 // XP2 test 0x2cbd540 IGameGreatPeople::lGetTimeline
 // XP2 test 0x2cbd690 IGameGreatPeople::lRecruitPerson
 // XP2 test 0x2cbd6e0 IGameGreatPeople::lCreatePerson

@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IUnitRockBand.hpp"
 
-// XP2 test 0x2ce65a0 IUnitRockBand::PushMethods
 // XP2 test 0x2ce6670 IUnitRockBand::lGetLevel
 // XP2 test 0x2ce6680 IUnitRockBand::lGetAlbumSales
 // XP2 test 0x2ce6690 IUnitRockBand::lIsMaxLevel

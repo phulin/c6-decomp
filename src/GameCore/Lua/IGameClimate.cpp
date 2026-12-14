@@ -1,218 +1,61 @@
 #include "GameCore/Lua/IGameClimate.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb5610
-void IGameClimate::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cb5610: push   rbx
-    0x2cb5611: mov    rbx,rdi
-    0x2cb5614: mov    rsi,QWORD PTR [rip+0xe532d5]        # 3b088f0 <GameCore::Lua::IGameClimate::lGetClimateChangeLevel(lua_State*)+0xe52e80>
-    0x2cb561b: lea    rdx,[rip+0x2c99dc]        # 2f7effe <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3e>
-    0x2cb5622: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5627: mov    rsi,QWORD PTR [rip+0xe6afaa]        # 3b205d8 <GameCore::Lua::IGameClimate::lGetClimateChangeFromRealism(lua_State*)+0xe6ab38>
-    0x2cb562e: lea    rdx,[rip+0x2c99df]        # 2f7f014 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x54>
-    0x2cb5635: mov    rdi,rbx
-    0x2cb5638: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb563d: mov    rsi,QWORD PTR [rip+0xe5112c]        # 3b06770 <GameCore::Lua::IGameClimate::lGetClimateChangeFromTemperature(lua_State*)+0xe50ca0>
-    0x2cb5644: lea    rdx,[rip+0x2c99e5]        # 2f7f030 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x70>
-    0x2cb564b: mov    rdi,rbx
-    0x2cb564e: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5653: mov    rsi,QWORD PTR [rip+0xe6b6ee]        # 3b20d48 <GameCore::Lua::IGameClimate::lGetClimateChangeForLastSeaLevelEvent(lua_State*)+0xe6b248>
-    0x2cb565a: lea    rdx,[rip+0x2c99ef]        # 2f7f050 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x90>
-    0x2cb5661: mov    rdi,rbx
-    0x2cb5664: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5669: mov    rsi,QWORD PTR [rip+0xe57510]        # 3b0cb80 <GameCore::Lua::IGameClimate::lGetSeverityForLastSeaLevelEvent(lua_State*)+0xe57050>
-    0x2cb5670: lea    rdx,[rip+0x2c99fe]        # 2f7f075 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0xb5>
-    0x2cb5677: mov    rdi,rbx
-    0x2cb567a: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb567f: mov    rsi,QWORD PTR [rip+0xe617ba]        # 3b16e40 <GameCore::Lua::IGameClimate::lGetTemperatureChange(lua_State*)+0xe612e0>
-    0x2cb5686: lea    rdx,[rip+0x2c9a08]        # 2f7f095 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0xd5>
-    0x2cb568d: mov    rdi,rbx
-    0x2cb5690: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5695: mov    rsi,QWORD PTR [rip+0xe5408c]        # 3b09728 <GameCore::Lua::IGameClimate::lGetCurrentAverageTemperature(lua_State*)+0xe53b98>
-    0x2cb569c: lea    rdx,[rip+0x2c9a07]        # 2f7f0aa <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0xea>
-    0x2cb56a3: mov    rdi,rbx
-    0x2cb56a6: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb56ab: mov    rsi,QWORD PTR [rip+0xe60376]        # 3b15a28 <GameCore::Lua::IGameClimate::lGetTotalCO2Footprint(lua_State*)+0xe5fe48>
-    0x2cb56b2: lea    rdx,[rip+0x2c9a0e]        # 2f7f0c7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x107>
-    0x2cb56b9: mov    rdi,rbx
-    0x2cb56bc: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb56c1: mov    rsi,QWORD PTR [rip+0xe61ab0]        # 3b17178 <GameCore::Lua::IGameClimate::lGetPlayerCO2Footprint(lua_State*)+0xe61568>
-    0x2cb56c8: lea    rdx,[rip+0x2c9a0d]        # 2f7f0dc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x11c>
-    0x2cb56cf: mov    rdi,rbx
-    0x2cb56d2: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb56d7: mov    rsi,QWORD PTR [rip+0xe5302a]        # 3b08708 <GameCore::Lua::IGameClimate::lGetCO2FootprintModifier(lua_State*)+0xe52a98>
-    0x2cb56de: lea    rdx,[rip+0x2c9a0d]        # 2f7f0f2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x132>
-    0x2cb56e5: mov    rdi,rbx
-    0x2cb56e8: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb56ed: mov    rsi,QWORD PTR [rip+0xe6455c]        # 3b19c50 <GameCore::Lua::IGameClimate::lGetDeforestationType(lua_State*)+0xe63fb0>
-    0x2cb56f4: lea    rdx,[rip+0x2c9a0f]        # 2f7f10a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x14a>
-    0x2cb56fb: mov    rdi,rbx
-    0x2cb56fe: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5703: mov    rsi,QWORD PTR [rip+0xe5690e]        # 3b0c018 <GameCore::Lua::IGameClimate::lGetNextIceLossTurns(lua_State*)+0xe56348>
-    0x2cb570a: lea    rdx,[rip+0x2c9a0e]        # 2f7f11f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x15f>
-    0x2cb5711: mov    rdi,rbx
-    0x2cb5714: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5719: mov    rsi,QWORD PTR [rip+0xe5d890]        # 3b12fb0 <GameCore::Lua::IGameClimate::lGetNextSeaLevelRiseTurns(lua_State*)+0xe5d2b0>
-    0x2cb5720: lea    rdx,[rip+0x2c9a0c]        # 2f7f133 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x173>
-    0x2cb5727: mov    rdi,rbx
-    0x2cb572a: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb572f: mov    rsi,QWORD PTR [rip+0xe66e4a]        # 3b1c580 <GameCore::Lua::IGameClimate::lGetPlayerResourceConsumption(lua_State*)+0xe66850>
-    0x2cb5736: lea    rdx,[rip+0x2c9a0f]        # 2f7f14c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x18c>
-    0x2cb573d: mov    rdi,rbx
-    0x2cb5740: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5745: mov    rsi,QWORD PTR [rip+0xe506bc]        # 3b05e08 <GameCore::Lua::IGameClimate::lGetPlayerRawResourceConsumption(lua_State*)+0xe50068>
-    0x2cb574c: lea    rdx,[rip+0x2c9a16]        # 2f7f169 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x1a9>
-    0x2cb5753: mov    rdi,rbx
-    0x2cb5756: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb575b: mov    rsi,QWORD PTR [rip+0xe54646]        # 3b09da8 <GameCore::Lua::IGameClimate::lGetPlayerResourceCO2Footprint(lua_State*)+0xe53f98>
-    0x2cb5762: lea    rdx,[rip+0x2c9a20]        # 2f7f189 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x1c9>
-    0x2cb5769: mov    rdi,rbx
-    0x2cb576c: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5771: mov    rsi,QWORD PTR [rip+0xe56558]        # 3b0bcd0 <GameCore::Lua::IGameClimate::lGetStormPercentChance(lua_State*)+0xe55e50>
-    0x2cb5778: lea    rdx,[rip+0x2c9a28]        # 2f7f1a7 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x1e7>
-    0x2cb577f: mov    rdi,rbx
-    0x2cb5782: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5787: mov    rsi,QWORD PTR [rip+0xe594ca]        # 3b0ec58 <GameCore::Lua::IGameClimate::lGetDroughtPercentChance(lua_State*)+0xe58d98>
-    0x2cb578e: lea    rdx,[rip+0x2c9a28]        # 2f7f1bd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x1fd>
-    0x2cb5795: mov    rdi,rbx
-    0x2cb5798: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb579d: mov    rsi,QWORD PTR [rip+0xe55c04]        # 3b0b3a8 <GameCore::Lua::IGameClimate::lGetFloodPercentChance(lua_State*)+0xe554a8>
-    0x2cb57a4: lea    rdx,[rip+0x2c9a2a]        # 2f7f1d5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x215>
-    0x2cb57ab: mov    rdi,rbx
-    0x2cb57ae: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb57b3: mov    rsi,QWORD PTR [rip+0xe5ac06]        # 3b103c0 <GameCore::Lua::IGameClimate::lGetEruptionPercentChance(lua_State*)+0xe5a480>
-    0x2cb57ba: lea    rdx,[rip+0x2c9a2a]        # 2f7f1eb <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x22b>
-    0x2cb57c1: mov    rdi,rbx
-    0x2cb57c4: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb57c9: mov    rsi,QWORD PTR [rip+0xe671f0]        # 3b1c9c0 <GameCore::Lua::IGameClimate::lGetFirePercentChance(lua_State*)+0xe66a40>
-    0x2cb57d0: lea    rdx,[rip+0x2c9a2d]        # 2f7f204 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x244>
-    0x2cb57d7: mov    rdi,rbx
-    0x2cb57da: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb57df: mov    rsi,QWORD PTR [rip+0xe65b62]        # 3b1b348 <GameCore::Lua::IGameClimate::lGetStormClimateIncreasedChance(lua_State*)+0xe65388>
-    0x2cb57e6: lea    rdx,[rip+0x2c9a2c]        # 2f7f219 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x259>
-    0x2cb57ed: mov    rdi,rbx
-    0x2cb57f0: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb57f5: mov    rsi,QWORD PTR [rip+0xe58964]        # 3b0e160 <GameCore::Lua::IGameClimate::lGetDroughtClimateIncreasedChance(lua_State*)+0xe58160>
-    0x2cb57fc: lea    rdx,[rip+0x2c9a35]        # 2f7f238 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x278>
-    0x2cb5803: mov    rdi,rbx
-    0x2cb5806: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb580b: mov    rsi,QWORD PTR [rip+0xe65246]        # 3b1aa58 <GameCore::Lua::IGameClimate::lGetFloodClimateIncreasedChance(lua_State*)+0xe64a18>
-    0x2cb5812: lea    rdx,[rip+0x2c9a40]        # 2f7f259 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x299>
-    0x2cb5819: mov    rdi,rbx
-    0x2cb581c: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5821: mov    rsi,QWORD PTR [rip+0xe5c598]        # 3b11dc0 <GameCore::Lua::IGameClimate::lGetEruptionClimateIncreasedChance(lua_State*)+0xe5bd40>
-    0x2cb5828: lea    rdx,[rip+0x2c9a49]        # 2f7f278 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x2b8>
-    0x2cb582f: mov    rdi,rbx
-    0x2cb5832: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5837: mov    rsi,QWORD PTR [rip+0xe5dd82]        # 3b135c0 <GameCore::Lua::IGameClimate::lGetFireClimateIncreasedChance(lua_State*)+0xe5d500>
-    0x2cb583e: lea    rdx,[rip+0x2c9a55]        # 2f7f29a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x2da>
-    0x2cb5845: mov    rdi,rbx
-    0x2cb5848: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb584d: mov    rsi,QWORD PTR [rip+0xe55c74]        # 3b0b4c8 <GameCore::Lua::IGameClimate::lGetTilesFlooded(lua_State*)+0xe553c8>
-    0x2cb5854: lea    rdx,[rip+0x2c9a5d]        # 2f7f2b8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x2f8>
-    0x2cb585b: mov    rdi,rbx
-    0x2cb585e: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5863: mov    rsi,QWORD PTR [rip+0xe67fae]        # 3b1d818 <GameCore::Lua::IGameClimate::lGetTilesSubmerged(lua_State*)+0xe676e8>
-    0x2cb586a: lea    rdx,[rip+0x2c9a57]        # 2f7f2c8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x308>
-    0x2cb5871: mov    rdi,rbx
-    0x2cb5874: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5879: mov    rsi,QWORD PTR [rip+0xe63f60]        # 3b197e0 <GameCore::Lua::IGameClimate::lGetNumActiveStorms(lua_State*)+0xe63680>
-    0x2cb5880: lea    rdx,[rip+0x2c9a53]        # 2f7f2da <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x31a>
-    0x2cb5887: mov    rdi,rbx
-    0x2cb588a: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb588f: mov    rsi,QWORD PTR [rip+0xe5919a]        # 3b0ea30 <GameCore::Lua::IGameClimate::lGetActiveStormByIndex(lua_State*)+0xe588a0>
-    0x2cb5896: lea    rdx,[rip+0x2c9a50]        # 2f7f2ed <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x32d>
-    0x2cb589d: mov    rdi,rbx
-    0x2cb58a0: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb58a5: mov    rsi,QWORD PTR [rip+0xe5a51c]        # 3b0fdc8 <GameCore::Lua::IGameClimate::lGetActiveStormPlotsByIndex(lua_State*)+0xe59bd8>
-    0x2cb58ac: lea    rdx,[rip+0x2c9a50]        # 2f7f303 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x343>
-    0x2cb58b3: mov    rdi,rbx
-    0x2cb58b6: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb58bb: mov    rsi,QWORD PTR [rip+0xe5c776]        # 3b12038 <GameCore::Lua::IGameClimate::lGetActiveStormAtPlot(lua_State*)+0xe5bd48>
-    0x2cb58c2: lea    rdx,[rip+0x2c9a55]        # 2f7f31e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x35e>
-    0x2cb58c9: mov    rdi,rbx
-    0x2cb58cc: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb58d1: mov    rsi,QWORD PTR [rip+0xe59970]        # 3b0f248 <GameCore::Lua::IGameClimate::lGetActiveStormIDAtPlot(lua_State*)+0xe58ee8>
-    0x2cb58d8: lea    rdx,[rip+0x2c9a54]        # 2f7f333 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x373>
-    0x2cb58df: mov    rdi,rbx
-    0x2cb58e2: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb58e7: mov    rsi,QWORD PTR [rip+0xe5b092]        # 3b10980 <GameCore::Lua::IGameClimate::lGetActiveStormTypeAtPlot(lua_State*)+0xe5a5a0>
-    0x2cb58ee: lea    rdx,[rip+0x2c9a55]        # 2f7f34a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x38a>
-    0x2cb58f5: mov    rdi,rbx
-    0x2cb58f8: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb58fd: mov    rsi,QWORD PTR [rip+0xe50534]        # 3b05e38 <GameCore::Lua::IGameClimate::lGetStormByID(lua_State*)+0xe4f9f8>
-    0x2cb5904: lea    rdx,[rip+0x2c9a58]        # 2f7f363 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3a3>
-    0x2cb590b: mov    rdi,rbx
-    0x2cb590e: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5913: mov    rsi,QWORD PTR [rip+0xe56da6]        # 3b0c6c0 <GameCore::Lua::IGameClimate::lGetStormPlotsByID(lua_State*)+0xe56210>
-    0x2cb591a: lea    rdx,[rip+0x2c9a4f]        # 2f7f370 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3b0>
-    0x2cb5921: mov    rdi,rbx
-    0x2cb5924: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5929: mov    rsi,QWORD PTR [rip+0xe59128]        # 3b0ea58 <GameCore::Lua::IGameClimate::lGetNumActiveDroughts(lua_State*)+0xe58498>
-    0x2cb5930: lea    rdx,[rip+0x2c9a4b]        # 2f7f382 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3c2>
-    0x2cb5937: mov    rdi,rbx
-    0x2cb593a: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb593f: mov    rsi,QWORD PTR [rip+0xe693ba]        # 3b1ed00 <GameCore::Lua::IGameClimate::lGetActiveDroughtByIndex(lua_State*)+0xe68710>
-    0x2cb5946: lea    rdx,[rip+0x2c9a4a]        # 2f7f397 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3d7>
-    0x2cb594d: mov    rdi,rbx
-    0x2cb5950: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5955: mov    rsi,QWORD PTR [rip+0xe55154]        # 3b0aab0 <GameCore::Lua::IGameClimate::lGetActiveDroughtPlotsByIndex(lua_State*)+0xe54460>
-    0x2cb595c: lea    rdx,[rip+0x2c9a4c]        # 2f7f3af <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x3ef>
-    0x2cb5963: mov    rdi,rbx
-    0x2cb5966: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb596b: mov    rsi,QWORD PTR [rip+0xe51b56]        # 3b074c8 <GameCore::Lua::IGameClimate::lGetActiveDroughtAtPlot(lua_State*)+0xe50d58>
-    0x2cb5972: lea    rdx,[rip+0x2c9a53]        # 2f7f3cc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x40c>
-    0x2cb5979: mov    rdi,rbx
-    0x2cb597c: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5981: mov    rsi,QWORD PTR [rip+0xe64700]        # 3b1a088 <GameCore::Lua::IGameClimate::lGetActiveDroughtIDAtPlot(lua_State*)+0xe638a8>
-    0x2cb5988: lea    rdx,[rip+0x2c9a54]        # 2f7f3e3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x423>
-    0x2cb598f: mov    rdi,rbx
-    0x2cb5992: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5997: mov    rsi,QWORD PTR [rip+0xe5da02]        # 3b133a0 <GameCore::Lua::IGameClimate::lGetActiveDroughtTypeAtPlot(lua_State*)+0xe5cb40>
-    0x2cb599e: lea    rdx,[rip+0x2c9a57]        # 2f7f3fc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x43c>
-    0x2cb59a5: mov    rdi,rbx
-    0x2cb59a8: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb59ad: mov    rsi,QWORD PTR [rip+0xe5ff3c]        # 3b158f0 <GameCore::Lua::IGameClimate::lGetDroughtTurnsAtPlot(lua_State*)+0xe5f030>
-    0x2cb59b4: lea    rdx,[rip+0x2c9a5c]        # 2f7f417 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x457>
-    0x2cb59bb: mov    rdi,rbx
-    0x2cb59be: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb59c3: mov    rsi,QWORD PTR [rip+0xe51eae]        # 3b07878 <GameCore::Lua::IGameClimate::lGetDroughtByID(lua_State*)+0xe50f38>
-    0x2cb59ca: lea    rdx,[rip+0x2c9a5c]        # 2f7f42d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x46d>
-    0x2cb59d1: mov    rdi,rbx
-    0x2cb59d4: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb59d9: mov    rsi,QWORD PTR [rip+0xe59f38]        # 3b0f918 <GameCore::Lua::IGameClimate::lGetDroughtPlotsByID(lua_State*)+0xe58f68>
-    0x2cb59e0: lea    rdx,[rip+0x2c9a55]        # 2f7f43c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x47c>
-    0x2cb59e7: mov    rdi,rbx
-    0x2cb59ea: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb59ef: mov    rsi,QWORD PTR [rip+0xe50f2a]        # 3b06920 <GameCore::Lua::IGameClimate::lIsStormRevealed(lua_State*)+0xe4fe60>
-    0x2cb59f6: lea    rdx,[rip+0x2c9a53]        # 2f7f450 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x490>
-    0x2cb59fd: mov    rdi,rbx
-    0x2cb5a00: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5a05: mov    rsi,QWORD PTR [rip+0xe62424]        # 3b17e30 <GameCore::Lua::IGameClimate::lGetNumStorms(lua_State*)+0xe612b0>
-    0x2cb5a0c: lea    rdx,[rip+0x2c9a4d]        # 2f7f460 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x4a0>
-    0x2cb5a13: mov    rdi,rbx
-    0x2cb5a16: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5a1b: mov    rsi,QWORD PTR [rip+0xe5f3ee]        # 3b14e10 <GameCore::Lua::IGameClimate::lGetLocationsForPossibleTriggerableEvents(lua_State*)+0xe5e260>
-    0x2cb5a22: lea    rdx,[rip+0x2c9a44]        # 2f7f46d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x4ad>
-    0x2cb5a29: mov    rdi,rbx
-    0x2cb5a2c: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5a31: mov    rsi,QWORD PTR [rip+0xe63740]        # 3b19178 <GameCore::Lua::IGameClimate::lGetOneOffByID(lua_State*)+0xe624d8>
-    0x2cb5a38: lea    rdx,[rip+0x2c9a57]        # 2f7f496 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x4d6>
-    0x2cb5a3f: mov    rdi,rbx
-    0x2cb5a42: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5a47: mov    rsi,QWORD PTR [rip+0xe5c442]        # 3b11e90 <GameCore::Lua::IGameClimate::lGetOneOffPlotsByID(lua_State*)+0xe5b180>
-    0x2cb5a4e: lea    rdx,[rip+0x2c9a4f]        # 2f7f4a4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGame, GameCore::Game::Instance>+0x4e4>
-    0x2cb5a55: mov    rdi,rbx
-    0x2cb5a58: call   1ea3260 <GameCore::Lua::StaticInstance<GameCore::Lua::IGameClimate, GameCore::Game::Climate::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb5a5d: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2cb5a62: mov    rdi,rax
-    0x2cb5a65: mov    rsi,rbx
-    0x2cb5a68: pop    rbx
-    0x2cb5a69: jmp    1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    */
-    xp2::unimplemented(0x2cb5610);
+// Linux XP2 RVA 0x2cb5610
+void IGameClimate::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetClimateChangeLevel, "GetClimateChangeLevel");
+    RegisterMethod(L, lGetClimateChangeFromRealism, "GetClimateChangeFromRealism");
+    RegisterMethod(L, lGetClimateChangeFromTemperature, "GetClimateChangeFromTemperature");
+    RegisterMethod(L, lGetClimateChangeForLastSeaLevelEvent, "GetClimateChangeForLastSeaLevelEvent");
+    RegisterMethod(L, lGetSeverityForLastSeaLevelEvent, "GetSeverityForLastSeaLevelEvent");
+    RegisterMethod(L, lGetTemperatureChange, "GetTemperatureChange");
+    RegisterMethod(L, lGetCurrentAverageTemperature, "GetCurrentAverageTemperature");
+    RegisterMethod(L, lGetTotalCO2Footprint, "GetTotalCO2Footprint");
+    RegisterMethod(L, lGetPlayerCO2Footprint, "GetPlayerCO2Footprint");
+    RegisterMethod(L, lGetCO2FootprintModifier, "GetCO2FootprintModifier");
+    RegisterMethod(L, lGetDeforestationType, "GetDeforestationType");
+    RegisterMethod(L, lGetNextIceLossTurns, "GetNextIceLossTurns");
+    RegisterMethod(L, lGetNextSeaLevelRiseTurns, "GetNextSeaLevelRiseTurns");
+    RegisterMethod(L, lGetPlayerResourceConsumption, "GetPlayerResourceConsumption");
+    RegisterMethod(L, lGetPlayerRawResourceConsumption, "GetPlayerRawResourceConsumption");
+    RegisterMethod(L, lGetPlayerResourceCO2Footprint, "GetPlayerResourceCO2Footprint");
+    RegisterMethod(L, lGetStormPercentChance, "GetStormPercentChance");
+    RegisterMethod(L, lGetDroughtPercentChance, "GetDroughtPercentChance");
+    RegisterMethod(L, lGetFloodPercentChance, "GetFloodPercentChance");
+    RegisterMethod(L, lGetEruptionPercentChance, "GetEruptionPercentChance");
+    RegisterMethod(L, lGetFirePercentChance, "GetFirePercentChance");
+    RegisterMethod(L, lGetStormClimateIncreasedChance, "GetStormClimateIncreasedChance");
+    RegisterMethod(L, lGetDroughtClimateIncreasedChance, "GetDroughtClimateIncreasedChance");
+    RegisterMethod(L, lGetFloodClimateIncreasedChance, "GetFloodClimateIncreasedChance");
+    RegisterMethod(L, lGetEruptionClimateIncreasedChance, "GetEruptionClimateIncreasedChance");
+    RegisterMethod(L, lGetFireClimateIncreasedChance, "GetFireClimateIncreasedChance");
+    RegisterMethod(L, lGetTilesFlooded, "GetTilesFlooded");
+    RegisterMethod(L, lGetTilesSubmerged, "GetTilesSubmerged");
+    RegisterMethod(L, lGetNumActiveStorms, "GetNumActiveStorms");
+    RegisterMethod(L, lGetActiveStormByIndex, "GetActiveStormByIndex");
+    RegisterMethod(L, lGetActiveStormPlotsByIndex, "GetActiveStormPlotsByIndex");
+    RegisterMethod(L, lGetActiveStormAtPlot, "GetActiveStormAtPlot");
+    RegisterMethod(L, lGetActiveStormIDAtPlot, "GetActiveStormIDAtPlot");
+    RegisterMethod(L, lGetActiveStormTypeAtPlot, "GetActiveStormTypeAtPlot");
+    RegisterMethod(L, lGetStormByID, "GetStormByID");
+    RegisterMethod(L, lGetStormPlotsByID, "GetStormPlotsByID");
+    RegisterMethod(L, lGetNumActiveDroughts, "GetNumActiveDroughts");
+    RegisterMethod(L, lGetActiveDroughtByIndex, "GetActiveDroughtByIndex");
+    RegisterMethod(L, lGetActiveDroughtPlotsByIndex, "GetActiveDroughtPlotsByIndex");
+    RegisterMethod(L, lGetActiveDroughtAtPlot, "GetActiveDroughtAtPlot");
+    RegisterMethod(L, lGetActiveDroughtIDAtPlot, "GetActiveDroughtIDAtPlot");
+    RegisterMethod(L, lGetActiveDroughtTypeAtPlot, "GetActiveDroughtTypeAtPlot");
+    RegisterMethod(L, lGetDroughtTurnsAtPlot, "GetDroughtTurnsAtPlot");
+    RegisterMethod(L, lGetDroughtByID, "GetDroughtByID");
+    RegisterMethod(L, lGetDroughtPlotsByID, "GetDroughtPlotsByID");
+    RegisterMethod(L, lIsStormRevealed, "IsStormRevealed");
+    RegisterMethod(L, lGetNumStorms, "GetNumStorms");
+    RegisterMethod(L, lGetLocationsForPossibleTriggerableEvents, "GetLocationsForPossibleTriggerableEvents");
+    RegisterMethod(L, lGetOneOffByID, "GetOneOffByID");
+    RegisterMethod(L, lGetOneOffPlotsByID, "GetOneOffPlotsByID");
+    GameCore::Scripting::Manager::IsGameCoreState(L);
 }
 
 // XP2 pending 0x2cb5a70

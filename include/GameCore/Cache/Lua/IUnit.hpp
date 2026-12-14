@@ -9,11 +9,9 @@ class IUnit : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::
 public:
     // Linux XP2 RVA 0x276ff50
     static const char* GetTypeName() { return "CacheUnit"; }
-    // XP2 declaration 0x27acd90
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x27ace00
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x27ace10
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27ada00
@@ -45,7 +43,6 @@ protected:
     // XP2 declaration 0x27add40
     static int32_t lGetAirUnits(lua_State * L);
 public:
-    // XP2 declaration 0x27ade20
     IUnit();
 protected:
     // XP2 declaration 0x27ade40

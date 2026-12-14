@@ -9,9 +9,18 @@ class IMap : public GameCore::Lua::StaticInstance<GameCore::Lua::IMap, GameCore:
 public:
     // XP2 declaration 0x2cc3280
     static GameCore::Map::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cc3290
     static void RegisterMembers(lua_State * L);
 protected:
+    static int32_t lGetPlotCount(lua_State* L);
+    static int32_t lGetResourceCount(lua_State* L);
+    static int32_t lGetLandResourceCount(lua_State* L);
+    static int32_t lGetFeatureCount(lua_State* L);
+    static int32_t lGetPlot(lua_State* L);
+    static int32_t lGetPlotByIndex(lua_State* L);
+    static int32_t lGetPlotXY(lua_State* L);
+    static int32_t lGetGridSize(lua_State* L);
+    static int32_t lGetLandPlotCount(lua_State* L);
+    static int32_t lGetAdjacentPlot(lua_State* L);
     // XP2 declaration 0x2cc3530
     static int32_t lFindWater(lua_State * L);
     // XP2 declaration 0x2cc35a0

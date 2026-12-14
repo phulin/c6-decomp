@@ -1,13 +1,10 @@
 #include "GameCore/Cache/Lua/IDistrict.hpp"
 
-// XP2 test 0x27815a0 IDistrict::Register
-// XP2 test 0x2781620 IDistrict::PushMethods
 // XP2 test 0x2781a80 IDistrict::lGetLocation
 // XP2 test 0x2781ac0 IDistrict::lGetCity
 // XP2 test 0x2781b20 IDistrict::lGetComponentID
 // XP2 test 0x2781b60 IDistrict::lGetAirUnits
 // XP2 test 0x2781d10 IDistrict::lGetReligionHealRate
-// XP2 test 0x2781d50 IDistrict::IDistrict
 // XP2 test 0x2781d70 IDistrict::lGetX
 // XP2 test 0x2781d80 IDistrict::lGetY
 // XP2 test 0x2781d90 IDistrict::lGetID

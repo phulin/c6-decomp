@@ -2,146 +2,22 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x276dfd0
-void IAiDiplomacy::Register(lua_State * L) {
-    /* XP2 assembly
-    0x276dfd0: push   r14
-    0x276dfd2: push   rbx
-    0x276dfd3: push   rax
-    0x276dfd4: mov    r14,QWORD PTR [rip+0x13a43c5]        # 3b123a0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>::ms_pkInitializer-0xf0570>
-    0x276dfdb: cmp    QWORD PTR [r14],0x0
-    0x276dfdf: je     276dfe9
-    0x276dfe1: add    rsp,0x8
-    0x276dfe5: pop    rbx
-    0x276dfe6: pop    r14
-    0x276dfe8: ret
-    0x276dfe9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x276dfee: lea    rdx,[rip+0x79b46a]        # 2f0945f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x4f>
-    0x276dff5: mov    edi,0x8
-    0x276dffa: mov    ecx,0x14
-    0x276dfff: mov    r8d,0x33
-    0x276e005: xor    r9d,r9d
-    0x276e008: mov    esi,eax
-    0x276e00a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x276e00f: mov    rbx,rax
-    0x276e012: mov    QWORD PTR [rbx],0x0
-    0x276e019: mov    rdi,rbx
-    0x276e01c: call   1e2c8e0 <GameCore::Cache::Lua::IAiDiplomacy::IAiDiplomacy()@plt>
-    0x276e021: mov    rdi,QWORD PTR [r14]
-    0x276e024: mov    QWORD PTR [r14],rbx
-    0x276e027: test   rdi,rdi
-    0x276e02a: je     276dfe1
-    0x276e02c: add    rsp,0x8
-    0x276e030: pop    rbx
-    0x276e031: pop    r14
-    0x276e033: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x276dfd0);
+// Linux XP2 RVA 0x276dfd0
+void IAiDiplomacy::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IAiDiplomacy>();
 }
 
-// XP2 pending 0x276e050
-void IAiDiplomacy::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x276e050: push   rbp
-    0x276e051: push   rbx
-    0x276e052: push   rax
-    0x276e053: mov    ebp,edx
-    0x276e055: mov    rbx,rsi
-    0x276e058: mov    rsi,QWORD PTR [rip+0x13a7961]        # 3b159c0 <GameCore::Cache::Lua::IAiDiplomacy::lGetDiplomaticScore(lua_State*)+0x13a7650>
-    0x276e05f: lea    rcx,[rip+0x79b452]        # 2f094b8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xa8>
-    0x276e066: xor    edx,edx
-    0x276e068: xor    r8d,r8d
-    0x276e06b: mov    rdi,rbx
-    0x276e06e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e073: lea    rdx,[rip+0x79b43f]        # 2f094b9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xa9>
-    0x276e07a: mov    rdi,rbx
-    0x276e07d: mov    esi,ebp
-    0x276e07f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e084: mov    rsi,QWORD PTR [rip+0x13b19dd]        # 3b1fa68 <GameCore::Cache::Lua::IAiDiplomacy::lGetDiplomaticStateIndex(lua_State*)+0x13b16e8>
-    0x276e08b: lea    rcx,[rip+0x79b43a]        # 2f094cc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xbc>
-    0x276e092: xor    edx,edx
-    0x276e094: xor    r8d,r8d
-    0x276e097: mov    rdi,rbx
-    0x276e09a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e09f: lea    rdx,[rip+0x79b427]        # 2f094cd <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xbd>
-    0x276e0a6: mov    rdi,rbx
-    0x276e0a9: mov    esi,ebp
-    0x276e0ab: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e0b0: mov    rsi,QWORD PTR [rip+0x13ad409]        # 3b1b4c0 <GameCore::Cache::Lua::IAiDiplomacy::lGetThreatFrom(lua_State*)+0x13ad130>
-    0x276e0b7: lea    rcx,[rip+0x79b427]        # 2f094e5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xd5>
-    0x276e0be: xor    edx,edx
-    0x276e0c0: xor    r8d,r8d
-    0x276e0c3: mov    rdi,rbx
-    0x276e0c6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e0cb: lea    rdx,[rip+0x79b414]        # 2f094e6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xd6>
-    0x276e0d2: mov    rdi,rbx
-    0x276e0d5: mov    esi,ebp
-    0x276e0d7: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e0dc: mov    rsi,QWORD PTR [rip+0x13a7e65]        # 3b15f48 <GameCore::Cache::Lua::IAiDiplomacy::lGetTrustFrom(lua_State*)+0x13a7ba8>
-    0x276e0e3: lea    rcx,[rip+0x79b40a]        # 2f094f4 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xe4>
-    0x276e0ea: xor    edx,edx
-    0x276e0ec: xor    r8d,r8d
-    0x276e0ef: mov    rdi,rbx
-    0x276e0f2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e0f7: lea    rdx,[rip+0x79b3f7]        # 2f094f5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xe5>
-    0x276e0fe: mov    rdi,rbx
-    0x276e101: mov    esi,ebp
-    0x276e103: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e108: mov    rsi,QWORD PTR [rip+0x13ab6b1]        # 3b197c0 <GameCore::Cache::Lua::IAiDiplomacy::lGetThreatString(lua_State*)+0x13ab410>
-    0x276e10f: lea    rcx,[rip+0x79b3ec]        # 2f09502 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xf2>
-    0x276e116: xor    edx,edx
-    0x276e118: xor    r8d,r8d
-    0x276e11b: mov    rdi,rbx
-    0x276e11e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e123: lea    rdx,[rip+0x79b3d9]        # 2f09503 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0xf3>
-    0x276e12a: mov    rdi,rbx
-    0x276e12d: mov    esi,ebp
-    0x276e12f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e134: mov    rsi,QWORD PTR [rip+0x139f00d]        # 3b0d148 <GameCore::Cache::Lua::IAiDiplomacy::lGetTrustString(lua_State*)+0x139ed88>
-    0x276e13b: lea    rcx,[rip+0x79b3d1]        # 2f09513 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x103>
-    0x276e142: xor    edx,edx
-    0x276e144: xor    r8d,r8d
-    0x276e147: mov    rdi,rbx
-    0x276e14a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e14f: lea    rdx,[rip+0x79b3be]        # 2f09514 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x104>
-    0x276e156: mov    rdi,rbx
-    0x276e159: mov    esi,ebp
-    0x276e15b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e160: mov    rsi,QWORD PTR [rip+0x13a89f9]        # 3b16b60 <GameCore::Cache::Lua::IAiDiplomacy::lGetDiplomaticModifiers(lua_State*)+0x13a8970>
-    0x276e167: lea    rcx,[rip+0x79b3b5]        # 2f09523 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x113>
-    0x276e16e: xor    edx,edx
-    0x276e170: xor    r8d,r8d
-    0x276e173: mov    rdi,rbx
-    0x276e176: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e17b: lea    rdx,[rip+0x79b3a2]        # 2f09524 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x114>
-    0x276e182: mov    rdi,rbx
-    0x276e185: mov    esi,ebp
-    0x276e187: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e18c: mov    rsi,QWORD PTR [rip+0x13a15c5]        # 3b0f758 <GameCore::Cache::Lua::IAiDiplomacy::lGetDealItemDesirability(lua_State*)+0x13a1428>
-    0x276e193: lea    rcx,[rip+0x79b3a1]        # 2f0953b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x12b>
-    0x276e19a: xor    edx,edx
-    0x276e19c: xor    r8d,r8d
-    0x276e19f: mov    rdi,rbx
-    0x276e1a2: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e1a7: lea    rdx,[rip+0x79b38e]        # 2f0953c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x12c>
-    0x276e1ae: mov    rdi,rbx
-    0x276e1b1: mov    esi,ebp
-    0x276e1b3: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e1b8: mov    rsi,QWORD PTR [rip+0x13ada79]        # 3b1bc38 <GameCore::Cache::Lua::IAiDiplomacy::lGetDealItemDesirabilityString(lua_State*)+0x13ad8f8>
-    0x276e1bf: lea    rcx,[rip+0x79b38e]        # 2f09554 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x144>
-    0x276e1c6: xor    edx,edx
-    0x276e1c8: xor    r8d,r8d
-    0x276e1cb: mov    rdi,rbx
-    0x276e1ce: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e1d3: lea    rdx,[rip+0x79b37b]        # 2f09555 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiCityBuild, GameCore::Cache::AI::CityBuild>+0x145>
-    0x276e1da: mov    rdi,rbx
-    0x276e1dd: mov    esi,ebp
-    0x276e1df: add    rsp,0x8
-    0x276e1e3: pop    rbx
-    0x276e1e4: pop    rbp
-    0x276e1e5: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x276e050);
+// Linux XP2 RVA 0x276e050
+void IAiDiplomacy::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticScore", lGetDiplomaticScore);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticStateIndex", lGetDiplomaticStateIndex);
+    GameCore::Lua::detail::setMethod(L, t, "GetThreatFrom", lGetThreatFrom);
+    GameCore::Lua::detail::setMethod(L, t, "GetTrustFrom", lGetTrustFrom);
+    GameCore::Lua::detail::setMethod(L, t, "GetThreatString", lGetThreatString);
+    GameCore::Lua::detail::setMethod(L, t, "GetTrustString", lGetTrustString);
+    GameCore::Lua::detail::setMethod(L, t, "GetDiplomaticModifiers", lGetDiplomaticModifiers);
+    GameCore::Lua::detail::setMethod(L, t, "GetDealItemDesirability", lGetDealItemDesirability);
+    GameCore::Lua::detail::setMethod(L, t, "GetDealItemDesirabilityString", lGetDealItemDesirabilityString);
 }
 
 // XP2 pending 0x276e1f0
@@ -258,16 +134,8 @@ int32_t IAiDiplomacy::lGetDealItemDesirabilityString(lua_State * L) {
     xp2::unimplemented(0x276e340);
 }
 
-// XP2 pending 0x276e350
-IAiDiplomacy::IAiDiplomacy() {
-    /* XP2 assembly
-    0x276e350: mov    rax,QWORD PTR [rip+0x13a6339]        # 3b14690 <vtable for GameCore::Cache::Lua::IAiDiplomacy+0x5e7c0>
-    0x276e357: add    rax,0x10
-    0x276e35b: mov    QWORD PTR [rdi],rax
-    0x276e35e: ret
-    */
-    xp2::unimplemented(0x276e350);
-}
+// Linux XP2 RVA 0x276e350
+IAiDiplomacy::IAiDiplomacy() = default;
 
 // XP2 pending 0x276e370
 int32_t IAiDiplomacy::lGetDiplomaticScore(lua_State * L) {

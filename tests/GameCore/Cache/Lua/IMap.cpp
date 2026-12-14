@@ -1,8 +1,6 @@
 #include "GameCore/Cache/Lua/IMap.hpp"
 
-// XP2 test 0x2797930 IMap::Register
 // XP2 test 0x27979a0 IMap::GetInstance
-// XP2 test 0x27979b0 IMap::RegisterMembers
 // XP2 test 0x2797c20 IMap::lGetGridSize
 // XP2 test 0x2797c70 IMap::lGetPlotCount
 // XP2 test 0x2797ca0 IMap::lGetResourceCount
@@ -30,5 +28,4 @@
 // XP2 test 0x2798820 IMap::lGetContinentPlotsAppeal
 // XP2 test 0x2798a80 IMap::lGetVisibleContinentPlots
 // XP2 test 0x2798bc0 IMap::lGetUnitsAt
-// XP2 test 0x2798d60 IMap::IMap
 // XP2 test 0x2798dc0 IMap::lGetLandPlotCount

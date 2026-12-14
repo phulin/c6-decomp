@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapPlot.hpp"
 
-// XP2 test 0x2cc6bf0 IMapPlot::PushMethods
 // XP2 test 0x2cc7bc0 IMapPlot::lIsNone
 // XP2 test 0x2cc7bf0 IMapPlot::lGetComponentID
 // XP2 test 0x2cc7c30 IMapPlot::lGetArea

@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class ICityCulturalIdentity : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::ICityCulturalIdentity, GameCore::Cache::City::CulturalIdentity> {
 public:
-    // XP2 declaration 0x2776a90
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2776b00
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2776b10
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2776dc0
@@ -27,7 +25,6 @@ protected:
     // XP2 declaration 0x2777b60
     static int32_t lGetIdentitySourcesDetailedBreakdown(lua_State * L);
 public:
-    // XP2 declaration 0x2779380
     ICityCulturalIdentity();
 protected:
     // XP2 declaration 0x27793a0

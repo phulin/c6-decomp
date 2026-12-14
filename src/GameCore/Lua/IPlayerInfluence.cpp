@@ -2,138 +2,20 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cda4b0
-void IPlayerInfluence::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2cda4b0: push   rbp
-    0x2cda4b1: push   rbx
-    0x2cda4b2: push   rax
-    0x2cda4b3: mov    ebp,esi
-    0x2cda4b5: mov    rbx,rdi
-    0x2cda4b8: mov    rsi,QWORD PTR [rip+0xe2c219]        # 3b066d8 <GameCore::Lua::IPlayerInfluence::lCanGiveInfluence(lua_State*)+0xe2bfb8>
-    0x2cda4bf: lea    rcx,[rip+0x237355]        # 2f1181b <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xbb>
-    0x2cda4c6: xor    edx,edx
-    0x2cda4c8: xor    r8d,r8d
-    0x2cda4cb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda4d0: lea    rdx,[rip+0x237345]        # 2f1181c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xbc>
-    0x2cda4d7: mov    rdi,rbx
-    0x2cda4da: mov    esi,ebp
-    0x2cda4dc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda4e1: mov    rsi,QWORD PTR [rip+0xe43ef0]        # 3b1e3d8 <GameCore::Lua::IPlayerInfluence::lGiveFreeTokenToPlayer(lua_State*)+0xe43d08>
-    0x2cda4e8: lea    rcx,[rip+0x2a7d79]        # 2f82268 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x88>
-    0x2cda4ef: xor    edx,edx
-    0x2cda4f1: xor    r8d,r8d
-    0x2cda4f4: mov    rdi,rbx
-    0x2cda4f7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda4fc: lea    rdx,[rip+0x2a7d66]        # 2f82269 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x89>
-    0x2cda503: mov    rdi,rbx
-    0x2cda506: mov    esi,ebp
-    0x2cda508: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda50d: mov    rsi,QWORD PTR [rip+0xe2fee4]        # 3b0a3f8 <GameCore::Lua::IPlayerInfluence::lGetPointsEarned(lua_State*)+0xe2fcc8>
-    0x2cda514: lea    rcx,[rip+0x237329]        # 2f11844 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xe4>
-    0x2cda51b: xor    edx,edx
-    0x2cda51d: xor    r8d,r8d
-    0x2cda520: mov    rdi,rbx
-    0x2cda523: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda528: lea    rdx,[rip+0x237316]        # 2f11845 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xe5>
-    0x2cda52f: mov    rdi,rbx
-    0x2cda532: mov    esi,ebp
-    0x2cda534: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda539: mov    rsi,QWORD PTR [rip+0xe40f98]        # 3b1b4d8 <GameCore::Lua::IPlayerInfluence::lGetPointsPerTurn(lua_State*)+0xe40d98>
-    0x2cda540: lea    rcx,[rip+0x236fe5]        # 2f1152c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>+0xcc>
-    0x2cda547: xor    edx,edx
-    0x2cda549: xor    r8d,r8d
-    0x2cda54c: mov    rdi,rbx
-    0x2cda54f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda554: lea    rdx,[rip+0x236fd2]        # 2f1152d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerGovernors, GameCore::Cache::Player::Governors>+0xcd>
-    0x2cda55b: mov    rdi,rbx
-    0x2cda55e: mov    esi,ebp
-    0x2cda560: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda565: mov    rsi,QWORD PTR [rip+0xe30324]        # 3b0a890 <GameCore::Lua::IPlayerInfluence::lGetPointsThreshold(lua_State*)+0xe30140>
-    0x2cda56c: lea    rcx,[rip+0x2372e2]        # 2f11855 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xf5>
-    0x2cda573: xor    edx,edx
-    0x2cda575: xor    r8d,r8d
-    0x2cda578: mov    rdi,rbx
-    0x2cda57b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda580: lea    rdx,[rip+0x2372cf]        # 2f11856 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0xf6>
-    0x2cda587: mov    rdi,rbx
-    0x2cda58a: mov    esi,ebp
-    0x2cda58c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda591: mov    rsi,QWORD PTR [rip+0xe3d6a8]        # 3b17c40 <GameCore::Lua::IPlayerInfluence::lGetTokensPerThreshold(lua_State*)+0xe3d4e0>
-    0x2cda598: lea    rcx,[rip+0x2372ca]        # 2f11869 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x109>
-    0x2cda59f: xor    edx,edx
-    0x2cda5a1: xor    r8d,r8d
-    0x2cda5a4: mov    rdi,rbx
-    0x2cda5a7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda5ac: lea    rdx,[rip+0x2372b7]        # 2f1186a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x10a>
-    0x2cda5b3: mov    rdi,rbx
-    0x2cda5b6: mov    esi,ebp
-    0x2cda5b8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda5bd: mov    rsi,QWORD PTR [rip+0xe2c204]        # 3b067c8 <GameCore::Lua::IPlayerInfluence::lGetTokensToGive(lua_State*)+0xe2c058>
-    0x2cda5c4: lea    rcx,[rip+0x2372b5]        # 2f11880 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x120>
-    0x2cda5cb: xor    edx,edx
-    0x2cda5cd: xor    r8d,r8d
-    0x2cda5d0: mov    rdi,rbx
-    0x2cda5d3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda5d8: lea    rdx,[rip+0x2372a2]        # 2f11881 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x121>
-    0x2cda5df: mov    rdi,rbx
-    0x2cda5e2: mov    esi,ebp
-    0x2cda5e4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda5e9: mov    rsi,QWORD PTR [rip+0xe3ef50]        # 3b19540 <GameCore::Lua::IPlayerInfluence::lChangeTokensToGive(lua_State*)+0xe3edc0>
-    0x2cda5f0: lea    rcx,[rip+0x2a7c88]        # 2f8227f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0x9f>
-    0x2cda5f7: xor    edx,edx
-    0x2cda5f9: xor    r8d,r8d
-    0x2cda5fc: mov    rdi,rbx
-    0x2cda5ff: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda604: lea    rdx,[rip+0x2a7c75]        # 2f82280 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayerGovernors, GameCore::Player::Governors>+0xa0>
-    0x2cda60b: mov    rdi,rbx
-    0x2cda60e: mov    esi,ebp
-    0x2cda610: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda615: mov    rsi,QWORD PTR [rip+0xe3015c]        # 3b0a778 <GameCore::Lua::IPlayerInfluence::lCanReceiveInfluence(lua_State*)+0xe2ffe8>
-    0x2cda61c: lea    rcx,[rip+0x2372c9]        # 2f118ec <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x18c>
-    0x2cda623: xor    edx,edx
-    0x2cda625: xor    r8d,r8d
-    0x2cda628: mov    rdi,rbx
-    0x2cda62b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda630: lea    rdx,[rip+0x2372b6]        # 2f118ed <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x18d>
-    0x2cda637: mov    rdi,rbx
-    0x2cda63a: mov    esi,ebp
-    0x2cda63c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda641: mov    rsi,QWORD PTR [rip+0xe3ec48]        # 3b19290 <GameCore::Lua::IPlayerInfluence::lGetSuzerain(lua_State*)+0xe3eaf0>
-    0x2cda648: lea    rcx,[rip+0x2372b2]        # 2f11901 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1a1>
-    0x2cda64f: xor    edx,edx
-    0x2cda651: xor    r8d,r8d
-    0x2cda654: mov    rdi,rbx
-    0x2cda657: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda65c: lea    rdx,[rip+0x23729f]        # 2f11902 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1a2>
-    0x2cda663: mov    rdi,rbx
-    0x2cda666: mov    esi,ebp
-    0x2cda668: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda66d: mov    rsi,QWORD PTR [rip+0xe2b594]        # 3b05c08 <GameCore::Lua::IPlayerInfluence::lGetTokensReceived(lua_State*)+0xe2b458>
-    0x2cda674: lea    rcx,[rip+0x237293]        # 2f1190e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1ae>
-    0x2cda67b: xor    edx,edx
-    0x2cda67d: xor    r8d,r8d
-    0x2cda680: mov    rdi,rbx
-    0x2cda683: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda688: lea    rdx,[rip+0x237280]        # 2f1190f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1af>
-    0x2cda68f: mov    rdi,rbx
-    0x2cda692: mov    esi,ebp
-    0x2cda694: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2cda699: mov    rsi,QWORD PTR [rip+0xe37880]        # 3b11f20 <GameCore::Lua::IPlayerInfluence::lGetMostTokensReceived(lua_State*)+0xe37760>
-    0x2cda6a0: lea    rcx,[rip+0x23727a]        # 2f11921 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1c1>
-    0x2cda6a7: xor    edx,edx
-    0x2cda6a9: xor    r8d,r8d
-    0x2cda6ac: mov    rdi,rbx
-    0x2cda6af: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2cda6b4: lea    rdx,[rip+0x237267]        # 2f11922 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerImprovements, GameCore::Cache::Player::Improvements>+0x1c2>
-    0x2cda6bb: mov    rdi,rbx
-    0x2cda6be: mov    esi,ebp
-    0x2cda6c0: add    rsp,0x8
-    0x2cda6c4: pop    rbx
-    0x2cda6c5: pop    rbp
-    0x2cda6c6: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2cda4b0);
+// Linux XP2 RVA 0x2cda4b0
+void IPlayerInfluence::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "CanGiveInfluence", lCanGiveInfluence);
+    GameCore::Lua::detail::setMethod(L, t, "GiveFreeTokenToPlayer", lGiveFreeTokenToPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetPointsEarned", lGetPointsEarned);
+    GameCore::Lua::detail::setMethod(L, t, "GetPointsPerTurn", lGetPointsPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetPointsThreshold", lGetPointsThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetTokensPerThreshold", lGetTokensPerThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetTokensToGive", lGetTokensToGive);
+    GameCore::Lua::detail::setMethod(L, t, "ChangeTokensToGive", lChangeTokensToGive);
+    GameCore::Lua::detail::setMethod(L, t, "CanReceiveInfluence", lCanReceiveInfluence);
+    GameCore::Lua::detail::setMethod(L, t, "GetSuzerain", lGetSuzerain);
+    GameCore::Lua::detail::setMethod(L, t, "GetTokensReceived", lGetTokensReceived);
+    GameCore::Lua::detail::setMethod(L, t, "GetMostTokensReceived", lGetMostTokensReceived);
 }
 
 // XP2 pending 0x2cda6d0

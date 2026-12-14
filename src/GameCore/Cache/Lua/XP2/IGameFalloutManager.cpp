@@ -2,97 +2,18 @@
 
 namespace GameCore::Cache::Lua::XP2 {
 
-// XP2 pending 0x28121e0
-void IGameFalloutManager::Register(lua_State * L) {
-    /* XP2 assembly
-    0x28121e0: push   r14
-    0x28121e2: push   rbx
-    0x28121e3: push   rax
-    0x28121e4: mov    r14,QWORD PTR [rip+0x130109d]        # 3b13288 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>::ms_pkInitializer-0xef7c8>
-    0x28121eb: cmp    QWORD PTR [r14],0x0
-    0x28121ef: je     28121f9
-    0x28121f1: add    rsp,0x8
-    0x28121f5: pop    rbx
-    0x28121f6: pop    r14
-    0x28121f8: ret
-    0x28121f9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x28121fe: lea    rdx,[rip+0x70473c]        # 2f16941 <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0x31>
-    0x2812205: mov    edi,0x8
-    0x281220a: mov    ecx,0x16
-    0x281220f: mov    r8d,0x33
-    0x2812215: xor    r9d,r9d
-    0x2812218: mov    esi,eax
-    0x281221a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x281221f: mov    rbx,rax
-    0x2812222: mov    QWORD PTR [rbx],0x0
-    0x2812229: mov    rdi,rbx
-    0x281222c: call   1f50750 <GameCore::Cache::Lua::XP2::IGameFalloutManager::IGameFalloutManager()@plt>
-    0x2812231: mov    rdi,QWORD PTR [r14]
-    0x2812234: mov    QWORD PTR [r14],rbx
-    0x2812237: test   rdi,rdi
-    0x281223a: je     28121f1
-    0x281223c: add    rsp,0x8
-    0x2812240: pop    rbx
-    0x2812241: pop    r14
-    0x2812243: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x28121e0);
+// Linux XP2 RVA 0x28121e0
+void IGameFalloutManager::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGameFalloutManager>();
 }
 
-// XP2 pending 0x2812250
-void IGameFalloutManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2812250: push   rbp
-    0x2812251: push   rbx
-    0x2812252: push   rax
-    0x2812253: mov    ebp,edx
-    0x2812255: mov    rbx,rsi
-    0x2812258: call   1e19210 <GameCore::Cache::Lua::IGameFalloutManager::PushMethods(lua_State*, int)@plt>
-    0x281225d: mov    rsi,QWORD PTR [rip+0x12f60ac]        # 3b08310 <GameCore::Cache::Lua::XP2::IGameFalloutManager::lGetReactorAge(lua_State*)+0x12f5ff0>
-    0x2812264: lea    rcx,[rip+0x704735]        # 2f169a0 <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0x90>
-    0x281226b: xor    edx,edx
-    0x281226d: xor    r8d,r8d
-    0x2812270: mov    rdi,rbx
-    0x2812273: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2812278: lea    rdx,[rip+0x704722]        # 2f169a1 <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0x91>
-    0x281227f: mov    rdi,rbx
-    0x2812282: mov    esi,ebp
-    0x2812284: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2812289: mov    rsi,QWORD PTR [rip+0x130e720]        # 3b209b0 <GameCore::Cache::Lua::XP2::IGameFalloutManager::lGetReactorAccidentThreshold(lua_State*)+0x130e630>
-    0x2812290: lea    rcx,[rip+0x704718]        # 2f169af <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0x9f>
-    0x2812297: xor    edx,edx
-    0x2812299: xor    r8d,r8d
-    0x281229c: mov    rdi,rbx
-    0x281229f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x28122a4: lea    rdx,[rip+0x704705]        # 2f169b0 <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0xa0>
-    0x28122ab: mov    rdi,rbx
-    0x28122ae: mov    esi,ebp
-    0x28122b0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x28122b5: mov    rsi,QWORD PTR [rip+0x12fe384]        # 3b10640 <GameCore::Cache::Lua::XP2::IGameFalloutManager::lGetReactorCount(lua_State*)+0x12fdff0>
-    0x28122bc: lea    rcx,[rip+0x704709]        # 2f169cc <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0xbc>
-    0x28122c3: xor    edx,edx
-    0x28122c5: xor    r8d,r8d
-    0x28122c8: mov    rdi,rbx
-    0x28122cb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x28122d0: lea    rdx,[rip+0x7046f6]        # 2f169cd <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0xbd>
-    0x28122d7: mov    rdi,rbx
-    0x28122da: mov    esi,ebp
-    0x28122dc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x28122e1: mov    rsi,QWORD PTR [rip+0x130c7a0]        # 3b1ea88 <GameCore::Cache::Lua::XP2::IGameFalloutManager::lGetReactorByIndex(lua_State*)+0x130c6a8>
-    0x28122e8: lea    rcx,[rip+0x7046ee]        # 2f169dd <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0xcd>
-    0x28122ef: xor    edx,edx
-    0x28122f1: xor    r8d,r8d
-    0x28122f4: mov    rdi,rbx
-    0x28122f7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x28122fc: lea    rdx,[rip+0x7046db]        # 2f169de <typeinfo name for GameCore::Cache::Lua::XP2::ICityCulturalIdentity+0xce>
-    0x2812303: mov    rdi,rbx
-    0x2812306: mov    esi,ebp
-    0x2812308: add    rsp,0x8
-    0x281230c: pop    rbx
-    0x281230d: pop    rbp
-    0x281230e: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2812250);
+// Linux XP2 RVA 0x2812250
+void IGameFalloutManager::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::IGameFalloutManager::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetReactorAge", lGetReactorAge);
+    GameCore::Lua::detail::setMethod(L, t, "GetReactorAccidentThreshold", lGetReactorAccidentThreshold);
+    GameCore::Lua::detail::setMethod(L, t, "GetReactorCount", lGetReactorCount);
+    GameCore::Lua::detail::setMethod(L, t, "GetReactorByIndex", lGetReactorByIndex);
 }
 
 // XP2 pending 0x2812320
@@ -311,20 +232,8 @@ int32_t IGameFalloutManager::lGetReactorByIndex(lua_State * L) {
     xp2::unimplemented(0x28123e0);
 }
 
-// XP2 pending 0x2812630
-IGameFalloutManager::IGameFalloutManager() {
-    /* XP2 assembly
-    0x2812630: push   rbx
-    0x2812631: mov    rbx,rdi
-    0x2812634: call   1f41b40 <GameCore::Cache::Lua::IGameFalloutManager::IGameFalloutManager()@plt>
-    0x2812639: mov    rax,QWORD PTR [rip+0x1305d90]        # 3b183d0 <vtable for GameCore::Cache::Lua::XP2::IGameFalloutManager+0x5f7a0>
-    0x2812640: add    rax,0x10
-    0x2812644: mov    QWORD PTR [rbx],rax
-    0x2812647: pop    rbx
-    0x2812648: ret
-    */
-    xp2::unimplemented(0x2812630);
-}
+// Linux XP2 RVA 0x2812630
+IGameFalloutManager::IGameFalloutManager() = default;
 
 // XP2 pending 0x2812650
 int32_t IGameFalloutManager::lGetReactorCount(lua_State * L) {

@@ -1,6 +1,5 @@
 #include "GameCore/Lua/IMapRiverManager.hpp"
 
-// XP2 test 0x2ccaeb0 IMapRiverManager::RegisterMembers
 // XP2 test 0x2ccb040 IMapRiverManager::lGetNumRivers
 // XP2 test 0x2ccb070 IMapRiverManager::lGetRiverTypeAtIndex
 // XP2 test 0x2ccb0b0 IMapRiverManager::lGetRiverIDAtIndex

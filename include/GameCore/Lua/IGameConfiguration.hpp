@@ -9,7 +9,6 @@ class IGameConfiguration : public GameCore::Lua::StaticInstance<GameCore::Lua::I
 public:
     // XP2 declaration 0x2cb7530
     static GameCore::Configuration::Game::Instance * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2cb7540
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cb7610

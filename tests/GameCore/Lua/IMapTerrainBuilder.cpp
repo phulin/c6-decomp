@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapTerrainBuilder.hpp"
 
 // XP2 test 0x2ccd720 IMapTerrainBuilder::GetInstance
-// XP2 test 0x2ccd730 IMapTerrainBuilder::RegisterMembers
 // XP2 test 0x2ccde10 IMapTerrainBuilder::lGetInlandCorner
 // XP2 test 0x2cce190 IMapTerrainBuilder::lSetNEOfCliff
 // XP2 test 0x2cce1e0 IMapTerrainBuilder::lSetWOfCliff

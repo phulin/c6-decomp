@@ -1,11 +1,8 @@
 #include "GameCore/Cache/Lua/ICityReligion.hpp"
 
-// XP2 test 0x277ef60 ICityReligion::Register
-// XP2 test 0x277efe0 ICityReligion::PushMethods
 // XP2 test 0x277f180 ICityReligion::lGetCity
 // XP2 test 0x277f1b0 ICityReligion::lGetReligionsInCity
 // XP2 test 0x277f300 ICityReligion::lGetReligiousPressureSources
-// XP2 test 0x277f4a0 ICityReligion::ICityReligion
 // XP2 test 0x277f4c0 ICityReligion::lGetMajorityReligion
 // XP2 test 0x277f4d0 ICityReligion::lGetActivePantheon
 // XP2 test 0x277f4e0 ICityReligion::lGetPressureFromCity

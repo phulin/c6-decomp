@@ -7,7 +7,6 @@ namespace GameCore::Lua {
 
 class IDeal : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDeal, GameCore::Diplomacy::Deal::Instance> {
 public:
-    // XP2 declaration 0x2ca81b0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ca85b0

@@ -1,50 +1,19 @@
 #include "GameCore/Lua/IMapTerrainManager.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cce6f0
-void IMapTerrainManager::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cce6f0: push   rbx
-    0x2cce6f1: mov    rbx,rdi
-    0x2cce6f4: mov    rsi,QWORD PTR [rip+0xe4283d]        # 3b10f38 <GameCore::Lua::IMapTerrainManager::lIsFlooded(lua_State*)+0xe42788>
-    0x2cce6fb: lea    rdx,[rip+0x2b2a0b]        # 2f8110d <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0x94d>
-    0x2cce702: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce707: mov    rsi,QWORD PTR [rip+0xe3f8aa]        # 3b0dfb8 <GameCore::Lua::IMapTerrainManager::lIsSubmerged(lua_State*)+0xe3f7a8>
-    0x2cce70e: lea    rdx,[rip+0x2b2d8e]        # 2f814a3 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xce3>
-    0x2cce715: mov    rdi,rbx
-    0x2cce718: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce71d: mov    rsi,QWORD PTR [rip+0xe4e724]        # 3b1ce48 <GameCore::Lua::IMapTerrainManager::lIsProtected(lua_State*)+0xe4e5d8>
-    0x2cce724: lea    rdx,[rip+0x2b2d84]        # 2f814af <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xcef>
-    0x2cce72b: mov    rdi,rbx
-    0x2cce72e: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce733: mov    rsi,QWORD PTR [rip+0xe48d5e]        # 3b17498 <GameCore::Lua::IMapTerrainManager::lGetCoastalLowlandType(lua_State*)+0xe48bc8>
-    0x2cce73a: lea    rdx,[rip+0x2b2d7a]        # 2f814bb <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xcfb>
-    0x2cce741: mov    rdi,rbx
-    0x2cce744: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce749: call   1f19310 <GameCore::Scripting::Manager::GetInstance()@plt>
-    0x2cce74e: mov    rdi,rax
-    0x2cce751: mov    rsi,rbx
-    0x2cce754: call   1eef640 <GameCore::Scripting::Manager::IsGameCoreState(lua_State*) const@plt>
-    0x2cce759: test   al,al
-    0x2cce75b: je     2cce7a0
-    0x2cce75d: mov    rsi,QWORD PTR [rip+0xe3eb14]        # 3b0d278 <GameCore::Lua::IMapTerrainManager::lFloodCoast(lua_State*)+0xe3e958>
-    0x2cce764: lea    rdx,[rip+0x2b2d66]        # 2f814d1 <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd11>
-    0x2cce76b: mov    rdi,rbx
-    0x2cce76e: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce773: mov    rsi,QWORD PTR [rip+0xe3aba6]        # 3b09320 <GameCore::Lua::IMapTerrainManager::lSubmergeCoast(lua_State*)+0xe3a9c0>
-    0x2cce77a: lea    rdx,[rip+0x2b2d5b]        # 2f814dc <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd1c>
-    0x2cce781: mov    rdi,rbx
-    0x2cce784: call   1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce789: mov    rsi,QWORD PTR [rip+0xe46710]        # 3b14ea0 <GameCore::Lua::IMapTerrainManager::lClearCoastalFlooding(lua_State*)+0xe46500>
-    0x2cce790: lea    rdx,[rip+0x2b2d53]        # 2f814ea <typeinfo name for GameCore::Lua::IMap::lGetNeighborPlots(lua_State*)::$_1+0xd2a>
-    0x2cce797: mov    rdi,rbx
-    0x2cce79a: pop    rbx
-    0x2cce79b: jmp    1f17530 <GameCore::Lua::StaticInstance<GameCore::Lua::IMapTerrainManager, GameCore::Map::Terrain::Manager>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cce7a0: pop    rbx
-    0x2cce7a1: ret
-    */
-    xp2::unimplemented(0x2cce6f0);
+// Linux XP2 RVA 0x2cce6f0
+void IMapTerrainManager::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lIsFlooded, "IsFlooded");
+    RegisterMethod(L, lIsSubmerged, "IsSubmerged");
+    RegisterMethod(L, lIsProtected, "IsProtected");
+    RegisterMethod(L, lGetCoastalLowlandType, "GetCoastalLowlandType");
+    if (GameCore::Scripting::Manager::IsGameCoreState(L)) {
+        RegisterMethod(L, lFloodCoast, "FloodCoast");
+        RegisterMethod(L, lSubmergeCoast, "SubmergeCoast");
+        RegisterMethod(L, lClearCoastalFlooding, "ClearCoastalFlooding");
+    }
 }
 
 // XP2 pending 0x2cce7b0

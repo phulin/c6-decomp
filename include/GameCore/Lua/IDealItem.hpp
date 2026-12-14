@@ -9,7 +9,6 @@ class IDealItem : public GameCore::Lua::ScopedInstance<GameCore::Lua::IDealItem,
 public:
     // Linux XP2 RVA 0x2ca9940
     static const char* GetTypeName() { return "DiplomacyDealItem"; }
-    // XP2 declaration 0x2ca9bd0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2caa240

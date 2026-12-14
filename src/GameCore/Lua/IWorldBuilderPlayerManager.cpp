@@ -2,268 +2,33 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2d46610
-void IWorldBuilderPlayerManager::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x2d46610: push   rbp
-    0x2d46611: push   rbx
-    0x2d46612: push   rax
-    0x2d46613: mov    ebp,esi
-    0x2d46615: mov    rbx,rdi
-    0x2d46618: mov    rsi,QWORD PTR [rip+0xdc3441]        # 3b09a60 <GameCore::Lua::IWorldBuilderPlayerManager::lInitializePlayer(lua_State*)+0xdc2ff0>
-    0x2d4661f: lea    rcx,[rip+0x24248e]        # 2f88ab4 <GameSummaryRepository_CurrentVersion+0x1444>
-    0x2d46626: xor    edx,edx
-    0x2d46628: xor    r8d,r8d
-    0x2d4662b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46630: lea    rdx,[rip+0x24247e]        # 2f88ab5 <GameSummaryRepository_CurrentVersion+0x1445>
-    0x2d46637: mov    rdi,rbx
-    0x2d4663a: mov    esi,ebp
-    0x2d4663c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46641: mov    rsi,QWORD PTR [rip+0xdc2180]        # 3b087c8 <GameCore::Lua::IWorldBuilderPlayerManager::lUninitializePlayer(lua_State*)+0xdc1cf8>
-    0x2d46648: lea    rcx,[rip+0x242477]        # 2f88ac6 <GameSummaryRepository_CurrentVersion+0x1456>
-    0x2d4664f: xor    edx,edx
-    0x2d46651: xor    r8d,r8d
-    0x2d46654: mov    rdi,rbx
-    0x2d46657: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d4665c: lea    rdx,[rip+0x242464]        # 2f88ac7 <GameSummaryRepository_CurrentVersion+0x1457>
-    0x2d46663: mov    rdi,rbx
-    0x2d46666: mov    esi,ebp
-    0x2d46668: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d4666d: mov    rsi,QWORD PTR [rip+0xdc7894]        # 3b0df08 <GameCore::Lua::IWorldBuilderPlayerManager::lIsPlayerInitialized(lua_State*)+0xdc73e8>
-    0x2d46674: lea    rcx,[rip+0x24245f]        # 2f88ada <GameSummaryRepository_CurrentVersion+0x146a>
-    0x2d4667b: xor    edx,edx
-    0x2d4667d: xor    r8d,r8d
-    0x2d46680: mov    rdi,rbx
-    0x2d46683: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46688: lea    rdx,[rip+0x24244c]        # 2f88adb <GameSummaryRepository_CurrentVersion+0x146b>
-    0x2d4668f: mov    rdi,rbx
-    0x2d46692: mov    esi,ebp
-    0x2d46694: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46699: mov    rsi,QWORD PTR [rip+0xdc6670]        # 3b0cd10 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerLeader(lua_State*)+0xdc6190>
-    0x2d466a0: lea    rcx,[rip+0x242448]        # 2f88aef <GameSummaryRepository_CurrentVersion+0x147f>
-    0x2d466a7: xor    edx,edx
-    0x2d466a9: xor    r8d,r8d
-    0x2d466ac: mov    rdi,rbx
-    0x2d466af: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d466b4: lea    rdx,[rip+0x242435]        # 2f88af0 <GameSummaryRepository_CurrentVersion+0x1480>
-    0x2d466bb: mov    rdi,rbx
-    0x2d466be: mov    esi,ebp
-    0x2d466c0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d466c5: mov    rsi,QWORD PTR [rip+0xdc005c]        # 3b06728 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerSlotStatus(lua_State*)+0xdbfad8>
-    0x2d466cc: lea    rcx,[rip+0x24242d]        # 2f88b00 <GameSummaryRepository_CurrentVersion+0x1490>
-    0x2d466d3: xor    edx,edx
-    0x2d466d5: xor    r8d,r8d
-    0x2d466d8: mov    rdi,rbx
-    0x2d466db: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d466e0: lea    rdx,[rip+0x24241a]        # 2f88b01 <GameSummaryRepository_CurrentVersion+0x1491>
-    0x2d466e7: mov    rdi,rbx
-    0x2d466ea: mov    esi,ebp
-    0x2d466ec: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d466f1: mov    rsi,QWORD PTR [rip+0xdc8100]        # 3b0e7f8 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerStartingPosition(lua_State*)+0xdc7b38>
-    0x2d466f8: lea    rcx,[rip+0x242416]        # 2f88b15 <GameSummaryRepository_CurrentVersion+0x14a5>
-    0x2d466ff: xor    edx,edx
-    0x2d46701: xor    r8d,r8d
-    0x2d46704: mov    rdi,rbx
-    0x2d46707: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d4670c: lea    rdx,[rip+0x242403]        # 2f88b16 <GameSummaryRepository_CurrentVersion+0x14a6>
-    0x2d46713: mov    rdi,rbx
-    0x2d46716: mov    esi,ebp
-    0x2d46718: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d4671d: mov    rsi,QWORD PTR [rip+0xdd789c]        # 3b1dfc0 <GameCore::Lua::IWorldBuilderPlayerManager::lSetLeaderStartingPosition(lua_State*)+0xdd7280>
-    0x2d46724: lea    rcx,[rip+0x242405]        # 2f88b30 <GameSummaryRepository_CurrentVersion+0x14c0>
-    0x2d4672b: xor    edx,edx
-    0x2d4672d: xor    r8d,r8d
-    0x2d46730: mov    rdi,rbx
-    0x2d46733: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46738: lea    rdx,[rip+0x2423f2]        # 2f88b31 <GameSummaryRepository_CurrentVersion+0x14c1>
-    0x2d4673f: mov    rdi,rbx
-    0x2d46742: mov    esi,ebp
-    0x2d46744: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46749: mov    rsi,QWORD PTR [rip+0xdcc0c8]        # 3b12818 <GameCore::Lua::IWorldBuilderPlayerManager::lSetCivilizationStartingPosition(lua_State*)+0xdcba58>
-    0x2d46750: lea    rcx,[rip+0x2423f4]        # 2f88b4b <GameSummaryRepository_CurrentVersion+0x14db>
-    0x2d46757: xor    edx,edx
-    0x2d46759: xor    r8d,r8d
-    0x2d4675c: mov    rdi,rbx
-    0x2d4675f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46764: lea    rdx,[rip+0x2423e1]        # 2f88b4c <GameSummaryRepository_CurrentVersion+0x14dc>
-    0x2d4676b: mov    rdi,rbx
-    0x2d4676e: mov    esi,ebp
-    0x2d46770: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46775: mov    rsi,QWORD PTR [rip+0xdc76f4]        # 3b0de70 <GameCore::Lua::IWorldBuilderPlayerManager::lSetRandomMajorStartingPosition(lua_State*)+0xdc7030>
-    0x2d4677c: lea    rcx,[rip+0x2423e9]        # 2f88b6c <GameSummaryRepository_CurrentVersion+0x14fc>
-    0x2d46783: xor    edx,edx
-    0x2d46785: xor    r8d,r8d
-    0x2d46788: mov    rdi,rbx
-    0x2d4678b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46790: lea    rdx,[rip+0x2423d6]        # 2f88b6d <GameSummaryRepository_CurrentVersion+0x14fd>
-    0x2d46797: mov    rdi,rbx
-    0x2d4679a: mov    esi,ebp
-    0x2d4679c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d467a1: mov    rsi,QWORD PTR [rip+0xdc8140]        # 3b0e8e8 <GameCore::Lua::IWorldBuilderPlayerManager::lSetRandomMinorStartingPosition(lua_State*)+0xdc7a38>
-    0x2d467a8: lea    rcx,[rip+0x2423dd]        # 2f88b8c <GameSummaryRepository_CurrentVersion+0x151c>
-    0x2d467af: xor    edx,edx
-    0x2d467b1: xor    r8d,r8d
-    0x2d467b4: mov    rdi,rbx
-    0x2d467b7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d467bc: lea    rdx,[rip+0x2423ca]        # 2f88b8d <GameSummaryRepository_CurrentVersion+0x151d>
-    0x2d467c3: mov    rdi,rbx
-    0x2d467c6: mov    esi,ebp
-    0x2d467c8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d467cd: mov    rsi,QWORD PTR [rip+0xdca71c]        # 3b10ef0 <GameCore::Lua::IWorldBuilderPlayerManager::lClearPlayerStartingPosition(lua_State*)+0xdc9fd0>
-    0x2d467d4: lea    rcx,[rip+0x2423d1]        # 2f88bac <GameSummaryRepository_CurrentVersion+0x153c>
-    0x2d467db: xor    edx,edx
-    0x2d467dd: xor    r8d,r8d
-    0x2d467e0: mov    rdi,rbx
-    0x2d467e3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d467e8: lea    rdx,[rip+0x2423be]        # 2f88bad <GameSummaryRepository_CurrentVersion+0x153d>
-    0x2d467ef: mov    rdi,rbx
-    0x2d467f2: mov    esi,ebp
-    0x2d467f4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d467f9: mov    rsi,QWORD PTR [rip+0xddb480]        # 3b21c80 <GameCore::Lua::IWorldBuilderPlayerManager::lClearStartingPosition(lua_State*)+0xddad10>
-    0x2d46800: lea    rcx,[rip+0x2423c2]        # 2f88bc9 <GameSummaryRepository_CurrentVersion+0x1559>
-    0x2d46807: xor    edx,edx
-    0x2d46809: xor    r8d,r8d
-    0x2d4680c: mov    rdi,rbx
-    0x2d4680f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46814: lea    rdx,[rip+0x2423af]        # 2f88bca <GameSummaryRepository_CurrentVersion+0x155a>
-    0x2d4681b: mov    rdi,rbx
-    0x2d4681e: mov    esi,ebp
-    0x2d46820: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46825: mov    rsi,QWORD PTR [rip+0xdc731c]        # 3b0db48 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerEra(lua_State*)+0xdc6b68>
-    0x2d4682c: lea    rcx,[rip+0x2423ad]        # 2f88be0 <GameSummaryRepository_CurrentVersion+0x1570>
-    0x2d46833: xor    edx,edx
-    0x2d46835: xor    r8d,r8d
-    0x2d46838: mov    rdi,rbx
-    0x2d4683b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46840: lea    rdx,[rip+0x24239a]        # 2f88be1 <GameSummaryRepository_CurrentVersion+0x1571>
-    0x2d46847: mov    rdi,rbx
-    0x2d4684a: mov    esi,ebp
-    0x2d4684c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46851: mov    rsi,QWORD PTR [rip+0xdc7260]        # 3b0dab8 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerHasTech(lua_State*)+0xdc6a78>
-    0x2d46858: lea    rcx,[rip+0x24238f]        # 2f88bee <GameSummaryRepository_CurrentVersion+0x157e>
-    0x2d4685f: xor    edx,edx
-    0x2d46861: xor    r8d,r8d
-    0x2d46864: mov    rdi,rbx
-    0x2d46867: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d4686c: lea    rdx,[rip+0x24237c]        # 2f88bef <GameSummaryRepository_CurrentVersion+0x157f>
-    0x2d46873: mov    rdi,rbx
-    0x2d46876: mov    esi,ebp
-    0x2d46878: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d4687d: mov    rsi,QWORD PTR [rip+0xdd048c]        # 3b16d10 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerHasCivic(lua_State*)+0xdcfc60>
-    0x2d46884: lea    rcx,[rip+0x242375]        # 2f88c00 <GameSummaryRepository_CurrentVersion+0x1590>
-    0x2d4688b: xor    edx,edx
-    0x2d4688d: xor    r8d,r8d
-    0x2d46890: mov    rdi,rbx
-    0x2d46893: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46898: lea    rdx,[rip+0x242362]        # 2f88c01 <GameSummaryRepository_CurrentVersion+0x1591>
-    0x2d4689f: mov    rdi,rbx
-    0x2d468a2: mov    esi,ebp
-    0x2d468a4: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d468a9: mov    rsi,QWORD PTR [rip+0xdc5de0]        # 3b0c690 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerGold(lua_State*)+0xdc5570>
-    0x2d468b0: lea    rcx,[rip+0x24235c]        # 2f88c13 <GameSummaryRepository_CurrentVersion+0x15a3>
-    0x2d468b7: xor    edx,edx
-    0x2d468b9: xor    r8d,r8d
-    0x2d468bc: mov    rdi,rbx
-    0x2d468bf: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d468c4: lea    rdx,[rip+0x242349]        # 2f88c14 <GameSummaryRepository_CurrentVersion+0x15a4>
-    0x2d468cb: mov    rdi,rbx
-    0x2d468ce: mov    esi,ebp
-    0x2d468d0: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d468d5: mov    rsi,QWORD PTR [rip+0xdd78c4]        # 3b1e1a0 <GameCore::Lua::IWorldBuilderPlayerManager::lSetPlayerFaith(lua_State*)+0xdd7000>
-    0x2d468dc: lea    rcx,[rip+0x24233f]        # 2f88c22 <GameSummaryRepository_CurrentVersion+0x15b2>
-    0x2d468e3: xor    edx,edx
-    0x2d468e5: xor    r8d,r8d
-    0x2d468e8: mov    rdi,rbx
-    0x2d468eb: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d468f0: lea    rdx,[rip+0x24232c]        # 2f88c23 <GameSummaryRepository_CurrentVersion+0x15b3>
-    0x2d468f7: mov    rdi,rbx
-    0x2d468fa: mov    esi,ebp
-    0x2d468fc: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46901: mov    rsi,QWORD PTR [rip+0xdd0420]        # 3b16d28 <GameCore::Lua::IWorldBuilderPlayerManager::lAddPlayer(lua_State*)+0xdcfb08>
-    0x2d46908: lea    rcx,[rip+0x242323]        # 2f88c32 <GameSummaryRepository_CurrentVersion+0x15c2>
-    0x2d4690f: xor    edx,edx
-    0x2d46911: xor    r8d,r8d
-    0x2d46914: mov    rdi,rbx
-    0x2d46917: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d4691c: lea    rdx,[rip+0x242310]        # 2f88c33 <GameSummaryRepository_CurrentVersion+0x15c3>
-    0x2d46923: mov    rdi,rbx
-    0x2d46926: mov    esi,ebp
-    0x2d46928: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d4692d: mov    rsi,QWORD PTR [rip+0xdd766c]        # 3b1dfa0 <GameCore::Lua::IWorldBuilderPlayerManager::lGetSlotStatus(lua_State*)+0xdd6d30>
-    0x2d46934: lea    rcx,[rip+0x23b1a1]        # 2f81adc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>+0x17c>
-    0x2d4693b: xor    edx,edx
-    0x2d4693d: xor    r8d,r8d
-    0x2d46940: mov    rdi,rbx
-    0x2d46943: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46948: lea    rdx,[rip+0x23b18e]        # 2f81add <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IPlayer, GameCore::Lua::PlayerReference>+0x17d>
-    0x2d4694f: mov    rdi,rbx
-    0x2d46952: mov    esi,ebp
-    0x2d46954: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46959: mov    rsi,QWORD PTR [rip+0xdbf848]        # 3b061a8 <GameCore::Lua::IWorldBuilderPlayerManager::lGetPlayerConfig(lua_State*)+0xdbeeb8>
-    0x2d46960: lea    rcx,[rip+0x2422d6]        # 2f88c3d <GameSummaryRepository_CurrentVersion+0x15cd>
-    0x2d46967: xor    edx,edx
-    0x2d46969: xor    r8d,r8d
-    0x2d4696c: mov    rdi,rbx
-    0x2d4696f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46974: lea    rdx,[rip+0x2422c3]        # 2f88c3e <GameSummaryRepository_CurrentVersion+0x15ce>
-    0x2d4697b: mov    rdi,rbx
-    0x2d4697e: mov    esi,ebp
-    0x2d46980: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46985: mov    rsi,QWORD PTR [rip+0xdc2244]        # 3b08bd0 <GameCore::Lua::IWorldBuilderPlayerManager::lGetMaxPlayers(lua_State*)+0xdc1490>
-    0x2d4698c: lea    rcx,[rip+0x2422bb]        # 2f88c4e <GameSummaryRepository_CurrentVersion+0x15de>
-    0x2d46993: xor    edx,edx
-    0x2d46995: xor    r8d,r8d
-    0x2d46998: mov    rdi,rbx
-    0x2d4699b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d469a0: lea    rdx,[rip+0x2422a8]        # 2f88c4f <GameSummaryRepository_CurrentVersion+0x15df>
-    0x2d469a7: mov    rdi,rbx
-    0x2d469aa: mov    esi,ebp
-    0x2d469ac: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d469b1: mov    rsi,QWORD PTR [rip+0xdcc108]        # 3b12ac0 <GameCore::Lua::IWorldBuilderPlayerManager::lPlayerHasTech(lua_State*)+0xdcb360>
-    0x2d469b8: lea    rcx,[rip+0x24229e]        # 2f88c5d <GameSummaryRepository_CurrentVersion+0x15ed>
-    0x2d469bf: xor    edx,edx
-    0x2d469c1: xor    r8d,r8d
-    0x2d469c4: mov    rdi,rbx
-    0x2d469c7: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d469cc: lea    rdx,[rip+0x24228b]        # 2f88c5e <GameSummaryRepository_CurrentVersion+0x15ee>
-    0x2d469d3: mov    rdi,rbx
-    0x2d469d6: mov    esi,ebp
-    0x2d469d8: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d469dd: mov    rsi,QWORD PTR [rip+0xdc67ac]        # 3b0d190 <GameCore::Lua::IWorldBuilderPlayerManager::lPlayerHasCivic(lua_State*)+0xdc5990>
-    0x2d469e4: lea    rcx,[rip+0x242281]        # 2f88c6c <GameSummaryRepository_CurrentVersion+0x15fc>
-    0x2d469eb: xor    edx,edx
-    0x2d469ed: xor    r8d,r8d
-    0x2d469f0: mov    rdi,rbx
-    0x2d469f3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d469f8: lea    rdx,[rip+0x24226e]        # 2f88c6d <GameSummaryRepository_CurrentVersion+0x15fd>
-    0x2d469ff: mov    rdi,rbx
-    0x2d46a02: mov    esi,ebp
-    0x2d46a04: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46a09: mov    rsi,QWORD PTR [rip+0xdd5640]        # 3b1c050 <GameCore::Lua::IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State*)+0xdd47b0>
-    0x2d46a10: lea    rcx,[rip+0x242265]        # 2f88c7c <GameSummaryRepository_CurrentVersion+0x160c>
-    0x2d46a17: xor    edx,edx
-    0x2d46a19: xor    r8d,r8d
-    0x2d46a1c: mov    rdi,rbx
-    0x2d46a1f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46a24: lea    rdx,[rip+0x242252]        # 2f88c7d <GameSummaryRepository_CurrentVersion+0x160d>
-    0x2d46a2b: mov    rdi,rbx
-    0x2d46a2e: mov    esi,ebp
-    0x2d46a30: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2d46a35: mov    rsi,QWORD PTR [rip+0xdcd6fc]        # 3b14138 <GameCore::Lua::IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State*)+0xdcc748>
-    0x2d46a3c: lea    rcx,[rip+0x24224f]        # 2f88c92 <GameSummaryRepository_CurrentVersion+0x1622>
-    0x2d46a43: xor    edx,edx
-    0x2d46a45: xor    r8d,r8d
-    0x2d46a48: mov    rdi,rbx
-    0x2d46a4b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2d46a50: lea    rdx,[rip+0x24223c]        # 2f88c93 <GameSummaryRepository_CurrentVersion+0x1623>
-    0x2d46a57: mov    rdi,rbx
-    0x2d46a5a: mov    esi,ebp
-    0x2d46a5c: add    rsp,0x8
-    0x2d46a60: pop    rbx
-    0x2d46a61: pop    rbp
-    0x2d46a62: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x2d46610);
+// Linux XP2 RVA 0x2d46610
+void IWorldBuilderPlayerManager::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "InitializePlayer", lInitializePlayer);
+    GameCore::Lua::detail::setMethod(L, t, "UninitializePlayer", lUninitializePlayer);
+    GameCore::Lua::detail::setMethod(L, t, "IsPlayerInitialized", lIsPlayerInitialized);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerLeader", lSetPlayerLeader);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerSlotStatus", lSetPlayerSlotStatus);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerStartingPosition", lSetPlayerStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "SetLeaderStartingPosition", lSetLeaderStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "SetCivilizationStartingPosition", lSetCivilizationStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "SetRandomMajorStartingPosition", lSetRandomMajorStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "SetRandomMinorStartingPosition", lSetRandomMinorStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "ClearPlayerStartingPosition", lClearPlayerStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "ClearStartingPosition", lClearStartingPosition);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerEra", lSetPlayerEra);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerHasTech", lSetPlayerHasTech);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerHasCivic", lSetPlayerHasCivic);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerGold", lSetPlayerGold);
+    GameCore::Lua::detail::setMethod(L, t, "SetPlayerFaith", lSetPlayerFaith);
+    GameCore::Lua::detail::setMethod(L, t, "AddPlayer", lAddPlayer);
+    GameCore::Lua::detail::setMethod(L, t, "GetSlotStatus", lGetSlotStatus);
+    GameCore::Lua::detail::setMethod(L, t, "GetPlayerConfig", lGetPlayerConfig);
+    GameCore::Lua::detail::setMethod(L, t, "GetMaxPlayers", lGetMaxPlayers);
+    GameCore::Lua::detail::setMethod(L, t, "PlayerHasTech", lPlayerHasTech);
+    GameCore::Lua::detail::setMethod(L, t, "PlayerHasCivic", lPlayerHasCivic);
+    GameCore::Lua::detail::setMethod(L, t, "GetStartPositionInfo", lGetStartPositionInfo);
+    GameCore::Lua::detail::setMethod(L, t, "GetStartPositionPlayer", lGetStartPositionPlayer);
 }
 
 // XP2 pending 0x2d46a70

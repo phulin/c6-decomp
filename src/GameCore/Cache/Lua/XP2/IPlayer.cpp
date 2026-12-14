@@ -38,70 +38,14 @@ void IPlayer::Register(lua_State * L) {
     xp2::unimplemented(0x2813060);
 }
 
-// XP2 pending 0x28130d0
-void IPlayer::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x28130d0: push   rbp
-    0x28130d1: push   rbx
-    0x28130d2: push   rax
-    0x28130d3: mov    ebp,edx
-    0x28130d5: mov    rbx,rsi
-    0x28130d8: call   1edc280 <GameCore::Cache::Lua::XP1::IPlayer::PushMethods(lua_State*, int)@plt>
-    0x28130dd: mov    rsi,QWORD PTR [rip+0x1300c94]        # 3b13d78 <GameCore::Cache::Lua::XP2::IPlayer::lGetAgendasAndVisibilities(lua_State*)+0x1300bb8>
-    0x28130e4: lea    rcx,[rip+0x703bb0]        # 2f16c9b <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0x7b>
-    0x28130eb: xor    edx,edx
-    0x28130ed: xor    r8d,r8d
-    0x28130f0: mov    rdi,rbx
-    0x28130f3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x28130f8: lea    rdx,[rip+0x703b9d]        # 2f16c9c <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0x7c>
-    0x28130ff: mov    rdi,rbx
-    0x2813102: mov    esi,ebp
-    0x2813104: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813109: mov    rsi,QWORD PTR [rip+0x130b590]        # 3b1e6a0 <GameCore::Cache::Lua::XP2::IPlayer::lGetFavor(lua_State*)+0x130b340>
-    0x2813110: lea    rcx,[rip+0x703b9f]        # 2f16cb6 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0x96>
-    0x2813117: xor    edx,edx
-    0x2813119: xor    r8d,r8d
-    0x281311c: mov    rdi,rbx
-    0x281311f: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813124: lea    rdx,[rip+0x703b8c]        # 2f16cb7 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0x97>
-    0x281312b: mov    rdi,rbx
-    0x281312e: mov    esi,ebp
-    0x2813130: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813135: mov    rsi,QWORD PTR [rip+0x1302424]        # 3b15560 <GameCore::Cache::Lua::XP2::IPlayer::lGetFavorPerTurn(lua_State*)+0x13021d0>
-    0x281313c: lea    rcx,[rip+0x703b7d]        # 2f16cc0 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xa0>
-    0x2813143: xor    edx,edx
-    0x2813145: xor    r8d,r8d
-    0x2813148: mov    rdi,rbx
-    0x281314b: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x2813150: lea    rdx,[rip+0x703b6a]        # 2f16cc1 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xa1>
-    0x2813157: mov    rdi,rbx
-    0x281315a: mov    esi,ebp
-    0x281315c: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x2813161: mov    rsi,QWORD PTR [rip+0x12fa930]        # 3b0da98 <GameCore::Cache::Lua::XP2::IPlayer::lGetFavorPerTurnToolTip(lua_State*)+0x12fa6b8>
-    0x2813168: lea    rcx,[rip+0x703b62]        # 2f16cd1 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xb1>
-    0x281316f: xor    edx,edx
-    0x2813171: xor    r8d,r8d
-    0x2813174: mov    rdi,rbx
-    0x2813177: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x281317c: lea    rdx,[rip+0x703b4f]        # 2f16cd2 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xb2>
-    0x2813183: mov    rdi,rbx
-    0x2813186: mov    esi,ebp
-    0x2813188: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x281318d: mov    rsi,QWORD PTR [rip+0x130d66c]        # 3b20800 <GameCore::Cache::Lua::XP2::IPlayer::lGetFavorEnteringCongress(lua_State*)+0x130d3b0>
-    0x2813194: lea    rcx,[rip+0x703b4e]        # 2f16ce9 <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xc9>
-    0x281319b: xor    edx,edx
-    0x281319d: xor    r8d,r8d
-    0x28131a0: mov    rdi,rbx
-    0x28131a3: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x28131a8: lea    rdx,[rip+0x703b3b]        # 2f16cea <typeinfo name for GameCore::Cache::Lua::XP2::IGovernor+0xca>
-    0x28131af: mov    rdi,rbx
-    0x28131b2: mov    esi,ebp
-    0x28131b4: add    rsp,0x8
-    0x28131b8: pop    rbx
-    0x28131b9: pop    rbp
-    0x28131ba: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x28130d0);
+// Linux XP2 RVA 0x28130d0
+void IPlayer::PushMethods(lua_State* L, int t) {
+    GameCore::Cache::Lua::XP1::IPlayer::PushMethods(L, t);
+    GameCore::Lua::detail::setMethod(L, t, "GetAgendasAndVisibilities", lGetAgendasAndVisibilities);
+    GameCore::Lua::detail::setMethod(L, t, "GetFavor", lGetFavor);
+    GameCore::Lua::detail::setMethod(L, t, "GetFavorPerTurn", lGetFavorPerTurn);
+    GameCore::Lua::detail::setMethod(L, t, "GetFavorPerTurnToolTip", lGetFavorPerTurnToolTip);
+    GameCore::Lua::detail::setMethod(L, t, "GetFavorEnteringCongress", lGetFavorEnteringCongress);
 }
 
 // XP2 pending 0x28131c0
@@ -332,19 +276,7 @@ int32_t IPlayer::lGetFavorEnteringCongress(lua_State * L) {
     xp2::unimplemented(0x2813450);
 }
 
-// XP2 pending 0x2813480
-IPlayer::IPlayer() {
-    /* XP2 assembly
-    0x2813480: push   rbx
-    0x2813481: mov    rbx,rdi
-    0x2813484: call   1e49390 <GameCore::Cache::Lua::XP1::IPlayer::IPlayer()@plt>
-    0x2813489: mov    rax,QWORD PTR [rip+0x12f7510]        # 3b0a9a0 <vtable for GameCore::Cache::Lua::XP2::IPlayer+0x51c70>
-    0x2813490: add    rax,0x10
-    0x2813494: mov    QWORD PTR [rbx],rax
-    0x2813497: pop    rbx
-    0x2813498: ret
-    */
-    xp2::unimplemented(0x2813480);
-}
+// Linux XP2 RVA 0x2813480
+IPlayer::IPlayer() = default;
 
 } // namespace GameCore::Cache::Lua::XP2

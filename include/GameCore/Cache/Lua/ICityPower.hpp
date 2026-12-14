@@ -7,7 +7,6 @@ namespace GameCore::Cache::Lua {
 
 class ICityPower : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::ICityPower, GameCore::Cache::City::Power> {
 public:
-    // XP2 declaration 0x277c9a0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x277cbc0

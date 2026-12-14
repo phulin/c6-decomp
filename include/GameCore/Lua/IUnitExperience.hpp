@@ -9,7 +9,6 @@ class IUnitExperience : public GameCore::Lua::ScopedInstance<GameCore::Lua::IUni
 public:
     // Linux XP2 RVA 0x2ce39d0
     static const char* GetTypeName() { return "Unit::Experience"; }
-    // XP2 declaration 0x2ce3fc0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2ce4190

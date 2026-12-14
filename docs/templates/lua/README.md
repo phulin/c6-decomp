@@ -29,20 +29,43 @@ Use `--write` only after reviewing new variants.
 * **49 static sites**. pRegister reuses the global and registers members
   on every call. The virtual form first ensures that the initializer exists.
   The argument index starts at one. The unused index passed to static
-  GetInstance is represented by one. The 90 protected host calls and HKS
-  named closure registrations retain their pending assembly.
+  GetInstance is represented by one. The 90 protected calls and closure
+  registrations have separate [records](../../functions/lua_registration.tsv).
 * **90 Args conversions**. Signed 32-bit narrowing precedes pushing integers
   into Lua. HashID converts through its existing integer operations. Q8
   conversion uses the existing float assignment arithmetic and scales by
   256 in single precision. String push uses the NUL-terminated data.
 
+## Registration checks
+
 With a Lua 5.1 or LuaJIT runtime installed, configure with C6_CHECKS enabled,
-build `check_lua_templates` and run `ctest --test-dir target/cpp -R lua_templates`.
-The optional test uses a real Lua stack and representative derived types.
-It exercises weak collection, pointer reuse, stack depth, protected errors,
-virtual dispatch, scalar and string conversion and method registration.
-The production build has no Lua link dependency. The API declarations target
-the public Lua 5.1 ABI. The tests do not run Havok Script, the native game,
-or every concrete binding. Game-specific members, derived initializers and
-handlers remain separate pending functions. Longjmp behavior during VM
-allocation failure and differences in VM numeric coercion are unverified.
+build `check_lua_templates`, `check_lua_registration` and `check_lua_script_map`,
+then run `ctest --test-dir target/cpp -R lua_`. The optional cargo test
+`lua_templates` runs these three executables. The simulator can link without
+a VM because CMake isolates Lua objects in their own unity batches.
+
+Run `python3 -B tools/lua_registration.py` with the pinned evidence cache
+and image. Pass `--image` for a linked checkout with a different asset path.
+Only use `--write` to regenerate the test fixture after reviewing the changes.
+The verifier resolves ELF GOT loads and 120 constructor vtable slots against
+DWARF, reads field names from the image and follows base registrations.
+The LuaJIT test observes each table write with `__newindex` and compares
+callback pointers in order. The 154 PushMethods, 51 RegisterMembers and
+four standalone pRegister bodies write 2,321 fields before inherited calls
+with GameCoreState present. Seven capture a helper closure. IMapPlot writes
+IsCoastalLand twice. The tests also cover absent and false GameCoreState,
+global table reuse, virtual initializer reuse, stack depth and errors.
+
+The [player tests](../../../tests/c6/lua_script_map.cpp) use live simulation
+state through ScriptMapBindings. Keep the bound map, roster and river manager
+alive while the VM holds references. The typed four-byte player views mirror
+GetPlayerToID on lookup. GetPlayerReference takes the state explicitly to
+select its game. The script test exercises all 64 player, configuration and
+visibility slots, team order, 29 map callbacks and map RNG consumption.
+
+Registration does not establish callback behavior. Pending targets retain
+their assembly and abort on invocation. The tests use the public Lua 5.1
+ABI. HKS debug names, native host logging, VM allocation failures and
+differences in numeric coercion remain unverified. Protected registration
+throws on failure after restoring the stack. The cache Game table requires
+a separate clock and PCG32 supplied through IGame::cacheRandom.

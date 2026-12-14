@@ -9,11 +9,9 @@ class ICity : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::
 public:
     // Linux XP2 RVA 0x2770fc0
     static const char* GetTypeName() { return "CacheCity"; }
-    // XP2 declaration 0x2770fd0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2771040
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2771050
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x2771670
@@ -61,7 +59,6 @@ protected:
     // XP2 declaration 0x2771cf0
     static int32_t lGetComponentID(lua_State * L);
 public:
-    // XP2 declaration 0x2771d30
     ICity();
 protected:
     // XP2 declaration 0x2771d50

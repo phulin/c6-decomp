@@ -1,6 +1,5 @@
 #include "GameCore/Lua/ICityDistricts.hpp"
 
-// XP2 test 0x2ca4720 ICityDistricts::PushMethods
 // XP2 test 0x2ca4940 ICityDistricts::lGetDistrictLocation
 // XP2 test 0x2ca49e0 ICityDistricts::lGetDistrict
 // XP2 test 0x2ca49f0 ICityDistricts::lGetDistrictByType

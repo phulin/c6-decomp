@@ -96,69 +96,13 @@ int IPlayerVisibility::pRegister(lua_State * L) {
     xp2::unimplemented(0x27aa020);
 }
 
-// XP2 pending 0x27aa0e0
-void IPlayerVisibility::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x27aa0e0: push   rbp
-    0x27aa0e1: push   rbx
-    0x27aa0e2: push   rax
-    0x27aa0e3: mov    ebp,edx
-    0x27aa0e5: mov    rbx,rsi
-    0x27aa0e8: mov    rsi,QWORD PTR [rip+0x1370441]        # 3b1a530 <GameCore::Cache::Lua::IPlayerVisibility::lIsRevealed(lua_State*)+0x1370360>
-    0x27aa0ef: lea    rcx,[rip+0x768a27]        # 2f12b1d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xad>
-    0x27aa0f6: xor    edx,edx
-    0x27aa0f8: xor    r8d,r8d
-    0x27aa0fb: mov    rdi,rbx
-    0x27aa0fe: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aa103: lea    rdx,[rip+0x768a14]        # 2f12b1e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xae>
-    0x27aa10a: mov    rdi,rbx
-    0x27aa10d: mov    esi,ebp
-    0x27aa10f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aa114: mov    rsi,QWORD PTR [rip+0x1365b3d]        # 3b0fc58 <GameCore::Cache::Lua::IPlayerVisibility::lIsVisible(lua_State*)+0x13659f8>
-    0x27aa11b: lea    rcx,[rip+0x768a07]        # 2f12b29 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xb9>
-    0x27aa122: xor    edx,edx
-    0x27aa124: xor    r8d,r8d
-    0x27aa127: mov    rdi,rbx
-    0x27aa12a: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aa12f: lea    rdx,[rip+0x7689f4]        # 2f12b2a <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xba>
-    0x27aa136: mov    rdi,rbx
-    0x27aa139: mov    esi,ebp
-    0x27aa13b: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aa140: mov    rsi,QWORD PTR [rip+0x1368941]        # 3b12a88 <GameCore::Cache::Lua::IPlayerVisibility::lIsUnitVisible(lua_State*)+0x1368798>
-    0x27aa147: lea    rcx,[rip+0x7689e6]        # 2f12b34 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xc4>
-    0x27aa14e: xor    edx,edx
-    0x27aa150: xor    r8d,r8d
-    0x27aa153: mov    rdi,rbx
-    0x27aa156: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aa15b: lea    rdx,[rip+0x7689d3]        # 2f12b35 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xc5>
-    0x27aa162: mov    rdi,rbx
-    0x27aa165: mov    esi,ebp
-    0x27aa167: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aa16c: mov    rsi,QWORD PTR [rip+0x135ddf5]        # 3b07f68 <GameCore::Cache::Lua::IPlayerVisibility::lGetState(lua_State*)+0x135dc18>
-    0x27aa173: lea    rcx,[rip+0x7689c9]        # 2f12b43 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xd3>
-    0x27aa17a: xor    edx,edx
-    0x27aa17c: xor    r8d,r8d
-    0x27aa17f: mov    rdi,rbx
-    0x27aa182: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aa187: lea    rdx,[rip+0x7689b6]        # 2f12b44 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xd4>
-    0x27aa18e: mov    rdi,rbx
-    0x27aa191: mov    esi,ebp
-    0x27aa193: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x27aa198: mov    rsi,QWORD PTR [rip+0x1371b79]        # 3b1bd18 <GameCore::Cache::Lua::IPlayerVisibility::lGetLayerValue(lua_State*)+0x1371938>
-    0x27aa19f: lea    rcx,[rip+0x7689a7]        # 2f12b4d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xdd>
-    0x27aa1a6: xor    edx,edx
-    0x27aa1a8: xor    r8d,r8d
-    0x27aa1ab: mov    rdi,rbx
-    0x27aa1ae: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x27aa1b3: lea    rdx,[rip+0x768994]        # 2f12b4e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IPlayerUnits, GameCore::Cache::Player::Units>+0xde>
-    0x27aa1ba: mov    rdi,rbx
-    0x27aa1bd: mov    esi,ebp
-    0x27aa1bf: add    rsp,0x8
-    0x27aa1c3: pop    rbx
-    0x27aa1c4: pop    rbp
-    0x27aa1c5: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x27aa0e0);
+// Linux XP2 RVA 0x27aa0e0
+void IPlayerVisibility::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "IsRevealed", lIsRevealed);
+    GameCore::Lua::detail::setMethod(L, t, "IsVisible", lIsVisible);
+    GameCore::Lua::detail::setMethod(L, t, "IsUnitVisible", lIsUnitVisible);
+    GameCore::Lua::detail::setMethod(L, t, "GetState", lGetState);
+    GameCore::Lua::detail::setMethod(L, t, "GetLayerValue", lGetLayerValue);
 }
 
 // XP2 pending 0x27aa1d0
@@ -412,15 +356,7 @@ int32_t IPlayerVisibility::lGetLayerValue(lua_State * L) {
     xp2::unimplemented(0x27aa3e0);
 }
 
-// XP2 pending 0x27aa4c0
-IPlayerVisibility::IPlayerVisibility() {
-    /* XP2 assembly
-    0x27aa4c0: mov    rax,QWORD PTR [rip+0x13600f9]        # 3b0a5c0 <vtable for GameCore::Cache::Lua::IPlayerVisibility+0x52f90>
-    0x27aa4c7: add    rax,0x10
-    0x27aa4cb: mov    QWORD PTR [rdi],rax
-    0x27aa4ce: ret
-    */
-    xp2::unimplemented(0x27aa4c0);
-}
+// Linux XP2 RVA 0x27aa4c0
+IPlayerVisibility::IPlayerVisibility() = default;
 
 } // namespace GameCore::Cache::Lua

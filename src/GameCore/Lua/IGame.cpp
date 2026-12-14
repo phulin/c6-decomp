@@ -2,40 +2,10 @@
 
 namespace GameCore::Lua {
 
-// XP2 pending 0x2cb2720
-void IGame::Register(lua_State * L) {
-    /* XP2 assembly
-    0x2cb2720: push   r15
-    0x2cb2722: push   r14
-    0x2cb2724: push   rbx
-    0x2cb2725: mov    r14,rdi
-    0x2cb2728: mov    r15,QWORD PTR [rip+0xe62529]        # 3b14c58 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::ms_pkInitializer-0xf24b0>
-    0x2cb272f: cmp    QWORD PTR [r15],0x0
-    0x2cb2733: jne    2cb277d
-    0x2cb2735: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2cb273a: lea    rdx,[rip+0x2cc704]        # 2f7ee45 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x125>
-    0x2cb2741: mov    edi,0x8
-    0x2cb2746: mov    ecx,0x39
-    0x2cb274b: mov    r8d,0x33
-    0x2cb2751: xor    r9d,r9d
-    0x2cb2754: mov    esi,eax
-    0x2cb2756: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2cb275b: mov    rbx,rax
-    0x2cb275e: mov    QWORD PTR [rbx],0x0
-    0x2cb2765: mov    rdi,rbx
-    0x2cb2768: call   1f7f280 <GameCore::Lua::IGame::IGame()@plt>
-    0x2cb276d: mov    rdi,QWORD PTR [r15]
-    0x2cb2770: mov    QWORD PTR [r15],rbx
-    0x2cb2773: test   rdi,rdi
-    0x2cb2776: je     2cb277d
-    0x2cb2778: call   1e79f60 <operator delete(void*)@plt>
-    0x2cb277d: mov    rdi,r14
-    0x2cb2780: pop    rbx
-    0x2cb2781: pop    r14
-    0x2cb2783: pop    r15
-    0x2cb2785: jmp    1f15660 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethods(lua_State*)@plt>
-    */
-    xp2::unimplemented(0x2cb2720);
+// Linux XP2 RVA 0x2cb2720
+void IGame::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IGame>();
+    RegisterMethods(L);
 }
 
 // XP2 pending 0x2cb2790
@@ -46,174 +16,48 @@ GameCore::Game::Instance * IGame::GetInstance(lua_State *, int) {
     xp2::unimplemented(0x2cb2790);
 }
 
-// XP2 pending 0x2cb27a0
-void IGame::RegisterMembers(lua_State * L) {
-    /* XP2 assembly
-    0x2cb27a0: push   rbx
-    0x2cb27a1: mov    rbx,rsi
-    0x2cb27a4: mov    rsi,QWORD PTR [rip+0xe5db05]        # 3b102b0 <GameCore::Lua::IGame::lGetComponentID(lua_State*)+0xe5d790>
-    0x2cb27ab: lea    rdx,[rip+0x2577dd]        # 2f09f8f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x27f>
-    0x2cb27b2: mov    rdi,rbx
-    0x2cb27b5: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb27ba: mov    rsi,QWORD PTR [rip+0xe66ff7]        # 3b197b8 <GameCore::Lua::IGame::lGetCurrentGameTurn(lua_State*)+0xe65af8>
-    0x2cb27c1: lea    rdx,[rip+0x25a738]        # 2f0cf00 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0xb0>
-    0x2cb27c8: mov    rdi,rbx
-    0x2cb27cb: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb27d0: mov    rsi,QWORD PTR [rip+0xe60ce1]        # 3b134b8 <GameCore::Lua::IGame::lSetCurrentGameTurn(lua_State*)+0xe5f7e8>
-    0x2cb27d7: lea    rdx,[rip+0x2cc6b1]        # 2f7ee8f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x16f>
-    0x2cb27de: mov    rdi,rbx
-    0x2cb27e1: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb27e6: mov    rsi,QWORD PTR [rip+0xe5843b]        # 3b0ac28 <GameCore::Lua::IGame::lGetLocalPlayer(lua_State*)+0xe56f48>
-    0x2cb27ed: lea    rdx,[rip+0x25a73e]        # 2f0cf32 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0xe2>
-    0x2cb27f4: mov    rdi,rbx
-    0x2cb27f7: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb27fc: mov    rsi,QWORD PTR [rip+0xe545c5]        # 3b06dc8 <GameCore::Lua::IGame::lGetLocalObserver(lua_State*)+0xe530d8>
-    0x2cb2803: lea    rdx,[rip+0x25a737]        # 2f0cf41 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0xf1>
-    0x2cb280a: mov    rdi,rbx
-    0x2cb280d: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2812: mov    rsi,QWORD PTR [rip+0xe594e7]        # 3b0bd00 <GameCore::Lua::IGame::lObserverCanSeePlayer(lua_State*)+0xe58000>
-    0x2cb2819: lea    rdx,[rip+0x25a732]        # 2f0cf52 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x102>
-    0x2cb2820: mov    rdi,rbx
-    0x2cb2823: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2828: mov    rsi,QWORD PTR [rip+0xe5b7d1]        # 3b0e000 <GameCore::Lua::IGame::lGetTradeManager(lua_State*)+0xe5b4a0>
-    0x2cb282f: lea    rdx,[rip+0x25a731]        # 2f0cf67 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x117>
-    0x2cb2836: mov    rdi,rbx
-    0x2cb2839: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb283e: mov    rsi,QWORD PTR [rip+0xe5a673]        # 3b0ceb8 <GameCore::Lua::IGame::lGetGreatPeople(lua_State*)+0xe5a328>
-    0x2cb2845: lea    rdx,[rip+0x25a72b]        # 2f0cf77 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x127>
-    0x2cb284c: mov    rdi,rbx
-    0x2cb284f: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2854: mov    rsi,QWORD PTR [rip+0xe561d5]        # 3b08a30 <GameCore::Lua::IGame::lGetQuestsManager(lua_State*)+0xe55e70>
-    0x2cb285b: lea    rdx,[rip+0x25a724]        # 2f0cf86 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x136>
-    0x2cb2862: mov    rdi,rbx
-    0x2cb2865: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb286a: mov    rsi,QWORD PTR [rip+0xe63317]        # 3b15b88 <GameCore::Lua::IGame::lGetBarbarianManager(lua_State*)+0xe62f98>
-    0x2cb2871: lea    rdx,[rip+0x25a978]        # 2f0d1f0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x3a0>
-    0x2cb2878: mov    rdi,rbx
-    0x2cb287b: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2880: mov    rsi,QWORD PTR [rip+0xe6c6c9]        # 3b1ef50 <GameCore::Lua::IGame::lGetFalloutManager(lua_State*)+0xe6c330>
-    0x2cb2887: lea    rdx,[rip+0x25a72b]        # 2f0cfb9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x169>
-    0x2cb288e: mov    rdi,rbx
-    0x2cb2891: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2896: mov    rsi,QWORD PTR [rip+0xe53c83]        # 3b06520 <GameCore::Lua::IGame::lGetHeroesManager(lua_State*)+0xe538d0>
-    0x2cb289d: lea    rdx,[rip+0x25a928]        # 2f0d1cc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x37c>
-    0x2cb28a4: mov    rdi,rbx
-    0x2cb28a7: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb28ac: mov    rsi,QWORD PTR [rip+0xe6d735]        # 3b1ffe8 <GameCore::Lua::IGame::lGetRandomSeed(lua_State*)+0xe6c2d8>
-    0x2cb28b3: lea    rdx,[rip+0x2cc5e8]        # 2f7eea2 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x182>
-    0x2cb28ba: mov    rdi,rbx
-    0x2cb28bd: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb28c2: mov    rsi,QWORD PTR [rip+0xe59f27]        # 3b0c7f0 <GameCore::Lua::IGame::lSetRandomSeed(lua_State*)+0xe58ad0>
-    0x2cb28c9: lea    rdx,[rip+0x2cc5e0]        # 2f7eeb0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x190>
-    0x2cb28d0: mov    rdi,rbx
-    0x2cb28d3: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb28d8: mov    rsi,QWORD PTR [rip+0xe59b81]        # 3b0c460 <GameCore::Lua::IGame::lGetRandNum(lua_State*)+0xe597e0>
-    0x2cb28df: lea    rdx,[rip+0x2cc5d8]        # 2f7eebe <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x19e>
-    0x2cb28e6: mov    rdi,rbx
-    0x2cb28e9: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb28ee: mov    rsi,QWORD PTR [rip+0xe6a333]        # 3b1cc28 <GameCore::Lua::IGame::lIsAllowStrategicCommands(lua_State*)+0xe68ef8>
-    0x2cb28f5: lea    rdx,[rip+0x25a6e0]        # 2f0cfdc <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x18c>
-    0x2cb28fc: mov    rdi,rbx
-    0x2cb28ff: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2904: mov    rsi,QWORD PTR [rip+0xe6e4b5]        # 3b20dc0 <GameCore::Lua::IGame::lIsAllowTacticalCommands(lua_State*)+0xe6d080>
-    0x2cb290b: lea    rdx,[rip+0x25a6e3]        # 2f0cff5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x1a5>
-    0x2cb2912: mov    rdi,rbx
-    0x2cb2915: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb291a: mov    rsi,QWORD PTR [rip+0xe540f7]        # 3b06a18 <GameCore::Lua::IGame::lGetPhaseName(lua_State*)+0xe53d38>
-    0x2cb2921: lea    rdx,[rip+0x25a6e5]        # 2f0d00d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x1bd>
-    0x2cb2928: mov    rdi,rbx
-    0x2cb292b: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2930: mov    rsi,QWORD PTR [rip+0xe5e099]        # 3b109d0 <GameCore::Lua::IGame::lGetCurrentTurnPhase(lua_State*)+0xe5cc80>
-    0x2cb2937: lea    rdx,[rip+0x25a6ea]        # 2f0d028 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x1d8>
-    0x2cb293e: mov    rdi,rbx
-    0x2cb2941: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2946: mov    rsi,QWORD PTR [rip+0xe6262b]        # 3b14f78 <GameCore::Lua::IGame::lGetCurrentTurnPhaseName(lua_State*)+0xe61218>
-    0x2cb294d: lea    rdx,[rip+0x25a6e8]        # 2f0d03c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x1ec>
-    0x2cb2954: mov    rdi,rbx
-    0x2cb2957: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb295c: mov    rsi,QWORD PTR [rip+0xe56dad]        # 3b09710 <GameCore::Lua::IGame::lGetCurrentTurnSegment(lua_State*)+0xe559a0>
-    0x2cb2963: lea    rdx,[rip+0x25a703]        # 2f0d06d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x21d>
-    0x2cb296a: mov    rdi,rbx
-    0x2cb296d: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2972: mov    rsi,QWORD PTR [rip+0xe63277]        # 3b15bf0 <GameCore::Lua::IGame::lGetCurrentTurnSegmentName(lua_State*)+0xe61e70>
-    0x2cb2979: lea    rdx,[rip+0x25a703]        # 2f0d083 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x233>
-    0x2cb2980: mov    rdi,rbx
-    0x2cb2983: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2988: mov    rsi,QWORD PTR [rip+0xe5f521]        # 3b11eb0 <GameCore::Lua::IGame::lGetReligion(lua_State*)+0xe5f1a0>
-    0x2cb298f: lea    rdx,[rip+0x25750d]        # 2f09ea3 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x193>
-    0x2cb2996: mov    rdi,rbx
-    0x2cb2999: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb299e: mov    rsi,QWORD PTR [rip+0xe6366b]        # 3b16010 <GameCore::Lua::IGame::lGetGameDiplomacy(lua_State*)+0xe632d0>
-    0x2cb29a5: lea    rdx,[rip+0x25a5fc]        # 2f0cfa8 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x158>
-    0x2cb29ac: mov    rdi,rbx
-    0x2cb29af: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb29b4: mov    rsi,QWORD PTR [rip+0xe53be5]        # 3b065a0 <GameCore::Lua::IGame::lRetirePlayer(lua_State*)+0xe53830>
-    0x2cb29bb: lea    rdx,[rip+0x2cc507]        # 2f7eec9 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1a9>
-    0x2cb29c2: mov    rdi,rbx
-    0x2cb29c5: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb29ca: mov    rsi,QWORD PTR [rip+0xe5eef7]        # 3b118c8 <GameCore::Lua::IGame::lIsVictoryEnabled(lua_State*)+0xe5eb08>
-    0x2cb29d1: lea    rdx,[rip+0x25a72e]        # 2f0d106 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x2b6>
-    0x2cb29d8: mov    rdi,rbx
-    0x2cb29db: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb29e0: mov    rsi,QWORD PTR [rip+0xe688e9]        # 3b1b2d0 <GameCore::Lua::IGame::lIsDefeatEnabled(lua_State*)+0xe68480>
-    0x2cb29e7: lea    rdx,[rip+0x25a729]        # 2f0d117 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x2c7>
-    0x2cb29ee: mov    rdi,rbx
-    0x2cb29f1: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb29f6: mov    rsi,QWORD PTR [rip+0xe632eb]        # 3b15ce8 <GameCore::Lua::IGame::lGetDefeatRequirements(lua_State*)+0xe62e08>
-    0x2cb29fd: lea    rdx,[rip+0x25a723]        # 2f0d127 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x2d7>
-    0x2cb2a04: mov    rdi,rbx
-    0x2cb2a07: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a0c: mov    rsi,QWORD PTR [rip+0xe576a5]        # 3b0a0b8 <GameCore::Lua::IGame::lGetVictoryRequirements(lua_State*)+0xe570f8>
-    0x2cb2a13: lea    rdx,[rip+0x25a723]        # 2f0d13d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x2ed>
-    0x2cb2a1a: mov    rdi,rbx
-    0x2cb2a1d: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a22: mov    rsi,QWORD PTR [rip+0xe55997]        # 3b083c0 <GameCore::Lua::IGame::lGetWinningTeam(lua_State*)+0xe55320>
-    0x2cb2a29: lea    rdx,[rip+0x25a73e]        # 2f0d16e <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x31e>
-    0x2cb2a30: mov    rdi,rbx
-    0x2cb2a33: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a38: mov    rsi,QWORD PTR [rip+0xe5fc29]        # 3b12668 <GameCore::Lua::IGame::lGetVictoryProgressForTeam(lua_State*)+0xe5f548>
-    0x2cb2a3f: lea    rdx,[rip+0x25a70e]        # 2f0d154 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x304>
-    0x2cb2a46: mov    rdi,rbx
-    0x2cb2a49: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a4e: mov    rsi,QWORD PTR [rip+0xe6ee33]        # 3b21888 <GameCore::Lua::IGame::lSetWinningTeam(lua_State*)+0xe6e678>
-    0x2cb2a55: lea    rdx,[rip+0x2cc47a]        # 2f7eed6 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1b6>
-    0x2cb2a5c: mov    rdi,rbx
-    0x2cb2a5f: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a64: mov    rsi,QWORD PTR [rip+0xe547e5]        # 3b07250 <GameCore::Lua::IGame::lGetPlayers(lua_State*)+0xe53fe0>
-    0x2cb2a6b: lea    rdx,[rip+0x25a62b]        # 2f0d09d <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameFalloutManager, GameCore::Cache::Game::Fallout::Manager>+0x24d>
-    0x2cb2a72: mov    rdi,rbx
-    0x2cb2a75: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a7a: mov    rsi,QWORD PTR [rip+0xe5371f]        # 3b061a0 <GameCore::Lua::IGame::lWriteHistoryLog(lua_State*)+0xe52be0>
-    0x2cb2a81: lea    rdx,[rip+0x2cc45d]        # 2f7eee5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1c5>
-    0x2cb2a88: mov    rdi,rbx
-    0x2cb2a8b: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2a90: mov    rsi,QWORD PTR [rip+0xe54c51]        # 3b076e8 <GameCore::Lua::IGame::lAddWorldViewText(lua_State*)+0xe54118>
-    0x2cb2a97: lea    rdx,[rip+0x2cc457]        # 2f7eef5 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1d5>
-    0x2cb2a9e: mov    rdi,rbx
-    0x2cb2aa1: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2aa6: mov    rsi,QWORD PTR [rip+0xe5fcdb]        # 3b12788 <GameCore::Lua::IGame::lGetProperty(lua_State*)+0xe5ecf8>
-    0x2cb2aad: lea    rdx,[rip+0x25737b]        # 2f09e2f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x11f>
-    0x2cb2ab4: mov    rdi,rbx
-    0x2cb2ab7: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2abc: mov    rsi,QWORD PTR [rip+0xe56185]        # 3b08c48 <GameCore::Lua::IGame::lSetProperty(lua_State*)+0xe55168>
-    0x2cb2ac3: lea    rdx,[rip+0x2c86fd]        # 2f7b1c7 <typeinfo name for std::__1::__function::__base<void (GameCore::Unit::Instance const*, GameCore::Unit::Instance const*, GameCore::PlotCoord)>+0x3f7>
-    0x2cb2aca: mov    rdi,rbx
-    0x2cb2acd: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2ad2: mov    rsi,QWORD PTR [rip+0xe615ef]        # 3b140c8 <GameCore::Lua::IGame::lGetProperties(lua_State*)+0xe60568>
-    0x2cb2ad9: lea    rdx,[rip+0x25735c]        # 2f09e3c <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::ICities, GameCore::Cache::Map::CityContainer>+0x12c>
-    0x2cb2ae0: mov    rdi,rbx
-    0x2cb2ae3: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2ae8: mov    rsi,QWORD PTR [rip+0xe534f9]        # 3b05fe8 <GameCore::Lua::IGame::lGetObjectFromComponentID(lua_State*)+0xe52448>
-    0x2cb2aef: lea    rdx,[rip+0x2cc410]        # 2f7ef06 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1e6>
-    0x2cb2af6: mov    rdi,rbx
-    0x2cb2af9: call   1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    0x2cb2afe: mov    rsi,QWORD PTR [rip+0xe55ab3]        # 3b085b8 <GameCore::Lua::IGame::lUnlockAchievement(lua_State*)+0xe549c8>
-    0x2cb2b05: lea    rdx,[rip+0x2cc413]        # 2f7ef1f <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Lua::IGameFalloutManager, GameCore::Game::Fallout::Manager>+0x1ff>
-    0x2cb2b0c: mov    rdi,rbx
-    0x2cb2b0f: pop    rbx
-    0x2cb2b10: jmp    1f05110 <GameCore::Lua::StaticVirtualInstance<GameCore::Lua::IGame, GameCore::Game::Instance>::RegisterMethod(lua_State*, int (*)(lua_State*), char const*)@plt>
-    */
-    xp2::unimplemented(0x2cb27a0);
+// Linux XP2 RVA 0x2cb27a0
+void IGame::RegisterMembers(lua_State* L) {
+    RegisterMethod(L, lGetComponentID, "GetComponentID");
+    RegisterMethod(L, lGetCurrentGameTurn, "GetCurrentGameTurn");
+    RegisterMethod(L, lSetCurrentGameTurn, "SetCurrentGameTurn");
+    RegisterMethod(L, lGetLocalPlayer, "GetLocalPlayer");
+    RegisterMethod(L, lGetLocalObserver, "GetLocalObserver");
+    RegisterMethod(L, lObserverCanSeePlayer, "ObserverCanSeePlayer");
+    RegisterMethod(L, lGetTradeManager, "GetTradeManager");
+    RegisterMethod(L, lGetGreatPeople, "GetGreatPeople");
+    RegisterMethod(L, lGetQuestsManager, "GetQuestsManager");
+    RegisterMethod(L, lGetBarbarianManager, "GetBarbarianManager");
+    RegisterMethod(L, lGetFalloutManager, "GetFalloutManager");
+    RegisterMethod(L, lGetHeroesManager, "GetHeroesManager");
+    RegisterMethod(L, lGetRandomSeed, "GetRandomSeed");
+    RegisterMethod(L, lSetRandomSeed, "SetRandomSeed");
+    RegisterMethod(L, lGetRandNum, "GetRandNum");
+    RegisterMethod(L, lIsAllowStrategicCommands, "IsAllowStrategicCommands");
+    RegisterMethod(L, lIsAllowTacticalCommands, "IsAllowTacticalCommands");
+    RegisterMethod(L, lGetPhaseName, "GetPhaseName");
+    RegisterMethod(L, lGetCurrentTurnPhase, "GetCurrentTurnPhase");
+    RegisterMethod(L, lGetCurrentTurnPhaseName, "GetCurrentTurnPhaseName");
+    RegisterMethod(L, lGetCurrentTurnSegment, "GetCurrentTurnSegment");
+    RegisterMethod(L, lGetCurrentTurnSegmentName, "GetCurrentTurnSegmentName");
+    RegisterMethod(L, lGetReligion, "GetReligion");
+    RegisterMethod(L, lGetGameDiplomacy, "GetGameDiplomacy");
+    RegisterMethod(L, lRetirePlayer, "RetirePlayer");
+    RegisterMethod(L, lIsVictoryEnabled, "IsVictoryEnabled");
+    RegisterMethod(L, lIsDefeatEnabled, "IsDefeatEnabled");
+    RegisterMethod(L, lGetDefeatRequirements, "GetDefeatRequirements");
+    RegisterMethod(L, lGetVictoryRequirements, "GetVictoryRequirements");
+    RegisterMethod(L, lGetWinningTeam, "GetWinningTeam");
+    RegisterMethod(L, lGetVictoryProgressForTeam, "GetVictoryProgressForTeam");
+    RegisterMethod(L, lSetWinningTeam, "SetWinningTeam");
+    RegisterMethod(L, lGetPlayers, "GetPlayers");
+    RegisterMethod(L, lWriteHistoryLog, "WriteHistoryLog");
+    RegisterMethod(L, lAddWorldViewText, "AddWorldViewText");
+    RegisterMethod(L, lGetProperty, "GetProperty");
+    RegisterMethod(L, lSetProperty, "SetProperty");
+    RegisterMethod(L, lGetProperties, "GetProperties");
+    RegisterMethod(L, lGetObjectFromComponentID, "GetObjectFromComponentID");
+    RegisterMethod(L, lUnlockAchievement, "UnlockAchievement");
 }
 
 // XP2 pending 0x2cb2b20
@@ -1594,16 +1438,8 @@ int32_t IGame::lUnlockAchievement(lua_State * L) {
     xp2::unimplemented(0x2cb3bf0);
 }
 
-// XP2 pending 0x2cb3c60
-IGame::IGame() {
-    /* XP2 assembly
-    0x2cb3c60: mov    rax,QWORD PTR [rip+0xe6a7a9]        # 3b1e410 <vtable for GameCore::Lua::IGame+0x2b4f0>
-    0x2cb3c67: add    rax,0x10
-    0x2cb3c6b: mov    QWORD PTR [rdi],rax
-    0x2cb3c6e: ret
-    */
-    xp2::unimplemented(0x2cb3c60);
-}
+// Linux XP2 RVA 0x2cb3c60
+IGame::IGame() = default;
 
 // XP2 pending 0x2cb3cc0
 int32_t IGame::lGetCurrentGameTurn(lua_State * L) {

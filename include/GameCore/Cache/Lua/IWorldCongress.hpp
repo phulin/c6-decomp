@@ -7,7 +7,6 @@ namespace GameCore::Cache::Lua {
 
 class IWorldCongress : public GameCore::Lua::ScopedInstance<GameCore::Cache::Lua::IWorldCongress, GameCore::Cache::Congress::Manager> {
 public:
-    // XP2 declaration 0x27b60c0
     static void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27b6260

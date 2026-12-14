@@ -1,7 +1,6 @@
 #include "GameCore/Lua/IMapAreas.hpp"
 
 // XP2 test 0x2cc5600 IMapAreas::GetInstance
-// XP2 test 0x2cc5620 IMapAreas::RegisterMembers
 // XP2 test 0x2cc56b0 IMapAreas::lMembers
 // XP2 test 0x2cc56d0 IMapAreas::lMembersAux
 // XP2 test 0x2cc5770 IMapAreas::lGetArea

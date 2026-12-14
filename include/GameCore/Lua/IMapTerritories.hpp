@@ -9,7 +9,6 @@ class IMapTerritories : public GameCore::Lua::StaticInstance<GameCore::Lua::IMap
 public:
     // XP2 declaration 0x2cceac0
     static GameCore::Map::Territory::Container * GetInstance(lua_State *, int);
-    // XP2 declaration 0x2ccead0
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cceb40

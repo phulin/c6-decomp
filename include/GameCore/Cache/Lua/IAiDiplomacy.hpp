@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IAiDiplomacy : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic> {
 public:
-    // XP2 declaration 0x276dfd0
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x276e040
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x276e050
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x276e1f0
@@ -21,7 +19,6 @@ protected:
     // XP2 declaration 0x276e340
     static int32_t lGetDealItemDesirabilityString(lua_State * L);
 public:
-    // XP2 declaration 0x276e350
     IAiDiplomacy();
 protected:
     // XP2 declaration 0x276e370

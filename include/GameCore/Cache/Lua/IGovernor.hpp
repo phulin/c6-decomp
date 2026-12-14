@@ -7,11 +7,9 @@ namespace GameCore::Cache::Lua {
 
 class IGovernor : public GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IGovernor, GameCore::Cache::Governor::Instance> {
 public:
-    // XP2 declaration 0x2796f20
     static void Register(lua_State * L);
     // Linux XP2 RVA 0x2796f90
     static void HandleMissingInstance(lua_State* L) { DefaultHandleMissingInstance(L); }
-    // XP2 declaration 0x2796fa0
     virtual void PushMethods(lua_State * L, int t);
 protected:
     // XP2 declaration 0x27971f0
@@ -21,7 +19,6 @@ protected:
     // XP2 declaration 0x2797260
     static int32_t lHasPromotion(lua_State * L);
 public:
-    // XP2 declaration 0x27972c0
     IGovernor();
 protected:
     // XP2 declaration 0x27972e0

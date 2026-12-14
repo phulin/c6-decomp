@@ -11,7 +11,6 @@ public:
     static GameCore::GameSummary::Instance * EditInstance();
     // XP2 declaration 0x2cbf6e0
     static const GameCore::GameSummary::Instance * GetInstance();
-    // XP2 declaration 0x2cbf700
     static void RegisterMembers(lua_State * L);
 protected:
     // XP2 declaration 0x2cbf7d0

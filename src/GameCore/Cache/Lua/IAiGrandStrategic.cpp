@@ -2,86 +2,16 @@
 
 namespace GameCore::Cache::Lua {
 
-// XP2 pending 0x276e7e0
-void IAiGrandStrategic::Register(lua_State * L) {
-    /* XP2 assembly
-    0x276e7e0: push   r14
-    0x276e7e2: push   rbx
-    0x276e7e3: push   rax
-    0x276e7e4: mov    r14,QWORD PTR [rip+0x13a8f75]        # 3b17760 <GameCore::Lua::ScopedVirtualInstance<GameCore::Cache::Lua::IAiGrandStrategic, GameCore::Cache::AI::GrandStrategic>::ms_pkInitializer-0xeb1c0>
-    0x276e7eb: cmp    QWORD PTR [r14],0x0
-    0x276e7ef: je     276e7f9
-    0x276e7f1: add    rsp,0x8
-    0x276e7f5: pop    rbx
-    0x276e7f6: pop    r14
-    0x276e7f8: ret
-    0x276e7f9: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x276e7fe: lea    rdx,[rip+0x79ae6c]        # 2f09671 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0x51>
-    0x276e805: mov    edi,0x8
-    0x276e80a: mov    ecx,0x15
-    0x276e80f: mov    r8d,0x33
-    0x276e815: xor    r9d,r9d
-    0x276e818: mov    esi,eax
-    0x276e81a: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x276e81f: mov    rbx,rax
-    0x276e822: mov    QWORD PTR [rbx],0x0
-    0x276e829: mov    rdi,rbx
-    0x276e82c: call   1f6a7a0 <GameCore::Cache::Lua::IAiGrandStrategic::IAiGrandStrategic()@plt>
-    0x276e831: mov    rdi,QWORD PTR [r14]
-    0x276e834: mov    QWORD PTR [r14],rbx
-    0x276e837: test   rdi,rdi
-    0x276e83a: je     276e7f1
-    0x276e83c: add    rsp,0x8
-    0x276e840: pop    rbx
-    0x276e841: pop    r14
-    0x276e843: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x276e7e0);
+// Linux XP2 RVA 0x276e7e0
+void IAiGrandStrategic::Register(lua_State* L) {
+    if (!ms_pkInitializer) ms_pkInitializer = std::make_shared<IAiGrandStrategic>();
 }
 
-// XP2 pending 0x276e860
-void IAiGrandStrategic::PushMethods(lua_State * L, int t) {
-    /* XP2 assembly
-    0x276e860: push   rbp
-    0x276e861: push   rbx
-    0x276e862: push   rax
-    0x276e863: mov    ebp,edx
-    0x276e865: mov    rbx,rsi
-    0x276e868: mov    rsi,QWORD PTR [rip+0x13ac379]        # 3b1abe8 <GameCore::Cache::Lua::IAiGrandStrategic::lGetSettlementRecommendations(lua_State*)+0x13ac2e8>
-    0x276e86f: lea    rcx,[rip+0x79ae59]        # 2f096cf <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xaf>
-    0x276e876: xor    edx,edx
-    0x276e878: xor    r8d,r8d
-    0x276e87b: mov    rdi,rbx
-    0x276e87e: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e883: lea    rdx,[rip+0x79ae46]        # 2f096d0 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xb0>
-    0x276e88a: mov    rdi,rbx
-    0x276e88d: mov    esi,ebp
-    0x276e88f: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e894: mov    rsi,QWORD PTR [rip+0x13b050d]        # 3b1eda8 <GameCore::Cache::Lua::IAiGrandStrategic::lGetCivicsRecommendations(lua_State*)+0x13b01d8>
-    0x276e89b: lea    rcx,[rip+0x79ae4b]        # 2f096ed <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xcd>
-    0x276e8a2: xor    edx,edx
-    0x276e8a4: xor    r8d,r8d
-    0x276e8a7: mov    rdi,rbx
-    0x276e8aa: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e8af: lea    rdx,[rip+0x79ae38]        # 2f096ee <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xce>
-    0x276e8b6: mov    rdi,rbx
-    0x276e8b9: mov    esi,ebp
-    0x276e8bb: call   1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    0x276e8c0: mov    rsi,QWORD PTR [rip+0x13ad219]        # 3b1bae0 <GameCore::Cache::Lua::IAiGrandStrategic::lGetTechRecommendations(lua_State*)+0x13ace10>
-    0x276e8c7: lea    rcx,[rip+0x79ae39]        # 2f09707 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xe7>
-    0x276e8ce: xor    edx,edx
-    0x276e8d0: xor    r8d,r8d
-    0x276e8d3: mov    rdi,rbx
-    0x276e8d6: call   1e29af0 <hks_pushnamedcclosure(lua_State*, int (*)(lua_State*), int, char const*, int)@plt>
-    0x276e8db: lea    rdx,[rip+0x79ae26]        # 2f09708 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IAiDiplomacy, GameCore::Cache::AI::Diplomatic>+0xe8>
-    0x276e8e2: mov    rdi,rbx
-    0x276e8e5: mov    esi,ebp
-    0x276e8e7: add    rsp,0x8
-    0x276e8eb: pop    rbx
-    0x276e8ec: pop    rbp
-    0x276e8ed: jmp    1f30360 <lua_setfield(lua_State*, int, char const*)@plt>
-    */
-    xp2::unimplemented(0x276e860);
+// Linux XP2 RVA 0x276e860
+void IAiGrandStrategic::PushMethods(lua_State* L, int t) {
+    GameCore::Lua::detail::setMethod(L, t, "GetSettlementRecommendations", lGetSettlementRecommendations);
+    GameCore::Lua::detail::setMethod(L, t, "GetCivicsRecommendations", lGetCivicsRecommendations);
+    GameCore::Lua::detail::setMethod(L, t, "GetTechRecommendations", lGetTechRecommendations);
 }
 
 // XP2 pending 0x276e900
@@ -446,15 +376,7 @@ int32_t IAiGrandStrategic::lGetTechRecommendations(lua_State * L) {
     xp2::unimplemented(0x276ecd0);
 }
 
-// XP2 pending 0x276edd0
-IAiGrandStrategic::IAiGrandStrategic() {
-    /* XP2 assembly
-    0x276edd0: mov    rax,QWORD PTR [rip+0x13aa551]        # 3b19328 <vtable for GameCore::Cache::Lua::IAiGrandStrategic+0x633e8>
-    0x276edd7: add    rax,0x10
-    0x276eddb: mov    QWORD PTR [rdi],rax
-    0x276edde: ret
-    */
-    xp2::unimplemented(0x276edd0);
-}
+// Linux XP2 RVA 0x276edd0
+IAiGrandStrategic::IAiGrandStrategic() = default;
 
 } // namespace GameCore::Cache::Lua
