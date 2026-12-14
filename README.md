@@ -47,6 +47,13 @@ the same include paths and compile definitions after configuration. They
 do not need the simulator built. If you configure with a different `-B`
 directory, set `C6_BUILD` to that directory when running the probes or Cargo.
 
+The pending `DatabaseLoader` and `UTF8TextReader` modules declare external
+dependencies on `Database::QueryCache`, `Database::XMLSerializer` and
+`Platform::MemoryBuffer`. CMake keeps them in separate archive members so
+standalone simulation callers can link independently. Using these readers
+requires compatible Database and Platform implementations and completion
+of their native layouts. SQLite alone does not provide those C++ symbols.
+
 ## Command format
 
 Choose a mode as the executable's only argument. Send one whitespace-separated

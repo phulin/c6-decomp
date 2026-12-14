@@ -363,3 +363,10 @@ set_source_files_properties(
     src/Simulation/Hotseat.cpp
     src/Simulation/Hotseat/Units.cpp
     PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+
+# Only these pending readers call external Database and Platform constructors.
+# Keep them out of archive members used by the standalone simulation.
+set_source_files_properties(
+    src/GameCore/Serializer/DatabaseLoader.cpp
+    src/GameCore/UTF8TextReader.cpp
+    PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
