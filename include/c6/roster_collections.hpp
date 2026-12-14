@@ -5,6 +5,8 @@
 
 #include <span>
 
+namespace c6::modifiers::events { struct Objects; }
+
 namespace c6::modifiers::collections {
 
 // The owner interfaces and wrappers are shared with the modifier registry.
@@ -38,6 +40,7 @@ struct Player {
     std::vector<const Unit*> units{};
     std::vector<const District*> districts{};
     std::vector<const Governor*> governors{};
+    Id team = -1;
 };
 
 struct Roster {
@@ -58,6 +61,8 @@ struct Roster {
     requirements::Signal<const Unit&> unit_destroyed;
     requirements::Signal<const Governor&> appointed;
     requirements::Signal<const Player&, const Player&, Id, Id, bool> token;
+
+    events::Objects* team_objects = nullptr;
 
     [[nodiscard]] std::optional<CollectionFactory> Factory(std::uint32_t type, std::string_view name);
 };
@@ -129,6 +134,31 @@ public:
     // XP2 declaration 0x2340590
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 #endif // XP2 scaffold
+};
+
+struct MajorOpposingPlayers final : RosterCollection {
+    using RosterCollection::RosterCollection;
+    static std::string_view GetTypeName();
+    bool GetItems(Objects& out) override;
+    bool OnInitialize() override;
+private:
+    Id team_ = -1;
+};
+
+struct MajorTeams final : RosterCollection {
+    using RosterCollection::RosterCollection;
+    static std::string_view GetTypeName();
+    bool GetItems(Objects& out) override;
+    bool OnInitialize() override;
+    void OnPlayerRemovedFromOrAddedToGame(const Player& player);
+};
+
+struct TeamPlayers final : RosterCollection {
+    using RosterCollection::RosterCollection;
+    static std::string_view GetTypeName();
+    bool GetItems(Objects& out) override;
+    bool OnInitialize() override;
+    void OnPlayerRemovedFromOrAddedToGame();
 };
 
 struct OwnerCity final : RosterCollection {

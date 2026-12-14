@@ -85,3 +85,18 @@ rva	implementation	test	status	limits
 0x240e6c0	c6::modifiers::collections::PlayerTrainedUnits::OnInitialize lambda unit_initialized	tests/roster_collections.cpp streams	implemented	-
 0x240eba0	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda built	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
 0x240ec80	c6::modifiers::collections::UnitNearestOwnerCity::OnInitialize lambda city_destroyed	tests/village.cpp nearest_city	implemented	Caller resolves owner and forwards city events.
+0x233fd10	c6::modifiers::collections::MajorOpposingPlayers::GetTypeName	tests/game_effects_external_types.cpp opposing_players	implemented	-
+0x233fd50	c6::modifiers::collections::MajorOpposingPlayers::GetItems	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x233fe40	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x23fad10	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_destroyed	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x23fae50	c6::modifiers::collections::MajorOpposingPlayers::OnInitialize lambda player_initialized/revived	tests/game_effects_external_types.cpp opposing_players	implemented	Caller supplies roster views and signals.
+0x2340910	c6::modifiers::collections::MajorTeams::GetTypeName	tests/game_effects_external_types.cpp major_teams	implemented	-
+0x2340930	c6::modifiers::collections::MajorTeams::GetItems	tests/game_effects_external_types.cpp major_teams	implemented	Uses pooled team wrappers. Pointer order depends on allocation.
+0x2340a40	c6::modifiers::collections::MajorTeams::OnInitialize	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x23fb540	c6::modifiers::collections::MajorTeams::OnInitialize lambda player change	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x2340be0	c6::modifiers::collections::MajorTeams::OnPlayerRemovedFromOrAddedToGame	tests/game_effects_external_types.cpp major_teams	implemented	Caller supplies roster views and signals.
+0x2342c50	c6::modifiers::collections::TeamPlayers::GetTypeName	tests/game_effects_external_types.cpp team_players	implemented	-
+0x2342c70	c6::modifiers::collections::TeamPlayers::GetItems	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x2342d90	c6::modifiers::collections::TeamPlayers::OnInitialize	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x23fc720	c6::modifiers::collections::TeamPlayers::OnInitialize lambda player change	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.
+0x2342f30	c6::modifiers::collections::TeamPlayers::OnPlayerRemovedFromOrAddedToGame	tests/game_effects_external_types.cpp team_players	implemented	Caller supplies roster views and signals.

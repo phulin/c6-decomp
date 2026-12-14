@@ -1,4 +1,7 @@
 #include "c6/roster_collections.hpp"
+#include "c6/game_effects_external_types.hpp"
+
+#include <algorithm>
 
 namespace c6::modifiers::collections {
 namespace {
@@ -108,6 +111,96 @@ bool MajorPlayers::OnInitialize() {
     handles_[2] = data_.revived.Subscribe(add);
     return true;
 }
+
+// Linux XP2 RVA 0x233fd10
+std::string_view MajorOpposingPlayers::GetTypeName() { return "COLLECTION_MAJOR_OPPOSING_PLAYERS"; }
+
+// Linux XP2 RVA 0x233fd50
+bool MajorOpposingPlayers::GetItems(Objects& out) {
+    out.reserve(data_.majors.size());
+    for (const auto* player : data_.majors)
+        if (player->alive && player->team != team_) out.push_back(player->object);
+    return true;
+}
+
+// Linux XP2 RVA 0x233fe40
+bool MajorOpposingPlayers::OnInitialize() {
+    const auto owner = GetOwner();
+    const auto* team = dynamic_cast<const events::TeamInterface*>(owner.get());
+    if (!team) return false;
+    team_ = team->GetTeam();
+    Disconnect();
+    handles_[0] = data_.player_destroyed.Subscribe(
+        // Linux XP2 RVA 0x23fad10
+        [this](const Player& player) {
+            if (player.major && player.team != team_) RemoveItem(player.object);
+        });
+    // Linux XP2 RVA 0x23fae50
+    auto add = [this](const Player& player) {
+        if (player.major && player.team != team_) AddItem(player.object);
+    };
+    handles_[1] = data_.player_initialized.Subscribe(add);
+    handles_[2] = data_.revived.Subscribe(add);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340910
+std::string_view MajorTeams::GetTypeName() { return "COLLECTION_MAJOR_TEAMS"; }
+
+// Linux XP2 RVA 0x2340930
+bool MajorTeams::GetItems(Objects& out) {
+    if (!data_.team_objects) return false;
+    out.reserve(data_.majors.size());
+    for (const auto* player : data_.majors)
+        if (player->alive) out.push_back(events::MakeObject(*data_.team_objects, player->team));
+    std::sort(out.begin(), out.end());
+    out.erase(std::unique(out.begin(), out.end()), out.end());
+    return true;
+}
+
+// Linux XP2 RVA 0x2340a40
+bool MajorTeams::OnInitialize() {
+    Disconnect();
+    // Linux XP2 RVA 0x23fb540
+    auto changed = [this](const Player& player) { OnPlayerRemovedFromOrAddedToGame(player); };
+    handles_[0] = data_.player_destroyed.Subscribe(changed);
+    handles_[1] = data_.player_initialized.Subscribe(changed);
+    handles_[2] = data_.revived.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x2340be0
+void MajorTeams::OnPlayerRemovedFromOrAddedToGame(const Player& player) {
+    if (player.major) Invalidate();
+}
+
+// Linux XP2 RVA 0x2342c50
+std::string_view TeamPlayers::GetTypeName() { return "COLLECTION_TEAM_PLAYERS"; }
+
+// Linux XP2 RVA 0x2342c70
+bool TeamPlayers::GetItems(Objects& out) {
+    const auto* team = dynamic_cast<const events::TeamInterface*>(GetOwner().get());
+    if (!team) return true;
+    const auto id = team->GetTeam();
+    out.reserve(data_.alive.size());
+    for (const auto* player : data_.alive)
+        if (player->alive && player->team == id) out.push_back(player->object);
+    return true;
+}
+
+// Linux XP2 RVA 0x2342d90
+bool TeamPlayers::OnInitialize() {
+    Disconnect();
+    // Linux XP2 RVA 0x23fc720
+    auto changed = [this](const Player&) { OnPlayerRemovedFromOrAddedToGame(); };
+    handles_[0] = data_.player_destroyed.Subscribe(changed);
+    handles_[1] = data_.player_initialized.Subscribe(changed);
+    handles_[2] = data_.revived.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x2342f30
+void TeamPlayers::OnPlayerRemovedFromOrAddedToGame() { Invalidate(); }
 
 // Linux XP2 RVA 0x2340c00
 std::string_view OwnerCity::GetTypeName() { return "COLLECTION_OWNER_CITY"; }
@@ -520,6 +613,9 @@ std::optional<CollectionFactory> Roster::Factory(std::uint32_t type, std::string
     if (name == AllPlayers::GetTypeName()) return MakeFactory<AllPlayers>(*this, type);
     if (name == AllUnits::GetTypeName()) return MakeFactory<AllUnits>(*this, type);
     if (name == MajorPlayers::GetTypeName()) return MakeFactory<MajorPlayers>(*this, type);
+    if (name == MajorOpposingPlayers::GetTypeName()) return MakeFactory<MajorOpposingPlayers>(*this, type);
+    if (name == MajorTeams::GetTypeName() && team_objects) return MakeFactory<MajorTeams>(*this, type);
+    if (name == TeamPlayers::GetTypeName()) return MakeFactory<TeamPlayers>(*this, type);
     if (name == OwnerCity::GetTypeName()) return MakeFactory<OwnerCity>(*this, type);
     if (name == PlayerCapitalCity::GetTypeName()) return MakeFactory<PlayerCapitalCity>(*this, type);
     if (name == PlayerUnits::GetTypeName()) return MakeFactory<PlayerUnits>(*this, type);

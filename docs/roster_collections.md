@@ -14,3 +14,31 @@ For `COLLECTION_UNIT_NEAREST_OWNER_CITY`, bind `nearest_owner_city` to the
 city wrapper. Both city creation and destruction cause a fresh lookup for
 the owning player. The village test exercises unit location changes and an
 invalid plot through the same collection instance.
+
+## Victory collections
+
+Supply each roster player's team ID, the ordered alive and alive-major
+views and the same player wrappers used by the requirement system. Update
+the views before emitting removal, initialization or revival. Bind
+`Roster::team_objects` to the shared effects registry for major teams.
+The adapter rejects that factory and direct query without the registry.
+
+* `MajorTeams` adds a pooled team object for every living major, sorts
+  the entire output and removes duplicates. The native insertion sort
+  at `0x245e9d0` compares stored pointers, so the order depends on allocation.
+  Only major player events invalidate the snapshot.
+* `TeamPlayers` resolves the owner's team interface at each query and
+  appends living members, including minors. A missing interface adds
+  nothing. Every player event invalidates the snapshot.
+* `MajorOpposingPlayers` requires a team interface during initialization
+  and caches the returned team ID. Its snapshot checks current life.
+  Its item events check major status and team even when a player is dead.
+
+The supplied Linux gameplay database gives `DEFAULT_VICTORY_REQUIREMENT`
+a count of one major team. Culture and religion test whether any teammate
+passes a requirement over all opposing major players. Technology also
+queries team members. [Direct checks](../tests/game_effects_external_types.cpp)
+exercise those collection shapes through the shared requirement system,
+using a synthetic unmet opponent condition. They cover elimination,
+revival and unchanged gameplay RNG for the team count. The caller still
+supplies rule bindings and events. No native outcome comparison was run.
