@@ -6,6 +6,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/Repository.hpp"
@@ -881,25 +882,30 @@ void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
     work.m_BuildingCollection.push_back(&append(GetBuildingDefinitions()));
     work.m_BuildingCollection.push_back(nullptr);
     work.m_BuildingCollection.push_back(&append(GetBuildingDefinitions()));
-    Simulation::BuildingDefinition definitions[2]{};
-    Simulation::BuildingProduction production{definitions};
+    append(GetCivilizationLevelDefinitions()).m_CivilizationLevelTypeHash = w.config.slots[0].level;
     GameCore::AI::CityManager manager{roster};
     auto& a = manager.state(42);
     auto& b = manager.state(43);
-    a.city().queue.effects.buildings = b.city().queue.effects.buildings = &production;
-    a.buildings_q8 = {1, -1};
-    b.buildings_q8 = {0, 2};
+    a.InitializePlotAnalyzers();
+    b.InitializePlotAnalyzers();
+    check(!a.evaluators.empty() && !b.evaluators.empty());
+    auto* first = a.evaluators.front().GetEvaluation().BuildingAdjacencyBonuses;
+    auto* second = b.evaluators.front().GetEvaluation().BuildingAdjacencyBonuses;
+    first[0].SetRaw(1);
+    // The second city has no forecast yet. The first city's fractional bid wins.
+    check(update() == BT_FAILURE && data.Buildings.Get()->size() == 1 &&
+          data.Buildings.Get()->front().Item == BuildingTypes{0});
+    second[1].SetRaw(2);
     near.processed_turn = far.processed_turn = false;
     processed.clear();
     check(update() == BT_FAILURE && data.District.Get()->empty() && data.Buildings.Get()->size() == 1 &&
           data.Buildings.Get()->front().Item == BuildingTypes{1} && processed.size() == 2);
-    b.buildings_q8[1] = 1;
+    second[1].SetRaw(1);
     check(update() == BT_FAILURE && data.Buildings.Get()->size() == 1 && processed.size() == 2);
     const auto& winner = data.Buildings.Get()->front();
     check(winner.Item == BuildingTypes{0} && winner.NumTurns == -1 && winner.Priority == BTP_NO_PRIORITY);
-    b.buildings_q8[1] = a.buildings_q8[0] = 0;
+    second[1] = first[0] = 0;
     check(update() == BT_FAILURE && data.Buildings.Get()->empty() && *data.ContractValue.Get() == 100);
-    a.city().queue.effects.buildings = b.city().queue.effects.buildings = nullptr;
     near.processed_turn = far.processed_turn = false;
     near.ResetGreatPerson();
     far.ResetGreatPerson();

@@ -678,6 +678,7 @@ void districtValues() {
     prerequisite.m_DependentBuildingCollection.push_back(&dependent);
     auto& wonder = append(GetBuildingDefinitions());
     wonder.SetIsRequiresPlacement(true);
+    wonder.SetIsIsWonder(true);
     wonder.SetAdjacentDistrictReference(&district);
 
     Fixture f;
@@ -803,7 +804,8 @@ void districtValues() {
     check(!ai.GetBestLocationFor(GameCore::BuildingTypes{0}, &chosen, &current) && current.GetRaw() == 99 &&
           chosen == center, "unplaced building leaves both outputs untouched");
     const auto* found = ai.GetBestLocationFor(target, &chosen, &current);
-    check(found && &found->plot == site && current.GetRaw() == -3 && chosen == neighbor.Location,
+    check(found && &found->plot == site && current.GetRaw() == -3 && chosen == neighbor.Location &&
+          ai.BuildingValue(2, site) == -3 && ai.BuildingValue(2, nullptr) == 0,
           "negative placement bid, first tied site and first valid district neighbor");
     f.control.controllers.push_back({8});
     evaluator.GetReservation().Controller = 8;

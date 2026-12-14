@@ -81,9 +81,7 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool, const P
                 if (!cities) throw std::logic_error("Great Work requests need the player city list");
                 for (auto it = cities->Begin(), end = cities->End(); it != end; ++it) {
                     const auto& city = it->second;
-                    if (!city.m_pCityBuildAI || !city.queue.effects.buildings ||
-                        building->GetCollectionIndex() >= city.queue.effects.buildings->definitions.size())
-                        throw std::logic_error("Great Work requests need city building evaluations");
+                    if (!city.m_pCityBuildAI) throw std::logic_error("Great Work requests need city AI");
                     const auto& build = city.GetCityBuildAI();
                     const auto* site = build.GetBestLocationFor(type, nullptr, nullptr);
                     FixedPointT<8> value;

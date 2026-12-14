@@ -395,11 +395,33 @@ Simulation::AICities::Int CityBuild::ProjectValue(Simulation::AICities::Int proj
 // Linux XP2 RVA 0x1fdb360
 Simulation::AICities::Int CityBuild::BuildingValue(Simulation::AICities::Int building, const GameCore::Map::IInstance::Plot* site) const {
     if (building == -1) return 0;
-    bool wonder = city().queue.effects.buildings->definitions[building].rules.wonder;
-    if (!site) return wonder ? 0 : buildings_q8.at(building);
+    const auto index = static_cast<unsigned>(building);
+    if (!evaluators.empty()) {
+        const auto* definition = Definitions::GetBuildingDefinitions().At(index);
+        if (!definition || index >= building_values.size() / evaluators.size())
+            return Simulation::AICities::invalid_value;
+        if (!site) return definition->IsIsWonder() ? 0 :
+            evaluators.front().GetEvaluation().BuildingAdjacencyBonuses[index].GetRaw();
+        if (definition->IsIsWonder()) {
+            for (const auto& evaluator : evaluators) {
+                const auto& info = evaluator.GetEvaluation();
+                if (info.Location == site->location) return info.BuildingAdjacencyBonuses[index].GetRaw();
+            }
+        }
+        return 0;
+    }
+    // Standalone callers can supply published scores without plot evaluators.
+    const auto* production = city().queue.effects.buildings;
+    if (!production || index >= production->definitions.size()) return Simulation::AICities::invalid_value;
+    const bool wonder = production->definitions[index].rules.wonder;
+    if (!site) {
+        if (wonder) return 0;
+        return index < buildings_q8.size() ? buildings_q8[index] : Simulation::AICities::invalid_value;
+    }
     if (wonder) {
         for (const auto& plot : plots) {
-            if (plot.location == site->location) return plot.buildings_q8.at(building);
+            if (plot.location == site->location)
+                return index < plot.buildings_q8.size() ? plot.buildings_q8[index] : Simulation::AICities::invalid_value;
         }
     }
     return 0;
