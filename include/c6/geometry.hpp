@@ -227,6 +227,7 @@ struct Map {
         std::int32_t height, bool wrap_x, bool wrap_y);
 private:
     friend struct map::Instance;
+    friend class GameCore::Cache::Map::Instance;
     friend struct components::Map;
     // Only the map interface exists before the first grid is allocated.
     Map() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}

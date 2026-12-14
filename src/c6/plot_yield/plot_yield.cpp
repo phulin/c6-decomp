@@ -1,4 +1,5 @@
 #include "c6/initialization/make_hash.hpp"
+#include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Definition/i_properties.hpp"
 #include "GameCore/Definition/reference_indices.hpp"
 #include "GameCore/Definition/references.hpp"
@@ -22,6 +23,7 @@ namespace c6::plot_yield {
 namespace {
 
 const PropertyMap empty_properties{};
+const PropertyMap empty_cached_properties{};
 
 const Property* find_property(const PropertyMap& map, Hash key) {
     return map.FindVariant(key);
@@ -17999,61 +18001,16 @@ bool CachedPlot::IsValidFoundLocation() const {
     ::xp2::unimplemented(0x27993a0);
 }
 
-// XP2 pending 0x27f7df0
-void CachedPlot::Construct() {
-    /* XP2 assembly
-    0x27f7df0: push   rbx
-    0x27f7df1: mov    rbx,rdi
-    0x27f7df4: call   1f57be0 <GameCore::Map::Plot::Instance::Instance()@plt>
-    0x27f7df9: mov    rax,QWORD PTR [rip+0x1314258]        # 3b0c058 <vtable for GameCore::Cache::Map::Plot::Instance+0x53b98>
-    0x27f7e00: add    rax,0x10
-    0x27f7e04: mov    QWORD PTR [rbx],rax
-    0x27f7e07: mov    QWORD PTR [rbx+0x58],0x0
-    0x27f7e0f: pop    rbx
-    0x27f7e10: ret
-    */
-    ::xp2::unimplemented(0x27f7df0);
-}
+// Linux XP2 RVA 0x27f7df0
+CachedPlot::CachedPlot() = default;
 
-// XP2 pending 0x27f7e20
-// XP2 pending 0x27f7e50
-void CachedPlot::Destruct() {
-    /* XP2 assembly
-    0x27f7e20: push   rbx
-    0x27f7e21: mov    rbx,rdi
-    0x27f7e24: mov    rax,QWORD PTR [rip+0x131422d]        # 3b0c058 <vtable for GameCore::Cache::Map::Plot::Instance+0x53b98>
-    0x27f7e2b: add    rax,0x10
-    0x27f7e2f: mov    QWORD PTR [rbx],rax
-    0x27f7e32: mov    rdi,QWORD PTR [rbx+0x58]
-    0x27f7e36: test   rdi,rdi
-    0x27f7e39: je     27f7e41
-    0x27f7e3b: mov    rax,QWORD PTR [rdi]
-    0x27f7e3e: call   QWORD PTR [rax+0x8]
-    0x27f7e41: mov    rdi,rbx
-    0x27f7e44: pop    rbx
-    0x27f7e45: jmp    1fa4b60 <GameCore::Map::Plot::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x27f7e50: push   rbx
-    0x27f7e51: mov    rbx,rdi
-    0x27f7e54: call   1f57b00 <GameCore::Cache::Map::Plot::Instance::~Instance()@plt>
-    0x27f7e59: mov    rdi,rbx
-    0x27f7e5c: pop    rbx
-    0x27f7e5d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x27f7e20);
-}
+// Linux XP2 RVA 0x27f7e20
+// Linux XP2 RVA 0x27f7e50
+CachedPlot::~CachedPlot() = default;
 
-// XP2 pending 0x27f7e70
+// Linux XP2 RVA 0x27f7e70
 bool CachedPlot::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x27f7e70: cmp    esi,0x49ec56a8
-    0x27f7e76: jne    27f7e7b
-    0x27f7e78: mov    al,0x1
-    0x27f7e7a: ret
-    0x27f7e7b: jmp    1e32f40 <GameCore::Map::Plot::Instance::IsKindOf(unsigned int) const@plt>
-    */
-    ::xp2::unimplemented(0x27f7e70);
+    return uiType == 0x49ec56a8 || Plot::IsKindOf(uiType);
 }
 
 // XP2 pending 0x27f7e90
@@ -18546,19 +18503,9 @@ void CachedPlot::SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data:
     ::xp2::unimplemented(0x27f8300);
 }
 
-// XP2 pending 0x27f8440
+// Linux XP2 RVA 0x27f8440
 void CachedPlot::ClearCachedProperties(unsigned int hKey) {
-    /* XP2 assembly
-    0x27f8440: push   rax
-    0x27f8441: mov    rdi,QWORD PTR [rdi+0x58]
-    0x27f8445: test   rdi,rdi
-    0x27f8448: je     27f8453
-    0x27f844a: mov    rax,QWORD PTR [rdi]
-    0x27f844d: call   QWORD PTR [rax+0x148]
-    0x27f8453: pop    rax
-    0x27f8454: ret
-    */
-    ::xp2::unimplemented(0x27f8440);
+    if (cached_properties) cached_properties->RemoveVariant(hKey);
 }
 
 // XP2 pending 0x27f8460
@@ -19124,56 +19071,27 @@ void CachedPlot::Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) 
     ::xp2::unimplemented(0x27f8a60);
 }
 
-// XP2 pending 0x27f8b30
+// Linux XP2 RVA 0x27f8b30
 const GameCore::Cache::Map::Plot::CityAttributes & CachedPlot::GetCityAttributes() const {
-    /* XP2 assembly
-    0x27f8b30: push   rax
-    0x27f8b31: movzx  edi,WORD PTR [rdi+0x4e]
-    0x27f8b35: call   1f957a0 <GameCore::Cache::Map::CityPlots::GetAttributes(unsigned int)@plt>
-    0x27f8b3a: pop    rcx
-    0x27f8b3b: ret
-    */
-    ::xp2::unimplemented(0x27f8b30);
+    return GameCore::Cache::Map::CityPlots::GetAttributes(city_attribute_index);
 }
 
-// XP2 pending 0x27f8b40
+// Linux XP2 RVA 0x27f8b40
 GameCore::Cache::Map::Plot::CityAttributes & CachedPlot::EditCityAttributes() {
-    /* XP2 assembly
-    0x27f8b40: push   rbx
-    0x27f8b41: mov    rbx,rdi
-    0x27f8b44: cmp    WORD PTR [rbx+0x4e],0x0
-    0x27f8b49: jne    27f8b54
-    0x27f8b4b: call   1f5a7f0 <GameCore::Cache::Map::CityPlots::AllocateAttributes()@plt>
-    0x27f8b50: mov    WORD PTR [rbx+0x4e],ax
-    0x27f8b54: movzx  edi,WORD PTR [rbx+0x4e]
-    0x27f8b58: call   1ed21d0 <GameCore::Cache::Map::CityPlots::EditAttributes(unsigned int)@plt>
-    0x27f8b5d: pop    rbx
-    0x27f8b5e: ret
-    */
-    ::xp2::unimplemented(0x27f8b40);
+    using GameCore::Cache::Map::CityPlots;
+    if (!city_attribute_index) city_attribute_index = static_cast<std::uint16_t>(CityPlots::AllocateAttributes());
+    return CityPlots::EditAttributes(city_attribute_index);
 }
 
-// XP2 pending 0x27f8b60
+// Linux XP2 RVA 0x27f8b60
 void CachedPlot::ClearCityAttributes() {
-    /* XP2 assembly
-    0x27f8b60: push   rbx
-    0x27f8b61: mov    rbx,rdi
-    0x27f8b64: movzx  edi,WORD PTR [rbx+0x4e]
-    0x27f8b68: call   1e5bb70 <GameCore::Cache::Map::CityPlots::DeallocateAttributes(unsigned int)@plt>
-    0x27f8b6d: mov    WORD PTR [rbx+0x4e],0x0
-    0x27f8b73: pop    rbx
-    0x27f8b74: ret
-    */
-    ::xp2::unimplemented(0x27f8b60);
+    GameCore::Cache::Map::CityPlots::DeallocateAttributes(city_attribute_index);
+    city_attribute_index = 0;
 }
 
-// XP2 pending 0x27f8b80
+// Linux XP2 RVA 0x27f8b80
 void CachedPlot::InitializeCityAttributes() {
-    /* XP2 assembly
-    0x27f8b80: mov    WORD PTR [rdi+0x4e],0x0
-    0x27f8b86: ret
-    */
-    ::xp2::unimplemented(0x27f8b80);
+    city_attribute_index = 0;
 }
 
 // XP2 pending 0x27f8b90
@@ -19225,40 +19143,19 @@ GameCore::Map::IInstance & CachedPlot::EditMap() {
     ::xp2::unimplemented(0x27f8be0);
 }
 
-// XP2 pending 0x27f8bf0
+// Linux XP2 RVA 0x27f8bf0
 const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties() const {
-    /* XP2 assembly
-    0x27f8bf0: mov    rcx,QWORD PTR [rdi+0x58]
-    0x27f8bf4: test   rcx,rcx
-    0x27f8bf7: lea    rax,[rip+0x140ab72]        # 3c03770 <GameCore::Cache::Map::Plot::ms_kEmptyProperties>
-    0x27f8bfe: cmovne rax,rcx
-    0x27f8c02: ret
-    */
-    ::xp2::unimplemented(0x27f8bf0);
+    return cached_properties ? *cached_properties : empty_cached_properties;
 }
 
-// XP2 pending 0x27f8c10
+// Linux XP2 RVA 0x27f8c10
 const ::Data::TypedVariantKeyedContainer & CachedPlot::GetCachedProperties(unsigned int hKey) const {
-    /* XP2 assembly
-    0x27f8c10: push   rax
-    0x27f8c11: mov    rdi,QWORD PTR [rdi+0x58]
-    0x27f8c15: test   rdi,rdi
-    0x27f8c18: je     27f8c34
-    0x27f8c1a: mov    rax,QWORD PTR [rdi]
-    0x27f8c1d: call   QWORD PTR [rax+0x68]
-    0x27f8c20: test   rax,rax
-    0x27f8c23: je     27f8c34
-    0x27f8c25: mov    rdi,rax
-    0x27f8c28: call   1ee0a20 <Data::TypedVariant::operator Data::TypedVariantKeyedContainer*()@plt>
-    0x27f8c2d: test   rax,rax
-    0x27f8c30: je     27f8c34
-    0x27f8c32: pop    rcx
-    0x27f8c33: ret
-    0x27f8c34: lea    rax,[rip+0x140ab35]        # 3c03770 <GameCore::Cache::Map::Plot::ms_kEmptyProperties>
-    0x27f8c3b: pop    rcx
-    0x27f8c3c: ret
-    */
-    ::xp2::unimplemented(0x27f8c10);
+    if (cached_properties) {
+        if (auto* entry = cached_properties->FindVariant(hKey)) {
+            if (auto* map = static_cast<const ::Data::TypedVariantKeyedContainer*>(*entry)) return *map;
+        }
+    }
+    return empty_cached_properties;
 }
 
 // XP2 pending 0x27f8c60

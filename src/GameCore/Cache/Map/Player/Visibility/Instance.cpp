@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include <algorithm>
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
@@ -351,48 +352,21 @@ void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisi
     xp2::unimplemented(0x27f4ba0);
 }
 
-// XP2 pending 0x27f4cb0
-Instance::Instance() {
-    /* XP2 assembly
-    0x27f4cb0: mov    DWORD PTR [rdi+0x4],0x0
-    0x27f4cb7: mov    QWORD PTR [rdi+0x18],0x0
-    0x27f4cbf: add    rdi,0x20
-    0x27f4cc3: jmp    1f193d0 <Types::Vector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x27f4cb0);
-}
+// Linux XP2 RVA 0x27f4cb0
+Instance::Instance()
+    : m_uiPlotCount(0), m_pbRevealed(nullptr) {}
 
-// XP2 pending 0x27f4cd0
+// Linux XP2 RVA 0x27f4cd0
 Instance::~Instance() {
-    /* XP2 assembly
-    0x27f4cd0: push   rbx
-    0x27f4cd1: mov    rbx,rdi
-    0x27f4cd4: call   1edb8e0 <GameCore::Cache::Map::Player::Visibility::Instance::Destroy()@plt>
-    0x27f4cd9: add    rbx,0x20
-    0x27f4cdd: mov    rdi,rbx
-    0x27f4ce0: pop    rbx
-    0x27f4ce1: jmp    1fa19a0 <Types::Vector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x27f4cd0);
+    Destroy();
 }
 
-// XP2 pending 0x27f4cf0
+// Linux XP2 RVA 0x27f4cf0
 void Instance::Destroy() {
-    /* XP2 assembly
-    0x27f4cf0: push   rbx
-    0x27f4cf1: mov    rbx,rdi
-    0x27f4cf4: lea    rdi,[rbx+0x20]
-    0x27f4cf8: call   1f96f40 <Types::Vector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >::clear()@plt>
-    0x27f4cfd: mov    rdi,QWORD PTR [rbx+0x18]
-    0x27f4d01: test   rdi,rdi
-    0x27f4d04: je     27f4d0b
-    0x27f4d06: call   1ed8620 <operator delete[](void*)@plt>
-    0x27f4d0b: mov    QWORD PTR [rbx+0x18],0x0
-    0x27f4d13: mov    DWORD PTR [rbx+0x4],0x0
-    0x27f4d1a: pop    rbx
-    0x27f4d1b: ret
-    */
-    xp2::unimplemented(0x27f4cf0);
+    m_aLayers.clear();
+    delete[] m_pbRevealed;
+    m_pbRevealed = nullptr;
+    m_uiPlotCount = 0;
 }
 
 // XP2 pending 0x27f4d20
@@ -771,13 +745,9 @@ Instance::Layer::EntryType Instance::GetVisibilityCount(unsigned int uiPlotIndex
     xp2::unimplemented(0x27f5f40);
 }
 
-// XP2 pending 0x27f5f50
+// Linux XP2 RVA 0x27f5f50
 unsigned int Instance::GetLayerCount() const {
-    /* XP2 assembly
-    0x27f5f50: add    rdi,0x20
-    0x27f5f54: jmp    1f60c00 <Types::Vector<GameCore::Cache::Map::Player::Visibility::Instance::Layer, Types::LinearAlloc::DefaultInline<GameCore::Cache::Map::Player::Visibility::Instance::Layer, 8u, 51u, 0u> >::size() const@plt>
-    */
-    xp2::unimplemented(0x27f5f50);
+    return m_aLayers.size();
 }
 
 // XP2 pending 0x27f5f60
@@ -880,129 +850,50 @@ Instance::Layer::EntryType Instance::GetVisibilityCount(unsigned int uiPlotIndex
     xp2::unimplemented(0x2c91930);
 }
 
-// XP2 pending 0x2799700
+// Linux XP2 RVA 0x2799700
 Instance::Layer::EntryType Instance::Layer::GetCount(unsigned int uiPlotIndex) const {
-    /* XP2 assembly
-    0x2799700: mov    rax,QWORD PTR [rdi+0x10]
-    0x2799704: mov    ecx,esi
-    0x2799706: movzx  eax,WORD PTR [rax+rcx*2]
-    0x279970a: ret
-    */
-    xp2::unimplemented(0x2799700);
+    return m_pCount[uiPlotIndex];
 }
 
-// XP2 pending 0x27aa900
+// Linux XP2 RVA 0x27aa900
 const Instance::Layer::EntryType * Instance::Layer::GetEntry(unsigned int uiPlotIndex) const {
-    /* XP2 assembly
-    0x27aa900: mov    eax,esi
-    0x27aa902: add    rax,rax
-    0x27aa905: add    rax,QWORD PTR [rdi+0x10]
-    0x27aa909: ret
-    */
-    xp2::unimplemented(0x27aa900);
+    return m_pCount + uiPlotIndex;
 }
 
-// XP2 pending 0x27bdad0
+// Linux XP2 RVA 0x27bdad0
 void Instance::Layer::SetCount(unsigned int uiPlotIndex, Instance::Layer::EntryType eValue) {
-    /* XP2 assembly
-    0x27bdad0: mov    rax,QWORD PTR [rdi+0x10]
-    0x27bdad4: mov    ecx,esi
-    0x27bdad6: mov    WORD PTR [rax+rcx*2],dx
-    0x27bdada: ret
-    */
-    xp2::unimplemented(0x27bdad0);
+    m_pCount[uiPlotIndex] = eValue;
 }
 
-// XP2 pending 0x27f49d0
+// Linux XP2 RVA 0x27f49d0
 Instance::Layer::~Layer() {
-    /* XP2 assembly
-    0x27f49d0: jmp    1ee1590 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::Destroy()@plt>
-    */
-    xp2::unimplemented(0x27f49d0);
+    Destroy();
 }
 
-// XP2 pending 0x27f49e0
+// Linux XP2 RVA 0x27f49e0
 void Instance::Layer::Destroy() {
-    /* XP2 assembly
-    0x27f49e0: push   rbx
-    0x27f49e1: mov    rbx,rdi
-    0x27f49e4: mov    rdi,QWORD PTR [rbx+0x10]
-    0x27f49e8: test   rdi,rdi
-    0x27f49eb: je     27f49f2
-    0x27f49ed: call   1ed8620 <operator delete[](void*)@plt>
-    0x27f49f2: mov    QWORD PTR [rbx+0x10],0x0
-    0x27f49fa: mov    DWORD PTR [rbx+0x8],0x0
-    0x27f4a01: pop    rbx
-    0x27f4a02: ret
-    */
-    xp2::unimplemented(0x27f49e0);
+    delete[] m_pCount;
+    m_pCount = nullptr;
+    m_uiCount = 0;
 }
 
-// XP2 pending 0x27f4c30
+// Linux XP2 RVA 0x27f4c30
 void Instance::Layer::Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth) {
-    /* XP2 assembly
-    0x27f4c30: push   rbp
-    0x27f4c31: push   r14
-    0x27f4c33: push   rbx
-    0x27f4c34: mov    r14d,edx
-    0x27f4c37: mov    ebp,esi
-    0x27f4c39: mov    rbx,rdi
-    0x27f4c3c: cmp    DWORD PTR [rbx+0x8],ebp
-    0x27f4c3f: je     27f4c49
-    0x27f4c41: mov    rdi,rbx
-    0x27f4c44: call   1ee1590 <GameCore::Cache::Map::Player::Visibility::Instance::Layer::Destroy()@plt>
-    0x27f4c49: mov    DWORD PTR [rbx+0x8],ebp
-    0x27f4c4c: mov    DWORD PTR [rbx+0xc],r14d
-    0x27f4c50: test   ebp,ebp
-    0x27f4c52: je     27f4c9d
-    0x27f4c54: cmp    QWORD PTR [rbx+0x10],0x0
-    0x27f4c59: jne    27f4c89
-    0x27f4c5b: mov    r14d,ebp
-    0x27f4c5e: add    r14,r14
-    0x27f4c61: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x27f4c66: lea    rdx,[rip+0x720b6a]        # 2f157d7 <typeinfo name for GameCore::Cache::PlayerTreasury::EventStream::Manager+0x37>
-    0x27f4c6d: mov    ecx,0x59
-    0x27f4c72: mov    r8d,0x33
-    0x27f4c78: xor    r9d,r9d
-    0x27f4c7b: mov    rdi,r14
-    0x27f4c7e: mov    esi,eax
-    0x27f4c80: call   1e80930 <operator new[](unsigned long, int, char const*, int, int, int)@plt>
-    0x27f4c85: mov    QWORD PTR [rbx+0x10],rax
-    0x27f4c89: mov    rdi,QWORD PTR [rbx+0x10]
-    0x27f4c8d: mov    edx,ebp
-    0x27f4c8f: add    rdx,rdx
-    0x27f4c92: xor    esi,esi
-    0x27f4c94: pop    rbx
-    0x27f4c95: pop    r14
-    0x27f4c97: pop    rbp
-    0x27f4c98: jmp    1fa8b40 <Platform::memset(void*, int, unsigned long)@plt>
-    0x27f4c9d: pop    rbx
-    0x27f4c9e: pop    r14
-    0x27f4ca0: pop    rbp
-    0x27f4ca1: ret
-    */
-    xp2::unimplemented(0x27f4c30);
+    if (uiPlotCount != m_uiCount) Destroy();
+    m_uiCount = uiPlotCount;
+    m_uiGridWidth = uiGridWidth;
+    if (!uiPlotCount) return;
+    if (!m_pCount) m_pCount = new EntryType[uiPlotCount];
+    std::fill_n(m_pCount, uiPlotCount, 0);
 }
 
-// XP2 pending 0x27f5290
-Instance::Layer::Layer(unsigned int id) {
-    /* XP2 assembly
-    0x27f5290: mov    DWORD PTR [rdi],esi
-    0x27f5292: mov    eax,0xffffffff
-    0x27f5297: mov    QWORD PTR [rdi+0x4],rax
-    0x27f529b: mov    QWORD PTR [rdi+0x10],0x0
-    0x27f52a3: ret
-    */
-    xp2::unimplemented(0x27f5290);
-}
+// Linux XP2 RVA 0x27f5290
+Instance::Layer::Layer(unsigned int id)
+    : m_id(id), m_uiIndex(UINT32_MAX), m_uiCount(0), m_pCount(nullptr) {}
 
-// XP2 pending 0x27f5e70
+// Linux XP2 RVA 0x27f5e70
 unsigned int Instance::Layer::GetIndex() const {
-    /* XP2 assembly
-    0x27f5e70: mov    eax,DWORD PTR [rdi+0x4]
-    0x27f5e73: ret
-    */
-    xp2::unimplemented(0x27f5e70);
+    return m_uiIndex;
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

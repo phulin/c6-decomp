@@ -3,16 +3,11 @@
 // XP2 test 0x2722790 Manager::IsValid
 // XP2 test 0x27227d0 Manager::EditVisibility
 // XP2 test 0x2722830 Manager::GetVisibility
-// XP2 test 0x27c40f0 Manager::~Manager
 // XP2 test 0x27f5310 Manager::GetHiddenVisibilityLayerIndex
-// XP2 test 0x27f5660 Manager::Manager
-// XP2 test 0x27f5680 Manager::Initialize
-// XP2 test 0x27f56a0 Manager::Destroy
 // XP2 test 0x27f5700 Manager::GetPlayerToIndex
 // XP2 test 0x27f5710 Manager::Initialize
 // XP2 test 0x27f5950 Manager::InitializePlayer
 // XP2 test 0x27f5ab0 Manager::UninitializePlayer
-// XP2 test 0x27f5b00 Manager::Uninitialize
 // XP2 test 0x27f5b10 Manager::Update
 // XP2 test 0x27f5bb0 Manager::GetRevealedImprovementType
 // XP2 test 0x27f5bf0 Manager::GetRevealedResourceType
@@ -22,9 +17,5 @@
 // XP2 test 0x27f5d80 Manager::IsVisibleToNonOwner
 // XP2 test 0x27f5e00 Manager::GetLayerCount
 // XP2 test 0x27f5e20 Manager::GetLayerIndexID
-// XP2 test 0x27f5e40 Manager::GetInstance
-// XP2 test 0x2c91eb0 Manager::IsValid
-// XP2 test 0x2c91ee0 Manager::IsValid
-// XP2 test 0x2c91f10 Manager::IsValid
 // XP2 test 0x2c91f30 Manager::IsVisibleToAnyHuman
 // XP2 test 0x2c91f50 Manager::IsVisibleToAnyPlayer

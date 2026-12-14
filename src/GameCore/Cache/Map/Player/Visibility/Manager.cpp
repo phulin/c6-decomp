@@ -1,6 +1,9 @@
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 
 namespace GameCore::Cache::Map::Player::Visibility {
+namespace {
+Manager* ms_pkInstance;
+}
 
 // XP2 pending 0x2722790
 bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
@@ -93,39 +96,6 @@ const GameCore::Cache::Map::Player::Visibility::Instance & Manager::GetVisibilit
     xp2::unimplemented(0x2722830);
 }
 
-// XP2 pending 0x27c40f0
-Manager::~Manager() {
-    /* XP2 assembly
-    0x27c40f0: push   r14
-    0x27c40f2: push   rbx
-    0x27c40f3: push   rax
-    0x27c40f4: mov    rbx,rdi
-    0x27c40f7: mov    r14,QWORD PTR [rbx+0x28]
-    0x27c40fb: mov    QWORD PTR [rbx+0x28],0x0
-    0x27c4103: test   r14,r14
-    0x27c4106: je     27c4118
-    0x27c4108: mov    rdi,r14
-    0x27c410b: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27c4110: mov    rdi,r14
-    0x27c4113: call   1e79f60 <operator delete(void*)@plt>
-    0x27c4118: mov    r14,QWORD PTR [rbx+0x20]
-    0x27c411c: mov    QWORD PTR [rbx+0x20],0x0
-    0x27c4124: test   r14,r14
-    0x27c4127: je     27c4139
-    0x27c4129: mov    rdi,r14
-    0x27c412c: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27c4131: mov    rdi,r14
-    0x27c4134: call   1e79f60 <operator delete(void*)@plt>
-    0x27c4139: add    rbx,0x8
-    0x27c413d: mov    rdi,rbx
-    0x27c4140: add    rsp,0x8
-    0x27c4144: pop    rbx
-    0x27c4145: pop    r14
-    0x27c4147: jmp    1f6c5c0 <std::__1::__vector_base<std::__1::unique_ptr<GameCore::Cache::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Cache::Map::Player::Visibility::Instance> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Cache::Map::Player::Visibility::Instance, std::__1::default_delete<GameCore::Cache::Map::Player::Visibility::Instance> > > >::~__vector_base()@plt>
-    */
-    xp2::unimplemented(0x27c40f0);
-}
-
 // XP2 pending 0x27f5310
 unsigned int Manager::GetHiddenVisibilityLayerIndex(GameCore::HiddenVisibilityTypes eType) const {
     /* XP2 assembly
@@ -136,74 +106,23 @@ unsigned int Manager::GetHiddenVisibilityLayerIndex(GameCore::HiddenVisibilityTy
     xp2::unimplemented(0x27f5310);
 }
 
-// XP2 pending 0x27f5660
-Manager::Manager() {
-    /* XP2 assembly
-    0x27f5660: mov    BYTE PTR [rdi],0x0
-    0x27f5663: xorps  xmm0,xmm0
-    0x27f5666: movups XMMWORD PTR [rdi+0x18],xmm0
-    0x27f566a: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x27f566e: mov    QWORD PTR [rdi+0x28],0x0
-    0x27f5676: mov    QWORD PTR [rip+0x140e033],rdi        # 3c036b0 <GameCore::Cache::Map::Player::Visibility::ms_pkInstance>
-    0x27f567d: ret
-    */
-    xp2::unimplemented(0x27f5660);
+// Linux XP2 RVA 0x27f5660
+Manager::Manager()
+    : m_bIsInitialized(false) {
+    ms_pkInstance = this;
 }
 
-// XP2 pending 0x27f5680
+// Linux XP2 RVA 0x27f5680
 void Manager::Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth) {
-    /* XP2 assembly
-    0x27f5680: mov    ecx,edx
-    0x27f5682: mov    DWORD PTR [rdi+0x30],ecx
-    0x27f5685: test   ecx,ecx
-    0x27f5687: je     27f5691
-    0x27f5689: xor    edx,edx
-    0x27f568b: mov    eax,esi
-    0x27f568d: div    ecx
-    0x27f568f: jmp    27f5693
-    0x27f5691: xor    eax,eax
-    0x27f5693: mov    DWORD PTR [rdi+0x34],eax
-    0x27f5696: mov    DWORD PTR [rdi+0x38],esi
-    0x27f5699: ret
-    */
-    xp2::unimplemented(0x27f5680);
+    m_uiGridWidth = uiGridWidth;
+    m_uiGridHeight = uiGridWidth ? uiPlotCount / uiGridWidth : 0;
+    m_uiPlotCount = uiPlotCount;
 }
 
-// XP2 pending 0x27f56a0
+// Linux XP2 RVA 0x27f56a0
 void Manager::Destroy() {
-    /* XP2 assembly
-    0x27f56a0: push   r15
-    0x27f56a2: push   r14
-    0x27f56a4: push   r12
-    0x27f56a6: push   rbx
-    0x27f56a7: push   rax
-    0x27f56a8: mov    r14,rdi
-    0x27f56ab: mov    r15,QWORD PTR [r14+0x8]
-    0x27f56af: mov    rbx,QWORD PTR [r14+0x10]
-    0x27f56b3: cmp    rbx,r15
-    0x27f56b6: je     27f56ea
-    0x27f56b8: nop    DWORD PTR [rax+rax*1+0x0]
-    0x27f56c0: mov    r12,QWORD PTR [rbx-0x8]
-    0x27f56c4: mov    QWORD PTR [rbx-0x8],0x0
-    0x27f56cc: lea    rbx,[rbx-0x8]
-    0x27f56d0: test   r12,r12
-    0x27f56d3: je     27f56e5
-    0x27f56d5: mov    rdi,r12
-    0x27f56d8: call   1e728d0 <GameCore::Cache::Map::Player::Visibility::Instance::~Instance()@plt>
-    0x27f56dd: mov    rdi,r12
-    0x27f56e0: call   1e79f60 <operator delete(void*)@plt>
-    0x27f56e5: cmp    r15,rbx
-    0x27f56e8: jne    27f56c0
-    0x27f56ea: mov    QWORD PTR [r14+0x10],r15
-    0x27f56ee: mov    BYTE PTR [r14],0x0
-    0x27f56f2: add    rsp,0x8
-    0x27f56f6: pop    rbx
-    0x27f56f7: pop    r12
-    0x27f56f9: pop    r14
-    0x27f56fb: pop    r15
-    0x27f56fd: ret
-    */
-    xp2::unimplemented(0x27f56a0);
+    while (!m_aAllocatedPlayerVisibility.empty()) m_aAllocatedPlayerVisibility.pop_back();
+    m_bIsInitialized = false;
 }
 
 // XP2 pending 0x27f5700
@@ -520,12 +439,9 @@ void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
     xp2::unimplemented(0x27f5ab0);
 }
 
-// XP2 pending 0x27f5b00
+// Linux XP2 RVA 0x27f5b00
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x27f5b00: jmp    1f1af70 <GameCore::Cache::Map::Player::Visibility::Manager::Destroy()@plt>
-    */
-    xp2::unimplemented(0x27f5b00);
+    Destroy();
 }
 
 // XP2 pending 0x27f5b10
@@ -858,55 +774,24 @@ unsigned int Manager::GetLayerIndexID(unsigned int uiIndex) const {
     xp2::unimplemented(0x27f5e20);
 }
 
-// XP2 pending 0x27f5e40
+// Linux XP2 RVA 0x27f5e40
 GameCore::Cache::Map::Player::Visibility::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x27f5e40: mov    rax,QWORD PTR [rip+0x140d869]        # 3c036b0 <GameCore::Cache::Map::Player::Visibility::ms_pkInstance>
-    0x27f5e47: ret
-    */
-    xp2::unimplemented(0x27f5e40);
+    return *ms_pkInstance;
 }
 
-// XP2 pending 0x2c91eb0
+// Linux XP2 RVA 0x2c91eb0
 bool Manager::IsValid(int iX, int iY) const {
-    /* XP2 assembly
-    0x2c91eb0: cmp    DWORD PTR [rdi+0x30],esi
-    0x2c91eb3: jbe    2c91ebc
-    0x2c91eb5: cmp    DWORD PTR [rdi+0x34],edx
-    0x2c91eb8: seta   al
-    0x2c91ebb: ret
-    0x2c91ebc: xor    eax,eax
-    0x2c91ebe: ret
-    */
-    xp2::unimplemented(0x2c91eb0);
+    return unsigned(iX) < m_uiGridWidth && unsigned(iY) < m_uiGridHeight;
 }
 
-// XP2 pending 0x2c91ee0
-bool Manager::IsValid(GameCore::PlotCoord kLocation) const {
-    /* XP2 assembly
-    0x2c91ee0: mov    eax,DWORD PTR [rsi]
-    0x2c91ee2: cmp    eax,DWORD PTR [rdi+0x30]
-    0x2c91ee5: jae    2c91ef1
-    0x2c91ee7: mov    eax,DWORD PTR [rsi+0x4]
-    0x2c91eea: cmp    eax,DWORD PTR [rdi+0x34]
-    0x2c91eed: setb   al
-    0x2c91ef0: ret
-    0x2c91ef1: xor    eax,eax
-    0x2c91ef3: ret
-    */
-    xp2::unimplemented(0x2c91ee0);
+// Linux XP2 RVA 0x2c91ee0
+bool Manager::IsValid(c6::PlotCoord kLocation) const {
+    return unsigned(kLocation.x) < m_uiGridWidth && unsigned(kLocation.y) < m_uiGridHeight;
 }
 
-// XP2 pending 0x2c91f10
+// Linux XP2 RVA 0x2c91f10
 bool Manager::IsValid(unsigned int uiPlotIndex) const {
-    /* XP2 assembly
-    0x2c91f10: mov    eax,DWORD PTR [rdi+0x34]
-    0x2c91f13: imul   eax,DWORD PTR [rdi+0x30]
-    0x2c91f17: cmp    eax,esi
-    0x2c91f19: seta   al
-    0x2c91f1c: ret
-    */
-    xp2::unimplemented(0x2c91f10);
+    return uiPlotIndex < m_uiGridWidth * m_uiGridHeight;
 }
 
 // XP2 pending 0x2c91f30

@@ -995,10 +995,6 @@ int main() {
 // XP2 test 0x21d3790 ValueManager::LevyValue
 
 // XP2 test 0x27993a0 Instance::IsValidFoundLocation
-// XP2 test 0x27f7df0 Instance::Instance
-// XP2 test 0x27f7e20 Instance::~Instance
-// XP2 test 0x27f7e50 Instance::~Instance
-// XP2 test 0x27f7e70 Instance::IsKindOf
 // XP2 test 0x27f7e90 Instance::Initialize
 // XP2 test 0x27f7f40 Instance::Fill
 // XP2 test 0x27f8040 Instance::Fill
@@ -1007,7 +1003,6 @@ int main() {
 // XP2 test 0x27f8250 Instance::Update
 // XP2 test 0x27f82e0 Instance::Update
 // XP2 test 0x27f8300 Instance::SetCachedProperties
-// XP2 test 0x27f8440 Instance::ClearCachedProperties
 // XP2 test 0x27f8460 Instance::Update
 // XP2 test 0x27f8470 Instance::Fill
 // XP2 test 0x27f8670 Instance::Fill
@@ -1016,15 +1011,9 @@ int main() {
 // XP2 test 0x27f8990 Instance::Fill
 // XP2 test 0x27f8a40 Instance::Fill
 // XP2 test 0x27f8a60 Instance::Fill
-// XP2 test 0x27f8b30 Instance::GetCityAttributes
-// XP2 test 0x27f8b40 Instance::EditCityAttributes
-// XP2 test 0x27f8b60 Instance::ClearCityAttributes
-// XP2 test 0x27f8b80 Instance::InitializeCityAttributes
 // XP2 test 0x27f8b90 Instance::GetDynamicProperties
 // XP2 test 0x27f8bd0 Instance::GetMap
 // XP2 test 0x27f8be0 Instance::EditMap
-// XP2 test 0x27f8bf0 Instance::GetCachedProperties
-// XP2 test 0x27f8c10 Instance::GetCachedProperties
 // XP2 test 0x27f8c60 Instance::GetWorkerCount
 // XP2 test 0x27f8c70 Instance::IsForcedWorkedState
 // XP2 test 0x27f8c90 Instance::GetMovementCost

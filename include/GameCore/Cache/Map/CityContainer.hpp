@@ -7,8 +7,7 @@ namespace GameCore::Cache::Map {
 
 class CityContainer : public GameCore::Map::CityContainer {
 public:
-    // XP2 declaration 0x27bb220
-    CityContainer(GameCore::Map::IInstance * pkParent);
+    CityContainer(GameCore::Cache::Map::Instance * pkParent);
 };
 
 } // namespace GameCore::Cache::Map

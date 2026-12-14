@@ -11,26 +11,20 @@ public:
     public:
         using EntryType = std::int16_t;
 
-        // XP2 declaration 0x2799700
         // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetCount(uint uiPlotIndex) const;
         Layer::EntryType GetCount(unsigned int uiPlotIndex) const;
     private:
-        // XP2 declaration 0x27aa900
         // DWARF: const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * GetEntry(uint uiPlotIndex) const;
         const Layer::EntryType * GetEntry(unsigned int uiPlotIndex) const;
     public:
-        // XP2 declaration 0x27bdad0
         // DWARF: void SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType eValue);
         void SetCount(unsigned int uiPlotIndex, Layer::EntryType eValue);
-        // XP2 declaration 0x27f49d0
         ~Layer();
-        // XP2 declaration 0x27f49e0
         void Destroy();
-        // XP2 declaration 0x27f4c30
         void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
-        // XP2 declaration 0x27f5290
         Layer(unsigned int id);
-        // XP2 declaration 0x27f5e70
+        Layer(const Layer&) = delete;
+        Layer& operator=(const Layer&) = delete;
         unsigned int GetIndex() const;
     private:
         unsigned int m_id;  // 0x0
@@ -72,11 +66,10 @@ public:
     static void FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, unsigned int uiLayerIndex, Layer::EntryType * pkBuffer, unsigned int uiBufferSize);
     // XP2 declaration 0x27f4ba0
     void Update(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool bUpdateChildObjects);
-    // XP2 declaration 0x27f4cb0
     Instance();
-    // XP2 declaration 0x27f4cd0
+    Instance(const Instance&) = delete;
+    Instance& operator=(const Instance&) = delete;
     ~Instance();
-    // XP2 declaration 0x27f4cf0
     void Destroy();
     // XP2 declaration 0x27f4d20
     void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
@@ -114,7 +107,6 @@ public:
     // XP2 declaration 0x27f5f40
     // DWARF: GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType GetVisibilityCount(uint uiPlotIndex) const;
     Layer::EntryType GetVisibilityCount(unsigned int uiPlotIndex) const;
-    // XP2 declaration 0x27f5f50
     unsigned int GetLayerCount() const;
     // XP2 declaration 0x27f5f60
     unsigned int GetLayerIndexID(unsigned int uiIndex) const;

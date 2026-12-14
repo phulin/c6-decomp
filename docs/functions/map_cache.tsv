@@ -1,0 +1,99 @@
+rva	implementation	test	status	limits	assembly
+0x271c900	GameCore::Cache::Map::Instance::GetPlotByIndex	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x2796030	GameCore::Cache::Map::Instance::GetAdjacentPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x2799020	GameCore::Cache::Map::Instance::GetPlotFromDelta	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x2799080	GameCore::Cache::Map::Instance::GetPlotFromDeltaWithRangeCheck	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27990d0	GameCore::Cache::Map::Instance::GetAdjacentPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x2799700	GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetCount	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27aa900	GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetEntry	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27bb220	GameCore::Cache::Map::CityContainer::CityContainer	tests/c6/map/instance.cpp map_cache	implemented	Host containers bound to cache geometry. Populated unit layers pending.	none
+0x27bb230	GameCore::Cache::Map::CityPlots::CityPlots	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb270	GameCore::Cache::Map::CityPlots::~CityPlots	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb280	GameCore::Cache::Map::CityPlots::Initialize	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb300	GameCore::Cache::Map::CityPlots::Uninitialize	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb3f0	GameCore::Cache::Map::CityPlots::GetWorkingCityID	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb4c0	GameCore::Cache::Map::CityPlots::GetPurchasedByCityID	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb510	GameCore::Cache::Map::CityPlots::GetPurchasedPlots	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb5b0	GameCore::Cache::Map::CityPlots::GetAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb5f0	GameCore::Cache::Map::CityPlots::EditAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb630	GameCore::Cache::Map::CityPlots::AllocateAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bb640	GameCore::Cache::Map::CityPlots::DeallocateAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27bdad0	GameCore::Cache::Map::Player::Visibility::Instance::Layer::SetCount	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27c2ee0	GameCore::Cache::Map::Instance::IsKindOf	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c2ef0	GameCore::Cache::Map::Instance::IsFinalKindOf	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c2f00	GameCore::Cache::Map::Instance::Instance	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3030	GameCore::Cache::Map::Instance::~Instance	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3100	GameCore::Cache::Map::Instance::~Instance	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3120	GameCore::Cache::Map::Instance::Initialize	tests/c6/map/instance.cpp map_cache	partial	Counts and resource vectors with child updates disabled. Plot fills, unit layers, visibility and component dispatch remain pending.	inline
+0x27c3470	GameCore::Cache::Map::Instance::Fill	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3480	GameCore::Cache::Map::Instance::Fill	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c34a0	GameCore::Cache::Map::Instance::Fill	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c34d0	GameCore::Cache::Map::Instance::Uninitialize	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3580	GameCore::Cache::Map::Instance::Update	tests/c6/map/instance.cpp map_cache	partial	Counts and resource vectors with child updates disabled. Plot fills, unit layers, visibility and component dispatch remain pending.	inline
+0x27c3880	GameCore::Cache::Map::Instance::Update	tests/c6/map/instance.cpp map_cache	implemented	Reflected event on initialized cached city attributes. No automatic stream dispatch.	none
+0x27c38d0	GameCore::Cache::Map::Instance::Update	tests/c6/map/instance.cpp map_cache	implemented	Reflected event on initialized cached city attributes. No automatic stream dispatch.	none
+0x27c3930	GameCore::Cache::Map::Instance::Get	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3940	GameCore::Cache::Map::Instance::Get	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3950	GameCore::Cache::Map::Instance::Get	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3980	GameCore::Cache::Map::Instance::InitPlots	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3ab0	GameCore::Cache::Map::Instance::GetResourceCount	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3ac0	GameCore::Cache::Map::Instance::GetLandResourceCount	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3ae0	GameCore::Cache::Map::Instance::GetFeatureCount	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3b20	GameCore::Cache::Map::Instance::GetAreas	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3b40	GameCore::Cache::Map::Instance::EditAreas	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3b60	GameCore::Cache::Map::Instance::GetContinents	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3b80	GameCore::Cache::Map::Instance::EditContinents	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3ba0	GameCore::Cache::Map::Instance::GetLandmasses	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3bc0	GameCore::Cache::Map::Instance::EditLandmasses	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3be0	GameCore::Cache::Map::Instance::GetRegions	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3c00	GameCore::Cache::Map::Instance::EditRegions	tests/c6/map/instance.cpp map_cache	implemented	Uses the live game binding from map initialization for the global map lookup.	none
+0x27c3c20	GameCore::Cache::Map::Instance::GetParent	tests/c6/map/instance.cpp map_cache	implemented	Parent reference load checked in assembly. Non-null game cache construction pending.	none
+0x27c3c30	GameCore::Cache::Map::Instance::EditParent	tests/c6/map/instance.cpp map_cache	implemented	Parent reference load checked in assembly. Non-null game cache construction pending.	none
+0x27c3c70	GameCore::Cache::Map::Instance::EditPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3d20	GameCore::Cache::Map::Instance::GetPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3dd0	GameCore::Cache::Map::Instance::EditPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3e80	GameCore::Cache::Map::Instance::GetPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3f30	GameCore::Cache::Map::Instance::EditPlotCheckInvalid	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3f60	GameCore::Cache::Map::Instance::GetPlotCheckInvalid	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3f90	GameCore::Cache::Map::Instance::EditPlotCheckInvalid	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c3fd0	GameCore::Cache::Map::Instance::GetPlotCheckInvalid	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4010	GameCore::Cache::Map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4030	GameCore::Cache::Map::Instance::GetPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4050	GameCore::Cache::Map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4080	GameCore::Cache::Map::Instance::GetPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c40b0	GameCore::Map::Reflection::Resources1::Resources1	tests/c6/map/instance.cpp map_cache	implemented	DWARF artificial member. Native and host caller and lifetime order checked. Host containers and allocation.	none
+0x27c40e0	GameCore::Cache::Map::UnitContainer::UnitContainer	tests/c6/map/instance.cpp map_cache	implemented	DWARF artificial member. Native and host caller and lifetime order checked. Host containers and allocation.	none
+0x27c40f0	GameCore::Cache::Map::Player::Visibility::Manager::~Manager	tests/c6/map/instance.cpp map_cache	implemented	DWARF artificial member. Native and host caller and lifetime order checked. Host containers and allocation.	none
+0x27c4150	GameCore::Map::Reflection::Resources1::~Resources1	tests/c6/map/instance.cpp map_cache	implemented	DWARF artificial member. Native and host caller and lifetime order checked. Host containers and allocation.	none
+0x27c41f0	GameCore::Cache::Map::Instance::EditPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4240	GameCore::Cache::Map::Instance::GetPlot	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c4290	GameCore::Cache::Map::Instance::EditPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27c42b0	GameCore::Cache::Map::Instance::GetPlotUnchecked	tests/c6/map/instance.cpp map_cache	implemented	Computed map snapshot with host geometry and typed cached slots. No live engine comparison.	none
+0x27f49d0	GameCore::Cache::Map::Player::Visibility::Instance::Layer::~Layer	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f49e0	GameCore::Cache::Map::Player::Visibility::Instance::Layer::Destroy	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f4c30	GameCore::Cache::Map::Player::Visibility::Instance::Layer::Initialize	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f4cb0	GameCore::Cache::Map::Player::Visibility::Instance::Instance	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f4cd0	GameCore::Cache::Map::Player::Visibility::Instance::~Instance	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f4cf0	GameCore::Cache::Map::Player::Visibility::Instance::Destroy	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5290	GameCore::Cache::Map::Player::Visibility::Instance::Layer::Layer	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5660	GameCore::Cache::Map::Player::Visibility::Manager::Manager	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5680	GameCore::Cache::Map::Player::Visibility::Manager::Initialize	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f56a0	GameCore::Cache::Map::Player::Visibility::Manager::Destroy	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5b00	GameCore::Cache::Map::Player::Visibility::Manager::Uninitialize	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5e40	GameCore::Cache::Map::Player::Visibility::Manager::GetInstance	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5e70	GameCore::Cache::Map::Player::Visibility::Instance::Layer::GetIndex	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f5f50	GameCore::Cache::Map::Player::Visibility::Instance::GetLayerCount	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x27f7df0	GameCore::Cache::Map::Plot::Instance::Instance	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f7e20	GameCore::Cache::Map::Plot::Instance::~Instance	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f7e50	GameCore::Cache::Map::Plot::Instance::~Instance	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f7e70	GameCore::Cache::Map::Plot::Instance::IsKindOf	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8440	GameCore::Cache::Map::Plot::Instance::ClearCachedProperties	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8b30	GameCore::Cache::Map::Plot::Instance::GetCityAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8b40	GameCore::Cache::Map::Plot::Instance::EditCityAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8b60	GameCore::Cache::Map::Plot::Instance::ClearCityAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8b80	GameCore::Cache::Map::Plot::Instance::InitializeCityAttributes	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8bf0	GameCore::Cache::Map::Plot::Instance::GetCachedProperties	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x27f8c10	GameCore::Cache::Map::Plot::Instance::GetCachedProperties	tests/c6/map/instance.cpp map_cache	implemented	Host plot and shared sparse city attribute storage. Full live plot initialization pending.	none
+0x2c91eb0	GameCore::Cache::Map::Player::Visibility::Manager::IsValid	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x2c91ee0	GameCore::Cache::Map::Player::Visibility::Manager::IsValid	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none
+0x2c91f10	GameCore::Cache::Map::Player::Visibility::Manager::IsValid	tests/c6/map/instance.cpp map_cache	implemented	Host visibility storage. Player and global layer population pending.	none

@@ -1,3 +1,6 @@
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Cache/District/EventStream/Entry.hpp"
+#include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "fixture.hpp"
 #include "c6/stats/stats.hpp"
@@ -5,6 +8,162 @@
 namespace {
 void check(bool passed, const char* message) {
     if (!passed) throw std::runtime_error(message);
+}
+
+void map_cache() {
+    namespace Cache = GameCore::Cache::Map;
+    namespace Reflection = GameCore::Map::Reflection;
+    Fixture f(5, 4, true);
+    f.world.RestoreMapSize(33);
+    f.world.owned_plots = 4;
+    f.terrain.land_plots = 17;
+    f.harvest.natural_wonders = 3;
+    f.harvest.resource_count = {6, 8};
+    f.harvest.land_resource_count = {3, 7};
+    auto owned = std::make_unique<Cache::Instance>(nullptr);
+    auto& cache = *owned;
+    cache.InitPlots();
+    check(cache.IsKindOf(0x49ec56a8) && cache.IsFinalKindOf(0x49ec56a8) &&
+          !cache.IsKindOf(0) && !cache.IsFinalKindOf(0) && !cache.GetPlotByIndex(0) &&
+          !cache.EditPlotUnchecked(0) && !cache.GetPlotUnchecked(0), "unallocated map cache");
+    cache.Initialize(&f.world, false);
+    Reflection::Constants1 constants;
+    Reflection::Counts1 counts;
+    Reflection::Resources1 resources;
+    cache.Get(&constants);
+    cache.Get(&counts, true);
+    cache.Get(&resources, true);
+    check(constants.m_iGridSize == 20 && constants.m_iGridWidth == 5 && constants.m_iGridHeight == 4 &&
+          constants.m_bWrapX && !constants.m_bWrapY && int(constants.m_eMapSizeType) == 33 &&
+          constants.m_iTopLatitude == f.map.GetTopLatitude() && constants.m_iBottomLatitude == f.map.GetBottomLatitude() &&
+          counts.m_iLandPlots == 17 && counts.m_iOwnedPlots == 4 && counts.m_iNaturalWonderCount == 3 &&
+          resources.m_aiResourceCount.size() == 2 && resources.m_aiLandResourceCount[1] == 7,
+          "live constants, counts and independent resource vectors");
+    const auto ore = GameCore::ResourceTypes(1);
+    f.harvest.resource_count[1] = 20;
+    f.harvest.land_resource_count[1] = 18;
+    f.world.owned_plots = 7;
+    f.world.RestoreMapSize(34);
+    check(cache.GetResourceCount(ore) == 8 && cache.GetLandResourceCount(ore) == 7 &&
+          cache.GetOwnedPlotCount() == 4, "cache isolated from live edits");
+    cache.Update(&f.world, false, true);
+    check(cache.GetResourceCount(ore) == 20 && cache.GetLandResourceCount(ore) == 18 &&
+          cache.GetOwnedPlotCount() == 7 && cache.GetMapSize() == 33 && resources.m_aiResourceCount[1] == 8,
+          "update refreshes counts and resources only");
+    check(&cache.GetRegions() == &f.world.EditRegions() && &cache.EditRegions() == &f.world.GetRegions() &&
+          &cache.GetAreas() == &f.world.EditAreas() && &cache.EditAreas() == &f.world.GetAreas() &&
+          &cache.GetContinents() == &f.world.EditContinents() && &cache.EditContinents() == &f.world.GetContinents() &&
+          &cache.GetLandmasses() == &f.world.EditLandmasses() && &cache.EditLandmasses() == &f.world.GetLandmasses() &&
+          cache.GetFeatureCount(GameCore::FeatureTypes(1)) == f.world.GetFeatureCount(1), "live map collections");
+
+    const PlotCoord p{4, 1};
+    auto* plot = cache.EditPlot(9);
+    cache.Initialize(&f.world, false);
+    cache.InitPlots();
+    check(plot && plot == cache.GetPlot(9) && plot == cache.GetPlotByIndex(9) &&
+          plot == cache.GetPlot(p) && plot == cache.EditPlot(p) &&
+          plot == cache.GetPlot(-1, 1) && plot == cache.EditPlot(9, 1) &&
+          plot == cache.GetPlotCheckInvalid(p) && plot == cache.EditPlotCheckInvalid(p) &&
+          plot == cache.GetPlotCheckInvalid(4, 1) && plot == cache.EditPlotCheckInvalid(4, 1) &&
+          plot == cache.GetPlotUnchecked(p) && plot == cache.EditPlotUnchecked(p) &&
+          plot == cache.GetPlotUnchecked(4, 1) && plot == cache.EditPlotUnchecked(4, 1) &&
+          plot == cache.GetPlotUnchecked(9) && plot == cache.EditPlotUnchecked(9), "all cache views share the slot");
+    check(!cache.GetPlotByIndex(-1) && !cache.GetPlot(20) && !cache.EditPlot(-1) &&
+          !cache.GetPlot(-5, 1) && !cache.EditPlot(0, -1) && !cache.GetPlot(-9999, 0) &&
+          !cache.GetPlotCheckInvalid({0, -9999}) && !cache.EditPlotCheckInvalid(-9999, 1),
+          "negative exact wrap multiple, sentinel and bounds");
+    for (int d = 0; d < 6; ++d) {
+        const auto* other = f.map.GetAdjacentPlot(p, d);
+        check(cache.GetAdjacentPlot(p, GameCore::DirectionTypes(d)) == cache.GetPlot(other->index) &&
+              cache.GetAdjacentPlot(p.x, p.y, GameCore::DirectionTypes(d)) == cache.GetPlot(other->index),
+              "cache neighbor across seam");
+    }
+    check(cache.GetPlotFromDelta(p, 1, 0) == cache.GetPlot(0, 1) &&
+          cache.GetPlotFromDeltaWithRangeCheck(p, 1, 0, 1) == cache.GetPlot(0, 1) &&
+          !cache.GetPlotFromDeltaWithRangeCheck(p, 1, 0, 0), "range rejection");
+    check(plot->IsKindOf(0x49ec56a8) && plot->IsKindOf(0) && !plot->IsKindOf(1) &&
+          !plot->GetCachedProperties().GetSize(), "cached plot kinds and empty properties");
+    plot->cached_properties = std::make_unique<py::PropertyMap>();
+    auto& nested = (*plot->cached_properties)[3];
+    nested.type = 10;
+    nested.entries = std::make_shared<py::PropertyMap>();
+    (*nested.entries)[1].Set(12);
+    check(plot->GetCachedProperties(3).GetSize() == 1 && !plot->GetCachedProperties(4).GetSize(),
+          "nested cached plot property");
+    plot->ClearCachedProperties(3);
+    check(!plot->GetCachedProperties().GetSize(), "clear nested property");
+
+    auto& cities = cache.EditCityPlots();
+    check(cities.Initialize() && !plot->GetCityAttributes().IsValid(), "empty city attributes");
+    auto& a = plot->EditCityAttributes();
+    namespace City = GameCore::Cache::City::EventStream;
+    City::Entry city;
+    auto& common = city.m_kCommon;
+    common.m_kValues.m_kConstants.m_id = 47;
+    common.m_kValues.m_kConstants.m_kLocation = p;
+    common.m_kValues.m_kVariants.m_eOwner = GameCore::PlayerTypes(2);
+    common.m_eCommand = City::Command::UPDATE;
+    cache.Update(city);
+    check(!a.IsValid(), "city update does not claim plot");
+    common.m_eCommand = City::Command::CREATE;
+    cache.Update(city);
+    check(a.GetPlayer() == 2 && a.purchased->id == 47, "city creation claims plot");
+    common.m_kValues.m_kConstants.m_kLocation = {1, -1};
+    cache.Update(city);
+    a.SetWorkingCity(23);
+    a.city = true;
+    const GameCore::Player::CityID key(GameCore::PlayerTypes(2), 47);
+    check(cities.Initialize() && cities.GetPurchasedByCityID(p) == key &&
+          cities.GetWorkingCityID(p).GetID() == 23 && !cities.GetWorkingCityID({0, -1}).IsValid() &&
+          cache.GetCities().GetCity(p) == key, "city attribute lifetime and map parent");
+    auto& b = cache.EditPlot(2)->EditCityAttributes();
+    b.SetPlayer(2);
+    b.SetOwningCity(47);
+    Cache::CityPlotArray purchased{11};
+    check(cities.GetPurchasedPlots(key, purchased) == 3 && purchased[1] == 9 && purchased[2] == 2,
+          "append purchased indices in descending order");
+    namespace District = GameCore::Cache::District::EventStream;
+    District::Entry district;
+    district.m_kConstants.m_id = 17;
+    district.m_kConstants.m_kLocation = p;
+    district.m_kVariants.m_eOwner = GameCore::PlayerTypes(5);
+    district.m_eCommand = District::Command::DESTROY;
+    cache.Update(district);
+    check(a.GetPlayer() == 2, "district destruction ignored");
+    district.m_eCommand = District::Command::CREATE;
+    cache.Update(district);
+    check(a.GetPlayer() == 5 && a.district_id == 17 && a.purchased->owner == 5, "district create");
+    district.m_eCommand = District::Command::UPDATE;
+    district.m_kConstants.m_id = 21;
+    cache.Update(district);
+    check(a.district_id == 21, "district update");
+    plot->ClearCityAttributes();
+    plot->ClearCityAttributes();
+    check(!plot->GetCityAttributes().IsValid() && !plot->EditCityAttributes().IsValid(), "clean recycled slot");
+
+    namespace Visibility = GameCore::Cache::Map::Player::Visibility;
+    auto& manager = cache.EditPlayerVisibility();
+    manager.Initialize(13, 4);
+    check(&manager == &Visibility::Manager::GetInstance() && manager.IsValid({3, 2}) &&
+          !manager.IsValid(-1, 0) && manager.IsValid(11u) && !manager.IsValid(12u), "visibility grid truncation");
+    manager.Initialize(13, 0);
+    check(!manager.IsValid(0u), "zero grid width");
+    Visibility::Instance visibility;
+    visibility.Destroy();
+    check(!visibility.GetLayerCount(), "empty player layers");
+    Visibility::Instance::Layer layer(9);
+    layer.Initialize(20, 5);
+    layer.SetCount(19, -128);
+    check(layer.GetIndex() == UINT32_MAX && layer.GetCount(19) == -128, "visibility layer signed count");
+    layer.Initialize(20, 4);
+    check(!layer.GetCount(19), "same-size visibility reset");
+    layer.Initialize(3, 1);
+    check(!layer.GetCount(2), "reallocated visibility reset");
+    layer.Initialize(0, 0);
+    cache.Uninitialize();
+    check(!cache.GetPlot(9) && cache.GetPlotCount() == 20, "plot release preserves dimensions");
+    cache.InitPlots();
+    check(cache.GetPlot(19) && !cache.GetPlot(20), "rebuild cached slots");
 }
 
 void restore_yields() {
@@ -1538,6 +1697,7 @@ int main(int argc, char** argv) try {
         else archive(std::string_view(argv[1]) == "--inferred");
         return 0;
     }
+    map_cache();
     access();
     restore_yields();
     teardown();

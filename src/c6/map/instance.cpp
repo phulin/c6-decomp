@@ -1,4 +1,5 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
 #include "c6/map/instance.hpp"
 
 #include "c6/builder/builder_operations.hpp"
@@ -17,10 +18,16 @@
 
 // Linux XP2 RVA 0x2a416a0
 c6::NotificationTarget GameCore::Map::CityContainer::GetCity(const c6::PlotCoord& location) const {
-    const auto* plot = m_pkParent->map.GetPlot(location);
+    if (auto* cache = std::get_if<GameCore::Cache::Map::Instance*>(&m_pkParent)) {
+        const auto* plot = (*cache)->GetPlot(location);
+        if (!plot || !plot->GetCityAttributes().city) return c6::ObjectPairing::invalid;
+        return (*cache)->GetCityPlots().GetPurchasedByCityID(location);
+    }
+    const auto* rules = std::get<const c6::plot_yield::Rules*>(m_pkParent);
+    const auto* plot = rules->map.GetPlot(location);
     if (!plot) return c6::ObjectPairing::invalid;
-    const auto& tile = m_pkParent->plots.at(plot->index);
-    return tile.IsCity(m_pkParent->defs) ? c6::teleport_operations::GetOwningCity(tile)
+    const auto& tile = rules->plots.at(plot->index);
+    return tile.IsCity(rules->defs) ? c6::teleport_operations::GetOwningCity(tile)
                                          : c6::ObjectPairing::invalid;
 }
 

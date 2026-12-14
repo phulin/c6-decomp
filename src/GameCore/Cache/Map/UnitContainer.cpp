@@ -2,14 +2,6 @@
 
 namespace GameCore::Cache::Map {
 
-// XP2 pending 0x27c40e0
-UnitContainer::UnitContainer() {
-    /* XP2 assembly
-    0x27c40e0: jmp    1f2b290 <GameCore::Map::UnitContainer::UnitContainer()@plt>
-    */
-    xp2::unimplemented(0x27c40e0);
-}
-
 // XP2 pending 0x27c43b0
 void UnitContainer::Initialize(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex) {
     /* XP2 assembly

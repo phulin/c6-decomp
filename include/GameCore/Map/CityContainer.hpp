@@ -2,6 +2,7 @@
 
 #include "c6/geometry.hpp"
 #include "c6/blocking.hpp"
+#include <variant>
 
 namespace c6::plot_yield { struct Rules; }
 
@@ -9,7 +10,8 @@ namespace GameCore::Map {
 
 class CityContainer {
 protected:
-    CityContainer() = default;
+    explicit CityContainer(GameCore::Cache::Map::Instance* parent)
+        : m_uiWidth(0), m_uiHeight(0), m_pkParent(parent) {}
 public:
     explicit CityContainer(const c6::plot_yield::Rules* parent);
     ~CityContainer();
@@ -23,7 +25,7 @@ public:
 private:
     unsigned int m_uiWidth;
     unsigned int m_uiHeight;
-    const c6::plot_yield::Rules* m_pkParent;
+    std::variant<const c6::plot_yield::Rules*, GameCore::Cache::Map::Instance*> m_pkParent;
 };
 
 } // namespace GameCore::Map

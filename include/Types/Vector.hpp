@@ -88,7 +88,7 @@ public:
         // Both cache blocks use the same stateless host allocator.
         take_block(other);
     }
-    void clear() requires std::is_same_v<LINEAR_ALLOCATOR, LinearAlloc::Default<1, 0>> {
+    void clear() {
         if (T* data = m_kBlock.pBlock) std::destroy_n(data, m_nCurrSize);
         m_nCurrSize = 0;
     }

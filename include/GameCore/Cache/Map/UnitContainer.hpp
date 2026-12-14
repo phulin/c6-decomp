@@ -5,10 +5,9 @@
 
 namespace GameCore::Cache::Map {
 
+// Linux XP2 RVA 0x27c40e0 (implicit default constructor)
 class UnitContainer : public GameCore::Map::UnitContainer {
 public:
-    // XP2 declaration 0x27c40e0
-    UnitContainer();
     // XP2 declaration 0x27c43b0
     void Initialize(int iX, int iY, const GameCore::Map::ComponentIDFixedVector & kUnits, int iLayerIndex);
     // XP2 declaration 0x27c4430

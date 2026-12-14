@@ -2,11 +2,13 @@
 
 #include "xp2/types.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include "c6/geometry.hpp"
 #include <memory>
 #include <vector>
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
+// Linux XP2 RVA 0x27c40f0 (implicit destructor)
 class Manager {
 public:
     using PlayerVisibilityPtr = std::unique_ptr<Instance>;
@@ -18,15 +20,10 @@ public:
     GameCore::Cache::Map::Player::Visibility::Instance & EditVisibility(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2722830
     const GameCore::Cache::Map::Player::Visibility::Instance & GetVisibility(GameCore::PlayerTypes ePlayer) const;
-    // XP2 declaration 0x27c40f0
-    ~Manager();
     // XP2 declaration 0x27f5310
     unsigned int GetHiddenVisibilityLayerIndex(GameCore::HiddenVisibilityTypes eType) const;
-    // XP2 declaration 0x27f5660
     Manager();
-    // XP2 declaration 0x27f5680
     void Initialize(unsigned int uiPlotCount, unsigned int uiGridWidth);
-    // XP2 declaration 0x27f56a0
     void Destroy();
 protected:
     // XP2 declaration 0x27f5700
@@ -38,7 +35,6 @@ public:
     void InitializePlayer(GameCore::PlayerTypes ePlayer, bool bInitailizeChildObjects);
     // XP2 declaration 0x27f5ab0
     void UninitializePlayer(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x27f5b00
     void Uninitialize();
     // XP2 declaration 0x27f5b10
     void Update(const GameCore::Map::Player::Visibility::Manager & kManager, bool bUpdateChildObjects);
@@ -58,13 +54,9 @@ public:
     unsigned int GetLayerCount() const;
     // XP2 declaration 0x27f5e20
     unsigned int GetLayerIndexID(unsigned int uiIndex) const;
-    // XP2 declaration 0x27f5e40
     static GameCore::Cache::Map::Player::Visibility::Manager & GetInstance();
-    // XP2 declaration 0x2c91eb0
     bool IsValid(int iX, int iY) const;
-    // XP2 declaration 0x2c91ee0
-    bool IsValid(GameCore::PlotCoord kLocation) const;
-    // XP2 declaration 0x2c91f10
+    bool IsValid(c6::PlotCoord kLocation) const;
     bool IsValid(unsigned int uiPlotIndex) const;
     // XP2 declaration 0x2c91f30
     bool IsVisibleToAnyHuman(int iX, int iY) const;

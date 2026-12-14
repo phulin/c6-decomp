@@ -895,19 +895,18 @@ struct Plot {
     [[nodiscard]] bool IsNaturalWonder(const Definitions& defs) const;
 };
 
-struct CachedPlot {
-    Map::Plot plot;
+struct CachedPlot : Plot {
+    Map::Plot plot{-1, PlotCoord::Default()};
+    std::uint16_t city_attribute_index = 0;
+    std::unique_ptr<PropertyMap> cached_properties;
+    explicit CachedPlot(Map::Plot identity) : plot(identity) {}
     [[nodiscard]] static bool IsFinalKindOf(Hash type);
 
 public:
     // XP2 declaration 0x27993a0
     bool IsValidFoundLocation() const;
-    // XP2 declaration 0x27f7df0
-    static void Construct();
-    // XP2 declaration 0x27f7e20
-    // XP2 declaration 0x27f7e50
-    void Destruct();
-    // XP2 declaration 0x27f7e70
+    CachedPlot();
+    virtual ~CachedPlot();
     bool IsKindOf(unsigned int uiType) const;
     // XP2 declaration 0x27f7e90
     void Initialize(const GameCore::Map::Plot::Instance * pkPlot, bool bInitailizeChildObjects);
@@ -926,7 +925,6 @@ public:
     // XP2 declaration 0x27f8300
     // DWARF: void SetCachedProperties(uint hKey, const Data::VariantContainer & kContainer);
     void SetCachedProperties(unsigned int hKey, const ::xp2::Type<"Data::VariantContainer"> & kContainer);
-    // XP2 declaration 0x27f8440
     void ClearCachedProperties(unsigned int hKey);
     // XP2 declaration 0x27f8460
     void Update(const GameCore::Cache::Map::EventStream::PlotAppealEntryValue & kEventData, bool bUpdateChildObjects);
@@ -944,13 +942,9 @@ public:
     void Fill(GameCore::Map::Plot::Reflection::CityAttributes1 * pkData, bool bOnlyChanged) const;
     // XP2 declaration 0x27f8a60
     void Fill(GameCore::Map::Plot::Reflection::CacheVariants1 * pkData) const;
-    // XP2 declaration 0x27f8b30
     const GameCore::Cache::Map::Plot::CityAttributes & GetCityAttributes() const;
-    // XP2 declaration 0x27f8b40
     GameCore::Cache::Map::Plot::CityAttributes & EditCityAttributes();
-    // XP2 declaration 0x27f8b60
     void ClearCityAttributes();
-    // XP2 declaration 0x27f8b80
     void InitializeCityAttributes();
     // XP2 declaration 0x27f8b90
     // DWARF: virtual const GameCore::Map::Plot::Instance::PropertyMap & GetDynamicProperties() const;
@@ -959,10 +953,8 @@ public:
     const GameCore::Map::IInstance & GetMap() const;
     // XP2 declaration 0x27f8be0
     GameCore::Map::IInstance & EditMap();
-    // XP2 declaration 0x27f8bf0
     // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties() const;
     const ::Data::TypedVariantKeyedContainer & GetCachedProperties() const;
-    // XP2 declaration 0x27f8c10
     // DWARF: const GameCore::Map::Plot::Instance::PropertyMap & GetCachedProperties(uint hKey) const;
     const ::Data::TypedVariantKeyedContainer & GetCachedProperties(unsigned int hKey) const;
     // XP2 declaration 0x27f8c60

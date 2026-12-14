@@ -6394,7 +6394,7 @@ enum class VisualStateSequence : int;
 
 namespace GameCore::Map::Continent {
 using Instance = c6::terrain::Continent;
-struct ContVector;
+using ContVector = std::vector<c6::terrain::Continent>;
 }
 
 namespace GameCore::Map::Feature {
